@@ -59,3 +59,22 @@ Re-quantize only the embedding of the bitnet.cpp model to Q8_0 and add one B1 it
 - check the new file's PPL on EN4 against `bitnet_ref.md` before measuring speed.
 
 If this works, the residual gap (~1.19× expected) is the kernel and runtime comparison.
+
+## 5. Laptop check (2026-12-17)
+
+Read-only verification of `~/tenzo-refs/BitNet/build/CMakeCache.txt`, `compile_commands.json`, `libggml.so`/`libllama.so`, and metadata-only `llama-bench` (`-t 4 -p 0 -n 8 -r 1`, no speed numbers recorded per `D7`).
+
+- **CMakeCache.txt flags (`~/tenzo-refs/BitNet/build/CMakeCache.txt`):**
+  - `BITNET_X86_TL2:BOOL=ON`, `BITNET_ARM_TL1:BOOL=OFF`
+  - `CMAKE_BUILD_TYPE:STRING=Release`
+  - `CMAKE_C_COMPILER:FILEPATH=/usr/lib/llvm-21/bin/clang`, `CMAKE_CXX_COMPILER:FILEPATH=/usr/lib/llvm-21/bin/clang++`
+  - `CMAKE_C_FLAGS:STRING=` (empty), `CMAKE_C_FLAGS_RELEASE:STRING=-O3 -DNDEBUG`, `CMAKE_CXX_FLAGS:STRING=` (empty), `CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG`
+  - `GGML_NATIVE:BOOL=ON`
+  - `GGML_AVX:BOOL=OFF`, `GGML_AVX2:BOOL=OFF`, `GGML_F16C:BOOL=OFF`, `GGML_FMA:BOOL=OFF`, `GGML_AVX512:BOOL=OFF`, `GGML_AVX512_BF16:BOOL=OFF`, `GGML_AVX512_VBMI:BOOL=OFF`, `GGML_AVX512_VNNI:BOOL=OFF`
+  - `GGML_AVX_VNNI`: not present in `CMakeCache.txt` (this `ggml` fork has no separate `GGML_AVX_VNNI` option).
+- **Why `GGML_AVX*` booleans are `OFF` when `GGML_NATIVE=ON`:** `~/tenzo-refs/BitNet/3rdparty/llama.cpp/ggml/CMakeLists.txt` (lines 88–103) sets `INS_ENB=OFF` whenever `GGML_NATIVE=ON`, passing `-march=native` directly instead of individual `-mavx2`/`-mfma`/`-mf16c` flags. `~/tenzo-refs/BitNet/build/compile_commands.json` confirms all translation units (`ggml.c`, `ggml-bitnet-mad.cpp`, `ggml-bitnet-lut.cpp`, etc.) were compiled with `-DGGML_BITNET_X86_TL2 -O3 -DNDEBUG -march=native -fopenmp=libomp`. Inside the dev container, `clang -march=native -dM -E` defines `__AVX__=1`, `__AVX2__=1`, `__AVXVNNI__=1`, `__F16C__=1`, `__FMA__=1`, and `objdump -d libggml.so` confirms `258` `vpdpbusd` (AVX-VNNI) and `4411` `vfmadd*` instructions in the built binary.
+- **`llama-bench -t 4 -p 0 -n 8 -r 1` & `llama_print_system_info()` metadata:**
+  - `llama-bench` (`-o json` / `-v`) in this fork reports `cpu_info: "12th Gen Intel(R) Core(TM) i3-1215U"`, `model_type: "bitnet-b1.58 2B I2_S - 2 bpw ternary"`, `model_size: 1836120640`, `model_n_params: 2741155840`, `n_threads: 4`, `blas: false`, `cuda: false`, `vulkan: false`, `build: unknown (0)` (`llama-bench` itself does not invoke `llama_print_system_info()`).
+  - Querying `llama_print_system_info()` directly from the built `~/tenzo-refs/BitNet/build/3rdparty/llama.cpp/src/libllama.so` in the dev container yields:
+    `AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | AVX512 = 0 | AVX512_VBMI = 0 | AVX512_VNNI = 0 | AVX512_BF16 = 0 | FMA = 1 | NEON = 0 | SVE = 0 | ARM_FMA = 0 | F16C = 1 | FP16_VA = 0 | RISCV_VECT = 0 | WASM_SIMD = 0 | BLAS = 0 | SSE3 = 1 | SSSE3 = 1 | VSX = 0 | MATMUL_INT8 = 0 | LLAMAFILE = 1 |`
+- **Optimality verdict:** Build flags are **optimal** for Intel Core i3-1215U (`BITNET_X86_TL2=ON`, `-O3 -DNDEBUG`, `-march=native` enabling `AVX2`, `AVX_VNNI`, `FMA`, `F16C`, `SSE3`, `SSSE3`, `LLAMAFILE`; AVX-512 is unsupported on Alder Lake i3-1215U). Nothing was rebuilt.
