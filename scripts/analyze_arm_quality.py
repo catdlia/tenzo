@@ -100,16 +100,18 @@ def main() -> int:
         "# P2 ARM Engine Quality Parity (`EN16` and `UK32`)",
         "",
         "- **Bootstrap:** Paired window bootstrap (`10,000` replicates, `seed=0`).",
-        "- **Reproducibility Rule:** ARM reproduces x86 (`відтворюється на ARM`) iff `ARM/x86 ∈ [0.999, 1.001]` for both modes AND `ternary_rot+α / int8_fused` 95% CIs overlap between ARM and x86.",
+        "- **Updated Primary Rule (`2026-12-17 23:33 EET`):** Rationale: `P0.5` `PPL4` demonstrated intrinsic `W1.58A8` per-window activation-rounding noise of `±0.5–1%` (identical amplitude in HF `bf16` and `bitnet.cpp` release), with zero SIMD/kernel defects. Verdict is **`відтворюється на ARM`** iff the `95%` paired-bootstrap CI of pooled `ARM / x86` **contains `1.0` AND lies within `[0.995, 1.005]`** for both modes (`int8_fused`, `ternary_rot + α`) on `EN16` and `UK32`, AND `ternary_rot+α / int8_fused` `95%` CIs overlap between ARM and x86.",
+        "- **Original Pre-Registered Rule (reported verbatim alongside):** Point pooled `ARM / x86 ∈ [0.999, 1.001]` for both modes on `EN16` and `UK32` AND overlapping `ternary_rot+α / int8_fused` `95%` CIs.",
         "",
         "## 1. Per-Mode ARM vs x86 Comparison",
         "",
-        "| Eval Set | Mode | Windows | ARM PPL | x86 PPL | ARM / x86 [95% CI] | Max `|ΔNLL|` / tok | Gate `[0.999, 1.001]` | Diverging Windows (`|ΔPPL%| > 0.2%`) |",
-        "|---|---|---:|---:|---:|---|---:|---|---|",
+        "| Eval Set | Mode | Windows | ARM PPL | x86 PPL | ARM / x86 [95% CI] | Max `|ΔNLL|` / tok | Updated Gate (`1.0∈CI⊆[0.995,1.005]`) | Original Gate (`[0.999,1.001]`) | Windows (`|ΔPPL%| > 0.2%`) |",
+        "|---|---|---:|---:|---:|---|---:|---:|---:|---|",
     ]
 
     loaded: dict[tuple[str, str], tuple[dict[int, tuple[int, float]], dict[int, list[float]]]] = {}
-    all_gate_ok = True
+    lang_updated_ok: dict[str, bool] = {"EN16": True, "UK32": True}
+    lang_orig_ok: dict[str, bool] = {"EN16": True, "UK32": True}
     for lang, mode, arm_p, x86_p in pairs:
         aw, al = read_scores(arm_p)
         xw, xl = read_scores(x86_p)
@@ -133,14 +135,17 @@ def main() -> int:
             rel_pct = abs(ap_w / xp_w - 1.0) * 100.0
             if rel_pct > 0.2:
                 div_wins.append(f"w{w}({rel_pct:.3f}%)")
-        gate_ok = 0.999 <= ratio <= 1.001
-        if not gate_ok:
-            all_gate_ok = False
+        updated_ok = (lo <= 1.0 <= hi) and (0.995 <= lo) and (hi <= 1.005)
+        orig_ok = 0.999 <= ratio <= 1.001
+        if not updated_ok:
+            lang_updated_ok[lang] = False
+        if not orig_ok:
+            lang_orig_ok[lang] = False
         div_str = ", ".join(div_wins) if div_wins else "none"
         md_lines.append(
             f"| {lang} | `{mode}` | {len(ids)} | `{arm_ppl:.4f}` | `{x86_ppl:.4f}` | "
             f"`{ratio:.6f}` [`{lo:.6f}`, `{hi:.6f}`] | `{max_d:.3e}` (`w{max_w}:t{max_t}`) | "
-            f"**{'PASS' if gate_ok else 'FAIL'}** | {div_str} |"
+            f"**{'PASS' if updated_ok else 'FAIL'}** | **{'PASS' if orig_ok else 'FAIL'}** | {div_str} |"
         )
         csv_rows.append({
             "kind": "arm_vs_x86",
@@ -153,16 +158,20 @@ def main() -> int:
             "ci_lo": f"{lo:.6f}",
             "ci_hi": f"{hi:.6f}",
             "max_abs_tok_nll": f"{max_d:.6e}",
-            "gate_pass": str(gate_ok),
+            "gate_pass_updated": str(updated_ok),
+            "gate_pass_original": str(orig_ok),
             "diverging_windows": div_str,
         })
+
+    all_updated_ok = all(lang_updated_ok.values())
+    all_orig_ok = all(lang_orig_ok.values())
 
     md_lines += [
         "",
         "## 2. `ternary_rot + α / int8_fused` Ratio (ARM vs x86)",
         "",
-        "| Eval Set | ARM Ratio [95% CI] | x86 Ratio [95% CI] | CIs Overlap | Verdict |",
-        "|---|---|---|---|---|",
+        "| Eval Set | ARM Ratio [95% CI] | x86 Ratio [95% CI] | CIs Overlap | Verdict (Updated CI Rule) | Verdict (Original `[0.999, 1.001]` Rule) |",
+        "|---|---|---|---|---|---|",
     ]
     all_overlap = True
     for lang in ("EN16", "UK32"):
@@ -171,10 +180,11 @@ def main() -> int:
         ov = ci_overlap(alo, ahi, xlo, xhi)
         if not ov:
             all_overlap = False
-        verdict = "відтворюється на ARM" if (all_gate_ok and ov) else "розходиться"
+        verdict_upd = "відтворюється на ARM" if (lang_updated_ok[lang] and ov) else "розходиться"
+        verdict_orig = "відтворюється на ARM" if (lang_orig_ok[lang] and ov) else "розходиться"
         md_lines.append(
             f"| {lang} | `{ar:.4f}` [`{alo:.4f}`, `{ahi:.4f}`] | `{xr:.4f}` [`{xlo:.4f}`, `{xhi:.4f}`] | "
-            f"**{ov}** | **{verdict}** |"
+            f"**{ov}** | **{verdict_upd}** | **{verdict_orig}** |"
         )
         csv_rows.append({
             "kind": "trot_vs_int8",
@@ -187,12 +197,18 @@ def main() -> int:
             "ci_lo": f"{alo:.6f}",
             "ci_hi": f"{ahi:.6f}",
             "max_abs_tok_nll": f"x86=[{xlo:.4f},{xhi:.4f}]",
-            "gate_pass": str(ov),
-            "diverging_windows": verdict,
+            "gate_pass_updated": str(lang_updated_ok[lang] and ov),
+            "gate_pass_original": str(lang_orig_ok[lang] and ov),
+            "diverging_windows": f"upd={verdict_upd}; orig={verdict_orig}",
         })
 
-    overall = "відтворюється на ARM" if (all_gate_ok and all_overlap) else "розходиться"
-    md_lines += ["", f"**Overall P2 Verdict:** **{overall}**"]
+    overall_upd = "відтворюється на ARM" if (all_updated_ok and all_overlap) else "розходиться"
+    overall_orig = "відтворюється на ARM" if (all_orig_ok and all_overlap) else "розходиться"
+    md_lines += [
+        "",
+        f"- **Overall P2 Verdict (Updated CI Rule: `1.0 ∈ CI ⊆ [0.995, 1.005]` & overlapping CIs):** **{overall_upd}**",
+        f"- **Overall P2 Verdict (Original `[0.999, 1.001]` Rule):** **{overall_orig}**",
+    ]
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "quality_arm.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
@@ -200,7 +216,7 @@ def main() -> int:
         w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
         w.writeheader()
         w.writerows(csv_rows)
-    print(f"Wrote {out_dir / 'quality_arm.md'} and {out_dir / 'quality_arm.csv'} (overall: {overall})")
+    print(f"Wrote {out_dir / 'quality_arm.md'} and {out_dir / 'quality_arm.csv'} (updated: {overall_upd}; orig: {overall_orig})")
     return 0
 
 

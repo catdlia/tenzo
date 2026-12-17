@@ -40,6 +40,7 @@ Measured directly from model files (`models/bitnet-1.58b/weights.bin`, `models/b
 
 ### 4. P1 & P3 Item Validity Criteria (`b1_idle_runner.sh`)
 - Build binaries used for `P1`–`P3`: Tenzo `/bench/build-tenzo/{tenzo-inference,paper_benchmark,stream_lite}` (`clang++-21`, `-mcpu=native`) and `bitnet.cpp` `/bench/BitNet/build-clang18/bin/llama-bench` (`clang++-18`, `-mcpu=native`, `-DBITNET_ARM_TL1=ON`). Note `e2e_fair` was initially split by prompt length (`e2e_fair_pp{16,128,512}`), and further split by `(engine, prompt_len)` into `e2e_fair_tenzo_pp{16,128,512}` (`--skip-llama`) and `e2e_fair_bitnet_pp{16,128,512}` (`--tenzo-kv ""`) per addendum below (`analyze_b1_speed.py --device rpi4` aggregates strictly over `valid` items).
+  - **Addendum (`2026-12-17 23:33 EET`):** Owner switched `rpi4` CPU scaling governor to `performance` and disabled swap (`swapoff -a`). Pre-switch valid items (`b2_stream`, `b2_decode_scaling`) remain valid; the attempt active at the moment of the switch (`e2e_fair_tenzo_pp16` attempt 1) is invalidated and excluded; `e2e_fair_pp16` is moved to the end of the P1 queue as `e2e_fair_tenzo_pp16_perf` and `e2e_fair_bitnet_pp16_perf`.
 Every timed item is valid **iff ALL hold**:
 1. Exit code `rc == 0`;
 2. `vcgencmd get_throttled` (before, every `5 s` during run, and after): zero current bits (`(val & 0xF) == 0`) AND zero new sticky bits (`((val & 0xFFFF0000) & ~before) == 0`);
@@ -51,6 +52,7 @@ Every timed item is valid **iff ALL hold**:
 7. Up to `3` attempts per item; failure of an item marks it failed without halting the queue.
 
 ### 5. P2 ARM Quality Reproducibility Rule (`EN16`, `UK32`)
-Evaluated with `int8_fused` and `ternary_rot + α` (`alpha_mix.txt`) against x86 laptop score files using `10,000`-replicate paired window bootstrap (`seed=0`):
-- Verdict is **`відтворюється на ARM`** iff `ARM / x86 ∈ [0.999, 1.001]` for both modes on `EN16` and `UK32`, AND the `95%` bootstrap CIs of `ternary_rot + α / int8_fused` overlap between ARM and x86;
-- Otherwise **`розходиться`**, listing the exact diverging windows.
+Evaluated with `int8_fused` and `ternary_rot + α` (`alpha_mix.txt`) against x86 laptop score files using `10,000`-replicate paired window bootstrap (`seed=0`).
+- **Rationale for updated rule (committed `2026-12-17 23:36 EET`, before starting P2):** `P0.5` `PPL4-ARM` forensics proved zero SIMD/kernel defects (`i2s == lut == 1T`, `pos=0` `cos = 1.00000000`, `int8_fused` pooled `+0.0059%`) while showing intrinsic `W1.58A8` per-window rounding jitter of `±0.5–1%` (identical amplitude in HF `bf16` [`-0.59%..+0.12%`] and `bitnet.cpp` release [`-1.03%..+0.47%`] vs PyTorch golden).
+- **Updated primary rule:** Verdict is **`відтворюється на ARM`** iff the `95%` paired-bootstrap CI of pooled `ARM / x86` **contains `1.0` AND lies entirely within `[0.995, 1.005]`** (`lo <= 1.0 <= hi` and `0.995 <= lo` and `hi <= 1.005`) for both modes (`int8_fused`, `ternary_rot + α`) on `EN16` and `UK32`, AND the `95%` bootstrap CIs of `ternary_rot + α / int8_fused` overlap between ARM and x86; otherwise **`розходиться`**, listing the exact diverging windows.
+- **Original pre-registered rule (reported verbatim alongside in `quality_arm.md` and `quality_arm.csv`):** Point pooled `ARM / x86 ∈ [0.999, 1.001]` for both modes on `EN16` and `UK32` AND overlapping `ternary_rot + α / int8_fused` CIs.

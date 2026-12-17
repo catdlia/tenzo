@@ -11,6 +11,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_B1_DIR = ROOT / "results" / "2026-11-26_agent2" / "B1"
+INVALIDATED_RPI4_ITEMS = {"e2e_fair_tenzo_pp16"}
 
 
 def read_rows(p: pathlib.Path) -> list[dict[str, str]]:
@@ -37,26 +38,31 @@ def main() -> int:
 
     summary_path = B1_DIR / "b1_summary.csv"
     summary_rows = read_rows(summary_path)
-    valid_meta = {r["item"]: r for r in summary_rows if r.get("status") == "valid"}
+    excluded_items = INVALIDATED_RPI4_ITEMS if args.device == "rpi4" else set()
+    valid_meta = {
+        r["item"]: r
+        for r in summary_rows
+        if r.get("status") == "valid" and r["item"] not in excluded_items
+    }
     if args.device == "laptop":
         assert len(valid_meta) == len(summary_rows) and len(valid_meta) > 0, (
             f"Unexpected non-valid rows in {summary_path}: {summary_rows}"
         )
 
-    telem_by_item = {}
+    telem_by_attempt: dict[tuple[str, str], dict[str, str]] = {}
     telem_path = B1_DIR / "rpi_telemetry.csv"
     if telem_path.exists():
         for r in read_rows(telem_path):
-            if r.get("status") == "valid":
-                telem_by_item[r["item"]] = r
+            telem_by_attempt[(r["item"], r.get("attempt", ""))] = r
 
     out_rows: list[dict[str, str]] = []
     if args.device == "rpi4":
+        eligible_items = {r["item"] for r in summary_rows if r["item"] not in excluded_items}
         md: list[str] = [
             "# B1 Reference Speed Benchmarks on Raspberry Pi 4B (`rpi4`)",
             "",
             f"- **Provenance:** `{B1_DIR.relative_to(ROOT)}/b1_summary.csv` (`scripts/b1_idle_runner.sh`, pinned CPUs `0-3` [4 × Cortex-A72], `foreign_cpu < 0.05`, `throttled` zero current/new sticky bits, `temp_max < 80.0 °C`, `freq_min >= 0.97 × max`, `swap_delta == 0`).",
-            f"- **Completed valid items:** `{len(valid_meta)}/{len({r['item'] for r in summary_rows})}`.",
+            f"- **Completed valid items:** `{len(valid_meta)}/{len(eligible_items)}`.",
             "",
             "## 1. Runner Gate & Telemetry (`b1_summary.csv` + `rpi_telemetry.csv`)",
             "",
@@ -64,12 +70,18 @@ def main() -> int:
             "|---|---|---:|---|---:|---:|---:|---|---:|",
         ]
         for r in summary_rows:
-            tm = telem_by_item.get(r["item"], {})
+            tm = telem_by_attempt.get((r["item"], r.get("attempt", "")), {})
+            disp_status = (
+                "invalidated (gov/swap switch)"
+                if (r["item"] in excluded_items and r["status"] == "valid")
+                else r["status"]
+            )
+            swap_delta = int(tm.get("pswpin_delta", 0)) + int(tm.get("pswpout_delta", 0)) if tm else 0
             md.append(
-                f"| `{r['item']}` | `{r['status']}` | {r['attempt']} | `{r['load1_before']}→{r['load1_after']}` | "
+                f"| `{r['item']}` | `{disp_status}` | {r['attempt']} | `{r['load1_before']}→{r['load1_after']}` | "
                 f"`{float(r['foreign_cpu_mean']):.4f}` | {tm.get('temp_max_c', r['temp_c'])} | "
                 f"{tm.get('freq_min_mhz', '—')} | `{tm.get('throttled_before', '—')}→{tm.get('throttled_after', '—')}` | "
-                f"{int(tm.get('pswpin_delta', 0)) + int(tm.get('pswpout_delta', 0))} |"
+                f"{swap_delta} |"
             )
     else:
         md = [
@@ -165,9 +177,10 @@ def main() -> int:
         e2e_rows = read_rows(B1_DIR / "e2e_fair_v3.csv")
     elif args.device == "rpi4":
         for sub_item in (
-            "e2e_fair_pp16", "e2e_fair_tenzo_pp16", "e2e_fair_bitnet_pp16",
-            "e2e_fair_pp128", "e2e_fair_tenzo_pp128", "e2e_fair_bitnet_pp128",
-            "e2e_fair_pp512", "e2e_fair_tenzo_pp512", "e2e_fair_bitnet_pp512",
+            "e2e_fair_tenzo_pp16_perf", "e2e_fair_bitnet_pp16_perf",
+            "e2e_fair_tenzo_pp128", "e2e_fair_bitnet_pp128",
+            "e2e_fair_tenzo_pp512", "e2e_fair_bitnet_pp512",
+            "e2e_fair_pp16", "e2e_fair_pp128", "e2e_fair_pp512",
         ):
             if sub_item in valid_meta:
                 e2e_rows.extend(read_rows(B1_DIR / f"{sub_item}.csv"))

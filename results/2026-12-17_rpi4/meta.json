@@ -63,5 +63,18 @@
     "hryah_screen_python3": 1.57,
     "tailscaled": 0.32
   },
-  "gate_run_timed": true
+  "gate_run_timed": true,
+  "owner_tuning_2026_12_17_2333_eet": {
+    "governor": "performance",
+    "swap_enabled": false,
+    "swap_mib": 0,
+    "measured_clock_mhz": 2147.50,
+    "throttled": "0x0",
+    "ram_available_mib": 6531,
+    "reason": "Eliminate ondemand frequency dips during model loads and 1-page zram swap-in observed in e2e_fair_pp16",
+    "retained_valid_pre_switch": ["b2_stream", "b2_decode_scaling"],
+    "invalidated_mid_switch": ["e2e_fair_tenzo_pp16"],
+    "requeued_to_end": ["e2e_fair_tenzo_pp16_perf", "e2e_fair_bitnet_pp16_perf"],
+    "restore_governor_or_swap": false
+  }
 }

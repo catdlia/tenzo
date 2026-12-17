@@ -46,3 +46,9 @@
 - Owner stopped until reboot: `apt-daily.timer`, `apt-daily-upgrade.timer`.
 - Post-cleanup state recorded before timed runs: all 5 listed units/timers `inactive`, 17 active running services remaining (with `tailscaled` and SSH/Docker baseline), `7.6 GiB` free on `/`.
 - **End-of-queue rule:** Do NOT re-enable or start any of these 5 units/timers at the end of the benchmark queue.
+
+### Owner Governor & Swap Addendum (2026-12-17 23:33 EET)
+- Owner switched `cpu0..3` scaling governor from `ondemand` to **`performance`** (`scaling_governor=performance`, verified `vcgencmd measure_clock arm` = `frequency(48)=2147502080` [`2147.50 MHz`]) and disabled swap (**`swapoff -a`**, verified `Swap: 0 0 0`, `Mem: 7818 MiB`, `6531 MiB` available, `vcgencmd get_throttled=0x0`).
+- **Reason:** Root cause of prior `e2e_fair_pp16` failures under `ondemand` + `zram` was brief CPU frequency drops during model load/teardown (`1400–1900 MHz` with `throttled=0x0`) and a single-page swap-in (`pswpin_delta=1`).
+- **Queue handling:** Pre-switch valid items (`b2_stream`, `b2_decode_scaling`) remain `valid`; the attempt active during the switch (`e2e_fair_tenzo_pp16` attempt 1) is invalidated and excluded from all results; `e2e_fair_pp16` (`e2e_fair_tenzo_pp16_perf` and `e2e_fair_bitnet_pp16_perf`) is restarted cleanly at the end of the P1 queue.
+- **End-of-queue rule:** No passwordless `sudo` to alter governor or re-enable swap; leave governor (`performance`) and swap (`off`) as configured by owner.
