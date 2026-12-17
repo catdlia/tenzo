@@ -1,0 +1,10 @@
+{
+ "script": "scripts/analyze_pareto_bits.py",
+ "n_windows": 32,
+ "boot": 10000,
+ "seed": 0,
+ "convention": "pooled",
+ "skipped": [],
+ "max_bits": 3.5,
+ "best_within_budget": "S3 C240"
+}

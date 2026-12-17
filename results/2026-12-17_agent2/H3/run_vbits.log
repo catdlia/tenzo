@@ -1,0 +1,25 @@
+Running as unit: run-p153414-i150588.scope; invocation ID: 4be2026af2f046b096d8a6cb6b3680ac
+[bitnet parity check fp32] layer_major vs B=1 ref max_abs_lp_diff=0.000e+00
+[kv_ptq] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[bitnet parity check S3+s4r32] layer_major vs B=1 ref max_abs_lp_diff=0.000e+00
+[kv_ptq] installed S3V2+s4r32: K: S3 ternary; V: 2-bit asym g=32 + Hadamard + sinks 4 + recent 32 INT8
+[run] bitnet S3V2+s4r32 en: 32 todo (chunk=32)
+  bitnet S3V2+s4r32 en 32/32 t=261s rss=1.81GB
+[done] bitnet S3V2+s4r32 en ppl=24.243 t=261.0s rss=1.81GB peak=2.48GB
+[run] bitnet S3V2+s4r32 uk: 32 todo (chunk=32)
+  bitnet S3V2+s4r32 uk 32/32 t=693s rss=1.86GB
+[done] bitnet S3V2+s4r32 uk ppl=249.171 t=693.4s rss=1.86GB peak=2.59GB
+[kv_ptq] installed S3V4+s4r32: K: S3 ternary; V: INT4 asym g=32 + Hadamard + sinks 4 + recent 32 INT8
+[run] bitnet S3V4+s4r32 en: 32 todo (chunk=32)
+  bitnet S3V4+s4r32 en 32/32 t=955s rss=1.85GB
+[done] bitnet S3V4+s4r32 en ppl=24.084 t=954.8s rss=1.85GB peak=2.59GB
+[run] bitnet S3V4+s4r32 uk: 32 todo (chunk=32)
+  bitnet S3V4+s4r32 uk 32/32 t=1390s rss=1.89GB
+[done] bitnet S3V4+s4r32 uk ppl=238.482 t=1390.0s rss=1.89GB peak=2.67GB
+[kv_ptq] installed S3V3+s4r32: K: S3 ternary; V: 3-bit asym g=32 + Hadamard + sinks 4 + recent 32 INT8
+[run] bitnet S3V3+s4r32 en: 32 todo (chunk=32)
+  bitnet S3V3+s4r32 en 32/32 t=1652s rss=1.90GB
+[done] bitnet S3V3+s4r32 en ppl=24.107 t=1651.9s rss=1.90GB peak=2.67GB
+[run] bitnet S3V3+s4r32 uk: 32 todo (chunk=32)
+  bitnet S3V3+s4r32 uk 32/32 t=2086s rss=1.83GB
+[done] bitnet S3V3+s4r32 uk ppl=240.029 t=2086.5s rss=1.83GB peak=2.69GB
