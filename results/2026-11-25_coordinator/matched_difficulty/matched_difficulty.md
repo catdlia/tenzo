@@ -43,15 +43,15 @@ Ukrainian tokens lose more than English tokens **in every difficulty bin below b
 | FLORES-32 | BitNet | +0.106 [+0.083, +0.131] | 7.5 [5.5, 11.2] | +1.22 [+0.83, +1.64] |
 | FLORES-32 | EuroLLM | +0.011 [−0.001, +0.023] | 1.60 [1.17, 2.41] | +0.47 [+0.04, +0.91] |
 | FLORES-32 | Qwen2.5 | +0.411 [+0.288, +0.528] | 1.79 [1.56, 2.08] | +31.6 [+27.1, +36.0] |
-| NTREX-24 | BitNet | +0.195 [+0.173, +0.221] | 4.77 [4.08, 5.64] (all bins: 4.79) | +1.51 [+1.06, +2.00] |
+| NTREX-24 | BitNet | +0.195 [+0.173, +0.221] | 4.77 [4.06, 5.63] (all bins: 4.79) | +1.51 [+1.06, +2.00] |
 | NTREX-24 | EuroLLM | +0.031 [+0.021, +0.041] | 1.47 [1.30, 1.66] (all bins: 1.51) | +1.38 [+0.96, +1.85] |
 
 - **EN matched means:**
   - all bins — BitNet FLORES-32 +0.0013 [−0.0065, +0.0094]; NTREX +0.051 (BitNet) and +0.060 (EuroLLM);
   - b < 4 — +0.019 / +0.024 on FLORES-32, +0.063 / +0.090 on NTREX.
 - **Cross-model test** (BitNet ratio − EuroLLM ratio, joint bootstrap):
-  - NTREX all bins: +3.28 [+2.57, +4.22];
-  - NTREX b < 4: +3.30 [+2.64, +4.12];
+  - NTREX all bins: +3.28 [+2.56, +4.22];
+  - NTREX b < 4: +3.30 [+2.62, +4.12];
   - FLORES-32 b < 4: +5.89 [+3.86, +9.45].
 - **INT8 KV (`tenzo_int8`) control:** matched UK − EN ≈ 0 for BitNet and EuroLLM (|Δ| ≤ 0.004). Qwen is the exception, with ratio ~2.5–3.0 — consistent with its known K outliers.
 

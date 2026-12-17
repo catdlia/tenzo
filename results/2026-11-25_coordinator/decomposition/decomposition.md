@@ -32,10 +32,10 @@ The bootstrap resamples windows, paired across languages: 10,000 resamples, seed
 |---|---|---|---|---|---|
 | FLORES-32 · uk | BitNet | +20.9 | +0.2 [−0.8, +1.2] (1%) | −9.0 (−43%) | **+29.7 [+22.8, +37.0] (142%)** |
 | FLORES-48 · de / pl / uk / bg | BitNet | +18.7 / +32.4 / +34.5 / +44.7 | −8 / −7 / −4 / −6% | −27 / −27 / −46 / −30% | **135 / 133 / 150 / 135%** |
-| NTREX-24 · uk | BitNet | +133.6 | +19.8 (15%) | −49.5 (−37%) | **+163.3 [+144.3, +184.8] (122%)** |
+| NTREX-24 · uk | BitNet | +133.6 | +19.8 (15%) | −49.5 (−37%) | **+163.2 [+144.7, +185.1] (122%)** |
 | FLORES-32 · uk | EuroLLM | +3.7 | +0.6 (18%) | −0.2 (−4%) | +3.2 [−0.1, +6.5] (87%) |
 | FLORES-48 · de / pl / uk / bg | EuroLLM | +2.9 / +2.8 / +6.0 / +9.1 | **34 / 34 / 31 / 19%** | −20 / −48 / −16 / −3% | 86 / 115 / 84 / 84% |
-| NTREX-24 · uk | EuroLLM | +37.6 | **+17.5 [+14.8, +20.3] (46%)** | −7.3 (−19%) | +27.4 [+18.6, +36.4] (73%) |
+| NTREX-24 · uk | EuroLLM | +37.6 | **+17.5 [+14.8, +20.3] (46%)** | −7.3 (−19%) | +27.4 [+18.5, +36.2] (73%) |
 | FLORES-32 · uk | Qwen | +453.6 | **+191.8 (42%)** | +49.3 (11%) | +212.5 (47%) |
 
 The `lt4` variant leaves the picture unchanged for BitNet: fragility is 97–103% of D in every language and corpus, and fertility and composition are ≈ 0. For EuroLLM, fertility is 37–54% of D, fragility 73–93%, composition −14 to −38%.
