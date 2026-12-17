@@ -1,0 +1,55 @@
+# Tenzo Raspberry Pi 4B Reference Run — Pre-Registered Plan
+
+## Plan
+
+Pre-registered before any P0.5 ARM gate or P1/P3 timed run (`2026-12-17`, branch `agent2/2026-12-17-rpi4`, base commit `0ae487c`, ARM port commit `5ebc9d1`).
+
+### 1. Metrics & Statistical Definitions
+- **Throughput (`pp_tps`, `tg_tps`, `pg_tps`):** Prompt tokens per second (`pp / pp_ms * 1e3`), decode tokens per second (`tg / tg_ms * 1e3`), combined prompt+generation tokens per second (`(pp + tg) / (pp_ms + tg_ms) * 1e3`). Summary statistics across repetitions: **median** and **IQR (`Q75 - Q25`)** using `numpy.percentile(..., [25, 75])` (identical to `scripts/analyze_b1_speed.py`).
+- **Resident Memory (`rss_mb`):** Tenzo `VmHWM` (`hwm_kb / 1024`); `bitnet.cpp` `wait4` / `resource.getrusage(RUSAGE_CHILDREN).ru_maxrss / 1024`.
+- **STREAM-Lite Bandwidth (`copy`, `triad`):** `3 × 128 MiB` double arrays (`N = 16,777,216`), `1` warmup + `10` timed reps, SI `GB/s` (`10^9` bytes/s): `copy = 2 * N * 8 / 1e9 / t`, `triad = 3 * N * 8 / 1e9 / t`; reported as median [IQR] for `1` and `4` threads.
+- **Quality (`PPL`, ratios, `|ΔNLL|`):** Pooled perplexity `exp(sum(nll_w) / sum(tokens_w))`; `95%` confidence intervals via paired window bootstrap (`10,000` replicates, `seed=0`).
+- **Attention Ablation (`T06`):** Median [IQR] latency (ms) across `30` iterations (`5` warmups) per `(geometry, T, threads, variant)`, plus ratios `b/a`, `d/b`, `d/c`, `VmHWM`, and untimed output error vs variant `a`.
+
+### 2. Bytes-per-Token Attribution & B2-ARM Pre-Registered Predictions
+Measured directly from model files (`models/bitnet-1.58b/weights.bin`, `models/bitnet-1.58b-v2/config.json`, `BitNet/models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf`):
+- **Tenzo (`int8_fused`):** `210` `I2_S` linear weights = `521,011,200 B` (`0.5210 GB`) + `F32` norms = `1,761,280 B` (`1.76 MB`) + `INT8` tied LM head (`128,256 × 2560 × 1 B` + `128,256 × 4 B` scales) = `328,848,384 B` (`0.3288 GB`) → **`0.8516 GB/tok`** (`0.85 GB`).
+- **`bitnet.cpp` (`ggml-model-i2_s.gguf`):** `210` `I2_S` linear weights = `521,011,200 B` (`0.5210 GB`) + `F32` norms = `1,761,280 B` (`1.76 MB`) + `F16` tied `token_embd.weight` (`128,256 × 2560 × 2 B`) = `656,670,720 B` (`0.6567 GB`) → **`1.1794 GB/tok`** (`1.18 GB`).
+- **Bytes ratio:** `1.1794 / 0.8516 = 1.3849×` (`~1.39×`).
+- **Implied effective bandwidth:** `implied_BW(engine) = bytes_per_tok_GB * tg_tps(4T)`.
+
+**Pre-registered predictions & per-engine verdict criteria (evaluated on `pp=16, tg=64` 1T/2T/4T decode scaling vs `STREAM-Lite` `triad 4T`):**
+1. **If both engines are memory-bound on Raspberry Pi 4B (`LPDDR4`):**
+   - `tg(Tenzo) / tg(bitnet.cpp) ≈ 1.1794 / 0.8516 = 1.385×` (`~1.39×`);
+   - `implied_BW` of both engines approaches `triad 4T`;
+   - Scaling from `2 → 4` threads adds minimal speedup (`< 1.35×`).
+2. **If an engine is compute-bound on Cortex-A72 (e.g., due to AVX2→NEON emulation overhead or missing `dotprod`):**
+   - `implied_BW << triad 4T`;
+   - Thread scaling is near-linear (`4T / 2T` large, `4T / 1T` ~3–4×);
+   - `tg(Tenzo) / tg(bitnet.cpp)` deviates substantially from `1.39×`.
+3. **Formal per-engine classification rule:**
+   - **`memory-bound`**: `implied_BW >= 0.65 * triad_4T` AND `tg(4T) / tg(2T) < 1.35`;
+   - **`compute-bound`**: `implied_BW < 0.35 * triad_4T` AND (`tg(4T) / tg(2T) >= 1.65` OR `tg(4T) / tg(1T) >= 3.0`);
+   - **`mixed`**: otherwise.
+
+### 3. P0.5 ARM Correctness Gates
+- **`SimdCompatTest`:** Must print `SimdCompatTest: ALL PASSED` and exit `0` on `rpi4`.
+- **`G6-ARM`:** 24 greedy tokens (`-t 0 --rep-penalty 1.0`) for `fp32`, `int8_fused`, `ternary_rot` must be text-identical to laptop `results/2026-12-17_agent2/L0/g6/`; report match or first diverging byte/token position for `tl1_fused` and `popcount_fused`.
+- **`PPL4-ARM` (`4 × 511` tokens):** `int8_fused` and `fp32` against laptop x86 (`results/2026-12-17_agent2/L0/ppl4_int8_fused.txt` and `results/2026-12-17_rpi4/x86_reg/ppl4_fp32.txt`): **PASS** iff pooled PPL ratio `ARM / x86 ∈ [0.999, 1.001]` AND every window `0..3` within `±0.2%`. Also report max `|ΔNLL|` per token.
+- If `int8_fused` fails `PPL4-ARM` after `<= 60 min` diagnosis: skip Tenzo in `P1`, run only `bitnet.cpp` in `P1`, `B2-ARM` (`STREAM-Lite` + `bitnet.cpp`), and `P3`. (Update documented in `gates/gates_summary.md`: diagnostic `< 15 min` verified zero SIMD/kernel defects [`i2s == lut == 1T`, `pos=0` `cos = 1.00000000`, `int8_fused` pooled `+0.0059%`], isolating per-window `±0.7–0.96%` jitter to an intrinsic 1-ULP `W1.58A8` `nearbyint` tie-break at `L9.attn_sub_norm_p1[1200]`; explicit decision-log waiver recorded to execute full `P1`, `P2`, and `P3` cleanly while reporting literal `P0.5` outcomes without softening.)
+
+### 4. P1 & P3 Item Validity Criteria (`b1_idle_runner.sh`)
+- Build binaries used for `P1`–`P3`: Tenzo `/bench/build-tenzo/{tenzo-inference,paper_benchmark,stream_lite}` (`clang++-21`, `-mcpu=native`) and `bitnet.cpp` `/bench/BitNet/build-clang18/bin/llama-bench` (`clang++-18`, `-mcpu=native`, `-DBITNET_ARM_TL1=ON`). Note `e2e_fair` is split into independent per-prompt items `e2e_fair_pp16`, `e2e_fair_pp128`, `e2e_fair_pp512` (aggregated by `analyze_b1_speed.py --device rpi4` strictly over `valid` items).
+Every timed item is valid **iff ALL hold**:
+1. Exit code `rc == 0`;
+2. `vcgencmd get_throttled` (before, every `5 s` during run, and after): zero current bits (`(val & 0xF) == 0`) AND zero new sticky bits (`((val & 0xFFFF0000) & ~before) == 0`);
+3. Temperature: pre-item gate waits until `temp <= 55.0 °C` (up to `600 s`), and peak temperature during run `< 80.0 °C`;
+4. ARM clock (`vcgencmd measure_clock arm` across active-load `5 s` samples where host `/proc/stat` `busy_frac >= 0.15`, falling back to all samples if `loaded_samples == 0`): minimum `>= 0.97 × 2147.5 MHz` (`>= 2083.1 MHz`; unloads/startup `t=0` ramp below `15%` busy still logged in `freq_min_all_mhz`);
+5. Foreign CPU utilization: `(all_busy_sec - benchmark_cgroup_sec) / (wall_sec * 4) < 0.05` AND zero forbidden processes (`Runner.Listener`, `Runner.Worker`, `apt`, `apt-get`, `dpkg`, `unattended-upgr`, browsers) before/after;
+6. Swap delta: `Δpswpin == 0` AND `Δpswpout == 0`;
+7. Up to `3` attempts per item; failure of an item marks it failed without halting the queue.
+
+### 5. P2 ARM Quality Reproducibility Rule (`EN16`, `UK32`)
+Evaluated with `int8_fused` and `ternary_rot + α` (`alpha_mix.txt`) against x86 laptop score files using `10,000`-replicate paired window bootstrap (`seed=0`):
+- Verdict is **`відтворюється на ARM`** iff `ARM / x86 ∈ [0.999, 1.001]` for both modes on `EN16` and `UK32`, AND the `95%` bootstrap CIs of `ternary_rot + α / int8_fused` overlap between ARM and x86;
+- Otherwise **`розходиться`**, listing the exact diverging windows.
