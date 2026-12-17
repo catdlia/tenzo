@@ -1,0 +1,15 @@
+Running as unit: run-p136508-i139672.scope; invocation ID: c1677367c6ce4d5fb7f109768ee9bf6d
+[bitnet parity check fp32] layer_major vs B=1 ref max_abs_lp_diff=0.000e+00
+[kv_ptq] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[bitnet parity check S3+s4r32] layer_major vs B=1 ref max_abs_lp_diff=0.000e+00
+[kv_ptq] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[run] bitnet S3+s4r32 en: 4 todo (chunk=4)
+  bitnet S3+s4r32   en  4/4 t=36s rss=1.75GB
+[done] bitnet S3+s4r32   en ppl=25.955 t=35.7s rss=1.75GB peak=2.47GB
+[run] bitnet S3+s4r32 uk: 4 todo (chunk=4)
+  bitnet S3+s4r32   uk  4/4 t=93s rss=1.82GB
+[done] bitnet S3+s4r32   uk ppl=195.932 t=92.7s rss=1.82GB peak=2.47GB
+9 /tmp/l0_reg_bitnet/S3_s4r32_en.txt
+cmp golden en (9 lines): BYTE_IDENTICAL sha256=8f0698f192ac55cc8dfda6058afa45fd2c41f557ce4fa5e769110b1f923b27de
+9 /tmp/l0_reg_bitnet/S3_s4r32_uk.txt
+cmp golden uk (9 lines): BYTE_IDENTICAL sha256=48765d526aa55358670b93c4771e7552e667b66926ceff8f8cbb722354aef119

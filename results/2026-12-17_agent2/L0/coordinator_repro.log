@@ -1,0 +1,56 @@
+=== 1. test_kv_ptq_head_dim.py ===
+D=128: 30 schemes x 3 lengths compared, bits at 5 contexts
+D=64: Hadamard, rotation and all schemes OK
+  bits S3           asym 2.500  @512 2.500  @1024 2.500
+  bits S3V2+s4r32   asym 2.750  @512 3.128  @1024 2.939
+  bits S3V3+s4r32   asym 3.250  @512 3.593  @1024 3.421
+  bits S3V4+s4r32   asym 3.750  @512 4.058  @1024 3.904
+  bits S13+s4r32    asym 3.750  @512 4.058  @1024 3.904
+RESULT: PASS
+=== 2. analyze_iso_loss_bits.py ===
+token_r  t=1.00%  EN 2.644 [2.630,2.697] r=9.1 ch=46 (interior, cens 0.00)  UK 2.965 [2.877,3.085] r=38.3 ch=123 (interior, cens 0.00)  tax +0.321 [+0.220,+0.431] slots x4.22 chars x2.68
+token_r  t=0.75%  EN 2.674 [2.630,2.726] r=11.8 ch=60 (interior, cens 0.00)  UK 3.092 [2.938,3.226] r=49.9 ch=164 (interior, cens 0.00)  tax +0.418 [+0.256,+0.555] slots x4.21 chars x2.73
+token_r  t=0.50%  EN 2.715 [2.658,2.776] r=15.5 ch=80 (interior, cens 0.00)  UK 3.254 [3.056,3.399] r=64.6 ch=221 (interior, cens 0.02)  tax +0.539 [+0.343,+0.696] slots x4.16 chars x2.77
+char_C   t=1.00%  EN 2.714 [2.714,2.714] r=15.4 ch=77 (left, cens 0.00)  UK 2.985 [2.856,3.095] r=40.2 ch=128 (interior, cens 0.00)  tax +0.272 [+0.142,+0.381] slots x2.60 chars x1.65
+char_C   t=0.75%  EN 2.714 [2.714,2.714] r=15.4 ch=77 (left, cens 0.00)  UK 3.078 [2.961,3.219] r=48.6 ch=158 (interior, cens 0.00)  tax +0.365 [+0.248,+0.505] slots x3.15 chars x2.04
+char_C   t=0.50%  EN 2.714 [2.714,2.761] r=15.4 ch=77 (left, cens 0.00)  UK 3.249 [3.062,3.304] r=64.2 ch=218 (interior, cens 0.20)  tax +0.536 [+0.344,+0.588] slots x4.16 chars x2.82
+cmp iso_loss_bits/iso_loss_bits.csv: BYTE_IDENTICAL
+cmp iso_loss_bits/iso_loss_curves.csv: BYTE_IDENTICAL
+cmp iso_loss_bits/meta.json: BYTE_IDENTICAL
+=== 3. analyze_fertility_vs_competence.py --response excess ===
+bitnet   n=9 b_logphi +0.44 [+0.22,+0.64] b_logkappa +0.63 [+0.44,+0.79] corr +0.59 VIF 1.5 rho(y,phi) +0.78 rho(y,kappa) +0.83 -> both
+eurollm  n=9 b_logphi +0.31 [-0.08,+0.68] b_logkappa +0.38 [+0.03,+0.67] corr +0.77 VIF 2.4 rho(y,phi) +0.60 rho(y,kappa) +0.60 -> competence
+   bitnet   de: phi 1.58 kappa 2.01 y +0.079 [+0.054,+0.113]
+   bitnet   pl: phi 1.88 kappa 2.64 y +0.137 [+0.111,+0.171]
+   bitnet   uk: phi 1.64 kappa 2.86 y +0.146 [+0.112,+0.185]
+   bitnet   bg: phi 2.03 kappa 2.98 y +0.188 [+0.159,+0.223]
+   bitnet   fr: phi 1.59 kappa 1.64 y +0.066 [+0.047,+0.092]
+   bitnet   cs: phi 1.50 kappa 2.79 y +0.111 [+0.084,+0.146]
+   bitnet   hu: phi 2.11 kappa 3.14 y +0.154 [+0.125,+0.191]
+   bitnet   el: phi 2.23 kappa 2.70 y +0.168 [+0.138,+0.201]
+   bitnet   es: phi 1.54 kappa 1.79 y +0.069 [+0.047,+0.098]
+   eurollm  de: phi 1.22 kappa 1.14 y +0.011 [+0.005,+0.017]
+   eurollm  pl: phi 1.21 kappa 1.14 y +0.011 [+0.003,+0.019]
+   eurollm  uk: phi 1.42 kappa 1.26 y +0.023 [+0.015,+0.030]
+   eurollm  bg: phi 1.39 kappa 1.20 y +0.035 [+0.026,+0.044]
+   eurollm  fr: phi 1.33 kappa 1.08 y +0.010 [+0.002,+0.017]
+   eurollm  cs: phi 1.32 kappa 1.17 y +0.008 [+0.000,+0.016]
+   eurollm  hu: phi 1.42 kappa 1.28 y +0.025 [+0.014,+0.034]
+   eurollm  el: phi 1.74 kappa 1.32 y +0.023 [+0.014,+0.033]
+   eurollm  es: phi 1.24 kappa 1.18 y +0.003 [-0.004,+0.010]
+cmp H2_excess/regression_flores11_S3_s4r32_excess.csv: BYTE_IDENTICAL
+cmp H2_excess/languages_flores11_S3_s4r32_excess.csv: BYTE_IDENTICAL
+=== 4. analyze_pareto_bits.py ===
+S3 C80                 character window               bits 2.769 (EN 2.714 UK 2.825)  rel EN +0.44% UK +1.44%  R +1.00 [+0.50,+1.47]  PARETO
+S3 r19/32              fertility-scaled token window  bits 2.810 (EN 2.742 UK 2.877)  rel EN +0.33% UK +1.26%  R +0.93 [+0.44,+1.44]  PARETO
+S3 r32                 token window                   bits 2.871 (EN 2.865 UK 2.877)  rel EN +0.04% UK +1.26%  R +1.22 [+0.83,+1.64]
+S3 C120                character window               bits 2.875 (EN 2.793 UK 2.956)  rel EN +0.11% UK +1.06%  R +0.96 [+0.52,+1.39]
+S3 C160                character window               bits 2.975 (EN 2.869 UK 3.081)  rel EN -0.01% UK +0.74%  R +0.74 [+0.42,+1.07]  PARETO
+S3 r32/54              fertility-scaled token window  bits 2.975 (EN 2.865 UK 3.085)  rel EN +0.04% UK +0.75%  R +0.71 [+0.35,+1.07]  PARETO
+S3 C240                character window               bits 3.159 (EN 3.008 UK 3.310)  rel EN +0.06% UK +0.40%  R +0.35 [+0.11,+0.59]  PARETO
+S13 (K INT4)           more bits in K                 bits 4.039 (EN 4.034 UK 4.044)  rel EN +0.03% UK +1.27%  R +1.23 [+1.00,+1.47]
+V-only C120            character window               bits 5.500 (EN 5.459 UK 5.541)  rel EN +0.07% UK +1.00%  R +0.93 [+0.63,+1.25]
+INT8                   reference                      bits 8.125 (EN 8.125 UK 8.125)  rel EN +0.03% UK +0.03%  R -0.00 [-0.08,+0.07]  PARETO
+skipped (no score files): ['S3V2 (V 2-bit)', 'S3V3 (V 3-bit)', 'S3V4 (V 4-bit)']
+lowest R within 3.5 bits: S3 C240
+cmp pareto_preview/pareto_bits_disparity.csv: BYTE_IDENTICAL

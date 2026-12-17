@@ -78,7 +78,11 @@ def run_bitnet(args: argparse.Namespace) -> int:
 
     torch.set_num_threads(args.threads)
     GB.VERBOSE = False
-    out_dir = H3_DIR / "scores" / "bitnet"
+    if args.out_dir:
+        p = pathlib.Path(args.out_dir)
+        out_dir = p if p.is_absolute() else (ROOT / p)
+    else:
+        out_dir = H3_DIR / "scores" / "bitnet"
     out_dir.mkdir(parents=True, exist_ok=True)
     schemes = [s.strip() for s in args.schemes.split(",") if s.strip()]
 
@@ -183,9 +187,10 @@ def run_bitnet(args: argparse.Namespace) -> int:
             ids_path = H3_DIR / f"flores_bitnet_{lang}.ids"
             ids_sha = hashlib.sha256(ids_path.read_bytes()).hexdigest()[:16]
             header = f"# model=bitnet kv={scheme} lang={lang} windows={len(wins)} ids_sha256={ids_sha}"
-            todo = [w for w in range(len(wins)) if w not in done]
+            n_limit = min(len(wins), args.max_windows) if args.max_windows > 0 else len(wins)
+            todo = [w for w in range(n_limit) if w not in done]
             if not todo:
-                print(f"[skip] bitnet {scheme} {lang} already complete ({len(done)}/{len(wins)})", flush=True)
+                print(f"[skip] bitnet {scheme} {lang} already complete ({len(done)}/{n_limit})", flush=True)
                 continue
             print(f"[run] bitnet {scheme} {lang}: {len(todo)} todo (chunk={args.batch})", flush=True)
             for b0 in range(0, len(todo), args.batch):
@@ -196,11 +201,12 @@ def run_bitnet(args: argparse.Namespace) -> int:
                     done[w] = (f"w {w} {len(lps)} {nll:.9f}\n", "lp " + " ".join(f"{x:.9f}" for x in lps) + "\n")
                 write_sorted_scores(out_path, header, done, len(wins))
                 print(
-                    f"  bitnet {scheme:10s} {lang} {len(done):2d}/{len(wins)} t={time.time()-t0:.0f}s rss={rss_gb():.2f}GB",
+                    f"  bitnet {scheme:10s} {lang} {len(done):2d}/{n_limit} t={time.time()-t0:.0f}s rss={rss_gb():.2f}GB",
                     flush=True,
                 )
-            tot_nll = sum(float(done[w][0].split()[3]) for w in range(len(wins)))
-            tot_n = sum(int(done[w][0].split()[2]) for w in range(len(wins)))
+            scored_keys = sorted(done.keys())
+            tot_nll = sum(float(done[w][0].split()[3]) for w in scored_keys)
+            tot_n = sum(int(done[w][0].split()[2]) for w in scored_keys)
             print(
                 f"[done] bitnet {scheme:10s} {lang} ppl={math.exp(tot_nll / tot_n):.3f} "
                 f"t={time.time()-t0:.1f}s rss={rss_gb():.2f}GB peak={peak_gb():.2f}GB",
@@ -430,6 +436,8 @@ def main() -> int:
     ap.add_argument("--schemes", default="")
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--out-dir", default="")
+    ap.add_argument("--max-windows", type=int, default=0)
     ap.add_argument("--fresh", action="store_true")
     args = ap.parse_args()
 
