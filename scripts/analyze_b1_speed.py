@@ -164,8 +164,11 @@ def main() -> int:
     if "e2e_fair_v3" in valid_meta:
         e2e_rows = read_rows(B1_DIR / "e2e_fair_v3.csv")
     elif args.device == "rpi4":
-        for plen in (16, 128, 512):
-            sub_item = f"e2e_fair_pp{plen}"
+        for sub_item in (
+            "e2e_fair_pp16", "e2e_fair_tenzo_pp16", "e2e_fair_bitnet_pp16",
+            "e2e_fair_pp128", "e2e_fair_tenzo_pp128", "e2e_fair_bitnet_pp128",
+            "e2e_fair_pp512", "e2e_fair_tenzo_pp512", "e2e_fair_bitnet_pp512",
+        ):
             if sub_item in valid_meta:
                 e2e_rows.extend(read_rows(B1_DIR / f"{sub_item}.csv"))
     if e2e_rows:

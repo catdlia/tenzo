@@ -343,18 +343,23 @@ run_item() {
       hz=$(getconf CLK_TCK 2>/dev/null || echo 100)
 
       (
-        local sb sa bf
-        sb=$(read_host_busy_ticks)
         sleep 1
-        sa=$(read_host_busy_ticks)
-        bf=$(awk -v a="$sa" -v b="$sb" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(1.0*n*hz)}')
-        printf "%s %s %s %s %s\n" "$(date -Is)" "$(get_throttled_hex)" "$(get_temp_c)" "$(get_arm_mhz)" "$bf" >> "$sample_file"
         while true; do
-          sb="$sa"
+          local b0 b1 b1b b2 bf_pre bf_post bf_min thr_s tmp_s mhz_s
+          b0=$(read_host_busy_ticks)
+          sleep 0.2
+          b1=$(read_host_busy_ticks)
+          thr_s=$(get_throttled_hex)
+          tmp_s=$(get_temp_c)
+          mhz_s=$(get_arm_mhz)
+          b1b=$(read_host_busy_ticks)
+          sleep 0.2
+          b2=$(read_host_busy_ticks)
+          bf_pre=$(awk -v a="$b1" -v b="$b0" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(0.2*n*hz)}')
+          bf_post=$(awk -v a="$b2" -v b="$b1b" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(0.2*n*hz)}')
+          bf_min=$(awk -v x="$bf_pre" -v y="$bf_post" 'BEGIN{printf "%.4f", (x<y)?x:y}')
+          printf "%s %s %s %s %s %s %s\n" "$(date -Is)" "$thr_s" "$tmp_s" "$mhz_s" "$bf_min" "$bf_pre" "$bf_post" >> "$sample_file"
           sleep "$SAMPLE_SEC"
-          sa=$(read_host_busy_ticks)
-          bf=$(awk -v a="$sa" -v b="$sb" -v dt="$SAMPLE_SEC" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(dt*n*hz)}')
-          printf "%s %s %s %s %s\n" "$(date -Is)" "$(get_throttled_hex)" "$(get_temp_c)" "$(get_arm_mhz)" "$bf" >> "$sample_file"
         done
       ) &
       local mon_pid=$!
@@ -413,7 +418,7 @@ for line in pathlib.Path("$sample_file").read_text().splitlines():
     bfs.append(float(parts[4]) if len(parts) >= 5 else 1.0)
 temp_max = max(temps) if temps else float("$tc")
 freq_min_all = min(freqs) if freqs else 0.0
-loaded_freqs = [f for f, bf in zip(freqs, bfs) if bf >= 0.15]
+loaded_freqs = [f for f, bf in zip(freqs, bfs) if bf >= 0.20]
 loaded_n = len(loaded_freqs)
 freq_min = min(loaded_freqs) if loaded_n > 0 else freq_min_all
 wall_s = max(1e-6, (int("$t1_ns") - int("$t0_ns")) / 1e9)
