@@ -1,0 +1,12 @@
+Running as unit: run-p160424-i159698.scope; invocation ID: 51b08c89c2e24c8a89dae1817dc0603b
+Loading /home/illia/tenzo-refs/hf/eurollm-1.7b (bfloat16 + per-layer fp32 linear cache, threads=6)... rss=0.45GB
+[eurollm parity fp on fi w0] max_abs_lp_diff=6.199e-06
+[eurollm parity S3+s4r32 on fi w0] max_abs_lp_diff=5.722e-06
+[run] eurollm fp fi: 48 windows (chunk=24)
+  eurollm fp         fi 24/48 t=289s rss=3.48GB
+  eurollm fp         fi 48/48 t=566s rss=3.49GB
+[done] eurollm fp         fi nll=40559.487 tok=16893 t=566.4s rss=3.49GB peak=4.71GB
+[run] eurollm S3+s4r32 fi: 48 windows (chunk=24)
+  eurollm S3+s4r32   fi 24/48 t=981s rss=3.51GB
+  eurollm S3+s4r32   fi 48/48 t=1378s rss=3.46GB
+[done] eurollm S3+s4r32   fi nll=41238.127 tok=16893 t=1377.8s rss=3.46GB peak=4.74GB

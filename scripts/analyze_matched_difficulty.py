@@ -35,7 +35,7 @@ SETS = {
                     langs=["en", "de", "pl", "uk", "bg"], schemes=["S3_s4r32", "tenzo_int8"]),
     "flores11": dict(dir="results/2026-11-26_agent2/H2/scores",
                      models={"bitnet": "fp32", "eurollm": "fp"},
-                     langs=["en", "de", "pl", "uk", "bg", "fr", "cs", "hu", "el", "es"], schemes=["S3_s4r32"]),
+                     langs=["en", "de", "pl", "uk", "bg", "fr", "cs", "hu", "el", "es", "fi"], schemes=["S3_s4r32"]),
     "ntrex": dict(dir="results/2026-11-24-b_agent2/H4/scores",
                   models={"bitnet": "fp32", "eurollm": "fp"},
                   langs=["en", "uk"], schemes=["S3_s4r32", "S3_s4r128", "tenzo_int8"]),

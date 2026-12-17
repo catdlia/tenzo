@@ -1,0 +1,3 @@
+set,model,scheme,response,n_langs,n_windows,beta_logphi,beta_logphi_lo,beta_logphi_hi,beta_logkappa,beta_logkappa_lo,beta_logkappa_hi,corr_logphi_logkappa,vif,spearman_y_phi,spearman_y_kappa,fit_share,verdict
+flores11,bitnet,S3_s4r32,fragility,10,48,0.171937,0.0139227,0.348406,0.833616,0.685992,0.933391,0.613218,1.60266,0.733333,0.890909,1,both
+flores11,eurollm,S3_s4r32,fragility,10,48,-0.396451,-0.692388,0.0224129,0.820595,0.527594,0.980253,0.752993,2.30946,0.430303,0.575758,1,competence

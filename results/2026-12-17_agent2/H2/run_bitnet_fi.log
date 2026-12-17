@@ -1,0 +1,13 @@
+Running as unit: run-p156876-i146702.scope; invocation ID: c2d16a18590248fa8dfe2af56fc17986
+[bitnet parity fp32 on fi w0] max_abs_lp_diff=0.000e+00
+[kv_ptq] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[bitnet parity S3+s4r32 on fi w0] max_abs_lp_diff=0.000e+00
+[run] bitnet fp32 fi: 48 windows (chunk=24)
+  bitnet fp32       fi 24/48 t=550s rss=1.75GB
+  bitnet fp32       fi 48/48 t=1100s rss=1.76GB
+[done] bitnet fp32       fi nll=96548.998 tok=22629 t=1099.8s rss=1.76GB peak=2.49GB
+[kv_ptq] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[run] bitnet S3+s4r32 fi: 48 windows (chunk=24)
+  bitnet S3+s4r32   fi 24/48 t=1685s rss=1.94GB
+  bitnet S3+s4r32   fi 48/48 t=2275s rss=1.92GB
+[done] bitnet S3+s4r32   fi nll=97875.349 tok=22629 t=2275.5s rss=1.92GB peak=2.58GB

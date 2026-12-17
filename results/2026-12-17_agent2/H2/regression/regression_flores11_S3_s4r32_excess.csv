@@ -1,0 +1,3 @@
+set,model,scheme,response,n_langs,n_windows,beta_logphi,beta_logphi_lo,beta_logphi_hi,beta_logkappa,beta_logkappa_lo,beta_logkappa_hi,corr_logphi_logkappa,vif,spearman_y_phi,spearman_y_kappa,fit_share,verdict
+flores11,bitnet,S3_s4r32,excess,10,48,0.406282,0.17815,0.615453,0.629178,0.427346,0.788452,0.613218,1.60266,0.806061,0.793939,1,both
+flores11,eurollm,S3_s4r32,excess,10,48,0.076806,-0.23211,0.433684,0.544609,0.234947,0.759149,0.752993,2.30946,0.587879,0.6,1,competence
