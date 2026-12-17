@@ -36,7 +36,7 @@ def main() -> int:
     md: list[str] = [
         "# B1 Clean Idle Speed Benchmarks (`2026-11-26`)",
         "",
-        "- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3`, AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).",
+        "- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3` [2 P-cores × 2 HT], AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).",
         f"- **Completed valid items:** `{len(valid_meta)}/{len(summary_rows)}` (all on attempt `1`, `rc=0`).",
         "",
         "## 1. Runner Gate & Telemetry (`b1_summary.csv`, `valid` only)",
@@ -125,7 +125,7 @@ def main() -> int:
         rows = read_rows(B1_DIR / "e2e_fair_v3.csv")
         md += [
             "",
-            "## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp`, CPUs `0-3`, `threads=4`, `gen=128`, `n=5`)",
+            "## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp` `i2_s`, CPUs `0-3` [2 P-cores × 2 HT], `threads=4`, `gen=128`, `n=5`)",
             "",
             "| `prompt_len` | Engine | KV | `n` | `pp_tps` med [IQR] | `tg_tps` med [IQR] | `pg_tps` med [IQR] | RSS (MB) med |",
             "|---:|---|---|---:|---:|---:|---:|---:|",
@@ -141,14 +141,16 @@ def main() -> int:
                 mg, ig, _, _ = add_row("e2e_fair_v3", f"{eng}:{kv}:pp{plen}", "pg_tps", "tok/s", [float(r["pg_tps"]) for r in sel])
                 rss_vals = [float(r["rss_mb"]) for r in sel if r.get("rss_mb")]
                 rss_s = f"`{statistics.median(rss_vals):.1f}`" if rss_vals else "—"
+                eng_disp = "bitnet.cpp (i2_s)" if eng == "bitnet.cpp" else eng
+                kv_disp = f"KV {kv}" if eng == "bitnet.cpp" else kv
                 md.append(
-                    f"| {plen} | `{eng}` | `{kv}` | {len(sel)} | `{mp:.2f}` [`{ip:.2f}`] | "
+                    f"| {plen} | `{eng_disp}` | `{kv_disp}` | {len(sel)} | `{mp:.2f}` [`{ip:.2f}`] | "
                     f"`{mt:.2f}` [`{it:.2f}`] | `{mg:.2f}` [`{ig:.2f}`] | {rss_s} |"
                 )
                 groups.append((plen, eng, kv, mp, mt, mg))
         md.append("")
         md.append(
-            "- *Note:* In `e2e_fair_v3`, `tenzo` uses token-by-token prefill (`prefill` default) while `--prefill batched` raises `pp_tps` to `~50–54 tok/s` (Table 3 above); `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`)."
+            "- *Note (protocol & B2 LM-head attribution):* Tenzo decodes `24.5` tok/s (`int8_fused`) vs `14.9` (`14.86`) tok/s in `bitnet.cpp` with its released `i2_s` model (`KV q8_0`, `@pp=128`); prefill is at parity (`~51–54` vs `~47–54` tok/s when Tenzo uses `--prefill batched`, Table 3 above; Table 4 uses Tenzo's token-by-token default). Of the `1.65x` decode ratio (`~1.4x`, specifically `1.18` vs `0.85` GB read/token = `1.39x`), most comes from Tenzo storing the tied LM head in INT8 (`328` MB, `+0.3%` PPL) whereas `bitnet.cpp`'s GGUF keeps `token_embd.weight` in F16 (`657` MB) — not from ternary kernels being `1.65x` faster (see `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`). `f16`/`q8_0` on `bitnet.cpp` rows refers solely to KV-cache dtype; `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`)."
         )
 
     # 4. Decode KV modes

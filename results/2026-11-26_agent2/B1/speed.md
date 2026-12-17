@@ -1,6 +1,6 @@
 # B1 Clean Idle Speed Benchmarks (`2026-11-26`)
 
-- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3`, AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).
+- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3` [2 P-cores × 2 HT], AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).
 - **Completed valid items:** `6/6` (all on attempt `1`, `rc=0`).
 
 ## 1. Runner Gate & Telemetry (`b1_summary.csv`, `valid` only)
@@ -36,24 +36,24 @@
 | `pp=512` | `batched` | 10 | `50.75` [`0.55`] | `22.90` [`0.43`] |
 | `pp=512` | **`batched / sequential` speedup** | — | **`1.45×`** | `0.98×` |
 
-## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp`, CPUs `0-3`, `threads=4`, `gen=128`, `n=5`)
+## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp` `i2_s`, CPUs `0-3` [2 P-cores × 2 HT], `threads=4`, `gen=128`, `n=5`)
 
 | `prompt_len` | Engine | KV | `n` | `pp_tps` med [IQR] | `tg_tps` med [IQR] | `pg_tps` med [IQR] | RSS (MB) med |
 |---:|---|---|---:|---:|---:|---:|---:|
 | 16 | `tenzo` | `fp32` | 5 | `34.01` [`1.77`] | `22.41` [`0.84`] | `23.19` [`0.96`] | `1022.4` |
 | 16 | `tenzo` | `int8_fused` | 5 | `34.71` [`0.50`] | `22.55` [`0.09`] | `23.43` [`0.06`] | `911.5` |
-| 16 | `bitnet.cpp` | `f16` | 5 | `45.01` [`3.51`] | `14.58` [`0.22`] | `15.74` [`0.15`] | — |
-| 16 | `bitnet.cpp` | `q8_0` | 5 | `43.27` [`4.39`] | `14.99` [`0.08`] | `16.26` [`0.10`] | — |
+| 16 | `bitnet.cpp (i2_s)` | `KV f16` | 5 | `45.01` [`3.51`] | `14.58` [`0.22`] | `15.74` [`0.15`] | — |
+| 16 | `bitnet.cpp (i2_s)` | `KV q8_0` | 5 | `43.27` [`4.39`] | `14.99` [`0.08`] | `16.26` [`0.10`] | — |
 | 128 | `tenzo` | `fp32` | 5 | `36.42` [`0.33`] | `24.67` [`0.04`] | `29.41` [`0.20`] | `1022.1` |
 | 128 | `tenzo` | `int8_fused` | 5 | `36.92` [`0.22`] | `24.50` [`0.07`] | `29.45` [`0.04`] | `911.2` |
-| 128 | `bitnet.cpp` | `f16` | 5 | `53.01` [`0.96`] | `14.73` [`0.05`] | `23.20` [`0.06`] | — |
-| 128 | `bitnet.cpp` | `q8_0` | 5 | `53.95` [`0.98`] | `14.86` [`0.09`] | `23.44` [`0.15`] | — |
+| 128 | `bitnet.cpp (i2_s)` | `KV f16` | 5 | `53.01` [`0.96`] | `14.73` [`0.05`] | `23.20` [`0.06`] | — |
+| 128 | `bitnet.cpp (i2_s)` | `KV q8_0` | 5 | `53.95` [`0.98`] | `14.86` [`0.09`] | `23.44` [`0.15`] | — |
 | 512 | `tenzo` | `fp32` | 5 | `34.11` [`0.32`] | `22.53` [`0.32`] | `30.93` [`0.60`] | `1023.0` |
 | 512 | `tenzo` | `int8_fused` | 5 | `35.53` [`0.27`] | `23.14` [`0.17`] | `32.09` [`0.11`] | `911.3` |
-| 512 | `bitnet.cpp` | `f16` | 5 | `48.44` [`0.85`] | `14.62` [`0.16`] | `32.65` [`0.46`] | — |
-| 512 | `bitnet.cpp` | `q8_0` | 5 | `47.29` [`0.79`] | `14.76` [`0.19`] | `32.31` [`0.06`] | — |
+| 512 | `bitnet.cpp (i2_s)` | `KV f16` | 5 | `48.44` [`0.85`] | `14.62` [`0.16`] | `32.65` [`0.46`] | — |
+| 512 | `bitnet.cpp (i2_s)` | `KV q8_0` | 5 | `47.29` [`0.79`] | `14.76` [`0.19`] | `32.31` [`0.06`] | — |
 
-- *Note:* In `e2e_fair_v3`, `tenzo` uses token-by-token prefill (`prefill` default) while `--prefill batched` raises `pp_tps` to `~50–54 tok/s` (Table 3 above); `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`).
+- *Note (protocol & B2 LM-head attribution):* Tenzo decodes `24.5` tok/s (`int8_fused`) vs `14.9` (`14.86`) tok/s in `bitnet.cpp` with its released `i2_s` model (`KV q8_0`, `@pp=128`); prefill is at parity (`~51–54` vs `~47–54` tok/s when Tenzo uses `--prefill batched`, Table 3 above; Table 4 uses Tenzo's token-by-token default). Of the `1.65x` decode ratio (`~1.4x`, specifically `1.18` vs `0.85` GB read/token = `1.39x`), most comes from Tenzo storing the tied LM head in INT8 (`328` MB, `+0.3%` PPL) whereas `bitnet.cpp`'s GGUF keeps `token_embd.weight` in F16 (`657` MB) — not from ternary kernels being `1.65x` faster (see `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`). `f16`/`q8_0` on `bitnet.cpp` rows refers solely to KV-cache dtype; `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`).
 
 ## 5. KV-Mode Throughput Comparison (`tenzo-inference --prefill batched -c 1024`, `tg=128`, `n=3` reps)
 

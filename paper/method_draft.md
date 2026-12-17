@@ -1,6 +1,6 @@
 # Method and experimental setup — draft 0 (coordinator, 2026-11-25)
 
-_Prose draft for the Method / Setup sections. It only describes procedures that already exist in the repository (paths given) and contains no result numbers. Results enter through `results/paper/claims.md` IDs. `[TODO]` marks experiments still running; `[check]` marks facts to verify against the primary source before submission._
+_Prose draft for the Method / Setup sections. It only describes procedures that already exist in the repository (paths given) and contains no result numbers. Results enter through `results/paper/claims.md` IDs. `[TODO]` marks deferred checks; `[check]` marks facts to verify against the primary source before submission._
 
 ## 3.1 Models
 
@@ -8,11 +8,10 @@ _Prose draft for the Method / Setup sections. It only describes procedures that 
   - We do not evaluate it through an inference engine. Instead we use an independent fp32 re-implementation written from the Hugging Face model code ("golden", `tools/reference/golden_bitnet.py`).
   - The golden reproduces HF's bf16 implementation up to bf16 rounding on first-step logits [claim T28; `[check]` the exact agreement numbers before quoting them].
   - All KV-quantization effects for BitNet are measured inside this reference.
-- **Full-precision comparison models.** EuroLLM-1.7B and Qwen2.5-1.5B, run with HF transformers.
-  - A patched eager-attention function receives post-RoPE K and V and applies the same quantizers as the golden path (`tools/reference/second_model_kv.py`).
-  - Compute is fp32 from the bf16 checkpoints.
-  - A check is run that the patch without quantization reproduces HF's own eager attention (`--check-windows`).
-  - `[TODO]` SmolLM2-1.7B (`tokenizer.json` fertility check done `[2026-11-26-H4-tok]`; weights run pending — `NTREX-24` will require aligned EN/UK sentence trimming to fit `ctx=2048`).
+- **Full-precision comparison models.** EuroLLM-1.7B (`head_dim=64`), Qwen2.5-1.5B (`head_dim=128`), and SmolLM2-1.7B (`head_dim=64`), run with HF transformers (`bfloat16` checkpoint -> per-layer `float32` compute in `tools/reference/second_model_kv.py`).
+  - A patched eager-attention function receives post-RoPE K and V and applies the same quantizers as the golden path, with Hadamard dimension parametrized dynamically by `head_dim` (`tools/reference/kv_ptq.py` [fee0246]).
+  - A check is run that the patch without quantization reproduces HF's own eager attention (`max_abs_lp_diff`, B=1 parity).
+  - SmolLM2-1.7B evaluated on FLORES-32 at `ctx=1024` (`[2026-12-17-H4]`); `[TODO: SmolLM2 NTREX-24 deferred due to ~10–14 h CPU runtime past 08:30 cutoff, requiring aligned sentence trimming to fit ctx=2048]`.
 
 ## 3.2 KV-cache quantization
 
@@ -32,7 +31,7 @@ All schemes act on post-RoPE keys and on values, per layer and KV head, on vecto
   - S13: K as asymmetric INT4 with g = 32; V as least-squares-optimal ternary with rotation.
   - K-only and V-only variants, in which the other tensor stays INT8.
   - S3 restricted to one third of the layers.
-  - `[TODO T51]` V with 2-bit or 4-bit codes while K stays ternary.
+  - V with 2-bit, 3-bit, or 4-bit asymmetric g=32 + Hadamard (`S3V2/S3V3/S3V4`) while K stays ternary (`S3V4` matches `S13` bits per element exactly `[2026-12-17-H3]`).
 - **Effective bits.** Bits per element are (n₈·8.125 + (T − n₈)·b)/T, where n₈ is the number of INT8 positions (sinks plus active recent slots) and b the bits of the main scheme (`[check]` `tools/reference/kv_ptq.py` also includes `fp16` zero-points for asymmetric schemes (`int2_rot`, `int4_g32`, `S13`) and accounts for the trailing incomplete group `incomplete_group_mask`, keeping average `15.5` tokens in INT8). We report them at a standardized context of 512 and asymptotically (T → ∞).
 - **Engine check.** The same S3+s4r32 scheme is implemented in the Tenzo C++ runtime (`ternary_rot`). There it reproduces the simulator: the confidence interval of the PPL ratio contains 1 at contexts 512 and 2048 [claims 2026-11-23-H1-eng, 2026-11-23-H3].
 
@@ -50,7 +49,7 @@ Comparing per-token NLL across languages is confounded by tokenization and by te
 - **FLORES-200 devtest.**
   - Windows are runs of consecutive sentences. Sentences are added while the longest tokenization of the window, across all models of the comparison, stays at or below 511 scored tokens (`[check]` `H2` reuses `flores5_meta.json` boundaries and evaluates `10` languages under `<= 1023` scored tokens, reaching `605` BitNet / `523` EuroLLM tokens on high-fertility languages).
   - Each window has identical content in every language and for every model.
-  - Two sets: 32 EN/UK windows (three tokenizers), and 48 windows over sentences 209–633 for en, de, pl, uk, bg (`+ fr, cs, hu, el, es` completed in `[2026-11-26-H2]`; `[TODO]` `+ fi`).
+  - Two sets: 32 EN/UK windows (three tokenizers), and 48 windows over sentences 209–633 for all 11 languages: en, de, pl, uk, bg (`2026-11-24-b-H3`), fr, cs, hu, el, es (`2026-11-26-H2`), and fi (`2026-12-17-H2-fi`).
 - **NTREX-128** (newstest2019 EN→UK). 24 complete articles of at most 1023 tokens: coherent long-form text rather than sentence concatenations.
 - **Leakage control.** Every evaluation window shares no 32-gram with the calibration windows or with any other evaluation set. Raw text is not redistributed; scripts rebuild the windows from the official archives (sha256 recorded).
 
@@ -84,6 +83,6 @@ On parallel text, totals over the same content are directly comparable across la
 
 ## 3.6 Scope
 
-- We measure next-token NLL only; no downstream task accuracy (`[TODO]` a long-context multilingual check, e.g. OneRuler `[check]`).
+- We measure next-token NLL only; no downstream task accuracy (`[TODO: downstream long-context or parallel QA check, e.g. OneRuler, not run]`).
 - All quantization is post-training: no KV-aware fine-tuning.
-- Evaluated models: one ternary model and two (`[TODO]` three — `SmolLM2-1.7B` weights pending; `[check]` multilingual set is `10` FLORES languages completed in `[2026-11-26-H2]` rather than `5` / `11`) full-precision models of 1.5–2B parameters.
+- Evaluated models: one ternary model and three full-precision models of 1.5–2B parameters (`SmolLM2-1.7B` evaluated on FLORES-32 in `[2026-12-17-H4]`; multilingual FLORES set spans all `11` languages `[2026-12-17-H2-fi]`).

@@ -12,7 +12,7 @@
 
 WikiText-2: 16 x 511 scored tokens; Kobza Ukrainian: 8 x 511. Golden fp32 PPL: 19.07 (EN), 141.9 (UK). Deterministic (load-independent); computed in session with results/2026-11-19_overnight/meta.txt.
 
-<sub>Source: `results/2026-11-19_overnight/ppl_kv_v2.csv`, `results/2026-11-19_overnight/ppl_kv_v2_uk.csv`, `results/2026-11-20_overnight/part2/ppl_ternary_rot/ternary_rot.txt`, `results/2026-11-20_overnight/part2/ppl_ternary_rot_uk/ternary_rot.txt`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-19_overnight/ppl_kv_v2.csv`, `results/2026-11-19_overnight/ppl_kv_v2_uk.csv`, `results/2026-11-20_overnight/part2/ppl_ternary_rot/ternary_rot.txt`, `results/2026-11-20_overnight/part2/ppl_ternary_rot_uk/ternary_rot.txt`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### Ternary-KV post-training quantization, screening on 4 windows per language (rounds r1, r2)
 
@@ -39,7 +39,7 @@ WikiText-2: 16 x 511 scored tokens; Kobza Ukrainian: 8 x 511. Golden fp32 PPL: 1
 
 dPPL is relative to golden fp32-KV on the same 4 windows (no CI at 4 windows; full-set results in the next table). Bits include fp16 scales and the INT8 windows (tools/reference/kv_ptq.py).
 
-<sub>Source: `results/2026-11-19_overnight/kv_ptq/screen4`, `results/2026-11-19_overnight/kv_ptq/final_uk8`, `results/2026-11-20_overnight/kv_ptq2/screen_en4`, `results/2026-11-20_overnight/kv_ptq2/screen_uk4`, `results/reference/golden/nll_golden_float32.txt`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-19_overnight/kv_ptq/screen4`, `results/2026-11-19_overnight/kv_ptq/final_uk8`, `results/2026-11-20_overnight/kv_ptq2/screen_en4`, `results/2026-11-20_overnight/kv_ptq2/screen_uk4`, `results/reference/golden/nll_golden_float32.txt`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### Full-set results of the best ternary-KV schemes (16 EN + 32 UK windows), incl. calibration
 
@@ -52,7 +52,7 @@ dPPL is relative to golden fp32-KV on the same 4 windows (no CI at 4 windows; fu
 
 Source rows are produced by scripts/analyze_kv_calib.py (paired bootstrap over windows).
 
-<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### Language disparity of KV quantization: dNLL per token and the difficulty-adjusted Ukrainian effect
 
@@ -69,7 +69,7 @@ Source rows are produced by scripts/analyze_kv_calib.py (paired bootstrap over w
 
 c_UK: coefficient of the UK indicator in dNLL = a + b*NLL0 + c*UK over windows of both languages (scripts/analyze_kv_calib.py). The base NLL ranges of the two languages hardly overlap, so c_UK is an adjusted group difference, not a per-window causal effect.
 
-<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`, `results/2026-11-20_overnight/part2/second_model.csv`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`, `results/2026-11-20_overnight/part2/second_model.csv`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### Parallel-corpus EN vs UK KV-quantization disparity R (pooled Sum(dNLL)/Sum(B) convention)
 
@@ -84,6 +84,11 @@ c_UK: coefficient of the UK indicator in dNLL = a + b*NLL0 + c*UK over windows o
 | FLORES-32 | Qwen2.5-1.5B | tenzo_int8 | 32 | +1.36% | +5.05% | +3.69 [+2.92, +4.49] |
 | FLORES-32 | Qwen2.5-1.5B | S3_s4r32 | 32 | +22.70% (mean +22.53%) | +54.26% (mean +54.52%) | +31.56 [+27.12, +35.95] (mean +31.99) |
 | FLORES-32 | Qwen2.5-1.5B | S13_s4r32 | 32 | +108.72% (mean +109.47%) | +145.78% (mean +147.03%) | +37.07 [+26.97, +47.00] (mean +37.56) |
+| FLORES-32 (H4) | SmolLM2-1.7B | tenzo_int8 | 32 | +0.03% | +0.07% | +0.04 [-0.02, +0.09] |
+| FLORES-32 (H4) | SmolLM2-1.7B | S3_s4r32 | 32 | +1.24% | +8.86% | +7.63 [+6.75, +8.56] |
+| FLORES-32 (T51) | BitNet-b1.58-2B-4T | S3V2_s4r32 | 32 | +0.22% | +1.31% | +1.09 [+0.66, +1.55] |
+| FLORES-32 (T51) | BitNet-b1.58-2B-4T | S3V3_s4r32 | 32 | +0.04% | +0.62% | +0.58 [+0.24, +0.93] |
+| FLORES-32 (T51) | BitNet-b1.58-2B-4T | S3V4_s4r32 | 32 | +0.01% | +0.50% | +0.50 [+0.14, +0.85] |
 | NTREX-24 | BitNet-b1.58-2B-4T | tenzo_int8 | 24 | +0.01% | +0.02% | +0.01 [-0.05, +0.07] |
 | NTREX-24 | BitNet-b1.58-2B-4T | S3_s4r32 | 24 | +1.90% | +3.41% | +1.51 [+1.06, +2.01] |
 | NTREX-24 | BitNet-b1.58-2B-4T | S3_s4r128 | 24 | +1.02% | +1.85% | +0.83 [+0.49, +1.19] |
@@ -99,30 +104,32 @@ c_UK: coefficient of the UK indicator in dNLL = a + b*NLL0 + c*UK over windows o
 
 Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w), matching H3-multilang and H4-NTREX. Where pooled differs from window-mean (mean_w(dNLL_w/B_w)) by > 0.1 pp, both values are shown; 95% CIs use 10,000 paired window-bootstrap replicates (seed 0).
 
-<sub>Source: `results/2026-11-24_agent2/H3`, `results/2026-11-24-b_agent2/H4`, `results/2026-11-24-b_agent2/H1`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-24_agent2/H3`, `results/2026-12-17_agent2/H4`, `results/2026-12-17_agent2/H3`, `results/2026-11-24-b_agent2/H4`, `results/2026-11-24-b_agent2/H1`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
-### Multilingual parallel FLORES-200 disparity R vs EN across 9 non-English languages (N=48 windows)
+### Multilingual parallel FLORES-200 disparity R vs EN across 10 non-English languages (N=48 windows)
 
 | corpus | model | lang | scheme | windows | EN rel | lang rel | R = rel_L - rel_EN (pp) [95% CI] |
 |---|---|---|---|---|---|---|---|
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | de | S3_s4r32 | 48 | -0.34% | +1.14% | +1.48 [+0.81, +2.46] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | pl | S3_s4r32 | 48 | -0.34% | +1.59% | +1.93 [+1.30, +2.89] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | uk | S3_s4r32 | 48 | -0.34% | +1.57% | +1.91 [+1.21, +2.92] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | bg | S3_s4r32 | 48 | -0.34% | +1.98% | +2.32 [+1.67, +3.27] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | fr | S3_s4r32 | 48 | -0.34% | +1.13% | +1.47 [+0.90, +2.33] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | cs | S3_s4r32 | 48 | -0.34% | +1.20% | +1.53 [+0.89, +2.49] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | hu | S3_s4r32 | 48 | -0.34% | +1.52% | +1.86 [+1.20, +2.83] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | el | S3_s4r32 | 48 | -0.34% | +1.94% | +2.27 [+1.61, +3.21] |
-| FLORES-10 (H2) | BitNet-b1.58-2B-4T | es | S3_s4r32 | 48 | -0.34% | +1.09% | +1.43 [+0.78, +2.34] (mean +1.32) |
-| FLORES-10 (H2) | EuroLLM-1.7B | de | S3_s4r32 | 48 | +0.64% | +0.93% | +0.29 [+0.07, +0.50] |
-| FLORES-10 (H2) | EuroLLM-1.7B | pl | S3_s4r32 | 48 | +0.64% | +0.92% | +0.27 [-0.02, +0.56] |
-| FLORES-10 (H2) | EuroLLM-1.7B | uk | S3_s4r32 | 48 | +0.64% | +1.20% | +0.56 [+0.32, +0.79] |
-| FLORES-10 (H2) | EuroLLM-1.7B | bg | S3_s4r32 | 48 | +0.64% | +1.64% | +1.00 [+0.72, +1.28] |
-| FLORES-10 (H2) | EuroLLM-1.7B | fr | S3_s4r32 | 48 | +0.64% | +0.94% | +0.30 [+0.01, +0.56] |
-| FLORES-10 (H2) | EuroLLM-1.7B | cs | S3_s4r32 | 48 | +0.64% | +0.81% | +0.17 [-0.11, +0.45] |
-| FLORES-10 (H2) | EuroLLM-1.7B | hu | S3_s4r32 | 48 | +0.64% | +1.24% | +0.59 [+0.24, +0.92] |
-| FLORES-10 (H2) | EuroLLM-1.7B | el | S3_s4r32 | 48 | +0.64% | +1.17% | +0.52 [+0.21, +0.85] |
-| FLORES-10 (H2) | EuroLLM-1.7B | es | S3_s4r32 | 48 | +0.64% | +0.64% | -0.00 [-0.25, +0.24] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | de | S3_s4r32 | 48 | -0.34% | +1.14% | +1.48 [+0.81, +2.46] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | pl | S3_s4r32 | 48 | -0.34% | +1.59% | +1.93 [+1.30, +2.89] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | uk | S3_s4r32 | 48 | -0.34% | +1.57% | +1.91 [+1.21, +2.92] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | bg | S3_s4r32 | 48 | -0.34% | +1.98% | +2.32 [+1.67, +3.27] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | fr | S3_s4r32 | 48 | -0.34% | +1.13% | +1.47 [+0.90, +2.33] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | cs | S3_s4r32 | 48 | -0.34% | +1.20% | +1.53 [+0.89, +2.49] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | hu | S3_s4r32 | 48 | -0.34% | +1.52% | +1.86 [+1.20, +2.83] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | el | S3_s4r32 | 48 | -0.34% | +1.94% | +2.27 [+1.61, +3.21] |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | es | S3_s4r32 | 48 | -0.34% | +1.09% | +1.43 [+0.78, +2.34] (mean +1.32) |
+| FLORES-11 (H2) | BitNet-b1.58-2B-4T | fi | S3_s4r32 | 48 | -0.34% | +1.37% | +1.71 [+1.05, +2.68] |
+| FLORES-11 (H2) | EuroLLM-1.7B | de | S3_s4r32 | 48 | +0.64% | +0.93% | +0.29 [+0.07, +0.50] |
+| FLORES-11 (H2) | EuroLLM-1.7B | pl | S3_s4r32 | 48 | +0.64% | +0.92% | +0.27 [-0.02, +0.56] |
+| FLORES-11 (H2) | EuroLLM-1.7B | uk | S3_s4r32 | 48 | +0.64% | +1.20% | +0.56 [+0.32, +0.79] |
+| FLORES-11 (H2) | EuroLLM-1.7B | bg | S3_s4r32 | 48 | +0.64% | +1.64% | +1.00 [+0.72, +1.28] |
+| FLORES-11 (H2) | EuroLLM-1.7B | fr | S3_s4r32 | 48 | +0.64% | +0.94% | +0.30 [+0.01, +0.56] |
+| FLORES-11 (H2) | EuroLLM-1.7B | cs | S3_s4r32 | 48 | +0.64% | +0.81% | +0.17 [-0.11, +0.45] |
+| FLORES-11 (H2) | EuroLLM-1.7B | hu | S3_s4r32 | 48 | +0.64% | +1.24% | +0.59 [+0.24, +0.92] |
+| FLORES-11 (H2) | EuroLLM-1.7B | el | S3_s4r32 | 48 | +0.64% | +1.17% | +0.52 [+0.21, +0.85] |
+| FLORES-11 (H2) | EuroLLM-1.7B | es | S3_s4r32 | 48 | +0.64% | +0.64% | -0.00 [-0.25, +0.24] |
+| FLORES-11 (H2) | EuroLLM-1.7B | fi | S3_s4r32 | 48 | +0.64% | +1.67% | +1.03 [+0.72, +1.36] |
 | FLORES-5 (H3b) | BitNet-b1.58-2B-4T | de | S3_s4c120 | 48 | -0.21% | +1.07% | +1.28 [+0.64, +2.23] |
 | FLORES-5 (H3b) | BitNet-b1.58-2B-4T | pl | S3_s4c120 | 48 | -0.21% | +1.29% | +1.50 [+0.90, +2.44] |
 | FLORES-5 (H3b) | BitNet-b1.58-2B-4T | uk | S3_s4c120 | 48 | -0.21% | +1.30% | +1.51 [+0.84, +2.48] |
@@ -134,7 +141,7 @@ Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w), matching H3-multila
 
 Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w). Cells where |R_pooled - R_mean| > 0.1 pp show both values; 95% CIs use 10,000 paired window-bootstrap replicates (seed 0).
 
-<sub>Source: `results/2026-11-26_agent2/H2`, `results/2026-11-24-b_agent2/H3b`, `results/2026-11-24-b_agent2/H3`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-26_agent2/H2`, `results/2026-12-17_agent2/H2`, `results/2026-11-24-b_agent2/H3b`, `results/2026-11-24-b_agent2/H3`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### First-step logit parity of the engine (7 prompts); gates: cosine > 0.999 and max_abs <= 0.25
 
@@ -150,7 +157,7 @@ Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w). Cells where |R_pool
 
 The last row compares the two references with each other: the max_abs gate is not met even there.
 
-<sub>Source: `results/2026-11-19_overnight/parity_v2/parity_fp32.json`, `results/2026-11-19_overnight/parity_v2/parity_int8_fused.json`, `results/2026-11-19_overnight/parity_v2/parity_tl1_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-19_overnight/parity_v2/parity_fp32.json`, `results/2026-11-19_overnight/parity_v2/parity_int8_fused.json`, `results/2026-11-19_overnight/parity_v2/parity_tl1_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86.</sub>
 
 ### Clean-machine CPU speed benchmarks on Intel i3-1215U (6/6 valid items, B1)
 
@@ -166,16 +173,16 @@ The last row compares the two references with each other: the max_abs gate is no
 | ab_prefill_pp512 | batched | 10 | 50.75 [0.55] | 22.90 [0.42] | - | load0=0.90, fcpu=0.1190, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:fp32:pp16 | 5 | 34.01 [1.77] | 22.41 [0.84] | 23.19 [0.96] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:int8_fused:pp16 | 5 | 34.71 [0.50] | 22.55 [0.09] | 23.43 [0.06] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:f16:pp16 | 5 | 45.01 [3.51] | 14.58 [0.22] | 15.74 [0.15] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:q8_0:pp16 | 5 | 43.27 [4.39] | 14.99 [0.08] | 16.26 [0.10] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV f16, pp16) | 5 | 45.01 [3.51] | 14.58 [0.22] | 15.74 [0.15] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV q8_0, pp16) | 5 | 43.27 [4.39] | 14.99 [0.08] | 16.26 [0.10] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:fp32:pp128 | 5 | 36.42 [0.33] | 24.67 [0.04] | 29.41 [0.20] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:int8_fused:pp128 | 5 | 36.92 [0.22] | 24.50 [0.07] | 29.45 [0.04] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:f16:pp128 | 5 | 53.01 [0.96] | 14.73 [0.05] | 23.20 [0.06] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:q8_0:pp128 | 5 | 53.95 [0.98] | 14.86 [0.10] | 23.44 [0.15] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV f16, pp128) | 5 | 53.01 [0.96] | 14.73 [0.05] | 23.20 [0.06] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV q8_0, pp128) | 5 | 53.95 [0.98] | 14.86 [0.10] | 23.44 [0.15] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:fp32:pp512 | 5 | 34.11 [0.32] | 22.53 [0.32] | 30.93 [0.60] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | e2e_fair_v3 | tenzo:int8_fused:pp512 | 5 | 35.53 [0.27] | 23.14 [0.17] | 32.09 [0.11] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:f16:pp512 | 5 | 48.44 [0.85] | 14.62 [0.16] | 32.65 [0.46] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
-| e2e_fair_v3 | bitnet.cpp:q8_0:pp512 | 5 | 47.29 [0.79] | 14.76 [0.19] | 32.31 [0.06] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV f16, pp512) | 5 | 48.44 [0.85] | 14.62 [0.16] | 32.65 [0.46] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
+| e2e_fair_v3 | bitnet.cpp (i2_s, KV q8_0, pp512) | 5 | 47.29 [0.79] | 14.76 [0.19] | 32.31 [0.06] | load0=0.79, fcpu=0.1399, powersave, ac=1 |
 | decode_kv_modes | int8_fused:pp128 | 3 | 54.80 [9.25] | 24.60 [2.25] | - | load0=0.87, fcpu=0.1140, powersave, ac=1 |
 | decode_kv_modes | tl1_fused:pp128 | 3 | 54.50 [9.65] | 24.30 [2.85] | - | load0=0.87, fcpu=0.1140, powersave, ac=1 |
 | decode_kv_modes | ternary_rot:pp128 | 3 | 53.70 [0.90] | 24.20 [0.10] | - | load0=0.87, fcpu=0.1140, powersave, ac=1 |
@@ -185,6 +192,6 @@ The last row compares the two references with each other: the max_abs gate is no
 | decode_kv_modes | ternary_rot:pp512 | 3 | 50.10 [0.30] | 22.20 [0.25] | - | load0=0.87, fcpu=0.1140, powersave, ac=1 |
 | decode_kv_modes | ternary_rot_alpha:pp512 | 3 | 50.00 [0.35] | 22.20 [0.00] | - | load0=0.87, fcpu=0.1140, powersave, ac=1 |
 
-Medians [IQR] over n valid repetitions from tenzo-b1.service; filtered strictly to status==valid and rc==0 (load1_before < 1.0, foreign_cpu_mean < 0.15 on E-cores cpu4..7, governor=powersave, AC=1).
+Medians [IQR] over n valid repetitions from tenzo-b1.service (pinned CPUs 0-3 = 2 P-cores x 2 HT; filtered strictly to status==valid and rc==0, load1_before < 1.0, foreign_cpu_mean < 0.15 on E-cores cpu4..7, governor=powersave, AC=1).
 
-<sub>Source: `results/2026-11-26_agent2/B1/b1_summary.csv`, `results/2026-11-26_agent2/B1/speed_summary.csv`. Commit 486d2df (+uncommitted changes), generated 2026-11-26 08:56 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.48 1.87 3.22.</sub>
+<sub>Source: `results/2026-11-26_agent2/B1/b1_summary.csv`, `results/2026-11-26_agent2/B1/speed_summary.csv`, `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`. Commit 42e4076 (+uncommitted changes), generated 2026-12-17 07:31 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.38 3.11 3.86. bitnet.cpp rows use the released i2_s model (f16/q8_0 denotes KV-cache dtype). Decode comparison (Tenzo int8_fused 24.50 vs bitnet.cpp i2_s KV q8_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): ~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3% PPL) vs bitnet.cpp's F16 tied token_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md).</sub>

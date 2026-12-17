@@ -1,0 +1,37 @@
+== python3 scripts/analyze_matched_difficulty.py
+   ok
+== python3 scripts/plot_matched_difficulty.py
+   ok
+== python3 scripts/analyze_disparity_decomposition.py
+   ok
+== python3 scripts/plot_disparity_decomposition.py
+   ok
+== python3 scripts/analyze_iso_loss_bits.py
+   ok
+== python3 scripts/plot_iso_loss_bits.py
+   ok
+== python3 scripts/analyze_ntrex_slot_ratio.py
+   ok
+== python3 scripts/analyze_fertility_vs_competence.py --set flores5 --response R
+   ok
+== python3 scripts/analyze_fertility_vs_competence.py --set flores5 --response ratio_lt4
+   ok
+== python3 scripts/analyze_fertility_vs_competence.py --set flores5 --response fragility
+   ok
+== python3 scripts/analyze_h3_flores.py
+   ok
+== python3 scripts/analyze_h3_multilang.py
+   ok
+== python3 scripts/analyze_h3b_char_window.py
+   ok
+== python3 scripts/analyze_h4_ntrex.py
+   ok
+== python3 scripts/analyze_h1b_ctx2048.py
+   ok
+== python3 scripts/run_h1_char_window.py --analyze-only
+   ok
+== python3 scripts/analyze_disparity_bpc.py
+   ok
+== python3 scripts/build_paper_tables.py
+   ok
+failures: 0

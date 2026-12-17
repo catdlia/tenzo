@@ -75,4 +75,4 @@ Dataset: `FLORES-200 devtest` (`N = 32` paired windows, sentences `0..208`, `max
 ### Reproducibility & Metadata
 - Prepare windows: `python3 scripts/prepare_h3_flores.py` -> `results/2026-11-24_agent2/H3/flores_windows_meta.json`.
 - Score models: `python3 scripts/run_h3_flores.py --model {bitnet,eurollm,qwen} --batch 32` (layer-major unpadded `0.000e+00` vs `B=1`, under `MemoryMax=4G` BitNet / `6G` HF).
-- Analyze: `python3 scripts/analyze_h3_flores.py` (`commit 1cdb632`, governor `powersave`, `n_boot=10000`, paired by window index, `seed=0`).
+- Analyze: `python3 scripts/analyze_h3_flores.py` (`commit 42e4076`, governor `powersave`, `n_boot=10000`, paired by window index, `seed=0`).

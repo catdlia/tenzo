@@ -19,9 +19,19 @@
    "results/2026-11-24-b_agent2/H3b/scores"
   ],
   [
+   "flores11",
+   "results/2026-11-26_agent2/H2/scores",
+   "results/2026-11-26_agent2/H2/scores"
+  ],
+  [
    "ntrex",
    "results/2026-11-24-b_agent2/H4/scores",
    "results/2026-11-24-b_agent2/H4/scores"
+  ],
+  [
+   "flores32",
+   "results/2026-12-17_agent2/H4/scores",
+   "results/2026-12-17_agent2/H4/scores"
   ]
  ]
 }

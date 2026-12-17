@@ -65,4 +65,4 @@
 
 ### Reproducibility & Metadata
 - Command: `systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0 -- nice -n 19 ionice -c3 python3 scripts/run_h1_char_window.py`
-- `commit 82eabdc`, governor `powersave`, `n_boot=10000`, paired by window index, `seed=0`.
+- `commit 42e4076`, governor `powersave`, `n_boot=10000`, paired by window index, `seed=0`.

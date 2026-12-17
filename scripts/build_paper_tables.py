@@ -284,6 +284,22 @@ def t_parallel_en_uk():
                 srcs.extend(files)
                 n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
                 rows.append(["FLORES-32", model_label, scheme, n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
+    # FLORES-32 H4 SmolLM2-1.7B control
+    h4_dir = ROOT / "results/2026-12-17_agent2/H4/scores/smollm2"
+    for scheme in ("tenzo_int8", "S3_s4r32"):
+        files = [h4_dir / "fp_en.txt", h4_dir / f"{scheme}_en.txt", h4_dir / "fp_uk.txt", h4_dir / f"{scheme}_uk.txt"]
+        if all(p.exists() for p in files):
+            srcs.extend(files)
+            n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
+            rows.append(["FLORES-32 (H4)", "SmolLM2-1.7B", scheme, n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
+    # FLORES-32 T51 V-bits (BitNet)
+    t51_dir = ROOT / "results/2026-12-17_agent2/H3/scores/bitnet"
+    for scheme in ("S3V2_s4r32", "S3V3_s4r32", "S3V4_s4r32"):
+        files = [f32_dir / "bitnet/fp32_en.txt", t51_dir / f"{scheme}_en.txt", f32_dir / "bitnet/fp32_uk.txt", t51_dir / f"{scheme}_uk.txt"]
+        if all(p.exists() for p in files):
+            srcs.extend(files)
+            n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
+            rows.append(["FLORES-32 (T51)", "BitNet-b1.58-2B-4T", scheme, n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
     # NTREX-24
     ntrex_dir = ROOT / "results/2026-11-24-b_agent2/H4/scores"
     for model_label, mdir, fpre in (("BitNet-b1.58-2B-4T", "bitnet", "fp32"), ("EuroLLM-1.7B", "eurollm", "fp")):
@@ -302,7 +318,7 @@ def t_parallel_en_uk():
             srcs.extend(files)
             n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
             rows.append(["FLORES-32 (H1)", "BitNet-b1.58-2B-4T", scheme, n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
-    uniq_srcs = [f32_dir.parent, ntrex_dir.parent, h1_dir.parent]
+    uniq_srcs = [f32_dir.parent, h4_dir.parent.parent, t51_dir.parent.parent, ntrex_dir.parent, h1_dir.parent]
     return Table(
         "Parallel-corpus EN vs UK KV-quantization disparity R (pooled Sum(dNLL)/Sum(B) convention)",
         ["corpus", "model", "scheme", "windows", "EN rel", "UK rel", "R = rel_UK - rel_EN (pp) [95% CI]"],
@@ -317,11 +333,11 @@ def t_parallel_multilang():
     h2_dir = ROOT / "results/2026-11-26_agent2/H2/scores"
     for model_label, mdir, fpre in (("BitNet-b1.58-2B-4T", "bitnet", "fp32"), ("EuroLLM-1.7B", "eurollm", "fp")):
         d = h2_dir / mdir
-        for lang in ("de", "pl", "uk", "bg", "fr", "cs", "hu", "el", "es"):
+        for lang in ("de", "pl", "uk", "bg", "fr", "cs", "hu", "el", "es", "fi"):
             files = [d / f"{fpre}_en.txt", d / "S3_s4r32_en.txt", d / f"{fpre}_{lang}.txt", d / f"S3_s4r32_{lang}.txt"]
             if all(p.exists() for p in files):
                 n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
-                rows.append(["FLORES-10 (H2)", model_label, lang, "S3_s4r32", n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
+                rows.append(["FLORES-11 (H2)", model_label, lang, "S3_s4r32", n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
     h3b_dir = ROOT / "results/2026-11-24-b_agent2/H3b/scores"
     h3_fp = ROOT / "results/2026-11-24-b_agent2/H3/scores"
     for model_label, mdir, fpre in (("BitNet-b1.58-2B-4T", "bitnet", "fp32"), ("EuroLLM-1.7B", "eurollm", "fp")):
@@ -332,10 +348,10 @@ def t_parallel_multilang():
                 n, rep, rlp, rp, lo, hi, rem, rlm, rm = parallel_R_stats(*files)
                 rows.append(["FLORES-5 (H3b)", model_label, lang, "S3_s4c120", n, fmt_rel(rep, rem), fmt_rel(rlp, rlm), fmt_R_cell(rp, lo, hi, rm)])
     return Table(
-        "Multilingual parallel FLORES-200 disparity R vs EN across 9 non-English languages (N=48 windows)",
+        "Multilingual parallel FLORES-200 disparity R vs EN across 10 non-English languages (N=48 windows)",
         ["corpus", "model", "lang", "scheme", "windows", "EN rel", "lang rel", "R = rel_L - rel_EN (pp) [95% CI]"],
         rows,
-        [h2_dir.parent, h3b_dir.parent, h3_fp.parent],
+        [h2_dir.parent, ROOT / "results/2026-12-17_agent2/H2", h3b_dir.parent, h3_fp.parent],
         "Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w). Cells where |R_pooled - R_mean| > 0.1 pp show both values; 95% CIs use 10,000 paired window-bootstrap replicates (seed 0)."
     )
 
@@ -362,13 +378,29 @@ def t_speed():
             tg = "%s [%s]" % (f3(ms["tg_tps"]["median"], 2), f3(ms["tg_tps"]["iqr"], 2)) if "tg_tps" in ms else "-"
             pg = "%s [%s]" % (f3(ms["pg_tps"]["median"], 2), f3(ms["pg_tps"]["iqr"], 2)) if "pg_tps" in ms else "-"
             tel = "load0=%s, fcpu=%s, %s, ac=%s" % (vm["load1_before"], vm["foreign_cpu_mean"], vm["governor"], vm["ac_online"])
-            rows.append([item, grp, n, pp, tg, pg, tel])
+            disp_grp = grp
+            if grp.startswith("bitnet.cpp:"):
+                parts = grp.split(":")
+                if len(parts) == 3:
+                    disp_grp = f"bitnet.cpp (i2_s, KV {parts[1]}, {parts[2]})"
+            rows.append([item, disp_grp, n, pp, tg, pg, tel])
+        b2_note = (
+            "Medians [IQR] over n valid repetitions from tenzo-b1.service (pinned CPUs 0-3 = 2 P-cores x 2 HT; "
+            "filtered strictly to status==valid and rc==0, load1_before < 1.0, foreign_cpu_mean < 0.15 on E-cores cpu4..7, governor=powersave, AC=1)."
+        )
+        b2_extra = (
+            "bitnet.cpp rows use the released i2_s model (f16/q8_0 denotes KV-cache dtype). "
+            "Decode comparison (Tenzo int8_fused 24.50 vs bitnet.cpp i2_s KV q8_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): "
+            "~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3% PPL) "
+            "vs bitnet.cpp's F16 tied token_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md)."
+        )
         return Table(
             "Clean-machine CPU speed benchmarks on Intel i3-1215U (6/6 valid items, B1)",
             ["item", "variant", "n", "prefill tok/s [IQR]", "decode tok/s [IQR]", "pg tok/s [IQR]", "telemetry"],
             rows,
-            [b1_sum_p, spd_sum_p],
-            "Medians [IQR] over n valid repetitions from tenzo-b1.service; filtered strictly to status==valid and rc==0 (load1_before < 1.0, foreign_cpu_mean < 0.15 on E-cores cpu4..7, governor=powersave, AC=1)."
+            [b1_sum_p, spd_sum_p, ROOT / "results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md"],
+            b2_note,
+            b2_extra,
         )
     files = sorted(glob.glob(str(P2 / "bench/*.csv")))
     clean, srcs = [], []

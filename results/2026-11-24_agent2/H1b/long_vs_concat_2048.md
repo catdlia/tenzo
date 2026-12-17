@@ -65,4 +65,4 @@
 ### Reproducibility & Metadata
 - Prepare windows: `python3 scripts/prepare_h1b_windows.py` -> `results/2026-11-24_agent2/H1b/windows_h1b.json`.
 - Evaluate engine: `python3 scripts/run_h1b_ctx2048.py` (`tenzo-inference -c 2048 --prefill batched`, `--kv-alpha /app/results/2026-11-23_agent2/H1/alpha_mix.txt`).
-- Analyze: `python3 scripts/analyze_h1b_ctx2048.py` (`commit a0ecc28`, governor `powersave`, `n_boot=10000`, `seed=0`).
+- Analyze: `python3 scripts/analyze_h1b_ctx2048.py` (`commit 42e4076`, governor `powersave`, `n_boot=10000`, `seed=0`).

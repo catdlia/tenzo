@@ -59,12 +59,13 @@ Our primary focus is the **1.58-bit (ternary) BitNet architecture**, enabling mo
 
 ---
 
-## 🔬 Research findings (2026-11)
+## 🔬 Research findings (2026-11 / 2026-12)
 
-Verified quality results live in `results/paper/claims.md` and `results/paper/tables.md`; every number there links to a CSV and a script. In short:
-- INT8 KV cache is lossless on BitNet-b1.58-2B-4T (×1.004 EN, ×1.002 UK PPL vs an fp32 reference).
-- Ternary KV without retraining is not: the best post-training scheme (Hadamard rotation, g32, INT8 sinks and recent window; 2.9 bits/element) costs about +7% PPL on English and +16% on Ukrainian.
-- On parallel corpora (same content in each language), Ukrainian and other high-fertility languages lose more than English under low-bit KV caches, in three models; see `results/2026-11-24*_agent2/` and `results/2026-11-25_coordinator/`.
+Full verified status and reproduction commands live in `results/FINAL_STATUS.md`, `results/paper/claims.md`, `results/paper/tables.{md,tex}`, and `paper/draft_v1.md`. In short:
+- **Baseline INT8 KV** is near-lossless across BitNet-b1.58-2B-4T (`×1.004` EN, `×1.002` UK vs `fp32`), EuroLLM-1.7B, and SmolLM2-1.7B (`R = +0.04 pp`), with a small penalty on Qwen2.5-1.5B (`2026-12-17-H4`, `T10-01`).
+- **Low-bit (~2.9 b/elem `S3+s4r32`) ternary KV disparity:** on parallel corpora (`FLORES-200`, `NTREX-128`), non-English languages lose more relative NLL than English across all four evaluated `≤2B` models (`2026-11-24-H3`, `2026-12-17-H2-fi`). Across all `11` FLORES-200 languages (`10` non-EN, `+ fi`), fertility ($\varphi_L$) multiplies the number of damaged tokens while competence ($\kappa_L$) sets damage per token (`ratio_lt4` yields **`competence`** in **both** BitNet and EuroLLM; `2026-12-17-H2-fi`, `2026-12-02-coord-EXC`).
+- **Mitigations (`T51` & mechanism):** Value quantization carries `90.3%` of `D`; spending extra bits on V (`S3V4`, `4.039b`) cuts `R` by `60%` vs bit-matched `S13` (K INT4), whereas enlarging the character-defined INT8 window (`S3 C240`, `3.159b`, `R=+0.35 pp`) beats V-bits schemes on the `≤3.5b` Pareto front and iso-loss (`2026-12-17-H3`). `SmolLM2-1.7B` (`FLORES-32`) classifies formally as `uninformative_control` (`κ_UK = 2.224 < 2.5`; `2026-12-17-H4`).
+- **Speed (`B1` / `B2`):** On pinned i3-1215U `powersave` (`CPUs 0-3 = 2 P-cores × 2 HT`), Tenzo `int8_fused` decodes at `24.5` tok/s vs `14.9` (`14.86`) tok/s for `bitnet.cpp` (`i2_s, KV q8_0`, `@pp128`) with prefill at parity (`~51–54` tok/s batched); `~1.4×` (`1.39×`) of this comes from Tenzo's INT8 LM head (`+0.3%` PPL) vs `bitnet.cpp`'s F16 tied embedding (`2026-11-26-B1`, `2026-12-02-coord-B2`, `2026-12-17-B2`).
 
 ## 📊 Performance Metrics
 
