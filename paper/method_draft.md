@@ -66,6 +66,7 @@ On parallel text, totals over the same content are directly comparable across la
   - D = Δ_UK − Δ_EN: extra nats for identical content.
   - rel_L = ΣΔ / ΣB: relative loss. One earlier analysis averaged per-window ratios; see the note in the iso-loss report.
   - R = rel_UK − rel_EN, in percentage points.
+  - excess_L = (ΣΔ_L − ΣΔ_EN) / N_EN: extra nats for the same content per English token (exploratory, added after the 10-language results). Unlike R it is not divided by B_L = κ_L·B_EN, so a competence effect on the damage is not cancelled; R_L = excess_L/(κ_L·b̄_EN) + rel_EN·(1/κ_L − 1).
 - **Language descriptors** (same content, per model).
   - Fertility φ_L = tokens_L / tokens_EN.
   - Cost of content κ_L = B_L / B_EN: how many more nats the model spends on the same content. We use it as a proxy for the model's competence in L.

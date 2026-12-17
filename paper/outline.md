@@ -20,7 +20,7 @@ Simple, measurable remedies shrink the gap.
 - in a model that knows it (EuroLLM), the gap is the extra tokens plus a token-defined cache window, and a window defined in characters largely removes the second part;
 - in a model that does not (BitNet), it is per-token fragility at equal difficulty that no window definition removes and only more bits reduce.
 
-Pending: whether that fragility is about competence or about ternary weights (H4, SmolLM2 — tokenizer fertility check done `[2026-11-26-H4-tok]`, weights pending), while H2 (`10` FLORES languages, `9` non-EN; `fi` pending) already separates `R -> tokenization` from `ratio_lt4 -> competence` and `fragility -> both` (`κ` ~4× `φ`) in BitNet `[2026-11-26-H2]`.
+Pending: whether that fragility is about competence or about ternary weights (H4, SmolLM2 — tokenizer fertility check done `[2026-11-26-H4-tok]`, weights pending), while H2 (10 FLORES languages, `fi` pending) shows that in BitNet the per-token damage at matched difficulty follows competence κ and not fertility, and that the extra nats for the same content depend on both [2026-11-26-H2; coordinator note 2026-12-02 `H2_excess`]. The relative-loss R understates competence because it divides by base nats that grow with κ.
 
 ## Contributions
 
@@ -31,7 +31,7 @@ Pending: whether that fragility is about competence or about ternary weights (H4
    - INT8 KV is neutral, except for Qwen.
 3. **Mechanism.**
    - The disparity is carried by **V**-quantization and by the **token-defined recent window** [2026-11-24-H4, 2026-11-24-b-H1, 2026-11-24-b-H3b].
-   - The residual is a **per-token fragility at equal difficulty** that is ×5–11 for BitNet (`×4.5–10.9` across 9 non-EN FLORES languages `[2026-11-26-H2]`) but only ×1.3–1.7 for EuroLLM (`×1.2–1.7`) and tracks the model's cost-of-content κ [2026-11-25-coord-MD; 2026-11-26-H2 separates `ratio_lt4 -> competence` (`β_logκ=+0.98`) vs `R -> tokenization` (`β_logφ=+0.67`) at `VIF=1.5` in BitNet; `fi` pending].
+   - The residual is a **per-token fragility at equal difficulty** that is ×5–11 for BitNet (`×4.5–10.9` across 9 non-EN FLORES languages `[2026-11-26-H2]`) but only ×1.3–1.7 for EuroLLM (`×1.2–1.7`) and tracks the model's cost-of-content κ [2026-11-25-coord-MD; 2026-11-26-H2: in BitNet `ratio_lt4` has β_logκ = +0.98 and β_logφ ≈ 0 at VIF 1.5; `fi` pending].
    - Exact decomposition of the extra nats into fertility, difficulty composition and fragility: for BitNet 122–158% fragility across all tested languages and both corpora (fertility ≈ 0); for EuroLLM 18–46% fertility (up to 140% in `es`, where fragility vanishes), and a character window removes its Ukrainian fragility; Qwen 42% / 47% [2026-11-25-coord-DEC, 2026-11-26-H2].
    - Positional degradation appears only in multi-document contexts, in any language [2026-11-24-H1b].
 4. **Practice.**
