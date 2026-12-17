@@ -32,6 +32,14 @@ Measured directly from model files (`models/bitnet-1.58b/weights.bin`, `models/b
    - **`compute-bound`**: `implied_BW < 0.35 * triad_4T` AND (`tg(4T) / tg(2T) >= 1.65` OR `tg(4T) / tg(1T) >= 3.0`);
    - **`mixed`**: otherwise.
 
+#### 2b. `B2-q8` Pre-Registered Prediction — Equal-Bytes `bitnet.cpp` `Q8_0` Embedding Control
+To isolate kernel differences from embedding storage bandwidth (`F16` `656.7 MB` vs Tenzo `INT8` `328.8 MB`), compile `llama-quantize` with the same `clang-18` toolchain and requantize solely `token_embd.weight` to `Q8_0` (`ggml-model-i2_s-embq8.gguf` via `--allow-requantize --token-embedding-type q8_0 ... I2_S`), verifying via `scripts/verify_gguf_q8.py` that all `331` non-embedding tensors (`210` `I2_S` + `121` `F32`) remain byte-for-byte identical to `ggml-model-i2_s.gguf`:
+- **`Q8_0` embedding size:** `34 B / 32 weights`; for `128,256 × 2,560 = 328,335,360` elements (`10,260,480` blocks), `token_embd.weight = 10,260,480 × 34 = 348,856,320 B` (`348.86 MB`, `≈ 348.9 MB`).
+- **Total tensor bytes per token (`bitnet-q8`):** `521,017,920 B` (`210` `I2_S` incl. scales) + `1,761,280 B` (`121` `F32` norms) + `348,856,320 B` (`Q8_0` `token_embd`) = **`871,635,520 B` (`0.8716 GB/tok`)** vs Tenzo `int8_fused` **`0.8516 GB/tok`** (`851,620,864 B`).
+- **Pre-registered prediction:** Bytes ratio = `0.871635520 / 0.851620864 = 1.0235×` (`≈ 1.02`). If both engines are memory-bound on `rpi4`, **`tg(Tenzo) / tg(bitnet-q8) ≈ 1.02`** (and `tg(bitnet-q8) / tg(bitnet-f16) ≈ 1.35×`). Actual bytes will be re-verified from the generated GGUF by `verify_gguf_q8.py`.
+- **Failure / refusal rule:** If `llama-quantize` fails, refuses `I2_S` requantization, or any non-embedding tensor changes byte-for-byte (or `llama-bench` cannot load the file), mark `B2-q8` as `not possible` and skip all timed `B2-q8` runs without workarounds or `F32` conversion.
+- **Timed `B2-q8` items (under identical Section 4 validity rules):** `e2e_fair_bitnetq8_pp128` (`pp=128, gen=128, reps=5`, `KV f16` & `q8_0`) and `b2_q8_decode_scaling` (`1T/2T/4T`, `pp=16, gen=64, reps=3`, `KV f16`), plus untimed `G6` greedy completion via `llama-cli` (`-n 24 --temp 0 --repeat-penalty 1.0`) recording any divergence from `i2_s` `F16`.
+
 ### 3. P0.5 ARM Correctness Gates
 - **`SimdCompatTest`:** Must print `SimdCompatTest: ALL PASSED` and exit `0` on `rpi4`.
 - **`G6-ARM`:** 24 greedy tokens (`-t 0 --rep-penalty 1.0`) for `fp32`, `int8_fused`, `ternary_rot` must be text-identical to laptop `results/2026-12-17_agent2/L0/g6/`; report match or first diverging byte/token position for `tl1_fused` and `popcount_fused`.
@@ -56,3 +64,6 @@ Evaluated with `int8_fused` and `ternary_rot + α` (`alpha_mix.txt`) against x86
 - **Rationale for updated rule (committed `2026-12-17 23:36 EET`, before starting P2):** `P0.5` `PPL4-ARM` forensics proved zero SIMD/kernel defects (`i2s == lut == 1T`, `pos=0` `cos = 1.00000000`, `int8_fused` pooled `+0.0059%`) while showing intrinsic `W1.58A8` per-window rounding jitter of `±0.5–1%` (identical amplitude in HF `bf16` [`-0.59%..+0.12%`] and `bitnet.cpp` release [`-1.03%..+0.47%`] vs PyTorch golden).
 - **Updated primary rule:** Verdict is **`відтворюється на ARM`** iff the `95%` paired-bootstrap CI of pooled `ARM / x86` **contains `1.0` AND lies entirely within `[0.995, 1.005]`** (`lo <= 1.0 <= hi` and `0.995 <= lo` and `hi <= 1.005`) for both modes (`int8_fused`, `ternary_rot + α`) on `EN16` and `UK32`, AND the `95%` bootstrap CIs of `ternary_rot + α / int8_fused` overlap between ARM and x86; otherwise **`розходиться`**, listing the exact diverging windows.
 - **Original pre-registered rule (reported verbatim alongside in `quality_arm.md` and `quality_arm.csv`):** Point pooled `ARM / x86 ∈ [0.999, 1.001]` for both modes on `EN16` and `UK32` AND overlapping `ternary_rot + α / int8_fused` CIs.
+
+### 6. End-of-Chain Cross-Day Stability Retest (`retest`)
+At the very end of the `rpi4` autonomous chain (after `P3`), re-run `e2e_fair_tenzo_pp128_retest` and `e2e_fair_bitnet_pp128_retest` under identical Section 4 validity rules and flags to verify cross-day rig stability.
