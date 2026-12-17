@@ -1,0 +1,19 @@
+⚠️ УВАГА: Запуск локальної компіляції (може бути довго)...
+docker compose run --rm -e OMP_PLACES=cores -e OMP_PROC_BIND=spread dev ninja -C /app/cmake-build-debug -j2 tenzo-cli tenzo-diag paper_benchmark tenzo_runtime tenzo_runtime_static tenzo_runtime_shared tenzo_basic_inference tenzo-inference
+ Container untitled-dev-run-ba12106a1a1d Creating 
+ Container untitled-dev-run-ba12106a1a1d Created 
+ninja: Entering directory `/app/cmake-build-debug'
+[1/14] Building CXX object CMakeFiles/tenzo-cli.dir/src/runtime/TenzoEngine.cpp.o
+[2/14] Building CXX object CMakeFiles/tenzo-cli.dir/src/main.cpp.o
+[3/14] Building CXX object CMakeFiles/tenzo-cli.dir/src/tests/TestEngineAPI.cpp.o
+[4/14] Building CXX object CMakeFiles/tenzo-cli.dir/src/tests/HeteroTests.cpp.o
+[5/14] Building CXX object CMakeFiles/tenzo_runtime_static.dir/src/runtime/TenzoEngine.cpp.o
+[6/14] Linking CXX static library libtenzo_runtime.a
+[7/14] Building CXX object CMakeFiles/tenzo_runtime_shared.dir/src/runtime/TenzoEngine.cpp.o
+[8/14] Linking CXX shared library libtenzo_runtime.so
+[9/14] Linking CXX executable tenzo_basic_inference
+[10/14] Linking CXX executable tenzo-cli
+[11/14] Building CXX object CMakeFiles/tenzo-diag.dir/src/tests/DeviceDiagnosticTest.cpp.o
+[12/14] Linking CXX executable tenzo-diag
+[13/14] Building CXX object CMakeFiles/tenzo-inference.dir/src/main_inference.cpp.o
+[14/14] Linking CXX executable tenzo-inference

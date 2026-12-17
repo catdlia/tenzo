@@ -2,7 +2,7 @@
  * @file main_inference.cpp
  * @brief Tenzo CLI — Full-Featured Native LLM Inference Engine (v1.1.0)
  * 
- * Provides production-grade command-line interface for 1.58-bit BitNet LLM inference:
+ * Provides a research command-line interface for 1.58-bit BitNet LLM inference (not production-validated):
  * - Single-shot generation & Streaming token decode
  * - Interactive multi-turn REPL chat mode with KV-Cache memory preservation
  * - Configurable Model & KV-Cache Quantization (INT8, Ternary TL1, FP32)
@@ -265,7 +265,7 @@ void print_help(const char* prog_name) {
     std::cout << "  --kv-alpha <path|auto>      Per-layer ternary_rot clip multiplier file or 'auto' (<model_dir>/kv_alpha_mix.txt)\n";
     std::cout << "  --prefill <sequential|batched>  prompt prefill: token by token (default) or in chunks (CPU + I2_S)\n";
     std::cout << "  --prefill-chunk <n>         chunk size for --prefill batched (default 32)\n";
-    std::cout << "                              Modes: " << ANSI_GREEN << "tl1_fused" << ANSI_RESET << " (14.2x comp, 84MB), " 
+    std::cout << "                              Modes: " << ANSI_GREEN << "tl1_fused" << ANSI_RESET << " (~14x smaller than fp32, calculated; large quality loss without retraining), " 
               << ANSI_GREEN << "int8_fused" << ANSI_RESET << " (4x comp, 309MB), " 
               << ANSI_GREEN << "fp32" << ANSI_RESET << " (1.2GB)\n";
     std::cout << "  -c, --ctx-size <int>        Maximum context sequence length (default: 8192)\n\n";

@@ -86,7 +86,7 @@ public:
     std::vector<float> int8_k_scales;
     std::vector<float> int8_v_scales;
 
-    // Ternary TL1 Fused Buffers (14.2x compression vs FP32)
+    // Ternary TL1 Fused Buffers (14.2x memory vs FP32, calculated; costs x2.88 / x8.87 PPL on EN / UK, see README)
     std::vector<uint8_t> tl1_k;
     std::vector<uint8_t> tl1_v;
     std::vector<float> tl1_k_scales;
