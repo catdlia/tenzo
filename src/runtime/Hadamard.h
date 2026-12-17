@@ -7,7 +7,11 @@
 // AVX2 (and FMA-free): strides 64..8 are butterflies across registers, strides 4, 2, 1 use in-register shuffles.
 
 #include "HadamardSigns.h"
+#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
 #include <immintrin.h>
+#else
+#include "simd_arm_compat.h"
+#endif
 #include <cmath>
 
 namespace tenzo {

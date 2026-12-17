@@ -31,6 +31,9 @@ option(TENZO_FAST_MATH "Enable -ffast-math (sacrifices precision for speed)" ON)
 
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64" OR ANDROID)
     set(TENZO_RUNTIME_FLAGS -O3 -funroll-loops -fopenmp)
+    if(TENZO_USE_NATIVE_ARCH AND NOT ANDROID)
+        list(APPEND TENZO_RUNTIME_FLAGS -mcpu=native)
+    endif()
     message(STATUS "🚀 Target Architecture: ARM64 / AArch64 (NEON / DotProd)")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     set(TENZO_RUNTIME_FLAGS -mavx2 -mfma -mf16c -O3 -funroll-loops -fopenmp)
@@ -421,6 +424,20 @@ if(TARGET OpenMP::OpenMP_CXX)
     target_link_libraries(paper_benchmark PRIVATE OpenMP::OpenMP_CXX)
 endif()
 target_link_libraries(paper_benchmark PRIVATE
+    m
+)
+
+add_executable(SimdCompatTest
+    src/tests/SimdCompatTest.cpp
+)
+target_include_directories(SimdCompatTest PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_options(SimdCompatTest PRIVATE
+    ${TENZO_RUNTIME_FLAGS}
+)
+target_link_libraries(SimdCompatTest PRIVATE
     m
 )
 

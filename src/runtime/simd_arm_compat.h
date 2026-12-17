@@ -164,10 +164,9 @@ inline __m128i _mm_add_epi32(__m128i a, __m128i b) {
     (vextq_s8((a), vdupq_n_s8(0), (imm)))
 
 inline __m128i _mm_shuffle_epi8(__m128i a, __m128i b) {
-    uint8x16_t mask = vcgtq_s8(b, vdupq_n_s8(-1));
-    uint8x16_t idx = vreinterpretq_u8_s8(b);
+    uint8x16_t idx = vandq_u8(vreinterpretq_u8_s8(b), vdupq_n_u8(0x8F));
     uint8x16_t lut = vreinterpretq_u8_s8(a);
-    return vreinterpretq_s8_u8(vandq_u8(vqtbl1q_u8(lut, idx), mask));
+    return vreinterpretq_s8_u8(vqtbl1q_u8(lut, idx));
 }
 
 inline __m128i _mm_unpacklo_epi8(__m128i a, __m128i b) {
@@ -392,20 +391,142 @@ inline __m256i _mm256_add_epi32(__m256i a, __m256i b) {
 
 inline __m256i _mm256_shuffle_epi8(__m256i a, __m256i b) {
     __m256i r;
-    uint8x16_t mask_lo = vcgtq_s8(b.lo, vdupq_n_s8(-1));
-    uint8x16_t idx_lo = vreinterpretq_u8_s8(b.lo);
-    uint8x16_t lut_lo = vreinterpretq_u8_s8(a.lo);
-    r.lo = vreinterpretq_s8_u8(vandq_u8(vqtbl1q_u8(lut_lo, idx_lo), mask_lo));
-
-    uint8x16_t mask_hi = vcgtq_s8(b.hi, vdupq_n_s8(-1));
-    uint8x16_t idx_hi = vreinterpretq_u8_s8(b.hi);
-    uint8x16_t lut_hi = vreinterpretq_u8_s8(a.hi);
-    r.hi = vreinterpretq_s8_u8(vandq_u8(vqtbl1q_u8(lut_hi, idx_hi), mask_hi));
+    uint8x16_t mask8f = vdupq_n_u8(0x8F);
+    r.lo = vreinterpretq_s8_u8(vqtbl1q_u8(vreinterpretq_u8_s8(a.lo), vandq_u8(vreinterpretq_u8_s8(b.lo), mask8f)));
+    r.hi = vreinterpretq_s8_u8(vqtbl1q_u8(vreinterpretq_u8_s8(a.hi), vandq_u8(vreinterpretq_u8_s8(b.hi), mask8f)));
     return r;
 }
 
-#define _mm256_extracti128_si256(a, imm) ((imm) == 0 ? (a).lo : (a).hi)
+#define _mm256_extracti128_si256(a, imm) (((imm) & 1) ? (a).hi : (a).lo)
 #define _mm256_castsi256_si128(a) ((a).lo)
+
+#ifndef _MM_SHUFFLE
+#define _MM_SHUFFLE(fp3, fp2, fp1, fp0) (((fp3) << 6) | ((fp2) << 4) | ((fp1) << 2) | (fp0))
+#endif
+
+inline __m128 _mm256_castps256_ps128(__m256 a) {
+    return a.lo;
+}
+
+#define _mm256_extractf128_ps(a, imm) (((imm) & 1) ? (a).hi : (a).lo)
+
+inline __m128 _mm_movehl_ps(__m128 a, __m128 b) {
+    return vcombine_f32(vget_high_f32(b), vget_high_f32(a));
+}
+
+inline __m128 _mm_add_ss(__m128 a, __m128 b) {
+    return vsetq_lane_f32(vgetq_lane_f32(a, 0) + vgetq_lane_f32(b, 0), a, 0);
+}
+
+template <int imm8>
+inline __m128 tenzo_mm_shuffle_ps(__m128 a, __m128 b) {
+    float r[4] = {
+        vgetq_lane_f32(a, (imm8 >> 0) & 3),
+        vgetq_lane_f32(a, (imm8 >> 2) & 3),
+        vgetq_lane_f32(b, (imm8 >> 4) & 3),
+        vgetq_lane_f32(b, (imm8 >> 6) & 3)
+    };
+    return vld1q_f32(r);
+}
+#define _mm_shuffle_ps(a, b, imm8) (tenzo_mm_shuffle_ps<(imm8)>((a), (b)))
+
+template <int imm8>
+inline __m256 tenzo_mm256_shuffle_ps(__m256 a, __m256 b) {
+    __m256 r;
+    r.lo = tenzo_mm_shuffle_ps<imm8>(a.lo, b.lo);
+    r.hi = tenzo_mm_shuffle_ps<imm8>(a.hi, b.hi);
+    return r;
+}
+#define _mm256_shuffle_ps(a, b, imm8) (tenzo_mm256_shuffle_ps<(imm8)>((a), (b)))
+
+template <int imm8>
+inline __m128i tenzo_mm_shuffle_epi32(__m128i a) {
+    int32x4_t v = vreinterpretq_s32_s8(a);
+    int32_t r[4] = {
+        vgetq_lane_s32(v, (imm8 >> 0) & 3),
+        vgetq_lane_s32(v, (imm8 >> 2) & 3),
+        vgetq_lane_s32(v, (imm8 >> 4) & 3),
+        vgetq_lane_s32(v, (imm8 >> 6) & 3)
+    };
+    return vreinterpretq_s8_s32(vld1q_s32(r));
+}
+#define _mm_shuffle_epi32(a, imm8) (tenzo_mm_shuffle_epi32<(imm8)>((a)))
+
+template <int sel>
+inline float32x4_t tenzo_select_f128(__m256 a, __m256 b) {
+    if constexpr ((sel & 0x8) != 0) return vdupq_n_f32(0.0f);
+    else if constexpr ((sel & 3) == 0) return a.lo;
+    else if constexpr ((sel & 3) == 1) return a.hi;
+    else if constexpr ((sel & 3) == 2) return b.lo;
+    else return b.hi;
+}
+
+template <int imm8>
+inline __m256 tenzo_mm256_permute2f128_ps(__m256 a, __m256 b) {
+    __m256 r;
+    r.lo = tenzo_select_f128<(imm8 & 0xF)>(a, b);
+    r.hi = tenzo_select_f128<((imm8 >> 4) & 0xF)>(a, b);
+    return r;
+}
+#define _mm256_permute2f128_ps(a, b, imm8) (tenzo_mm256_permute2f128_ps<(imm8)>((a), (b)))
+
+template <int imm8>
+inline __m256 tenzo_mm256_blend_ps(__m256 a, __m256 b) {
+    const uint32_t m_lo[4] = {
+        ((imm8 >> 0) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 1) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 2) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 3) & 1) ? 0xFFFFFFFFu : 0u
+    };
+    const uint32_t m_hi[4] = {
+        ((imm8 >> 4) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 5) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 6) & 1) ? 0xFFFFFFFFu : 0u,
+        ((imm8 >> 7) & 1) ? 0xFFFFFFFFu : 0u
+    };
+    __m256 r;
+    r.lo = vbslq_f32(vld1q_u32(m_lo), b.lo, a.lo);
+    r.hi = vbslq_f32(vld1q_u32(m_hi), b.hi, a.hi);
+    return r;
+}
+#define _mm256_blend_ps(a, b, imm8) (tenzo_mm256_blend_ps<(imm8)>((a), (b)))
+
+inline __m256i _mm256_cvtepu8_epi32(__m128i a) {
+    uint8x8_t lo8 = vget_low_u8(vreinterpretq_u8_s8(a));
+    uint16x8_t u16 = vmovl_u8(lo8);
+    __m256i r;
+    r.lo = vreinterpretq_s8_u32(vmovl_u16(vget_low_u16(u16)));
+    r.hi = vreinterpretq_s8_u32(vmovl_high_u16(u16));
+    return r;
+}
+
+inline __m256i _mm256_srl_epi16(__m256i a, __m128i count) {
+    uint64_t c = vgetq_lane_u64(vreinterpretq_u64_s8(count), 0);
+    if (c >= 16) return _mm256_setzero_si256();
+    int16x8_t shift = vdupq_n_s16(-static_cast<int16_t>(c));
+    __m256i r;
+    r.lo = vreinterpretq_s8_u16(vshlq_u16(vreinterpretq_u16_s8(a.lo), shift));
+    r.hi = vreinterpretq_s8_u16(vshlq_u16(vreinterpretq_u16_s8(a.hi), shift));
+    return r;
+}
+
+inline __m128i tenzo_mm_maddubs_epi16(__m128i a, __m128i b) {
+    uint8x16_t au = vreinterpretq_u8_s8(a);
+    int16x8_t a_lo = vreinterpretq_s16_u16(vmovl_u8(vget_low_u8(au)));
+    int16x8_t a_hi = vreinterpretq_s16_u16(vmovl_high_u8(au));
+    int16x8_t b_lo = vmovl_s8(vget_low_s8(b));
+    int16x8_t b_hi = vmovl_high_s8(b);
+    int16x8_t p_lo = vmulq_s16(a_lo, b_lo);
+    int16x8_t p_hi = vmulq_s16(a_hi, b_hi);
+    return vreinterpretq_s8_s16(vqaddq_s16(vuzp1q_s16(p_lo, p_hi), vuzp2q_s16(p_lo, p_hi)));
+}
+
+inline __m256i _mm256_maddubs_epi16(__m256i a, __m256i b) {
+    __m256i r;
+    r.lo = tenzo_mm_maddubs_epi16(a.lo, b.lo);
+    r.hi = tenzo_mm_maddubs_epi16(a.hi, b.hi);
+    return r;
+}
 
 inline __m256i _mm256_cvtepi8_epi16(__m128i a) {
     __m256i r;
