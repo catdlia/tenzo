@@ -154,6 +154,7 @@ def coverage_stats_char_c(
     offsets_list: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
     char_budget: int,
     sinks: int = 4,
+    head_dim: int = 128,
 ) -> dict[str, float]:
     cov_steady, cov_all, r_effs, r_final, tok_lens = [], [], [], [], []
     for c_arr, e_arr, _ in offsets_list:
@@ -177,7 +178,7 @@ def coverage_stats_char_c(
     re_m = float(np.mean(r_effs))
     hi_512 = min(512.0, float(sinks) + re_m)
     hi_win = min(t_m, float(sinks) + re_m)
-    i8, ter = 8.0 + 16.0 / 128.0, 2.0 + 16.0 / 32.0
+    i8, ter = 8.0 + 16.0 / float(head_dim), 2.0 + 16.0 / 32.0  # INT8 scale is per token and head: 16 bits / head_dim
     return {
         "cov_chars_exact": float(np.mean(cov_steady)) if cov_steady else float(np.mean(cov_all)),
         "cov_chars_all_t": float(np.mean(cov_all)),

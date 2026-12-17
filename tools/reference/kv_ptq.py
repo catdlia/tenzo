@@ -12,6 +12,11 @@ Engine replicas (read from src/runtime/TenzoEngine.cpp, FusedKVCache):
                (mean+1e-6 if none), for K and V; q quantized per head to int (absmax/127, half away).
 Study schemes (S1..S9) are documented in SCHEMES below; `bits(name, ctx)` gives effective bits per K/V element
 including scales (fp16) and windows, with ternary stored as 2-bit codes.
+
+Head dimension (2026-12-02, coordinator): the Hadamard rotation and the per-token scale overhead follow the head
+dimension of the tensor (x.shape[-1]); `D` = 128 (BitNet) is only the default for `bits(..., d=D)`. For D = 128 every
+scheme is byte-identical to the previous version (tests/test_kv_ptq_head_dim.py). Needed for SmolLM2 (head_dim 64).
+V-bits family for T51 (H3): S3V2 / S3V3 / S3V4 = K as S3 (Hadamard + ternary g32), V 2/3/4-bit asym g32 + Hadamard.
 """
 import math
 import torch
@@ -72,24 +77,26 @@ def grouped(fn, x, g):
     return fn(x.reshape(*sh[:-1], sh[-1] // g, g)).reshape(sh)
 
 
-_H = None
+_H = {}
 
 
-def hadamard(seed=0):
-    """Orthonormal randomized Hadamard R = H_D * diag(signs) / sqrt(D), fixed seed."""
-    global _H
-    if _H is None:
+def hadamard(seed=0, d=D):
+    """Orthonormal randomized Hadamard R = H_d * diag(signs) / sqrt(d), fixed seed; d must be a power of two.
+    Cached per (d, seed); for d = 128, seed 0 it is the same matrix as before 2026-12-02."""
+    key = (d, seed)
+    if key not in _H:
+        assert d > 0 and d & (d - 1) == 0, "Hadamard rotation needs a power-of-two head dim, got %d" % d
         h = torch.ones(1, 1)
-        while h.shape[0] < D:
+        while h.shape[0] < d:
             h = torch.cat([torch.cat([h, h], 1), torch.cat([h, -h], 1)], 0)
         gen = torch.Generator().manual_seed(seed)
-        signs = torch.randint(0, 2, (D,), generator=gen).float() * 2 - 1
-        _H = (h * signs[None, :]) / math.sqrt(D)
-    return _H
+        signs = torch.randint(0, 2, (d,), generator=gen).float() * 2 - 1
+        _H[key] = (h * signs[None, :]) / math.sqrt(d)
+    return _H[key]
 
 
 def rotated(fn, x):
-    R = hadamard().to(x.dtype)
+    R = hadamard(d=x.shape[-1]).to(x.dtype)
     return fn(x @ R) @ R.T
 
 
@@ -134,12 +141,14 @@ def res2_g32_rot(x): return rotated(lambda y: grouped(ternary_residual2, y, 32),
 
 
 def kivi_rot_k(k):                                                                         # S12 (K)
-    R = hadamard().to(k.dtype)
+    R = hadamard(d=k.shape[-1]).to(k.dtype)
     return per_channel_token_groups(lambda y: ternary_opt(y), k @ R, 32) @ R.T
 
 
 def int2_rot(x): return rotated(lambda y: grouped(lambda z: uniform_asym(z, 2), y, 32), x)   # S8
 def int4_g32(x): return grouped(lambda z: uniform_asym(z, 4), x, 32)                          # S9
+def int3_rot(x): return rotated(lambda y: grouped(lambda z: uniform_asym(z, 3), y, 32), x)   # V of S3V3
+def int4_rot(x): return rotated(lambda y: grouped(lambda z: uniform_asym(z, 4), y, 32), x)   # V of S3V4
 
 
 SCHEMES = {
@@ -159,6 +168,10 @@ SCHEMES = {
     "S12":         ("kivi_rot", topt_g32_rot, True, 0, 0, "K: Hadamard + per-channel LS-opt ternary over 32-token groups; V: S10"),
     "S13":         (int4_g32, topt_g32_rot, False, 0, 0, "K INT4 asym g=32, V S10"),
     "S14":         (res2_g32_rot, res2_g32_rot, False, 0, 0, "2-term residual ternary g=32 + Hadamard (comparator)"),
+    # T51 V-bits family (2026-12-02): K as S3, more bits only in V
+    "S3V2":        (tern_g32_rot, int2_rot, False, 0, 0, "K: S3 ternary; V: 2-bit asym g=32 + Hadamard"),
+    "S3V3":        (tern_g32_rot, int3_rot, False, 0, 0, "K: S3 ternary; V: 3-bit asym g=32 + Hadamard"),
+    "S3V4":        (tern_g32_rot, int4_rot, False, 0, 0, "K: S3 ternary; V: INT4 asym g=32 + Hadamard"),
 }
 
 
@@ -242,17 +255,19 @@ def install(name, golden_module):
 
 
 # ---------------------------------------------------------------- effective bits per element (K and V averaged)
-def _bits_fn(fn, pc):
+def _bits_fn(fn, pc, d=D):
     if fn is None:
         return 32.0
     if fn is int2_rot:
         return 2 + 2 * SCALE_BITS / 32   # scale + zero point per 32
-    if fn is int4_g32:
+    if fn is int3_rot:
+        return 3 + 2 * SCALE_BITS / 32
+    if fn in (int4_g32, int4_rot):
         return 4 + 2 * SCALE_BITS / 32
     if fn is int8_absmax:
-        return 8 + SCALE_BITS / D
+        return 8 + SCALE_BITS / d
     if fn in (tern_tok, tl1_engine):
-        return 2 + SCALE_BITS / D
+        return 2 + SCALE_BITS / d
     if fn in (tern_g32, tern_g32_rot):
         return 2 + SCALE_BITS / 32
     if fn in ("kivi", "kivi_rot", topt_g32_rot):
@@ -264,14 +279,14 @@ def _bits_fn(fn, pc):
     return None
 
 
-def bits(name, ctx=None, base_bits=None):
-    """Average bits per K/V element at context ctx (None = asymptotic). base_bits overrides per-scheme lookup."""
+def bits(name, ctx=None, base_bits=None, d=D):
+    """Average bits per K/V element at context ctx (None = asymptotic), head dim d. base_bits overrides per-scheme lookup."""
     kf, vf, pc, sinks, recent, _ = resolve(name)
     if base_bits is None:
-        kb, vb = _bits_fn(kf, pc), _bits_fn(vf, False)
+        kb, vb = _bits_fn(kf, pc, d), _bits_fn(vf, False, d)
     else:
         kb, vb = base_bits
-    i8 = 8 + SCALE_BITS / D
+    i8 = 8 + SCALE_BITS / d
     if ctx is None:
         return (kb + vb) / 2
     hi = min(ctx, sinks + recent)
