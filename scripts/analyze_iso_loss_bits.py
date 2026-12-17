@@ -22,9 +22,15 @@ reach the same relative loss as English?
   (needs more than the largest tested window) and is excluded from the CI; the
   censored share is reported. A curve already below t at its cheapest policy
   returns that policy's budget (an upper bound) and is counted as "left".
+
+Extra families (2026-12-02, for T51 / H3): `--extra-coverage CSV --extra-scores DIR --families token_r,char_C,v_bits`
+adds rows with the same columns as H1's char_window_coverage.csv (e.g. from scripts/make_vbits_coverage.py, the
+"more bits in V" family S3 -> S3V2 -> S3V3 -> S3V4 at a fixed s4r32 window). Score files are looked up in DIR first,
+then in H1/scores. Rows with an empty `rel` skip the cross-check against the CSV. Without these options the outputs
+are byte-identical to the 2026-11-25 version.
 """
 from __future__ import annotations
-import csv, hashlib, json, pathlib, sys
+import argparse, csv, hashlib, json, pathlib, sys
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -36,11 +42,17 @@ OUT = ROOT / "results/2026-11-25_coordinator/iso_loss_bits"
 TARGETS = [0.010, 0.0075, 0.005]
 BOOT, SEED = 10_000, 0
 FAMILIES = {"token_r": "token window r", "char_C": "character window C"}
+FAMILY_NAMES = {**FAMILIES, "v_bits": "more bits in V (K ternary, s4r32 window)"}
+EXTRA_SCORES: list[pathlib.Path] = []
 XKEYS = ["bits_at_512", "r_eff", "cov_chars_exact", "bits_win"]
 
 
 def policy_file(policy: str, lang: str) -> pathlib.Path:
-    return H1 / "scores" / f"{policy.replace('+', '_')}_{lang}.txt"
+    name = f"{policy.replace('+', '_')}_{lang}.txt"
+    for d in EXTRA_SCORES:
+        if (d / name).exists():
+            return d / name
+    return H1 / "scores" / name
 
 
 def sha16(p: pathlib.Path) -> str:
@@ -63,8 +75,21 @@ def interp_on(xs_src: np.ndarray, xs_dst: np.ndarray, x: float) -> float:
 
 
 def main() -> None:
+    global OUT, FAMILIES
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--families", default="token_r,char_C")
+    ap.add_argument("--extra-coverage", default=None, help="CSV with extra policy rows (same columns as H1's)")
+    ap.add_argument("--extra-scores", default=None, help="directory with score files for the extra rows")
+    ap.add_argument("--out", default=str(OUT.relative_to(ROOT)))
+    a = ap.parse_args()
+    FAMILIES = {f: FAMILY_NAMES[f] for f in a.families.split(",")}
+    OUT = ROOT / a.out
+    if a.extra_scores:
+        EXTRA_SCORES.append(ROOT / a.extra_scores)
     OUT.mkdir(parents=True, exist_ok=True)
     cov = [r for r in csv.DictReader(open(H1 / "char_window_coverage.csv")) if r["family"] in FAMILIES]
+    if a.extra_coverage:
+        cov += [r for r in csv.DictReader(open(ROOT / a.extra_coverage)) if r["family"] in FAMILIES]
     base = {L: read_scores(H1 / "scores" / f"fp32_{L}.txt") for L in ("en", "uk")}
     ids = sorted(base["en"])
     assert ids == sorted(base["uk"]), "EN/UK window ids differ"
@@ -82,9 +107,10 @@ def main() -> None:
                 s = read_scores(p)
                 assert sorted(s) == ids, (p, "window ids differ")
                 Dw.append([(base[L][w] - s[w]).sum() for w in ids])
-                rel_csv = float(r["rel"])
-                rel_me = float(np.mean(np.array(Dw[-1]) / Bw[L]))
-                assert abs(rel_me - rel_csv) < 1e-6, (p, rel_me, rel_csv)
+                if r.get("rel"):
+                    rel_csv = float(r["rel"])
+                    rel_me = float(np.mean(np.array(Dw[-1]) / Bw[L]))
+                    assert abs(rel_me - rel_csv) < 1e-6, (p, rel_me, rel_csv)
             curves[(fam, L)] = dict(policies=[r["policy"] for r in rows],
                                     x={k: np.array([float(r[k]) for r in rows]) for k in XKEYS},
                                     Dw=np.array(Dw))
@@ -148,9 +174,12 @@ def main() -> None:
 
     dump(OUT / "iso_loss_curves.csv", curve_rows)
     dump(OUT / "iso_loss_bits.csv", iso_rows)
-    json.dump(dict(script="scripts/analyze_iso_loss_bits.py", source=str(H1.relative_to(ROOT)), n_windows=len(ids),
-                   boot=BOOT, seed=SEED, targets=TARGETS, bits_constants="kv_ptq.bits: INT8 ring 8.125, S3 ternary g32 2.5",
-                   inputs_sha256_16=inputs), open(OUT / "meta.json", "w"), indent=2)
+    meta = dict(script="scripts/analyze_iso_loss_bits.py", source=str(H1.relative_to(ROOT)), n_windows=len(ids),
+                boot=BOOT, seed=SEED, targets=TARGETS, bits_constants="kv_ptq.bits: INT8 ring 8.125, S3 ternary g32 2.5",
+                inputs_sha256_16=inputs)
+    if a.extra_coverage or a.families != "token_r,char_C":
+        meta.update(families=list(FAMILIES), extra_coverage=a.extra_coverage, extra_scores=a.extra_scores)
+    json.dump(meta, open(OUT / "meta.json", "w"), indent=2)
     for r in iso_rows:
         print(f"{r['family']:8s} t={r['target_rel']*100:.2f}%  EN {r['bits_en']:.3f} [{r['bits_en_lo']:.3f},{r['bits_en_hi']:.3f}] "
               f"r={r['r_eff_en']:.1f} ch={r['chars_en']:.0f} ({r['flag_en']}, cens {r['censored_en']:.2f})  "

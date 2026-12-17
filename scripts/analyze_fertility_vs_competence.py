@@ -11,6 +11,10 @@ Per model, over the non-EN languages L of a parallel set (windows aligned across
   ratio_L = matched-difficulty damage ratio L / EN, b < 4 (scripts/analyze_matched_difficulty.py), optional response
   frag_L  = fragility term of the exact decomposition (scripts/analyze_disparity_decomposition.py), in nats per
             EN token of the same content, optional response
+  excess_L = (sum D_L - sum D_EN) / N_EN               extra nats on L for the same content, per EN token, optional
+            response. Unlike R it is not divided by the base nats B_L (= kappa_L * B_EN, which damps a competence
+            effect), and unlike frag_L it has no N_L/N_EN (= phi_L) factor. Added by the coordinator on 2026-12-02
+            AFTER seeing the 10-language data, so its verdict is EXPLORATORY.
 OLS  y_L = a + b_phi * log phi_L + b_kappa * log kappa_L, standardized coefficients (z-scored across languages).
 Paired window bootstrap (10,000, seed 0): every resample recomputes phi, kappa, y for all languages and refits.
 Decision rule (pre-registered in the agent prompt, T50):
@@ -54,6 +58,8 @@ def descriptors(arrs, idx, response):
     kap = np.stack([P[L]["B"] / E["B"] for L in langs], 1)
     if response == "R":
         y = np.stack([100 * (P[L]["D"] / P[L]["B"] - E["D"] / E["B"]) for L in langs], 1)
+    elif response == "excess":
+        y = np.stack([(P[L]["D"] - E["D"]) / E["N"] for L in langs], 1)
     elif response == "fragility":
         y = np.stack([decompose(P[L]["S"], P[L]["C"], E["S"], E["C"])["fragility"] / E["N"] for L in langs], 1)
     else:  # ratio_lt4
@@ -110,7 +116,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="flores5", help="key of SETS in analyze_matched_difficulty.py (flores11 for T50)")
     ap.add_argument("--scheme", default="S3_s4r32")
-    ap.add_argument("--response", default="R", choices=["R", "ratio_lt4", "fragility"])
+    ap.add_argument("--response", default="R", choices=["R", "ratio_lt4", "fragility", "excess"])
     ap.add_argument("--boot", type=int, default=10000)
     ap.add_argument("--out", default="results/2026-11-25_coordinator/fertility_vs_competence")
     a = ap.parse_args()
