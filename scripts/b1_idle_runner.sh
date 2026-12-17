@@ -32,6 +32,12 @@ LAST_VALID_END=0
 FAKE_CMD=""
 PIN_CPUS="0-3"
 FOREIGN_CPUS_REGEX="^cpu[4-7] "
+FOREIGN_MODE="ecore"
+CGROUP_PATH=""
+THERMAL_GATE="none"
+EXPECTED_MAX_MHZ="2147"
+N_CPUS=4
+QUEUE_FILE=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -49,6 +55,13 @@ while [ $# -gt 0 ]; do
     --interval) INTERVAL_SEC="$2"; shift 2 ;;
     --timeout-hours) TIMEOUT_HOURS="$2"; shift 2 ;;
     --fake-cmd) FAKE_CMD="$2"; shift 2 ;;
+    --pin-cpus) PIN_CPUS="$2"; shift 2 ;;
+    --foreign-mode) FOREIGN_MODE="$2"; shift 2 ;;
+    --cgroup-path) CGROUP_PATH="$2"; shift 2 ;;
+    --thermal-gate) THERMAL_GATE="$2"; shift 2 ;;
+    --expected-max-mhz) EXPECTED_MAX_MHZ="$2"; shift 2 ;;
+    --n-cpus) N_CPUS="$2"; shift 2 ;;
+    --queue-file) QUEUE_FILE="$2"; shift 2 ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
 done
@@ -62,10 +75,22 @@ mkdir -p "$OUT_DIR"
 STATUS_FILE="$OUT_DIR/STATUS"
 LOG_FILE="$OUT_DIR/runner.log"
 SUMMARY_CSV="$OUT_DIR/b1_summary.csv"
+RPI_TELEM_CSV="$OUT_DIR/rpi_telemetry.csv"
 
 if [ ! -f "$SUMMARY_CSV" ]; then
   echo "item,status,attempt,load1_before,load1_after,foreign_cpu_mean,foreign_cpu_max,governor,ac_online,temp_c,out_csv,rc" > "$SUMMARY_CSV"
 fi
+if [ "$THERMAL_GATE" = "rpi" ] && [ ! -f "$RPI_TELEM_CSV" ]; then
+  echo "item,attempt,status,temp_start_c,temp_max_c,freq_min_mhz,freq_expected_mhz,throttled_before,throttled_after,throttled_cur_any,new_sticky_bits,pswpin_delta,pswpout_delta,wall_s,host_busy_s,bench_cpu_s,foreign_cpu,freq_min_all_mhz,loaded_samples" > "$RPI_TELEM_CSV"
+fi
+
+ORIG_GOV=""
+cleanup_rpi() {
+  if [ -n "$ORIG_GOV" ]; then
+    log "Restoring governor note: original was $ORIG_GOV"
+  fi
+}
+trap cleanup_rpi EXIT
 
 log() {
   echo "[$(date -Is)] $*" | tee -a "$LOG_FILE"
@@ -91,6 +116,10 @@ get_load1() {
 }
 
 get_temp_c() {
+  if [ "$THERMAL_GATE" = "rpi" ] && command -v vcgencmd >/dev/null 2>&1; then
+    vcgencmd measure_temp 2>/dev/null | sed -E "s/.*temp=([0-9.]+).*/\1/" || echo "0.0"
+    return
+  fi
   local max_mc=0 z v
   for z in /sys/class/thermal/thermal_zone*/temp; do
     [ -r "$z" ] || continue
@@ -100,6 +129,51 @@ get_temp_c() {
     fi
   done
   awk -v m="$max_mc" 'BEGIN { printf "%.1f", m / 1000.0 }'
+}
+
+get_throttled_hex() {
+  vcgencmd get_throttled 2>/dev/null | cut -d= -f2 || echo "0x0"
+}
+
+get_arm_mhz() {
+  vcgencmd measure_clock arm 2>/dev/null | awk -F= '{printf "%.2f", $2 / 1000000.0}' || echo "0.00"
+}
+
+read_host_busy_ticks() {
+  awk '/^cpu / { printf "%.0f\n", $2 + $3 + $4 + $7 + $8 + $9; exit }' /proc/stat
+}
+
+read_swap_counts() {
+  awk '/^pswpin /{pi=$2} /^pswpout /{po=$2} END { printf "%d %d\n", pi+0, po+0 }' /proc/vmstat
+}
+
+read_cgroup_usec() {
+  if [ -n "$CGROUP_PATH" ] && [ -r "$CGROUP_PATH/cpu.stat" ]; then
+    awk '/^usage_usec /{print $2; exit}' "$CGROUP_PATH/cpu.stat"
+  else
+    echo 0
+  fi
+}
+
+wait_rpi_cooldown() {
+  if [ "$THERMAL_GATE" != "rpi" ] || [ "$SMOKE" -eq 1 ]; then
+    return 0
+  fi
+  local start_w now_w cur_t
+  start_w=$(date +%s)
+  while true; do
+    cur_t=$(get_temp_c)
+    if awk -v t="$cur_t" 'BEGIN { exit !(t <= 55.0) }'; then
+      return 0
+    fi
+    now_w=$(date +%s)
+    if [ $((now_w - start_w)) -ge 600 ]; then
+      log "thermal pre-wait timeout after 600s (temp=${cur_t}C > 55.0C); starting item"
+      return 0
+    fi
+    log "thermal wait: temp=${cur_t}C > 55.0C; sleeping 15s"
+    sleep 15
+  done
 }
 
 # Print "total_jiffies idle_jiffies" summed over E-cores (cpu4..7) from /proc/stat.
@@ -242,6 +316,7 @@ run_item() {
   local attempt=1
   while [ "$attempt" -le "$max_attempts" ]; do
     wait_until_idle || return 2
+    wait_rpi_cooldown
     echo "running $item attempt=$attempt $(date -Is)" > "$STATUS_FILE"
 
     local lb proc_before=0 procs_b_str=""
@@ -254,6 +329,144 @@ run_item() {
     gov=$(get_gov)
     ac=$(get_ac)
     tc=$(get_temp_c)
+
+    if [ "$FOREIGN_MODE" = "proc" ] || [ "$THERMAL_GATE" = "rpi" ]; then
+      mkdir -p "$OUT_DIR/samples"
+      local sample_file="$OUT_DIR/samples/${item}_attempt${attempt}.log"
+      : > "$sample_file"
+      local thr_b pi_b po_b busy_b cg_b t0_ns hz
+      thr_b=$(get_throttled_hex)
+      read -r pi_b po_b < <(read_swap_counts)
+      busy_b=$(read_host_busy_ticks)
+      cg_b=$(read_cgroup_usec)
+      t0_ns=$(date +%s%N)
+      hz=$(getconf CLK_TCK 2>/dev/null || echo 100)
+
+      (
+        local sb sa bf
+        sb=$(read_host_busy_ticks)
+        sleep 1
+        sa=$(read_host_busy_ticks)
+        bf=$(awk -v a="$sa" -v b="$sb" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(1.0*n*hz)}')
+        printf "%s %s %s %s %s\n" "$(date -Is)" "$(get_throttled_hex)" "$(get_temp_c)" "$(get_arm_mhz)" "$bf" >> "$sample_file"
+        while true; do
+          sb="$sa"
+          sleep "$SAMPLE_SEC"
+          sa=$(read_host_busy_ticks)
+          bf=$(awk -v a="$sa" -v b="$sb" -v dt="$SAMPLE_SEC" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{printf "%.4f", (a-b)/(dt*n*hz)}')
+          printf "%s %s %s %s %s\n" "$(date -Is)" "$(get_throttled_hex)" "$(get_temp_c)" "$(get_arm_mhz)" "$bf" >> "$sample_file"
+        done
+      ) &
+      local mon_pid=$!
+
+      log "RUN $item attempt=$attempt pinned=$PIN_CPUS proc_before=$proc_before($procs_b_str) temp=${tc}C thr=$thr_b cmd: $cmd_str"
+      local rc=0
+      if [ -n "$INHIBIT_WHAT" ]; then
+        systemd-inhibit --what="$INHIBIT_WHAT" --why="tenzo B1" taskset -c "$PIN_CPUS" bash -c "$cmd_str" >> "$LOG_FILE" 2>&1 || rc=$?
+      else
+        taskset -c "$PIN_CPUS" bash -c "$cmd_str" >> "$LOG_FILE" 2>&1 || rc=$?
+      fi
+
+      kill "$mon_pid" 2>/dev/null || true
+      wait "$mon_pid" 2>/dev/null || true
+
+      local thr_a pi_a po_a busy_a cg_a t1_ns
+      t1_ns=$(date +%s%N)
+      thr_a=$(get_throttled_hex)
+      read -r pi_a po_a < <(read_swap_counts)
+      busy_a=$(read_host_busy_ticks)
+      cg_a=$(read_cgroup_usec)
+      if [ ! -s "$sample_file" ]; then
+        local fb_bf
+        fb_bf=$(awk -v a="$busy_a" -v b="$busy_b" -v t1="$t1_ns" -v t0="$t0_ns" -v n="$N_CPUS" -v hz="$hz" 'BEGIN{ws=(t1-t0)/1e9; if(ws<=0) ws=1e-6; printf "%.4f", (a-b)/(ws*n*hz)}')
+        printf "%s %s %s %s %s\n" "$(date -Is)" "$thr_a" "$(get_temp_c)" "$(get_arm_mhz)" "$fb_bf" >> "$sample_file"
+      fi
+
+      local la proc_after=0 procs_a_str=""
+      la=$(get_load1)
+      if has_forbidden_procs; then
+        proc_after=1
+        procs_a_str=$(forbidden_procs_list)
+      fi
+
+      local eval_res
+      eval_res=$(python3 - <<PY
+import pathlib
+thr_b = int("$thr_b", 16)
+thr_a = int("$thr_a", 16)
+temps = [float("$tc")]
+freqs = []
+bfs = []
+cur_any = 1 if (thr_b & 0xF) or (thr_a & 0xF) else 0
+new_sticky = 1 if ((thr_a & 0xFFFF0000) & ~thr_b) else 0
+for line in pathlib.Path("$sample_file").read_text().splitlines():
+    parts = line.split()
+    if len(parts) < 4:
+        continue
+    tv = int(parts[1], 16)
+    if tv & 0xF:
+        cur_any = 1
+    if (tv & 0xFFFF0000) & ~thr_b:
+        new_sticky = 1
+    temps.append(float(parts[2]))
+    freqs.append(float(parts[3]))
+    bfs.append(float(parts[4]) if len(parts) >= 5 else 1.0)
+temp_max = max(temps) if temps else float("$tc")
+freq_min_all = min(freqs) if freqs else 0.0
+loaded_freqs = [f for f, bf in zip(freqs, bfs) if bf >= 0.15]
+loaded_n = len(loaded_freqs)
+freq_min = min(loaded_freqs) if loaded_n > 0 else freq_min_all
+wall_s = max(1e-6, (int("$t1_ns") - int("$t0_ns")) / 1e9)
+host_busy_s = max(0.0, (int("$busy_a") - int("$busy_b")) / float("$hz"))
+bench_cpu_s = max(0.0, (int("$cg_a") - int("$cg_b")) / 1e6) if "$CGROUP_PATH" else 0.0
+foreign_cpu = max(0.0, (host_busy_s - bench_cpu_s) / (wall_s * float("$N_CPUS")))
+dpi = int("$pi_a") - int("$pi_b")
+dpo = int("$po_a") - int("$po_b")
+exp_mhz = float("$EXPECTED_MAX_MHZ")
+ok_thr = (cur_any == 0 and new_sticky == 0)
+ok_temp = (temp_max < 80.0)
+ok_freq = (freq_min >= 0.97 * exp_mhz)
+ok_fcpu = (foreign_cpu < float("$FOREIGN_THRESH"))
+ok_swap = (dpi == 0 and dpo == 0)
+ok_proc = (int("$proc_before") == 0 and int("$proc_after") == 0)
+ok_rc = (int("$rc") == 0)
+if "$DRY_RUN" == "1":
+    ok_thr = ok_temp = ok_freq = ok_fcpu = ok_swap = ok_proc = True
+if ok_rc and ok_thr and ok_temp and ok_freq and ok_fcpu and ok_swap and ok_proc:
+    st = "valid"
+elif not ok_thr:
+    st = "invalid_throttled"
+elif not ok_temp:
+    st = "invalid_temp"
+elif not ok_freq:
+    st = "invalid_freq"
+elif not ok_swap:
+    st = "invalid_swap"
+elif not ok_proc:
+    st = "invalid_proc"
+elif not ok_fcpu:
+    st = "invalid_foreign_cpu"
+else:
+    st = "failed"
+print(f"{st}|{temp_max:.1f}|{freq_min:.2f}|{cur_any}|{new_sticky}|{dpi}|{dpo}|{wall_s:.2f}|{host_busy_s:.3f}|{bench_cpu_s:.3f}|{foreign_cpu:.4f}|{freq_min_all:.2f}|{loaded_n}")
+PY
+)
+      IFS='|' read -r st temp_max freq_min cur_any new_sticky dpi dpo wall_s host_busy_s bench_cpu_s fmean freq_min_all loaded_n <<< "$eval_res"
+      local fmax="$fmean"
+      echo "$item,$attempt,$st,$tc,$temp_max,$freq_min,$EXPECTED_MAX_MHZ,$thr_b,$thr_a,$cur_any,$new_sticky,$dpi,$dpo,$wall_s,$host_busy_s,$bench_cpu_s,$fmean,$freq_min_all,$loaded_n" >> "$RPI_TELEM_CSV"
+      if [ "$st" = "valid" ]; then
+        echo "$item,valid,$attempt,$lb,$la,$fmean,$fmax,$gov,$ac,$temp_max,$out_csv,$rc" >> "$SUMMARY_CSV"
+        touch "$done_flag"
+        LAST_VALID_END=$(date +%s)
+        log "OK $item attempt=$attempt temp=${tc}->${temp_max}C freq_min=${freq_min}MHz thr=${thr_b}->${thr_a} foreign_cpu=$fmean swap=${dpi}/${dpo}"
+        return 0
+      else
+        echo "$item,$st,$attempt,$lb,$la,$fmean,$fmax,$gov,$ac,$temp_max,$out_csv,$rc" >> "$SUMMARY_CSV"
+        log "RETRY $item attempt=$attempt status=$st rc=$rc temp=${tc}->${temp_max}C freq_min=${freq_min}MHz thr=${thr_b}->${thr_a} foreign_cpu=$fmean swap=${dpi}/${dpo} proc=${proc_before}/${proc_after}"
+        attempt=$((attempt + 1))
+        continue
+      fi
+    fi
 
     local util_file="$OUT_DIR/.fcpu_${item}_${attempt}"
     : > "$util_file"
@@ -351,7 +564,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 if [ "$SMOKE" -eq 1 ]; then
-  run_item "smoke_ab_gemv_pp16_tg16" "$OUT_DIR/smoke_ab_gemv.csv" "scripts/ab_gemv_speed.sh '$OUT_DIR/smoke_ab_gemv.csv' 1 int8_fused 16 16"
+  if [ -n "$FAKE_CMD" ]; then
+    run_item "smoke_rpi_telemetry" "$OUT_DIR/smoke.csv" "$FAKE_CMD"
+  else
+    run_item "smoke_ab_gemv_pp16_tg16" "$OUT_DIR/smoke_ab_gemv.csv" "scripts/ab_gemv_speed.sh '$OUT_DIR/smoke_ab_gemv.csv' 1 int8_fused 16 16"
+  fi
   rc=$?
   if [ "$rc" -eq 0 ]; then
     echo "done $(date -Is) smoke=1 valid=1" > "$STATUS_FILE"
@@ -361,19 +578,28 @@ if [ "$SMOKE" -eq 1 ]; then
   exit 0
 fi
 
-# Real B1 benchmark queue (all runs confined to P-cores 0-3)
-run_item "ab_gemv_pp128"   "$OUT_DIR/ab_gemv_pp128.csv"   "scripts/ab_gemv_speed.sh '$OUT_DIR/ab_gemv_pp128.csv' 5 int8_fused 128 128"
-[ $? -eq 2 ] && exit 1
-run_item "ab_gemv_pp512"   "$OUT_DIR/ab_gemv_pp512.csv"   "scripts/ab_gemv_speed.sh '$OUT_DIR/ab_gemv_pp512.csv' 5 int8_fused 512 128"
-[ $? -eq 2 ] && exit 1
-run_item "e2e_fair_v3"     "$OUT_DIR/e2e_fair_v3.csv"     "python3 scripts/run_e2e_fair.py --out '$OUT_DIR/e2e_fair_v3.csv' --reps 5 --gen 128 --prompts 16,128,512 --tenzo-kv fp32,int8_fused --model models/bitnet-1.58b-v2 --llama-ctk f16,q8_0 --bench /home/illia/tenzo-refs/BitNet/build/bin/llama-bench --bench-in-container"
-[ $? -eq 2 ] && exit 1
-run_item "ab_prefill_pp128" "$OUT_DIR/ab_prefill_pp128.csv" "scripts/ab_prefill_speed.sh '$OUT_DIR/ab_prefill_pp128.csv' 5 int8_fused 128 32"
-[ $? -eq 2 ] && exit 1
-run_item "ab_prefill_pp512" "$OUT_DIR/ab_prefill_pp512.csv" "scripts/ab_prefill_speed.sh '$OUT_DIR/ab_prefill_pp512.csv' 5 int8_fused 512 32"
-[ $? -eq 2 ] && exit 1
-run_item "decode_kv_modes" "$OUT_DIR/decode_kv_modes.csv" "scripts/bench_decode_modes.sh '$OUT_DIR/decode_kv_modes.csv' 3"
-[ $? -eq 2 ] && exit 1
+if [ -n "$QUEUE_FILE" ]; then
+  if [ ! -r "$QUEUE_FILE" ]; then
+    log "ERROR: queue file not readable: $QUEUE_FILE"
+    exit 2
+  fi
+  # shellcheck disable=SC1090
+  source "$QUEUE_FILE"
+else
+  # Real B1 benchmark queue (all runs confined to P-cores 0-3)
+  run_item "ab_gemv_pp128"   "$OUT_DIR/ab_gemv_pp128.csv"   "scripts/ab_gemv_speed.sh '$OUT_DIR/ab_gemv_pp128.csv' 5 int8_fused 128 128"
+  [ $? -eq 2 ] && exit 1
+  run_item "ab_gemv_pp512"   "$OUT_DIR/ab_gemv_pp512.csv"   "scripts/ab_gemv_speed.sh '$OUT_DIR/ab_gemv_pp512.csv' 5 int8_fused 512 128"
+  [ $? -eq 2 ] && exit 1
+  run_item "e2e_fair_v3"     "$OUT_DIR/e2e_fair_v3.csv"     "python3 scripts/run_e2e_fair.py --out '$OUT_DIR/e2e_fair_v3.csv' --reps 5 --gen 128 --prompts 16,128,512 --tenzo-kv fp32,int8_fused --model models/bitnet-1.58b-v2 --llama-ctk f16,q8_0 --bench /home/illia/tenzo-refs/BitNet/build/bin/llama-bench --bench-in-container"
+  [ $? -eq 2 ] && exit 1
+  run_item "ab_prefill_pp128" "$OUT_DIR/ab_prefill_pp128.csv" "scripts/ab_prefill_speed.sh '$OUT_DIR/ab_prefill_pp128.csv' 5 int8_fused 128 32"
+  [ $? -eq 2 ] && exit 1
+  run_item "ab_prefill_pp512" "$OUT_DIR/ab_prefill_pp512.csv" "scripts/ab_prefill_speed.sh '$OUT_DIR/ab_prefill_pp512.csv' 5 int8_fused 512 32"
+  [ $? -eq 2 ] && exit 1
+  run_item "decode_kv_modes" "$OUT_DIR/decode_kv_modes.csv" "scripts/bench_decode_modes.sh '$OUT_DIR/decode_kv_modes.csv' 3"
+  [ $? -eq 2 ] && exit 1
+fi
 
 if [ "$ANY_FAILED" -eq 1 ]; then
   echo "done_with_failures $(date -Is)" > "$STATUS_FILE"

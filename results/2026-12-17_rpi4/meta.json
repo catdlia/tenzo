@@ -1,0 +1,67 @@
+{
+  "host": "rpi4",
+  "date": "2026-12-17",
+  "board": "Raspberry Pi 4 Model B Rev 1.5",
+  "cpu_model": "Cortex-A72",
+  "cores": 4,
+  "isa": "aarch64",
+  "long_bit": 64,
+  "cpu_flags": ["fp", "asimd", "evtstrm", "crc32", "cpuid"],
+  "has_dotprod": false,
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.60+rpt-rpi-v8 aarch64",
+  "ram_mib": 7818,
+  "ram_available_mib": 7485,
+  "swap_zram_mib": 2047,
+  "disk_mount": "/dev/sda2",
+  "disk_size_gb": 28,
+  "disk_free_gb": 13,
+  "firmware_version": "a86983925695a7e63166327d7c002d64040ed31d",
+  "config_arm_freq": 2147,
+  "config_over_voltage": 6,
+  "config_force_turbo": 0,
+  "governor": "ondemand",
+  "scaling_min_khz": 600000,
+  "scaling_max_khz": 2200000,
+  "expected_max_mhz": 2147.5,
+  "idle_temp_c": 37.4,
+  "idle_throttled": "0x0",
+  "load_90s_4core": {
+    "samples": 45,
+    "interval_s": 2,
+    "throttled_all_zero": true,
+    "temp_min_c": 48.2,
+    "temp_max_c": 60.8,
+    "clock_min_mhz": 2147.50,
+    "clock_max_mhz": 2147.55
+  },
+  "load_10s_1core": {
+    "samples": 5,
+    "interval_s": 2,
+    "throttled_all_zero": true,
+    "temp_max_c": 50.6,
+    "clock_min_mhz": 2147.50
+  },
+  "docker_without_sudo": true,
+  "passwordless_sudo": false,
+  "linger": false,
+  "setsid_survives_ssh": true,
+  "ntp_synchronized": true,
+  "github_runners_active": false,
+  "services_stopped": [],
+  "owner_disabled_permanently": [
+    "hryah-status.timer",
+    "hryah-screen.service",
+    "omnihub.service"
+  ],
+  "owner_stopped_until_reboot": [
+    "apt-daily.timer",
+    "apt-daily-upgrade.timer"
+  ],
+  "restore_owner_stopped_units": false,
+  "background_top_60s_pct_1core": {
+    "hryah_screen_python3": 1.57,
+    "tailscaled": 0.32
+  },
+  "gate_run_timed": true
+}

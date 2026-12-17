@@ -1,0 +1,46 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    ninja-build \
+    python3 \
+    git \
+    ca-certificates \
+    wget \
+    gnupg \
+    procps \
+    util-linux \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" > /etc/apt/sources.list.d/llvm-21.list && \
+    apt-get update && apt-get install -y --no-install-recommends \
+    clang-21 \
+    lld-21 \
+    libomp-21-dev \
+    && rm -rf /var/lib/apt/lists/* && \
+    echo "/usr/lib/llvm-21/lib" > /etc/ld.so.conf.d/llvm-21.conf && \
+    ldconfig
+
+# Upstream microsoft/BitNet ggml-bitnet-lut.cpp (codegen_tl1.py nested #pragma unroll)
+# hangs LLVM 21's backend; install Ubuntu 24.04 stock clang-18 (matches BitNet's clang>=18)
+# while keeping clang-21 as default CC/CXX for Tenzo. Reuse libomp-21-dev for OpenMP linking.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    clang-18 \
+    && rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /usr/lib/llvm-18/lib /usr/lib/clang/18/include /usr/lib/llvm-18/lib/clang/18/include && \
+    ln -sf /usr/lib/llvm-21/lib/libomp.so /usr/lib/llvm-18/lib/libomp.so && \
+    ln -sf /usr/lib/llvm-21/lib/libomp.so.5 /usr/lib/llvm-18/lib/libomp.so.5 && \
+    ln -sf /usr/lib/llvm-21/lib/clang/21/include/omp.h /usr/lib/clang/18/include/omp.h && \
+    ln -sf /usr/lib/llvm-21/lib/clang/21/include/omp.h /usr/lib/llvm-18/lib/clang/18/include/omp.h
+
+ENV CC=/usr/bin/clang-21
+ENV CXX=/usr/bin/clang++-21
+ENV PATH="/usr/lib/llvm-21/bin:${PATH}"
+
+WORKDIR /bench
+
+CMD ["/bin/bash"]

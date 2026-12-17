@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import pathlib
 import statistics
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-B1_DIR = ROOT / "results" / "2026-11-26_agent2" / "B1"
+DEFAULT_B1_DIR = ROOT / "results" / "2026-11-26_agent2" / "B1"
 
 
 def read_rows(p: pathlib.Path) -> list[dict[str, str]]:
@@ -25,31 +26,69 @@ def med_iqr(vals: list[float]) -> tuple[float, float, float, float]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--device", default="laptop", choices=["laptop", "rpi4"])
+    ap.add_argument("--dir", default=None, help="B1 results directory (default: laptop 2026-11-26_agent2/B1)")
+    args = ap.parse_args()
+
+    B1_DIR = pathlib.Path(args.dir) if args.dir else DEFAULT_B1_DIR
+    if not B1_DIR.is_absolute():
+        B1_DIR = ROOT / B1_DIR
+
     summary_path = B1_DIR / "b1_summary.csv"
     summary_rows = read_rows(summary_path)
     valid_meta = {r["item"]: r for r in summary_rows if r.get("status") == "valid"}
-    assert len(valid_meta) == len(summary_rows) and len(valid_meta) > 0, (
-        f"Unexpected non-valid rows in {summary_path}: {summary_rows}"
-    )
+    if args.device == "laptop":
+        assert len(valid_meta) == len(summary_rows) and len(valid_meta) > 0, (
+            f"Unexpected non-valid rows in {summary_path}: {summary_rows}"
+        )
+
+    telem_by_item = {}
+    telem_path = B1_DIR / "rpi_telemetry.csv"
+    if telem_path.exists():
+        for r in read_rows(telem_path):
+            if r.get("status") == "valid":
+                telem_by_item[r["item"]] = r
 
     out_rows: list[dict[str, str]] = []
-    md: list[str] = [
-        "# B1 Clean Idle Speed Benchmarks (`2026-11-26`)",
-        "",
-        "- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3` [2 P-cores × 2 HT], AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).",
-        f"- **Completed valid items:** `{len(valid_meta)}/{len(summary_rows)}` (all on attempt `1`, `rc=0`).",
-        "",
-        "## 1. Runner Gate & Telemetry (`b1_summary.csv`, `valid` only)",
-        "",
-        "| Item | Status | Attempt | `load1` (`before→after`) | `foreign_cpu_mean` | `foreign_cpu_max` | Gov | AC | Temp (°C) |",
-        "|---|---|---:|---|---:|---:|---|---:|---:|",
-    ]
-    for r in summary_rows:
-        md.append(
-            f"| `{r['item']}` | `{r['status']}` | {r['attempt']} | `{r['load1_before']}→{r['load1_after']}` | "
-            f"`{float(r['foreign_cpu_mean']):.4f}` | `{float(r['foreign_cpu_max']):.4f}` | `{r['governor']}` | "
-            f"{r['ac_online']} | {r['temp_c']} |"
-        )
+    if args.device == "rpi4":
+        md: list[str] = [
+            "# B1 Reference Speed Benchmarks on Raspberry Pi 4B (`rpi4`)",
+            "",
+            f"- **Provenance:** `{B1_DIR.relative_to(ROOT)}/b1_summary.csv` (`scripts/b1_idle_runner.sh`, pinned CPUs `0-3` [4 × Cortex-A72], `foreign_cpu < 0.05`, `throttled` zero current/new sticky bits, `temp_max < 80.0 °C`, `freq_min >= 0.97 × max`, `swap_delta == 0`).",
+            f"- **Completed valid items:** `{len(valid_meta)}/{len({r['item'] for r in summary_rows})}`.",
+            "",
+            "## 1. Runner Gate & Telemetry (`b1_summary.csv` + `rpi_telemetry.csv`)",
+            "",
+            "| Item | Status | Attempt | `load1` (`before→after`) | `foreign_cpu` | `temp_max` (°C) | `freq_min` (MHz) | `throttled` | `swap Δ` |",
+            "|---|---|---:|---|---:|---:|---:|---|---:|",
+        ]
+        for r in summary_rows:
+            tm = telem_by_item.get(r["item"], {})
+            md.append(
+                f"| `{r['item']}` | `{r['status']}` | {r['attempt']} | `{r['load1_before']}→{r['load1_after']}` | "
+                f"`{float(r['foreign_cpu_mean']):.4f}` | {tm.get('temp_max_c', r['temp_c'])} | "
+                f"{tm.get('freq_min_mhz', '—')} | `{tm.get('throttled_before', '—')}→{tm.get('throttled_after', '—')}` | "
+                f"{int(tm.get('pswpin_delta', 0)) + int(tm.get('pswpout_delta', 0))} |"
+            )
+    else:
+        md = [
+            "# B1 Clean Idle Speed Benchmarks (`2026-11-26`)",
+            "",
+            "- **Provenance:** `results/2026-11-26_agent2/B1/b1_summary.csv` (`tenzo-b1.service`, `scripts/b1_idle_runner.sh` v2, pinned CPUs `0-3` [2 P-cores × 2 HT], AC online `1`, governor `powersave`, E-core `cpu4..7` `foreign_cpu_mean < 0.15`, `0` forbidden processes before/after).",
+            f"- **Completed valid items:** `{len(valid_meta)}/{len(summary_rows)}` (all on attempt `1`, `rc=0`).",
+            "",
+            "## 1. Runner Gate & Telemetry (`b1_summary.csv`, `valid` only)",
+            "",
+            "| Item | Status | Attempt | `load1` (`before→after`) | `foreign_cpu_mean` | `foreign_cpu_max` | Gov | AC | Temp (°C) |",
+            "|---|---|---:|---|---:|---:|---|---:|---:|",
+        ]
+        for r in summary_rows:
+            md.append(
+                f"| `{r['item']}` | `{r['status']}` | {r['attempt']} | `{r['load1_before']}→{r['load1_after']}` | "
+                f"`{float(r['foreign_cpu_mean']):.4f}` | `{float(r['foreign_cpu_max']):.4f}` | `{r['governor']}` | "
+                f"{r['ac_online']} | {r['temp_c']} |"
+            )
 
     def add_row(item: str, group: str, metric: str, unit: str, vals: list[float]):
         m, iqr, lo, hi = med_iqr(vals)
@@ -121,11 +160,20 @@ def main() -> int:
             )
 
     # 3. E2E Fair v3
+    e2e_rows = []
     if "e2e_fair_v3" in valid_meta:
-        rows = read_rows(B1_DIR / "e2e_fair_v3.csv")
+        e2e_rows = read_rows(B1_DIR / "e2e_fair_v3.csv")
+    elif args.device == "rpi4":
+        for plen in (16, 128, 512):
+            sub_item = f"e2e_fair_pp{plen}"
+            if sub_item in valid_meta:
+                e2e_rows.extend(read_rows(B1_DIR / f"{sub_item}.csv"))
+    if e2e_rows:
+        rows = e2e_rows
+        cpu_desc = "CPUs `0-3` [4 × Cortex-A72], `threads=4`" if args.device == "rpi4" else "CPUs `0-3` [2 P-cores × 2 HT], `threads=4`"
         md += [
             "",
-            "## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp` `i2_s`, CPUs `0-3` [2 P-cores × 2 HT], `threads=4`, `gen=128`, `n=5`)",
+            f"## 4. End-to-End Fair Comparison (`tenzo` token-by-token prefill vs `bitnet.cpp` `i2_s`, {cpu_desc}, `gen=128`, `n=5`)",
             "",
             "| `prompt_len` | Engine | KV | `n` | `pp_tps` med [IQR] | `tg_tps` med [IQR] | `pg_tps` med [IQR] | RSS (MB) med |",
             "|---:|---|---|---:|---:|---:|---:|---:|",
@@ -133,7 +181,7 @@ def main() -> int:
         groups = []
         for plen in ("16", "128", "512"):
             for eng, kv in (("tenzo", "fp32"), ("tenzo", "int8_fused"), ("bitnet.cpp", "f16"), ("bitnet.cpp", "q8_0")):
-                sel = [r for r in rows if r["prompt_len"] == plen and r["engine"] == eng and r["kv"] == kv]
+                sel = [r for r in rows if r["prompt_len"] == plen and r["engine"] == eng and r["kv"] == kv and r.get("pp_tps")]
                 if not sel:
                     continue
                 mp, ip, _, _ = add_row("e2e_fair_v3", f"{eng}:{kv}:pp{plen}", "pp_tps", "tok/s", [float(r["pp_tps"]) for r in sel])
@@ -148,10 +196,16 @@ def main() -> int:
                     f"`{mt:.2f}` [`{it:.2f}`] | `{mg:.2f}` [`{ig:.2f}`] | {rss_s} |"
                 )
                 groups.append((plen, eng, kv, mp, mt, mg))
-        md.append("")
-        md.append(
-            "- *Note (protocol & B2 LM-head attribution):* Tenzo decodes `24.5` tok/s (`int8_fused`) vs `14.9` (`14.86`) tok/s in `bitnet.cpp` with its released `i2_s` model (`KV q8_0`, `@pp=128`); prefill is at parity (`~51–54` vs `~47–54` tok/s when Tenzo uses `--prefill batched`, Table 3 above; Table 4 uses Tenzo's token-by-token default). Of the `1.65x` decode ratio (`~1.4x`, specifically `1.18` vs `0.85` GB read/token = `1.39x`), most comes from Tenzo storing the tied LM head in INT8 (`328` MB, `+0.3%` PPL) whereas `bitnet.cpp`'s GGUF keeps `token_embd.weight` in F16 (`657` MB) — not from ternary kernels being `1.65x` faster (see `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`). `f16`/`q8_0` on `bitnet.cpp` rows refers solely to KV-cache dtype; `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`)."
-        )
+        if args.device == "laptop":
+            md.append("")
+            md.append(
+                "- *Note (protocol & B2 LM-head attribution):* Tenzo decodes `24.5` tok/s (`int8_fused`) vs `14.9` (`14.86`) tok/s in `bitnet.cpp` with its released `i2_s` model (`KV q8_0`, `@pp=128`); prefill is at parity (`~51–54` vs `~47–54` tok/s when Tenzo uses `--prefill batched`, Table 3 above; Table 4 uses Tenzo's token-by-token default). Of the `1.65x` decode ratio (`~1.4x`, specifically `1.18` vs `0.85` GB read/token = `1.39x`), most comes from Tenzo storing the tied LM head in INT8 (`328` MB, `+0.3%` PPL) whereas `bitnet.cpp`'s GGUF keeps `token_embd.weight` in F16 (`657` MB) — not from ternary kernels being `1.65x` faster (see `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`). `f16`/`q8_0` on `bitnet.cpp` rows refers solely to KV-cache dtype; `bitnet.cpp` `tg_tps` is measured from empty context (`llama-bench -n`), and `pg_tps` is combined prompt+generation (`-pg`)."
+            )
+        else:
+            md.append("")
+            md.append(
+                "- *Note:* Tenzo on ARM uses the untuned AVX2→NEON compatibility translation (`simd_arm_compat.h`), whereas `bitnet.cpp` uses native ARM NEON kernels (`GGML_BITNET_ARM_TL1` / `ggml_vec_dot_i2_i8_s` non-dotprod path on Cortex-A72). See `B2/bandwidth.md` for bytes-per-token attribution and STREAM bandwidth verdict."
+            )
 
     # 4. Decode KV modes
     if "decode_kv_modes" in valid_meta:
