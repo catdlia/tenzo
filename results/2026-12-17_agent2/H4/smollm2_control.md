@@ -32,3 +32,48 @@ Is BitNet-b1.58-2B-4T's high per-token Ukrainian fragility (`ratio_lt4 = 7.49×`
 
 ### Caveat
 In `SmolLM2-1.7B`, `φ_UK = 3.92×` on FLORES-32, so `R` and `excess` confound tokenizer fertility with per-token fragility. The answer to the H4 question comes from **`ratio_lt4`**.
+
+---
+
+## Results (`FLORES-32`, `N = 32`, `2026-12-17`)
+
+### 1. Run Verification & Provenance
+- **Checkpoint & dtype (`scores/smollm2/meta.json`):** `HuggingFaceTB/SmolLM2-1.7B` (`~/tenzo-refs/hf/smollm2-1.7b/model.safetensors`, `sha256_16 = 1193528982f4ac0c`), loaded in `torch.bfloat16` with per-layer `float32` linear projection casts, `float32` `kv_ptq` (`head_dim = 64`), and `float32` softmax/log-softmax.
+- **Data & windows:** `FLORES-32` (`N = 32`, `0` windows dropped, max UK scored tokens `819 <= 1023`, `ctx = 1024`, `BOS = 0`). Token totals: `EN = 6,032` (`188.50/win`), `UK = 23,654` (`739.19/win`), **`φ_UK = 3.9214 [3.8078, 4.0364]`**.
+- **`B=1` HF eager parity (`scores/smollm2/batch_identity.json`):** `max_abs_lp_diff = 0.000e+00` on `fp`, `tenzo_int8`, and `S3+s4r32`.
+- **Resource footprint:** `MemoryMax = 6G` (`systemd-run`), scoring peak RSS `4.54 GB` (post-run `read_bytes()` sha256 peak `6.97 GB` / `6.968 GB`), runtime `10,074.7 s`, post-run disk free `7.85 GiB >= 6.0 GB` (`9.15 GiB` immediately after download).
+- **Convention:** All `rel` and `R` values use pooled `ΣΔ / ΣB` (`10,000` paired window bootstrap resamples, `seed = 0`).
+
+### 2. Core FLORES-32 Metrics Across `SmolLM2-1.7B` & Comparison Models
+
+| Model | Precision / Head Dim | Scheme | `φ_UK` | `κ_UK` [95% CI] | `EN rel` | `UK rel` | `D` (nats/win) [95% CI] | `R` (pp) [95% CI] |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `SmolLM2-1.7B` | `bf16→fp32`, `D=64` | `tenzo_int8` | `3.92×` | `2.224 [2.146, 2.301]` | `+0.03%` | `+0.07%` | `+0.63 [+0.08, +1.17]` | `+0.04 [-0.02, +0.09]` |
+| `SmolLM2-1.7B` | `bf16→fp32`, `D=64` | `S3+s4r32` | `3.92×` | `2.224 [2.146, 2.301]` | `+1.24%` | `+8.86%` | `+98.76 [+89.06, +108.67]` | `+7.63 [+6.75, +8.56]` |
+| `BitNet-b1.58-2B-4T` | ternary weights, `D=128` | `S3+s4r32` | `1.69×` | `2.892` | `+0.04%` | `+1.26%` | `+20.85 [+15.01, +26.85]` | `+1.22 [+0.83, +1.64]` |
+| `EuroLLM-1.7B` | `bf16→fp32`, `D=128` | `S3+s4r32` | `1.48×` | `1.268` | `+0.24%` | `+0.71%` | `+3.66 [+0.92, +6.42]` | `+0.47 [+0.04, +0.91]` |
+| `Qwen2.5-1.5B` | `bf16→fp32`, `D=128` | `S3+s4r32` | `2.53×` | `1.936` | `+22.70%` | `+54.26%` | `+453.63 [+422.49, +485.28]` | `+31.56 [+27.12, +35.95]` |
+
+### 3. Matched-Difficulty Ratio & Kitagawa Decomposition (`S3+s4r32`, `FLORES-32`)
+
+| Model | `ratio_lt4` (`b<4`) [95% CI] | `matched_d` EN / UK (`b<4`) | `ratio_all` [95% CI] | `D` (`all`) | Fertility % (`all` / `lt4`) | Comp. % (`all` / `lt4`) | Fragility % (`all` / `lt4`) |
+|---|---|---|---|---:|---:|---:|---:|
+| `SmolLM2-1.7B` | **`3.63×` [`3.01`, `4.52`]** | `0.0515` / `0.1870` | `1.32×` [`0.67`, `2.07`] | `+98.76` | `+20%` / `+24%` | `+40%` / `-3%` | **`+41%` / `+79%`** |
+| `BitNet-b1.58-2B-4T` | `7.49×` [`5.51`, `11.17`] | `0.0192` / `0.1441` | `—` (EN CI ≤ 0) | `+20.85` | `+1%` / `-0%` | `-43%` / `-1%` | `+142%` / `+101%` |
+| `EuroLLM-1.7B` | `1.60×` [`1.17`, `2.41`] | `0.0242` / `0.0388` | `—` (EN CI ≤ 0) | `+3.66` | `+18%` / `+47%` | `-4%` / `-25%` | `+87%` / `+77%` |
+| `Qwen2.5-1.5B` | `1.79×` [`1.56`, `2.08`] | `0.8415` / `1.5101` | `1.61×` [`1.38`, `1.91`] | `+453.63` | `+42%` / `+43%` | `+11%` / `+2%` | `+47%` / `+55%` |
+
+- **Cross-model `ratio_lt4` contrasts (paired bootstrap, `N = 32`):**
+  - `SmolLM2 − EuroLLM = +2.03× [+1.14, +2.93]` (`P(<=0) = 0.0002`); 95% CIs `[3.01, 4.52]` vs `[1.17, 2.41]` do not overlap.
+  - `BitNet − SmolLM2 = +3.86× [+2.00, +7.30]` (`P(<=0) = 0.0000`).
+- **Per-bin `S3+s4r32` mean extra NLL (`mean_d`, EN vs UK) in `SmolLM2-1.7B`:**
+  - `<0.05`: `+0.0331` vs `+0.1327`; `0.05-0.3`: `+0.0333` vs `+0.3091`; `0.3-1`: `+0.0641` vs `+0.3115`; `1-2`: `+0.0618` vs `+0.2231`; `2-4`: `+0.0502` vs `+0.0336`; `4-7`: `+0.0001` vs `-0.2232`; `>=7`: `-0.0236` vs `-0.5101`.
+
+### 4. Pre-Registered Verdict & Interpretation
+
+- **Pre-registered verdict (strictly per `## Plan`):** **`uninformative_control`** (*контроль неінформативний*), because **`κ_UK = 2.2239 [2.1459, 2.3007] < 2.5`** on `FLORES-32`.
+- **Why `κ_UK` fell below `2.5` while `ratio_lt4` reached `3.63×`:**
+  - Under `SmolLM2-1.7B`'s English-centric BPE tokenizer, Ukrainian is fragmented into `3.92×` as many tokens as English (`739.2` vs `188.5` per window), lowering per-token entropy (`1.608` nats/tok UK vs `2.836` EN) while total NLL for the identical text is `2.224×` English (`38,043` vs `17,106` nats; cf. `EuroLLM` `1.268×`, `BitNet` `2.892×`).
+  - Even though `κ_UK = 2.22 < 2.5` disqualifies `SmolLM2-1.7B` as a `>= 2.5` control under the pre-registered rule, the **descriptive/exploratory observation** is noteworthy: this full-precision (`bfloat16`) model still exhibits `ratio_lt4 = 3.63× [3.01, 4.52]` (exceeding `3.0` and well above full-precision `EuroLLM` `1.60× [1.17, 2.41]`), while remaining ~2× lower than `BitNet` (`7.49×`). Notice also two confounds separating `SmolLM2` from `BitNet`: `head_dim = 64` (vs `128`) and `φ_UK = 3.92×` (vs `1.69×`).
+- **What cannot be claimed:** Under the strict pre-registered rule (`κ_UK < 2.5`), H4 cannot conclusively resolve whether BitNet's `7.5×` fragility is caused by ternary weights vs weak competence (`uninformative_control`); `NTREX-24` was not yet run at this stage.
+

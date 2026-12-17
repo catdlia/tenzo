@@ -1,0 +1,175 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-1.7B",
+ "bos_token_id": 0,
+ "n_windows": 32,
+ "max_en_scored": 251,
+ "max_uk_scored": 819,
+ "tot_en_scored": 6032,
+ "tot_uk_scored": 23654,
+ "ids_sha256": {
+  "en": "d4deff277ab3df3023f351aa102a126daf156a206d8fc0b61722e3d53ab3c3c9",
+  "uk": "ab505f7c4819bc50787e0bc534e1feccec9f3216362155b47cec1a034519aba7"
+ },
+ "windows": [
+  {
+   "wid": 0,
+   "en_scored": 166,
+   "uk_scored": 659
+  },
+  {
+   "wid": 1,
+   "en_scored": 165,
+   "uk_scored": 680
+  },
+  {
+   "wid": 2,
+   "en_scored": 178,
+   "uk_scored": 781
+  },
+  {
+   "wid": 3,
+   "en_scored": 206,
+   "uk_scored": 762
+  },
+  {
+   "wid": 4,
+   "en_scored": 174,
+   "uk_scored": 719
+  },
+  {
+   "wid": 5,
+   "en_scored": 168,
+   "uk_scored": 710
+  },
+  {
+   "wid": 6,
+   "en_scored": 182,
+   "uk_scored": 737
+  },
+  {
+   "wid": 7,
+   "en_scored": 251,
+   "uk_scored": 777
+  },
+  {
+   "wid": 8,
+   "en_scored": 147,
+   "uk_scored": 648
+  },
+  {
+   "wid": 9,
+   "en_scored": 180,
+   "uk_scored": 755
+  },
+  {
+   "wid": 10,
+   "en_scored": 217,
+   "uk_scored": 796
+  },
+  {
+   "wid": 11,
+   "en_scored": 199,
+   "uk_scored": 783
+  },
+  {
+   "wid": 12,
+   "en_scored": 177,
+   "uk_scored": 798
+  },
+  {
+   "wid": 13,
+   "en_scored": 186,
+   "uk_scored": 741
+  },
+  {
+   "wid": 14,
+   "en_scored": 202,
+   "uk_scored": 786
+  },
+  {
+   "wid": 15,
+   "en_scored": 182,
+   "uk_scored": 707
+  },
+  {
+   "wid": 16,
+   "en_scored": 195,
+   "uk_scored": 712
+  },
+  {
+   "wid": 17,
+   "en_scored": 206,
+   "uk_scored": 719
+  },
+  {
+   "wid": 18,
+   "en_scored": 206,
+   "uk_scored": 763
+  },
+  {
+   "wid": 19,
+   "en_scored": 196,
+   "uk_scored": 819
+  },
+  {
+   "wid": 20,
+   "en_scored": 190,
+   "uk_scored": 715
+  },
+  {
+   "wid": 21,
+   "en_scored": 192,
+   "uk_scored": 744
+  },
+  {
+   "wid": 22,
+   "en_scored": 190,
+   "uk_scored": 748
+  },
+  {
+   "wid": 23,
+   "en_scored": 199,
+   "uk_scored": 728
+  },
+  {
+   "wid": 24,
+   "en_scored": 149,
+   "uk_scored": 649
+  },
+  {
+   "wid": 25,
+   "en_scored": 172,
+   "uk_scored": 726
+  },
+  {
+   "wid": 26,
+   "en_scored": 220,
+   "uk_scored": 771
+  },
+  {
+   "wid": 27,
+   "en_scored": 212,
+   "uk_scored": 776
+  },
+  {
+   "wid": 28,
+   "en_scored": 179,
+   "uk_scored": 688
+  },
+  {
+   "wid": 29,
+   "en_scored": 195,
+   "uk_scored": 776
+  },
+  {
+   "wid": 30,
+   "en_scored": 151,
+   "uk_scored": 691
+  },
+  {
+   "wid": 31,
+   "en_scored": 200,
+   "uk_scored": 790
+  }
+ ]
+}

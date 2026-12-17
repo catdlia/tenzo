@@ -1,0 +1,32 @@
+Running as unit: run-p138761-i152542.scope; invocation ID: fd3056b1ea6f4db4bb413547be9a524f
+[prep] SmolLM2 FLORES-32: N=32 tot_en=6032 tot_uk=23654 max_uk=819 phi=3.9214
+Loading /home/illia/tenzo-refs/hf/smollm2-1.7b (bfloat16 + per-layer fp32 linear cache, threads=6)... rss=0.45GB
+[model] arch=['LlamaForCausalLM'] layers=24 H=32 Hkv=32 head_dim=64 dtype=bfloat16+per_layer_fp32_linear
+[smollm2 parity fp] max_abs_lp_diff=0.000e+00 rss=3.88GB
+[smollm2 parity tenzo_int8] max_abs_lp_diff=0.000e+00 rss=3.91GB
+[smollm2 parity S3+s4r32] max_abs_lp_diff=0.000e+00 rss=3.88GB
+[run] smollm2 fp en: 32 windows (chunk=16)
+  smollm2 fp         en 16/32 t=102s rss=3.89GB
+  smollm2 fp         en 32/32 t=206s rss=3.89GB
+[done] smollm2 fp         en nll=17106.478 tok=6032 t=205.6s rss=3.89GB peak=4.40GB
+[run] smollm2 fp uk: 32 windows (chunk=16)
+  smollm2 fp         uk 16/32 t=1555s rss=3.89GB
+  smollm2 fp         uk 32/32 t=2894s rss=4.02GB
+[done] smollm2 fp         uk nll=38043.246 tok=23654 t=2893.8s rss=4.02GB peak=4.40GB
+[run] smollm2 tenzo_int8 en: 32 windows (chunk=16)
+  smollm2 tenzo_int8 en 16/32 t=2996s rss=4.02GB
+  smollm2 tenzo_int8 en 32/32 t=3105s rss=4.02GB
+[done] smollm2 tenzo_int8 en nll=17111.218 tok=6032 t=3104.5s rss=4.02GB peak=4.40GB
+[run] smollm2 tenzo_int8 uk: 32 windows (chunk=16)
+  smollm2 tenzo_int8 uk 16/32 t=4463s rss=3.98GB
+  smollm2 tenzo_int8 uk 32/32 t=5815s rss=4.00GB
+[done] smollm2 tenzo_int8 uk nll=38068.264 tok=23654 t=5814.9s rss=4.00GB peak=4.47GB
+[run] smollm2 S3+s4r32 en: 32 windows (chunk=16)
+  smollm2 S3+s4r32   en 16/32 t=5942s rss=4.01GB
+  smollm2 S3+s4r32   en 32/32 t=6072s rss=4.01GB
+[done] smollm2 S3+s4r32   en nll=17318.227 tok=6032 t=6072.3s rss=4.01GB peak=4.47GB
+[run] smollm2 S3+s4r32 uk: 32 windows (chunk=16)
+  smollm2 S3+s4r32   uk 16/32 t=7782s rss=3.98GB
+  smollm2 S3+s4r32   uk 32/32 t=9488s rss=4.04GB
+[done] smollm2 S3+s4r32   uk nll=41415.238 tok=23654 t=9487.8s rss=4.04GB peak=4.54GB
+[done] H4 SmolLM2 FLORES-32 in 10074.7s peak_rss=6.968GB

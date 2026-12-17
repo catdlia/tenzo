@@ -38,6 +38,8 @@ SETS = [
      {"bitnet": "fp32", "eurollm": "fp"}, ["en", "de", "pl", "uk", "bg", "fr", "cs", "hu", "el", "es"], ["S3_s4r32"]),
     ("ntrex", "results/2026-11-24-b_agent2/H4/scores", "results/2026-11-24-b_agent2/H4/scores",
      {"bitnet": "fp32", "eurollm": "fp"}, ["en", "uk"], ["S3_s4r32", "S3_s4r128"]),
+    ("flores32", "results/2026-12-17_agent2/H4/scores", "results/2026-12-17_agent2/H4/scores",
+     {"smollm2": "fp"}, ["en", "uk"], ["S3_s4r32"]),
 ]
 COMPONENTS = ["fertility", "composition", "fragility"]
 

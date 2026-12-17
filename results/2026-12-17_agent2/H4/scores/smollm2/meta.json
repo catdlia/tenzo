@@ -1,0 +1,24 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-1.7B",
+ "model_dir": "/home/illia/tenzo-refs/hf/smollm2-1.7b",
+ "weights_safetensors_sha256_16": "1193528982f4ac0c",
+ "load_dtype": "torch.bfloat16",
+ "compute_dtype": "per-layer float32 linear + float32 kv_ptq + float32 softmax/log_softmax",
+ "head_dim": 64,
+ "ctx_budget": 1024,
+ "batch_size": 16,
+ "threads": 6,
+ "schemes": [
+  "fp",
+  "tenzo_int8",
+  "S3+s4r32"
+ ],
+ "batch_identity_max_abs_lp_diff": {
+  "fp": 0.0,
+  "tenzo_int8": 0.0,
+  "S3+s4r32": 0.0
+ },
+ "elapsed_s": 10074.7,
+ "peak_rss_gb": 6.968,
+ "disk_free_gb": 7.85
+}

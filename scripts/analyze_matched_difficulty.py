@@ -27,7 +27,8 @@ LABELS = ["<0.05", "0.05-0.3", "0.3-1", "1-2", "2-4", "4-7", ">=7"]
 LT4 = 5  # bins 0..4 are b < 4
 SETS = {
     "flores32": dict(dir="results/2026-11-24_agent2/H3/scores",
-                     models={"bitnet": "fp32", "eurollm": "fp", "qwen": "fp"},
+                     models={"bitnet": "fp32", "eurollm": "fp", "qwen": "fp", "smollm2": "fp"},
+                     model_dirs={"smollm2": "results/2026-12-17_agent2/H4/scores"},
                      langs=["en", "uk"], schemes=["S3_s4r32", "S13_s4r32", "tenzo_int8"]),
     "flores5": dict(dir="results/2026-11-24-b_agent2/H3/scores",
                     models={"bitnet": "fp32", "eurollm": "fp"},
@@ -101,12 +102,14 @@ def main():
     point_cache, boot_cache = {}, {}
     for sname, cfg in SETS.items():
         d0 = ROOT / cfg["dir"]
+        mdirs = cfg.get("model_dirs", {})
         ids_ref = None
         for model, base_name in cfg["models"].items():
+            dm = ROOT / mdirs[model] if model in mdirs else d0
             for scheme in cfg["schemes"]:
                 arrs = {}
                 for L in cfg["langs"]:
-                    pb, ps = d0 / model / f"{base_name}_{L}.txt", d0 / model / f"{scheme}_{L}.txt"
+                    pb, ps = dm / model / f"{base_name}_{L}.txt", dm / model / f"{scheme}_{L}.txt"
                     if not (pb.exists() and ps.exists()):
                         continue
                     for p in (pb, ps):
@@ -162,7 +165,7 @@ def main():
     for (sname, model, scheme, L, tag), rb in list(point_cache.items()):
         if model != "bitnet" or L == "en" or rb is None:
             continue
-        for other in ("eurollm", "qwen"):
+        for other in ("eurollm", "qwen", "smollm2"):
             ro = point_cache.get((sname, other, scheme, L, tag))
             if ro is None:
                 continue
@@ -173,7 +176,26 @@ def main():
                                    ratio_bitnet=pb["ratio_vs_en"], ratio_other=po["ratio_vs_en"],
                                    diff=pb["ratio_vs_en"] - po["ratio_vs_en"], diff_lo=ci(dlt)[0], diff_hi=ci(dlt)[1],
                                    p_le0=float(np.mean(dlt[np.isfinite(dlt)] <= 0))))
-    for name, rows in (("matched_difficulty.csv", summary), ("matched_bins.csv", bins_rows), ("matched_cross_model.csv", cross_rows)):
+    pair_rows = []
+    for (sname, ma, scheme, L, tag), ra in list(point_cache.items()):
+        if L == "en" or ra is None or ma not in ("bitnet", "smollm2"):
+            continue
+        others = ("eurollm", "qwen", "smollm2") if ma == "bitnet" else ("eurollm",)
+        for mb in others:
+            rb2 = point_cache.get((sname, mb, scheme, L, tag))
+            if rb2 is None:
+                continue
+            pa = next(r for r in summary if (r["corpus"], r["model"], r["scheme"], r["lang"], r["variant"]) == (sname, ma, scheme, L, tag))
+            pb2 = next(r for r in summary if (r["corpus"], r["model"], r["scheme"], r["lang"], r["variant"]) == (sname, mb, scheme, L, tag))
+            dlt = ra - rb2
+            pair_rows.append(dict(corpus=sname, scheme=scheme, lang=L, variant=tag, model_a=ma, model_b=mb,
+                                  ratio_a=pa["ratio_vs_en"], ratio_b=pb2["ratio_vs_en"],
+                                  diff=pa["ratio_vs_en"] - pb2["ratio_vs_en"], diff_lo=ci(dlt)[0], diff_hi=ci(dlt)[1],
+                                  p_le0=float(np.mean(dlt[np.isfinite(dlt)] <= 0))))
+    outputs = [("matched_difficulty.csv", summary), ("matched_bins.csv", bins_rows), ("matched_cross_model.csv", cross_rows)]
+    if pair_rows:
+        outputs.append(("matched_cross_model_pairs.csv", pair_rows))
+    for name, rows in outputs:
         with open(out / name, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     (out / "meta.json").write_text(json.dumps(dict(script="scripts/analyze_matched_difficulty.py", boot=a.boot, seed=0,
