@@ -69,5 +69,27 @@
     "depth_16384_schedule": "ABBA (-r 2 per item, 4 samples/config)",
     "full_grid_eta_hours": 20.28,
     "trimmed_grid_eta_hours": 6.89
+  },
+  "execution": {
+    "status": "done",
+    "completed_at": "2026-12-19T00:36:35+02:00",
+    "items_total": 28,
+    "items_valid": 28,
+    "items_invalid": 0,
+    "max_attempt": 1,
+    "freq_min_mhz": 2147.5,
+    "temp_max_c": 70.1,
+    "throttled_final": "0x0",
+    "swap_delta_total": 0,
+    "foreign_cpu_range": [0.0051, 0.0072],
+    "disk_free_after_run_mib": 4198,
+    "rss_pass_completed": true,
+    "artifacts": {
+      "speed_raw_csv": "results/2026-12-19_pi_llamacpp/kv_speed_raw.csv",
+      "speed_summary_csv": "results/2026-12-19_pi_llamacpp/kv_speed_summary.csv",
+      "rss_csv": "results/2026-12-19_pi_llamacpp/kv_rss.csv",
+      "speed_report_md": "results/2026-12-19_pi_llamacpp/speed_kv.md",
+      "telemetry_csv": "results/2026-12-19_pi_llamacpp/rpi_telemetry.csv"
+    }
   }
 }
