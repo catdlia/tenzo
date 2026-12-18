@@ -9,7 +9,7 @@ tl1\_fused & 54.93 & 2.881 [2.700, 3.099] & 1258.5 & 8.868 [7.527, 10.611] \\
 popcount\_fused & 207.71 & 10.894 [9.280, 12.908] & 4162.5 & 29.332 [25.129, 34.025] \\
 ternary\_rot (S3+s4r32 in the engine) & 20.50 & 1.075 [1.059, 1.092] & 165.6 & 1.167 [1.126, 1.210] \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/ppl\_kv\_v2.csv`, `results/2026-11-19\_overnight/ppl\_kv\_v2\_uk.csv`, `results/2026-11-20\_overnight/part2/ppl\_ternary\_rot/ternary\_rot.txt`, `results/2026-11-20\_overnight/part2/ppl\_ternary\_rot\_uk/ternary\_rot.txt`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/ppl\_kv\_v2.csv`, `results/2026-11-19\_overnight/ppl\_kv\_v2\_uk.csv`, `results/2026-11-20\_overnight/part2/ppl\_ternary\_rot/ternary\_rot.txt`, `results/2026-11-20\_overnight/part2/ppl\_ternary\_rot\_uk/ternary\_rot.txt`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -35,7 +35,7 @@ S9 & 5.00 & -0.4\% & - & r1 & yes \\
 K8V:S3 & 5.31 & +4.3\% & +29.6\% & r1 &  \\
 KV8:S3 & 5.31 & +10.9\% & - & r1 &  \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/kv\_ptq/screen4`, `results/2026-11-19\_overnight/kv\_ptq/final\_uk8`, `results/2026-11-20\_overnight/kv\_ptq2/screen\_en4`, `results/2026-11-20\_overnight/kv\_ptq2/screen\_uk4`, `results/reference/golden/nll\_golden\_float32.txt`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/kv\_ptq/screen4`, `results/2026-11-19\_overnight/kv\_ptq/final\_uk8`, `results/2026-11-20\_overnight/kv\_ptq2/screen\_en4`, `results/2026-11-20\_overnight/kv\_ptq2/screen\_uk4`, `results/reference/golden/nll\_golden\_float32.txt`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -47,7 +47,7 @@ S3+s4r32 calibrated on EN & 1.040 [1.029, 1.051] & 1.126 [1.108, 1.146] & +0.039
 S3+s4r32 calibrated on UK & 1.049 [1.037, 1.062] & 1.117 [1.097, 1.136] & +0.0476 & +0.1103 \\
 S13+s4r32 (K INT4, V ternary) & 1.010 [1.001, 1.020] & 1.096 [1.079, 1.114] & +0.0103 & +0.0917 \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-20\_overnight/part2/kv\_calib.csv`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-20\_overnight/part2/kv\_calib.csv`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -63,7 +63,7 @@ Qwen2.5-1.5B & ternary g32 & 7.5109 & 8.4849 & 2.00 vs 2.41 & +0.5055 [-0.0037, 
 Qwen2.5-1.5B & ternary g32 + Hadamard & 7.5609 & 6.8379 & 2.00 vs 2.41 & -0.7910 [-1.6160, +0.1919] \\
 Qwen2.5-1.5B & ternary g32 + Hadamard + 4 sink / 32 recent INT8 & 0.6709 & 1.0202 & 2.00 vs 2.41 & +0.3698 [+0.1567, +0.5323] \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-20\_overnight/part2/kv\_calib.csv`, `results/2026-11-20\_overnight/part2/second\_model.csv`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-20\_overnight/part2/kv\_calib.csv`, `results/2026-11-20\_overnight/part2/second\_model.csv`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -97,7 +97,7 @@ FLORES-32 (H1) & BitNet-b1.58-2B-4T & S3\_s4c160 & 32 & -0.01\% & +0.74\% & +0.7
 FLORES-32 (H1) & BitNet-b1.58-2B-4T & S3\_s4c240 & 32 & +0.06\% & +0.40\% & +0.35 [+0.11, +0.59] \\
 FLORES-32 (H1) & BitNet-b1.58-2B-4T & K8V\_S3\_s4c120 & 32 & +0.07\% & +1.00\% & +0.93 [+0.63, +1.25] \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-24\_agent2/H3`, `results/2026-12-17\_agent2/H4`, `results/2026-12-17\_agent2/H3`, `results/2026-11-24-b\_agent2/H4`, `results/2026-11-24-b\_agent2/H1`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-24\_agent2/H3`, `results/2026-12-17\_agent2/H4`, `results/2026-12-17\_agent2/H3`, `results/2026-11-24-b\_agent2/H4`, `results/2026-11-24-b\_agent2/H1`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -133,7 +133,7 @@ FLORES-5 (H3b) & EuroLLM-1.7B & pl & S3\_s4c120 & 48 & +0.75\% & +0.91\% & +0.17
 FLORES-5 (H3b) & EuroLLM-1.7B & uk & S3\_s4c120 & 48 & +0.75\% & +0.91\% & +0.16 [-0.10, +0.39] \\
 FLORES-5 (H3b) & EuroLLM-1.7B & bg & S3\_s4c120 & 48 & +0.75\% & +1.42\% & +0.67 [+0.40, +0.95] \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-26\_agent2/H2`, `results/2026-12-17\_agent2/H2`, `results/2026-11-24-b\_agent2/H3b`, `results/2026-11-24-b\_agent2/H3`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-26\_agent2/H2`, `results/2026-12-17\_agent2/H2`, `results/2026-11-24-b\_agent2/H3b`, `results/2026-11-24-b\_agent2/H3`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -148,7 +148,7 @@ tl1\_fused & golden & 7 & 0/7 & 0/7 & 5/7 & 5.57-18.11 \\
 tl1\_fused & hf & 7 & 0/7 & 0/7 & 5/7 & 5.52-18.72 \\
 (golden fp32 vs HF bf16) & - & 7 & 6/7 & 0/7 & 7/7 & 0.53-1.63 \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/parity\_v2/parity\_fp32.json`, `results/2026-11-19\_overnight/parity\_v2/parity\_int8\_fused.json`, `results/2026-11-19\_overnight/parity\_v2/parity\_tl1\_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46.}
+\\[2pt]{\scriptsize Source: `results/2026-11-19\_overnight/parity\_v2/parity\_fp32.json`, `results/2026-11-19\_overnight/parity\_v2/parity\_int8\_fused.json`, `results/2026-11-19\_overnight/parity\_v2/parity\_tl1\_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.}
 \end{table}
 
 \begin{table}[t]\centering\small
@@ -184,5 +184,51 @@ decode\_kv\_modes & tl1\_fused:pp512 & 3 & 51.00 [0.00] & 22.70 [0.05] & - & loa
 decode\_kv\_modes & ternary\_rot:pp512 & 3 & 50.10 [0.30] & 22.20 [0.25] & - & load0=0.87, fcpu=0.1140, powersave, ac=1 \\
 decode\_kv\_modes & ternary\_rot\_alpha:pp512 & 3 & 50.00 [0.35] & 22.20 [0.00] & - & load0=0.87, fcpu=0.1140, powersave, ac=1 \\
 \bottomrule\end{tabular}
-\\[2pt]{\scriptsize Source: `results/2026-11-26\_agent2/B1/b1\_summary.csv`, `results/2026-11-26\_agent2/B1/speed\_summary.csv`, `results/2026-12-02\_coordinator/B2/bitnetcpp\_build\_audit.md`. Commit 89ac46b, generated 2026-12-17 07:33 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 1.37 2.35 3.46. bitnet.cpp rows use the released i2\_s model (f16/q8\_0 denotes KV-cache dtype). Decode comparison (Tenzo int8\_fused 24.50 vs bitnet.cpp i2\_s KV q8\_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): ~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3\% PPL) vs bitnet.cpp's F16 tied token\_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02\_coordinator/B2/bitnetcpp\_build\_audit.md).}
+\\[2pt]{\scriptsize Source: `results/2026-11-26\_agent2/B1/b1\_summary.csv`, `results/2026-11-26\_agent2/B1/speed\_summary.csv`, `results/2026-12-02\_coordinator/B2/bitnetcpp\_build\_audit.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. bitnet.cpp rows use the released i2\_s model (f16/q8\_0 denotes KV-cache dtype). Decode comparison (Tenzo int8\_fused 24.50 vs bitnet.cpp i2\_s KV q8\_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): ~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3\% PPL) vs bitnet.cpp's F16 tied token\_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02\_coordinator/B2/bitnetcpp\_build\_audit.md).}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{Clean-machine CPU speed benchmarks on Raspberry Pi 4B (Cortex-A72, NEON, no dotprod; B1)}
+\begin{tabular}{lrrrrrr}\toprule
+item & variant & n & prefill tok/s [IQR] & decode tok/s [IQR] & pg tok/s [IQR] & telemetry \\ \midrule
+ab\_gemv\_pp128 & i2s & 10 & 5.03 [0.01] & 3.51 [0.01] & - & performance, fmin=2147.50 MHz, tmax=68.6C, thr=0x0, fcpu=0.0081, swap=0 \\
+ab\_gemv\_pp128 & lut & 10 & 6.17 [0.02] & 4.03 [0.01] & - & performance, fmin=2147.50 MHz, tmax=68.6C, thr=0x0, fcpu=0.0081, swap=0 \\
+ab\_gemv\_pp512 & i2s & 10 & 4.87 [0.02] & 3.35 [0.01] & - & performance, fmin=2147.50 MHz, tmax=70.6C, thr=0x0, fcpu=0.0079, swap=0 \\
+ab\_gemv\_pp512 & lut & 10 & 5.92 [0.05] & 3.80 [0.02] & - & performance, fmin=2147.50 MHz, tmax=70.6C, thr=0x0, fcpu=0.0079, swap=0 \\
+ab\_prefill\_pp128 & sequential & 10 & 5.00 [0.00] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=70.6C, thr=0x0, fcpu=0.0061, swap=0 \\
+ab\_prefill\_pp128 & batched & 10 & 6.20 [0.00] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=70.6C, thr=0x0, fcpu=0.0061, swap=0 \\
+ab\_prefill\_pp512 & sequential & 10 & 4.90 [0.00] & 3.40 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0062, swap=0 \\
+ab\_prefill\_pp512 & batched & 10 & 6.00 [0.00] & 3.40 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0062, swap=0 \\
+e2e\_fair\_v3 & tenzo:fp32:pp16 & 5 & 4.98 [0.07] & 3.55 [0.02] & 3.67 [0.02] & performance, fmin=2147.50 MHz, tmax=66.7C, thr=0x0, fcpu=0.0083, swap=0 \\
+e2e\_fair\_v3 & tenzo:int8\_fused:pp16 & 5 & 5.00 [0.02] & 3.56 [0.02] & 3.68 [0.02] & performance, fmin=2147.50 MHz, tmax=66.7C, thr=0x0, fcpu=0.0083, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV f16, pp16) & 5 & 13.54 [0.31] & 3.19 [0.00] & 3.49 [0.01] & performance, fmin=2147.50 MHz, tmax=67.2C, thr=0x0, fcpu=0.0098, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV q8\_0, pp16) & 5 & 13.66 [0.05] & 3.22 [0.00] & 3.49 [0.03] & performance, fmin=2147.50 MHz, tmax=67.2C, thr=0x0, fcpu=0.0098, swap=0 \\
+e2e\_fair\_v3 & tenzo:fp32:pp128 & 5 & 5.01 [0.01] & 3.44 [0.01] & 4.08 [0.01] & performance, fmin=2147.50 MHz, tmax=68.6C, thr=0x0, fcpu=0.0071, swap=0 \\
+e2e\_fair\_v3 & tenzo:int8\_fused:pp128 & 5 & 5.02 [0.02] & 3.51 [0.01] & 4.13 [0.01] & performance, fmin=2147.50 MHz, tmax=68.6C, thr=0x0, fcpu=0.0071, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV f16, pp128) & 5 & 14.32 [0.00] & 3.20 [0.01] & 5.15 [0.00] & performance, fmin=2147.50 MHz, tmax=73.5C, thr=0x0, fcpu=0.0093, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV q8\_0, pp128) & 5 & 14.48 [0.02] & 3.22 [0.01] & 5.18 [0.00] & performance, fmin=2147.50 MHz, tmax=73.5C, thr=0x0, fcpu=0.0093, swap=0 \\
+e2e\_fair\_v3 & tenzo:fp32:pp512 & 5 & 4.43 [0.03] & 2.77 [0.00] & 3.96 [0.02] & performance, fmin=2147.50 MHz, tmax=71.5C, thr=0x0, fcpu=0.0073, swap=0 \\
+e2e\_fair\_v3 & tenzo:int8\_fused:pp512 & 5 & 4.87 [0.01] & 3.35 [0.02] & 4.47 [0.01] & performance, fmin=2147.50 MHz, tmax=71.5C, thr=0x0, fcpu=0.0073, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV f16, pp512) & 5 & 12.58 [0.06] & 3.18 [0.09] & 7.60 [0.19] & performance, fmin=2147.50 MHz, tmax=77.9C, thr=0x0, fcpu=0.0077, swap=0 \\
+e2e\_fair\_v3 & bitnet.cpp (i2\_s, KV q8\_0, pp512) & 5 & 13.22 [0.03] & 3.06 [0.00] & 7.64 [0.03] & performance, fmin=2147.50 MHz, tmax=77.9C, thr=0x0, fcpu=0.0077, swap=0 \\
+decode\_kv\_modes & int8\_fused:pp128 & 3 & 6.20 [0.00] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & tl1\_fused:pp128 & 3 & 6.20 [0.00] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & ternary\_rot:pp128 & 3 & 6.20 [0.00] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & ternary\_rot\_alpha:pp128 & 3 & 6.10 [0.05] & 3.50 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & int8\_fused:pp512 & 3 & 6.00 [0.00] & 3.40 [0.05] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & tl1\_fused:pp512 & 3 & 6.00 [0.00] & 3.40 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & ternary\_rot:pp512 & 3 & 6.00 [0.00] & 3.40 [0.05] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+decode\_kv\_modes & ternary\_rot\_alpha:pp512 & 3 & 5.80 [0.05] & 3.40 [0.00] & - & performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 \\
+\bottomrule\end{tabular}
+\\[2pt]{\scriptsize Source: `results/2026-12-17\_rpi4/B1/b1\_summary.csv`, `results/2026-12-17\_rpi4/B1/rpi\_telemetry.csv`, `results/2026-12-17\_rpi4/B1/speed\_summary.csv`, `results/2026-12-17\_rpi4/build/bitnetcpp\_build\_audit\_arm.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. Tenzo on ARM runs an untuned AVX2->NEON compatibility layer (simd\_arm\_compat.h), whereas bitnet.cpp uses native ARM NEON kernels (GGML\_BITNET\_ARM\_TL1 / non-dotprod ggml\_vec\_dot\_i2\_i8\_s).}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{B2-ARM STREAM-Lite bandwidth and 1T/2T/4T decode scaling attribution on Raspberry Pi 4B}
+\begin{tabular}{lrrrrrrrr}\toprule
+engine & KV & GB/tok & 1T tg & 2T tg & 4T tg & 4T/1T / 4T/2T & implied BW (GB/s) & verdict \\ \midrule
+tenzo & int8\_fused & 0.8516 & 1.37 & 2.45 & 3.59 & 2.61x / 1.47x & 3.06 (0.76x triad) & mixed \\
+bitnet.cpp & f16 & 1.1794 & 1.97 & 3.34 & 3.21 & 1.63x / 0.96x & 3.79 (0.95x triad) & memory-bound \\
+\bottomrule\end{tabular}
+\\[2pt]{\scriptsize Source: `results/2026-12-17\_rpi4/B2/bandwidth\_summary.csv`, `results/2026-12-17\_rpi4/B2/stream\_lite.csv`, `results/2026-12-17\_rpi4/B2/decode\_scaling.csv`, `results/2026-12-17\_rpi4/PLAN.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad).}
 \end{table}

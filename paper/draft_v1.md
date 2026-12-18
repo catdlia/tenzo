@@ -250,6 +250,7 @@ _See Figure 9 (`results/2026-12-17_agent2/H3/pareto_bits_disparity.png`) and Tab
   - On iso-loss (`mean(Δ/B)`), `char_C` closes the UK tax at `+0.272 / +0.365 / +0.536` bits (`1.00% / 0.75% / 0.50%`), beating the `v_bits` family (`+0.475 / +0.645` / censored `56%` at `0.50%`).
 - **Calibration.** One clip-calibration table fitted on mixed EN+UK data matches language-specific tables and transfers out of domain [claims 2026-11-23-H1-sim, 2026-11-24-H2].
 - **Runtime.** The C++ runtime reproduces the simulator: ternary + α gives ×1.037 (EN) and ×1.116 (UK) at 512 tokens (`[check]` verified claim `2026-11-23-H1-eng` reports `1.0365` and `1.1162`), ×1.038 (`1.0381`) and ×1.164 (`1.1643`) at 2048; CIs against the simulator contain 1 [claims 2026-11-23-H1-eng, 2026-11-23-H3]. Under clean idle conditions on a 2-P-core i3-1215U (4 threads, powersave; 6/6 valid items) `ternary_rot` decodes at 24.2 (pp128) and 22.2 (pp512) tok/s, against 24.6 and 23.3 for INT8 KV (n = 3, indicative). Tenzo decodes BitNet at 24.5 tok/s, versus 14.9 for bitnet.cpp with its released i2_s model (`KV q8_0`, `@pp128`). About 1.4× (`1.39×`) of this 1.65× difference comes from Tenzo's INT8 LM head: 0.85 vs 1.18 GB read per token, at +0.3% PPL — not from ternary kernels being 1.65× faster. Batched prefill is at parity, ~51–54 tok/s [claims 2026-11-26-B1, 2026-12-02-coord-B2, 2026-12-17-B2].
+- **ARM (Raspberry Pi 4B).** On `rpi4` (4 × Cortex-A72, NEON, no dotprod; `13/13` valid P1 items, `throttled=0x0`, `2147.50 MHz`, retest within `≤ 0.23%`), Tenzo running via an **untuned AVX2→NEON compatibility translation** decodes `int8_fused` at `3.51` (`pp128`) and `3.35` (`pp512`) tok/s vs `3.22` and `3.06` tok/s for native ARM `bitnet.cpp` (`i2_s`, `KV q8_0`), while native `bitnet.cpp` prefills ~`2.9×` faster (`14.48` vs `5.02` tok/s) and Tenzo `lut` (`4.03` tok/s) beats translated `i2s` (`3.51` tok/s) [2026-12-17-RPI4-P1]. `B2-ARM` (`triad 4T = 4.004 GB/s`, `pp16, tg64`) shows native `bitnet.cpp` saturates LPDDR4 by 2T (`1.97 → 3.34 → 3.21 tok/s`, `3.79 GB/s = 0.95× triad`, **`memory-bound`**) while Tenzo scales `1.47×` from 2T→4T (`1.37 → 2.45 → 3.59 tok/s`, `3.06 GB/s = 0.76× triad`, **`mixed`**), yielding an observed 4T decode ratio of `1.119×` vs the `1.385×` bytes prediction [2026-12-17-RPI4-B2]. In T06 (`4T`, `32Q/8KV`, `T=32K`), packed ternary KV cuts latency `3.2×` vs FP32 direct (`80.16` vs `259.54 ms`) and RSS `7.1×` (`55` vs `389 MB`) [2026-12-17-RPI4-P3]. On `EN16`/`UK32`, `ternary_rot+α/int8` disparity ratios match (`1.0375` vs `1.0365`; `1.1184` vs `1.1162`) and `3/4` per-mode gates pass (`UK32 ternary_rot+α` CI `1.0018 [0.9973, 1.0061]` misses `hi ≤ 1.005`, yielding formal `розходиться`) [2026-12-17-RPI4-P2].
 
 ## 5. Discussion
 
@@ -308,6 +309,8 @@ On a 2-performance-core laptop CPU (`CPUs 0-3 = 2 P-cores × 2 HT`):
 
 The memory saving of the ternary cache (3.7× vs INT8) matters for long contexts. At the lengths we evaluate, the speed is dominated by weights and the LM head.
 
+**ARM (Raspberry Pi 4B).** Measuring a second clean platform (`4 × Cortex-A72`, NEON without dotprod, `triad 4T = 4.004 GB/s`, `throttled=0x0`) separates memory bandwidth from ISA kernel efficiency: native ARM `bitnet.cpp` saturates LPDDR4 at 2 threads (`3.34 → 3.21 tok/s` at 4T, `0.95× triad`, `memory-bound`), whereas Tenzo's untuned AVX2→NEON port remains compute-limited through 2T and reaches `3.59 tok/s` (`0.76× triad`, `mixed`, `1.119×` vs `bitnet.cpp` at `pp=16`) instead of the `1.385×` bytes ceiling, while `lut` beats translated `i2s` (`4.03` vs `3.51 tok/s`) [2026-12-17-RPI4-P1, 2026-12-17-RPI4-B2]. On long-context attention (`T06`, `4T`), packed ternary KV outperforms FP32 direct by `3.2×` (`d/b = 0.31×`) by avoiding LPDDR4 saturation, and engine `ternary_rot+α / int8` disparity ratios replicate (`EN16 1.0375`, `UK32 1.1184`) despite `±1.26%` per-window rounding noise in `UK32 ternary_rot+α` (`[0.9973, 1.0061]`) [2026-12-17-RPI4-P2, 2026-12-17-RPI4-P3].
+
 ## 6. Limitations
 
 - **Models.** Four models of 1.5–2B parameters; one native-ternary model; SmolLM2-1.7B tested on FLORES-32 only (and classified `uninformative_control` under `κ_UK ≥ 2.5`).
@@ -331,6 +334,8 @@ The memory saving of the ternary cache (3.7× vs INT8) matters for long contexts
 | Table 6 | §4.1, §4.3, §4.4 | Multilingual parallel FLORES-200 disparity R vs EN across 10 non-English languages (`N=48` windows; `+ fi` & H3b) | `2026-11-24-b-H3`, `2026-11-24-b-H3b`, `2026-12-17-H2-fi` |
 | Table 7 | §3.2, §4.6 | First-step logit parity of the engine (7 prompts) | `2026-11-24-L2` |
 | Table 8 | §4.6, §5.5 | Clean-machine CPU speed benchmarks on Intel i3-1215U (`6/6` valid items, B1, with B2 LM-head attribution) | `2026-11-26-B1`, `2026-12-02-coord-B2`, `2026-12-17-B2` |
+| Table 9 | §4.6, §5.5 | Clean-machine CPU speed benchmarks on Raspberry Pi 4B (Cortex-A72, NEON, no dotprod; B1) | `2026-12-17-RPI4-P1`, `2026-12-17-RPI4-RETEST` |
+| Table 10 | §4.6, §5.5 | B2-ARM STREAM-Lite bandwidth and 1T/2T/4T decode scaling attribution on Raspberry Pi 4B | `2026-12-17-RPI4-B2` |
 
 ### Figures
 | Ref | Section | Path | Claim ID(s) |

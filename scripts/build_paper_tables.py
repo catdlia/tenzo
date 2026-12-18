@@ -421,9 +421,93 @@ def t_speed():
     return Table("Speed on a clean machine (medians)", ["file", "variant", "runs", "prefill tok/s", "decode tok/s", "load1 range"], out, srcs)
 
 
+def t_speed_arm():
+    b1_dir = ROOT / "results/2026-12-17_rpi4/B1"
+    b1_sum_p, spd_sum_p = b1_dir / "b1_summary.csv", b1_dir / "speed_summary.csv"
+    tel_p = b1_dir / "rpi_telemetry.csv"
+    if not (b1_sum_p.exists() and spd_sum_p.exists()):
+        return Table("Clean-machine CPU speed benchmarks on Raspberry Pi 4B", [], [], [b1_sum_p, spd_sum_p])
+    valid_meta = {
+        r["item"]: r for r in read_csv(b1_sum_p)
+        if r.get("status") == "valid" and r.get("rc") == "0" and r["item"] != "e2e_fair_tenzo_pp16"
+    }
+    tel_meta = {}
+    if tel_p.exists():
+        for r in read_csv(tel_p):
+            if r.get("status") == "valid":
+                tel_meta[r["item"]] = r
+    grouped = {}
+    for r in read_csv(spd_sum_p):
+        item, grp = r["item"], r["group"]
+        meta_item = item
+        if item == "e2e_fair_v3":
+            eng, _, pp_tag = grp.split(":")
+            eng_key = "bitnet" if eng == "bitnet.cpp" else "tenzo"
+            cand = f"e2e_fair_{eng_key}_{pp_tag}_perf" if pp_tag == "pp16" else f"e2e_fair_{eng_key}_{pp_tag}"
+            if cand not in valid_meta:
+                continue
+            meta_item = cand
+        elif item not in valid_meta:
+            continue
+        grouped.setdefault((item, grp, meta_item), {})[r["metric"]] = r
+    rows = []
+    for (item, grp, meta_item), ms in grouped.items():
+        vm = valid_meta[meta_item]
+        tm = tel_meta.get(meta_item, {})
+        n = next(iter(ms.values()))["n"]
+        pp = "%s [%s]" % (f3(ms["pp_tps"]["median"], 2), f3(ms["pp_tps"]["iqr"], 2)) if "pp_tps" in ms else "-"
+        tg = "%s [%s]" % (f3(ms["tg_tps"]["median"], 2), f3(ms["tg_tps"]["iqr"], 2)) if "tg_tps" in ms else "-"
+        pg = "%s [%s]" % (f3(ms["pg_tps"]["median"], 2), f3(ms["pg_tps"]["iqr"], 2)) if "pg_tps" in ms else "-"
+        tel = "%s, fmin=%s MHz, tmax=%sC, thr=%s, fcpu=%s, swap=%s" % (
+            vm["governor"], tm.get("freq_min_mhz", "-"), tm.get("temp_max_c", vm["temp_c"]),
+            tm.get("throttled_after", "-"), vm["foreign_cpu_mean"],
+            int(tm.get("pswpin_delta", 0)) + int(tm.get("pswpout_delta", 0)) if tm else 0,
+        )
+        disp_grp = grp
+        if grp.startswith("bitnet.cpp:"):
+            parts = grp.split(":")
+            if len(parts) == 3:
+                disp_grp = f"bitnet.cpp (i2_s, KV {parts[1]}, {parts[2]})"
+        rows.append([item, disp_grp, n, pp, tg, pg, tel])
+    return Table(
+        "Clean-machine CPU speed benchmarks on Raspberry Pi 4B (Cortex-A72, NEON, no dotprod; B1)",
+        ["item", "variant", "n", "prefill tok/s [IQR]", "decode tok/s [IQR]", "pg tok/s [IQR]", "telemetry"],
+        rows,
+        [b1_sum_p, tel_p, spd_sum_p, ROOT / "results/2026-12-17_rpi4/build/bitnetcpp_build_audit_arm.md"],
+        "Medians [IQR] over valid runs on rpi4 (CPUs 0-3, throttled=0x0, temp_max < 80C, freq_min >= 0.97x max, foreign_cpu < 0.05, swap delta = 0, governor=performance post-switch).",
+        "Tenzo on ARM runs an untuned AVX2->NEON compatibility layer (simd_arm_compat.h), whereas bitnet.cpp uses native ARM NEON kernels (GGML_BITNET_ARM_TL1 / non-dotprod ggml_vec_dot_i2_i8_s).",
+    )
+
+
+def t_bandwidth_arm():
+    b2_dir = ROOT / "results/2026-12-17_rpi4/B2"
+    bw_p, st_p = b2_dir / "bandwidth_summary.csv", b2_dir / "stream_lite.csv"
+    if not bw_p.exists():
+        return Table("B2-ARM decode thread scaling and STREAM-Lite bandwidth attribution (rpi4)", [], [], [bw_p, st_p])
+    rows = []
+    for r in read_csv(bw_p):
+        rows.append([
+            r["engine"], r["kv"], r["bytes_per_tok_gb"],
+            f3(r["tg_1t"], 2), f3(r["tg_2t"], 2), f3(r["tg_4t"], 2),
+            "%sx / %sx" % (f3(r["scale_4_1"], 2), f3(r["scale_4_2"], 2)),
+            "%s (%.2fx triad)" % (f3(r["implied_bw_gbps"], 2), float(r["frac_triad"])),
+            r["verdict"],
+        ])
+    triad_4t = read_csv(bw_p)[0]["triad_4t_gbps"] if rows else "-"
+    copy_4t = read_csv(bw_p)[0]["copy_4t_gbps"] if rows else "-"
+    return Table(
+        "B2-ARM STREAM-Lite bandwidth and 1T/2T/4T decode scaling attribution on Raspberry Pi 4B",
+        ["engine", "KV", "GB/tok", "1T tg", "2T tg", "4T tg", "4T/1T / 4T/2T", "implied BW (GB/s)", "verdict"],
+        rows,
+        [bw_p, st_p, b2_dir / "decode_scaling.csv", ROOT / "results/2026-12-17_rpi4/PLAN.md"],
+        "STREAM-Lite (3x128 MiB arrays, n=10): copy 4T = %s GB/s, triad 4T = %s GB/s. Decode scaling uses pp=16, tg=64, n=3." % (f3(copy_4t, 3), f3(triad_4t, 3)),
+        "Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad).",
+    )
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    tables = [t_ppl_v2(), t_pareto(), t_full(), t_disparity(), t_parallel_en_uk(), t_parallel_multilang(), t_parity(), t_speed()]
+    tables = [t_ppl_v2(), t_pareto(), t_full(), t_disparity(), t_parallel_en_uk(), t_parallel_multilang(), t_parity(), t_speed(), t_speed_arm(), t_bandwidth_arm()]
     (OUT / "tables.md").write_text("# Paper tables (generated by scripts/build_paper_tables.py)\n\n" + "\n".join(t.md() for t in tables))
     (OUT / "tables.tex").write_text("% generated by scripts/build_paper_tables.py; requires booktabs\n" + "\n".join(t.tex() for t in tables))
     print("wrote", OUT / "tables.md", OUT / "tables.tex")
