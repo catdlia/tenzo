@@ -25,7 +25,7 @@ import sys
 import torch
 import torch.nn.functional as F
 
-from . import schemes
+from . import ggml_quant, schemes
 from .attention import ATTN_NAME, KVState, attach
 
 # architectures whose forward the layer-major loop reproduces; others are scored with one full forward per sequence
@@ -75,6 +75,7 @@ class HFRunner:
         attach(self.model, self.state)
         self._eager = False
         self._layer_f32: dict = {}
+        self._prerope_handles: list = []
         if dtype == "legacy32":
             self._upcast_non_linear()
         if dtype in ("legacy", "legacy32"):
@@ -113,6 +114,24 @@ class HFRunner:
 
                 mod.forward = _fwd
 
+    def _set_prerope(self, fn) -> None:
+        """T54 ablation D: quantize K before RoPE (after the bias) with `fn` on [..., head_dim] by a forward hook on every k_proj."""
+        for h in self._prerope_handles:
+            h.remove()
+        self._prerope_handles = []
+        if fn is None:
+            return
+        tc = self.config.get_text_config()
+        hd = getattr(tc, "head_dim", None) or tc.hidden_size // tc.num_attention_heads
+
+        def hook(module, inputs, output):
+            shp = output.shape
+            return fn(output.reshape(*shp[:-1], -1, hd)).reshape(shp).to(output.dtype)
+
+        for name, mod in self.model.named_modules():
+            if name.endswith("k_proj") and isinstance(mod, torch.nn.Linear):
+                self._prerope_handles.append(mod.register_forward_hook(hook))
+
     def set_scheme(self, scheme: str) -> None:
         want_eager = scheme == "eager"
         if want_eager != self._eager:
@@ -127,6 +146,7 @@ class HFRunner:
             if schemes.make_q_hook(scheme) is not None:
                 raise ValueError(f"{scheme} also quantizes the query, which HFRunner does not do")
             self.state.hook = schemes.make_hook(scheme)[0]
+        self._set_prerope(ggml_quant.prerope_fn(scheme))
 
     def perturb_embeddings(self, eps: float, seed: int) -> None:
         """Numerical replicate: multiply the input embeddings of every later forward by 1 + eps * N(0, 1)."""

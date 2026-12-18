@@ -1,0 +1,17 @@
+{
+ "command": "python -m tenzo.kv.cli --model Qwen/Qwen2.5-0.5B --name qwen2.5-0.5b --dtype <regime> --device cpu --threads 3 --local-files-only --schemes fp,tenzo_int8,S2,S3,S9,S3+s4r32,S3V4,KV8:S3 --ids en=results/2026-11-24_agent2/H3/flores_qwen_en.ids --ids uk=results/2026-11-24_agent2/H3/flores_qwen_uk.ids --max-windows 2 --fresh",
+ "before_commit": "7ff41cc",
+ "regimes": {
+  "legacy32": {
+   "files": 16,
+   "identical": 16,
+   "different": []
+  },
+  "legacy": {
+   "files": 16,
+   "identical": 16,
+   "different": []
+  }
+ },
+ "byte_identical": true
+}

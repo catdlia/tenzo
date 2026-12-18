@@ -196,3 +196,16 @@ the bias statistics only, read from the downloaded shards on a Kaggle CPU kernel
 Anything about mechanism if W1 fails (for that model); that the simulator reproduces the CUDA kernels; that rotation cures a collapse outside the measured models and
 this rotation; that damage causes inequality; any statement about tasks (only teacher-forced NLL on FLORES windows); the status of the Qwen2.5-7B rows (the
 owner's decision, T53 `v2_status.json` unchanged); any per-window statement under coarse quantization.
+
+## Amendment B-A1 (device of the EuroLLM-1.7B simulator runs; written 19.12 01:30 EET, before any `ggml:*` score of any model exists)
+
+Section 4 says "Kaggle CPU kernel, one kernel per model". That is impossible for EuroLLM-1.7B: it is gated on the Hub (T53 PLAN section 8: "local copy; gated on the
+Hub, so no Kaggle"), and no ungated mirror with a verified checksum is used here. **Change:** the `HFRunner` simulator runs of EuroLLM-1.7B (`legacy32`, CPU, the local copy
+that T53 used) are made on the **laptop CPU**, which is also the device of its engine set (`eurollm-1.7b.cpu.q8_0`, laptop CPU, Q8_0, committed in T53). So within the EuroLLM
+comparison, engine and simulator are on one device and one compute regime (fp32 activations), as rule 2 requires. The Qwen2.5-1.5B comparison against the F16-weight engine set is
+Kaggle CPU against Kaggle CPU (the engine set is the committed T53 kernel output `kernel_meta_cpu_f16.json`); against its Q8_0 set (laptop CPU) the simulator is on a different device, so
+that comparison keeps the status already given in section 4 (reported, no effect on the verdict).
+Nothing else changes: the gate (tolerance, "passes iff all 8 cells"), the model-by-model gating of the ablations, and the rules M1-M3 are as committed. The EuroLLM runs are made when the
+laptop memory rule allows (`legacy32` holds the weights in fp32, about 7 GB; limit `MemoryMax=8G`, start only if `MemAvailable` >= 10 GB); until then the EuroLLM W1 is "not run",
+the W1 of the pair is not complete, and the report says so; the Qwen models are gated on their own rows. The revisions of the Hub models run on Kaggle are pinned in the job files
+(`Qwen/Qwen2.5-1.5B` 8faed761…, `Qwen/Qwen2.5-0.5B` 060db649…, the same revisions that the laptop copies carry).
