@@ -42,7 +42,8 @@ def main() -> int:
                 if "dR" in x:
                     return f"{x['verdict']}: {x['dR']:.2f} [{x['dR_ci'][0]:.2f}, {x['dR_ci'][1]:.2f}]"
                 return f"{x['verdict']}: R = {x['R']:.2f} [{x['R_ci'][0]:.2f}, {x['R_ci'][1]:.2f}]"
-            print(f"| {k} | {r.get('v2_status', '')} | {cell('P1')} | {cell('P2')} | {cell('P3')} | {cell('P4')} |")
+            tag = "exploratory, not counted: " if str(r.get("v2_status", "")).startswith("n/a") else ""
+            print(f"| {k} | {r.get('v2_status', '')} | " + " | ".join(tag + cell(p) for p in ("P1", "P2", "P3", "P4")) + " |")
         print("\n| pair | V2 base / adapted | corpus | verdict | κ base → adapted | manipulation: κ(base) − κ(adapted) | ratio_lt4 base → adapted | Δ ratio_lt4 |")
         print("|---|---|---|---|---|---|---|---|")
         for p in v["pairs"]:
