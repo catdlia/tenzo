@@ -1,6 +1,6 @@
 {
  "slug": "tenzo-realkv-pair",
- "timeout_s": 43200,
+ "timeout_s": 14400,
  "template": "notebooks/kaggle_realkv_run.py",
  "dataset_sources": [
   "catdlia/tenzo-realkv-texts"
