@@ -1,0 +1,8 @@
+[tenzo.kv] installed S3+s4r32: S2 + randomized Hadamard (D=128) + sinks 4 + recent 32 INT8
+[run] bitnet S3+s4r32 en: 4 windows (chunk=4)
+  bitnet S3+s4r32   en   4/4 t=37s
+[run] bitnet S3+s4r32 uk: 4 windows (chunk=4)
+  bitnet S3+s4r32   uk   4/4 t=100s
+bitnet S3_s4r32_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+bitnet S3_s4r32_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+RESULT: PASS

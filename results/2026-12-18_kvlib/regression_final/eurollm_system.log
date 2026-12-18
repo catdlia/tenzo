@@ -1,0 +1,21 @@
+[tenzo.kv] loading ~/tenzo-refs/hf/eurollm-1.7b regime=legacy device=cpu device_map=None
+R5 parity {'fp': 0.0, 'S3+s4r32': 0.0}
+[run] eurollm fp en: 4 windows (chunk=4)
+  eurollm fp         en   4/4 t=24s
+[run] eurollm fp uk: 4 windows (chunk=4)
+  eurollm fp         uk   4/4 t=63s
+[run] eurollm tenzo_int8 en: 4 windows (chunk=4)
+  eurollm tenzo_int8 en   4/4 t=87s
+[run] eurollm tenzo_int8 uk: 4 windows (chunk=4)
+  eurollm tenzo_int8 uk   4/4 t=127s
+[run] eurollm S3+s4r32 en: 4 windows (chunk=4)
+  eurollm S3+s4r32   en   4/4 t=159s
+[run] eurollm S3+s4r32 uk: 4 windows (chunk=4)
+  eurollm S3+s4r32   uk   4/4 t=211s
+eurollm fp_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm fp_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm tenzo_int8_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm tenzo_int8_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm S3_s4r32_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm S3_s4r32_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+RESULT: PASS
