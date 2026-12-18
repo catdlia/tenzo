@@ -469,11 +469,34 @@ def t_speed_arm():
             if len(parts) == 3:
                 disp_grp = f"bitnet.cpp (i2_s, KV {parts[1]}, {parts[2]})"
         rows.append([item, disp_grp, n, pp, tg, pg, tel])
+    srcs = [b1_sum_p, tel_p, spd_sum_p, ROOT / "results/2026-12-17_rpi4/build/bitnetcpp_build_audit_arm.md"]
+    q8_dir = ROOT / "results/2026-12-17_rpi4/B2_q8_v2"
+    q8_sum_p, q8_tel_p, q8_csv_p = q8_dir / "b1_summary.csv", q8_dir / "rpi_telemetry.csv", q8_dir / "e2e_fair_bitnetq8_pp128.csv"
+    if q8_sum_p.exists() and q8_csv_p.exists():
+        q8_meta = {r["item"]: r for r in read_csv(q8_sum_p) if r.get("status") == "valid" and r.get("rc") == "0"}
+        q8_tel = {r["item"]: r for r in read_csv(q8_tel_p) if r.get("status") == "valid"} if q8_tel_p.exists() else {}
+        if "e2e_fair_bitnetq8_pp128" in q8_meta:
+            vm = q8_meta["e2e_fair_bitnetq8_pp128"]
+            tm = q8_tel.get("e2e_fair_bitnetq8_pp128", {})
+            tel = "%s, fmin=%s MHz, tmax=%sC, thr=%s, fcpu=%s, swap=%s" % (
+                vm["governor"], tm.get("freq_min_mhz", "-"), tm.get("temp_max_c", vm["temp_c"]),
+                tm.get("throttled_after", "-"), vm["foreign_cpu_mean"],
+                int(tm.get("pswpin_delta", 0)) + int(tm.get("pswpout_delta", 0)) if tm else 0,
+            )
+            q8_rows = read_csv(q8_csv_p)
+            for kv in ("f16", "q8_0"):
+                sub = [r for r in q8_rows if r["kv"] == kv]
+                if sub:
+                    def fmt_mi(col):
+                        q25, q50, q75 = np.percentile([float(x[col]) for x in sub], [25, 50, 75])
+                        return "%.2f [%.2f]" % (q50, q75 - q25)
+                    rows.append(["b2_q8_e2e_fair", f"bitnet.cpp (i2_s + q8_0 emb, KV {kv}, pp128)", str(len(sub)), fmt_mi("pp_tps"), fmt_mi("tg_tps"), fmt_mi("pg_tps"), tel])
+            srcs.extend([q8_sum_p, q8_tel_p, q8_csv_p])
     return Table(
         "Clean-machine CPU speed benchmarks on Raspberry Pi 4B (Cortex-A72, NEON, no dotprod; B1)",
         ["item", "variant", "n", "prefill tok/s [IQR]", "decode tok/s [IQR]", "pg tok/s [IQR]", "telemetry"],
         rows,
-        [b1_sum_p, tel_p, spd_sum_p, ROOT / "results/2026-12-17_rpi4/build/bitnetcpp_build_audit_arm.md"],
+        srcs,
         "Medians [IQR] over valid runs on rpi4 (CPUs 0-3, throttled=0x0, temp_max < 80C, freq_min >= 0.97x max, foreign_cpu < 0.05, swap delta = 0, governor=performance post-switch).",
         "Tenzo on ARM runs an untuned AVX2->NEON compatibility layer (simd_arm_compat.h), whereas bitnet.cpp uses native ARM NEON kernels (GGML_BITNET_ARM_TL1 / non-dotprod ggml_vec_dot_i2_i8_s).",
     )
@@ -495,13 +518,45 @@ def t_bandwidth_arm():
         ])
     triad_4t = read_csv(bw_p)[0]["triad_4t_gbps"] if rows else "-"
     copy_4t = read_csv(bw_p)[0]["copy_4t_gbps"] if rows else "-"
+    srcs = [bw_p, st_p, b2_dir / "decode_scaling.csv", ROOT / "results/2026-12-17_rpi4/PLAN.md"]
+    extra = (
+        "Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) "
+        "because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad)."
+    )
+    q8_dir = ROOT / "results/2026-12-17_rpi4/B2_q8_v2"
+    q8_vj_p, q8_sc_p, q8_sum_p = q8_dir / "verify_q8.json", q8_dir / "decode_scaling_q8.csv", q8_dir / "b1_summary.csv"
+    if q8_vj_p.exists() and q8_sc_p.exists() and q8_sum_p.exists() and triad_4t != "-":
+        q8_meta = {r["item"]: r for r in read_csv(q8_sum_p) if r.get("status") == "valid" and r.get("rc") == "0"}
+        if "b2_q8_decode_scaling" in q8_meta:
+            vj = json.loads(q8_vj_p.read_text())
+            gb_q8 = vj["bytes_attribution"]["bitnet_q8_bytes"] / 1e9
+            sc_rows = read_csv(q8_sc_p)
+            tg_by_t = {int(t): float(np.median([float(r["tg_tps"]) for r in sc_rows if int(r["threads"]) == t])) for t in (1, 2, 4)}
+            triad_f = float(triad_4t)
+            imp_bw = gb_q8 * tg_by_t[4]
+            frac = imp_bw / triad_f
+            s41, s42 = tg_by_t[4] / tg_by_t[1], tg_by_t[4] / tg_by_t[2]
+            verdict = "memory-bound" if (frac >= 0.65 and s42 < 1.35) else ("compute-bound" if (frac < 0.35 and (s42 >= 1.65 or s41 >= 3.0)) else "mixed")
+            rows.append([
+                "bitnet.cpp (emb q8_0)", "f16", "%.4f" % gb_q8,
+                "%.2f" % tg_by_t[1], "%.2f" % tg_by_t[2], "%.2f" % tg_by_t[4],
+                "%.2fx / %.2fx" % (s41, s42),
+                "%.2f (%.2fx triad)" % (imp_bw, frac),
+                verdict,
+            ])
+            srcs.extend([q8_vj_p, q8_sc_p, q8_sum_p])
+            extra += (
+                " In B2-q8 (token_embd->Q8_0, 0.8716 GB/tok; 331/331 non-embedding tensors byte-identical), native NEON bitnet.cpp stays memory-bound "
+                "(%.2f tok/s at 4T, %.2fx triad; peak %.2f tok/s at 2T) and beats Tenzo compat on matched bytes (0.877x at pp=16 4T, vs 1.0235x memory-bound prediction)."
+                % (tg_by_t[4], frac, tg_by_t[2])
+            )
     return Table(
         "B2-ARM STREAM-Lite bandwidth and 1T/2T/4T decode scaling attribution on Raspberry Pi 4B",
         ["engine", "KV", "GB/tok", "1T tg", "2T tg", "4T tg", "4T/1T / 4T/2T", "implied BW (GB/s)", "verdict"],
         rows,
-        [bw_p, st_p, b2_dir / "decode_scaling.csv", ROOT / "results/2026-12-17_rpi4/PLAN.md"],
+        srcs,
         "STREAM-Lite (3x128 MiB arrays, n=10): copy 4T = %s GB/s, triad 4T = %s GB/s. Decode scaling uses pp=16, tg=64, n=3." % (f3(copy_4t, 3), f3(triad_4t, 3)),
-        "Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad).",
+        extra,
     )
 
 

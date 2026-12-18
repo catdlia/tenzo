@@ -100,6 +100,7 @@ results/2026-11-24_agent2/L2/dumps/
 results/2026-12-17_rpi4/**/item_done_*.ok
 results/2026-12-17_rpi4/**/item_failed_*.fail
 results/2026-12-17_rpi4/**/step_prepare_q8.done
+results/2026-12-17_rpi4/**/PID
 results/2026-12-17_rpi4/B1/e2e_fair_pp16.csv
 results/2026-12-17_rpi4/B1/e2e_fair_pp128.csv
 results/2026-12-17_rpi4/B1/e2e_fair_tenzo_pp16.csv

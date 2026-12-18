@@ -1,0 +1,78 @@
+{
+  "pass": true,
+  "mismatches": [],
+  "identical_non_embedding_tensors": 331,
+  "expected_non_embedding_tensors": 331,
+  "orig": {
+    "file": "ggml-model-i2_s.gguf",
+    "file_size": 1187801280,
+    "n_tensors": 332,
+    "total_tensor_bytes": 1179449920,
+    "by_type": {
+      "F16": {
+        "count": 1,
+        "n_bytes": 656670720
+      },
+      "F32": {
+        "count": 121,
+        "n_bytes": 1761280
+      },
+      "I2_S": {
+        "count": 210,
+        "n_bytes": 521017920
+      }
+    },
+    "token_embd": {
+      "name": "token_embd.weight",
+      "dtype_id": 1,
+      "dtype": "F16",
+      "dims": [
+        2560,
+        128256
+      ],
+      "n_elements": 328335360,
+      "n_bytes": 656670720,
+      "rel_offset": 0
+    }
+  },
+  "new": {
+    "file": "ggml-model-i2_s-embq8.gguf",
+    "file_size": 879986880,
+    "sha256": "84de046ff4a92d8fc286642b2e199e01e6e3ba85f0988380ad8f6d359321faad",
+    "n_tensors": 332,
+    "total_tensor_bytes": 871635520,
+    "by_type": {
+      "Q8_0": {
+        "count": 1,
+        "n_bytes": 348856320
+      },
+      "F32": {
+        "count": 121,
+        "n_bytes": 1761280
+      },
+      "I2_S": {
+        "count": 210,
+        "n_bytes": 521017920
+      }
+    },
+    "token_embd": {
+      "name": "token_embd.weight",
+      "dtype_id": 8,
+      "dtype": "Q8_0",
+      "dims": [
+        2560,
+        128256
+      ],
+      "n_elements": 328335360,
+      "n_bytes": 348856320,
+      "rel_offset": 0
+    }
+  },
+  "bytes_attribution": {
+    "tenzo_int8_bytes": 851620864,
+    "bitnet_f16_bytes": 1179449920,
+    "bitnet_q8_bytes": 871635520,
+    "bitnet_q8_over_tenzo": 1.0235018384894807,
+    "bitnet_f16_over_bitnet_q8": 1.3531457735912369
+  }
+}

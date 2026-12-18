@@ -1,0 +1,369 @@
+main: build = 0 (unknown)
+main: built with Ubuntu clang version 21.1.8 (++20251221032922+2078da43e25a-1~exp1~20251221153059.70) for x86_64-pc-linux-gnu
+main: quantizing '/bench/gguf/ggml-model-i2_s.gguf' to '/bench/gguf/ggml-model-i2_s-embq8.gguf' as I2_S using 4 threads
+llama_model_loader: loaded meta data with 24 key-value pairs and 332 tensors from /bench/gguf/ggml-model-i2_s.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = bitnet-b1.58
+llama_model_loader: - kv   1:                               general.name str              = bitnet2b
+llama_model_loader: - kv   2:                    bitnet-b1.58.vocab_size u32              = 128256
+llama_model_loader: - kv   3:                bitnet-b1.58.context_length u32              = 4096
+llama_model_loader: - kv   4:              bitnet-b1.58.embedding_length u32              = 2560
+llama_model_loader: - kv   5:                   bitnet-b1.58.block_count u32              = 30
+llama_model_loader: - kv   6:           bitnet-b1.58.feed_forward_length u32              = 6912
+llama_model_loader: - kv   7:          bitnet-b1.58.rope.dimension_count u32              = 128
+llama_model_loader: - kv   8:          bitnet-b1.58.attention.head_count u32              = 20
+llama_model_loader: - kv   9:       bitnet-b1.58.attention.head_count_kv u32              = 5
+llama_model_loader: - kv  10:               tokenizer.ggml.add_bos_token bool             = true
+llama_model_loader: - kv  11: bitnet-b1.58.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  12:                bitnet-b1.58.rope.freq_base f32              = 500000.000000
+llama_model_loader: - kv  13:                          general.file_type u32              = 40
+llama_model_loader: - kv  14:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  15:                      tokenizer.ggml.tokens arr[str,128256]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  16:                      tokenizer.ggml.scores arr[f32,128256]  = [0.000000, 0.000000, 0.000000, 0.0000...
+llama_model_loader: - kv  17:                  tokenizer.ggml.token_type arr[i32,128256]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  18:                      tokenizer.ggml.merges arr[str,280147]  = ["Ġ Ġ", "Ġ ĠĠĠ", "ĠĠ ĠĠ", "...
+llama_model_loader: - kv  19:                tokenizer.ggml.bos_token_id u32              = 128000
+llama_model_loader: - kv  20:                tokenizer.ggml.eos_token_id u32              = 128001
+llama_model_loader: - kv  21:            tokenizer.ggml.padding_token_id u32              = 128001
+llama_model_loader: - kv  22:                    tokenizer.chat_template str              = {% for message in messages %}{% if lo...
+llama_model_loader: - kv  23:               general.quantization_version u32              = 2
+llama_model_loader: - type  f32:  121 tensors
+llama_model_loader: - type  f16:    1 tensors
+llama_model_loader: - type i2_s:  210 tensors
+[   1/ 332]                    token_embd.weight - [ 2560, 128256,     1,     1], type =    f16, converting to q8_0 .. size =   626.25 MiB ->   332.70 MiB
+[   2/ 332]               blk.0.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[   3/ 332]                blk.0.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[   4/ 332]            blk.0.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[   5/ 332]                blk.0.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[   6/ 332]                  blk.0.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[   7/ 332]                blk.0.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[   8/ 332]           blk.0.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[   9/ 332]                  blk.0.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  10/ 332]             blk.0.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  11/ 332]                  blk.0.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  12/ 332]                  blk.0.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  13/ 332]               blk.1.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  14/ 332]                blk.1.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  15/ 332]            blk.1.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  16/ 332]                blk.1.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  17/ 332]                  blk.1.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  18/ 332]                blk.1.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  19/ 332]           blk.1.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  20/ 332]                  blk.1.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  21/ 332]             blk.1.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  22/ 332]                  blk.1.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  23/ 332]                  blk.1.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  24/ 332]              blk.10.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  25/ 332]               blk.10.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  26/ 332]           blk.10.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  27/ 332]               blk.10.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  28/ 332]                 blk.10.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  29/ 332]               blk.10.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  30/ 332]          blk.10.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  31/ 332]                 blk.10.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  32/ 332]            blk.10.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  33/ 332]                 blk.10.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  34/ 332]                 blk.10.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  35/ 332]              blk.11.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  36/ 332]               blk.11.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  37/ 332]           blk.11.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  38/ 332]               blk.11.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  39/ 332]                 blk.11.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  40/ 332]               blk.11.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  41/ 332]          blk.11.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  42/ 332]                 blk.11.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  43/ 332]            blk.11.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  44/ 332]                 blk.11.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  45/ 332]                 blk.11.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  46/ 332]              blk.12.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  47/ 332]               blk.12.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  48/ 332]           blk.12.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  49/ 332]               blk.12.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  50/ 332]                 blk.12.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  51/ 332]               blk.12.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  52/ 332]          blk.12.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  53/ 332]                 blk.12.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  54/ 332]            blk.12.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  55/ 332]                 blk.12.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  56/ 332]                 blk.12.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  57/ 332]              blk.13.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  58/ 332]               blk.13.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  59/ 332]           blk.13.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  60/ 332]               blk.13.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  61/ 332]                 blk.13.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  62/ 332]               blk.13.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  63/ 332]          blk.13.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  64/ 332]                 blk.13.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  65/ 332]            blk.13.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  66/ 332]                 blk.13.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  67/ 332]                 blk.13.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  68/ 332]              blk.14.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  69/ 332]               blk.14.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  70/ 332]           blk.14.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  71/ 332]               blk.14.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  72/ 332]                 blk.14.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  73/ 332]               blk.14.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  74/ 332]          blk.14.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  75/ 332]                 blk.14.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  76/ 332]            blk.14.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  77/ 332]                 blk.14.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  78/ 332]                 blk.14.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  79/ 332]              blk.15.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  80/ 332]               blk.15.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  81/ 332]           blk.15.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  82/ 332]               blk.15.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  83/ 332]                 blk.15.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  84/ 332]               blk.15.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  85/ 332]          blk.15.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  86/ 332]                 blk.15.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  87/ 332]            blk.15.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  88/ 332]                 blk.15.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  89/ 332]                 blk.15.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  90/ 332]              blk.16.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  91/ 332]               blk.16.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[  92/ 332]           blk.16.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[  93/ 332]               blk.16.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  94/ 332]                 blk.16.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[  95/ 332]               blk.16.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  96/ 332]          blk.16.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[  97/ 332]                 blk.16.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[  98/ 332]            blk.16.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[  99/ 332]                 blk.16.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 100/ 332]                 blk.16.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 101/ 332]              blk.17.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 102/ 332]               blk.17.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 103/ 332]           blk.17.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 104/ 332]               blk.17.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 105/ 332]                 blk.17.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 106/ 332]               blk.17.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 107/ 332]          blk.17.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 108/ 332]                 blk.17.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 109/ 332]            blk.17.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 110/ 332]                 blk.17.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 111/ 332]                 blk.17.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 112/ 332]              blk.18.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 113/ 332]               blk.18.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 114/ 332]           blk.18.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 115/ 332]               blk.18.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 116/ 332]                 blk.18.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 117/ 332]               blk.18.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 118/ 332]          blk.18.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 119/ 332]                 blk.18.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 120/ 332]            blk.18.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 121/ 332]                 blk.18.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 122/ 332]                 blk.18.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 123/ 332]              blk.19.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 124/ 332]               blk.19.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 125/ 332]           blk.19.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 126/ 332]               blk.19.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 127/ 332]                 blk.19.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 128/ 332]               blk.19.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 129/ 332]          blk.19.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 130/ 332]                 blk.19.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 131/ 332]            blk.19.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 132/ 332]                 blk.19.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 133/ 332]                 blk.19.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 134/ 332]               blk.2.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 135/ 332]                blk.2.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 136/ 332]            blk.2.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 137/ 332]                blk.2.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 138/ 332]                  blk.2.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 139/ 332]                blk.2.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 140/ 332]           blk.2.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 141/ 332]                  blk.2.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 142/ 332]             blk.2.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 143/ 332]                  blk.2.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 144/ 332]                  blk.2.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 145/ 332]              blk.20.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 146/ 332]               blk.20.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 147/ 332]           blk.20.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 148/ 332]               blk.20.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 149/ 332]                 blk.20.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 150/ 332]               blk.20.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 151/ 332]          blk.20.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 152/ 332]                 blk.20.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 153/ 332]            blk.20.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 154/ 332]                 blk.20.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 155/ 332]                 blk.20.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 156/ 332]              blk.21.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 157/ 332]               blk.21.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 158/ 332]           blk.21.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 159/ 332]               blk.21.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 160/ 332]                 blk.21.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 161/ 332]               blk.21.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 162/ 332]          blk.21.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 163/ 332]                 blk.21.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 164/ 332]            blk.21.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 165/ 332]                 blk.21.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 166/ 332]                 blk.21.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 167/ 332]              blk.22.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 168/ 332]               blk.22.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 169/ 332]           blk.22.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 170/ 332]               blk.22.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 171/ 332]                 blk.22.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 172/ 332]               blk.22.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 173/ 332]          blk.22.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 174/ 332]                 blk.22.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 175/ 332]            blk.22.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 176/ 332]                 blk.22.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 177/ 332]                 blk.22.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 178/ 332]              blk.23.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 179/ 332]               blk.23.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 180/ 332]           blk.23.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 181/ 332]               blk.23.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 182/ 332]                 blk.23.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 183/ 332]               blk.23.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 184/ 332]          blk.23.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 185/ 332]                 blk.23.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 186/ 332]            blk.23.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 187/ 332]                 blk.23.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 188/ 332]                 blk.23.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 189/ 332]              blk.24.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 190/ 332]               blk.24.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 191/ 332]           blk.24.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 192/ 332]               blk.24.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 193/ 332]                 blk.24.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 194/ 332]               blk.24.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 195/ 332]          blk.24.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 196/ 332]                 blk.24.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 197/ 332]            blk.24.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 198/ 332]                 blk.24.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 199/ 332]                 blk.24.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 200/ 332]              blk.25.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 201/ 332]               blk.25.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 202/ 332]           blk.25.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 203/ 332]               blk.25.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 204/ 332]                 blk.25.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 205/ 332]               blk.25.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 206/ 332]          blk.25.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 207/ 332]                 blk.25.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 208/ 332]            blk.25.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 209/ 332]                 blk.25.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 210/ 332]                 blk.25.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 211/ 332]              blk.26.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 212/ 332]               blk.26.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 213/ 332]           blk.26.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 214/ 332]               blk.26.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 215/ 332]                 blk.26.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 216/ 332]               blk.26.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 217/ 332]          blk.26.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 218/ 332]                 blk.26.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 219/ 332]            blk.26.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 220/ 332]                 blk.26.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 221/ 332]                 blk.26.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 222/ 332]              blk.27.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 223/ 332]               blk.27.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 224/ 332]           blk.27.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 225/ 332]               blk.27.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 226/ 332]                 blk.27.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 227/ 332]               blk.27.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 228/ 332]          blk.27.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 229/ 332]                 blk.27.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 230/ 332]            blk.27.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 231/ 332]                 blk.27.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 232/ 332]                 blk.27.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 233/ 332]              blk.28.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 234/ 332]               blk.28.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 235/ 332]           blk.28.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 236/ 332]               blk.28.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 237/ 332]                 blk.28.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 238/ 332]               blk.28.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 239/ 332]          blk.28.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 240/ 332]                 blk.28.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 241/ 332]            blk.28.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 242/ 332]                 blk.28.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 243/ 332]                 blk.28.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 244/ 332]              blk.29.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 245/ 332]               blk.29.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 246/ 332]           blk.29.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 247/ 332]               blk.29.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 248/ 332]                 blk.29.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 249/ 332]               blk.29.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 250/ 332]          blk.29.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 251/ 332]                 blk.29.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 252/ 332]            blk.29.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 253/ 332]                 blk.29.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 254/ 332]                 blk.29.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 255/ 332]               blk.3.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 256/ 332]                blk.3.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 257/ 332]            blk.3.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 258/ 332]                blk.3.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 259/ 332]                  blk.3.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 260/ 332]                blk.3.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 261/ 332]           blk.3.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 262/ 332]                  blk.3.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 263/ 332]             blk.3.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 264/ 332]                  blk.3.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 265/ 332]                  blk.3.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 266/ 332]               blk.4.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 267/ 332]                blk.4.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 268/ 332]            blk.4.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 269/ 332]                blk.4.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 270/ 332]                  blk.4.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 271/ 332]                blk.4.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 272/ 332]           blk.4.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 273/ 332]                  blk.4.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 274/ 332]             blk.4.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 275/ 332]                  blk.4.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 276/ 332]                  blk.4.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 277/ 332]               blk.5.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 278/ 332]                blk.5.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 279/ 332]            blk.5.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 280/ 332]                blk.5.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 281/ 332]                  blk.5.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 282/ 332]                blk.5.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 283/ 332]           blk.5.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 284/ 332]                  blk.5.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 285/ 332]             blk.5.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 286/ 332]                  blk.5.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 287/ 332]                  blk.5.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 288/ 332]               blk.6.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 289/ 332]                blk.6.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 290/ 332]            blk.6.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 291/ 332]                blk.6.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 292/ 332]                  blk.6.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 293/ 332]                blk.6.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 294/ 332]           blk.6.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 295/ 332]                  blk.6.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 296/ 332]             blk.6.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 297/ 332]                  blk.6.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 298/ 332]                  blk.6.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 299/ 332]               blk.7.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 300/ 332]                blk.7.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 301/ 332]            blk.7.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 302/ 332]                blk.7.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 303/ 332]                  blk.7.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 304/ 332]                blk.7.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 305/ 332]           blk.7.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 306/ 332]                  blk.7.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 307/ 332]             blk.7.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 308/ 332]                  blk.7.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 309/ 332]                  blk.7.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 310/ 332]               blk.8.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 311/ 332]                blk.8.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 312/ 332]            blk.8.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 313/ 332]                blk.8.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 314/ 332]                  blk.8.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 315/ 332]                blk.8.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 316/ 332]           blk.8.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 317/ 332]                  blk.8.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 318/ 332]             blk.8.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 319/ 332]                  blk.8.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 320/ 332]                  blk.8.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 321/ 332]               blk.9.attn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 322/ 332]                blk.9.ffn_down.weight - [ 6912,  2560,     1,     1], type =   i2_s, size =    4.219 MB
+[ 323/ 332]            blk.9.ffn_sub_norm.weight - [ 6912,     1,     1,     1], type =    f32, size =    0.026 MB
+[ 324/ 332]                blk.9.ffn_gate.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 325/ 332]                  blk.9.ffn_up.weight - [ 2560,  6912,     1,     1], type =   i2_s, size =    4.219 MB
+[ 326/ 332]                blk.9.ffn_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 327/ 332]           blk.9.attn_sub_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+[ 328/ 332]                  blk.9.attn_k.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 329/ 332]             blk.9.attn_output.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 330/ 332]                  blk.9.attn_q.weight - [ 2560,  2560,     1,     1], type =   i2_s, size =    1.563 MB
+[ 331/ 332]                  blk.9.attn_v.weight - [ 2560,   640,     1,     1], type =   i2_s, size =    0.391 MB
+[ 332/ 332]                   output_norm.weight - [ 2560,     1,     1,     1], type =    f32, size =    0.010 MB
+llama_model_quantize_internal: model size  =  1124.81 MB
+llama_model_quantize_internal: quant size  =   831.26 MB
+
+main: quantize time =  5059.91 ms
+main:    total time =  5059.91 ms

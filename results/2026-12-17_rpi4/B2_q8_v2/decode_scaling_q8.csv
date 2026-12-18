@@ -1,0 +1,10 @@
+engine,kv,prompt_len,gen_len,rep,pp_tps,tg_tps,pg_tps,rss_mb,threads,cpus,governor,load1,note
+bitnet.cpp,f16,16,64,0,4.019168,2.830918,2.966102,917.6875,1,0,performance,0.95,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,4.014662,2.801396,2.981168,917.6875,1,0,performance,1.08,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,4.018994,2.814751,2.943965,917.67578125,1,0,performance,1.13,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,0,7.827911,4.3919,4.785234,917.6875,2,0-1,performance,1.49,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,7.824966,4.397212,4.785813,917.6875,2,0-1,performance,1.87,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,7.820483,4.407531,4.801262,917.6875,2,0-1,performance,2.06,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,0,14.481579,4.099825,4.820883,917.68359375,4,0-3,performance,2.99,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,14.454268,4.098971,4.811804,917.6875,4,0-3,performance,3.29,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,14.532119,4.072479,4.803845,917.68359375,4,0-3,performance,3.71,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg

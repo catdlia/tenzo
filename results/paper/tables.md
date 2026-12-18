@@ -12,7 +12,7 @@
 
 WikiText-2: 16 x 511 scored tokens; Kobza Ukrainian: 8 x 511. Golden fp32 PPL: 19.07 (EN), 141.9 (UK). Deterministic (load-independent); computed in session with results/2026-11-19_overnight/meta.txt.
 
-<sub>Source: `results/2026-11-19_overnight/ppl_kv_v2.csv`, `results/2026-11-19_overnight/ppl_kv_v2_uk.csv`, `results/2026-11-20_overnight/part2/ppl_ternary_rot/ternary_rot.txt`, `results/2026-11-20_overnight/part2/ppl_ternary_rot_uk/ternary_rot.txt`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-19_overnight/ppl_kv_v2.csv`, `results/2026-11-19_overnight/ppl_kv_v2_uk.csv`, `results/2026-11-20_overnight/part2/ppl_ternary_rot/ternary_rot.txt`, `results/2026-11-20_overnight/part2/ppl_ternary_rot_uk/ternary_rot.txt`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Ternary-KV post-training quantization, screening on 4 windows per language (rounds r1, r2)
 
@@ -39,7 +39,7 @@ WikiText-2: 16 x 511 scored tokens; Kobza Ukrainian: 8 x 511. Golden fp32 PPL: 1
 
 dPPL is relative to golden fp32-KV on the same 4 windows (no CI at 4 windows; full-set results in the next table). Bits include fp16 scales and the INT8 windows (tools/reference/kv_ptq.py).
 
-<sub>Source: `results/2026-11-19_overnight/kv_ptq/screen4`, `results/2026-11-19_overnight/kv_ptq/final_uk8`, `results/2026-11-20_overnight/kv_ptq2/screen_en4`, `results/2026-11-20_overnight/kv_ptq2/screen_uk4`, `results/reference/golden/nll_golden_float32.txt`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-19_overnight/kv_ptq/screen4`, `results/2026-11-19_overnight/kv_ptq/final_uk8`, `results/2026-11-20_overnight/kv_ptq2/screen_en4`, `results/2026-11-20_overnight/kv_ptq2/screen_uk4`, `results/reference/golden/nll_golden_float32.txt`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Full-set results of the best ternary-KV schemes (16 EN + 32 UK windows), incl. calibration
 
@@ -52,7 +52,7 @@ dPPL is relative to golden fp32-KV on the same 4 windows (no CI at 4 windows; fu
 
 Source rows are produced by scripts/analyze_kv_calib.py (paired bootstrap over windows).
 
-<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Language disparity of KV quantization: dNLL per token and the difficulty-adjusted Ukrainian effect
 
@@ -69,7 +69,7 @@ Source rows are produced by scripts/analyze_kv_calib.py (paired bootstrap over w
 
 c_UK: coefficient of the UK indicator in dNLL = a + b*NLL0 + c*UK over windows of both languages (scripts/analyze_kv_calib.py). The base NLL ranges of the two languages hardly overlap, so c_UK is an adjusted group difference, not a per-window causal effect.
 
-<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`, `results/2026-11-20_overnight/part2/second_model.csv`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-20_overnight/part2/kv_calib.csv`, `results/2026-11-20_overnight/part2/second_model.csv`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Parallel-corpus EN vs UK KV-quantization disparity R (pooled Sum(dNLL)/Sum(B) convention)
 
@@ -104,7 +104,7 @@ c_UK: coefficient of the UK indicator in dNLL = a + b*NLL0 + c*UK over windows o
 
 Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w), matching H3-multilang and H4-NTREX. Where pooled differs from window-mean (mean_w(dNLL_w/B_w)) by > 0.1 pp, both values are shown; 95% CIs use 10,000 paired window-bootstrap replicates (seed 0).
 
-<sub>Source: `results/2026-11-24_agent2/H3`, `results/2026-12-17_agent2/H4`, `results/2026-12-17_agent2/H3`, `results/2026-11-24-b_agent2/H4`, `results/2026-11-24-b_agent2/H1`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-24_agent2/H3`, `results/2026-12-17_agent2/H4`, `results/2026-12-17_agent2/H3`, `results/2026-11-24-b_agent2/H4`, `results/2026-11-24-b_agent2/H1`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Multilingual parallel FLORES-200 disparity R vs EN across 10 non-English languages (N=48 windows)
 
@@ -141,7 +141,7 @@ Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w), matching H3-multila
 
 Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w). Cells where |R_pooled - R_mean| > 0.1 pp show both values; 95% CIs use 10,000 paired window-bootstrap replicates (seed 0).
 
-<sub>Source: `results/2026-11-26_agent2/H2`, `results/2026-12-17_agent2/H2`, `results/2026-11-24-b_agent2/H3b`, `results/2026-11-24-b_agent2/H3`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-26_agent2/H2`, `results/2026-12-17_agent2/H2`, `results/2026-11-24-b_agent2/H3b`, `results/2026-11-24-b_agent2/H3`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### First-step logit parity of the engine (7 prompts); gates: cosine > 0.999 and max_abs <= 0.25
 
@@ -157,7 +157,7 @@ Pooled convention: rel_L = 100 * Sum_w(dNLL_w) / Sum_w(B_w). Cells where |R_pool
 
 The last row compares the two references with each other: the max_abs gate is not met even there.
 
-<sub>Source: `results/2026-11-19_overnight/parity_v2/parity_fp32.json`, `results/2026-11-19_overnight/parity_v2/parity_int8_fused.json`, `results/2026-11-19_overnight/parity_v2/parity_tl1_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81.</sub>
+<sub>Source: `results/2026-11-19_overnight/parity_v2/parity_fp32.json`, `results/2026-11-19_overnight/parity_v2/parity_int8_fused.json`, `results/2026-11-19_overnight/parity_v2/parity_tl1_fused.json`, `results/reference/golden`, `results/reference/hf`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95.</sub>
 
 ### Clean-machine CPU speed benchmarks on Intel i3-1215U (6/6 valid items, B1)
 
@@ -194,7 +194,7 @@ The last row compares the two references with each other: the max_abs gate is no
 
 Medians [IQR] over n valid repetitions from tenzo-b1.service (pinned CPUs 0-3 = 2 P-cores x 2 HT; filtered strictly to status==valid and rc==0, load1_before < 1.0, foreign_cpu_mean < 0.15 on E-cores cpu4..7, governor=powersave, AC=1).
 
-<sub>Source: `results/2026-11-26_agent2/B1/b1_summary.csv`, `results/2026-11-26_agent2/B1/speed_summary.csv`, `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. bitnet.cpp rows use the released i2_s model (f16/q8_0 denotes KV-cache dtype). Decode comparison (Tenzo int8_fused 24.50 vs bitnet.cpp i2_s KV q8_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): ~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3% PPL) vs bitnet.cpp's F16 tied token_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md).</sub>
+<sub>Source: `results/2026-11-26_agent2/B1/b1_summary.csv`, `results/2026-11-26_agent2/B1/speed_summary.csv`, `results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95. bitnet.cpp rows use the released i2_s model (f16/q8_0 denotes KV-cache dtype). Decode comparison (Tenzo int8_fused 24.50 vs bitnet.cpp i2_s KV q8_0 14.86 tok/s @ pp=128; prefill at parity with --prefill batched): ~1.4x (1.18 vs 0.85 GB/tok = 1.39x) of the 1.65x decode gap comes from Tenzo's INT8 LM head (328 MB, +0.3% PPL) vs bitnet.cpp's F16 tied token_embd/LM head (657 MB), not a 1.65x kernel speedup (see results/2026-12-02_coordinator/B2/bitnetcpp_build_audit.md).</sub>
 
 ### Clean-machine CPU speed benchmarks on Raspberry Pi 4B (Cortex-A72, NEON, no dotprod; B1)
 
@@ -228,10 +228,12 @@ Medians [IQR] over n valid repetitions from tenzo-b1.service (pinned CPUs 0-3 = 
 | decode_kv_modes | tl1_fused:pp512 | 3 | 6.00 [0.00] | 3.40 [0.00] | - | performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 |
 | decode_kv_modes | ternary_rot:pp512 | 3 | 6.00 [0.00] | 3.40 [0.05] | - | performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 |
 | decode_kv_modes | ternary_rot_alpha:pp512 | 3 | 5.80 [0.05] | 3.40 [0.00] | - | performance, fmin=2147.50 MHz, tmax=74.0C, thr=0x0, fcpu=0.0065, swap=0 |
+| b2_q8_e2e_fair | bitnet.cpp (i2_s + q8_0 emb, KV f16, pp128) | 5 | 14.50 [0.00] | 4.07 [0.04] | 6.25 [0.02] | performance, fmin=2147.50 MHz, tmax=70.1C, thr=0x0, fcpu=0.0077, swap=0 |
+| b2_q8_e2e_fair | bitnet.cpp (i2_s + q8_0 emb, KV q8_0, pp128) | 5 | 14.63 [0.02] | 4.14 [0.01] | 6.31 [0.01] | performance, fmin=2147.50 MHz, tmax=70.1C, thr=0x0, fcpu=0.0077, swap=0 |
 
 Medians [IQR] over valid runs on rpi4 (CPUs 0-3, throttled=0x0, temp_max < 80C, freq_min >= 0.97x max, foreign_cpu < 0.05, swap delta = 0, governor=performance post-switch).
 
-<sub>Source: `results/2026-12-17_rpi4/B1/b1_summary.csv`, `results/2026-12-17_rpi4/B1/rpi_telemetry.csv`, `results/2026-12-17_rpi4/B1/speed_summary.csv`, `results/2026-12-17_rpi4/build/bitnetcpp_build_audit_arm.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. Tenzo on ARM runs an untuned AVX2->NEON compatibility layer (simd_arm_compat.h), whereas bitnet.cpp uses native ARM NEON kernels (GGML_BITNET_ARM_TL1 / non-dotprod ggml_vec_dot_i2_i8_s).</sub>
+<sub>Source: `results/2026-12-17_rpi4/B1/b1_summary.csv`, `results/2026-12-17_rpi4/B1/rpi_telemetry.csv`, `results/2026-12-17_rpi4/B1/speed_summary.csv`, `results/2026-12-17_rpi4/build/bitnetcpp_build_audit_arm.md`, `results/2026-12-17_rpi4/B2_q8_v2/b1_summary.csv`, `results/2026-12-17_rpi4/B2_q8_v2/rpi_telemetry.csv`, `results/2026-12-17_rpi4/B2_q8_v2/e2e_fair_bitnetq8_pp128.csv`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95. Tenzo on ARM runs an untuned AVX2->NEON compatibility layer (simd_arm_compat.h), whereas bitnet.cpp uses native ARM NEON kernels (GGML_BITNET_ARM_TL1 / non-dotprod ggml_vec_dot_i2_i8_s).</sub>
 
 ### B2-ARM STREAM-Lite bandwidth and 1T/2T/4T decode scaling attribution on Raspberry Pi 4B
 
@@ -239,7 +241,8 @@ Medians [IQR] over valid runs on rpi4 (CPUs 0-3, throttled=0x0, temp_max < 80C, 
 |---|---|---|---|---|---|---|---|---|
 | tenzo | int8_fused | 0.8516 | 1.37 | 2.45 | 3.59 | 2.61x / 1.47x | 3.06 (0.76x triad) | mixed |
 | bitnet.cpp | f16 | 1.1794 | 1.97 | 3.34 | 3.21 | 1.63x / 0.96x | 3.79 (0.95x triad) | memory-bound |
+| bitnet.cpp (emb q8_0) | f16 | 0.8716 | 2.81 | 4.40 | 4.10 | 1.46x / 0.93x | 3.57 (0.89x triad) | memory-bound |
 
 STREAM-Lite (3x128 MiB arrays, n=10): copy 4T = 4.152 GB/s, triad 4T = 4.004 GB/s. Decode scaling uses pp=16, tg=64, n=3.
 
-<sub>Source: `results/2026-12-17_rpi4/B2/bandwidth_summary.csv`, `results/2026-12-17_rpi4/B2/stream_lite.csv`, `results/2026-12-17_rpi4/B2/decode_scaling.csv`, `results/2026-12-17_rpi4/PLAN.md`. Commit 95ca6da (+uncommitted changes), generated 2026-12-18 12:01 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 11.81 9.70 8.81. Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad).</sub>
+<sub>Source: `results/2026-12-17_rpi4/B2/bandwidth_summary.csv`, `results/2026-12-17_rpi4/B2/stream_lite.csv`, `results/2026-12-17_rpi4/B2/decode_scaling.csv`, `results/2026-12-17_rpi4/PLAN.md`, `results/2026-12-17_rpi4/B2_q8_v2/verify_q8.json`, `results/2026-12-17_rpi4/B2_q8_v2/decode_scaling_q8.csv`, `results/2026-12-17_rpi4/B2_q8_v2/b1_summary.csv`. Commit fde15d6 (+uncommitted changes), generated 2026-12-18 12:45 on 12th Gen Intel(R) Core(TM) i3-1215U, governor `powersave`, load average at generation 3.58 4.15 3.95. Bytes ratio predicts 1.385x (1.1794/0.8516 GB) if both engines were memory-bound; observed 4T decode ratio at pp=16 is 1.119x (3.59/3.21 tok/s) because bitnet.cpp saturates LPDDR4 at 2T (memory-bound, 0.95x triad) while Tenzo's AVX2->NEON translation scales 1.47x from 2T->4T (mixed, 0.76x triad). In B2-q8 (token_embd->Q8_0, 0.8716 GB/tok; 331/331 non-embedding tensors byte-identical), native NEON bitnet.cpp stays memory-bound (4.10 tok/s at 4T, 0.89x triad; peak 4.40 tok/s at 2T) and beats Tenzo compat on matched bytes (0.877x at pp=16 4T, vs 1.0235x memory-bound prediction).</sub>
