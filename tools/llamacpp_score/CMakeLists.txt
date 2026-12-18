@@ -29,9 +29,13 @@ set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${LLAMA_CPP_DIR} llama.cpp EXCLUDE_FROM_ALL)
 
+find_package(OpenMP COMPONENTS CXX)
 foreach(t llamacpp_score llamacpp_tok)
   add_executable(${t} ${t}.cpp)
   target_link_libraries(${t} PRIVATE llama ggml)
+  if(OpenMP_CXX_FOUND)
+    target_link_libraries(${t} PRIVATE OpenMP::OpenMP_CXX)
+  endif()
   target_compile_definitions(${t} PRIVATE LLAMACPP_COMMIT="${LLAMACPP_COMMIT}")
   # llama_batch / llama_decode are marked deprecated in favour of llama_batch_ext in this release; both end in
   # llama_context::decode, and the old struct API is the one that every earlier release has too.

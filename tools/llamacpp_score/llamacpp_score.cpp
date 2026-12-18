@@ -266,19 +266,29 @@ int main(int argc, char **argv) {
                 }
                 const int r = llama_decode(ctx, batch);
                 if (r != 0) { fprintf(stderr, "llama_decode returned %d on window %zu\n", r, wi); return 9; }
-                std::string lp_line = "lp";
-                double nll = 0.0;
-                char num[48];
+                // logits of all positions are one contiguous block (rows in batch order); each position is then a serial
+                // double-precision log-softmax of its own, so running positions in parallel does not change a single bit
+                const float *lg0 = llama_get_logits(ctx);
+                if (!lg0 || llama_get_logits_ith(ctx, 0) != lg0 || llama_get_logits_ith(ctx, n - 2) != lg0 + (size_t)(n - 2) * n_vocab) {
+                    fprintf(stderr, "unexpected logits layout in window %zu\n", wi);
+                    return 10;
+                }
+                std::vector<double> lps(n - 1);
+                #pragma omp parallel for schedule(static) num_threads(a.threads)
                 for (int i = 0; i < n - 1; i++) {
-                    const float *lg = llama_get_logits_ith(ctx, i);
-                    if (!lg) { fprintf(stderr, "no logits for position %d of window %zu\n", i, wi); return 10; }
+                    const float *lg = lg0 + (size_t)i * n_vocab;
                     double mx = lg[0];
                     for (int v = 1; v < n_vocab; v++) mx = std::max(mx, (double)lg[v]);
                     double s = 0.0;
                     for (int v = 0; v < n_vocab; v++) s += std::exp((double)lg[v] - mx);
-                    const double lp = ((double)lg[ids[i + 1]] - mx) - std::log(s);
-                    nll -= lp;
-                    snprintf(num, sizeof num, " %.9f", lp);
+                    lps[i] = ((double)lg[ids[i + 1]] - mx) - std::log(s);
+                }
+                std::string lp_line = "lp";
+                double nll = 0.0;
+                char num[48];
+                for (int i = 0; i < n - 1; i++) {
+                    nll -= lps[i];
+                    snprintf(num, sizeof num, " %.9f", lps[i]);
                     lp_line += num;
                 }
                 snprintf(num, sizeof num, "%.9f", nll);
