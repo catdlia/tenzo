@@ -34,6 +34,7 @@ CORPORA = {
 }
 KV_ELEMS = {
     "qwen3-8b-base": 36 * 8 * 128,
+    "qwen3-8b-base-nobos": 36 * 8 * 128,
     "llama-3.1-8b": 32 * 8 * 128,
     "mistral-7b-v0.3": 32 * 8 * 128,
     "olmo-2-1124-7b": 32 * 32 * 128,
@@ -48,6 +49,7 @@ KV_ELEMS = {
 }
 ARCH_CLASS = {
     "qwen3-8b-base": "qk_norm",
+    "qwen3-8b-base-nobos": "qk_norm",
     "olmo-2-1124-7b": "qk_norm",
     "gemma-3-12b-it": "qk_norm",
     "mamaylm-gemma-3-12b-it-v1.0": "qk_norm",

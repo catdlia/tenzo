@@ -16,9 +16,9 @@
   "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
   "models": [
    {
-    "name": "qwen3-8b-base",
+    "name": "qwen3-8b-base-nobos",
     "repo": "Qwen/Qwen3-8B-Base",
-    "bos": 151643,
+    "bos": -1,
     "vocab_rows": 151936,
     "gpu": "0",
     "split_mode": "none",
@@ -31,12 +31,12 @@
       "texts": "flores11_texts.json",
       "text_key": "{lang}",
       "ids": {
-       "en": "results/2026-12-19_survey/ids/flores11_qwen3_en.ids",
-       "uk": "results/2026-12-19_survey/ids/flores11_qwen3_uk.ids",
-       "bg": "results/2026-12-19_survey/ids/flores11_qwen3_bg.ids",
-       "pl": "results/2026-12-19_survey/ids/flores11_qwen3_pl.ids",
-       "cs": "results/2026-12-19_survey/ids/flores11_qwen3_cs.ids",
-       "de": "results/2026-12-19_survey/ids/flores11_qwen3_de.ids"
+       "en": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_de.ids"
       }
      }
     ]

@@ -147,6 +147,29 @@
       }
      }
     ]
+   },
+   {
+    "name": "qwen3-8b-base-nobos",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": ["Q8_0", "Q4_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_uk.ids"
+      }
+     }
+    ]
    }
   ]
  }

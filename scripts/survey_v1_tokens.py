@@ -72,14 +72,15 @@ def main() -> int:
         txts = [texts[w] for w in wids[:len(seqs)]] if len(seqs) == len(wids) else None
         assert txts is not None, f"{lang}: {len(seqs)} windows in the ids file, {len(wids)} texts; map them first"
         r: dict = {"windows": len(seqs)}
-        # (0) HF ids of the text equal the ids file (BOS + encode)
-        hf_ids = [[a.bos] + tok.encode(t, add_special_tokens=False).ids for t in txts]
+        # (0) HF ids of the text equal the ids file (BOS + encode, or raw encode when --bos < 0)
+        ref_seqs = [s if a.bos < 0 else s[1:] for s in seqs]
+        hf_ids = [tok.encode(t, add_special_tokens=False).ids if a.bos < 0 else [a.bos] + tok.encode(t, add_special_tokens=False).ids for t in txts]
         r["ids_file_equals_hf_encode"] = sum(h == s for h, s in zip(hf_ids, seqs))
         # (a) legacy detokenization (llama_detokenize) + raw piece concatenation (detok_raw)
-        body = [" ".join(map(str, s[1:])) for s in seqs]
+        body = [" ".join(map(str, ref)) for ref in ref_seqs]
         gg_text = run_tok(a.tok_bin, a.gguf, "detok", body, scratch / "ids.txt")
         gg_raw = run_tok(a.tok_bin, a.gguf, "detok_raw", body, scratch / "ids_raw.txt")
-        hf_text = [esc(tok.decode(s[1:], skip_special_tokens=False)) for s in seqs]
+        hf_text = [esc(tok.decode(ref, skip_special_tokens=False)) for ref in ref_seqs]
         r["detok_exact"] = sum(g == h for g, h in zip(gg_text, hf_text))
         r["detok_equal_after_one_leading_space"] = sum(g.removeprefix(" ") == h.removeprefix(" ") for g, h in zip(gg_text, hf_text))
         r["detok_equals_source_text"] = sum(g == esc(t) for g, t in zip(gg_text, txts))
@@ -89,12 +90,12 @@ def main() -> int:
         # (b) tokenization of the window text by llama.cpp
         gg_ids = run_tok(a.tok_bin, a.gguf, "tokenize", [esc(t) for t in txts], scratch / "texts.txt")
         n_eq, n_tok_diff, first = 0, 0, None
-        for i, (g, s) in enumerate(zip(gg_ids, seqs)):
+        for i, (g, ref) in enumerate(zip(gg_ids, ref_seqs)):
             gi = list(map(int, g.split()))
-            if gi == s[1:]:
+            if gi == ref:
                 n_eq += 1
             else:
-                n_tok_diff += sum(x != y for x, y in zip(gi, s[1:])) + abs(len(gi) - len(s[1:]))
+                n_tok_diff += sum(x != y for x, y in zip(gi, ref)) + abs(len(gi) - len(ref))
                 if first is None:
                     first = i
         r["tokenize_equal_windows"] = n_eq

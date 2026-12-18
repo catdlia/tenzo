@@ -16,9 +16,9 @@
   "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
   "models": [
    {
-    "name": "qwen3-8b-base",
+    "name": "qwen3-8b-base-nobos",
     "repo": "Qwen/Qwen3-8B-Base",
-    "bos": 151643,
+    "bos": -1,
     "vocab_rows": 151936,
     "gpu": "0,1",
     "split_mode": "layer",
@@ -32,8 +32,8 @@
       "texts": "windows_flores_texts.json",
       "text_key": "{lang}_text",
       "ids": {
-       "en": "results/2026-12-19_survey/ids/flores32_qwen3_en.ids",
-       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_uk.ids"
+       "en": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_uk.ids"
       }
      }
     ]

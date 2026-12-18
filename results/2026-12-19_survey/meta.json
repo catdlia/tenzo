@@ -23,9 +23,24 @@
    "stopped_models": {
     "llama-3.1-8b": "stopped at pre-A1 V1 (detok clean_spaces=true 31/32, tokenize 32/32); scheduled in core1b"
    }
+  },
+  {
+   "slug": "catdlia/tenzo-survey-core1b",
+   "type": "gpu_t4x2",
+   "commit": "df0f04fd1b3615f915206538e2d9ed4eb8465dce",
+   "elapsed_s": 2070.7,
+   "gpu_session_hours": 0.5752,
+   "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+   ],
+   "completed_models": [
+    "llama-3.1-8b"
+   ],
+   "notes": "Also ran hf_v2_probe on Qwen/Qwen3-8B-Base (windows 0-1)."
   }
  ],
- "total_gpu_session_hours": 1.2189,
+ "total_gpu_session_hours": 1.7941,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
@@ -173,6 +188,58 @@
        "Q4_K": 193
       },
       "tensor_signature_sha256": "9540cc286a2020afa1224ba8905598ffd425c9949392f2c42e6493a7cfb2031a"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "llama-3.1-8b": {
+   "hf_repo": "unsloth/Meta-Llama-3.1-8B",
+   "hf_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4976698672,
+     "sha256": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4999802720,
+     "sha256": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4915916176,
+     "sha256": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1168138808,
+     "sha256": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   },
+   "f16_gguf_bytes": 16068891296,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8540776160,
+     "gguf_sha256": "b9f97f8c01a4551565e7484929b994e022ca6bcd541db8effbe12f54d8a11b06",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q8_0": 226,
+       "F32": 66
+      },
+      "tensor_signature_sha256": "29db52045680f33b7f832159361ab84ccfb32aa99e45c32787fcec03ea6fdd46"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 4920739552,
+     "gguf_sha256": "a9b3c8cc815be055f1f2cc7c71e5b97ea5a3ea7d2b8ba1f9d338cb5a87993f7a",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q6_K": 33,
+       "F32": 66,
+       "Q4_K": 193
+      },
+      "tensor_signature_sha256": "76d42339765625c53af115a4efcdc2942eb9c45bece816b20ebc48c67925825c"
      },
      "v2_lite_passed": true
     }

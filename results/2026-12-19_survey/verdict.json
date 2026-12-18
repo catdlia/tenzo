@@ -2,6 +2,44 @@
  "plan": "results/2026-12-19_survey/PLAN.md",
  "bootstrap": 10000,
  "runs": {
+  "flores32/uk/llama-3.1-8b.cuda.q4_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "llama-3.1-8b",
+   "backend": "cuda",
+   "wtype": "q4_k_m",
+   "arch": "no_bias_no_qknorm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/llama-3.1-8b.cuda.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "llama-3.1-8b",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "no_bias_no_qknorm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
   "flores32/uk/mistral-7b-v0.3.cuda.q4_k_m": {
    "corpus": "flores32",
    "language": "uk",
@@ -156,6 +194,24 @@
   }
  },
  "P12b": {
+  "flores32/uk/llama-3.1-8b.cuda.q8_0": {
+   "q4_0_f16": {
+    "verdict": "confirmed",
+    "rel_en_pp": 0.19243823145419703,
+    "rel_en_ci": [
+     -0.010719400384479353,
+     0.3921921482022018
+    ]
+   },
+   "q4_0_q4_0": {
+    "verdict": "confirmed",
+    "rel_en_pp": 0.2626335774373098,
+    "rel_en_ci": [
+     0.04272170892790427,
+     0.48324008402437907
+    ]
+   }
+  },
   "flores32/uk/mistral-7b-v0.3.cuda.q8_0": {
    "q4_0_f16": {
     "verdict": "confirmed",
@@ -176,6 +232,14 @@
   }
  },
  "P12c": {
+  "flores32/uk/llama-3.1-8b.cuda.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": -0.0689476068949501,
+   "R_ci": [
+    -0.14522017123148,
+    -0.004643316753314278
+   ]
+  },
   "flores32/uk/mistral-7b-v0.3.cuda.q8_0": {
    "verdict": "confirmed",
    "R_pp": 0.03614047676129413,
@@ -231,6 +295,26 @@
   }
  },
  "P12e": {
+  "llama-3.1-8b.cuda": {
+   "verdict": "inconclusive",
+   "R_q4km": 0.33144490452679404,
+   "R_q8": 0.19954030474581427,
+   "delta_R_q4km_minus_q8": 0.13190459978097976,
+   "delta_R_ci": [
+    -0.18693545078964158,
+    0.4541748172815469
+   ],
+   "descriptive_shared_baseline_q8_f16": {
+    "R_w_only": 0.9213944552107094,
+    "R_kv_only": 0.19954030474581427,
+    "R_both": 1.2601065623357954,
+    "interaction_I_pp": 0.13917180237927185,
+    "interaction_I_ci": [
+     -0.18058959482647394,
+     0.4628786021562356
+    ]
+   }
+  },
   "mistral-7b-v0.3.cuda": {
    "verdict": "inconclusive",
    "R_q4km": 0.15017362325726388,

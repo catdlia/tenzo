@@ -1,5 +1,21 @@
 | model | engine / backend / weights / threads | V2 | corpus (L − EN) | K/V | KV KiB/tok | rel. loss EN, % | rel. loss L, % | R, pp |
 |---|---|---|---|---|---|---|---|---|
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 128.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 68.0 | 0.02 [-0.01, 0.06] | 0.03 [-0.01, 0.08] | 0.01 [-0.05, 0.06] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 36.0 | 0.29 [0.16, 0.42] | 0.62 [0.42, 0.82] | 0.33 [0.10, 0.57] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 82.0 | 0.20 [0.03, 0.37] | 0.47 [0.29, 0.64] | 0.27 [0.04, 0.47] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 82.0 | 0.09 [-0.00, 0.19] | 0.10 [0.00, 0.20] | 0.01 [-0.14, 0.17] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 52.0 | 0.17 [0.00, 0.33] | 0.53 [0.37, 0.69] | 0.36 [0.13, 0.59] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 52.0 | 0.10 [0.00, 0.19] | 0.10 [-0.01, 0.20] | 0.00 [-0.13, 0.14] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 48.0 | 0.06 [-0.01, 0.12] | 0.09 [-0.01, 0.18] | 0.03 [-0.10, 0.15] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 128.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 68.0 | 0.04 [-0.01, 0.11] | -0.03 [-0.06, 0.01] | -0.07 [-0.15, -0.00] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 36.0 | 0.26 [0.04, 0.48] | 0.46 [0.29, 0.63] | 0.20 [-0.06, 0.46] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 82.0 | 0.19 [-0.01, 0.39] | 0.51 [0.36, 0.65] | 0.31 [0.08, 0.54] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 82.0 | 0.15 [0.03, 0.27] | 0.04 [-0.06, 0.14] | -0.11 [-0.23, 0.02] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 52.0 | 0.17 [-0.07, 0.39] | 0.48 [0.32, 0.64] | 0.31 [0.04, 0.57] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 52.0 | 0.12 [0.04, 0.21] | 0.05 [-0.06, 0.15] | -0.07 [-0.20, 0.05] |
+| llama-3.1-8b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 48.0 | 0.07 [-0.02, 0.17] | 0.06 [-0.03, 0.15] | -0.01 [-0.12, 0.09] |
 | mistral-7b-v0.3 | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 128.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | mistral-7b-v0.3 | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 68.0 | -0.00 [-0.03, 0.02] | 0.02 [-0.01, 0.05] | 0.02 [-0.02, 0.05] |
 | mistral-7b-v0.3 | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 36.0 | 0.20 [0.07, 0.34] | 0.35 [0.18, 0.51] | 0.15 [-0.07, 0.36] |
@@ -60,12 +76,15 @@
 ### P12b
 | run | K/V | verdict | rel_EN, % [95% CI] |
 |---|---|---|---|
+| flores32/uk/llama-3.1-8b.cuda.q8_0 | q4_0_f16 | confirmed | 0.19 [-0.01, 0.39] |
+| flores32/uk/llama-3.1-8b.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.26 [0.04, 0.48] |
 | flores32/uk/mistral-7b-v0.3.cuda.q8_0 | q4_0_f16 | confirmed | 0.09 [-0.03, 0.22] |
 | flores32/uk/mistral-7b-v0.3.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.20 [0.03, 0.37] |
 
 ### P12c (q8_0/q8_0)
 | run | verdict | R, pp [95% CI] |
 |---|---|---|
+| flores32/uk/llama-3.1-8b.cuda.q8_0 | confirmed | -0.07 [-0.15, -0.00] |
 | flores32/uk/mistral-7b-v0.3.cuda.q8_0 | confirmed | 0.04 [-0.01, 0.08] |
 | flores32/uk/olmo-2-1124-7b.cuda.q8_0 | confirmed | 0.00 [-0.04, 0.05] |
 | flores32/uk/qwen3-8b-base.cuda.q8_0 | inconclusive | -0.17 [-0.48, 0.08] |
@@ -80,6 +99,7 @@
 ### P12e (weights x cache, q4_0/q4_0)
 | model.backend | verdict | R(Q8_0) | R(Q4_K_M) | ΔR (Q4_K_M − Q8_0) [95% CI] | I_pp (shared Q8_0 base) |
 |---|---|---|---|---|---|
+| llama-3.1-8b.cuda | inconclusive | 0.20 | 0.33 | 0.13 [-0.19, 0.45] | 0.14 [-0.18, 0.46] |
 | mistral-7b-v0.3.cuda | inconclusive | 0.05 | 0.15 | 0.10 [-0.11, 0.33] | 0.10 [-0.11, 0.33] |
 | olmo-2-1124-7b.cuda | inconclusive | 0.10 | 0.16 | 0.06 [-0.22, 0.33] | 0.07 [-0.21, 0.33] |
 | qwen3-8b-base.cuda | inconclusive | 1.50 | 1.07 | -0.43 [-1.86, 0.98] | -0.39 [-1.83, 1.03] |
