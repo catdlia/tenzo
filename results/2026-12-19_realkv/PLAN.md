@@ -252,7 +252,7 @@ tasks.
 - **Already observed when this was written:** the Qwen2.5-1.5B Q8_0 and F16 grids are complete and show a collapse with any
   `q4_0` K cache; the point of this row is to see whether the same holds with 4-bit weights, not to re-test it.
 
-# Amendment A4 (18.12 ≈ 19:50 EET; written AFTER the V2-HF result of A2 is known; the rule of A2 is not changed)
+# Amendment A4 (18.12 ≈ 19:30 EET; written AFTER the V2-HF result of A2 is known; the rule of A2 is not changed)
 
 - **What was observed (A2, committed).** V2-HF passes for Gemma-2-9B-IT, MamayLM and BgGPT (pooled ratios 0.9992-1.0018) and
   **fails for Qwen2.5-7B: 0.954 (EN) and 0.963 (UK)**, llama.cpp CUDA `f16/f16` Q8_0 over HF `legacy`; the NLL of llama.cpp is lower
