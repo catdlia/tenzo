@@ -1,0 +1,80 @@
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 12
+print_info: n_head_kv             = 2
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+load_tensors:   CPU_Mapped model buffer size =  2944.68 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =    14.00 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 961, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/f16 en: 32 windows in 175.9 s
+[llamacpp_score] f16/f16 uk: 32 windows in 451.1 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     7.44 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q8_0/q8_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q8_0/q8_0 en: 32 windows in 175.5 s
+[llamacpp_score] q8_0/q8_0 uk: 32 windows in 445.8 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     3.94 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/q4_0 en: 32 windows in 174.9 s
+[llamacpp_score] q4_0/q4_0 uk: 32 windows in 451.5 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     8.97 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/f16 en: 32 windows in 180.5 s
+[llamacpp_score] q4_0/f16 uk: 32 windows in 448.3 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     8.97 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/q4_0 en: 32 windows in 175.1 s
+[llamacpp_score] f16/q4_0 uk: 32 windows in 447.8 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     5.69 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q8_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/q8_0 en: 32 windows in 177.5 s
+[llamacpp_score] q4_0/q8_0 uk: 32 windows in 453.6 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     5.69 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q8_0/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q8_0/q4_0 en: 32 windows in 179.3 s
+[llamacpp_score] q8_0/q4_0 uk: 32 windows in 444.5 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
