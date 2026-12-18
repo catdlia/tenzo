@@ -1,0 +1,358 @@
+"""Runners: teacher-forced per-token log-probabilities under a KV scheme.
+
+`HFRunner` works with any causal LM that uses the Hugging Face attention interface. `BitNetRunner` wraps the golden
+BitNet reference (tools/reference/golden_bitnet.py), which keeps its own forward pass.
+
+Compute regimes of HFRunner:
+
+  legacy  weights bf16, every Linear computed in fp32 and cast back to bf16, so activations (and Q, K, V, attention
+          matmuls) are bf16; softmax and log-softmax in fp32. This is what the committed CPU results used.
+  fp32    weights and all activations fp32. Use it on GPUs without bf16 (T4) and for GPU-to-CPU comparisons.
+
+`dtype="auto"` picks legacy on CPU and fp32 on CUDA. Scores of the two regimes are not interchangeable.
+"""
+from __future__ import annotations
+
+import importlib.util
+import inspect
+import pathlib
+import sys
+
+import torch
+import torch.nn.functional as F
+
+from . import schemes
+from .attention import ATTN_NAME, KVState, attach
+
+# architectures whose forward the layer-major loop reproduces; others are scored with one full forward per sequence
+LAYER_MAJOR_TYPES = ("llama", "qwen2", "olmo2")
+BASE_SCHEMES = ("fp", "fp32", "eager")
+
+
+def disable_tf32() -> None:
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_float32_matmul_precision("highest")
+
+
+class HFRunner:
+    def __init__(self, model_id_or_dir, device: str = "cpu", dtype: str = "auto", threads: int | None = None,
+                 device_map=None, revision: str | None = None, local_files_only: bool = False, log=print):
+        from transformers import AutoConfig, AutoModelForCausalLM
+
+        self.model_id = str(model_id_or_dir)
+        self.device = torch.device(device)
+        if dtype == "auto":
+            dtype = "legacy" if self.device.type == "cpu" and device_map is None else "fp32"
+        assert dtype in ("legacy", "fp32"), dtype
+        self.regime = dtype
+        if threads:
+            torch.set_num_threads(threads)
+        disable_tf32()
+
+        kw = dict(revision=revision, local_files_only=local_files_only)
+        self.config = AutoConfig.from_pretrained(self.model_id, **kw)
+        load_dtype = torch.bfloat16 if dtype == "legacy" else torch.float32
+        log(f"[tenzo.kv] loading {self.model_id} regime={dtype} device={device} device_map={device_map}")
+        if device_map is not None:
+            kw["device_map"] = device_map
+        self.model = AutoModelForCausalLM.from_pretrained(
+            self.model_id, dtype=load_dtype, attn_implementation="eager", low_cpu_mem_usage=True, **kw)
+        if device_map is None:
+            self.model.to(self.device)
+        else:
+            self.device = self.model.get_input_embeddings().weight.device
+        self.model.eval()
+        self.inner = self.model.get_decoder()
+
+        self.state = KVState()
+        attach(self.model, self.state)
+        self._eager = False
+        self._layer_f32: dict = {}
+        if dtype == "legacy":
+            self._install_fp32_linear_cast()
+
+        head = self.model.get_output_embeddings()
+        self.lm_w = head.weight
+        bias = getattr(head, "bias", None)
+        self.lm_b = bias
+        self.logit_softcap = getattr(self.config.get_text_config(), "final_logit_softcapping", None)
+        self.layer_major = dtype == "legacy" and self.config.model_type in LAYER_MAJOR_TYPES
+
+    # ------------------------------------------------------------ setup
+    def _install_fp32_linear_cast(self) -> None:
+        cache = self._layer_f32
+        for name, mod in self.model.named_modules():
+            if isinstance(mod, torch.nn.Linear) and name != "lm_head":
+                def _fwd(x, m=mod):
+                    cached = cache.get(m)
+                    if cached is not None:
+                        w, b = cached
+                    else:
+                        w = m.weight.float()
+                        b = m.bias.float() if m.bias is not None else None
+                    return F.linear(x.float(), w, b).to(x.dtype)
+
+                mod.forward = _fwd
+
+    def set_scheme(self, scheme: str) -> None:
+        want_eager = scheme == "eager"
+        if want_eager != self._eager:
+            self.model.set_attn_implementation("eager" if want_eager else ATTN_NAME)
+            self._eager = want_eager
+        self.state.masks = None
+        if scheme in BASE_SCHEMES:
+            self.state.hook = None
+        elif schemes.is_char_window_scheme(scheme):
+            self.state.hook = schemes.make_char_hook(scheme.startswith("K8V:"), self.state)
+        else:
+            if schemes.make_q_hook(scheme) is not None:
+                raise ValueError(f"{scheme} also quantizes the query, which HFRunner does not do")
+            self.state.hook = schemes.make_hook(scheme)[0]
+
+    # ------------------------------------------------------------ scoring
+    def _ids(self, seq: list[int]) -> torch.Tensor:
+        return torch.tensor([seq], dtype=torch.long, device=self.device)
+
+    def _hidden_to_lps(self, inp: torch.Tensor, last_h: torch.Tensor) -> list[float]:
+        """LM head and log-softmax in fp32, 128 rows and 16384 vocabulary entries at a time."""
+        hb = last_h[0, :-1].float()
+        tgt = inp[0, 1:, None].to(hb.device)
+        vocab = self.lm_w.shape[0]
+        lps: list[float] = []
+        for r0 in range(0, hb.shape[0], 128):
+            hc = hb[r0:r0 + 128]
+            lg = torch.empty(hc.shape[0], vocab, dtype=torch.float32, device=hc.device)
+            for v0 in range(0, vocab, 16384):
+                wc = self.lm_w[v0:v0 + 16384].to(hc.device).float()
+                bc = None if self.lm_b is None else self.lm_b[v0:v0 + 16384].to(hc.device).float()
+                lg[:, v0:v0 + 16384] = F.linear(hc, wc, bc)
+            if self.logit_softcap is not None:
+                lg = torch.tanh(lg / self.logit_softcap) * self.logit_softcap
+            lps.extend(torch.log_softmax(lg, dim=-1).gather(1, tgt[r0:r0 + 128])[:, 0].tolist())
+            del lg
+        return lps
+
+    def score_b1(self, seq: list[int], mask: torch.Tensor | None = None) -> list[float]:
+        """One full forward of the model on one sequence."""
+        if mask is not None:
+            self.state.masks, self.state.idx = [mask], 0
+        inp = self._ids(seq)
+        with torch.no_grad():
+            h = self.inner(input_ids=inp, use_cache=False).last_hidden_state
+            return self._hidden_to_lps(inp, h)
+
+    def score_seqs(self, seqs: list[list[int]], seq_masks: list | None = None) -> list[list[float]]:
+        self.state.masks = seq_masks
+        if self.layer_major and not self._eager:
+            return self._score_layer_major(seqs)
+        out = []
+        for i, seq in enumerate(seqs):
+            self.state.idx = i
+            out.append(self.score_b1(seq))
+        return out
+
+    def _score_layer_major(self, seqs: list[list[int]]) -> list[list[float]]:
+        """All sequences through layer l before layer l+1, each unpadded, so the fp32 copy of a layer's weights is
+        made once per group of sequences instead of once per sequence."""
+        from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
+
+        inner = self.inner
+        # transformers 4.x names the argument `input_embeds` and also wants `cache_position`
+        params = inspect.signature(create_causal_mask).parameters
+        embeds_arg = "inputs_embeds" if "inputs_embeds" in params else "input_embeds"
+        with torch.no_grad():
+            inps = [self._ids(s) for s in seqs]
+            hs = [inner.embed_tokens(inp) for inp in inps]
+            pos = [torch.arange(len(s), dtype=torch.long, device=self.device).unsqueeze(0) for s in seqs]
+            pos_embs = [inner.rotary_emb(h, p) for h, p in zip(hs, pos)]
+            sliding = bool(getattr(inner, "has_sliding_layers", False))
+            masks = []
+            for h, p in zip(hs, pos):
+                mk = dict(config=inner.config, attention_mask=None, past_key_values=None, position_ids=p)
+                mk[embeds_arg] = h
+                if "cache_position" in params:
+                    mk["cache_position"] = p[0]
+                m = {"full_attention": create_causal_mask(**mk)}
+                if sliding:
+                    m["sliding_attention"] = create_sliding_window_causal_mask(**mk)
+                masks.append(m)
+
+            for layer in inner.layers[: inner.config.num_hidden_layers]:
+                self._layer_f32.clear()
+                for sub in layer.modules():
+                    if isinstance(sub, torch.nn.Linear):
+                        self._layer_f32[sub] = (sub.weight.float(), None if sub.bias is None else sub.bias.float())
+                att_type = getattr(layer, "attention_type", "full_attention")
+                for i in range(len(hs)):
+                    self.state.idx = i
+                    out = layer(hs[i], attention_mask=masks[i][att_type], position_ids=pos[i], past_key_values=None,
+                                use_cache=False, position_embeddings=pos_embs[i])
+                    hs[i] = out[0] if isinstance(out, tuple) else out
+                self._layer_f32.clear()
+
+            return [self._hidden_to_lps(inp, inner.norm(h)) for inp, h in zip(inps, hs)]
+
+    # ------------------------------------------------------------ checks
+    def check_logits(self, seq: list[int], tol: float = 1e-4) -> float:
+        """The chunked LM head against the model's own forward (catches post-processing of logits). fp32 regime only:
+        in the legacy regime the model's own LM head runs in bf16."""
+        assert self.regime == "fp32"
+        self.set_scheme("eager")
+        inp = self._ids(seq)
+        with torch.no_grad():
+            lg = self.model(input_ids=inp, use_cache=False).logits[0, :-1].float()
+            ref = torch.log_softmax(lg, -1).gather(1, inp[0, 1:, None].to(lg.device))[:, 0].tolist()
+        got = self.score_b1(seq)
+        md = max(abs(a - b) for a, b in zip(ref, got))
+        assert md < tol, f"chunked LM head differs from the model forward: {md}"
+        return md
+
+    def check_parity(self, seqs: list[list[int]], scheme_list=("fp", "S3+s4r32"), tol: float = 1e-5) -> dict:
+        """score_seqs against one full forward per sequence; for the base scheme the reference is HF eager."""
+        out = {}
+        for sch in scheme_list:
+            self.set_scheme("eager" if sch in BASE_SCHEMES else sch)
+            ref = [self.score_b1(s) for s in seqs]
+            self.set_scheme(sch)
+            got = self.score_seqs(seqs)
+            md = max(max(abs(a - b) for a, b in zip(r, g)) for r, g in zip(ref, got))
+            out[sch] = md
+            assert md < tol, f"parity failed for {sch}: max |dlp| = {md}"
+        return out
+
+    def info(self) -> dict:
+        import numpy
+        import transformers
+
+        cfg = self.config.get_text_config()
+        d = dict(model=self.model_id, revision=getattr(self.config, "_commit_hash", None),
+                 model_type=self.config.model_type, layers=cfg.num_hidden_layers, heads=cfg.num_attention_heads,
+                 kv_heads=cfg.num_key_value_heads,
+                 head_dim=getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads,
+                 regime=self.regime, layer_major=self.layer_major, device=str(self.device),
+                 threads=torch.get_num_threads(), torch=torch.__version__, transformers=transformers.__version__,
+                 numpy=numpy.__version__, tf32=False)
+        if self.device.type == "cuda":
+            d["gpus"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+            d["cuda"] = torch.version.cuda
+        hf_map = getattr(self.model, "hf_device_map", None)
+        if hf_map:
+            d["device_map"] = sorted({str(v) for v in hf_map.values()})
+        return d
+
+
+# ---------------------------------------------------------------- BitNet golden
+def load_golden(path=None):
+    """Import tools/reference/golden_bitnet.py from the repository checkout this package is installed from."""
+    if path is None:
+        path = pathlib.Path(__file__).resolve().parents[3] / "tools" / "reference" / "golden_bitnet.py"
+    if "golden_bitnet" in sys.modules:
+        return sys.modules["golden_bitnet"]
+    path = pathlib.Path(path)
+    assert path.exists(), f"{path} not found: BitNetRunner needs a repository checkout (pip install -e .)"
+    spec = importlib.util.spec_from_file_location("golden_bitnet", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["golden_bitnet"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class BitNetRunner:
+    """microsoft/bitnet-b1.58-2B-4T through the golden reference, CPU fp32."""
+
+    def __init__(self, threads: int = 4, snapshot_dir=None, golden_path=None):
+        GB = load_golden(golden_path)
+        GB.VERBOSE = False
+        self.GB = GB
+        self.g = GB.Golden(str(snapshot_dir or GB.SNAP), torch.float32, threads)
+        self.quiet = GB.Dumper(None, 0, [], [])
+        self.state = KVState()
+
+    def set_scheme(self, scheme: str) -> None:
+        GB = self.GB
+        GB.q_quant = None
+        self.state.masks = None
+        if scheme in BASE_SCHEMES:
+            GB.kv_quant = GB.kv_quant_identity
+        elif schemes.is_char_window_scheme(scheme):
+            GB.kv_quant = schemes.make_char_hook(scheme.startswith("K8V:"), self.state)
+        else:
+            schemes.install(scheme, GB)
+
+    def _lm(self, hn: torch.Tensor, tgt: torch.Tensor) -> list[float]:
+        lps: list[float] = []
+        for r0 in range(0, hn.shape[0], 256):
+            lg = self.g.lm_logits_rows(hn[r0:r0 + 256])
+            lps.extend(torch.log_softmax(lg.double(), -1).gather(1, tgt[r0:r0 + 256])[:, 0].tolist())
+            del lg
+        return lps
+
+    def score_b1(self, seq: list[int], mask: torch.Tensor | None = None) -> list[float]:
+        if mask is not None:
+            self.state.masks, self.state.idx = [mask], 0
+        inp = torch.tensor([seq], dtype=torch.long)
+        with torch.no_grad():
+            hn = self.g.hidden(inp, self.quiet)[0, :-1]
+            return self._lm(hn, inp[0, 1:, None])
+
+    def score_seqs(self, seqs: list[list[int]], seq_masks: list | None = None) -> list[list[float]]:
+        """Layer-major: layer weights are unpacked once for all sequences."""
+        g = self.g
+        self.state.masks = seq_masks
+        tmax = max(len(s) for s in seqs)
+        cos_all, sin_all = g.rope(tmax)
+        inps = [torch.tensor([s], dtype=torch.long) for s in seqs]
+        with torch.no_grad():
+            xs = [g.embed_ids(inp) for inp in inps]
+            for layer in range(g.L):
+                pre = f"model.layers.{layer}."
+                w_in = g.vec(pre + "input_layernorm.weight")
+                wq = g.load_lin(pre + "self_attn.q_proj")
+                wk = g.load_lin(pre + "self_attn.k_proj")
+                wv = g.load_lin(pre + "self_attn.v_proj")
+                w_asn = g.vec(pre + "self_attn.attn_sub_norm.weight")
+                wo = g.load_lin(pre + "self_attn.o_proj")
+                w_pan = g.vec(pre + "post_attention_layernorm.weight")
+                wg = g.load_lin(pre + "mlp.gate_proj")
+                wu = g.load_lin(pre + "mlp.up_proj")
+                w_fsn = g.vec(pre + "mlp.ffn_sub_norm.weight")
+                wd = g.load_lin(pre + "mlp.down_proj")
+                for idx_s, x in enumerate(xs):
+                    self.state.idx = idx_s
+                    bsz, t_len, _ = x.shape
+                    h = g.rmsnorm(x, w_in)
+                    q = g.bitlinear(h, wq).view(bsz, t_len, g.H, g.D).transpose(1, 2)
+                    k = g.bitlinear(h, wk).view(bsz, t_len, g.Hkv, g.D).transpose(1, 2)
+                    v = g.bitlinear(h, wv).view(bsz, t_len, g.Hkv, g.D).transpose(1, 2)
+                    c, s = cos_all[:t_len][None, None], sin_all[:t_len][None, None]
+                    q = q * c + g.rotate_half(q) * s
+                    k = k * c + g.rotate_half(k) * s
+                    a = g.attention(q, k, v, layer)
+                    a = g.rmsnorm(a, w_asn)
+                    x = x + g.bitlinear(a, wo)
+                    h = g.rmsnorm(x, w_pan)
+                    m = torch.square(F.relu(g.bitlinear(h, wg))) * g.bitlinear(h, wu)
+                    m = g.rmsnorm(m, w_fsn)
+                    xs[idx_s] = x + g.bitlinear(m, wd)
+                del w_in, wq, wk, wv, w_asn, wo, w_pan, wg, wu, w_fsn, wd
+
+            w_fn = g.vec("model.norm.weight")
+            return [self._lm(g.rmsnorm(x, w_fn)[0, :-1], inp[0, 1:, None]) for inp, x in zip(inps, xs)]
+
+    def check_parity(self, seqs: list[list[int]], scheme_list=("fp32", "S3+s4r32"), tol: float = 1e-6) -> dict:
+        out = {}
+        for sch in scheme_list:
+            self.set_scheme(sch)
+            ref = [self.score_b1(s) for s in seqs]
+            got = self.score_seqs(seqs)
+            md = max(max(abs(a - b) for a, b in zip(r, q)) for r, q in zip(ref, got))
+            out[sch] = md
+            assert md < tol, f"parity failed for {sch}: max |dlp| = {md}"
+        return out
+
+    def info(self) -> dict:
+        import transformers
+
+        return dict(model="microsoft/bitnet-b1.58-2B-4T", runner="golden_bitnet", regime="fp32", device="cpu",
+                    threads=torch.get_num_threads(), torch=torch.__version__, transformers=transformers.__version__)

@@ -1,0 +1,17 @@
+# Python package only: `pip install -e .` gives `tenzo.kv`, the KV-cache quantization simulator.
+# The C++ engine is built with CMake and does not use this file.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tenzo-kv"
+version = "0.1.0"
+description = "KV-cache fake-quantization simulator for Hugging Face causal language models"
+requires-python = ">=3.10"
+# Tested with transformers 4.57.6 and 5.14.1.
+dependencies = ["torch>=2.4", "numpy", "transformers>=4.57", "tokenizers", "safetensors"]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["tenzo*"]
