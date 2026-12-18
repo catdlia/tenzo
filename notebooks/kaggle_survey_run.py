@@ -447,6 +447,132 @@ def run_job(job):
         save_meta()
 
 
+def run_hf_v2_probe(cfg):
+    import gc
+    import torch
+    from huggingface_hub import HfApi, snapshot_download
+    from transformers import AutoModelForCausalLM
+
+    probe = dict(name=cfg["name"], repo=cfg["repo"], langs={})
+    hf_dir = "/tmp/hf_models/hf_v2_probe"
+    bf16_gguf = "/tmp/gguf/probe-bf16.gguf"
+    q8_gguf = "/tmp/gguf/probe-bf16-q8_0.gguf"
+    ids_dir = "/tmp/probe_ids"
+    scores_root = "/tmp/probe_scores"
+    try:
+        api = HfApi()
+        info = api.model_info(cfg["repo"], revision=cfg.get("revision"))
+        probe["hf_revision"] = info.sha
+        max_w = int(cfg.get("max_windows", 2))
+
+        seqs = {}
+        os.makedirs(ids_dir, exist_ok=True)
+        with_bos_ids, no_bos_ids = {}, {}
+        for lg, rel_p in cfg["ids"].items():
+            full_p = f"{SRC}/{rel_p}"
+            with_bos_ids[lg] = rel_p
+            nb_p = f"{ids_dir}/{lg}_nobos.ids"
+            lines = [ln.strip() for ln in open(full_p, encoding="utf-8") if ln.strip()][:max_w]
+            seqs[lg] = [list(map(int, ln.split())) for ln in lines]
+            open(nb_p, "w", encoding="utf-8").write("\n".join(" ".join(map(str, s[1:])) for s in seqs[lg]) + "\n")
+            no_bos_ids[lg] = nb_p
+
+        shutil.rmtree(hf_dir, ignore_errors=True)
+        say("hf_v2_probe download", cfg["repo"])
+        snapshot_download(
+            cfg["repo"],
+            local_dir=hf_dir,
+            allow_patterns=["*.safetensors", "*.json", "tokenizer.model*", "*.txt"],
+            revision=info.sha,
+        )
+
+        say("hf_v2_probe PyTorch bfloat16", cfg["name"])
+        model = AutoModelForCausalLM.from_pretrained(hf_dir, torch_dtype=torch.bfloat16, device_map="auto")
+        model.eval()
+        hf_res = {"with_bos": {}, "no_bos": {}}
+        for mode_tag, s_idx in (("with_bos", 0), ("no_bos", 1)):
+            for lg, win_list in seqs.items():
+                ws = []
+                tot_nll, tot_tok = 0.0, 0
+                for wi, seq in enumerate(win_list):
+                    toks = seq[s_idx:]
+                    inp = torch.tensor([toks], dtype=torch.long, device=model.device)
+                    with torch.no_grad():
+                        logits = model(inp).logits[0, :-1].to(torch.float64)
+                        lps = torch.log_softmax(logits, dim=-1).gather(1, inp[0, 1:].unsqueeze(1)).squeeze(1).cpu().tolist()
+                    nll = float(-sum(lps))
+                    n_tok = len(lps)
+                    tot_nll += nll
+                    tot_tok += n_tok
+                    ws.append(dict(wid=wi, n_tok=n_tok, nll=nll, ppl=math.exp(nll / n_tok), first8_nll=[round(-x, 6) for x in lps[:8]]))
+                hf_res[mode_tag][lg] = dict(nll_sum=tot_nll, scored_tokens=tot_tok, ppl=math.exp(tot_nll / tot_tok), windows=ws)
+        probe["hf_pytorch_bf16"] = hf_res
+        del model
+        gc.collect()
+        torch.cuda.empty_cache()
+
+        say("hf_v2_probe convert bf16 + quant Q8_0")
+        sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", hf_dir, "--outtype", "bf16", "--outfile", bf16_gguf])
+        sh([QUANT, bf16_gguf, q8_gguf, "Q8_0", "4"], env=ENVLIB)
+        shutil.rmtree(hf_dir, ignore_errors=True)
+        if os.path.exists(bf16_gguf):
+            os.remove(bf16_gguf)
+
+        def parse_probe_file(path):
+            ws, lps = [], []
+            tot_nll, tot_tok = 0.0, 0
+            for ln in open(path, encoding="utf-8"):
+                if ln.startswith("w "):
+                    _, wi, n, v = ln.split()
+                    n_i, v_f = int(n), float(v)
+                    tot_nll += v_f
+                    tot_tok += n_i
+                    ws.append(dict(wid=int(wi), n_tok=n_i, nll=v_f, ppl=math.exp(v_f / n_i)))
+                elif ln.startswith("lp "):
+                    vals = [round(-float(x), 6) for x in ln.split()[1:9]]
+                    lps.append(vals)
+            for w, lp in zip(ws, lps):
+                w["first8_nll"] = lp
+            return dict(nll_sum=tot_nll, scored_tokens=tot_tok, ppl=math.exp(tot_nll / tot_tok) if tot_tok else float("nan"), windows=ws)
+
+        def run_arm(tag, backend, kv, ngl, threads, ids_abs_map, env):
+            d = f"{scores_root}/{tag}"
+            shutil.rmtree(d, ignore_errors=True)
+            os.makedirs(d, exist_ok=True)
+            cmd = [SCORER, "--model", q8_gguf, "--name", cfg["name"], "--wtype", "Q8_0", "--backend", backend, "--out", d,
+                   "--kv", kv, "--threads", str(threads), "--n-gpu-layers", str(ngl), "--split-mode", "none",
+                   "--max-windows", str(max_w)]
+            for lg, p in ids_abs_map.items():
+                cmd += ["--ids", f"{lg}={p}"]
+            r = subprocess.run(cmd, env=dict(os.environ, **env), capture_output=True, text=True)
+            arm_res = {"rc": r.returncode, "tail": (r.stdout + r.stderr)[-500:], "kvs": {}}
+            if r.returncode == 0:
+                for kv_pair in kv.split(","):
+                    kn = kv_pair.strip().replace("/", "_")
+                    arm_res["kvs"][kn] = {lg: parse_probe_file(f"{d}/{kn}_{lg}.txt") for lg in ids_abs_map}
+            shutil.rmtree(d, ignore_errors=True)
+            return arm_res
+
+        with_bos_abs = {lg: f"{SRC}/{p}" for lg, p in cfg["ids"].items()}
+        probe["llama_bf16_q8_cuda_with_bos"] = run_arm("cuda_wb", "cuda", "f16/f16,f16/q4_0", 999, 2, with_bos_abs, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
+        probe["llama_bf16_q8_cuda_no_bos"] = run_arm("cuda_nb", "cuda", "f16/f16", 999, 2, no_bos_ids, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
+        probe["llama_bf16_q8_cpu_with_bos"] = run_arm("cpu_wb", "cpu", "f16/f16", 0, 4, with_bos_abs, dict(ENVLIB, CUDA_VISIBLE_DEVICES=""))
+        probe["done"] = True
+    except Exception:
+        probe["error"] = traceback.format_exc()[-3000:]
+        say("ERROR in hf_v2_probe:", probe["error"])
+    finally:
+        for p in (bf16_gguf, q8_gguf):
+            if os.path.exists(p):
+                os.remove(p)
+        shutil.rmtree(hf_dir, ignore_errors=True)
+        shutil.rmtree(ids_dir, ignore_errors=True)
+        shutil.rmtree(scores_root, ignore_errors=True)
+        out_p = f"{OUT}/validation/hf_v2_probe_{cfg['name']}.json"
+        open(out_p, "w", encoding="utf-8").write(json.dumps(probe, indent=1) + "\n")
+        RESULTS["_hf_v2_probe"] = probe
+
+
 if CONFIG.get("parallel", True) and MODE == "cuda":
     queues: dict = {}
     for j in CONFIG["models"]:
@@ -460,7 +586,11 @@ else:
     for j in CONFIG["models"]:
         run_job(j)
 
+if CONFIG.get("hf_v2_probe") and MODE == "cuda":
+    run_hf_v2_probe(CONFIG["hf_v2_probe"])
+
 save_meta()
-say("results:", {k: ("done" if v.get("done") else v.get("stopped") or "ERROR") for k, v in RESULTS.items()})
-if not all(v.get("done") for v in RESULTS.values()):
+real_jobs = {k: v for k, v in RESULTS.items() if not k.startswith("_")}
+say("results:", {k: ("done" if v.get("done") else v.get("stopped") or "ERROR") for k, v in real_jobs.items()})
+if not all(v.get("done") for v in real_jobs.values()):
     sys.exit(1)

@@ -1,0 +1,56 @@
+{
+ "slug": "catdlia/tenzo-survey-core1b",
+ "title": "tenzo-survey-core1b",
+ "accelerator": "nvidiaTeslaT4",
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": ["catdlia/tenzo-eval-texts"],
+ "kernel_sources": ["catdlia/tenzo-realkv-build"],
+ "config": {
+  "parallel": false,
+  "mode": "cuda",
+  "hf_secret": false,
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    },
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": ["Q8_0", "Q4_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_llama3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_llama3_uk.ids"
+      }
+     }
+    ]
+   }
+  ],
+  "hf_v2_probe": {
+   "name": "qwen3-8b-base",
+   "repo": "Qwen/Qwen3-8B-Base",
+   "max_windows": 2,
+   "ids": {
+    "en": "results/2026-12-19_survey/ids/flores32_qwen3_en.ids",
+    "uk": "results/2026-12-19_survey/ids/flores32_qwen3_uk.ids"
+   }
+  }
+ }
+}
