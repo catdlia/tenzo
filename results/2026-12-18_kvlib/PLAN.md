@@ -102,3 +102,19 @@ Committed before any score of these models or of Belebele exists (this includes 
   - `inconclusive`: otherwise.
 - `pl`, `bg`, `cs` are descriptive.
 - **Smoke:** 20 questions per language on CPU to test the harness; its numbers are not reported as results.
+
+---
+
+# Amendment A1 (after the first K3 smoke, before its rerun and before any H5/H4b/H6 score)
+
+**What happened.** The first smoke (commit `b3bf1cc`) failed both K3 rules: `fp` max window \|ΔNLL\| 0.022 nat (tolerance 1e-3), `S3+s4r32` 13.8 nat (tolerance 0.05) and rel difference 0.27 pp (tolerance 0.02). Evidence: `smoke/parity_t4_cpu.json`, `smoke/diagnose_parity.json`.
+
+**Causes.**
+- Baseline: the CPU's fp32 log-softmax over the 151 936-entry vocabulary is biased by about +5e-5 per token. The T4 agrees with the same CPU logits normalised in fp64 (window \|ΔNLL\| <= 3.5e-4).
+- Quantized: `S3+s4r32` on Qwen2.5-0.5B is chaotically sensitive. A relative 1e-6 noise on the embeddings, on one CPU, moves a window's NLL by up to 40.6 nat (`fp`: <= 2e-4).
+
+**Change.** In the `fp32` regime only, log-softmax is computed in fp64 (as the golden BitNet reference already does). `legacy` is untouched, so K2 stands. All H5, H4b and H6 runs use the changed code.
+
+**Rerun.** The smoke is repeated on both devices with the K3 tolerances unchanged, and the K3 outcome table applies to the rerun. The first smoke stays on record as failed.
+
+**Numerical replicate (H5, H4b; descriptive, no rule).** Because a quantized window NLL is not stable to 1e-6 noise, each H5 and H4b model is scored a second time (`fp` and `S3+s4r32`) with the input embeddings multiplied by `1 + 1e-6·N(0,1)` (seed 1), in `{h5,h4b}/replicate/`. The analysis script reports the verdict computed on the replicate next to the primary one. The primary verdict uses only the unperturbed run; if the two disagree, the report says so and the verdict is called unstable.
