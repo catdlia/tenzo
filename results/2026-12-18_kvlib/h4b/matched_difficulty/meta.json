@@ -1,0 +1,37 @@
+{
+ "script": "scripts/analyze_matched_difficulty.py",
+ "boot": 10000,
+ "seed": 0,
+ "edges": [
+  0.0,
+  0.05,
+  0.3,
+  1.0,
+  2.0,
+  4.0,
+  7.0,
+  "inf"
+ ],
+ "inputs_sha256_16": {
+  "results/2026-11-24_agent2/H3/scores/bitnet/fp32_en.txt": "c333fb79652b8fac",
+  "results/2026-11-24_agent2/H3/scores/bitnet/S3_s4r32_en.txt": "9efe71e45ec6c9bc",
+  "results/2026-11-24_agent2/H3/scores/bitnet/fp32_uk.txt": "3c2b86e342fa328a",
+  "results/2026-11-24_agent2/H3/scores/bitnet/S3_s4r32_uk.txt": "0ff7369ed0c35972",
+  "results/2026-11-24_agent2/H3/scores/bitnet/tenzo_int8_en.txt": "a9a807c9b203c7c0",
+  "results/2026-11-24_agent2/H3/scores/bitnet/tenzo_int8_uk.txt": "fc94e23655270ca8",
+  "results/2026-11-24_agent2/H3/scores/eurollm/fp_en.txt": "d23d99fbdd3c6687",
+  "results/2026-11-24_agent2/H3/scores/eurollm/S3_s4r32_en.txt": "92c6fb3fe93bb1fc",
+  "results/2026-11-24_agent2/H3/scores/eurollm/fp_uk.txt": "aeee89a78b9c7cdc",
+  "results/2026-11-24_agent2/H3/scores/eurollm/S3_s4r32_uk.txt": "4dadc466d382300e",
+  "results/2026-11-24_agent2/H3/scores/eurollm/tenzo_int8_en.txt": "22d2be2afd785a2d",
+  "results/2026-11-24_agent2/H3/scores/eurollm/tenzo_int8_uk.txt": "912f2d97ebcff258",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/fp_en.txt": "facccd0f6d0186a7",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/S3_s4r32_en.txt": "c477c3d1b6a7b8ef",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/fp_uk.txt": "73a5f6c9ba65e3d5",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/S3_s4r32_uk.txt": "38e94aa336ba4c1d",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/S3V4_s4r32_en.txt": "b5850f8377d0132a",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/S3V4_s4r32_uk.txt": "6297709aa64d3abc",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/tenzo_int8_en.txt": "3b785d59a98d6fb8",
+  "results/2026-12-18_kvlib/h4b/scores/olmo-2-1b/tenzo_int8_uk.txt": "78263fcf3d4c533b"
+ }
+}

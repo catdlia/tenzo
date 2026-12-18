@@ -1,0 +1,46 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading allenai/OLMo-2-0425-1B regime=fp32 device=cuda device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:07<00:07,  7.63s/it]Fetching 2 files: 100%|██████████| 2/2 [00:30<00:00, 16.45s/it]Fetching 2 files: 100%|██████████| 2/2 [00:30<00:00, 15.13s/it]
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 2464.28it/s]
+[tenzo.kv] checks {'fp': 0.0} 9.759864251224215e-06
+[run] olmo-2-1b fp en: 32 windows (chunk=8)
+  olmo-2-1b fp         en   8/32 t=1s
+  olmo-2-1b fp         en  16/32 t=3s
+  olmo-2-1b fp         en  24/32 t=4s
+  olmo-2-1b fp         en  32/32 t=5s
+[run] olmo-2-1b fp uk: 32 windows (chunk=8)
+  olmo-2-1b fp         uk   8/32 t=9s
+  olmo-2-1b fp         uk  16/32 t=12s
+  olmo-2-1b fp         uk  24/32 t=16s
+  olmo-2-1b fp         uk  32/32 t=19s
+[run] olmo-2-1b tenzo_int8 en: 32 windows (chunk=8)
+  olmo-2-1b tenzo_int8 en   8/32 t=21s
+  olmo-2-1b tenzo_int8 en  16/32 t=22s
+  olmo-2-1b tenzo_int8 en  24/32 t=23s
+  olmo-2-1b tenzo_int8 en  32/32 t=25s
+[run] olmo-2-1b tenzo_int8 uk: 32 windows (chunk=8)
+  olmo-2-1b tenzo_int8 uk   8/32 t=28s
+  olmo-2-1b tenzo_int8 uk  16/32 t=32s
+  olmo-2-1b tenzo_int8 uk  24/32 t=36s
+  olmo-2-1b tenzo_int8 uk  32/32 t=39s
+[run] olmo-2-1b S3+s4r32 en: 32 windows (chunk=8)
+  olmo-2-1b S3+s4r32   en   8/32 t=41s
+  olmo-2-1b S3+s4r32   en  16/32 t=42s
+  olmo-2-1b S3+s4r32   en  24/32 t=44s
+  olmo-2-1b S3+s4r32   en  32/32 t=45s
+[run] olmo-2-1b S3+s4r32 uk: 32 windows (chunk=8)
+  olmo-2-1b S3+s4r32   uk   8/32 t=49s
+  olmo-2-1b S3+s4r32   uk  16/32 t=53s
+  olmo-2-1b S3+s4r32   uk  24/32 t=58s
+  olmo-2-1b S3+s4r32   uk  32/32 t=62s
+[run] olmo-2-1b S3V4+s4r32 en: 32 windows (chunk=8)
+  olmo-2-1b S3V4+s4r32 en   8/32 t=63s
+  olmo-2-1b S3V4+s4r32 en  16/32 t=65s
+  olmo-2-1b S3V4+s4r32 en  24/32 t=66s
+  olmo-2-1b S3V4+s4r32 en  32/32 t=68s
+[run] olmo-2-1b S3V4+s4r32 uk: 32 windows (chunk=8)
+  olmo-2-1b S3V4+s4r32 uk   8/32 t=72s
+  olmo-2-1b S3V4+s4r32 uk  16/32 t=76s
+  olmo-2-1b S3V4+s4r32 uk  24/32 t=80s
+  olmo-2-1b S3V4+s4r32 uk  32/32 t=84s
+[tenzo.kv] done olmo-2-1b in 143.5s
