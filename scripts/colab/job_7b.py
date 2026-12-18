@@ -11,6 +11,8 @@ STAGE (environment variable):
   h5       Qwen2.5-7B: primary run (4 schemes, --check), then the numerical replicate (amendment A1); background
   h4b      OLMo-2-1124-7B: the same; background
   poll     tail the logs, show done markers (exit codes) and GPU memory
+  c3       EuroLLM-1.7B fp32 sensitivity row (T4), model dir /content/eurollm-1.7b uploaded beforehand; foreground
+  pack_c3  zip that result to /content/tenzo_kv_c3.zip
   pack     zip the 4 result directories to /content/tenzo_kv_7b.zip and print its sha256
 DRY=1 only prints the commands (used to test this file locally).
 """
@@ -34,6 +36,9 @@ ENV = dict(os.environ, PYTHONPATH=f"{ROOT}/python", HF_HUB_DISABLE_TELEMETRY="1"
 MODELS = {
     "qwen": dict(hf="Qwen/Qwen2.5-7B", name="qwen2.5-7b", sub="h5",
                  ids=[f"en={H3}/flores_qwen_en.ids", f"uk={H3}/flores_qwen_uk.ids"]),
+    # C3: local copy uploaded with `colab upload`, nothing is downloaded from the Hub (the model is gated)
+    "eurollm": dict(hf="/content/eurollm-1.7b", name="eurollm-1.7b", sub="h4b",
+                    ids=[f"en={H3}/flores_eurollm_en.ids", f"uk={H3}/flores_eurollm_uk.ids"]),
     "olmo": dict(hf="allenai/OLMo-2-1124-7B", name="olmo-2-7b", sub="h4b",
                  ids=[f"en={RUN}/h4b/ids/flores_olmo2_en.ids", f"uk={RUN}/h4b/ids/flores_olmo2_uk.ids"]),
 }
@@ -43,15 +48,22 @@ def sh(cmd, check=True, **kw):
     print("$", cmd if isinstance(cmd, str) else shlex.join(cmd), flush=True)
     if DRY:
         return 0
-    r = subprocess.run(cmd, shell=isinstance(cmd, str), check=False, **kw)
-    if check and r.returncode:
-        raise SystemExit(f"command failed ({r.returncode})")
-    return r.returncode
+    # the kernel may not forward a child's own stdout to `colab exec`, so relay it line by line through print()
+    p = subprocess.Popen(cmd, shell=isinstance(cmd, str), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         errors="replace", **kw)
+    for line in p.stdout:
+        print(line, end="", flush=True)
+    rc = p.wait()
+    if check and rc:
+        raise SystemExit(f"command failed ({rc})")
+    return rc
 
 
-def cli(m, out, schemes, extra):
-    a = ["python", "-m", "tenzo.kv.cli", "--model", m["hf"], "--name", m["name"], "--device", "cuda",
-         "--device-map", "cuda:0", "--dtype", "fp32"]
+def cli(m, out, schemes, extra, device_map=True):
+    a = ["python", "-m", "tenzo.kv.cli", "--model", m["hf"], "--name", m["name"], "--device", "cuda"]
+    if device_map:
+        a += ["--device-map", "cuda:0"]
+    a += ["--dtype", "fp32"]
     for i in m["ids"]:
         a += ["--ids", i]
     return a + ["--schemes", schemes, "--out", out] + extra
@@ -107,6 +119,14 @@ def stage_run(key):
     ])
 
 
+def stage_c3():
+    """H4b sensitivity row: EuroLLM-1.7B in the fp32 regime on the same device type as the OLMo-2-1B run (T4)."""
+    m = MODELS["eurollm"]
+    out = f"{RUN}/h4b/sensitivity/{m['name']}"
+    sh(cli(m, out, "fp,S3+s4r32", ["--local-files-only", "--check", "--chunk", "8"], device_map=False), env=ENV,
+       cwd=ROOT)
+
+
 def stage_poll():
     for tag in ("qwen", "olmo"):
         log, done = f"/content/job_{tag}.log", f"/content/job_{tag}.done"
@@ -126,7 +146,15 @@ def stage_pack():
         print("sha256", hashlib.sha256(open("/content/tenzo_kv_7b.zip", "rb").read()).hexdigest())
 
 
-STAGES = dict(setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
+def stage_pack_c3():
+    d = "results/2026-12-18_kvlib/h4b/sensitivity/eurollm-1.7b"
+    assert DRY or os.path.isdir(f"{ROOT}/{d}"), "C3 did not run"
+    sh(["zip", "-qr", "/content/tenzo_kv_c3.zip", d], cwd=ROOT)
+    if not DRY:
+        print("sha256", hashlib.sha256(open("/content/tenzo_kv_c3.zip", "rb").read()).hexdigest())
+
+
+STAGES = dict(c3=stage_c3, pack_c3=stage_pack_c3, setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
               poll=stage_poll, pack=stage_pack)
 
 if __name__ == "__main__" or "get_ipython" in globals():      # `colab exec` runs the file as a cell
