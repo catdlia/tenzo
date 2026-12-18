@@ -129,5 +129,13 @@ def _register_all() -> None:
                 schemes.register(name, (kf, vf, False, 0, 0, desc))
     schemes.register("cmp:uint4:f16", (schemes.int4_g32, ggml_f16, False, 0, 0, "K INT4 asymmetric min-max g=32 (S9's quantizer), V f16"))
 
+    def _uint4_norm(k):  # the same quantizer on the blocks of the llama.cpp cache of a NORM-rope architecture (amendment B-A2)
+        k = k.float()
+        perm, inv = norm_perm(k.shape[-1])
+        perm, inv = perm.to(k.device), inv.to(k.device)
+        return schemes.int4_g32(k[..., perm])[..., inv]
+
+    schemes.register("cmp:uint4:f16:norm", (_uint4_norm, ggml_f16, False, 0, 0, "K INT4 asymmetric min-max g=32 on the NORM-permuted channel order, V f16"))
+
 
 _register_all()

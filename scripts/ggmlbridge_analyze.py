@@ -9,7 +9,7 @@ Files read
   simulator (this bridge):               results/2026-12-19_ggmlbridge/sim/<model>.cpu.legacy32/<scheme with ':' and '+' -> '_'>_<lang>.txt
 A set is used only when every file it needs holds all 32 windows with the same token counts and ids_sha256 as its base; otherwise the rule is `not_evaluated`.
 Outputs (only here, from complete files): results/2026-12-19_ggmlbridge/{w1.json,table_bridge.csv,verdict_bridge.json}. `--out DIR` redirects them (smoke tests).
-Survey rows for M2 are added only with `--survey-dir DIR` (a directory of score files extracted with `git show` from the survey branch; see the report).
+Survey rows for M2 are read with `git show` from `--survey-ref` (default origin/agent2/2026-12-19-survey; never checked out) under the admission criteria of amendment B-A2; M2 is reported with and without them.
 """
 from __future__ import annotations
 
@@ -171,9 +171,11 @@ ABL = {"A": "ggml:q4_0:f16", "B": "ggml:q4_0:f16:rot", "C_S2": "KV8:S2", "C_S3":
 
 
 def scheme_name(model, tag):
+    """Name of the scheme of ablation `tag` for `model`. `:norm` (the channel order of a NORM-rope cache, EuroLLM) is appended to every ggml/cmp scheme whose K is
+    quantized, except B (`rot` is not combined with `norm`, PLAN section 2) and except the schemes with K in f16 (a permutation of an f16 round trip is the identity)."""
     s = ABL[tag]
     norm = ABL_MODELS[model]["norm"]
-    if norm and s.startswith("ggml:") and not s.split(":")[1] == "f16":
+    if norm and s.startswith(("ggml:", "cmp:")) and s.split(":")[1] != "f16" and ":rot" not in s:
         s += norm
     return s
 
@@ -315,33 +317,75 @@ def m3(eng_rows, abl, survey_rows):
     return dict(rows=len(pts), spearman=spearman(x, y), ci=list(ci(bs)), note="description only; rows of one model are not independent; not causal", points=[dict(model=p[0], label=p[1], rel_en_pp=p[2], R_pp=p[3]) for p in pts])
 
 
-def load_survey(survey_dir):
-    """Survey rows (PLAN M2): used only when engine and commit in the header equal T53's and the survey's own V2 passed (the directory's meta.json says so)."""
-    rows = []
-    if not survey_dir:
-        return rows
-    sd = pathlib.Path(survey_dir)
-    meta = json.loads((sd / "meta.json").read_text()) if (sd / "meta.json").exists() else {}
-    for d in sorted(p for p in sd.iterdir() if p.is_dir()):
-        key = d.name
-        if not meta.get(key, {}).get("v2_passed"):
+PIN = "7b923e60af99239b876f33c192b736623ab573cf"
+SURVEY_SCORES = "results/2026-12-19_survey/scores/flores32"
+SURVEY_VAL = "results/2026-12-19_survey/validation"
+
+
+def _git(*a, text=True):
+    import subprocess
+    r = subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=text)
+    return r.stdout if r.returncode == 0 else None
+
+
+def load_survey(ref, scratch):
+    """Survey rows for M2 (PLAN section 6; operational form: amendment B-A2). A set `<model>.<backend>.q8_0` of the survey branch at `ref` is admitted iff
+    (i) every file of the grid it needs has all 32 windows and a header with engine=llama.cpp and commit = the T53 pin, type_k/type_v equal to the file name, one ids_sha256;
+    (ii) the survey's own validation file `validation/v2lite_<model>_<backend>_q8_0.json` at the same commit says passed=true (their V2-lite: PPL bounds + determinism; NOT the T53 V2 against an HF reference).
+    Returns (rows, audit); `audit` lists every set seen with the reason for admission or exclusion."""
+    if not ref:
+        return [], dict(ref=None)
+    commit = (_git("rev-parse", ref) or "").strip()
+    if not commit:
+        return [], dict(ref=ref, error="ref not found")
+    scratch = pathlib.Path(scratch)
+    names = (_git("ls-tree", "--name-only", commit, SURVEY_SCORES + "/") or "").split()
+    rows, audit = [], dict(ref=ref, commit=commit, sets={})
+    for full in names:
+        key = full.rsplit("/", 1)[1]
+        if key.count(".") < 2:
             continue
-        h = header(d / "f16_f16_en.txt") if (d / "f16_f16_en.txt").exists() else None
-        if not h or h.get("engine") != "llama.cpp" or h.get("commit") != "7b923e60af99239b876f33c192b736623ab573cf":
+        model, backend, wtype = key.rsplit(".", 2)
+        if wtype != "q8_0":
+            audit["sets"][key] = "excluded: weight type is not q8_0 (the T53 rows are Q8_0)"
             continue
-        model = key.rsplit(".", 2)[0]
-        for k, v in [("q4_0", "f16"), ("q4_0", "q4_0")]:
-            st = _engine_row(d, k, v)
-            if st is not None:
-                rows.append(dict(model=model, source="survey branch (llama.cpp, same pin)", set=key, config=f"{k}/{v}", role="survey", **fmt_row(st)))
-                break
-    return rows
+        v2 = _git("show", f"{commit}:{SURVEY_VAL}/v2lite_{model}_{backend}_{wtype}.json")
+        if v2 is None or not json.loads(v2).get("passed"):
+            audit["sets"][key] = "excluded: no passed V2-lite file of the survey at this commit"
+            continue
+        d = scratch / key
+        d.mkdir(parents=True, exist_ok=True)
+        files = (_git("ls-tree", "--name-only", commit, f"{SURVEY_SCORES}/{key}/") or "").split()
+        for f in files:
+            if f.endswith(".txt"):
+                (d / f.rsplit("/", 1)[1]).write_text(_git("show", f"{commit}:{f}"))
+        bad = None
+        for cfg in ("f16_f16", "q4_0_f16", "q4_0_q4_0"):
+            for lg in LANGS:
+                p = d / f"{cfg}_{lg}.txt"
+                if not p.exists():
+                    continue
+                h = header(p)
+                if h.get("engine") != "llama.cpp" or h.get("commit") != PIN or f"{h.get('type_k')}_{h.get('type_v')}" != cfg:
+                    bad = f"header of {p.name}: engine={h.get('engine')} commit={h.get('commit')} types={h.get('type_k')}/{h.get('type_v')}"
+        if bad:
+            audit["sets"][key] = "excluded: " + bad
+            continue
+        cfg = next((c for c in (("q4_0", "f16"), ("q4_0", "q4_0")) if _engine_row(d, *c) is not None), None)
+        if cfg is None:
+            audit["sets"][key] = "excluded: incomplete grid (needs 32 windows of f16/f16 and q4_0/f16 or q4_0/q4_0, EN and UK)"
+            continue
+        st = _engine_row(d, *cfg)
+        extra = {k: header(d / f"f16_f16_en.txt").get(k) for k in ("backend", "wtype", "threads", "split_mode", "graph_splits", "kvdev")}
+        rows.append(dict(model=model, source=f"survey branch @{commit[:8]} (llama.cpp, same pin; V2-lite passed)", set=key, config=f"{cfg[0]}/{cfg[1]}", role="survey", header=extra, **fmt_row(st)))
+        audit["sets"][key] = f"admitted ({cfg[0]}/{cfg[1]})"
+    return rows, audit
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "results/2026-12-19_ggmlbridge"))
-    ap.add_argument("--survey-dir", default=None)
+    ap.add_argument("--survey-ref", default="origin/agent2/2026-12-19-survey", help="git ref of the survey branch (read with git show, never checked out); 'none' to skip")
     a = ap.parse_args()
     out_dir = pathlib.Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -353,8 +397,10 @@ def main():
     print("W1 overall:", w["_W1_passes"])
     abl = ablations(w)
     eng = engine_rows()
-    survey = load_survey(a.survey_dir)
-    verdict = dict(M1=m1(abl), M2=m2(eng, abl, w, survey), M3=m3(eng, abl, survey), W1=w["_W1_passes"])
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        survey, survey_audit = load_survey(None if a.survey_ref == "none" else a.survey_ref, tmp)
+    verdict = dict(M1=m1(abl), M2=m2(eng, abl, w, survey), M2_without_survey_rows=m2(eng, abl, w, []), M3=m3(eng, abl, survey), W1=w["_W1_passes"], survey_audit=survey_audit)
     for k in ("M1", "M2"):
         print(k, json.dumps({x: (y if k == "M1" else None) for x, y in verdict[k].items()}) if k == "M1" else verdict[k]["verdict"])
     print("M3", {k: v for k, v in verdict["M3"].items() if k != "points"})

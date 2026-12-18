@@ -209,3 +209,26 @@ Nothing else changes: the gate (tolerance, "passes iff all 8 cells"), the model-
 laptop memory rule allows (`legacy32` holds the weights in fp32, about 7 GB; limit `MemoryMax=8G`, start only if `MemAvailable` >= 10 GB); until then the EuroLLM W1 is "not run",
 the W1 of the pair is not complete, and the report says so; the Qwen models are gated on their own rows. The revisions of the Hub models run on Kaggle are pinned in the job files
 (`Qwen/Qwen2.5-1.5B` 8faed761…, `Qwen/Qwen2.5-0.5B` 060db649…, the same revisions that the laptop copies carry).
+
+## Amendment B-A2 (survey rows of M2 made operational; EuroLLM scheme names; EuroLLM memory; written 19.12 01:49 EET, before any `ggml:*` score of any model has been downloaded or read)
+
+**Stated openly: the first item is written after the survey's P12a table was read** (`SURVEY_REPORT.md`, branch snapshot `fffdeb59`: `qwen3-8b-base`, K `q4_0`/V `f16`, `rel_EN = +0.67 % [-0.31, +1.67]`, which is a
+Qwen-named row without a collapse), and after a smoke run of `scripts/ggmlbridge_analyze.py` on T53 engine rows only (M2 "confirmed" there). The text below is the literal reading of section 6 ("added only if
+their score files carry the same header and a passed V2 in their own files"); it was not chosen to produce a particular verdict, and M2 is reported both with and without the survey rows.
+
+1. **Survey rows (M2).** Source: the branch `agent2/2026-12-19-survey`, read with `git show` at one commit whose hash is written into `verdict_bridge.json` (never checked out, never edited). A set
+   `<model>.<backend>.q8_0` under `results/2026-12-19_survey/scores/flores32/` is admitted iff (i) its `f16/f16` and its `q4_0/f16` (else `q4_0/q4_0`) files hold 32 windows in EN and UK, with a header that has
+   `engine=llama.cpp`, `commit=7b923e60af99239b876f33c192b736623ab573cf` (the T53 pin), `type_k`/`type_v` equal to the file name; extra keys of their header (`split_mode`) are allowed and shown; (ii) the survey's own
+   file `validation/v2lite_<model>_<backend>_q8_0.json` at that commit says `passed: true`. **That V2-lite (PPL inside nominal bounds plus a determinism replicate) is weaker than the T53 V2 (a ratio to an HF
+   reference in [0.99, 1.01]) and the report says so next to every such row.** Weight types other than Q8_0 are not used (the T53 rows are Q8_0). Where both a `qwen3-8b-base` row and a `qwen3-8b-base-nobos` row
+   qualify, both are rows (the plan does not choose between them; the BOS artefact is reported by the survey). The survey's `hf_v2_probe` on Qwen3-8B-Base (0.994-1.007 with BOS, 0.998-1.000 without) is quoted as
+   context, not as a criterion. The verdict of M2 is the one with the admitted rows; the verdict without them is printed next to it. Nothing is concluded from M2 about the cause of a collapse; if it is refuted by a
+   Qwen3 row, the descriptive reading is "this collapse was measured in Qwen2.5, not in Qwen3-8B-Base", no more.
+2. **EuroLLM scheme names.** Ablation B is `ggml:q4_0:f16:rot` (no `:norm`: `rot` and `norm` are not combined, section 2); the only other change to the list of section 5 is F, which for EuroLLM is
+   `cmp:uint4:f16:norm` (registered now: the same INT4 asymmetric quantizer on the NORM-permuted channel order, so that its 32-blocks are those of the cache; it is the only code added since the commit of T0, the
+   primitives are unchanged). C (`KV8:S2`, `KV8:S3`) are the existing schemes with their own blocks (HF channel order), unchanged by rule 4. Names of the 12 EuroLLM schemes: `ggml:f16:f16`, `ggml:q4_0:f16:norm`,
+   `ggml:f16:q4_0`, `ggml:q4_0:q4_0:norm`, `ggml:q8_0:q8_0:norm`, `fp`, `ggml:q4_0:f16:rot`, `ggml:q4_0:f16:prerope:norm`, `KV8:S2`, `KV8:S3`, `ggml:q8_0:f16:norm`, `cmp:uint4:f16:norm`.
+3. **EuroLLM memory (corrects B-A1).** `legacy32` keeps the Linear weights in bf16 and casts one layer at a time, so "about 7 GB" in B-A1 overstated it; the peak is measured at the first run and written into the
+   report. Limit `MemoryMax=6G`, start only if `MemAvailable` >= 8 GB.
+4. **One kernel per model, W1 and ablations together.** The Qwen2.5-1.5B and Qwen2.5-0.5B kernels (`ggmlbridge_sim_qwen15`, `ggmlbridge_sim_qwen05`, commit ee98063) each run all 12 schemes of section 5 in one go, as
+   section 4 requires (base and every scheme on one machine). The ablation rows of a model are evaluated by `ggmlbridge_analyze.py` only if its W1 passed (the gate is in the code); nothing is looked at before.
