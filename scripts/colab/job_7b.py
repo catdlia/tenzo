@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -44,7 +45,7 @@ MODELS = {
 }
 
 
-def sh(cmd, check=True, **kw):
+def sh(cmd, check=True, scrub=None, **kw):
     print("$", cmd if isinstance(cmd, str) else shlex.join(cmd), flush=True)
     if DRY:
         return 0
@@ -52,7 +53,7 @@ def sh(cmd, check=True, **kw):
     p = subprocess.Popen(cmd, shell=isinstance(cmd, str), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                          errors="replace", **kw)
     for line in p.stdout:
-        print(line, end="", flush=True)
+        print(re.sub(scrub, "", line) if scrub else line, end="", flush=True)
     rc = p.wait()
     if check and rc:
         raise SystemExit(f"command failed ({rc})")
@@ -127,8 +128,37 @@ def stage_c3():
        cwd=ROOT)
 
 
+H6_MODEL = dict(hf="Qwen/Qwen2.5-7B", name="qwen2.5-7b")
+
+
+def h6_cmd(out, langs, schemes, extra):
+    return ["python", "scripts/kvlib_h6_belebele.py", "run", "--model", H6_MODEL["hf"], "--name", H6_MODEL["name"],
+            "--device", "cuda", "--dtype", "fp32", "--out", out, "--score-langs", langs, "--schemes", schemes] + extra
+
+
+def stage_h6measure():
+    """Cost probe for H6 (<= 20 questions). Slice accuracies are scrubbed from the output: they are a smoke test."""
+    langs = os.environ.get("ORDER", "en,uk")
+    out = f"/content/measure_h6_{langs.replace(',', '_')}"
+    sh(h6_cmd(out, langs, "fp,S3+s4r32", ["--limit", "20"]), env=ENV, cwd=ROOT, scrub=r"\s*acc=\S+")
+
+
+def stage_h6():
+    """Full H6 run as registered in amendment A3 (languages and schemes from the environment); background."""
+    langs, schemes = os.environ["H6_LANGS"], os.environ["H6_SCHEMES"]
+    background("h6", [h6_cmd(f"{RUN}/h6/qwen2.5-7b", langs, schemes, [])])
+
+
+def stage_pack_h6():
+    d = "results/2026-12-18_kvlib/h6/qwen2.5-7b"
+    assert DRY or os.path.isdir(f"{ROOT}/{d}"), "H6 did not run"
+    sh(["zip", "-qr", "/content/tenzo_kv_h6.zip", d], cwd=ROOT)
+    if not DRY:
+        print("sha256", hashlib.sha256(open("/content/tenzo_kv_h6.zip", "rb").read()).hexdigest())
+
+
 def stage_poll():
-    for tag in ("qwen", "olmo"):
+    for tag in ("qwen", "olmo", "h6"):
         log, done = f"/content/job_{tag}.log", f"/content/job_{tag}.done"
         if os.path.exists(log):
             print(f"== {tag}: " + (f"FINISHED exit={open(done).read().strip()}" if os.path.exists(done) else "running"))
@@ -154,7 +184,7 @@ def stage_pack_c3():
         print("sha256", hashlib.sha256(open("/content/tenzo_kv_c3.zip", "rb").read()).hexdigest())
 
 
-STAGES = dict(c3=stage_c3, pack_c3=stage_pack_c3, setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
+STAGES = dict(h6measure=stage_h6measure, h6=stage_h6, pack_h6=stage_pack_h6, c3=stage_c3, pack_c3=stage_pack_c3, setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
               poll=stage_poll, pack=stage_pack)
 
 if __name__ == "__main__" or "get_ipython" in globals():      # `colab exec` runs the file as a cell
