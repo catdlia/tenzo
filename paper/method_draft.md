@@ -8,7 +8,7 @@ _Prose draft for the Method / Setup sections. It only describes procedures that 
   - We do not evaluate it through an inference engine. Instead we use an independent fp32 re-implementation written from the Hugging Face model code ("golden", `tools/reference/golden_bitnet.py`).
   - The golden reproduces HF's bf16 implementation up to bf16 rounding on first-step logits [claim T28; `[check]` the exact agreement numbers before quoting them].
   - All KV-quantization effects for BitNet are measured inside this reference.
-- **Full-precision comparison models.** EuroLLM-1.7B (`head_dim=64`), Qwen2.5-1.5B (`head_dim=128`), and SmolLM2-1.7B (`head_dim=64`), run with HF transformers (`bfloat16` checkpoint -> per-layer `float32` compute in `tools/reference/second_model_kv.py`).
+- **Full-precision comparison models.** EuroLLM-1.7B (`head_dim=128`), Qwen2.5-1.5B (`head_dim=128`), and SmolLM2-1.7B (`head_dim=64`), run with HF transformers on CPU in the `legacy` regime (`bfloat16` weights; every `Linear` is computed in `float32` and its output is cast back to `bfloat16`, so the activations, Q/K/V and the attention matmuls are `bfloat16`; `tools/reference/second_model_kv.py`, `tenzo.kv` regime `legacy`).
   - A patched eager-attention function receives post-RoPE K and V and applies the same quantizers as the golden path, with Hadamard dimension parametrized dynamically by `head_dim` (`tools/reference/kv_ptq.py` [fee0246]).
   - A check is run that the patch without quantization reproduces HF's own eager attention (`max_abs_lp_diff`, B=1 parity).
   - SmolLM2-1.7B evaluated on FLORES-32 at `ctx=1024` (`[2026-12-17-H4]`); `[TODO: SmolLM2 NTREX-24 deferred due to ~10–14 h CPU runtime past 08:30 cutoff, requiring aligned sentence trimming to fit ctx=2048]`.
