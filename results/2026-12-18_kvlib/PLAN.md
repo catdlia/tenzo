@@ -25,6 +25,12 @@ Sections K2 and K3 are committed before any run. Later sections (K5) are appende
 
 **Stop rule.** If any of R1–R5 fails, no new experiment is run and the report states why.
 
+**Amendment to K2, committed after the control run and before any run of `HFRunner` on a real model.**
+
+- The committed HF score files were produced by the system Python (torch 2.11.0+cpu, transformers 4.57.6), not by `.venv` (torch 2.13.0, transformers 5.14.1). The old `run_h3_flores.py` does not start under `.venv`: `create_causal_mask` renamed `input_embeds` to `inputs_embeds`.
+- In the system environment the old code reproduces the committed EuroLLM windows 0–3 byte for byte (all six files).
+- R4 and R5 are therefore run twice, in both environments, with the pass rules unchanged. In the system environment (package on `PYTHONPATH`, nothing installed) a non-identical result counts as a difference in my code and is examined first. The `.venv` run is the check of the installed package.
+
 ## Plan (K3: GPU↔CPU parity smoke)
 
 - Model `Qwen/Qwen2.5-0.5B`, FLORES-32 windows 0–3, EN and UK, schemes `fp` and `S3+s4r32`.

@@ -4,7 +4,7 @@
         --ids en=flores_qwen_en.ids --ids uk=flores_qwen_uk.ids --check
 
 Instead of --ids, --texts windows.json --langs en,uk tokenizes on the spot with the model's tokenizer.json
-(BOS = config.bos_token_id); --texts-meta checks the texts against committed sha256 prefixes.
+(BOS = config.bos_token_id, or --bos); --texts-meta checks the texts against committed sha256 prefixes.
 Writes <out>/<scheme>_<lang>.txt and <out>/meta.json.
 """
 from __future__ import annotations
@@ -54,6 +54,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ids", action="append", default=[], metavar="LANG=FILE")
     ap.add_argument("--texts", default=None, help="JSON with parallel windows")
     ap.add_argument("--texts-meta", default=None)
+    ap.add_argument("--bos", type=int, default=None, help="with --texts: BOS id if the config has none")
     ap.add_argument("--langs", default="en,uk", help="with --texts")
     ap.add_argument("--max-scored", type=int, default=0, help="with --texts: error if a window is longer")
     ap.add_argument("--out", required=True)
@@ -76,8 +77,8 @@ def main(argv=None) -> int:
     if a.texts:
         assert not a.ids, "give either --ids or --texts"
         langs = [x.strip() for x in a.langs.split(",") if x.strip()]
-        bos = runner.config.bos_token_id
-        assert bos is not None, "the config has no bos_token_id"
+        bos = runner.config.bos_token_id if a.bos is None else a.bos
+        assert bos is not None, "the config has no bos_token_id; pass --bos"
         seqs = encode_parallel_windows(a.texts, model_file(a.model, "tokenizer.json", a.revision), bos, langs=langs,
                                        meta_json=a.texts_meta, max_scored=a.max_scored or None)
         for lang, s in seqs.items():
@@ -92,7 +93,7 @@ def main(argv=None) -> int:
     vocab = runner.lm_w.shape[0]
     assert max(max(map(max, w)) for w in wins.values()) < vocab, "token ids exceed the model vocabulary"
 
-    meta = dict(name=name, schemes=schemes, commit=package_commit(), info=runner.info(),
+    meta = dict(name=name, schemes=schemes, commit=package_commit(), info=runner.info(), bos=sorted({s[0] for w in wins.values() for s in w}),
                 ids={lang: dict(file=p.name, sha256=file_sha256(p), windows=len(wins[lang]),
                                 scored_tokens=sum(len(s) - 1 for s in wins[lang])) for lang, p in ids_paths.items()},
                 max_windows=a.max_windows)
