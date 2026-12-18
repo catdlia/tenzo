@@ -57,10 +57,13 @@ def run_job(job, gpu, extra=()):
     args = [a.replace("{data}", DATA).replace("{out}", out).replace("{repo}", SRC) for a in job["args"]] + list(extra)
     env = dict(os.environ, PYTHONPATH=os.path.join(SRC, "python"))
     env["CUDA_VISIBLE_DEVICES"] = "0,1" if gpu is None else str(gpu)
+    # jobs that share an output directory (H6: one per language group) must not share a log file
+    shared = sum(j["out"] == job["out"] for j in CONFIG["jobs"]) > 1
+    logfile = os.path.join(out, f"run_{job['name']}.log" if shared else "run.log")
     t0 = time.time()
-    with open(os.path.join(out, "run.log"), "w") as log:
+    with open(logfile, "w") as log:
         rc = subprocess.run([sys.executable, *args], env=env, stdout=log, stderr=subprocess.STDOUT).returncode
-    tail = open(os.path.join(out, "run.log")).read()[-3000:]
+    tail = open(logfile).read()[-3000:]
     print(f"=== {job['name']} gpu={gpu} exit={rc} {time.time() - t0:.0f}s\n{tail}", flush=True)
     return rc, tail, time.time() - t0
 
