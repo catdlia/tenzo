@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import pathlib
 import re
 import sys
@@ -25,7 +26,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import analyze_matched_difficulty as M  # noqa: E402
 
-RUN = ROOT / "results/2026-12-19_realkv"
+# REALKV_RUN_DIR lets a smoke test read a copy of the scores and write its outputs elsewhere (never into the repository)
+RUN = pathlib.Path(os.environ.get("REALKV_RUN_DIR", ROOT / "results/2026-12-19_realkv"))
 BOOT = 10000
 BASE = ("f16", "f16")
 GRID = [("f16", "f16"), ("q8_0", "q8_0"), ("q4_0", "q4_0"), ("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q8_0"),
