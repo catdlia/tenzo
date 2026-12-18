@@ -48,6 +48,14 @@
   "results/2026-12-18_kvlib/h5/scores/qwen2.5-3b/S3V4_s4r32_en.txt": "526c52c4dadfdac2",
   "results/2026-12-18_kvlib/h5/scores/qwen2.5-3b/S3V4_s4r32_uk.txt": "52f7e05b5a9297d7",
   "results/2026-12-18_kvlib/h5/scores/qwen2.5-3b/tenzo_int8_en.txt": "ec204d19601b8503",
-  "results/2026-12-18_kvlib/h5/scores/qwen2.5-3b/tenzo_int8_uk.txt": "a3d8cad9e4440938"
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-3b/tenzo_int8_uk.txt": "a3d8cad9e4440938",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/fp_en.txt": "ab4dab87cf3c6160",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/S3_s4r32_en.txt": "8deca17f24d8d21d",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/fp_uk.txt": "59027e6c3fa8699f",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/S3_s4r32_uk.txt": "5e41d59eff57a738",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/S3V4_s4r32_en.txt": "493ae49c2474891c",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/S3V4_s4r32_uk.txt": "2afb1d5f6de2cea0",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/tenzo_int8_en.txt": "3df7a0648d5be7b7",
+  "results/2026-12-18_kvlib/h5/scores/qwen2.5-7b/tenzo_int8_uk.txt": "378a79fdbfe7976b"
  }
 }

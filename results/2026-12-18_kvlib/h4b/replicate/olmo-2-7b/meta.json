@@ -1,0 +1,55 @@
+{
+ "name": "olmo-2-7b",
+ "schemes": [
+  "fp",
+  "S3+s4r32"
+ ],
+ "commit": "96ac7565b2005e7ccac67efd6de928f50328fe6a",
+ "info": {
+  "model": "allenai/OLMo-2-1124-7B",
+  "revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+  "model_type": "olmo2",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 128,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB"
+  ],
+  "cuda": "13.0"
+ },
+ "bos": [
+  100257
+ ],
+ "ids": {
+  "en": {
+   "file": "flores_olmo2_en.ids",
+   "sha256": "fac3064025d7b018e0b8190d002b938056dc4cec50362abd3371f99763888f8e",
+   "windows": 32,
+   "scored_tokens": 5815
+  },
+  "uk": {
+   "file": "flores_olmo2_uk.ids",
+   "sha256": "429eb80a865186d03f86f2e7084337edef336efd43e0376d0a6977117981d42a",
+   "windows": 32,
+   "scored_tokens": 17514
+  }
+ },
+ "max_windows": 0,
+ "perturbation": {
+  "eps": 1e-06,
+  "seed": 1
+ },
+ "elapsed_s": 66.0,
+ "peak_gpu_mem_gb": [
+  29.51
+ ]
+}
