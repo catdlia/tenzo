@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-1.5B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:01<09:51,  1.76s/it]Loading weights:  47%|████▋     | 159/338 [00:01<00:01, 118.71it/s]Loading weights:  73%|███████▎  | 246/338 [00:02<00:00, 115.62it/s]Loading weights:  88%|████████▊ | 298/338 [00:03<00:00, 119.94it/s]Loading weights:  99%|█████████▉| 335/338 [00:03<00:00, 126.70it/s]Loading weights: 100%|██████████| 338/338 [00:03<00:00, 103.54it/s]
+  qwen2.5-1.5b fp pl 16/900 t=70s
+  qwen2.5-1.5b fp pl 416/900 t=618s
+  qwen2.5-1.5b fp pl 816/900 t=1158s
+[done] qwen2.5-1.5b fp pl acc=0.371 n=900 t=1287s
+  qwen2.5-1.5b fp bg 16/900 t=1314s
+  qwen2.5-1.5b fp bg 416/900 t=1983s
+  qwen2.5-1.5b fp bg 816/900 t=2635s
+[done] qwen2.5-1.5b fp bg acc=0.384 n=900 t=2790s
+  qwen2.5-1.5b fp cs 16/900 t=2816s
+  qwen2.5-1.5b fp cs 416/900 t=3447s
+  qwen2.5-1.5b fp cs 816/900 t=4066s
+[done] qwen2.5-1.5b fp cs acc=0.380 n=900 t=4219s
+  qwen2.5-1.5b S3+s4r32 pl 16/900 t=4242s
+  qwen2.5-1.5b S3+s4r32 pl 416/900 t=4805s
+  qwen2.5-1.5b S3+s4r32 pl 816/900 t=5355s
+[done] qwen2.5-1.5b S3+s4r32 pl acc=0.289 n=900 t=5486s
+  qwen2.5-1.5b S3+s4r32 bg 16/900 t=5514s
+  qwen2.5-1.5b S3+s4r32 bg 416/900 t=6198s
+  qwen2.5-1.5b S3+s4r32 bg 816/900 t=6863s
+[done] qwen2.5-1.5b S3+s4r32 bg acc=0.274 n=900 t=7022s
+  qwen2.5-1.5b S3+s4r32 cs 16/900 t=7049s
+  qwen2.5-1.5b S3+s4r32 cs 416/900 t=7693s
+  qwen2.5-1.5b S3+s4r32 cs 816/900 t=8325s
+[done] qwen2.5-1.5b S3+s4r32 cs acc=0.296 n=900 t=8480s
+  qwen2.5-1.5b S3V4+s4r32 pl 16/900 t=8504s
+  qwen2.5-1.5b S3V4+s4r32 pl 416/900 t=9066s
+  qwen2.5-1.5b S3V4+s4r32 pl 816/900 t=9616s
+[done] qwen2.5-1.5b S3V4+s4r32 pl acc=0.288 n=900 t=9748s
+  qwen2.5-1.5b S3V4+s4r32 bg 16/900 t=9776s
+  qwen2.5-1.5b S3V4+s4r32 bg 416/900 t=10459s
+  qwen2.5-1.5b S3V4+s4r32 bg 816/900 t=11127s
+[done] qwen2.5-1.5b S3V4+s4r32 bg acc=0.286 n=900 t=11285s
+  qwen2.5-1.5b S3V4+s4r32 cs 16/900 t=11312s
+  qwen2.5-1.5b S3V4+s4r32 cs 416/900 t=11957s
+  qwen2.5-1.5b S3V4+s4r32 cs 816/900 t=12590s
+[done] qwen2.5-1.5b S3V4+s4r32 cs acc=0.300 n=900 t=12746s
