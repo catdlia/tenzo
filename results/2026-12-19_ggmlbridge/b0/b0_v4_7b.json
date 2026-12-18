@@ -1,0 +1,85 @@
+{
+ "windows": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "cpu": "results/2026-12-19_realkv/validation/v4/qwen2.5-7b.cpu.q8_0",
+ "cuda": "results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0",
+ "v4_gate": true,
+ "cells": {
+  "f16_f16_en": {
+   "ratio_cpu_over_cuda": 0.9996385672547062,
+   "rel_cpu_pp": 0.0,
+   "rel_cuda_pp": 0.0,
+   "mean_abs_dlp": 0.024691206904494372,
+   "max_abs_dlp": 0.18761725400000007,
+   "tokens": 712
+  },
+  "f16_f16_uk": {
+   "ratio_cpu_over_cuda": 0.9999460959079374,
+   "rel_cpu_pp": 0.0,
+   "rel_cuda_pp": 0.0,
+   "mean_abs_dlp": 0.023553616764166223,
+   "max_abs_dlp": 0.3226881480000001,
+   "tokens": 1853
+  },
+  "q4_0_f16_en": {
+   "ratio_cpu_over_cuda": 0.9975224746379062,
+   "rel_cpu_pp": 137.89656426506806,
+   "rel_cuda_pp": 138.40122573987458,
+   "mean_abs_dlp": 0.46128248628089885,
+   "max_abs_dlp": 9.100445853,
+   "tokens": 712
+  },
+  "q4_0_f16_uk": {
+   "ratio_cpu_over_cuda": 0.9953636210075782,
+   "rel_cpu_pp": 252.6177585284966,
+   "rel_cuda_pp": 254.24114720151448,
+   "mean_abs_dlp": 0.30342862753318944,
+   "max_abs_dlp": 5.735402218,
+   "tokens": 1853
+  },
+  "f16_q4_0_en": {
+   "ratio_cpu_over_cuda": 1.0006908653387951,
+   "rel_cpu_pp": 0.08395887205794317,
+   "rel_cuda_pp": -0.021286575679235753,
+   "mean_abs_dlp": 0.051668147574438224,
+   "max_abs_dlp": 0.7687368540000001,
+   "tokens": 712
+  },
+  "f16_q4_0_uk": {
+   "ratio_cpu_over_cuda": 1.001111673522141,
+   "rel_cpu_pp": 0.1379861979491137,
+   "rel_cuda_pp": 0.02139721179423848,
+   "mean_abs_dlp": 0.03956052707393416,
+   "max_abs_dlp": 0.5186282450000004,
+   "tokens": 1853
+  },
+  "q4_0_q4_0_en": {
+   "ratio_cpu_over_cuda": 0.9893782614755477,
+   "rel_cpu_pp": 137.85642257023633,
+   "rel_cuda_pp": 140.32310262794013,
+   "mean_abs_dlp": 0.5759870168244382,
+   "max_abs_dlp": 7.985170201,
+   "tokens": 712
+  },
+  "q4_0_q4_0_uk": {
+   "ratio_cpu_over_cuda": 1.0013397659297045,
+   "rel_cpu_pp": 253.9569011533395,
+   "rel_cuda_pp": 253.4642620522877,
+   "mean_abs_dlp": 0.3216735946810577,
+   "max_abs_dlp": 7.130821697,
+   "tokens": 1853
+  },
+  "cpu_f16_over_legacy32_en": 0.9996433067801944,
+  "cuda_f16_over_legacy32_en": 1.0000047412391273,
+  "cpu_f16_over_legacy32_uk": 1.00071197779667,
+  "cuda_f16_over_legacy32_uk": 1.000765923175126,
+  "cpu_f16_over_legacy_en": 0.9534124893956409,
+  "cuda_f16_over_legacy_en": 0.9537572084818463,
+  "cpu_f16_over_legacy_uk": 0.9628131685003791,
+  "cuda_f16_over_legacy_uk": 0.962865070867803
+ }
+}

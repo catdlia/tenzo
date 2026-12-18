@@ -1,0 +1,54 @@
+{
+ "label": "V4 qwen2.5-7b: llama.cpp CPU f16/f16 over CUDA f16/f16 (A6, different machines)",
+ "a": "/kaggle/working/validation/v4/qwen2.5-7b.cpu.q8_0/f16_f16",
+ "b": "/tmp/tenzo/results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0/f16_f16",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9996385672547062,
+   "passed": true,
+   "window_dNLL": [
+    0.6807,
+    -0.0524,
+    -1.278,
+    -0.0696
+   ],
+   "max_abs_window_dNLL": 1.277964893000103,
+   "mean_abs_dlp": 0.024691206904494372,
+   "max_abs_dlp": 0.18761725400000007,
+   "scored_tokens": 712
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9999460959079374,
+   "passed": true,
+   "window_dNLL": [
+    -0.5359,
+    0.3852,
+    -0.7085,
+    0.6908
+   ],
+   "max_abs_window_dNLL": 0.7085287970000991,
+   "mean_abs_dlp": 0.023553616764166223,
+   "max_abs_dlp": 0.3226881480000001,
+   "scored_tokens": 1853
+  }
+ },
+ "passed": true
+}

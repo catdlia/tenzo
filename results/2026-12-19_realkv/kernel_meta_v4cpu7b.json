@@ -1,0 +1,107 @@
+{
+ "config": {
+  "commit": "e703f713fc943dea1c5fb46486a3bb80051775ff",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "kv": "f16/f16,q4_0/q4_0,q4_0/f16,f16/q4_0",
+  "windows": 4,
+  "cuda_scores": "results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0",
+  "refs": {
+   "legacy": "results/2026-12-19_realkv/validation/hf_ref/qwen2.5-7b/fp",
+   "legacy32": "results/2026-12-19_realkv/validation/hf_ref_a4/qwen2.5-7b/fp"
+  },
+  "model": {
+   "name": "qwen2.5-7b",
+   "repo": "Qwen/Qwen2.5-7B",
+   "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+   "ids": {
+    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+   }
+  }
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "files": {
+   "model-00001-of-00004.safetensors": 3945441440,
+   "model-00002-of-00004.safetensors": 3864726352,
+   "model-00003-of-00004.safetensors": 3864726424,
+   "model-00004-of-00004.safetensors": 3556377672
+  },
+  "gguf_bytes": 8098525088,
+  "audit": {
+   "n_tensors": 339,
+   "types": {
+    "Q8_0": 198,
+    "F32": 141
+   },
+   "tensor_signature_sha256": "5423f3abe23cb8f5ab74b50ae8e08b153e479e5a6e0919c74b76fcd0eaa81c33"
+  },
+  "score_s": {
+   "f16/f16": 454.5,
+   "q4_0/q4_0": 917.2,
+   "q4_0/f16": 1366.6,
+   "f16/q4_0": 1816.8
+  },
+  "v4": {
+   "label": "V4 qwen2.5-7b: llama.cpp CPU f16/f16 over CUDA f16/f16 (A6, different machines)",
+   "a": "/kaggle/working/validation/v4/qwen2.5-7b.cpu.q8_0/f16_f16",
+   "b": "/tmp/tenzo/results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0/f16_f16",
+   "rule": {
+    "pooled_ratio_a_over_b": [
+     0.99,
+     1.01
+    ]
+   },
+   "langs": {
+    "en": {
+     "windows": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "pooled_ratio": 0.9996385672547062,
+     "passed": true,
+     "window_dNLL": [
+      0.6807,
+      -0.0524,
+      -1.278,
+      -0.0696
+     ],
+     "max_abs_window_dNLL": 1.277964893000103,
+     "mean_abs_dlp": 0.024691206904494372,
+     "max_abs_dlp": 0.18761725400000007,
+     "scored_tokens": 712
+    },
+    "uk": {
+     "windows": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "pooled_ratio": 0.9999460959079374,
+     "passed": true,
+     "window_dNLL": [
+      -0.5359,
+      0.3852,
+      -0.7085,
+      0.6908
+     ],
+     "max_abs_window_dNLL": 0.7085287970000991,
+     "mean_abs_dlp": 0.023553616764166223,
+     "max_abs_dlp": 0.3226881480000001,
+     "scored_tokens": 1853
+    }
+   },
+   "passed": true
+  },
+  "done": true
+ },
+ "elapsed_s": 2356.7
+}

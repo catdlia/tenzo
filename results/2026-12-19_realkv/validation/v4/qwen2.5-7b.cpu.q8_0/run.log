@@ -1,0 +1,80 @@
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 28
+print_info: n_head_kv             = 4
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 152064
+load_tensors:   CPU_Mapped model buffer size =  7717.68 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =    28.00 MiB
+sched_reserve:        CPU compute buffer size =   332.52 MiB
+sched_reserve: graph: nodes = 961, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/f16 en: 4 windows in 118.8 s
+[llamacpp_score] f16/f16 uk: 4 windows in 316.9 s
+~llama_context:        CPU compute buffer size is 332.5195 MiB, matches expectation of 332.5195 MiB
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 28
+print_info: n_head_kv             = 4
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 152064
+load_tensors:   CPU_Mapped model buffer size =  7717.68 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     7.88 MiB
+sched_reserve:        CPU compute buffer size =   332.52 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/q4_0 en: 4 windows in 139.9 s
+[llamacpp_score] q4_0/q4_0 uk: 4 windows in 322.0 s
+~llama_context:        CPU compute buffer size is 332.5195 MiB, matches expectation of 332.5195 MiB
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 28
+print_info: n_head_kv             = 4
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 152064
+load_tensors:   CPU_Mapped model buffer size =  7717.68 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =    17.94 MiB
+sched_reserve:        CPU compute buffer size =   332.52 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/f16 en: 4 windows in 119.4 s
+[llamacpp_score] q4_0/f16 uk: 4 windows in 329.0 s
+~llama_context:        CPU compute buffer size is 332.5195 MiB, matches expectation of 332.5195 MiB
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 28
+print_info: n_head_kv             = 4
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 152064
+load_tensors:   CPU_Mapped model buffer size =  7717.68 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =    17.94 MiB
+sched_reserve:        CPU compute buffer size =   332.52 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/q4_0 en: 4 windows in 125.0 s
+[llamacpp_score] f16/q4_0 uk: 4 windows in 324.3 s
+~llama_context:        CPU compute buffer size is 332.5195 MiB, matches expectation of 332.5195 MiB

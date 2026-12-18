@@ -1,0 +1,54 @@
+{
+ "label": "descriptive qwen2.5-7b: CPU f16/f16 over HF legacy",
+ "a": "/kaggle/working/validation/v4/qwen2.5-7b.cpu.q8_0/f16_f16",
+ "b": "/tmp/tenzo/results/2026-12-19_realkv/validation/hf_ref/qwen2.5-7b/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.0,
+   10.0
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9534124893956409,
+   "passed": true,
+   "window_dNLL": [
+    -21.0661,
+    -31.0079,
+    -23.37,
+    -21.7635
+   ],
+   "max_abs_window_dNLL": 31.00785265499985,
+   "mean_abs_dlp": 0.27196132699859554,
+   "max_abs_dlp": 9.466625177,
+   "scored_tokens": 712
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9628131685003791,
+   "passed": true,
+   "window_dNLL": [
+    -21.1704,
+    -51.1234,
+    -12.6973,
+    -35.612
+   ],
+   "max_abs_window_dNLL": 51.12336755499996,
+   "mean_abs_dlp": 0.18754774991527257,
+   "max_abs_dlp": 13.871709077000002,
+   "scored_tokens": 1853
+  }
+ },
+ "passed": true
+}
