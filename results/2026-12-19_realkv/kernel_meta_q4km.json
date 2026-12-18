@@ -1,0 +1,44 @@
+{
+ "config": {
+  "commit": "5e4ff201f1b81f912c095bd9e300b44f34dfba42",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+  "model": {
+   "name": "qwen2.5-1.5b",
+   "repo": "Qwen/Qwen2.5-1.5B",
+   "bos": 151643,
+   "vocab_rows": 151936,
+   "corpus": "flores32",
+   "ids": {
+    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+   }
+  }
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "files": {
+   "model.safetensors": 3087467144
+  },
+  "gguf16_bytes": 3093668832,
+  "gguf_bytes": 986054496,
+  "audit_types": {
+   "F32": 141,
+   "Q6_K": 29,
+   "Q4_K": 168
+  },
+  "v1": {
+   "rc": 0,
+   "tail": "er_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+  },
+  "tokenizer_revision": null,
+  "grid_s": 4031.0,
+  "done": true
+ },
+ "elapsed_s": 4743.9
+}

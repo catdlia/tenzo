@@ -1,0 +1,220 @@
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_head                = 12
+print_info: n_head_kv             = 2
+print_info: n_embd_head_k         = 128
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+load_tensors:   CPU_Mapped model buffer size =   182.58 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_Mapped model buffer size =    11.08 MiB
+load_tensors:   CPU_Mapped model buffer size =     0.01 MiB
+load_tensors:   CPU_REPACK model buffer size =   596.53 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =    14.00 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 961, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/f16 en: 32 windows in 161.9 s
+[llamacpp_score] f16/f16 uk: 32 windows in 410.9 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     7.44 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q8_0/q8_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q8_0/q8_0 en: 32 windows in 170.0 s
+[llamacpp_score] q8_0/q8_0 uk: 32 windows in 412.6 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     3.94 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/q4_0 en: 32 windows in 162.7 s
+[llamacpp_score] q4_0/q4_0 uk: 32 windows in 411.2 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     8.97 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/f16 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/f16 en: 32 windows in 162.2 s
+[llamacpp_score] q4_0/f16 uk: 32 windows in 410.2 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     8.97 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1129, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] f16/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] f16/q4_0 en: 32 windows in 161.7 s
+[llamacpp_score] f16/q4_0 uk: 32 windows in 411.9 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     5.69 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q8_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q4_0/q8_0 en: 32 windows in 162.7 s
+[llamacpp_score] q4_0/q8_0 uk: 32 windows in 412.7 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     5.69 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q8_0/q4_0 graph_splits=1 kv_buffer=CPU
+[llamacpp_score] q8_0/q4_0 en: 32 windows in 165.6 s
+[llamacpp_score] q8_0/q4_0 uk: 32 windows in 412.3 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB

@@ -31,6 +31,13 @@
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / f16 / 4 | passed | flores32 (UK) | f16/q4_0 | 17.9 | 0.08 [-0.01, 0.17] | 0.33 [0.16, 0.51] | 0.25 [0.07, 0.43] |
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / f16 / 4 | passed | flores32 (UK) | q4_0/q8_0 | 11.4 | 139.68 [130.56, 148.59] | 179.70 [172.77, 186.50] | 40.02 [28.89, 50.48] |
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / f16 / 4 | passed | flores32 (UK) | q8_0/q4_0 | 11.4 | 0.16 [0.02, 0.30] | 0.69 [0.47, 0.92] | 0.53 [0.28, 0.79] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | f16/f16 | 28.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | q8_0/q8_0 | 14.9 | 0.09 [-0.14, 0.32] | 0.27 [0.06, 0.47] | 0.18 [-0.19, 0.51] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | q4_0/q4_0 | 7.9 | 145.66 [136.53, 154.48] | 172.97 [166.94, 178.92] | 27.31 [16.72, 37.53] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | q4_0/f16 | 17.9 | 143.92 [134.94, 152.54] | 171.71 [165.70, 177.76] | 27.79 [17.23, 37.84] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | f16/q4_0 | 17.9 | 0.21 [-0.02, 0.42] | 0.38 [0.14, 0.60] | 0.17 [-0.18, 0.51] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | q4_0/q8_0 | 11.4 | 143.93 [135.03, 152.60] | 171.81 [165.85, 177.78] | 27.89 [17.45, 37.96] |
+| qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q4_k_m / 4 | n/a-exploratory | flores32 (UK) | q8_0/q4_0 | 11.4 | 0.17 [-0.08, 0.43] | 0.69 [0.45, 0.92] | 0.52 [0.12, 0.92] |
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | f16/f16 | 28.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q8_0/q8_0 | 14.9 | 0.03 [-0.06, 0.13] | 0.27 [0.14, 0.40] | 0.24 [0.06, 0.41] |
 | qwen2.5-1.5b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q4_0/q4_0 | 7.9 | 138.95 [130.22, 147.54] | 178.53 [171.80, 185.20] | 39.58 [29.26, 49.35] |
@@ -77,6 +84,7 @@
 | flores32/gemma-2-9b-it.cuda.q8_0 | passed | confirmed: R = -0.02 [-0.07, 0.02] | inconclusive: R = -0.00 [-0.14, 0.15] | inconclusive: 0.02 [-0.11, 0.16] | inconclusive: 0.08 [-0.05, 0.21] |
 | flores32/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0 | passed | confirmed: R = 0.05 [-0.00, 0.09] | inconclusive: R = 0.05 [-0.08, 0.19] | refuted: -0.22 [-0.38, -0.08] | inconclusive: -0.09 [-0.22, 0.03] |
 | flores32/qwen2.5-1.5b.cpu.f16 | passed | inconclusive: R = 0.32 [0.16, 0.49] | confirmed: R = 39.22 [27.87, 50.10] | refuted: -39.87 [-50.38, -28.66] | refuted: -39.49 [-49.92, -28.47] |
+| flores32/qwen2.5-1.5b.cpu.q4_k_m | n/a-exploratory | exploratory, not counted: inconclusive: R = 0.18 [-0.19, 0.51] | exploratory, not counted: confirmed: R = 27.31 [16.72, 37.53] | exploratory, not counted: refuted: -27.62 [-37.61, -17.22] | exploratory, not counted: refuted: -27.36 [-37.30, -17.10] |
 | flores32/qwen2.5-1.5b.cpu.q8_0 | passed | inconclusive: R = 0.24 [0.06, 0.41] | confirmed: R = 39.58 [29.26, 49.35] | refuted: -40.52 [-50.03, -30.34] | refuted: -40.65 [-50.33, -30.39] |
 | flores32/qwen2.5-7b.cuda.q8_0 | failed | confirmed: R = 0.00 [-0.09, 0.10] | confirmed: R = 89.70 [74.95, 103.63] | refuted: -89.78 [-103.45, -75.36] | refuted: -89.66 [-103.48, -74.92] |
 | flores11/bggpt-gemma-2-9b-it-v1.0.cuda.q8_0 | passed | confirmed: R = 0.04 [0.00, 0.07] | inconclusive: R = 0.03 [-0.09, 0.16] | inconclusive: -0.06 [-0.16, 0.04] | inconclusive: -0.07 [-0.18, 0.03] |
