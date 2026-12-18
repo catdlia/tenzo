@@ -290,3 +290,25 @@ tasks.
   produced; V2 does not apply (`n/a-exploratory`); V1 and the tensor audit are run. Nothing in the main grid changes.
 - **Already observed when this was written:** the collapse with a `q4_0` K cache on Qwen2.5-1.5B (Q8_0, F16 and Q4_K_M weights) and on
   Qwen2.5-7B; `q5_1` K on Qwen2.5-7B also degrades (+39 % EN, +93 % UK).
+
+# Amendment A6 (19.12 ≈ 01:10 EET; written AFTER the V2-HF failure (A2) and the A4 diagnostic of Qwen2.5-7B are known; before any CPU-backend score of this model exists)
+
+- **Where this comes from.** Task T54, block B0 (`results/2026-12-19_ggmlbridge/`): the owner asked for a breakdown of the V2 failure of
+  Qwen2.5-7B. B0 is an analysis of the committed files (script `scripts/ggmlbridge_b0.py`, outputs under
+  `results/2026-12-19_ggmlbridge/b0/`); it is post hoc and descriptive and changes no status in `validation/v2_status.json`.
+  This amendment covers the one measurement B0 needs that does not exist yet.
+- **What.** V4 for Qwen2.5-7B (section 7 defines V4 for Gemma-2-9B-IT only; A2 noted that Qwen2.5-7B has none). Qwen2.5-7B, **Q8_0 weights
+  converted straight from the HF checkpoint by the pinned commit, exactly as in the `pair` kernel** (the tensor signature is compared with
+  the committed audit of the `pair` kernel), the **CPU backend** of the pinned llama.cpp (`GGML_NATIVE=ON`, 4 threads, flash attention
+  forced as everywhere) on a **Kaggle CPU kernel** (no GPU quota), FLORES-32 EN and UK, windows 0-3, the model's own ids file.
+  Configurations: `f16/f16` (the V4 test), and descriptively `q4_0/q4_0`, `q4_0/f16`, `f16/q4_0` (whether the K-cache collapse of the
+  CUDA grid is also there on the CPU backend).
+- **Rule.** V4 as in section 7: the pooled NLL ratio CPU / CUDA `f16/f16` per language in **[0.99, 1.01]**, CUDA = the committed scores of the
+  `pair` kernel on the same windows. Differences from the Gemma V4: the two backends did not run on the same machine (the CUDA run was on a
+  GPU kernel, this one is a CPU kernel; the CPU matrix kernels depend on the host ISA, which the score header records) and the windows are
+  0-3 instead of 0-1. Descriptive, no gate: the same ratio for the three quantized configurations (pooled over four windows, so no
+  interval), and the same CPU `f16/f16` against the HF `legacy` and `legacy32` references of the same windows.
+- **How the outcome is used.** It goes into the report as the V4 of Qwen2.5-7B. A pass says that the CUDA numbers of this model are not a
+  property of the CUDA kernels; it does not change `v2_status.json` (the V2 status of the 7B rows stays `failed`, the A4 field stays as it
+  is; the decision on counting these rows is the owner's). A fail would mean that the CUDA scores of this model are not reliable.
+- **Cost.** A Kaggle CPU kernel; 0 GPU hours.

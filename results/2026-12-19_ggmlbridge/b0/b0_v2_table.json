@@ -1,0 +1,221 @@
+[
+ {
+  "run": "qwen2.5-1.5b.cpu.q8_0",
+  "reference": "HF fp32 (T4, committed kvlib H5)",
+  "ref_regime": "fp32",
+  "ref_device": "cuda T4",
+  "ratios": {
+   "en": 0.99974,
+   "uk": 1.00149
+  },
+  "rule": "[0.99,1.01]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "5cf5f46 (5cf5f46 18.12 16:09)",
+  "reference_data_commit": "2793d8a 18.12 03:17",
+  "comparison_commit": "ec000ac 18.12 16:24",
+  "same_reference_type_as_qwen2_5_7b": false
+ },
+ {
+  "run": "qwen2.5-1.5b.cpu.f16",
+  "reference": "HF fp32 (T4, committed kvlib H5)",
+  "ref_regime": "fp32",
+  "ref_device": "cuda T4",
+  "ratios": {
+   "en": 0.99992,
+   "uk": 0.99996
+  },
+  "rule": "[0.998,1.002]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "5cf5f46 (5cf5f46 18.12 16:09)",
+  "reference_data_commit": "2793d8a 18.12 03:17",
+  "comparison_commit": "591d0bc 18.12 18:37",
+  "same_reference_type_as_qwen2_5_7b": false
+ },
+ {
+  "run": "eurollm-1.7b.cpu.q8_0",
+  "reference": "HF fp32 (CPU, laptop)",
+  "ref_regime": "fp32",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 1.00078,
+   "uk": 1.00175
+  },
+  "rule": "[0.99,1.01]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "5cf5f46 (5cf5f46 18.12 16:09)",
+  "reference_data_commit": "ec000ac 18.12 16:24",
+  "comparison_commit": "ec000ac 18.12 16:24",
+  "same_reference_type_as_qwen2_5_7b": false
+ },
+ {
+  "run": "eurollm-1.7b.cpu.q8_0 (informational)",
+  "reference": "HF legacy (CPU, committed H3 of agent2)",
+  "ref_regime": "legacy",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 1.00134,
+   "uk": 1.00218
+  },
+  "rule": "[0.99,1.01] (the plan's fall-back)",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "5cf5f46 (5cf5f46 18.12 16:09)",
+  "reference_data_commit": "f103ca4 24.11 05:07",
+  "comparison_commit": "ec000ac 18.12 16:24",
+  "same_reference_type_as_qwen2_5_7b": true
+ },
+ {
+  "run": "gemma-2-9b-it.cuda.q8_0",
+  "reference": "HF legacy (CPU, Kaggle)",
+  "ref_regime": "legacy",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 0.9992,
+   "uk": 0.99999,
+   "bg": 1.00021
+  },
+  "rule": "[0.99,1.01]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "18554c5 (18554c5 18.12 18:16)",
+  "reference_data_commit": "cec69e5 18.12 19:27",
+  "comparison_commit": "cec69e5 18.12 19:27",
+  "same_reference_type_as_qwen2_5_7b": true
+ },
+ {
+  "run": "mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0",
+  "reference": "HF legacy (CPU, Kaggle)",
+  "ref_regime": "legacy",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 0.99995,
+   "uk": 1.00066,
+   "bg": 1.00184
+  },
+  "rule": "[0.99,1.01]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "18554c5 (18554c5 18.12 18:16)",
+  "reference_data_commit": "cec69e5 18.12 19:27",
+  "comparison_commit": "cec69e5 18.12 19:27",
+  "same_reference_type_as_qwen2_5_7b": true
+ },
+ {
+  "run": "bggpt-gemma-2-9b-it-v1.0.cuda.q8_0",
+  "reference": "HF legacy (CPU, Kaggle)",
+  "ref_regime": "legacy",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 1.00019,
+   "uk": 1.00137,
+   "bg": 1.001
+  },
+  "rule": "[0.99,1.01]",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "18554c5 (18554c5 18.12 18:16)",
+  "reference_data_commit": "cec69e5 18.12 19:27",
+  "comparison_commit": "cec69e5 18.12 19:27",
+  "same_reference_type_as_qwen2_5_7b": true
+ },
+ {
+  "run": "qwen2.5-7b.cuda.q8_0",
+  "reference": "HF legacy (CPU, Kaggle)",
+  "ref_regime": "legacy",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 0.95376,
+   "uk": 0.96287
+  },
+  "rule": "[0.99,1.01]",
+  "passed": false,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "18554c5 (18554c5 18.12 18:16)",
+  "reference_data_commit": "cec69e5 18.12 19:27",
+  "comparison_commit": "cec69e5 18.12 19:27",
+  "same_reference_type_as_qwen2_5_7b": true
+ },
+ {
+  "run": "qwen2.5-7b.cuda.q8_0 (A4 diagnostic)",
+  "reference": "HF legacy32 (fp32 activations, bf16-valued weights; CPU, Kaggle)",
+  "ref_regime": "legacy32",
+  "ref_device": "cpu",
+  "ratios": {
+   "en": 1.0,
+   "uk": 1.00077
+  },
+  "rule": "[0.99,1.01] (rule of A2, reference of A4)",
+  "passed": true,
+  "windows": [
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rule_commit": "7e8fa29 (7e8fa29 18.12 19:29)",
+  "reference_data_commit": "ab4a538 18.12 19:41",
+  "comparison_commit": "ab4a538 18.12 19:41",
+  "same_reference_type_as_qwen2_5_7b": false
+ }
+]

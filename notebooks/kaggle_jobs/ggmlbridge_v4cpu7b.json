@@ -1,0 +1,28 @@
+{
+ "slug": "tenzo-ggmlbridge-v4cpu7b",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_realkv_v4cpu.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "kv": "f16/f16,q4_0/q4_0,q4_0/f16,f16/q4_0",
+  "windows": 4,
+  "cuda_scores": "results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0",
+  "refs": {
+   "legacy": "results/2026-12-19_realkv/validation/hf_ref/qwen2.5-7b/fp",
+   "legacy32": "results/2026-12-19_realkv/validation/hf_ref_a4/qwen2.5-7b/fp"
+  },
+  "model": {
+   "name": "qwen2.5-7b",
+   "repo": "Qwen/Qwen2.5-7B",
+   "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+   "ids": {
+    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+   }
+  }
+ }
+}
