@@ -174,6 +174,10 @@ def main() -> int:
                 report["replicate"]["verdicts"] = {m: h4b_verdict(s) for m, s in rep.items()}
                 report["replicate"]["agrees"] = all(report["replicate"]["verdicts"][m] == report["verdicts"][m]
                                                     for m in rep)
+        # descriptive fp32 re-run of the H4 reference (PLAN, H4b regime caveat); the rule keeps the committed interval
+        if corpus == "h4b" and complete(corpus, "eurollm-1.7b", PRIMARY, "sensitivity"):
+            report["sensitivity_eurollm_fp32"] = summarize(
+                model_stats(corpus, "eurollm-1.7b", PRIMARY, idx, "sensitivity"))
         path = ROOT / RUN / corpus / "verdict.json"
         path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         print(f"{corpus}:", json.dumps({k: (v["verdict"] if isinstance(v, dict) and "verdict" in v else v)
