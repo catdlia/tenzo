@@ -273,7 +273,7 @@ tasks.
   diagnostic too would mean the llama.cpp CUDA numbers of this model are not reliable and the next step is the CPU backend of the
   same model (a V4 for Qwen2.5-7B), which is then another amendment.
 
-# Amendment A5 (18.12 ≈ 21:00 EET; written before any `iq4_nl` score exists)
+# Amendment A5 (18.12 ≈ 20:45 EET; written before any `iq4_nl` score exists)
 
 - **What.** Section 4 already lists `iq4_nl/iq4_nl` as exploratory ("only if time is left", no verdict). This amendment fixes the
   exact configurations, the place and the labelling. Qwen2.5-1.5B (name `qwen2.5-1.5b-iq4nl`, so that the directory of the main grid
