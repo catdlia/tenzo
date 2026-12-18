@@ -1,0 +1,3 @@
+{"model": "allenai/OLMo-2-0425-1B and allenai/OLMo-2-1124-7B (same tokenizer.json blob)", "bos": 100257,
+ "windows": 32, "scored_tokens": {"en": 5815, "uk": 17514}, "max_scored_tokens": {"en": 228, "uk": 607},
+ "source": "FLORES-200 devtest windows of H3; texts checked against flores_windows_meta.json sha256; no text stored"}

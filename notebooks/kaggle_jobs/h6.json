@@ -1,0 +1,46 @@
+{
+ "slug": "tenzo-kv-h6",
+ "timeout_s": 18000,
+ "jobs": [
+  {
+   "name": "h6-en-uk",
+   "out": "h6/qwen2.5-1.5b",
+   "args": [
+    "{repo}/scripts/kvlib_h6_belebele.py",
+    "run",
+    "--model",
+    "Qwen/Qwen2.5-1.5B",
+    "--name",
+    "qwen2.5-1.5b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--out",
+    "{out}",
+    "--score-langs",
+    "en,uk"
+   ]
+  },
+  {
+   "name": "h6-pl-bg-cs",
+   "out": "h6/qwen2.5-1.5b",
+   "args": [
+    "{repo}/scripts/kvlib_h6_belebele.py",
+    "run",
+    "--model",
+    "Qwen/Qwen2.5-1.5B",
+    "--name",
+    "qwen2.5-1.5b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--out",
+    "{out}",
+    "--score-langs",
+    "pl,bg,cs"
+   ]
+  }
+ ]
+}

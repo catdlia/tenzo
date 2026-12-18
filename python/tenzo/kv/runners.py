@@ -61,6 +61,8 @@ class HFRunner:
         if device_map is None:
             self.model.to(self.device)
         else:
+            offloaded = {str(v) for v in self.model.hf_device_map.values()} & {"cpu", "disk"}
+            assert self.device.type != "cuda" or not offloaded, f"device_map put layers on {offloaded}: the model does not fit"
             self.device = self.model.get_input_embeddings().weight.device
         self.model.eval()
         self.inner = self.model.get_decoder()
