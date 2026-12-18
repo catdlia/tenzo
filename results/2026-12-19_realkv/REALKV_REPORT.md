@@ -19,7 +19,7 @@
 | R1 хвости T54 | R1.2, R1.3 зроблено (§7); R1.1: **BitNet зроблено** (з контролем), **EuroLLM `legacy` чекає** на пам'ять (потрібно ≥ 7 GB `MemAvailable`, §10) |
 | R2 llama.cpp + скорер | CPU-збірка і скорер зроблено; CUDA-збірка на Kaggle готова (§3) |
 | R3 план | закомічено (`5cf5f46`), поправка A1 (`ec000ac`) |
-| R4 валідація V1–V3 | V1 PASS (Qwen, EuroLLM), V2 (Q8_0) PASS, V3 PASS, §4 |
+| R4 валідація V1–V4 | V1 PASS (усі моделі), V2 PASS (Qwen2.5-1.5B Q8_0 і F16, EuroLLM Q8_0), **V2 для 4 Kaggle-моделей `pending-A2`**, V3 PASS, V4 PASS (Gemma-2-9B-IT), §4 |
 | R5 малі моделі, CPU | **Qwen2.5-1.5B: сітка повна** (7 конфігурацій × EN/UK × 32 вікна, Q8_0-ваги, ноут) і **репліка з F16-вагами повна** (Kaggle CPU); EuroLLM-1.7B: не починалась (чекає «ніч», §10) |
 | R6 Kaggle (пара, 7B) | **ядро `pair` завершено** (17:04–18:10 EET, 1.10 год): Gemma-2-9B-IT, MamayLM v0.1, BgGPT, Qwen2.5-7B, усі 7 конфігурацій + q5_1, V1 і V4 пройдені; результати забрано (коміт `c34a955`), §5. CPU-ядро `cpu-f16` (V2 з F16 + репліка) і нове CPU-ядро `hfref` (V2-HF чотирьох Kaggle-моделей, поправка A2) рахуються |
 
@@ -144,36 +144,20 @@
 - Що пара Gemma-IT → MamayLM/BgGPT підтверджує чи спростовує P5: вердикт inconclusive, інтервали Δ ratio_lt4 охоплюють нуль із запасом (UK: [−8.5, 4.6]; BG: [−6.2, 1.5]).
 - Вердикти поза правилами плану, на неповних даних, за per-window порівняннями; «q4_0 шкодить українській», якщо CI R містить 0; причинність компетентності поза парами з тим самим токенізатором; що CUDA-числа тотожні CPU; будь-що про задачі.
 
-## 10. Що лишилось (стан на ребут ноута, 18.12 17:27 EET)
+## 10. Що лишилось (стан 18.12 ≈ 19:20 EET)
 
-**Зроблено і в git (`claude/2026-12-19-realkv`, запушено):** план і поправка A1, скорер і CPU-збірка, V1 (Qwen, EuroLLM), V2 з Q8_0-вагами (Qwen, EuroLLM), V3, ids для сімейства Gemma, `meta.json` (R0), скрипти аналізу/таблиць/рисунка, бекенд `llamacpp` у `tenzo.kv` (R8, тест на крихітній моделі), ядра Kaggle (збірка, пара, CPU-F16), хаос-скрипт.
+**Зроблено і в git (`claude/2026-12-19-realkv`, запушено):** план, поправки A1 і A2; скорер, CPU- і CUDA-збірки; V1 (усі шість моделей), V2 для Qwen2.5-1.5B (Q8_0 і F16) та EuroLLM-1.7B (Q8_0), V3, V4 (Gemma-2-9B-IT); сітки: Qwen2.5-1.5B Q8_0 (CPU, ноут) і F16 (Kaggle CPU), чотири 9B/7B-моделі на Kaggle T4 (FLORES-32 EN/UK + FLORES-11 EN/BG для Gemma-родини); `verdict.json`, `table_realkv.csv/.md`, рисунок `fig_realkv_kv_vs_R.{png,pdf}`; `v2_status.json`; бекенд `llamacpp` у `tenzo.kv` з тестом; R1.1 для BitNet з контролем (§7).
 
-**Qwen2.5-1.5B, CPU, Q8_0-ваги, FLORES-32 (`scores/flores32/qwen2.5-1.5b.cpu.q8_0/`):** готові `f16/f16`, `q8_0/q8_0`, `q4_0/q4_0`, `q4_0/f16`, кожна для EN і UK (усі файли по 32 вікна, перевірено). Скорер зупинено сигналом TERM о 17:27 одразу після запису `q4_0_f16_uk.txt`; файли пишуться атомарно (`.tmp` + rename), `.tmp` не лишилось, жодного частково записаного файла немає. Не пораховано: `f16/q4_0`, `q4_0/q8_0`, `q8_0/q4_0`. Вердикти P1–P4 для цієї моделі **не оголошено**: правила — лише на повних даних (`verdict.json` і `table_realkv.csv` у репозиторій не записувались).
+**Перевірка однорідності CPU-сітки Qwen2.5-1.5B (після оновлення системи).** Останні три конфігурації сітки пораховано вже після `pacman`-оновлення і ребуту (ядро 7.3.9). Перерахунок `q4_0/q4_0` EN, вікна 0–1, 6 потоків, низький пріоритет, дав рядки, **побітово тотожні** до рядків V3 (до оновлення): сітка однорідна між оновленням і до нього.
 
-**Дозапуск решти Qwen (≈ 30 хв на вільному ноуті; ті самі 6 потоків і той самий коміт llama.cpp — інакше `analyze_realkv.py` відхилить заголовки):**
+**Чекає (не мої рішення чи не мої ресурси):**
+1. **A2: V2-HF чотирьох Kaggle-моделей** — CPU-ядро `catdlia/tenzo-realkv-hfref`, `RUNNING` (старт 18:17, стеля 6 год). Коли `COMPLETE`: `kaggle kernels output catdlia/tenzo-realkv-hfref -p /tmp/<тека>`; у репозиторій — `validation/hf_ref/<модель>/`; порівняння `scripts/realkv_v2_compare.py` **двічі на модель Gemma-родини** (`--langs en,uk` з префіксом `scores/flores32/<m>.cuda.q8_0/f16_f16`, окремо `--langs bg` з `scores/flores11/…`), правило [0.99, 1.01]; PASS → у `validation/v2_status.json` `pending-A2` → `passed`, перегенерувати `analyze_realkv.py` / таблицю / рисунок; FAIL → `failed`, рядки не вважати результатами.
+2. **EuroLLM-1.7B (Q8_0, CPU, сітка з 7 конфігурацій ≈ 1.2 год)** і конвертація GGUF (пам'ять-важка) — **чекає на слово «ніч»** від власника (режим «вечір»: усе важке з найнижчим пріоритетом; EuroLLM — після нього). GGUF класти в `~/tenzo-refs/gguf/`, резерв диска ≥ 5 GB.
+3. **R1.1 для EuroLLM `legacy` (bf16, ≈ 5 GB RAM)** — запуск лише при `MemAvailable ≥ 9 GB`, зараз ≈ 5 GB (ноут зайнятий). Команда: `PYTHONPATH=python .venv/bin/python scripts/kvlib_chaos_check.py --model eurollm` (і контроль `--eps 0 --tag _control`) під `systemd-run --user --scope -p CPUWeight=1 -p IOWeight=1 -p MemoryMax=7G -p MemorySwapMax=0 nice -n 19 ionice -c3`.
+4. **R8 (якщо буде час):** `iq4_nl` (лише CPU), рядок Q4_K_M, flores11 PL/CS/DE, SmolLM2-1.7B; `meta.json` для моделей (шарди, прапорці, CPU).
 
-```
-cd /home/illia/CLionProjects/tenzo-kvlib
-systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0 ~/tenzo-refs/llamacpp-build-cpu/llamacpp_score \
-  --model ~/tenzo-refs/gguf/qwen2.5-1.5b-q8_0.gguf --name qwen2.5-1.5b --wtype Q8_0 --backend cpu \
-  --out results/2026-12-19_realkv/scores/flores32/qwen2.5-1.5b.cpu.q8_0 \
-  --ids en=results/2026-11-24_agent2/H3/flores_qwen_en.ids --ids uk=results/2026-11-24_agent2/H3/flores_qwen_uk.ids \
-  --kv f16/q4_0,q4_0/q8_0,q8_0/q4_0 --threads 6 2> /tmp/grid_qwen_rest.log
-```
-Скорер не вміє дописувати/пропускати вже готові файли, тому `--kv` містить лише три конфігурації, що лишились.
-
-**EuroLLM-1.7B (Q8_0, CPU):** не починалась (≈ 1.2 год). Q8_0-GGUF лежав у `/dev/shm`, після ребуту його немає; на диску для нього місця немає (вільно 1.6 GB, §8 п. 8). Відновити в `/dev/shm`: `python ~/tenzo-refs/llama.cpp/convert_hf_to_gguf.py ~/tenzo-refs/hf/eurollm-1.7b --outtype q8_0 --outfile /dev/shm/tenzo-gguf/eurollm-1.7b-q8_0.gguf` (≈ 1.5 хв, ≈ 2 GB RAM), потім та сама команда сітки з `--name eurollm-1.7b`, ids `flores_eurollm_{en,uk}.ids` у `results/2026-11-24_agent2/H3/`, `--kv` усі сім конфігурацій, вихід у `scores/flores32/eurollm-1.7b.cpu.q8_0/`.
-
-**Хаос-перевірка R1.1 (не запущено):** `PYTHONPATH=python .venv/bin/python scripts/kvlib_chaos_check.py --model eurollm` і `--model bitnet` під `systemd-run … MemoryMax=7G -p MemorySwapMax=0`, за `MemAvailable ≥ 9 GB`; результати в `chaos_check/<model>/`, потім абзац у звіт (descriptive).
-
-**Kaggle (рахується, ноутом не керується):**
-- `catdlia/tenzo-realkv-pair` — запущено 17:04 EET, стеля 4 год (до 21:04). Gemma-2-9B-IT + Qwen2.5-7B на GPU0, MamayLM v0.1 + BgGPT на GPU1; V1, V4 (Gemma-2-9B-IT), сітки. Витрата GPU цього ядра ≤ 4.0 год (разом із збіркою ≤ 4.7 з 20).
-- `catdlia/tenzo-realkv-cpu-f16` — запущено 17:15, стеля 6 год: збірка CPU, Qwen2.5-1.5B → F16-GGUF, V2 з F16 (строге правило [0.998, 1.002]), сітка з F16-вагами (репліка). Квоти GPU не їсть.
-- Забрати результат, коли статус `COMPLETE`: `kaggle kernels status catdlia/tenzo-realkv-pair`, далі `kaggle kernels output <slug> -p /tmp/<тека>` — **лише в `/tmp` (tmpfs), на диску вільно 1.6 GB**; у виводі немає GGUF (вони лишаються в `/tmp` ядра і видаляються), лише `scores/`, `validation/`, `kernel_meta.json`, обрізані логи. Скопіювати в `results/2026-12-19_realkv/` (`scores/<corpus>/<model>.cuda.q8_0/`, `validation/v4*`, `validation/v1_*`), перевірити `graph_splits` у заголовках CUDA-прогонів (одне й те саме для всіх конфігурацій моделі), записати `meta.json` на модель (аудит типів тензорів трьох Gemma-GGUF, `kernel_meta.json`).
-- Якщо ядро впало — `kernel_meta.json` у виводі має `error`/`stopped` для моделі; причини й виправлення — у виводі логів, повторний запуск коштує GPU-годин із ліміту (≤ 20).
-
-**Після всіх даних:** `python3 scripts/analyze_realkv.py` → `verdict.json`, `table_realkv.csv`; `python3 scripts/realkv_md_tables.py > results/2026-12-19_realkv/table_realkv.md`; `python3 scripts/plot_realkv.py` (рисунок «KV байт/токен проти R», з CSV); потім у цей звіт — таблиця, вердикти P1–P5, репліка, практична рекомендація лише якщо вердикти її підтримують; `make paper-figures` цим не чіпається (рисунок поза цим скриптом).
-
-**Не зроблено і лишається:** вердикти P1–P5 (усі), V4, V2 з F16 (чекає на CPU-ядро Kaggle), репліка, EuroLLM-сітка, хаос-перевірка, експлуатаційні рядки R8 (`q5_1`, `iq4_nl`, Q4_K_M, flores11 PL/CS/DE, SmolLM2) — в плані на кінець, не починались.
-
-**Запитання власнику:** (1) звільнити місце на `/` (≥ 5 GB вільного, §8 п. 8), (2) дозволити тримати `/dev/shm` для Q8_0-GGUF EuroLLM після ребуту чи виділити ≈ 2 GB диска, (3) чи потрібні GPU-години понад 20, якщо пару доведеться перезапускати.
+**Запитання власнику:**
+1. Слово «ніч» (зняти обмеження пріоритету, запустити конвертацію й сітку EuroLLM, R1.1 EuroLLM).
+2. Чи інтерпретувати результат Qwen2.5 (колапс при K `q4_0`) як властивість рушія (ggml, блок 32, без обертання) і додати до статті окремий експеримент із ggml-подібним квантизатором у `tenzo.kv` (§0, п. 6), чи лишити як примітку «Real engines».
+3. Чи потрібні GPU-години понад ліміт 20 (використано ≈ 1.8): зараз не потрібні; потрібні були б лише якщо A2 покаже провал для когось із 7–9B і доведеться перезапускати.
+4. Чи треба Gemma-родину ще раз на довшому контексті (вікна ≤ 512 токенів; різниця між K і V у Gemma-2 не розрізнена на 32 вікнах).
