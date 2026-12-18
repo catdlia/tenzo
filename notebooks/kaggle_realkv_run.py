@@ -25,6 +25,7 @@ os.environ["HF_HOME"] = "/tmp/hf"
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 T0 = time.time()
 LOCK = threading.Lock()
+CONVERT_LOCK = threading.Lock()  # the conversion of a 9B model is the memory peak: the two workers must not convert at once
 RESULTS: dict = {}
 
 
@@ -113,8 +114,10 @@ def convert(job, res):
     # what was downloaded: the lfs hashes are checked by the Hub client; the file list and sizes go to the report
     res["files"] = {os.path.basename(p): os.path.getsize(p) for p in sorted(glob.glob(hf + "/*.safetensors"))}
     gguf = f"{GG}/{name}-q8_0.gguf"
-    sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", hf, "--outtype", "q8_0", "--outfile", gguf],
-       log=f"{OUT}/validation/convert_{name}.log")
+    with CONVERT_LOCK:
+        say("convert", name, "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
+        sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", hf, "--outtype", "q8_0", "--outfile", gguf],
+           log=f"{OUT}/validation/convert_{name}.log")
     trim_log(f"{OUT}/validation/convert_{name}.log")
     res["gguf_bytes"] = os.path.getsize(gguf)
     # audit: tensor types, names and shapes
