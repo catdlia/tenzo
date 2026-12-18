@@ -186,6 +186,13 @@ def download_and_convert_f16(job, res):
     res["hf_revision"] = info.sha
 
     with CONVERT_LOCK:
+        min_free_gb = job.get("min_free_gb", 0)
+        if min_free_gb > 0:
+            waited = 0
+            while shutil.disk_usage(GG).free < min_free_gb * (1 << 30) and waited < 1800:
+                say(f"waiting for {min_free_gb} GB free on /tmp (now {shutil.disk_usage(GG).free / (1 << 30):.1f} GB)")
+                time.sleep(5)
+                waited += 5
         shutil.rmtree(hf, ignore_errors=True)
         say("download", name, "from", job["repo"], "| disk:", out("sh", "-c", "df -h /tmp | tail -1"))
         snapshot_download(
@@ -223,7 +230,25 @@ def download_and_convert_f16(job, res):
         res["convert_f16_s"] = round(time.time() - t_c, 1)
         res["f16_gguf_bytes"] = os.path.getsize(f16_gguf)
         shutil.rmtree(hf, ignore_errors=True)
-    return f16_gguf
+
+        weights_u = [w.upper() for w in job["weights"]]
+        ggufs = {}
+        for wu in weights_u:
+            wl = wu.lower()
+            wres = res["weights"].setdefault(wu, {})
+            if wu == "F16":
+                ggufs[wu] = f16_gguf
+            else:
+                out_g = f"{GG}/{name}-{wl}.gguf"
+                sh([QUANT, f16_gguf, out_g, wu, "4"], log=f"{OUT}/validation/quant_{name}_{wl}.log", env=ENVLIB)
+                trim_log(f"{OUT}/validation/quant_{name}_{wl}.log")
+                ggufs[wu] = out_g
+            wres["gguf_bytes"] = os.path.getsize(ggufs[wu])
+            wres["gguf_sha256"] = file_sha256(ggufs[wu])
+            wres["audit"] = audit_gguf(ggufs[wu])
+        if "F16" not in weights_u and os.path.exists(f16_gguf):
+            os.remove(f16_gguf)
+    return ggufs
 
 
 def save_meta():
@@ -329,7 +354,7 @@ def run_job(job):
     try:
         from huggingface_hub import hf_hub_download
 
-        f16_gguf = download_and_convert_f16(job, res)
+        ggufs = download_and_convert_f16(job, res)
         hf_tok = hf_hub_download(job["repo"], "tokenizer.json", revision=res["hf_revision"])
         v1_done = False
 
@@ -337,13 +362,7 @@ def run_job(job):
             wu, wl = wtype.upper(), wtype.lower()
             wres = res["weights"].setdefault(wu, {})
             t_w = time.time()
-            gguf = f16_gguf if wu == "F16" else f"{GG}/{name}-{wl}.gguf"
-            if wu != "F16":
-                sh([QUANT, f16_gguf, gguf, wu, "4"], log=f"{OUT}/validation/quant_{name}_{wl}.log", env=ENVLIB)
-                trim_log(f"{OUT}/validation/quant_{name}_{wl}.log")
-            wres["gguf_bytes"] = os.path.getsize(gguf)
-            wres["gguf_sha256"] = file_sha256(gguf)
-            wres["audit"] = audit_gguf(gguf)
+            gguf = ggufs[wu]
             save_meta()
 
             if not v1_done:
@@ -403,7 +422,7 @@ def run_job(job):
                     wres["v2_lite"] = run_v2_lite(job, gguf, wu, backend_tag, d, env, ngl, threads, split_mode)
             wres["elapsed_s"] = round(time.time() - t_w, 1)
             wres["done"] = not wres.get("oom_skipped", False)
-            if gguf != f16_gguf and os.path.exists(gguf):
+            if wu != "F16" and os.path.exists(gguf):
                 os.remove(gguf)
             save_meta()
 

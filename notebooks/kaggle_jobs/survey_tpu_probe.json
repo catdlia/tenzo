@@ -1,0 +1,11 @@
+{
+ "slug": "tenzo-survey-tpu-probe",
+ "timeout_s": 3600,
+ "gpu": false,
+ "tpu": true,
+ "machine_shape": "TpuV5E8",
+ "template": "notebooks/kaggle_survey_tpu_probe.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {}
+}
