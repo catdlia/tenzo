@@ -48,9 +48,10 @@ def main() -> int:
     ap.add_argument("--eps", type=float, default=1e-6)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--threads", type=int, default=6)
+    ap.add_argument("--tag", default="", help="suffix of the output directory (e.g. _control for --eps 0: no noise, the same code)")
     a = ap.parse_args()
     cfg = MODELS[a.model]
-    out = OUT / a.model
+    out = OUT / (a.model + a.tag)
     out.mkdir(parents=True, exist_ok=True)
     ids = {lang: H3 / cfg["ids"].format(lang=lang) for lang in ("en", "uk")}
     if a.model == "eurollm":
