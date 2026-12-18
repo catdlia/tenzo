@@ -1,0 +1,55 @@
+{
+ "name": "mistral3",
+ "tokenizer_sha256": "e553af6fff7d7ad76e830608b218c5c0b0822998d5a1a96099a74cd3c1cb1a49",
+ "bos": 1,
+ "files": {
+  "flores32_mistral3_en.ids": {
+   "sha256": "a34645a1aa1a0c11ce78e935398f0ff599e95aaa417517f7e5d5b10633461bb2",
+   "windows": 32,
+   "scored_tokens": 6532,
+   "max_scored": 268
+  },
+  "flores32_mistral3_uk.ids": {
+   "sha256": "b8a32d3a7d0133dd2d1733e7f010c5d323b6b7fcf06b6c39123c69fd5fd8f959",
+   "windows": 32,
+   "scored_tokens": 12734,
+   "max_scored": 452
+  },
+  "flores11_mistral3_en.ids": {
+   "sha256": "dcad5135abf11e42ac3623edb8f8840b93b074ddbaa3a033c4a52647ece5ab96",
+   "windows": 48,
+   "scored_tokens": 13028,
+   "max_scored": 330
+  },
+  "flores11_mistral3_uk.ids": {
+   "sha256": "38f548a56059402893db9063e7a50946f9902bb5ad7f526e3414ffb171a21b46",
+   "windows": 48,
+   "scored_tokens": 24735,
+   "max_scored": 594
+  },
+  "flores11_mistral3_bg.ids": {
+   "sha256": "725d91fee9ba1204015b035779a59399d9f00879c3eafcf7431a195d39221daa",
+   "windows": 48,
+   "scored_tokens": 24527,
+   "max_scored": 553
+  },
+  "flores11_mistral3_pl.ids": {
+   "sha256": "33376109762a42db4ba6e95f6639fd4c0501a98273261dc5690cd7f3b9b4d16f",
+   "windows": 48,
+   "scored_tokens": 24164,
+   "max_scored": 565
+  },
+  "flores11_mistral3_cs.ids": {
+   "sha256": "20299724009cc1b45f533826ed808ff26e801a10b4322c1176c091f048bbeded",
+   "windows": 48,
+   "scored_tokens": 23749,
+   "max_scored": 584
+  },
+  "flores11_mistral3_de.ids": {
+   "sha256": "d60046dbedc49e1a9629cc3396b5467768acf3e4b75a5e845bb5ec6f259fd462",
+   "windows": 48,
+   "scored_tokens": 20248,
+   "max_scored": 488
+  }
+ }
+}

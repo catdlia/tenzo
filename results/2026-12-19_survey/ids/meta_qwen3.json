@@ -1,0 +1,56 @@
+{
+ "name": "qwen3",
+ "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "bos": 151643,
+ "files": {
+  "flores32_qwen3_en.ids": {
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "windows": 32,
+   "scored_tokens": 5954,
+   "max_scored": 249
+  },
+  "flores32_qwen3_uk.ids": {
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "windows": 32,
+   "scored_tokens": 15089,
+   "max_scored": 511
+  },
+  "flores11_qwen3_en.ids": {
+   "sha256": "e8fd573914e31e713ccfe8de8a6f5baf17742e17fa6cd13a4bfc0501768f56d2",
+   "windows": 48,
+   "scored_tokens": 11568,
+   "max_scored": 294
+  },
+  "flores11_qwen3_uk.ids": {
+   "sha256": "98709f1e94d95e3ebdf8871158699cdf9407e53f5566851bafa5a7f2a88e53dd",
+   "windows": 48,
+   "scored_tokens": 28755,
+   "max_scored": 701
+  },
+  "flores11_qwen3_bg.ids": {
+   "sha256": "eb24b0d093a7b0dddc8581eca07bd533e4ab914b6d6da701b5980922d9369199",
+   "windows": 48,
+   "scored_tokens": 25498,
+   "max_scored": 576
+  },
+  "flores11_qwen3_pl.ids": {
+   "sha256": "2e54bd8bc89a6c4a3f5dc41e5b5accf691c6986690eaa38ff244a4e3cfb36161",
+   "windows": 48,
+   "scored_tokens": 20387,
+   "max_scored": 492
+  },
+  "flores11_qwen3_cs.ids": {
+   "sha256": "94e4ebfff772dcd149b14cc28209970d3ef43edaeb49ae638eef7dc05350e00d",
+   "windows": 48,
+   "scored_tokens": 23778,
+   "max_scored": 575
+  },
+  "flores11_qwen3_de.ids": {
+   "sha256": "f0695c964a7547cc204ad5fb8ef48de305725f39e839cbfc859b281b89784dd5",
+   "windows": 48,
+   "scored_tokens": 18070,
+   "max_scored": 428
+  }
+ },
+ "control": "qwen and eurollm flores32, eurollm flores11 en/bg reproduce the committed ids byte for byte"
+}

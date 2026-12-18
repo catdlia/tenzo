@@ -1,0 +1,55 @@
+{
+ "name": "spectra",
+ "tokenizer_sha256": "870f4e2baa6b683221fa52004d5d6f40ab8c9d31961617304b78c910c2c3caf2",
+ "bos": 0,
+ "files": {
+  "flores32_spectra_en.ids": {
+   "sha256": "c5f91b39ee4f55cb3cc16b068f530c69412db57aebd0057ea9b51b9113a90a1b",
+   "windows": 32,
+   "scored_tokens": 5833,
+   "max_scored": 217
+  },
+  "flores32_spectra_uk.ids": {
+   "sha256": "29d8d02de03cb11288d337b0a5827a1ee6dc0698afd90e1f99b4c022984c8f3d",
+   "windows": 32,
+   "scored_tokens": 17447,
+   "max_scored": 597
+  },
+  "flores11_spectra_en.ids": {
+   "sha256": "01edbc77407dbc3bf08e7a414aeeb7ab58926822e0c93d1512433cd3173a7ebf",
+   "windows": 48,
+   "scored_tokens": 11836,
+   "max_scored": 278
+  },
+  "flores11_spectra_uk.ids": {
+   "sha256": "3b268259ecfe7bf66b96dbf1bcfcde15ebebcd2cbd8ccbedfa4cd8fbf1e70c8c",
+   "windows": 48,
+   "scored_tokens": 34078,
+   "max_scored": 812
+  },
+  "flores11_spectra_bg.ids": {
+   "sha256": "9a5ff617eb6d8a8ce7b2a5068fc13dbd45590a3d65de9d733f331cde4d2d17e9",
+   "windows": 48,
+   "scored_tokens": 30544,
+   "max_scored": 686
+  },
+  "flores11_spectra_pl.ids": {
+   "sha256": "ae380046a784aa447de2c357fc484df5b01eba1d8dd88a67f1282ac5bc903c46",
+   "windows": 48,
+   "scored_tokens": 25603,
+   "max_scored": 593
+  },
+  "flores11_spectra_cs.ids": {
+   "sha256": "3b102dcc5a5b9da035279527d26960420b1bcf765a819b2ebc38f074c6fd0200",
+   "windows": 48,
+   "scored_tokens": 24880,
+   "max_scored": 593
+  },
+  "flores11_spectra_de.ids": {
+   "sha256": "c369c323d668bbd94189b7dcd099cc41f3f2f9606b89d54ee8f44ba61cad86fc",
+   "windows": 48,
+   "scored_tokens": 21291,
+   "max_scored": 509
+  }
+ }
+}

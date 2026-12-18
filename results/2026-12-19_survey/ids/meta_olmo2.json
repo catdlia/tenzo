@@ -1,0 +1,55 @@
+{
+ "name": "olmo2",
+ "tokenizer_sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+ "bos": 100257,
+ "files": {
+  "flores32_olmo2_en.ids": {
+   "sha256": "fac3064025d7b018e0b8190d002b938056dc4cec50362abd3371f99763888f8e",
+   "windows": 32,
+   "scored_tokens": 5815,
+   "max_scored": 228
+  },
+  "flores32_olmo2_uk.ids": {
+   "sha256": "429eb80a865186d03f86f2e7084337edef336efd43e0376d0a6977117981d42a",
+   "windows": 32,
+   "scored_tokens": 17514,
+   "max_scored": 607
+  },
+  "flores11_olmo2_en.ids": {
+   "sha256": "9162bfc18ca2c4a8bf5dc6e5dd8da8f0c23723c98ae4d1faacb9800666f4855d",
+   "windows": 48,
+   "scored_tokens": 11393,
+   "max_scored": 273
+  },
+  "flores11_olmo2_uk.ids": {
+   "sha256": "22d2462d91b79459f9519ba4eef9fdb72921a58ed3abdb5a7a4cf297bf6c780e",
+   "windows": 48,
+   "scored_tokens": 33613,
+   "max_scored": 813
+  },
+  "flores11_olmo2_bg.ids": {
+   "sha256": "f6968435bb8897f2b4322ad96b8bff850305741704491ee54586d9c6bf67f622",
+   "windows": 48,
+   "scored_tokens": 29840,
+   "max_scored": 669
+  },
+  "flores11_olmo2_pl.ids": {
+   "sha256": "6732c6ed2ec239f3735ca5737c5e8dccc3da342feadc40ef5d455cedcdb350e3",
+   "windows": 48,
+   "scored_tokens": 21722,
+   "max_scored": 504
+  },
+  "flores11_olmo2_cs.ids": {
+   "sha256": "0bc29a273625b5a341b9981479c1d0f16ba863b4b9d9aca916fb6a54554e05c1",
+   "windows": 48,
+   "scored_tokens": 23817,
+   "max_scored": 571
+  },
+  "flores11_olmo2_de.ids": {
+   "sha256": "b32e71cee4a85f2872d8f3da894c26dc354d619a5c2696ce1312cd7fe2caed55",
+   "windows": 48,
+   "scored_tokens": 18102,
+   "max_scored": 427
+  }
+ }
+}

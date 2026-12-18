@@ -1,0 +1,55 @@
+{
+ "name": "eurollm9",
+ "tokenizer_sha256": "923e2c68bc44c2886322dadc77c3ad14b7f803d5dace5917c3aa5d321a4202b4",
+ "bos": 1,
+ "files": {
+  "flores32_eurollm9_en.ids": {
+   "sha256": "f2aafddee8d5e391b1ef51b3ecffef1ac325a4ab0d8fe1e0fefebc55db9a7201",
+   "windows": 32,
+   "scored_tokens": 6308,
+   "max_scored": 260
+  },
+  "flores32_eurollm9_uk.ids": {
+   "sha256": "62b31b6797a4a4a7cde50a93104eec9ed56fade1ed412bea08e428d84852f2c8",
+   "windows": 32,
+   "scored_tokens": 9312,
+   "max_scored": 344
+  },
+  "flores11_eurollm9_en.ids": {
+   "sha256": "7ee06fe31a5870f22a02d0b233d78c77b439021dad443509bff6b6ceaf0cb05a",
+   "windows": 48,
+   "scored_tokens": 12542,
+   "max_scored": 309
+  },
+  "flores11_eurollm9_uk.ids": {
+   "sha256": "a4921a97c5f2e6090caac3e97c2def6be488de7eb409a76366787801a2d4a3b4",
+   "windows": 48,
+   "scored_tokens": 17862,
+   "max_scored": 430
+  },
+  "flores11_eurollm9_bg.ids": {
+   "sha256": "53df423fd6ae3537e5dbb314857a505a2cd25ab464cbc4b2551a411ad6035946",
+   "windows": 48,
+   "scored_tokens": 17386,
+   "max_scored": 414
+  },
+  "flores11_eurollm9_pl.ids": {
+   "sha256": "cfa8dea8d58c705dd0afcb970dd0c134be65ec2ba8a1780c6167af2d811d4645",
+   "windows": 48,
+   "scored_tokens": 15218,
+   "max_scored": 372
+  },
+  "flores11_eurollm9_cs.ids": {
+   "sha256": "a61c393ebd351a4c0b6eedebdfbafe73a0eb102570d9038028a98e29f1eb47d1",
+   "windows": 48,
+   "scored_tokens": 16609,
+   "max_scored": 416
+  },
+  "flores11_eurollm9_de.ids": {
+   "sha256": "c86c4f516e265a5f2bac6ea72c12ef171dad0db0260f5d28a4516292e986b9e2",
+   "windows": 48,
+   "scored_tokens": 15270,
+   "max_scored": 361
+  }
+ }
+}

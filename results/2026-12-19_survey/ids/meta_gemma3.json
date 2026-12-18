@@ -1,0 +1,55 @@
+{
+ "name": "gemma3",
+ "tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+ "bos": 2,
+ "files": {
+  "flores32_gemma3_en.ids": {
+   "sha256": "a6e001cfdf0970de8260cd5f1d6cdc2d0535c61ef24ecb14ead01a3e9d223f6f",
+   "windows": 32,
+   "scored_tokens": 5891,
+   "max_scored": 251
+  },
+  "flores32_gemma3_uk.ids": {
+   "sha256": "24be1bd3062462806be7eb564c249ebffa375d5b3f0ae7e2270924928860dac8",
+   "windows": 32,
+   "scored_tokens": 9665,
+   "max_scored": 352
+  },
+  "flores11_gemma3_en.ids": {
+   "sha256": "b6a1ed089d1071e07c1c929369cf98a39f9fba1884d0ed8f0ea99b54445659f8",
+   "windows": 48,
+   "scored_tokens": 11738,
+   "max_scored": 296
+  },
+  "flores11_gemma3_uk.ids": {
+   "sha256": "d691e33aa25b8b3379bb9dd6bc96a3d42a6ead66c16a17d19e6f2663c31e0066",
+   "windows": 48,
+   "scored_tokens": 18554,
+   "max_scored": 463
+  },
+  "flores11_gemma3_bg.ids": {
+   "sha256": "118dad29adf2c0ecf3e71e907af305e6f757a9f1f1bd1b3862021cf52d6a093d",
+   "windows": 48,
+   "scored_tokens": 18694,
+   "max_scored": 442
+  },
+  "flores11_gemma3_pl.ids": {
+   "sha256": "d1cfea72689ccc6e30511bb6b72bd7e4b10b8875dbb782aa1a2569c3d71dfea9",
+   "windows": 48,
+   "scored_tokens": 17350,
+   "max_scored": 430
+  },
+  "flores11_gemma3_cs.ids": {
+   "sha256": "0a3154454ca58034f1f73ae298ed9dd23f38159f7998577e62a3ee225f72445a",
+   "windows": 48,
+   "scored_tokens": 17586,
+   "max_scored": 452
+  },
+  "flores11_gemma3_de.ids": {
+   "sha256": "dbb341db530b32afd19afac7bc1705d6d2286a351933b2a697f8a667badb0cec",
+   "windows": 48,
+   "scored_tokens": 15456,
+   "max_scored": 368
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "name": "llama3",
+ "tokenizer_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b",
+ "bos": 128000,
+ "files": {
+  "flores32_llama3_en.ids": {
+   "sha256": "9579a8c76e1d24b6880f8f6c5a4feac239b87fbb9d62a2de0958ccbcc5df0303",
+   "windows": 32,
+   "scored_tokens": 5810,
+   "max_scored": 228
+  },
+  "flores32_llama3_uk.ids": {
+   "sha256": "caca8cfe866755b09e3f27c5b4e7669d87a1e198187cbdbadc9b13f340e9ede4",
+   "windows": 32,
+   "scored_tokens": 9813,
+   "max_scored": 349
+  },
+  "flores11_llama3_en.ids": {
+   "sha256": "4d324d50cfed0ad107dfd4b025730f1070d7916c8cc1f6bd417790cc67dc8ebc",
+   "windows": 48,
+   "scored_tokens": 11391,
+   "max_scored": 273
+  },
+  "flores11_llama3_uk.ids": {
+   "sha256": "cc8b4fa3dabc6173330141701371feec0f510d10ade06254c8d2e7d9685d45f6",
+   "windows": 48,
+   "scored_tokens": 18633,
+   "max_scored": 464
+  },
+  "flores11_llama3_bg.ids": {
+   "sha256": "0014dba6edf20bd783addcc38aa54ec6284e13f406053e9acc844a38f8750c7e",
+   "windows": 48,
+   "scored_tokens": 23115,
+   "max_scored": 510
+  },
+  "flores11_llama3_pl.ids": {
+   "sha256": "e17b872a83b98bdab6e45ce4ac91314e8cf72401df0a7d2167792f0ff7eb4a26",
+   "windows": 48,
+   "scored_tokens": 21425,
+   "max_scored": 498
+  },
+  "flores11_llama3_cs.ids": {
+   "sha256": "13e03e4e9c9e14dd233892d7aed9cfe6585189497f02aa23d320e24e392e90a9",
+   "windows": 48,
+   "scored_tokens": 17047,
+   "max_scored": 428
+  },
+  "flores11_llama3_de.ids": {
+   "sha256": "c226fb392fa8ec10aac57be8e76e6c9c91e8d113bb09d5c53a67f075e5779102",
+   "windows": 48,
+   "scored_tokens": 18052,
+   "max_scored": 427
+  }
+ }
+}

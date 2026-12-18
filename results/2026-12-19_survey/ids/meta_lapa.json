@@ -1,0 +1,55 @@
+{
+ "name": "lapa",
+ "tokenizer_sha256": "8332e5faa6f7b459e807033e1be87ec09697b04524bc01f5961a98ce8224d5d1",
+ "bos": 2,
+ "files": {
+  "flores32_lapa_en.ids": {
+   "sha256": "a6e001cfdf0970de8260cd5f1d6cdc2d0535c61ef24ecb14ead01a3e9d223f6f",
+   "windows": 32,
+   "scored_tokens": 5891,
+   "max_scored": 251
+  },
+  "flores32_lapa_uk.ids": {
+   "sha256": "df96338917136767a37c01e8665f5e0328fb8aa30ecb6c66c5dcb50d412b9cb6",
+   "windows": 32,
+   "scored_tokens": 6196,
+   "max_scored": 251
+  },
+  "flores11_lapa_en.ids": {
+   "sha256": "b6a1ed089d1071e07c1c929369cf98a39f9fba1884d0ed8f0ea99b54445659f8",
+   "windows": 48,
+   "scored_tokens": 11738,
+   "max_scored": 296
+  },
+  "flores11_lapa_uk.ids": {
+   "sha256": "9a55b12a6b7a340f7e213ed556f0b2c6a6344c845453ebb59994078ceead16c3",
+   "windows": 48,
+   "scored_tokens": 12128,
+   "max_scored": 304
+  },
+  "flores11_lapa_bg.ids": {
+   "sha256": "4fbab1d9e18460b37663fc2670bf7e60d74ebe6b099477f4dce8019a8843eeb5",
+   "windows": 48,
+   "scored_tokens": 20257,
+   "max_scored": 464
+  },
+  "flores11_lapa_pl.ids": {
+   "sha256": "d1cfea72689ccc6e30511bb6b72bd7e4b10b8875dbb782aa1a2569c3d71dfea9",
+   "windows": 48,
+   "scored_tokens": 17350,
+   "max_scored": 430
+  },
+  "flores11_lapa_cs.ids": {
+   "sha256": "0a3154454ca58034f1f73ae298ed9dd23f38159f7998577e62a3ee225f72445a",
+   "windows": 48,
+   "scored_tokens": 17586,
+   "max_scored": 452
+  },
+  "flores11_lapa_de.ids": {
+   "sha256": "dbb341db530b32afd19afac7bc1705d6d2286a351933b2a697f8a667badb0cec",
+   "windows": 48,
+   "scored_tokens": 15456,
+   "max_scored": 368
+  }
+ }
+}
