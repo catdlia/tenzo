@@ -1,0 +1,26 @@
+{
+ "slug": "tenzo-realkv-q4km",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_realkv_q4km.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+  "model": {
+   "name": "qwen2.5-1.5b",
+   "repo": "Qwen/Qwen2.5-1.5B",
+   "bos": 151643,
+   "vocab_rows": 151936,
+   "corpus": "flores32",
+   "ids": {
+    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+   }
+  }
+ }
+}
