@@ -1,0 +1,27 @@
+{
+ "config": {
+  "commit": "7e8fa29866e1e26de221e68e4c92d1f38d9b375e",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "qwen2.5-7b",
+    "repo": "Qwen/Qwen2.5-7B",
+    "ids": {
+     "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+     "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+    },
+    "dtype": "legacy32"
+   }
+  ]
+ },
+ "results": {
+  "qwen2.5-7b": {
+   "done": true,
+   "seconds": 490.8
+  }
+ },
+ "elapsed_s": 523.1
+}

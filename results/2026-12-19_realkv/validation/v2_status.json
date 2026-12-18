@@ -44,7 +44,17 @@
   "evidence": [
    "validation/v2/v2_qwen2.5-7b.cuda.q8_0.flores32.json"
   ],
-  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
+  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)",
+  "a4_diagnostic": {
+   "status": "passed",
+   "pooled_ratio": {
+    "en": 1.0,
+    "uk": 1.00077
+   },
+   "evidence": "validation/v2/v2_qwen2.5-7b.cuda.q8_0.a4_legacy32.json",
+   "reference": "HF legacy32 (fp32 activations, bf16-valued weights), CPU, windows 0-3",
+   "note": "reference chosen after the planned test failed (PLAN.md A4): `status` stays failed; whether the rows count as results is the owner's decision"
+  }
  },
  "qwen2.5-1.5b.cpu.q4_k_m": {
   "status": "n/a-exploratory",

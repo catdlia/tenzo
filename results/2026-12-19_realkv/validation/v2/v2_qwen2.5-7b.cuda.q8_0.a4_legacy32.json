@@ -1,0 +1,54 @@
+{
+ "label": "A4 diagnostic: qwen2.5-7b llama.cpp CUDA f16/f16 Q8_0 over HF legacy32",
+ "a": "results/2026-12-19_realkv/scores/flores32/qwen2.5-7b.cuda.q8_0/f16_f16",
+ "b": "results/2026-12-19_realkv/validation/hf_ref_a4/qwen2.5-7b/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0000047412391273,
+   "passed": true,
+   "window_dNLL": [
+    0.3864,
+    0.1364,
+    -0.8202,
+    0.3068
+   ],
+   "max_abs_window_dNLL": 0.8201576859999022,
+   "mean_abs_dlp": 0.03440079763342696,
+   "max_abs_dlp": 0.23517675300000018,
+   "scored_tokens": 712
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.000765923175126,
+   "passed": true,
+   "window_dNLL": [
+    1.5258,
+    -1.3348,
+    1.7219,
+    0.477
+   ],
+   "max_abs_window_dNLL": 1.7219158269999753,
+   "mean_abs_dlp": 0.030299978218024822,
+   "max_abs_dlp": 0.41537931900000036,
+   "scored_tokens": 1853
+  }
+ },
+ "passed": true
+}
