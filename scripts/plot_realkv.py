@@ -34,7 +34,7 @@ def main() -> int:
     for r in rows:
         if r["type_k"] not in KMARK or r["type_v"] not in VCOL:
             continue  # exploratory types (q5_1, iq4_nl) live in the table only
-        panels.setdefault((r["corpus"], r["model"], r["backend"], r["wtype"], r["language"]), []).append(r)
+        panels.setdefault((r["corpus"], r["model"], r["backend"], r["wtype"], r["language"], r.get("v2_status", "")), []).append(r)
     if not panels:
         print("no rows with KV bytes per token; nothing to plot")
         return 1
@@ -43,7 +43,7 @@ def main() -> int:
     nrow = -(-len(keys) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(3.9 * ncol + 0.6, 3.1 * nrow + 0.9), squeeze=False)
     for ax, key in zip(axes.flat, keys):
-        corpus, model, backend, wtype, lang = key
+        corpus, model, backend, wtype, lang, v2 = key
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         for s in ("top", "right"):
@@ -62,7 +62,7 @@ def main() -> int:
             ax.annotate(f"{SHORT[r['type_k']]}/{SHORT[r['type_v']]}", (x, y), xytext=(6, 4) if nth == 0 else (-6, 4),
                         textcoords="offset points", fontsize=7.5, color=INK, ha="left" if nth == 0 else "right")
         ax.margins(x=0.15)  # room for the direct labels to the right of the last point
-        ax.set_title(f"{model} · {corpus} · {lang.upper()} − EN\n{backend}, {wtype} weights", fontsize=8.5, loc="left", color=INK)
+        ax.set_title(f"{model} · {corpus} · {lang.upper()} − EN\n{backend}, {wtype} weights · V2 {v2}", fontsize=8.5, loc="left", color=INK)
         ax.set_xlabel("KV cache, KiB per token (K+V, all layers)")
         ax.set_ylabel("R = rel. loss(L) − rel. loss(EN), pp")
     for ax in list(axes.flat)[len(keys):]:

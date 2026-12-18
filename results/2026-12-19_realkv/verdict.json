@@ -53,7 +53,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores32/gemma-2-9b-it.cuda.q8_0": {
    "corpus": "flores32",
@@ -106,7 +107,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores32/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
    "corpus": "flores32",
@@ -159,7 +161,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores32/qwen2.5-1.5b.cpu.f16": {
    "corpus": "flores32",
@@ -211,7 +214,8 @@
     "f16_q4_0",
     "q4_0_q8_0",
     "q8_0_q4_0"
-   ]
+   ],
+   "v2_status": "passed"
   },
   "flores32/qwen2.5-1.5b.cpu.q8_0": {
    "corpus": "flores32",
@@ -263,7 +267,8 @@
     "f16_q4_0",
     "q4_0_q8_0",
     "q8_0_q4_0"
-   ]
+   ],
+   "v2_status": "passed"
   },
   "flores32/qwen2.5-7b.cuda.q8_0": {
    "corpus": "flores32",
@@ -316,7 +321,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores11/bggpt-gemma-2-9b-it-v1.0.cuda.q8_0": {
    "corpus": "flores11",
@@ -369,7 +375,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores11/gemma-2-9b-it.cuda.q8_0": {
    "corpus": "flores11",
@@ -422,7 +429,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   },
   "flores11/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
    "corpus": "flores11",
@@ -475,7 +483,8 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
-   ]
+   ],
+   "v2_status": "pending-A2"
   }
  },
  "pairs": [
@@ -485,6 +494,10 @@
    "base_model": "gemma-2-9b-it",
    "adapted_model": "mamaylm-gemma-2-9b-it-v0.1",
    "language": "uk",
+   "v2_status": {
+    "base": "pending-A2",
+    "adapted": "pending-A2"
+   },
    "manipulation_kappa_base_minus_adapted": {
     "diff": 0.09669277600665827,
     "ci": [
@@ -537,6 +550,10 @@
    "base_model": "gemma-2-9b-it",
    "adapted_model": "bggpt-gemma-2-9b-it-v1.0",
    "language": "bg",
+   "v2_status": {
+    "base": "pending-A2",
+    "adapted": "pending-A2"
+   },
    "manipulation_kappa_base_minus_adapted": {
     "diff": 0.09082274681280555,
     "ci": [

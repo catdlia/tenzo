@@ -41,6 +41,10 @@ KV_ELEMS = {"qwen2.5-1.5b": 28 * 2 * 128, "eurollm-1.7b": 24 * 8 * 128, "qwen2.5
             "mamaylm-gemma-2-9b-it-v0.1": 42 * 8 * 256, "bggpt-gemma-2-9b-it-v1.0": 42 * 8 * 256}
 PAIRS = [dict(name="uk", corpus="flores32", base="gemma-2-9b-it", adapted="mamaylm-gemma-2-9b-it-v0.1"),
          dict(name="bg", corpus="flores11", base="gemma-2-9b-it", adapted="bggpt-gemma-2-9b-it-v1.0")]
+V2_STATUS = {}
+_v2p = RUN / "validation" / "v2_status.json"
+if _v2p.exists():
+    V2_STATUS = {k: v["status"] for k, v in json.loads(_v2p.read_text(encoding="utf-8")).items() if not k.startswith("_")}
 HEADER_KEYS = ("engine", "commit", "backend", "wtype", "threads", "fa", "n_vocab", "cpu")
 
 
@@ -182,6 +186,7 @@ def evaluate_pair(pair, runs_stats):
         res["verdict"] = "not_evaluated"
         res["reason"] = f"backend or weight type differ: {kb[1]} vs {ka[1]}"
         return res
+    res["v2_status"] = dict(base=V2_STATUS.get(kb[1], "not_checked"), adapted=V2_STATUS.get(ka[1], "not_checked"))
     sb, sa = runs_stats[kb].get(("q4_0", "q4_0")), runs_stats[ka].get(("q4_0", "q4_0"))
     if not sb or not sa:
         res["verdict"] = "not_evaluated"
@@ -217,7 +222,8 @@ def table_rows(run: Run, hdr: dict, st: dict):
                 defined=False, tokens=first["tokens"])
     for c, s in [(BASE, zero)] + list(st.items()):
         row = dict(corpus=run.corpus, language=run.lang, model=run.model, engine=hdr["engine"], commit=hdr["commit"][:9],
-                   backend=run.backend, wtype=run.wtype, threads=hdr["threads"], type_k=c[0], type_v=c[1],
+                   backend=run.backend, wtype=run.wtype, threads=hdr["threads"], v2_status=V2_STATUS.get(run.key, "not_checked"),
+                   type_k=c[0], type_v=c[1],
                    bits_k=BITS[c[0]], bits_v=BITS[c[1]],
                    kv_bytes_per_token=None if elems is None else elems * (BITS[c[0]] + BITS[c[1]]) / 8,
                    windows=run.n, scored_tokens_en=s["tokens"]["en"], scored_tokens_l=s["tokens"][run.lang])
@@ -248,7 +254,8 @@ def main() -> int:
             runs_stats[(corpus, run.key)] = st
             meta[(corpus, run.key)] = (run, hdr)
             rows.extend(table_rows(run, hdr, st))
-            report["runs"][f"{corpus}/{run.key}"] = evaluate_run(run, st) | {"configs": [cfg_name(c) for c in cfgs]}
+            report["runs"][f"{corpus}/{run.key}"] = evaluate_run(run, st) | {"configs": [cfg_name(c) for c in cfgs],
+                                                                              "v2_status": V2_STATUS.get(run.key, "not_checked")}
     for pair in PAIRS:
         report["pairs"].append(evaluate_pair(pair, runs_stats))
     # numerical replicate: the same model and backend with F16 weights against Q8_0 weights
