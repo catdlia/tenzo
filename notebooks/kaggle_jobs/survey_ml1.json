@@ -1,0 +1,131 @@
+{
+ "slug": "tenzo-survey-ml1",
+ "timeout_s": 18000,
+ "gpu": true,
+ "parallel": true,
+ "template": "notebooks/kaggle_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "qwen3-8b-base",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": 151643,
+    "vocab_rows": 151936,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_qwen3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_qwen3_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_qwen3_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_qwen3_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_qwen3_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_qwen3_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "mistral-7b-v0.3",
+    "repo": "mistralai/Mistral-7B-v0.3",
+    "ignore_patterns": ["consolidated.safetensors"],
+    "bos": 1,
+    "vocab_rows": 32768,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 36,
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_mistral3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_mistral3_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_mistral3_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_mistral3_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_mistral3_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_mistral3_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    },
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_llama3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_llama3_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_llama3_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_llama3_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_llama3_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_llama3_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "olmo-2-1124-7b",
+    "repo": "allenai/OLMo-2-1124-7B",
+    "bos": 100257,
+    "vocab_rows": 100352,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 48,
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_olmo2_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_olmo2_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_olmo2_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_olmo2_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_olmo2_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_olmo2_de.ids"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
