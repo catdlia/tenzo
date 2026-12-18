@@ -106,7 +106,9 @@ def get_validation_status(model: str, backend: str, corpus: str, wtype: str) -> 
     v1_path = RUN / "validation" / f"v1_{model}_{corpus}.json"
     if v1_path.exists():
         v1 = json.loads(v1_path.read_text(encoding="utf-8"))
-        if not v1.get("detok_matches_hf_all") or not v1.get("n_vocab_equals_hf_rows", True):
+        detok_ok = bool(v1.get("detok_raw_matches_hf_all") or v1.get("detok_matches_hf_all"))
+        enc_ok = all(r.get("ids_file_equals_hf_encode") == r.get("windows") for r in v1.get("langs", {}).values())
+        if not detok_ok or not enc_ok or not v1.get("n_vocab_equals_hf_rows", True):
             return "failed"
     v2_path = RUN / "validation" / f"v2lite_{model}_{backend}_{wtype.lower()}.json"
     if not v2_path.exists():

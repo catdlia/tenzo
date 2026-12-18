@@ -138,6 +138,7 @@ QUANT = BIN + "/llamacpp_quant_survey"
 for src_cpp, out_bin in (
     (f"{SRC}/tools/llamacpp_score/llamacpp_score_survey.cpp", SCORER),
     (f"{SRC}/tools/llamacpp_score/llamacpp_quant_survey.cpp", QUANT),
+    (f"{SRC}/tools/llamacpp_score/llamacpp_tok_survey.cpp", BIN + "/llamacpp_tok_survey"),
 ):
     rc = subprocess.run(
         ["g++", "-O2", "-std=c++17", "-fopenmp", "-Wno-deprecated-declarations",
@@ -146,7 +147,7 @@ for src_cpp, out_bin in (
         capture_output=True, text=True,
     )
     assert rc.returncode == 0, f"compile {src_cpp} failed:\n" + rc.stderr[-2000:]
-TOK = BIN + "/llamacpp_tok"
+TOK = BIN + "/llamacpp_tok_survey"
 texts = {os.path.basename(p): p for p in glob.glob("/kaggle/input/**/*texts*.json", recursive=True)}
 say("texts:", sorted(texts))
 os.makedirs(GG, exist_ok=True)
@@ -262,7 +263,7 @@ def run_v1(job, gguf, hf_tok, res):
     for c in job["corpora"]:
         o = f"{OUT}/validation/v1_{job['name']}_{c['corpus']}.json"
         cmd = [
-            sys.executable, f"{SRC}/scripts/realkv_v1_tokens.py",
+            sys.executable, f"{SRC}/scripts/survey_v1_tokens.py",
             "--gguf", gguf, "--tokenizer", hf_tok, "--bos", str(job["bos"]),
             "--tok-bin", TOK, "--texts", texts[c["texts"]], "--text-key", c["text_key"],
             "--hf-vocab-rows", str(job["vocab_rows"]), "--scratch", f"/tmp/v1_{job['name']}", "--out", o,
@@ -272,9 +273,15 @@ def run_v1(job, gguf, hf_tok, res):
         rc1 = subprocess.run(cmd, env=dict(os.environ, **ENVLIB), capture_output=True, text=True)
         out_json = json.load(open(o)) if os.path.exists(o) else {}
         vocab_ok = out_json.get("n_vocab_equals_hf_rows", True)
-        v1[c["corpus"]] = dict(rc=rc1.returncode, vocab_ok=vocab_ok, tail=(rc1.stdout + rc1.stderr)[-600:])
+        v1_ok = out_json.get("v1_passed", rc1.returncode == 0 and vocab_ok)
+        v1[c["corpus"]] = dict(
+            rc=rc1.returncode,
+            vocab_ok=vocab_ok,
+            v1_ok=bool(v1_ok),
+            tail=(rc1.stdout + rc1.stderr)[-600:],
+        )
     res["v1"] = v1
-    return not any(v["rc"] != 0 or not v["vocab_ok"] for v in v1.values())
+    return all(v["v1_ok"] for v in v1.values())
 
 
 def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, split_mode):
@@ -318,7 +325,7 @@ def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, spl
     splits_constant = (len(log_info["graph_splits"]) == 1)
     log_info["splits_constant"] = splits_constant
     if backend_tag == "cuda":
-        kv_ok = all(b.startswith("CUDA") for b in log_info["kv_buffers"]) and len(log_info["kv_buffers"]) > 0
+        kv_ok = all(part.startswith("CUDA") for b in log_info["kv_buffers"] for part in b.split(",")) and len(log_info["kv_buffers"]) > 0
     else:
         kv_ok = all(b == "CPU" for b in log_info["kv_buffers"]) and len(log_info["kv_buffers"]) > 0
     fa_ok = log_info["fa_enabled_count"] > 0
