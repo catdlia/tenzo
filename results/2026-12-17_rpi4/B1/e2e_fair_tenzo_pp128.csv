@@ -1,0 +1,11 @@
+engine,kv,prompt_len,gen_len,rep,pp_tps,tg_tps,pg_tps,rss_mb,threads,cpus,governor,load1,note
+tenzo,fp32,128,128,0,5.01005925960718,3.4300077443143606,4.072134036836907,1021.23046875,4,0-3,performance,2.98,token-by-token prefill; tg after the prompt
+tenzo,fp32,128,128,1,5.040243191734001,3.4403793018180258,4.089404608247818,1021.21484375,4,0-3,performance,3.81,token-by-token prefill; tg after the prompt
+tenzo,fp32,128,128,2,5.015575713641974,3.4366844586684997,4.0786607972188635,1021.2265625,4,0-3,performance,3.75,token-by-token prefill; tg after the prompt
+tenzo,fp32,128,128,3,5.014711125214986,3.4426555784468245,4.082576488505793,1021.2265625,4,0-3,performance,3.98,token-by-token prefill; tg after the prompt
+tenzo,fp32,128,128,4,5.001445730406446,3.4224049881552703,4.0639307099813955,1021.23046875,4,0-3,performance,3.88,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,128,128,0,5.021005848687281,3.512623490669594,4.13350577802751,909.87890625,4,0-3,performance,3.96,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,128,128,1,5.023252163334184,3.5084449366013035,4.131371147213987,909.87890625,4,0-3,performance,3.92,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,128,128,2,5.002677213977793,3.49431763893325,4.114617822724263,909.87890625,4,0-3,performance,3.96,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,128,128,3,5.038794783272776,3.519190586165182,4.144077934565657,909.875,4,0-3,performance,3.89,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,128,128,4,5.0630307776894385,3.527395184003263,4.157956883936156,909.87890625,4,0-3,performance,3.92,token-by-token prefill; tg after the prompt

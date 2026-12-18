@@ -1,0 +1,19 @@
+engine,kv,prompt_len,gen_len,rep,pp_tps,tg_tps,pg_tps,rss_mb,threads,cpus,governor,load1,note
+tenzo,int8_fused,16,64,0,1.5937524902382658,1.3743165995971536,1.413232805373111,909.7421875,1,0,ondemand,0.89,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,1,1.5921982286794707,1.3792954817297227,1.417195900760857,909.7421875,1,0,ondemand,1.10,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,2,1.586294416243655,1.370311767338191,1.40867142914999,909.7421875,1,0,ondemand,1.18,token-by-token prefill; tg after the prompt
+bitnet.cpp,f16,16,64,0,3.844209,1.964306,2.173806,1211.171875,1,0,ondemand,1.19,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,3.840233,1.981724,2.136505,1211.1796875,1,0,ondemand,1.19,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,3.829903,1.970255,2.187162,1211.1796875,1,0,ondemand,1.24,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+tenzo,int8_fused,16,64,0,2.990598306573709,2.447793161477855,2.539997015503507,909.7578125,2,0-1,ondemand,1.75,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,1,3.019152750259458,2.466965786268252,2.5606309394634836,909.75390625,2,0-1,ondemand,2.12,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,2,2.9894249093830574,2.4494232373720752,2.541231480775584,909.765625,2,0-1,ondemand,1.97,token-by-token prefill; tg after the prompt
+bitnet.cpp,f16,16,64,0,7.501739,3.341838,3.733504,1211.1796875,2,0-1,ondemand,1.99,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,7.532513,3.332507,3.765669,1211.1796875,2,0-1,ondemand,2.22,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,7.517053,3.340827,3.735441,1211.1796875,2,0-1,ondemand,2.13,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+tenzo,int8_fused,16,64,0,4.975743251648216,3.578957964020288,3.791846581887297,909.8046875,4,0-3,ondemand,2.65,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,1,5.034929825665555,3.5931236595964475,3.8114113656286923,909.80859375,4,0-3,ondemand,2.94,token-by-token prefill; tg after the prompt
+tenzo,int8_fused,16,64,2,4.991732443141047,3.600724645834974,3.8132462642103,909.8125,4,0-3,ondemand,3.36,token-by-token prefill; tg after the prompt
+bitnet.cpp,f16,16,64,0,13.505709,3.211094,3.788749,1211.08203125,4,0-3,ondemand,3.74,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,1,13.522249,3.211057,3.794172,1211.1796875,4,0-3,ondemand,3.68,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
+bitnet.cpp,f16,16,64,2,13.519643,3.199672,3.787677,1211.1796875,4,0-3,ondemand,3.98,tg_tps measured from an EMPTY context (llama-bench -n); pg_tps = llama-bench -pg
