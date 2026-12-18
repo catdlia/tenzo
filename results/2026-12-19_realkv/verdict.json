@@ -54,7 +54,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   },
   "flores32/gemma-2-9b-it.cuda.q8_0": {
    "corpus": "flores32",
@@ -108,7 +108,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   },
   "flores32/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
    "corpus": "flores32",
@@ -162,7 +162,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   },
   "flores32/qwen2.5-1.5b.cpu.f16": {
    "corpus": "flores32",
@@ -322,7 +322,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "failed"
   },
   "flores11/bggpt-gemma-2-9b-it-v1.0.cuda.q8_0": {
    "corpus": "flores11",
@@ -376,7 +376,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   },
   "flores11/gemma-2-9b-it.cuda.q8_0": {
    "corpus": "flores11",
@@ -430,7 +430,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   },
   "flores11/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
    "corpus": "flores11",
@@ -484,7 +484,7 @@
     "q8_0_q4_0",
     "q5_1_q5_1"
    ],
-   "v2_status": "pending-A2"
+   "v2_status": "passed"
   }
  },
  "pairs": [
@@ -495,8 +495,8 @@
    "adapted_model": "mamaylm-gemma-2-9b-it-v0.1",
    "language": "uk",
    "v2_status": {
-    "base": "pending-A2",
-    "adapted": "pending-A2"
+    "base": "passed",
+    "adapted": "passed"
    },
    "manipulation_kappa_base_minus_adapted": {
     "diff": 0.09669277600665827,
@@ -551,8 +551,8 @@
    "adapted_model": "bggpt-gemma-2-9b-it-v1.0",
    "language": "bg",
    "v2_status": {
-    "base": "pending-A2",
-    "adapted": "pending-A2"
+    "base": "passed",
+    "adapted": "passed"
    },
    "manipulation_kappa_base_minus_adapted": {
     "diff": 0.09082274681280555,

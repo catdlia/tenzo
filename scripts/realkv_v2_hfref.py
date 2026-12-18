@@ -44,7 +44,7 @@ def main() -> int:
             cmd = [sys.executable, str(pathlib.Path(__file__).with_name("realkv_v2_compare.py")),
                    "--a", str(RUN / "scores" / corpus / run / "f16_f16"), "--b", str(ref), "--langs", langs,
                    "--windows", "0-3", "--lo", "0.99", "--hi", "1.01", "--label", f"{run} {corpus}", "--out", str(out)]
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)  # exit 1 = outside the interval; the JSON is written either way
             d = json.loads(out.read_text(encoding="utf-8"))
             ok = ok and bool(d["passed"])
             pooled.update({f"{corpus}/{l}": round(x["pooled_ratio"], 5) for l, x in d["langs"].items()})

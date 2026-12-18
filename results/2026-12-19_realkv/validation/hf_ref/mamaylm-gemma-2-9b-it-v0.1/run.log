@@ -1,0 +1,19 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1 regime=legacy device=cpu device_map=None
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files:  25%|██▌       | 1/4 [01:35<04:46, 95.48s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:35<00:00, 23.87s/it]
+
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]
+Loading weights:  30%|██▉       | 138/464 [00:00<00:00, 1377.54it/s]
+Loading weights:  61%|██████    | 284/464 [00:00<00:00, 1422.95it/s]
+Loading weights:  92%|█████████▏| 427/464 [00:00<00:00, 1399.06it/s]
+Loading weights: 100%|██████████| 464/464 [00:00<00:00, 1453.30it/s]
+[run] mamaylm-gemma-2-9b-it-v0.1 fp en: 4 windows (chunk=4)
+  mamaylm-gemma-2-9b-it-v0.1 fp         en   4/4 t=218s
+[run] mamaylm-gemma-2-9b-it-v0.1 fp uk: 4 windows (chunk=4)
+  mamaylm-gemma-2-9b-it-v0.1 fp         uk   4/4 t=541s
+[run] mamaylm-gemma-2-9b-it-v0.1 fp bg: 4 windows (chunk=4)
+  mamaylm-gemma-2-9b-it-v0.1 fp         bg   4/4 t=1001s
+[tenzo.kv] done mamaylm-gemma-2-9b-it-v0.1 in 1126.1s

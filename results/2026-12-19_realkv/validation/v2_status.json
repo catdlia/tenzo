@@ -16,23 +16,34 @@
   "rule": "[0.99, 1.01], HF fp32 CPU reference"
  },
  "gemma-2-9b-it.cuda.q8_0": {
-  "status": "pending-A2",
-  "evidence": null,
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_gemma-2-9b-it.cuda.q8_0.flores32.json",
+   "validation/v2/v2_gemma-2-9b-it.cuda.q8_0.flores11.json"
+  ],
   "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
  },
  "mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
-  "status": "pending-A2",
-  "evidence": null,
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0.flores32.json",
+   "validation/v2/v2_mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0.flores11.json"
+  ],
   "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
  },
  "bggpt-gemma-2-9b-it-v1.0.cuda.q8_0": {
-  "status": "pending-A2",
-  "evidence": null,
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_bggpt-gemma-2-9b-it-v1.0.cuda.q8_0.flores32.json",
+   "validation/v2/v2_bggpt-gemma-2-9b-it-v1.0.cuda.q8_0.flores11.json"
+  ],
   "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
  },
  "qwen2.5-7b.cuda.q8_0": {
-  "status": "pending-A2",
-  "evidence": null,
+  "status": "failed",
+  "evidence": [
+   "validation/v2/v2_qwen2.5-7b.cuda.q8_0.flores32.json"
+  ],
   "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
  },
  "qwen2.5-1.5b.cpu.q4_k_m": {

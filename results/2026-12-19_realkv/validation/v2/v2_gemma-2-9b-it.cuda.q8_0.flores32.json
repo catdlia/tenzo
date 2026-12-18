@@ -1,0 +1,54 @@
+{
+ "label": "gemma-2-9b-it.cuda.q8_0 flores32",
+ "a": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/scores/flores32/gemma-2-9b-it.cuda.q8_0/f16_f16",
+ "b": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/validation/hf_ref/gemma-2-9b-it/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9992013491094869,
+   "passed": true,
+   "window_dNLL": [
+    -0.2911,
+    -0.6086,
+    -0.4188,
+    -0.3515
+   ],
+   "max_abs_window_dNLL": 0.6085572189998629,
+   "mean_abs_dlp": 0.02610015885611509,
+   "max_abs_dlp": 0.3897901499999996,
+   "scored_tokens": 695
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9999885474101425,
+   "passed": true,
+   "window_dNLL": [
+    0.5431,
+    -0.4033,
+    0.4587,
+    -0.6298
+   ],
+   "max_abs_window_dNLL": 0.6298252729999376,
+   "mean_abs_dlp": 0.033734971556983705,
+   "max_abs_dlp": 0.7098517620000004,
+   "scored_tokens": 1167
+  }
+ },
+ "passed": true
+}

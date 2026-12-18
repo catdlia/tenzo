@@ -1,0 +1,43 @@
+{
+ "name": "qwen2.5-7b",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "51900cd0aabcdd5aa19502e32165b7e1e0aec77e",
+ "info": {
+  "model": "Qwen/Qwen2.5-7B",
+  "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+  "model_type": "qwen2",
+  "layers": 28,
+  "heads": 28,
+  "kv_heads": 4,
+  "head_dim": 128,
+  "regime": "legacy",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "bos": [
+  151643
+ ],
+ "ids": {
+  "en": {
+   "file": "flores_qwen_en.ids",
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "windows": 32,
+   "scored_tokens": 5954
+  },
+  "uk": {
+   "file": "flores_qwen_uk.ids",
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "windows": 32,
+   "scored_tokens": 15089
+  }
+ },
+ "max_windows": 4,
+ "elapsed_s": 583.2
+}

@@ -1,0 +1,54 @@
+{
+ "label": "mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0 flores32",
+ "a": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/scores/flores32/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0/f16_f16",
+ "b": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/validation/hf_ref/mamaylm-gemma-2-9b-it-v0.1/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9999523883518706,
+   "passed": true,
+   "window_dNLL": [
+    0.0072,
+    0.2653,
+    -0.2445,
+    -0.1199
+   ],
+   "max_abs_window_dNLL": 0.2652964809999503,
+   "mean_abs_dlp": 0.02258162982302158,
+   "max_abs_dlp": 0.17661909100000095,
+   "scored_tokens": 695
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.000662930499239,
+   "passed": true,
+   "window_dNLL": [
+    -0.6048,
+    1.7412,
+    -0.3683,
+    0.7876
+   ],
+   "max_abs_window_dNLL": 1.7411588739998933,
+   "mean_abs_dlp": 0.02442648185004284,
+   "max_abs_dlp": 1.6167916230000001,
+   "scored_tokens": 1167
+  }
+ },
+ "passed": true
+}

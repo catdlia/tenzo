@@ -1,0 +1,15 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-7B regime=legacy device=cpu device_map=None
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files:  25%|██▌       | 1/4 [01:25<04:17, 85.92s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:25<00:00, 21.48s/it]
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:  64%|██████▍   | 217/339 [00:00<00:00, 2156.35it/s]
+Loading weights: 100%|██████████| 339/339 [00:00<00:00, 2256.12it/s]
+[run] qwen2.5-7b fp en: 4 windows (chunk=4)
+  qwen2.5-7b fp         en   4/4 t=120s
+[run] qwen2.5-7b fp uk: 4 windows (chunk=4)
+  qwen2.5-7b fp         uk   4/4 t=465s
+[tenzo.kv] done qwen2.5-7b in 583.2s

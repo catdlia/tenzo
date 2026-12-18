@@ -1,0 +1,34 @@
+{
+ "label": "bggpt-gemma-2-9b-it-v1.0.cuda.q8_0 flores11",
+ "a": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/scores/flores11/bggpt-gemma-2-9b-it-v1.0.cuda.q8_0/f16_f16",
+ "b": "/home/illia/CLionProjects/tenzo-kvlib/results/2026-12-19_realkv/validation/hf_ref/bggpt-gemma-2-9b-it-v1.0/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "bg": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0010028127730985,
+   "passed": true,
+   "window_dNLL": [
+    0.2671,
+    0.42,
+    1.2161,
+    1.0317
+   ],
+   "max_abs_window_dNLL": 1.2160680919998867,
+   "mean_abs_dlp": 0.022767345279845946,
+   "max_abs_dlp": 0.28785329299999773,
+   "scored_tokens": 1558
+  }
+ },
+ "passed": true
+}
