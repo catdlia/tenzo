@@ -1,0 +1,2 @@
+item,attempt,status,temp_start_c,temp_max_c,freq_min_mhz,freq_expected_mhz,throttled_before,throttled_after,throttled_cur_any,new_sticky_bits,pswpin_delta,pswpout_delta,wall_s,host_busy_s,bench_cpu_s,foreign_cpu,freq_min_all_mhz,loaded_samples
+t06_attn_ablation,1,valid,50.6,58.4,2147.50,2147.5,0x0,0x0,0,0,0,0,484.26,884.210,869.216,0.0077,2147.50,88

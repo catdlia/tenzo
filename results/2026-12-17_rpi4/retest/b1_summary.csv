@@ -1,0 +1,3 @@
+item,status,attempt,load1_before,load1_after,foreign_cpu_mean,foreign_cpu_max,governor,ac_online,temp_c,out_csv,rc
+e2e_fair_tenzo_pp128_retest,valid,1,0.71,3.98,0.0066,0.0066,performance,1,67.2,/bench/results/retest/e2e_fair_tenzo_pp128_retest.csv,0
+e2e_fair_bitnet_pp128_retest,valid,1,0.77,4.24,0.0086,0.0086,performance,1,72.5,/bench/results/retest/e2e_fair_bitnet_pp128_retest.csv,0

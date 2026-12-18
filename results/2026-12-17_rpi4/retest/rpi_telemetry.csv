@@ -1,0 +1,3 @@
+item,attempt,status,temp_start_c,temp_max_c,freq_min_mhz,freq_expected_mhz,throttled_before,throttled_after,throttled_cur_any,new_sticky_bits,pswpin_delta,pswpout_delta,wall_s,host_busy_s,bench_cpu_s,foreign_cpu,freq_min_all_mhz,loaded_samples
+e2e_fair_tenzo_pp128_retest,1,valid,46.7,67.2,2147.50,2147.5,0x0,0x0,0,0,0,0,786.85,2795.960,2775.097,0.0066,2147.50,143
+e2e_fair_bitnet_pp128_retest,1,valid,49.1,72.5,2147.50,2147.5,0x0,0x0,0,0,0,0,1222.38,4739.560,4697.364,0.0086,2147.50,221

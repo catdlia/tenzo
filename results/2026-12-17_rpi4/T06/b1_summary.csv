@@ -1,0 +1,2 @@
+item,status,attempt,load1_before,load1_after,foreign_cpu_mean,foreign_cpu_max,governor,ac_online,temp_c,out_csv,rc
+t06_attn_ablation,valid,1,0.55,2.83,0.0077,0.0077,performance,1,58.4,/bench/results/T06/attn_ablation.csv,0

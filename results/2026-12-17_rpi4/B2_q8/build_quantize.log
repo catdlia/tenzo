@@ -1,0 +1,17 @@
+[  3%] Built target build_info
+[  7%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml.c.o
+[ 10%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-alloc.c.o
+[ 14%] Building CXX object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-backend.cpp.o
+/bin/sh: 1: /usr/bin/clang-18: not found
+/bin/sh: 1: /usr/bin/clang-18: not found
+gmake[3]: *** [3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/build.make:76: 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml.c.o] Error 127
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[3]: *** [3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/build.make:90: 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-alloc.c.o] Error 127
+/bin/sh: 1: /usr/bin/clang++-18: not found
+gmake[3]: *** [3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/build.make:104: 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-backend.cpp.o] Error 127
+[ 17%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-quants.c.o
+/bin/sh: 1: /usr/bin/clang-18: not found
+gmake[3]: *** [3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/build.make:118: 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-quants.c.o] Error 127
+gmake[2]: *** [CMakeFiles/Makefile2:759: 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:1844: 3rdparty/llama.cpp/examples/quantize/CMakeFiles/llama-quantize.dir/rule] Error 2
+gmake: *** [Makefile:663: llama-quantize] Error 2
