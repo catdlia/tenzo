@@ -54,6 +54,8 @@ python scripts/kvlib_h6_belebele.py analyze --dir results/2026-12-18_kvlib/h6/qw
 | R4 EuroLLM-1.7B, `HFRunner` `legacy`, `fp` / `tenzo_int8` / `S3+s4r32`, вікна 0–3 | **побайтово 6/6** у `.venv` (torch 2.13.0, tf 5.14.1) і в системному Python (torch 2.11.0, tf 4.57.6) |
 | R5 B=1 проти layer-major, `fp` і `S3+s4r32` | max \|Δlp\| = 0.0 в обох середовищах |
 
+Усю регресію повторено на фінальному коді пакета (коміт `9083cd6`, після поправки A1): R3 2/2, R4 6/6 + 6/6, R5 0.0 (`regression_final/`).
+
 Контроль: старий `run_h3_flores.py` у системному середовищі відтворює закомічені EuroLLM-рядки побайтово. Файли: `regression/`.
 
 Додатково: `python/tests/test_hf_runner_tiny.py` (крихітні Llama, Qwen2, OLMo2, Mistral зі sliding window, Gemma2, обидва режими): паритет, каузальність, INT8-вікно — PASS.
