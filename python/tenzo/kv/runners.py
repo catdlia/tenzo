@@ -9,6 +9,9 @@ Compute regimes of HFRunner:
           matmuls) are bf16; softmax and log-softmax in fp32. This is what the committed CPU results used.
   fp32    weights and all activations fp32, log-softmax in fp64. Use it on GPUs without bf16 (T4) and for GPU-to-CPU
           comparisons (an fp32 sum over a 150k vocabulary differs between CPU and GPU by about 5e-5 per token).
+  legacy32  diagnostic regime (T53 amendment A4): weights stay bf16 in memory and every Linear casts its weight to fp32 per
+          call (as in legacy), but embeddings, norms and all activations are fp32, log-softmax in fp32. It is the same
+          computation as fp32 on bf16-valued weights, in the memory of legacy: a 7B model needs ~17 GB instead of 31 GB.
 
 `dtype="auto"` picks legacy on CPU and fp32 on CUDA. Scores of the two regimes are not interchangeable.
 """
@@ -45,7 +48,7 @@ class HFRunner:
         self.device = torch.device(device)
         if dtype == "auto":
             dtype = "legacy" if self.device.type == "cpu" and device_map is None else "fp32"
-        assert dtype in ("legacy", "fp32"), dtype
+        assert dtype in ("legacy", "legacy32", "fp32"), dtype
         self.regime = dtype
         if threads:
             torch.set_num_threads(threads)
@@ -53,7 +56,7 @@ class HFRunner:
 
         kw = dict(revision=revision, local_files_only=local_files_only)
         self.config = AutoConfig.from_pretrained(self.model_id, **kw)
-        load_dtype = torch.bfloat16 if dtype == "legacy" else torch.float32
+        load_dtype = torch.float32 if dtype == "fp32" else torch.bfloat16
         log(f"[tenzo.kv] loading {self.model_id} regime={dtype} device={device} device_map={device_map}")
         if device_map is not None:
             kw["device_map"] = device_map
@@ -72,7 +75,9 @@ class HFRunner:
         attach(self.model, self.state)
         self._eager = False
         self._layer_f32: dict = {}
-        if dtype == "legacy":
+        if dtype == "legacy32":
+            self._upcast_non_linear()
+        if dtype in ("legacy", "legacy32"):
             self._install_fp32_linear_cast()
 
         head = self.model.get_output_embeddings()
@@ -80,9 +85,19 @@ class HFRunner:
         bias = getattr(head, "bias", None)
         self.lm_b = bias
         self.logit_softcap = getattr(self.config.get_text_config(), "final_logit_softcapping", None)
-        self.layer_major = dtype == "legacy" and self.config.model_type in LAYER_MAJOR_TYPES
+        self.layer_major = dtype in ("legacy", "legacy32") and self.config.model_type in LAYER_MAJOR_TYPES
 
     # ------------------------------------------------------------ setup
+    def _upcast_non_linear(self) -> None:
+        """legacy32: everything except the Linear weights (embeddings, norms, biases) becomes fp32, so the residual stream
+        and every activation are fp32; the Linear weights stay bf16 and are cast per call."""
+        emb = self.model.get_input_embeddings()
+        emb.weight.data = emb.weight.data.float()  # (tied to lm_head in some models: the head casts its chunks anyway)
+        linear_w = {id(m.weight) for m in self.model.modules() if isinstance(m, torch.nn.Linear)}
+        for p in self.model.parameters():
+            if id(p) not in linear_w and p.dtype != torch.float32:
+                p.data = p.data.float()
+
     def _install_fp32_linear_cast(self) -> None:
         cache = self._layer_f32
         for name, mod in self.model.named_modules():

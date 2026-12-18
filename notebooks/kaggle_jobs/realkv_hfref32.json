@@ -1,0 +1,21 @@
+{
+ "slug": "tenzo-realkv-hfref32",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_realkv_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "qwen2.5-7b",
+    "repo": "Qwen/Qwen2.5-7B",
+    "ids": {
+     "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+     "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+    },
+    "dtype": "legacy32"
+   }
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HFRunner on tiny random models of several architectures (CPU, no downloads).
 
-For each architecture and both compute regimes:
+For each architecture and both compute regimes (plus legacy32, the diagnostic regime of amendment A4, against fp32):
   * without a KV hook the tenzo_kv attention equals HF eager, and layer-major equals one forward per sequence;
   * the attention stays causal (changing the last token leaves earlier log-probs unchanged), with and without a scheme;
   * an INT8 window wider than the sequence makes S3 equal to tenzo_int8 (the alt-mask path picks the right tensors);
@@ -70,6 +70,24 @@ def check(name, regime, model_dir):
     print(f"ok {name:16s} {regime:6s} layer_major={r.layer_major} wide_window_diff={wide:.1e}{extra}", flush=True)
 
 
+def check_legacy32(name, model_dir):
+    """legacy32 is fp32 activations on the same bf16-valued weights: it must agree with the fp32 regime (the models are
+    saved in bf16, so the fp32 regime sees the same weight values), and the bf16-activation legacy must be further away."""
+    seqs = [[1] + torch.randint(3, 200, (n,), generator=torch.Generator().manual_seed(2)).tolist() for n in (47, 70)]
+    out = {}
+    for regime in ("fp32", "legacy32", "legacy"):
+        r = HFRunner(model_dir, device="cpu", dtype=regime, threads=2, local_files_only=True, log=lambda s: None)
+        r.set_scheme("fp")
+        out[regime] = r.score_seqs(seqs)
+        if regime == "legacy32":
+            assert r.model.get_input_embeddings().weight.dtype == torch.float32
+    d32, dleg = max(max_diff(a, b) for a, b in zip(out["fp32"], out["legacy32"])), \
+        max(max_diff(a, b) for a, b in zip(out["fp32"], out["legacy"]))
+    assert d32 < 1e-3, f"{name}: legacy32 differs from fp32 by {d32}"
+    assert d32 < dleg, f"{name}: legacy32 ({d32}) is not closer to fp32 than legacy ({dleg})"
+    print(f"ok {name:16s} legacy32 vs fp32 {d32:.1e}, legacy vs fp32 {dleg:.1e}", flush=True)
+
+
 def main():
     torch.manual_seed(0)
     fails = 0
@@ -84,6 +102,11 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     fails += 1
                     print(f"FAIL {name} {regime}: {type(e).__name__}: {e}", flush=True)
+            try:
+                check_legacy32(name, d)
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print(f"FAIL {name} legacy32: {type(e).__name__}: {e}", flush=True)
     print("transformers", transformers.__version__, "torch", torch.__version__)
     print("RESULT:", "PASS" if not fails else f"FAIL ({fails})")
     sys.exit(1 if fails else 0)

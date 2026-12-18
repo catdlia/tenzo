@@ -251,3 +251,24 @@ tasks.
   GGUF tensor-type audit is recorded. Nothing else changes.
 - **Already observed when this was written:** the Qwen2.5-1.5B Q8_0 and F16 grids are complete and show a collapse with any
   `q4_0` K cache; the point of this row is to see whether the same holds with 4-bit weights, not to re-test it.
+
+# Amendment A4 (18.12 ≈ 19:50 EET; written AFTER the V2-HF result of A2 is known; the rule of A2 is not changed)
+
+- **What was observed (A2, committed).** V2-HF passes for Gemma-2-9B-IT, MamayLM and BgGPT (pooled ratios 0.9992-1.0018) and
+  **fails for Qwen2.5-7B: 0.954 (EN) and 0.963 (UK)**, llama.cpp CUDA `f16/f16` Q8_0 over HF `legacy`; the NLL of llama.cpp is lower
+  in every one of the 8 windows (by 12-52 nats of about 500-1700). By the rule of A2 the Qwen2.5-7B rows are **"V2 failed"**
+  (`validation/v2_status.json`) and are not reported as results. That stays: nothing below turns it into a pass.
+- **Hypothesis (not a result).** The `legacy` reference keeps the residual stream and every activation in bf16; Qwen2.5-7B is known
+  for a few activation channels of very large magnitude, which bf16 (8 bits of mantissa) rounds coarsely; llama.cpp keeps its
+  activations in fp32. Under this reading the reference, not llama.cpp, is the less precise side. The Qwen2.5-1.5B V2 (T4 `fp32`
+  reference, 0.99974/1.00149 with Q8_0 weights, 0.99992/0.99996 with F16 weights) agrees with llama.cpp and does not have this issue.
+- **Diagnostic, exploratory (a Kaggle CPU kernel, no GPU quota).** A new regime `legacy32` of `HFRunner` (weights bf16 in memory and
+  cast to fp32 per call, as in `legacy`; embeddings, norms and all activations fp32; log-softmax fp32): the same computation as the
+  `fp32` regime on bf16-valued weights, but a 7B model fits in ~17 GB of RAM instead of 31 GB. The tiny-model test shows `legacy32`
+  equal to `fp32` to 1.5e-5 per token and `legacy` 2.6e-3 to 4.8e-3 away. It is run on the same windows (0-3, EN and UK, FLORES-32
+  Qwen ids) of Qwen2.5-7B, and compared to the committed llama.cpp CUDA `f16/f16` with the same interval [0.99, 1.01].
+- **How the outcome is used.** Both numbers are reported side by side. The status in `v2_status.json` stays `failed` (the planned
+  reference); the diagnostic is recorded in a separate field. Whether the Qwen2.5-7B rows may be treated as results after a pass
+  of the diagnostic is **the owner's decision**, because the diagnostic reference was chosen after the failure. A fail of the
+  diagnostic too would mean the llama.cpp CUDA numbers of this model are not reliable and the next step is the CPU backend of the
+  same model (a V4 for Qwen2.5-7B), which is then another amendment.

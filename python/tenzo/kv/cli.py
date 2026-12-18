@@ -79,7 +79,7 @@ def main(argv=None) -> int:
     ap.add_argument("--name", default="", help="model name written into score headers")
     ap.add_argument("--revision", default=None)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    ap.add_argument("--dtype", default="auto", choices=["auto", "legacy", "fp32"])
+    ap.add_argument("--dtype", default="auto", choices=["auto", "legacy", "legacy32", "fp32"])
     ap.add_argument("--device-map", default=None, help="e.g. auto, to split one model over several GPUs")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--schemes", required=True, help="comma separated; base is fp")

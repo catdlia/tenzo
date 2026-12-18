@@ -52,7 +52,7 @@ for m in CONFIG["models"]:
     os.makedirs(out, exist_ok=True)
     t1 = time.time()
     try:
-        cmd = [sys.executable, "-m", "tenzo.kv.cli", "--model", m["repo"], "--name", name, "--device", "cpu", "--dtype", "legacy",
+        cmd = [sys.executable, "-m", "tenzo.kv.cli", "--model", m["repo"], "--name", name, "--device", "cpu", "--dtype", m.get("dtype", "legacy"),
                "--threads", "4", "--schemes", "fp", "--out", out, "--max-windows", "4", "--chunk", "4"]
         for lang, p in m["ids"].items():
             cmd += ["--ids", f"{lang}={SRC}/{p}"]
