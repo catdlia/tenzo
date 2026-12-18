@@ -41,3 +41,64 @@ Sections K2 and K3 are committed before any run. Later sections (K5) are appende
   - Both pass: GPU runs may proceed. GPU numbers are reported as matching CPU only within the measured differences.
   - Baseline passes, quantized fails: H5 and H4b may still run, because every arm of each comparison runs on the same device type and regime. The report states that GPU quantized numbers are not interchangeable with CPU ones, with the measured differences.
   - Baseline fails: stop. No H5/H4b/H6 runs until the cause is found.
+
+---
+
+# K5: pre-registration of new experiments
+
+Committed before any score of these models or of Belebele exists (this includes the K3 smoke, which scores Qwen2.5-0.5B on FLORES windows 0–3).
+
+## Common to H5, H4b, H6
+
+- **Code:** `tenzo.kv` at the commit recorded in each run's `meta.json`. Regime `fp32` for every model (T4 for models up to 3B, A100 for 7B in Colab), TF32 off. No score file from the committed `legacy` runs is mixed into a new comparison, except the EuroLLM reference interval that the H4 rule names.
+- **Statistics:** 10,000 paired bootstrap resamples, seed 0 (a fresh generator per corpus), 95% percentile intervals; `rel` pooled (ΣΔ/ΣB).
+- **Primary scheme:** `S3+s4r32`. `tenzo_int8` and `S3V4+s4r32` are reported next to it and carry no verdict.
+- **Scripts:** verdicts of H5 and H4b come from `scripts/analyze_kvlib_h5_h4b.py`, committed with this plan; it imports the committed analysis scripts without editing them. New runs use new model keys (`qwen2.5-0.5b`, `-1.5b`, `-3b`, `-7b`, `olmo-2-1b`, `olmo-2-7b`) in `results/2026-12-18_kvlib/{h5,h4b}/scores/`, never the legacy `qwen` key. A verdict is produced only from complete sets of 32 windows.
+- **Parity checks in `fp32`:** only base-vs-HF-eager and LM-head-vs-model are checks; for quantized schemes both sides of the B=1 comparison are the same code path, so it proves nothing.
+- **Metrics (H5, H4b):** `R` (pp) = rel_UK − rel_EN; `κ_UK` = B_UK/B_EN (base NLL totals); `φ_UK` = N_UK/N_EN; `ratio_lt4` = matched-difficulty UK/EN damage ratio on tokens with base NLL < 4 (`analyze_matched_difficulty.py`, called through a wrapper that only replaces `SETS`); Kitagawa decomposition (`analyze_disparity_decomposition.py`, same way).
+- **Undefined ratio:** `ratio_lt4` exists only if the EN matched damage has a 95% interval above 0. If a model a verdict needs lacks it, that verdict is `inconclusive`.
+- **Data:** FLORES-32 EN/UK, the 32 windows of H3 (ctx budget 1024, no truncation).
+
+## Plan (H5: competence within one tokenizer family)
+
+- **Models:** `Qwen/Qwen2.5-0.5B`, `-1.5B`, `-3B` (Kaggle T4); `-7B` (Colab A100, run by the owner). The four share one `tokenizer.json` (same git blob on the Hub), so all use the committed `flores_qwen_{en,uk}.ids` and `φ_UK` is constant by construction.
+- **Known confound:** 0.5B has head_dim 64; 1.5B, 3B and 7B have 128. Size therefore changes the rotation size and scale overhead at the first step.
+- **Primary verdict** (on 0.5B, 1.5B, 3B; `S3+s4r32`), with conditions:
+  - (a) `κ_UK` decreases strictly: 0.5B > 1.5B > 3B, and κ(0.5B) − κ(3B) has an interval above 0;
+  - (b) `ratio_lt4`(0.5B) − `ratio_lt4`(3B) has an interval above 0;
+  - (c) `ratio_lt4`(1.5B) − `ratio_lt4`(3B) > 0 as a point estimate (both head_dim 128).
+- **Verdicts, in this order:**
+  1. `manipulation_failed`: (a) does not hold (size did not reduce κ, so the question is not tested);
+  2. `competence_within_tokenizer`: (a), (b) and (c) hold;
+  3. `confounded_with_head_dim`: (a) and (b) hold, (c) does not;
+  4. `competence_not_supported`: (a) holds and the interval of the difference in (b) lies entirely below 0;
+  5. `inconclusive`: otherwise.
+- **Reported next to the verdict, with no rule:** `diff_vs_en` (matched UK − EN damage, b < 4) per size and its small-minus-large contrast; `rel` EN and UK of `S3+s4r32` and `tenzo_int8` per size.
+- **7B:** when its scores exist, the same rule is evaluated again with 7B as the largest model (0.5B > 1.5B > 3B > 7B; (b) 0.5B − 7B; (c) 1.5B − 7B) and reported next to the primary verdict, not instead of it. 7B runs on another GPU type; this is stated with the result.
+- **Qwen caveat, reported with every H5 table:** Qwen2.5 has bias in Q/K/V and large outlier K dimensions. In the committed legacy run at 1.5B, `S3+s4r32` costs rel **+22.7% EN** and +54.3% UK (EN matched damage about 0.84 nat/token). Damage that large and language-independent pulls `ratio_lt4` toward 1 at every size, so (b) can fail, or verdict 4 fire, for reasons unrelated to competence. The INT8 penalty alone is about +1.6% EN, +4.1% UK.
+
+## Plan (H4b: English-centric full-precision control)
+
+- **Models:** `allenai/OLMo-2-0425-1B` (Kaggle T4); `allenai/OLMo-2-1124-7B` (Colab A100, owner). Both non-gated.
+- **Data:** FLORES-32 EN/UK tokenized with the model's `tokenizer.json`; BOS = 100257 (`<|endoftext|>`, the tokenizer's `bos_token`; the config has no `bos_token_id`). A window with more than 1023 scored tokens in either language is dropped from both and reported.
+- **Verdict per model** (the H4 rule unchanged, `S3+s4r32`, FLORES-32):
+  - `not_ternary_specific`: `κ_UK >= 2.5` and `ratio_lt4 >= 3.0` and its interval does not overlap EuroLLM-1.7B's `[1.17, 2.41]`;
+  - `ternary_weights`: `κ_UK >= 2.5` and `ratio_lt4 <= 2.0`;
+  - `uninformative_control`: `κ_UK < 2.5`;
+  - `inconclusive`: otherwise.
+- **Regime caveat:** the EuroLLM interval was measured in `legacy`, OLMo in `fp32`. `utter-project/EuroLLM-1.7B` is now gated on the Hub (`gated=auto`), so it is not downloaded anywhere. A sensitivity row in `fp32` is run only from the local copy on the laptop CPU, and only if `MemAvailable >= 10 GB` (MemoryMax 8G); otherwise the skip is recorded. The verdict uses the interval the rule names either way.
+
+## Plan (H6: Belebele, downstream)
+
+- **Data:** `facebook/belebele` (CC-BY-SA-4.0, not gated), `eng_Latn`, `ukr_Cyrl`, `pol_Latn`, `bul_Cyrl`, `ces_Latn`; all 900 questions, aligned across languages by (`link`, `question_number`).
+- **Scoring:** context `P: {flores_passage}\nQ: {question}\nA:` preceded by BOS; each of the four answers is scored as the continuation ` {answer}` by teacher forcing. Context and answer are tokenized **separately** and their ids concatenated, so no token crosses the boundary. Choice = highest **mean** log-probability per answer token. One unpadded forward per (question, answer) sequence, the path that the parity checks cover. KV quantization applies to the whole sequence as the scheme defines it: with sinks 4 and recent 32, the question and `A:` lie mostly inside the INT8 recent window, so mainly the passage is quantized. A question whose longest sequence exceeds 1024 tokens in any language is dropped in all and counted. Belebele is loaded from the Hub at run time and its text is not stored in the repository.
+- **Schemes:** `fp`, `S3+s4r32` (primary), `S3V4+s4r32`.
+- **Models:** `Qwen/Qwen2.5-1.5B`. EuroLLM-1.7B is skipped: gated on the Hub, and 3 600 sequences per language and scheme are not feasible on the laptop CPU. BitNet golden only if time remains.
+- **Metric:** accuracy `acc(L, s)`; drop `Δ_L = acc(L, fp) − acc(L, s)`; disparity `G = Δ_UK − Δ_EN` in pp, paired bootstrap over questions (all languages and schemes resampled together).
+- **Verdict per model, `S3+s4r32`:**
+  - `uninformative_at_chance`: the lower bound of the base accuracy interval is <= 25% in EN or in UK;
+  - `disparity_confirmed`: otherwise, `G > 0` with its interval above 0;
+  - `reverse`: otherwise, `G < 0` with its interval below 0;
+  - `inconclusive`: otherwise.
+- `pl`, `bg`, `cs` are descriptive.
+- **Smoke:** 20 questions per language on CPU to test the harness; its numbers are not reported as results.
