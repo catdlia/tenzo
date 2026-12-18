@@ -124,3 +124,21 @@ Committed before any score of these models or of Belebele exists (this includes 
 # Amendment A2 (before any H6 score)
 
 The K3 outcome "baseline passes, quantized fails" names H5 and H4b but not H6; this was an omission. H6 has the same structure (every arm of every comparison runs on the same T4 type in the same regime), so it proceeds under the same condition, and its GPU numbers are not claimed to reproduce on another device. No replicate is run for H6: chaotic flips of single answers are part of the question-level variance that the bootstrap resamples.
+
+---
+
+# Amendment A3 (H6 on Qwen2.5-7B; committed before any H6 score of this model)
+
+**Order of events, stated so the amendment can be judged.** (1) The H5/H4b runs of Qwen2.5-7B and OLMo-2-1124-7B on FLORES-32 (C1, commits after `88de7de`) were already scored and analysed when A3 was written; they show how `S3+s4r32` behaves on this model, and A3 was not shaped by them (the languages, schemes and the rule below follow the owner's instruction and the unchanged H6 rule). (2) The only H6 run of this model before A3 is a **20-question cost probe**; its accuracies were scrubbed from the output (`kvlib_h6_belebele.py` prints them, the job script removes them) and are not used for anything. Its timing is in `h6/probe_qwen2.5-7b/timing.txt`.
+
+**Model, regime, device.** `Qwen/Qwen2.5-7B`, regime `fp32` (weights and activations fp32, log-softmax fp64, TF32 off), Colab **A100-SXM4-40GB** (the same device as the 7B runs of H5/H4b). Code: `tenzo.kv` and `scripts/kvlib_h6_belebele.py` at `96ac7565b2005e7ccac67efd6de928f50328fe6a` (neither file differs between that commit and `cc5530a`, the commit of the 1.5B run). All 900 questions, none dropped except by the 1 024-token rule of K5 (decided from all five languages, as before). No replicate (A2).
+
+**Languages and schemes.**
+- Scored: `en`, `uk`; schemes `fp`, `S3+s4r32` (primary), `S3V4+s4r32` (descriptive, no verdict), in this order, so the registered comparison is complete first.
+- **Not scored: `pl`, `bg`, `cs`.** They are descriptive and the full set would exceed the 15-unit budget set for this run (about 20 more units; not measured for these languages, which have their own token lengths). They can be added by a later amendment committed before their scores.
+
+**Verdict rule: unchanged** from K5 (`S3+s4r32`, paired bootstrap over questions, 10 000 resamples, seed 0): `uninformative_at_chance` if the lower bound of the base accuracy interval is <= 25% in EN or in UK; else `disparity_confirmed` if `G = Δ_UK − Δ_EN > 0` with its interval above 0; else `reverse` if `G < 0` with its interval below 0; else `inconclusive`. Nothing may be said about H6 on 7B if either base lower bound is <= 25%.
+
+**Measured cost (20-question probe, same device, same code).** Steady-state seconds per 20 questions (80 sequences): EN 11 (`fp`) and 12 (`S3+s4r32`); UK 23 (`fp`) and 24 (`S3+s4r32`); the two language orders agree within 1 s. For 900 questions (x45): EN 495 s and 540 s, UK 1 035 s and 1 080 s, so the registered part (`fp`, `S3+s4r32`, EN and UK) takes about 3 150 s, and with `S3V4+s4r32` (assumed to cost like `S3+s4r32`) about 4 770 s, plus about 100 s of loading. At the measured rate of 9.59 units/h on this device: **about 8.7 units for the registered part and about 13 units with `S3V4+s4r32`**. The first 20 questions may not be representative of the length of all 900, so the uncertainty is put at +-30%.
+
+**Stop rule.** If the run exceeds twice the estimate (about 26 units, or 2.7 h), it is stopped and what exists is reported as incomplete; no verdict from incomplete sets.

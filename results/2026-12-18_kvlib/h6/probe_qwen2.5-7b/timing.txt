@@ -1,0 +1,14 @@
+# H6 cost probe, Qwen/Qwen2.5-7B, fp32, NVIDIA A100-SXM4-40GB (Colab), tenzo.kv pin 96ac7565b2005e7ccac67efd6de928f50328fe6a
+# 20 questions = 80 sequences per (scheme, language); `t` is seconds since process start (includes data and model loading).
+# Accuracies were scrubbed from the output (smoke run, not a result). Run on 2026-12-18 16:50-16:53 UTC.
+# ORDER=en,uk
+fp en t=39s (first cell: includes loading, parity check, warm-up)
+fp uk t=62s
+S3+s4r32 en t=74s
+S3+s4r32 uk t=98s
+# ORDER=uk,en
+fp uk t=47s (first cell: includes loading, parity check, warm-up)
+fp en t=58s
+S3+s4r32 uk t=82s
+S3+s4r32 en t=94s
+# steady-state seconds per 20 questions (differences of consecutive t): en fp 11, en S3+s4r32 12 (both orders), uk fp 23, uk S3+s4r32 24 (both orders)
