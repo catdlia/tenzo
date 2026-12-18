@@ -60,5 +60,10 @@
   "status": "n/a-exploratory",
   "evidence": null,
   "rule": "PLAN.md amendment A3: Q4_K_M weights are lossy by design, no HF reference; exploratory row, verdicts not counted"
+ },
+ "qwen2.5-1.5b-iq4nl.cpu.q8_0": {
+  "status": "n/a-exploratory",
+  "evidence": null,
+  "rule": "PLAN.md amendment A5: exploratory iq4_nl row, no verdict rules, V2 does not apply"
  }
 }

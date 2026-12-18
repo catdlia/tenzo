@@ -272,3 +272,21 @@ tasks.
   of the diagnostic is **the owner's decision**, because the diagnostic reference was chosen after the failure. A fail of the
   diagnostic too would mean the llama.cpp CUDA numbers of this model are not reliable and the next step is the CPU backend of the
   same model (a V4 for Qwen2.5-7B), which is then another amendment.
+
+# Amendment A5 (18.12 ≈ 21:00 EET; written before any `iq4_nl` score exists)
+
+- **What.** Section 4 already lists `iq4_nl/iq4_nl` as exploratory ("only if time is left", no verdict). This amendment fixes the
+  exact configurations, the place and the labelling. Qwen2.5-1.5B (name `qwen2.5-1.5b-iq4nl`, so that the directory of the main grid
+  is not shared), **Q8_0 weights** converted straight from the HF checkpoint by the pinned commit (the weight type of the main
+  grid), FLORES-32 EN/UK windows, llama.cpp CPU backend on a **Kaggle CPU kernel** (no GPU quota; `iq4_nl` has no CUDA
+  flash-attention kernel), 4 threads. KV configurations: `f16/f16` (the base of this kernel; it also repeats the base of the main
+  grid on another CPU), `iq4_nl/iq4_nl`, `iq4_nl/f16` (K only), `f16/iq4_nl` (V only), `iq4_nl/q8_0` (V protected), `q8_0/iq4_nl`
+  (K protected). Bits for the memory axis: `iq4_nl` 4.5 (same 32-element block and the same bytes as `q4_0`).
+- **Why.** `q4_0` is a uniform 4-bit grid per 32-element block; `iq4_nl` is a non-uniform 4-bit grid with the same block and the
+  same memory. It bears on the headline of this report (a `q4_0` K cache collapses Qwen2.5): whether a non-uniform grid of equal
+  size avoids it. It is a question about the type, not a hypothesis P1-P5.
+- **Rules.** None. The statistics of section 5 (relative loss per language, R, paired bootstrap over windows) are computed; the
+  rules P1-P4 of section 6 are not defined for this run (their `q8_0/q8_0`, `q4_0/*` configurations are absent), so no verdict is
+  produced; V2 does not apply (`n/a-exploratory`); V1 and the tensor audit are run. Nothing in the main grid changes.
+- **Already observed when this was written:** the collapse with a `q4_0` K cache on Qwen2.5-1.5B (Q8_0, F16 and Q4_K_M weights) and on
+  Qwen2.5-7B; `q5_1` K on Qwen2.5-7B also degrades (+39 % EN, +93 % UK).
