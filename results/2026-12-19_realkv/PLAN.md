@@ -210,3 +210,27 @@ tasks.
 - **CPU part of the CUDA build.** `GGML_NATIVE=OFF` with AVX2, FMA, F16C, BMI2 (a Kaggle host may differ from the build host). The
   CPU arm of V4 and V3-on-CUDA is the same binary started with `CUDA_VISIBLE_DEVICES` empty, so that no operation is offloaded.
   Its numbers are labelled `cpu-avx2-kaggle` and are not mixed with the laptop's `-march=native` numbers.
+
+---
+
+# Amendment A2 (18.12 evening; written after the Kaggle `pair` kernel scored the 7-9B models, before any HF-reference score of these models exists)
+
+- **Why.** Section 7 defines V2 (base against HF) for the two small models only, and V4 (CUDA against CPU) for Gemma-2-9B-IT only.
+  The scores of MamayLM, BgGPT, Gemma-2-9B-IT and Qwen2.5-7B (CUDA, T4, Q8_0 weights) were produced with V1 (vocabulary), the
+  identical GGUF tensor signature of the three Gemma models, and V4 for Gemma-2-9B-IT; none of the four has a base-against-HF check,
+  and Qwen2.5-7B has no V4 either. The sentence "no llama.cpp number is reported as a result if the V2 of its model has not passed"
+  therefore has no test for them. The scores exist; the amendment fixes the test they must pass before any of their numbers is
+  reported as a result. It cannot change a rule of section 6, and it adds no configuration.
+- **V2-HF for the four Kaggle models.** `fp` of the simulator in the `legacy` regime (bf16 weights; the fp32 regime of a 9B model
+  needs 37 GB and does not fit the 31 GB RAM of a Kaggle CPU kernel, nor the 2x15 GB of the GPUs), CPU, the model's own ids files
+  (FLORES-32 EN and UK, windows 0-3; for the three Gemma models also the flores11 BG windows 0-3). Pass: the pooled NLL ratio
+  llama.cpp CUDA `f16/f16` (the committed scores of the `pair` kernel) over HF, per language, in **[0.99, 1.01]** (the loose
+  rule, as for Q8_0 weights, because the reference regime is `legacy`). The rows of a model that fails are kept in the repository
+  and labelled "V2 failed"; they are not reported as results.
+- **Cost.** A Kaggle CPU kernel (no GPU quota). Nothing else changes: the grid, the rules P1-P5 and the statistics are those of
+  sections 4-6.
+- **Already observed when this was written** (so that the order of events is on record): the grid of the Kaggle pair kernel
+  finished (all models, all 7 configurations + q5_1), V1 passed for all four models, V4 passed for Gemma-2-9B-IT
+  (pooled ratios 0.99994 EN, 1.00084 UK), and the preview of the analysis shows, for **both Qwen2.5 models**, a collapse of the
+  quality with a q4_0 K cache (+140-150 % NLL on EN); this is what the plan's rules will evaluate, and the reason for this
+  amendment is not that result but the missing test described above.
