@@ -182,16 +182,28 @@ def read_ids(path, ws):
 
 
 def tokens():
+    """Rule 2 of T54: every row names engine, backend, weight type and regime of both sides."""
+    sets = {
+        "qwen2.5-7b, windows 0-3": (dict(llama=R / "scores/flores32/qwen2.5-7b.cuda.q8_0/f16_f16", legacy=R / "validation/hf_ref/qwen2.5-7b/fp",
+                                         l32=R / "validation/hf_ref_a4/qwen2.5-7b/fp"), range(4),
+                                    dict(llama="llama.cpp CUDA(T4) Q8_0 f16/f16", legacy="HF legacy bf16 CPU", l32="HF legacy32 CPU")),
+        "qwen2.5-1.5b Q8_0, windows 0-3": (dict(llama=R / "scores/flores32/qwen2.5-1.5b.cpu.q8_0/f16_f16", legacy=H3 / "scores/qwen/fp", l32=H5 / "qwen2.5-1.5b/fp"),
+                                           range(4), dict(llama="llama.cpp CPU Q8_0 f16/f16", legacy="HF legacy bf16 CPU", l32="HF fp32 CUDA(T4)")),
+        "qwen2.5-1.5b Q8_0, windows 0-31": (dict(llama=R / "scores/flores32/qwen2.5-1.5b.cpu.q8_0/f16_f16", legacy=H3 / "scores/qwen/fp", l32=H5 / "qwen2.5-1.5b/fp"),
+                                            range(32), dict(llama="llama.cpp CPU Q8_0 f16/f16", legacy="HF legacy bf16 CPU", l32="HF fp32 CUDA(T4)")),
+        "qwen2.5-1.5b F16, windows 0-31": (dict(llama=R / "scores/flores32/qwen2.5-1.5b.cpu.f16/f16_f16", legacy=H3 / "scores/qwen/fp", l32=H5 / "qwen2.5-1.5b/fp"),
+                                           range(32), dict(llama="llama.cpp CPU F16 f16/f16", legacy="HF legacy bf16 CPU", l32="HF fp32 CUDA(T4)")),
+    }
     out = {}
-    q7 = dict(llama=R / "scores/flores32/qwen2.5-7b.cuda.q8_0/f16_f16", legacy=R / "validation/hf_ref/qwen2.5-7b/fp", l32=R / "validation/hf_ref_a4/qwen2.5-7b/fp")
-    q15 = dict(llama=R / "scores/flores32/qwen2.5-1.5b.cpu.f16/f16_f16", legacy=H3 / "scores/qwen/fp", l32=H5 / "qwen2.5-1.5b/fp")
-    for tag, s, ws in (("qwen2.5-7b, windows 0-3", q7, range(4)), ("qwen2.5-1.5b F16, windows 0-31", q15, range(32))):
+    for tag, (s, ws, lab) in sets.items():
         ws = list(ws)
         for lg in LANGS:
             ids = read_ids(H3 / f"flores_qwen_{lg}.ids", ws)
             lp = {k: lps(s[k], lg, ws) for k in s}
             for pair, (a, b) in {"llama_vs_legacy": ("llama", "legacy"), "llama_vs_fp32like": ("llama", "l32"), "legacy_vs_fp32like": ("legacy", "l32")}.items():
-                out.setdefault(tag, {}).setdefault(lg, {})[pair] = token_stats(lp[a], lp[b], ids)
+                st = token_stats(lp[a], lp[b], ids)
+                st["a"], st["b"] = lab[a], lab[b]
+                out.setdefault(tag, {}).setdefault(lg, {})[pair] = st
     return out
 
 
@@ -268,18 +280,33 @@ def md_tables(v2, tri, tok, sens):
         sh = "" if r["explained_share"] is None else f"{100 * r['explained_share']:.0f}%"
         L.append(f"| {r['model']} | {r['windows']} | {r['lang']} | {r['llama']} | {r['fp32like']} | {r['llama_over_legacy']:.5f} | {r['fp32like_over_legacy']:.5f} | "
                  f"{r['llama_over_fp32like']:.5f} | {r['legacy_over_fp32like_pct']:+.2f} | {sh} |")
-    L += ["", "## 3. Token level", ""]
+    L += ["", "## 3. Token level (Delta = NLL_a - NLL_b per token; a, b named in every line)", ""]
     for tag, d in tok.items():
         for lg, pairs in d.items():
             for pn, s in pairs.items():
-                L.append(f"- **{tag}, {lg}, {pn}**: {s['tokens']} tokens; r(lp)={s['pearson_lp']:.5f}; mean(NLL_a-NLL_b)={s['mean_delta']:+.4f}; "
-                         f"mean|d|={s['mean_abs_delta']:.4f}; p95|d|={s['p95_abs_delta']:.3f}; max|d|={s['max_abs_delta']:.2f}; |d|>0.1: {100 * s['share_gt_0_1']:.1f}%; "
-                         f"|d|>0.5: {100 * s['share_gt_0_5']:.1f}%; |d|>1: {100 * s['share_gt_1']:.1f}%; positive d: {100 * s['share_positive_delta']:.0f}%; "
-                         f"top-5% tokens carry {100 * s['top5pct_share_of_abs']:.0f}% of sum|d|")
-    L += ["", "## 4. Do the verdicts of Qwen2.5-7B depend on the base?", ""]
+                bp = s["by_position"]
+                L.append(f"- **{tag}, {lg}**: a = {s['a']}; b = {s['b']}: {s['tokens']} tokens; r(lp)={s['pearson_lp']:.5f}; mean(Delta)={s['mean_delta']:+.4f}; "
+                         f"mean|Delta|={s['mean_abs_delta']:.4f}; p95|Delta|={s['p95_abs_delta']:.3f}; max|Delta|={s['max_abs_delta']:.2f}; |Delta|>0.1: {100 * s['share_gt_0_1']:.1f}%; "
+                         f"|Delta|>0.5: {100 * s['share_gt_0_5']:.1f}%; |Delta|>1: {100 * s['share_gt_1']:.1f}%; Delta>0: {100 * s['share_positive_delta']:.0f}%; "
+                         f"top-5% tokens carry {100 * s['top5pct_share_of_abs']:.0f}% of sum|Delta|; mean Delta by scored index: "
+                         + ", ".join(f"{k.replace('pos ', '')}: {v['mean_delta']:+.3f}" for k, v in bp.items()))
+    L += ["", "Largest deviations (window, scored index, token id, lp_a, lp_b) of the two 7B comparisons that matter:", ""]
+    for lg in LANGS:
+        for pn in ("llama_vs_legacy", "legacy_vs_fp32like"):
+            s = tok["qwen2.5-7b, windows 0-3"][lg][pn]
+            L.append(f"- 7B {lg} {pn} (a = {s['a']}; b = {s['b']}): " + "; ".join(
+                f"w{t['window']} i{t['scored_index']} id{t['token_id']} {t['lp_a']}/{t['lp_b']}" for t in s["top10"][:5]))
+    L += ["", "## 4. Do the verdicts P1-P4 of Qwen2.5-7B depend on the base? (P5 does not apply: the 7B is in no pair)", "",
+          "Engine of every configuration: llama.cpp CUDA(T4), Q8_0 weights, FLORES-32 EN/UK, 32 windows. Only the base NLL in the denominator and in the "
+          "difference is replaced, by rho x (llama.cpp base NLL), rho from windows 0-3 and assumed uniform.", ""]
     for sn, o in sens["scenarios"].items():
         L.append(f"- **{sn}** (rho EN {o['rho']['en']:.5f}, UK {o['rho']['uk']:.5f}): " + "; ".join(
-            f"{k} {o[k]['verdict']}" for k in ("P1", "P2", "P3", "P4") if k in o))
+            f"{k} {o[k]['verdict']} (R CI [{o[k]['R_ci'][0]:.3f}, {o[k]['R_ci'][1]:.3f}] pp)" if k in ("P1", "P2") else
+            f"{k} {o[k]['verdict']} (dR CI [{o[k]['dR_ci'][0]:.1f}, {o[k]['dR_ci'][1]:.1f}] pp)" for k in ("P1", "P2", "P3", "P4") if k in o))
+    L += ["", "Reading: with the HF legacy base `f16/f16` itself would have rel -4.6% (EN) and -3.7% (UK), because the legacy base NLL is 4.8% / 3.9% higher; "
+          "P1 then flips to refuted through the EN-UK difference of that gap (about 0.9 pp), a reference artefact and a mix of regimes that rule 2 forbids, "
+          "not a KV effect. With the legacy32 base (the same regime as llama.cpp up to the weights) no verdict changes; the upper end of the P1 interval "
+          "moves from 0.095 to 0.172 pp against the threshold 0.2 pp, i.e. the P1 verdict of the 7B is within the base disagreement of four windows."]
     return "\n".join(L) + "\n"
 
 

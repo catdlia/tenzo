@@ -291,7 +291,7 @@ tasks.
 - **Already observed when this was written:** the collapse with a `q4_0` K cache on Qwen2.5-1.5B (Q8_0, F16 and Q4_K_M weights) and on
   Qwen2.5-7B; `q5_1` K on Qwen2.5-7B also degrades (+39 % EN, +93 % UK).
 
-# Amendment A6 (19.12 00:57 EET, committed 00:59, before the kernel started at ≈ 01:00; written AFTER the V2-HF failure (A2) and the A4 diagnostic of Qwen2.5-7B are known; before any CPU-backend score of this model exists)
+# Amendment A6 (19.12 00:57 EET, committed 00:58, before the kernel started at ≈ 01:00; written AFTER the V2-HF failure (A2) and the A4 diagnostic of Qwen2.5-7B are known; before any CPU-backend score of this model exists)
 
 - **Where this comes from.** Task T54, block B0 (`results/2026-12-19_ggmlbridge/`): the owner asked for a breakdown of the V2 failure of
   Qwen2.5-7B. B0 is an analysis of the committed files (script `scripts/ggmlbridge_b0.py`, outputs under
