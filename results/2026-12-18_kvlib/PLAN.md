@@ -118,3 +118,9 @@ Committed before any score of these models or of Belebele exists (this includes 
 **Rerun.** The smoke is repeated on both devices with the K3 tolerances unchanged, and the K3 outcome table applies to the rerun. The first smoke stays on record as failed.
 
 **Numerical replicate (H5, H4b; descriptive, no rule).** Because a quantized window NLL is not stable to 1e-6 noise, each H5 and H4b model is scored a second time (`fp` and `S3+s4r32`) with the input embeddings multiplied by `1 + 1e-6·N(0,1)` (seed 1), in `{h5,h4b}/replicate/`. The analysis script reports the verdict computed on the replicate next to the primary one. The primary verdict uses only the unperturbed run; if the two disagree, the report says so and the verdict is called unstable.
+
+---
+
+# Amendment A2 (before any H6 score)
+
+The K3 outcome "baseline passes, quantized fails" names H5 and H4b but not H6; this was an omission. H6 has the same structure (every arm of every comparison runs on the same T4 type in the same regime), so it proceeds under the same condition, and its GPU numbers are not claimed to reproduce on another device. No replicate is run for H6: chaotic flips of single answers are part of the question-level variance that the bootstrap resamples.
