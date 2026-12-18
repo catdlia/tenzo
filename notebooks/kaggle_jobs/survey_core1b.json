@@ -1,15 +1,17 @@
 {
- "slug": "catdlia/tenzo-survey-core1b",
- "title": "tenzo-survey-core1b",
- "accelerator": "nvidiaTeslaT4",
- "enable_gpu": true,
- "enable_internet": true,
- "dataset_sources": ["catdlia/tenzo-eval-texts"],
- "kernel_sources": ["catdlia/tenzo-realkv-build"],
+ "slug": "tenzo-survey-core1b",
+ "timeout_s": 7200,
+ "gpu": true,
+ "parallel": false,
+ "template": "notebooks/kaggle_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
  "config": {
-  "parallel": false,
   "mode": "cuda",
-  "hf_secret": false,
   "llama_tag": "v1.2.0",
   "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
   "models": [
