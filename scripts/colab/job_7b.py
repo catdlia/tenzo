@@ -14,6 +14,10 @@ STAGE (environment variable):
   c3       EuroLLM-1.7B fp32 sensitivity row (T4), model dir /content/eurollm-1.7b uploaded beforehand; foreground
   pack_c3  zip that result to /content/tenzo_kv_c3.zip
   pack     zip the 4 result directories to /content/tenzo_kv_7b.zip and print its sha256
+  h6measure  H6 cost probe, <= 20 questions, ORDER=<langs> (accuracies scrubbed from the output)
+  h6meta   print the fields of the probe's meta file that carry no accuracy (dataset/model revision, versions, GPU)
+  h6       full H6 run in the background: H6_LANGS=<langs> H6_SCHEMES=<schemes>
+  pack_h6  zip results/2026-12-18_kvlib/h6/qwen2.5-7b to /content/tenzo_kv_h6.zip and print its sha256
 DRY=1 only prints the commands (used to test this file locally).
 """
 import hashlib
@@ -143,6 +147,22 @@ def stage_h6measure():
     sh(h6_cmd(out, langs, "fp,S3+s4r32", ["--limit", "20"]), env=ENV, cwd=ROOT, scrub=r"\s*acc=\S+")
 
 
+def stage_h6meta():
+    """Dataset/model revision and software versions of the probe run; no accuracy is stored in a meta file."""
+    langs = os.environ.get("ORDER", "en,uk")
+    path = f"/content/measure_h6_{langs.replace(',', '_')}/meta_{langs.replace(',', '_')}.json"
+    if DRY:
+        print("would read", path)
+        return
+    m = json.load(open(path))
+    info = m["info"]
+    print("META", json.dumps(dict(
+        dataset_revision=m["dataset_revision"], questions_probe=m["questions"], dropped_too_long=len(m["dropped_too_long"]),
+        parity=m["parity_max_abs_dlp"], model_revision=info.get("revision"), torch=info.get("torch"),
+        transformers=info.get("transformers"), cuda=info.get("cuda"), tf32=info.get("tf32"), regime=info.get("regime"),
+        gpus=info.get("gpus"), commit=m["commit"])))
+
+
 def stage_h6():
     """Full H6 run as registered in amendment A3 (languages and schemes from the environment); background."""
     langs, schemes = os.environ["H6_LANGS"], os.environ["H6_SCHEMES"]
@@ -184,7 +204,7 @@ def stage_pack_c3():
         print("sha256", hashlib.sha256(open("/content/tenzo_kv_c3.zip", "rb").read()).hexdigest())
 
 
-STAGES = dict(h6measure=stage_h6measure, h6=stage_h6, pack_h6=stage_pack_h6, c3=stage_c3, pack_c3=stage_pack_c3, setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
+STAGES = dict(h6measure=stage_h6measure, h6meta=stage_h6meta, h6=stage_h6, pack_h6=stage_pack_h6, c3=stage_c3, pack_c3=stage_pack_c3, setup=stage_setup, measure=stage_measure, h5=lambda: stage_run("qwen"), h4b=lambda: stage_run("olmo"),
               poll=stage_poll, pack=stage_pack)
 
 if __name__ == "__main__" or "get_ipython" in globals():      # `colab exec` runs the file as a cell
