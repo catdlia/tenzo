@@ -1,0 +1,46 @@
+{
+ "label": "V4 descriptive gemma-2-9b-it: q4_0/q4_0 CUDA against CPU (no gate)",
+ "a": "/kaggle/working/validation/v4/gemma-2-9b-it.cuda/q4_0_q4_0",
+ "b": "/kaggle/working/validation/v4/gemma-2-9b-it.cpu/q4_0_q4_0",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.0,
+   10.0
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.999870479348718,
+   "passed": true,
+   "window_dNLL": [
+    2.0509,
+    -2.1881
+   ],
+   "max_abs_window_dNLL": 2.188062585000125,
+   "mean_abs_dlp": 0.06573627933641979,
+   "max_abs_dlp": 0.4576710110000004,
+   "scored_tokens": 324
+  },
+  "uk": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9999655774092523,
+   "passed": true,
+   "window_dNLL": [
+    -0.8775,
+    0.8298
+   ],
+   "max_abs_window_dNLL": 0.8775430339999275,
+   "mean_abs_dlp": 0.06657701860578664,
+   "max_abs_dlp": 0.57267662,
+   "scored_tokens": 553
+  }
+ },
+ "passed": true
+}

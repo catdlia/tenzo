@@ -1,0 +1,46 @@
+{
+ "label": "V4 gemma-2-9b-it: CUDA f16/f16 against the CPU path (avx2) on the same machine",
+ "a": "/kaggle/working/validation/v4/gemma-2-9b-it.cuda/f16_f16",
+ "b": "/kaggle/working/validation/v4/gemma-2-9b-it.cpu/f16_f16",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9999370154899019,
+   "passed": true,
+   "window_dNLL": [
+    -0.2291,
+    0.1625
+   ],
+   "max_abs_window_dNLL": 0.22912098799997693,
+   "mean_abs_dlp": 0.019096014200617288,
+   "max_abs_dlp": 0.16494495700000122,
+   "scored_tokens": 324
+  },
+  "uk": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 1.0008360027067456,
+   "passed": true,
+   "window_dNLL": [
+    0.9967,
+    0.1601
+   ],
+   "max_abs_window_dNLL": 0.9966558800001621,
+   "mean_abs_dlp": 0.021146717842676303,
+   "max_abs_dlp": 0.18759213000000008,
+   "scored_tokens": 553
+  }
+ },
+ "passed": true
+}
