@@ -7,12 +7,12 @@
 | Блок | Стан |
 |---|---|
 | R0 підготовка | зроблено, §2 |
-| R1 хвости T54 | R1.2, R1.3 зроблено (§7); R1.1 у черзі ноута |
+| R1 хвости T54 | R1.2, R1.3 зроблено (§7); R1.1 (хаос-перевірка) **не запущено**: скрипт і `perturb_embeddings` готові, чекає на ноут (§10) |
 | R2 llama.cpp + скорер | CPU-збірка і скорер зроблено; CUDA-збірка на Kaggle готова (§3) |
 | R3 план | закомічено (`5cf5f46`), поправка A1 (`ec000ac`) |
 | R4 валідація V1–V3 | V1 PASS (Qwen, EuroLLM), V2 (Q8_0) PASS, V3 PASS, §4 |
-| R5 малі моделі, CPU | сітка Qwen2.5-1.5B рахується (запущена 16:37), далі EuroLLM-1.7B |
-| R6 Kaggle (пара, 7B) | ядро `tenzo-realkv-pair` запущено о 17:04 EET (4 години — стеля), §6 |
+| R5 малі моделі, CPU | **Qwen2.5-1.5B: 4 з 7 конфігурацій готові** (f16/f16, q8_0/q8_0, q4_0/q4_0, q4_0/f16; EN і UK, по 32 вікна); зупинено о 17:27 через ребут ноута; EuroLLM-1.7B не починалась. Вердикти не рахувались (сітка неповна), §10 |
+| R6 Kaggle (пара, 7B) | ядро `tenzo-realkv-pair` (17:04 EET, стеля 4 год) і CPU-ядро `tenzo-realkv-cpu-f16` (17:15, стеля 6 год: V2 з F16-вагами + репліка) **рахуються на Kaggle, ребут ноута їх не зачіпає**; результатів ще не забрано, §10 |
 
 ## 2. R0: умови і джерела
 
@@ -84,3 +84,37 @@
 - Будь-які числа llama.cpp моделі, для якої V2 не пройшла (зараз V2 пройшла для Q8_0 на Qwen і EuroLLM; F16-вага не перевірена).
 - Що NLL цього прогону описує генерацію токен за токеном (див. §3: шлях префілу).
 - Вердикти поза правилами плану, на неповних даних, за per-window порівняннями; «q4_0 шкодить українській», якщо CI R містить 0; причинність компетентності поза парами з тим самим токенізатором; що CUDA-числа тотожні CPU; будь-що про задачі.
+
+## 10. Що лишилось (стан на ребут ноута, 18.12 17:27 EET)
+
+**Зроблено і в git (`claude/2026-12-19-realkv`, запушено):** план і поправка A1, скорер і CPU-збірка, V1 (Qwen, EuroLLM), V2 з Q8_0-вагами (Qwen, EuroLLM), V3, ids для сімейства Gemma, `meta.json` (R0), скрипти аналізу/таблиць/рисунка, бекенд `llamacpp` у `tenzo.kv` (R8, тест на крихітній моделі), ядра Kaggle (збірка, пара, CPU-F16), хаос-скрипт.
+
+**Qwen2.5-1.5B, CPU, Q8_0-ваги, FLORES-32 (`scores/flores32/qwen2.5-1.5b.cpu.q8_0/`):** готові `f16/f16`, `q8_0/q8_0`, `q4_0/q4_0`, `q4_0/f16`, кожна для EN і UK (усі файли по 32 вікна, перевірено). Скорер зупинено сигналом TERM о 17:27 одразу після запису `q4_0_f16_uk.txt`; файли пишуться атомарно (`.tmp` + rename), `.tmp` не лишилось, жодного частково записаного файла немає. Не пораховано: `f16/q4_0`, `q4_0/q8_0`, `q8_0/q4_0`. Вердикти P1–P4 для цієї моделі **не оголошено**: правила — лише на повних даних (`verdict.json` і `table_realkv.csv` у репозиторій не записувались).
+
+**Дозапуск решти Qwen (≈ 30 хв на вільному ноуті; ті самі 6 потоків і той самий коміт llama.cpp — інакше `analyze_realkv.py` відхилить заголовки):**
+
+```
+cd /home/illia/CLionProjects/tenzo-kvlib
+systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0 ~/tenzo-refs/llamacpp-build-cpu/llamacpp_score \
+  --model ~/tenzo-refs/gguf/qwen2.5-1.5b-q8_0.gguf --name qwen2.5-1.5b --wtype Q8_0 --backend cpu \
+  --out results/2026-12-19_realkv/scores/flores32/qwen2.5-1.5b.cpu.q8_0 \
+  --ids en=results/2026-11-24_agent2/H3/flores_qwen_en.ids --ids uk=results/2026-11-24_agent2/H3/flores_qwen_uk.ids \
+  --kv f16/q4_0,q4_0/q8_0,q8_0/q4_0 --threads 6 2> /tmp/grid_qwen_rest.log
+```
+Скорер не вміє дописувати/пропускати вже готові файли, тому `--kv` містить лише три конфігурації, що лишились.
+
+**EuroLLM-1.7B (Q8_0, CPU):** не починалась (≈ 1.2 год). Q8_0-GGUF лежав у `/dev/shm`, після ребуту його немає; на диску для нього місця немає (вільно 1.6 GB, §8 п. 8). Відновити в `/dev/shm`: `python ~/tenzo-refs/llama.cpp/convert_hf_to_gguf.py ~/tenzo-refs/hf/eurollm-1.7b --outtype q8_0 --outfile /dev/shm/tenzo-gguf/eurollm-1.7b-q8_0.gguf` (≈ 1.5 хв, ≈ 2 GB RAM), потім та сама команда сітки з `--name eurollm-1.7b`, ids `flores_eurollm_{en,uk}.ids` у `results/2026-11-24_agent2/H3/`, `--kv` усі сім конфігурацій, вихід у `scores/flores32/eurollm-1.7b.cpu.q8_0/`.
+
+**Хаос-перевірка R1.1 (не запущено):** `PYTHONPATH=python .venv/bin/python scripts/kvlib_chaos_check.py --model eurollm` і `--model bitnet` під `systemd-run … MemoryMax=7G -p MemorySwapMax=0`, за `MemAvailable ≥ 9 GB`; результати в `chaos_check/<model>/`, потім абзац у звіт (descriptive).
+
+**Kaggle (рахується, ноутом не керується):**
+- `catdlia/tenzo-realkv-pair` — запущено 17:04 EET, стеля 4 год (до 21:04). Gemma-2-9B-IT + Qwen2.5-7B на GPU0, MamayLM v0.1 + BgGPT на GPU1; V1, V4 (Gemma-2-9B-IT), сітки. Витрата GPU цього ядра ≤ 4.0 год (разом із збіркою ≤ 4.7 з 20).
+- `catdlia/tenzo-realkv-cpu-f16` — запущено 17:15, стеля 6 год: збірка CPU, Qwen2.5-1.5B → F16-GGUF, V2 з F16 (строге правило [0.998, 1.002]), сітка з F16-вагами (репліка). Квоти GPU не їсть.
+- Забрати результат, коли статус `COMPLETE`: `kaggle kernels status catdlia/tenzo-realkv-pair`, далі `kaggle kernels output <slug> -p /tmp/<тека>` — **лише в `/tmp` (tmpfs), на диску вільно 1.6 GB**; у виводі немає GGUF (вони лишаються в `/tmp` ядра і видаляються), лише `scores/`, `validation/`, `kernel_meta.json`, обрізані логи. Скопіювати в `results/2026-12-19_realkv/` (`scores/<corpus>/<model>.cuda.q8_0/`, `validation/v4*`, `validation/v1_*`), перевірити `graph_splits` у заголовках CUDA-прогонів (одне й те саме для всіх конфігурацій моделі), записати `meta.json` на модель (аудит типів тензорів трьох Gemma-GGUF, `kernel_meta.json`).
+- Якщо ядро впало — `kernel_meta.json` у виводі має `error`/`stopped` для моделі; причини й виправлення — у виводі логів, повторний запуск коштує GPU-годин із ліміту (≤ 20).
+
+**Після всіх даних:** `python3 scripts/analyze_realkv.py` → `verdict.json`, `table_realkv.csv`; `python3 scripts/realkv_md_tables.py > results/2026-12-19_realkv/table_realkv.md`; `python3 scripts/plot_realkv.py` (рисунок «KV байт/токен проти R», з CSV); потім у цей звіт — таблиця, вердикти P1–P5, репліка, практична рекомендація лише якщо вердикти її підтримують; `make paper-figures` цим не чіпається (рисунок поза цим скриптом).
+
+**Не зроблено і лишається:** вердикти P1–P5 (усі), V4, V2 з F16 (чекає на CPU-ядро Kaggle), репліка, EuroLLM-сітка, хаос-перевірка, експлуатаційні рядки R8 (`q5_1`, `iq4_nl`, Q4_K_M, flores11 PL/CS/DE, SmolLM2) — в плані на кінець, не починались.
+
+**Запитання власнику:** (1) звільнити місце на `/` (≥ 5 GB вільного, §8 п. 8), (2) дозволити тримати `/dev/shm` для Q8_0-GGUF EuroLLM після ребуту чи виділити ≈ 2 GB диска, (3) чи потрібні GPU-години понад 20, якщо пару доведеться перезапускати.
