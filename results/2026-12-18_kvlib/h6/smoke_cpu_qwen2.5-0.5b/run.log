@@ -1,0 +1,33 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-0.5B regime=fp32 device=cpu device_map=None
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:45,  6.30it/s]Loading weights:  55%|█████▍    | 159/290 [00:00<00:00, 686.76it/s]Loading weights:  82%|████████▏ | 237/290 [00:00<00:00, 631.01it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 589.56it/s]
+  qwen2.5-0.5b-smoke fp en 16/20 t=89s
+[done] qwen2.5-0.5b-smoke fp en acc=0.400 n=20 t=105s
+  qwen2.5-0.5b-smoke fp uk 16/20 t=279s
+[done] qwen2.5-0.5b-smoke fp uk acc=0.400 n=20 t=315s
+  qwen2.5-0.5b-smoke fp pl 16/20 t=442s
+[done] qwen2.5-0.5b-smoke fp pl acc=0.450 n=20 t=466s
+  qwen2.5-0.5b-smoke fp bg 16/20 t=625s
+[done] qwen2.5-0.5b-smoke fp bg acc=0.200 n=20 t=657s
+  qwen2.5-0.5b-smoke fp cs 16/20 t=803s
+[done] qwen2.5-0.5b-smoke fp cs acc=0.400 n=20 t=832s
+  qwen2.5-0.5b-smoke S3+s4r32 en 16/20 t=913s
+[done] qwen2.5-0.5b-smoke S3+s4r32 en acc=0.200 n=20 t=930s
+  qwen2.5-0.5b-smoke S3+s4r32 uk 16/20 t=1128s
+[done] qwen2.5-0.5b-smoke S3+s4r32 uk acc=0.300 n=20 t=1168s
+  qwen2.5-0.5b-smoke S3+s4r32 pl 16/20 t=30436s
+[done] qwen2.5-0.5b-smoke S3+s4r32 pl acc=0.250 n=20 t=30461s
+  qwen2.5-0.5b-smoke S3+s4r32 bg 16/20 t=30627s
+[done] qwen2.5-0.5b-smoke S3+s4r32 bg acc=0.350 n=20 t=30660s
+  qwen2.5-0.5b-smoke S3+s4r32 cs 16/20 t=30810s
+[done] qwen2.5-0.5b-smoke S3+s4r32 cs acc=0.250 n=20 t=30840s
+  qwen2.5-0.5b-smoke S3V4+s4r32 en 16/20 t=30914s
+[done] qwen2.5-0.5b-smoke S3V4+s4r32 en acc=0.200 n=20 t=30930s
+  qwen2.5-0.5b-smoke S3V4+s4r32 uk 16/20 t=31115s
+[done] qwen2.5-0.5b-smoke S3V4+s4r32 uk acc=0.350 n=20 t=31157s
+  qwen2.5-0.5b-smoke S3V4+s4r32 pl 16/20 t=31306s
+[done] qwen2.5-0.5b-smoke S3V4+s4r32 pl acc=0.200 n=20 t=31333s
+  qwen2.5-0.5b-smoke S3V4+s4r32 bg 16/20 t=31562s
+[done] qwen2.5-0.5b-smoke S3V4+s4r32 bg acc=0.300 n=20 t=31601s
+  qwen2.5-0.5b-smoke S3V4+s4r32 cs 16/20 t=31791s
+[done] qwen2.5-0.5b-smoke S3V4+s4r32 cs acc=0.200 n=20 t=31835s

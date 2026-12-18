@@ -1,0 +1,45 @@
+{
+ "name": "qwen2.5-0.5b-smoke",
+ "dataset": "facebook/belebele",
+ "dataset_revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+ "bos": 151643,
+ "limit": 20,
+ "questions": 20,
+ "dropped_too_long": [],
+ "max_tokens": 1024,
+ "commit": "f26b9e055bbbd64751a7dc07688e53807e308728",
+ "info": {
+  "model": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "model_type": "qwen2",
+  "layers": 24,
+  "heads": 14,
+  "kv_heads": 2,
+  "head_dim": 64,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cpu",
+  "threads": 6,
+  "torch": "2.13.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.5.1",
+  "tf32": false
+ },
+ "score_langs": [
+  "en",
+  "uk",
+  "pl",
+  "bg",
+  "cs"
+ ],
+ "schemes": [
+  "fp",
+  "S3+s4r32",
+  "S3V4+s4r32"
+ ],
+ "parity_max_abs_dlp": {
+  "fp": 0.0
+ },
+ "lm_head_vs_model_max_abs_dlp": 2.976835666856914e-09,
+ "elapsed_s": 31835.2
+}
