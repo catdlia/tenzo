@@ -197,7 +197,9 @@ def evaluate_pair(pair, runs_stats):
     res["kappa"] = dict(base=point(sb, "kappa"), adapted=point(sa, "kappa"))
     res["ratio_lt4"] = dict(base=point(sb, "ratio_lt4"), adapted=point(sa, "ratio_lt4"),
                             base_ci=list(ci(sb["boot"]["ratio_lt4"])), adapted_ci=list(ci(sa["boot"]["ratio_lt4"])),
-                            base_defined=sb["defined"], adapted_defined=sa["defined"])
+                            base_defined=sb["defined"], adapted_defined=sa["defined"],
+                            en_matched=dict(base=point(sb, "en_matched"), adapted=point(sa, "en_matched"),
+                                            base_ci=list(ci(sb["boot"]["en_matched"])), adapted_ci=list(ci(sa["boot"]["en_matched"]))))
     res["R_q4_0"] = dict(base=point(sb, "R_pp"), adapted=point(sa, "R_pp"))
     res["rel_l_pp_q4_0"] = dict(base=point(sb, "rel_l_pp"), adapted=point(sa, "rel_l_pp"))
     res["rel_en_pp_q4_0"] = dict(base=point(sb, "rel_en_pp"), adapted=point(sa, "rel_en_pp"))
