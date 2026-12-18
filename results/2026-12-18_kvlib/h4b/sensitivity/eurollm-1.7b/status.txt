@@ -1,0 +1,10 @@
+SKIPPED (rule from PLAN.md, H4b regime caveat: run only if MemAvailable >= 10 GiB with MemoryMax 8G).
+Guard started 2026-12-18 12:13 and was stopped by hand at 15:47 without starting the run.
+MemAvailable values I observed while the owner's applications were open: 9.15 to 9.97 GiB; I did not see 10 GiB.
+The guard script did not log its own readings, so its maximum is unknown.
+To run it later (about 15-25 min on 6 threads), with MemAvailable >= 10 GiB:
+  systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0 nice -n 10 .venv/bin/python -m tenzo.kv.cli \
+    --model ~/tenzo-refs/hf/eurollm-1.7b --name eurollm-1.7b --device cpu --dtype fp32 --threads 6 --local-files-only \
+    --ids en=results/2026-11-24_agent2/H3/flores_eurollm_en.ids --ids uk=results/2026-11-24_agent2/H3/flores_eurollm_uk.ids \
+    --schemes fp,S3+s4r32 --chunk 4 --check --out results/2026-12-18_kvlib/h4b/sensitivity/eurollm-1.7b
+  python scripts/analyze_kvlib_h5_h4b.py   # adds sensitivity_eurollm_fp32 to h4b/verdict.json

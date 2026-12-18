@@ -36,7 +36,13 @@ schemes.bits("S3+s4r32", 1024, d=64)     # effective bits per K/V element
 ## Two compute regimes (not interchangeable)
 
 - `legacy` (default on CPU): bf16 weights, linears computed in fp32 and cast back to bf16. Reproduces the committed CPU results.
-- `fp32` (default on CUDA): everything fp32. TF32 is switched off.
+- `fp32` (default on CUDA): weights and activations fp32, **log-softmax in fp64**. TF32 is switched off. (The fp64 log-softmax removes a CPU-GPU offset of about 5e-5 nat per token that comes from summing 150k fp32 exponentials.)
+
+Even in `fp32`, the NLL of a ternary scheme such as `S3+s4r32` is numerically chaotic on some models (Qwen2.5-0.5B): a relative 1e-6 noise on the embeddings moves a window's NLL by tens of nats. Only pooled statistics are comparable across devices.
+
+## Numerical replicate
+
+`--perturb-eps 1e-6 [--perturb-seed 1]` multiplies the input embeddings by `1 + eps * N(0, 1)` after the checks. It is used to see whether a verdict survives numerical noise (`replicate/` directories of H5 and H4b).
 
 ## Tests
 
