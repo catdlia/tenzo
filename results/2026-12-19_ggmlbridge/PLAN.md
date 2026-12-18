@@ -1,0 +1,198 @@
+# T54 bridge — pre-registration: the `ggml` scheme of `tenzo.kv`, gate W1, ablations A-F, rules M1-M3
+
+Written 19.12 (night session), **before any score of a `ggml:*` scheme exists**. Branch `claude/2026-12-19-ggmlbridge`. Amendments go to the end of
+this file as separate commits made before the data they concern; one made after a known failure says so.
+
+**Already observed when this was written** (so that the order of events is on record): the whole T53 grid of llama.cpp (`results/2026-12-19_realkv/`):
+a `q4_0` **K** cache collapses Qwen2.5-1.5B (Q8_0, F16 and Q4_K_M weights: +138 % / +139 % NLL on EN, +179 % on UK) and Qwen2.5-7B, a `q4_0` **V**
+cache costs ≤ 0.3 %, and Gemma-2-9B-IT, MamayLM, BgGPT and EuroLLM-1.7B lose ≤ 0.4 % with `q4_0/q4_0`. The simulator results of earlier sessions use
+other quantizers (ternary S1-S3, uniform asymmetric INT4 S9), not the ggml formats. B0 (`b0/`) is also known. No simulator score of a ggml format exists.
+
+## 0. What this bridge tests, and what it does not
+
+Question: is the difference between the simulator (`tenzo.kv`, schemes of tenzo) and the real engine (llama.cpp, T53) caused by the **quantization
+format** of the cache, and which factor of that format produces the K collapse of Qwen2.5? Method: reproduce the cache storage of llama.cpp
+(`q4_0`, `q8_0`, `f16`) as new schemes of `tenzo.kv`, check them against the engine (gate **W1**), and only then change one factor at a time.
+
+**Reproduced by the scheme:** the block format (32 elements, fp16 scale, the rounding of the scale, the code computation, the rounding mode), the
+axis of the blocks, the storage of the f16 side, the position of the quantization in the model (K after RoPE, after the bias), and — for the engine
+path that the T53 scorer takes on the CPU — attention in fp32 over the dequantized K and V (section 1, items 6-7).
+
+**Not reproduced (stated so that nothing is claimed about it):** the weight format of the engine (Q8_0 / F16 weights and the Q8_0 quantization of the
+activations in the matrix products of the Q8_0 runs; the simulator runs bf16-valued weights with fp32 activations), the summation order of every
+kernel, the RoPE routine (ggml computes cos/sin in fp32 from its own frequency table), the online softmax of the flash-attention kernel, **the CUDA
+flash-attention kernels** (used by the 7-9B rows of T53; they quantize Q to q8_1 and use integer dot products; nothing of the bridge applies to
+them) and the CPU `one_chunk` path (used by ggml only when a micro-batch has fewer than 64 query tokens; the shortest window of the ids files is 147
+tokens, so the scorer never takes it; if it did, Q would be quantized to `q8_0` for a quantized K).
+
+## 1. What the pinned code does (llama.cpp tag v1.2.0, commit `7b923e60af99239b876f33c192b736623ab573cf`, clone `~/tenzo-refs/llama.cpp`)
+
+Paths are relative to the clone; line numbers are those of the pin.
+
+1. **q4_0 block** — `ggml/src/ggml-common.h:197-202`: `{ ggml_half d; uint8_t qs[16]; }`, 32 elements, 18 bytes, 4.5 bits/element. Quantization is
+   `quantize_row_q4_0_ref` (`ggml/src/ggml-quants.c:110`), which the CPU table uses unchanged (`ggml/src/ggml-cpu/quants.c:38`: `quantize_row_q4_0`
+   calls `_ref`): scan the 32 values; `amax` and `max` are those of the **first** element with the largest absolute value, `max` keeps its **sign**
+   (strict `<`); `d = max / -8` in fp32; `id = d ? 1/d : 0` in fp32; `d` is stored as fp16 (`GGML_FP32_TO_FP16`); code
+   `q = MIN(15, (int8_t)(x*id + 8.5f))` (fp32 multiply, then fp32 add, truncation; the argument is ≥ 0.5, so truncation is a floor), element `j` and
+   `j+16` share a byte. Dequantization (`ggml-quants.c:462`): `(q - 8) * fp16_to_fp32(d)`. The grid is therefore `{-8..7} * d` with `d` of the sign
+   opposite to the largest-magnitude element: the largest element is represented exactly (up to the fp16 rounding of `d`), the opposite tail is clipped at
+   `+7 d` when it exceeds 7/8 of that magnitude. `ggml-quants.c` is compiled with `-O3` only (`compile_commands.json` of the wrapper build; no `-march=native`, so no FMA contraction of the multiply-add), while
+   `ggml-cpu/arch/x86/quants.c` (the q8_0 routine below) is compiled with `-march=native`.
+2. **q8_0 block** — `ggml-common.h:254`, `{ half d; int8_t qs[32]; }`, 34 bytes, 8.5 bits/element. The reference is `quantize_row_q8_0_ref`
+   (`ggml-quants.c:273`: `d = amax/127`, `id = 1/d`, `roundf`, i.e. half away from zero) but the CPU table entry on x86 is the AVX routine
+   (`ggml/src/ggml-cpu/arch/x86/quants.c:302`): `d = max/127.f` (stored as fp16), `id = max != 0 ? 127.f/max : 0` (**not** `1/d`), product in fp32,
+   `_mm256_round_ps(.., _MM_ROUND_NEAREST)` (half to **even**). The two can differ by one code at exact ties and 1-ulp differences of `id`; the scheme
+   implements the AVX routine (the one that stores the cache), and the unit test compares with the real `cpu` and `ref` routines and reports both.
+3. **f16** — `ggml_set_rows` into an F16 cache converts fp32 to fp16 (round to nearest even); the scheme rounds through `torch.float16`.
+4. **Where the cache is written and with what** — `src/llama-kv-cache.cpp:1497` (`cpy_k`) and `:1532` (`cpy_v`) call `ggml_set_rows`; on the CPU
+   `ggml_compute_forward_set_rows_impl` (`ggml/src/ggml-cpu/ops.cpp:5660`) calls `ggml_get_type_traits_cpu(dst->type)->from_float` on each fp32 row
+   of `n_embd_gqa = n_head_kv * head_dim` values. **Block axis:** blocks are consecutive runs of 32 along that row, i.e. **inside one head along
+   the channel dimension** (head_dim = 64, 128 are multiples of 32), for K and for V alike. With flash attention the V cache is **not transposed**
+   (`cpy_v`, the `!v_trans` branch), so V is blocked along channels per token, not along tokens (without FA it would be along tokens; FA is forced in
+   every T53 run).
+5. **K is stored after the bias and after RoPE** — the K bias is added in `build_qkv` (`src/llama-graph.cpp:2172`), then `build_rope`
+   (`src/models/qwen2.cpp:79-80`, `Qcur = build_rope(...); Kcur = build_rope(...)`), then `build_attn` writes the cache
+   (`llama-graph.cpp:3583`). V gets its bias in the same function (`wv_b`) and no RoPE. The simulator hook receives post-RoPE K and V too
+   (`python/tenzo/kv/attention.py`), so **a K quantized after RoPE needs no new hook; "K before RoPE" (ablation D) does**.
+6. **CPU attention over the cache in the T53 scorer** — `ggml_compute_forward_flash_attn_ext_f16` (`ops.cpp:9573`) chooses the tiled kernel
+   (`ggml_compute_forward_flash_attn_ext_tiled`, `ops.cpp:9171`) when `q` is fp32, K and V have a `to_float` and the micro-batch has at least
+   `GGML_FA_TILE_Q = 64` query tokens (`ggml-cpu/common.h:9`; `ops.cpp:9689`). In that kernel **K and V tiles are converted to fp32** (`k_to_float`,
+   `v_to_float`), **Q stays fp32**, and the products, softmax and accumulation are fp32. All windows have ≥ 147 tokens (Qwen EN 147-250, UK 411-512;
+   EuroLLM EN 152-261, UK 247-344) and `n_ubatch = n_ctx`, so every layer of every window takes the tiled kernel. (The `one_chunk` kernel,
+   `ops.cpp:8938`, converts Q to the `vec_dot_type` of K at `:9056`; not taken.) The attention of the simulator (`attention.py`) is: K̂, V̂ fp32,
+   `scores = Q K̂ᵀ * scale`, fp32 softmax, `P V̂`; this is the same arithmetic up to summation order.
+7. **Channel order of K.** `LLM_ARCH_QWEN2` uses `LLAMA_ROPE_TYPE_NEOX` (`src/llama-model.cpp:3946` → `:4021`) and the converter does **not** permute
+   its `k_proj` rows: the cache has the HF channel order, and the blocks are the HF channels `[0,32)`, `[32,64)`, ... of each head.
+   `LLM_ARCH_LLAMA` (EuroLLM is a `LlamaForCausalLM`, `num_key_value_heads = 8`, head_dim 128) uses `LLAMA_ROPE_TYPE_NORM` (`llama-model.cpp:3870` →
+   `:3921`) and `conversion/llama.py` permutes the rows of `q_proj` and `k_proj` (`permute`, `:177`; applied at `:273-277`; `undo_permute = True`,
+   `:35`) from the HF half-split layout to interleaved pairs: new channel `2i` = HF channel `i`, new channel `2i+1` = HF channel `i + head_dim/2`.
+   **The 32-element blocks of the EuroLLM K cache therefore contain the HF channels `{16b+i, 16b+i+64 : i < 16}`, not 32 consecutive HF channels.**
+   V is not permuted. The scheme has the flag `norm` for this order.
+8. **Q is not quantized** on the path of item 6, and the logits/softmax are fp32; there is no other KV-related rounding between the cache and the
+   attention output.
+
+## 2. The schemes (new code, new module; nothing existing is edited except an additive branch)
+
+New module `python/tenzo/kv/ggml_quant.py` registers, with the existing `schemes.register()`, the names
+
+    ggml:<K>:<V>[:flag...]      K, V in {f16, q8_0, q4_0};  flags (any subset, in this order): rot, prerope, norm
+    cmp:uint4:f16               comparator (ablation F): K INT4 asymmetric min-max, groups of 32 (the quantizer of S9), V f16 (rounded through fp16)
+
+with the primitives of section 1 (`ggml_q4_0`, `ggml_q8_0`, `ggml_f16`, in fp32, groups of 32 on the last dimension, scale rounded through fp16, ties
+and edge cases as in the C code) and the hook `hook(k, v, layer) -> (k_hat, v_hat)` of `tenzo.kv.schemes`:
+
+- `K`, `V`: the storage type of that side (`f16` = round through fp16, **not** identity);
+- `rot`: K only. `K̂ = Q(K R) Rᵀ` with the randomized Hadamard `R` of S3 (`schemes.rotated`, seed 0, d = head_dim; a power of two for all three models);
+- `norm`: K only. Channels are permuted to the llama.cpp NORM order (section 1, item 7) before blocking and permuted back after. With `rot` the
+  permutation is not applied (the rotation mixes all channels of the head and the blocks of rotated coordinates are exchangeable);
+- `prerope`: K only; K is quantized **before RoPE** (after the bias) by a forward hook on `k_proj` (an additive branch of `HFRunner.set_scheme`); the
+  attention hook then leaves K unchanged. The grouping is that of the stored layout (`norm` flag applies as above).
+
+Existing schemes are not changed: **rule 4** is the byte-equality of `results/2026-12-19_ggmlbridge/rule4/before_{legacy32,legacy}/` (taken at
+`7ff41cc`, before any edit of `python/tenzo/kv`) with the same command run after the edits (script `scripts/ggmlbridge_rule4_check.py`), recorded in
+the report.
+
+## 3. Unit test T0 (before any model run)
+
+`python/tests/test_ggml_quant.py` + `tools/ggml_quant_ref` (a wrapper that calls the real ggml of the pin: `ggml_get_type_traits_cpu(t)->from_float`
+(path `cpu`, what `set_rows` calls) and `ggml_get_type_traits(t)->from_float_ref` (path `ref`), then `to_float`; built with `GGML_NATIVE=ON` in
+`~/tenzo-refs/ggml-quant-ref-build`). Inputs: float32 arrays of at least 2 000 000 elements in each of: standard normal; Student-t (2 d.o.f.); a
+Qwen-like pattern (a few channels per 128-block scaled by 30-300); all-zero blocks; constant blocks; blocks whose largest element is positive and ones
+whose largest is negative; ties of the maximum; values on exact `.5` code boundaries; tiny values with sub-normal fp16 scales. **T0 passes** iff, for `q4_0` against `cpu` and `ref`, and for `q8_0` against `cpu`, the dequantized arrays are **bit-identical**
+on every input; `q8_0` against `ref` and the rate of any difference are reported (expected: differences only at ties). Any mismatch of `q4_0` or of
+`q8_0`/`cpu` stops the bridge: nothing else is run until it is understood. `f16` is checked against `ggml_fp32_to_fp16`.
+
+## 4. Gate W1: does the simulator scheme reproduce the engine?
+
+**Engines compared and what is fixed (rule 2 of the task: one device and one regime within a comparison).**
+
+| side | engine | backend | weights | regime | device |
+|---|---|---|---|---|---|
+| engine | llama.cpp `7b923e6`, FA forced, tiled kernel | CPU | **F16** (Qwen2.5-1.5B, primary), Q8_0 (Qwen2.5-1.5B and EuroLLM-1.7B) | fp32 activations, the engine's own | Kaggle CPU kernel (F16 set), laptop CPU (Q8_0 sets); committed in T53 |
+| simulator | `tenzo.kv` `HFRunner`, `ggml:*` schemes | CPU | bf16-valued weights | `legacy32` (fp32 activations; B0 showed `legacy` itself has 0.5-5 % base error for Qwen, so it is never used here) | Kaggle CPU kernel, one kernel per model, all schemes of a model in the same kernel |
+
+Each side is compared with **its own** `f16/f16` base (`ggml:f16:f16` for the simulator). The simulator also runs `fp` (no f16 rounding) once, to report how
+much the f16 storage of the base moves anything.
+
+**Cells.** Models Qwen2.5-1.5B (`qwen2.5-1.5b.cpu.f16`, `qwen2.5-1.5b.cpu.q8_0` from T53) and EuroLLM-1.7B (`eurollm-1.7b.cpu.q8_0`); configurations
+`q4_0/f16`, `f16/q4_0`, `q4_0/q4_0`, `q8_0/q8_0` (K/V); languages EN and UK; windows 0-31 of FLORES-32 (the ids files of T53). EuroLLM simulator schemes
+carry the flag `norm` on K (they are the same names plus `:norm`). For each cell: `rho = sum NLL(config) / sum NLL(base)` pooled over the 32 windows,
+`delta = ln rho_sim - ln rho_engine`.
+
+**Tolerance (fixed here, before data; derived from measured disagreements).**
+- T53 V2: the largest pooled base disagreement between llama.cpp and an HF reference that passed is `|ln ratio| = 0.00175` (EuroLLM UK); F16 weights
+  0.00008.
+- T53 weight-type replicate (Qwen2.5-1.5B, the four configurations above, EN and UK, **same engine, same windows, only Q8_0 → F16 weights**):
+  `|delta ln rho|` is at most `0.00111` in the cells whose engine `rel_L` is below 10 % and at most **`0.00971`** (q4_0/q4_0, EN) in the collapsed cells
+  (from `table_realkv.csv`).
+- Chaos (R1.1 of T53): ≤ 0.001 in log units for a 1e-6 relative perturbation.
+- Tolerance = twice the largest measured replicate difference of its class: **`tau = 0.005`** for cells whose engine `rel_L` < 10 % (twice 0.00111 plus the
+  V2 base disagreement, rounded up), **`tau = 0.02`** for cells whose engine `rel_L` ≥ 10 % (twice 0.00971). The factor 2 is a judgement made here.
+
+**W1 passes for a model** iff all 8 cells of that model (4 configurations x 2 languages) have `|delta| <= tau` against the **primary** engine set of
+that model (Qwen2.5-1.5B: the F16-weight set; EuroLLM: its Q8_0 set); the Q8_0 set of Qwen2.5-1.5B is also reported against the same `tau`, without
+effect on the verdict. The paired bootstrap interval of `delta` (windows resampled together in both engines, 10 000, seed 0, 95 %, the index set of
+`scripts/analyze_realkv.py`) is reported. **W1 passes** iff it passes for Qwen2.5-1.5B **and** EuroLLM-1.7B. A model for which it fails keeps only
+diagnostic rows (section 7); no statement about a mechanism is made from its rows, and the ablations run only for models whose W1 passed (Qwen2.5-0.5B has no
+llama.cpp data in T53, so its simulator rows are labelled "W1 not run for this model" and are used only where a rule says so).
+
+## 5. Ablations (only after W1 has passed for the model; one factor at a time)
+
+Models: Qwen2.5-0.5B, Qwen2.5-1.5B, EuroLLM-1.7B (OLMo-2-1B only if time is left after the three; an amendment before its data). Simulator, `legacy32`,
+CPU, FLORES-32 EN/UK windows 0-31 with the model's ids, base `ggml:f16:f16`. `rel`, `R = rel_UK - rel_EN`, and CIs as in T53
+(`scripts/analyze_realkv.py`: pooled, paired bootstrap over windows, 10 000, seed 0, 95 %). The suffix `:norm` is added on K of EuroLLM everywhere.
+
+| id | scheme(s) | factor |
+|---|---|---|
+| A | `ggml:q4_0:f16` | the engine's `q4_0` on K, V in f16: does the simulator reproduce the K collapse? (= the W1 cell) |
+| B | `ggml:q4_0:f16:rot` | A + the Hadamard rotation of S3 before quantization |
+| C | `KV8:S2`, `KV8:S3` | the existing ternary quantizer on K (V INT8, harmless, the same in both): without and with the rotation (S2 / S3) |
+| D | `ggml:q4_0:f16:prerope` | A with K quantized before RoPE |
+| E | `ggml:f16:q4_0`, `ggml:q4_0:q4_0`, `ggml:q8_0:q8_0`, `ggml:q8_0:f16` | V only; both; 8-bit on both; 8-bit on K |
+| F | `cmp:uint4:f16` | grid shape: INT4 asymmetric min-max (S9's quantizer) in place of q4_0's absmax-symmetric grid, same block, same bits (4 + fp16 scale and zero) |
+
+Plus `fp` and `ggml:f16:f16` for every model. 12 schemes per model.
+
+## 6. Rules (pooled, paired bootstrap; numbers fixed here)
+
+"**Collapse**" of a row: the lower end of the 95 % interval of `rel_EN` is above **+10 pp** (the T53 values are 138 % for Qwen2.5-1.5B and 0.1 % elsewhere, so
+the threshold sits in a gap of three orders of magnitude). "**Does not collapse**": the upper end of the interval of `rel_EN` and of `rel_UK` is below +10 pp.
+Collapse of a model is judged on `rel_EN` and, separately, on `rel_UK`; where they differ the row is "mixed" and the rule using it is inconclusive.
+
+- **M1 (the K collapse of Qwen disappears with the rotation).** For each Qwen model with W1 passed (Qwen2.5-1.5B) and the simulator-only Qwen2.5-0.5B (shown
+  separately): confirmed iff A collapses and B does not collapse (EN and UK); refuted iff B collapses; inconclusive otherwise. The rotation of B is that of S3
+  with the seed and `d` fixed in section 2; **no claim beyond the measured models and this rotation** ("rotation cures the collapse" in general is not
+  claimed). Reported next to it: the ratio `rel_EN(B) / rel_EN(A)` and the same for C (S2 against S3).
+- **M2 (the collapse is specific to Qwen among the measured models).** Rows used: the T53 llama.cpp rows with V2 passed (Qwen2.5-1.5B Q8_0 and F16, EuroLLM,
+  Gemma-2-9B-IT, MamayLM, BgGPT; `K q4_0 / V f16` where the grid has it, else `q4_0/q4_0`, said in the table) plus the simulator rows of A of the models whose W1
+  passed; rows of other models measured by the survey branch (read with `git show`, recomputed here from their score files with `analyze_realkv.py`'s
+  statistics) are added only if their score files carry the same header and a passed V2 in their own files. "Qwen" means a model whose name starts with `qwen`
+  (so Qwen3 counts if measured). Confirmed iff every Qwen row collapses and no other row does; refuted iff a non-Qwen row collapses or a Qwen row does not;
+  inconclusive otherwise. Each row is labelled with its source, engine, backend, weight type and regime.
+- **M3 (descriptive, no verdict, not causal).** A table and a figure of `R` against `rel_EN` for every configuration of every row of M2 plus the ablation rows;
+  the rank correlation (Spearman) and its bootstrap interval over rows are reported **as description only**. Rows from one model are not independent, and the
+  variation of damage across configurations is the design, not an experiment on damage; no sentence of the report may say that damage causes inequality.
+
+## 7. Diagnostics (descriptive; none of them is a test)
+
+Script `scripts/ggmlbridge_kstats.py` (written after the gate; an amendment lists what is run if it changes), models Qwen2.5-0.5B, Qwen2.5-1.5B and the control
+EuroLLM-1.7B, `legacy32`, CPU, EN windows 0-7: for every layer and every KV head, per channel over tokens, `max|k|`, `median|k|`, `max/median` and the excess
+kurtosis of K **before RoPE** (the `k_proj` output, bias included) and **after RoPE**; the share of 32-blocks of K whose `max/median` exceeds 8; the relative
+reconstruction error `‖K - K̂‖² / ‖K‖²` of `q4_0` and `q8_0` per block position, K and V. Weights (`safetensors`, no forward): `|k_proj.bias|` per channel and
+its overlap (rank correlation; number of shared channels among the top 8 per head) with the channels with the largest `max|k|` before RoPE; for Qwen2.5-7B
+the bias statistics only, read from the downloaded shards on a Kaggle CPU kernel if done at all. If W1 fails, this is all that is run.
+
+## 8. Execution and outputs
+
+- Order: this plan committed and pushed → code and T0 → rule-4 check → simulator runs (Kaggle CPU kernels, one per model, 0 GPU hours; the number of busy
+  sessions of the account is checked before each push) → `scripts/ggmlbridge_analyze.py` (W1, the ablation table, M1-M3 from section 6; it contains the numbers
+  of sections 4 and 6 as constants) → `BRIDGE_REPORT.md`.
+- Score files: `results/2026-12-19_ggmlbridge/sim/<model>.<backend>.<regime>/<scheme>_<lang>.txt` (the `tenzo.kv` format; `:` and `+` become `_` in file names).
+  `table_bridge.csv`, `verdict_bridge.json`, `w1.json` are written only by the analysis script from complete files.
+- The files of the engine side are the committed T53 files, not re-run.
+
+## 9. What cannot be claimed
+
+Anything about mechanism if W1 fails (for that model); that the simulator reproduces the CUDA kernels; that rotation cures a collapse outside the measured models and
+this rotation; that damage causes inequality; any statement about tasks (only teacher-forced NLL on FLORES windows); the status of the Qwen2.5-7B rows (the
+owner's decision, T53 `v2_status.json` unchanged); any per-window statement under coarse quantization.
