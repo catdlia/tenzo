@@ -59,7 +59,7 @@ def sh(cmd, check=True, **kw):
     return rc
 
 
-def cli(m, out, schemes, extra, device_map=True):
+def cli(m, out, schemes, extra, device_map=False):   # --device-map cuda:0 of the notebook fails: transformers 5.14.1 sets no hf_device_map for one device
     a = ["python", "-m", "tenzo.kv.cli", "--model", m["hf"], "--name", m["name"], "--device", "cuda"]
     if device_map:
         a += ["--device-map", "cuda:0"]
