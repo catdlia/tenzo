@@ -164,6 +164,22 @@
    ],
    "v2_status": "passed"
   },
+  "flores32/qwen2.5-1.5b-iq4nl.cpu.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "qwen2.5-1.5b-iq4nl",
+   "backend": "cpu",
+   "wtype": "q8_0",
+   "configs": [
+    "f16_f16",
+    "iq4_nl_iq4_nl",
+    "iq4_nl_f16",
+    "f16_iq4_nl",
+    "iq4_nl_q8_0",
+    "q8_0_iq4_nl"
+   ],
+   "v2_status": "n/a-exploratory"
+  },
   "flores32/qwen2.5-1.5b.cpu.f16": {
    "corpus": "flores32",
    "language": "uk",

@@ -32,11 +32,11 @@ BOOT = 10000
 BASE = ("f16", "f16")
 GRID = [("f16", "f16"), ("q8_0", "q8_0"), ("q4_0", "q4_0"), ("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q8_0"),
         ("q8_0", "q4_0")]
-EXPLORATORY = [("q5_1", "q5_1"), ("iq4_nl", "iq4_nl")]
+EXPLORATORY = [("q5_1", "q5_1"), ("iq4_nl", "iq4_nl"), ("iq4_nl", "f16"), ("f16", "iq4_nl"), ("iq4_nl", "q8_0"), ("q8_0", "iq4_nl")]  # PLAN A5
 BITS = {"f16": 16.0, "q8_0": 8.5, "q4_0": 4.5, "q5_1": 6.0, "iq4_nl": 4.5}
 CORPORA = {"flores32": dict(lang="uk", n=32), "flores11": dict(lang="bg", n=48)}
 # K elements per token = n_layer * n_kv_head * head_dim (config.json); the same count for V
-KV_ELEMS = {"qwen2.5-1.5b": 28 * 2 * 128, "eurollm-1.7b": 24 * 8 * 128, "qwen2.5-7b": 28 * 4 * 128,
+KV_ELEMS = {"qwen2.5-1.5b": 28 * 2 * 128, "qwen2.5-1.5b-iq4nl": 28 * 2 * 128, "eurollm-1.7b": 24 * 8 * 128, "qwen2.5-7b": 28 * 4 * 128,
             "smollm2-1.7b": 24 * 32 * 64, "gemma-2-9b-it": 42 * 8 * 256,
             "mamaylm-gemma-2-9b-it-v0.1": 42 * 8 * 256, "bggpt-gemma-2-9b-it-v1.0": 42 * 8 * 256}
 PAIRS = [dict(name="uk", corpus="flores32", base="gemma-2-9b-it", adapted="mamaylm-gemma-2-9b-it-v0.1"),
