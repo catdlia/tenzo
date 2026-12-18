@@ -1,0 +1,96 @@
+{
+ "slug": "tenzo-survey-core2",
+ "timeout_s": 18000,
+ "gpu": true,
+ "parallel": false,
+ "template": "notebooks/kaggle_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "gemma-3-12b-it",
+    "repo": "unsloth/gemma-3-12b-it",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00005.safetensors": "4847447e92599833e8dbaa3067cd201c3bb5c052efa91f11ba891e43234f7832",
+     "model-00002-of-00005.safetensors": "891bd54eed03cba9ee1e705533a02a8217fcc29f356e4a1f53e5fd0d178883ad",
+     "model-00003-of-00005.safetensors": "7cee411d9d57324e50ce064a192cc5a858276d508611b12fc599e0c9767112e0",
+     "model-00004-of-00005.safetensors": "8bc75a29a730c9e743cad013feda3b0991a913fafe787c58a1c6e20afad97723",
+     "model-00005-of-00005.safetensors": "ed14bd4908c98fed9f61e8cd410167e0846de9abd78e0452ab092072e5d9252d"
+    },
+    "bos": 2,
+    "vocab_rows": 262208,
+    "gpu": "0",
+    "split_mode": "none",
+    "allow_2gpu_fallback": true,
+    "weights": ["Q8_0", "Q4_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_gemma3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_gemma3_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "mamaylm-gemma-3-12b-it-v1.0",
+    "repo": "INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v1.0",
+    "bos": 2,
+    "vocab_rows": 262208,
+    "gpu": "0",
+    "split_mode": "none",
+    "allow_2gpu_fallback": true,
+    "weights": ["Q8_0", "Q4_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_gemma3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_gemma3_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "lapa-v0.1.2-instruct",
+    "repo": "lapa-llm/lapa-v0.1.2-instruct",
+    "bos": 2,
+    "vocab_rows": 262208,
+    "gpu": "0",
+    "split_mode": "none",
+    "allow_2gpu_fallback": true,
+    "weights": ["Q8_0", "Q4_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_lapa_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_lapa_uk.ids"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
