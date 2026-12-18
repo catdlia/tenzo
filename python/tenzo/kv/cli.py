@@ -41,9 +41,41 @@ def model_file(model: str, name: str, revision: str | None) -> str:
     return hf_hub_download(model, name, revision=revision)
 
 
+def main_llamacpp(a) -> int:
+    from .llamacpp import LlamaCppRunner
+
+    assert a.gguf and a.ids and not a.texts, "--engine llamacpp needs --gguf and --ids LANG=FILE (tokenize beforehand)"
+    t0 = time.time()
+    out = pathlib.Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    name = a.name or pathlib.Path(a.gguf).stem.lower()
+    runner = LlamaCppRunner(a.gguf, binary=a.llamacpp_bin, threads=a.threads, n_gpu_layers=a.n_gpu_layers, wtype=a.wtype,
+                            backend=a.backend, name=name)
+    ids_paths = {item.split("=", 1)[0]: pathlib.Path(item.split("=", 1)[1]) for item in a.ids}
+    wins = {lang: read_ids(p) for lang, p in ids_paths.items()}
+    schemes = [x.strip() for x in a.schemes.split(",") if x.strip()]
+    score_windows(runner, ids_paths, schemes, out, model_name=name, chunk=max(a.chunk, 32), max_windows=a.max_windows,
+                  fresh=a.fresh, log=lambda s: print(s, flush=True))
+    meta = dict(name=name, schemes=schemes, commit=package_commit(), info=runner.info(),
+                ids={lang: dict(file=p.name, sha256=file_sha256(p), windows=len(wins[lang]),
+                                scored_tokens=sum(len(x) - 1 for x in wins[lang])) for lang, p in ids_paths.items()},
+                max_windows=a.max_windows, elapsed_s=round(time.time() - t0, 1))
+    meta["info"]["model"] = pathlib.Path(a.gguf).name
+    (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    print(f"[tenzo.kv] done {name} (llamacpp) in {meta['elapsed_s']}s", flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, help="Hugging Face id or local directory")
+    ap.add_argument("--engine", default="hf", choices=["hf", "llamacpp"],
+                    help="hf: fake-quantization simulator; llamacpp: the real KV cache types of llama.cpp (--gguf, schemes fp,lcpp:K:V)")
+    ap.add_argument("--gguf", default=None, help="with --engine llamacpp: the GGUF file (then --model is not needed)")
+    ap.add_argument("--llamacpp-bin", default=None, help="with --engine llamacpp: path of llamacpp_score (default: $LLAMACPP_SCORE)")
+    ap.add_argument("--wtype", default="", help="with --engine llamacpp: weight type label written into the headers, e.g. Q8_0")
+    ap.add_argument("--backend", default="cpu", help="with --engine llamacpp: label cpu|cuda")
+    ap.add_argument("--n-gpu-layers", type=int, default=0, help="with --engine llamacpp")
+    ap.add_argument("--model", default=None, help="Hugging Face id or local directory")
     ap.add_argument("--name", default="", help="model name written into score headers")
     ap.add_argument("--revision", default=None)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -66,6 +98,9 @@ def main(argv=None) -> int:
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--local-files-only", action="store_true")
     a = ap.parse_args(argv)
+    if a.engine == "llamacpp":
+        return main_llamacpp(a)
+    assert a.model, "--model is required for --engine hf"
 
     t0 = time.time()
     out = pathlib.Path(a.out)

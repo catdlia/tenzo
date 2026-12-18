@@ -50,3 +50,18 @@ Even in `fp32`, the NLL of a ternary scheme such as `S3+s4r32` is numerically ch
 python python/tests/test_schemes_match_kv_ptq.py   # byte equality with tools/reference/kv_ptq.py
 python python/tests/test_hf_runner_tiny.py         # tiny random Llama/Qwen2/OLMo2/Mistral/Gemma2: parity, causality
 ```
+
+## Real engine: llama.cpp (`llamacpp` backend)
+
+The same score files, but with the real KV cache types of llama.cpp instead of a fake quantization (the T53 experiment, `results/2026-12-19_realkv/`).
+`LlamaCppRunner` drives `tools/llamacpp_score` (build and rules: `results/2026-12-19_realkv/PLAN.md`; the binary is looked up in `$LLAMACPP_SCORE`,
+default `~/tenzo-refs/llamacpp-build-cpu/llamacpp_score`) on a GGUF file and the ids files of this package:
+
+```bash
+python -m tenzo.kv.cli --engine llamacpp --gguf model-q8_0.gguf --name m --wtype Q8_0 --threads 6 \
+    --ids en=en.ids --ids uk=uk.ids --schemes fp,lcpp:q8_0:q8_0,lcpp:q4_0:q8_0,lcpp:q8_0:q4_0 --out out/m
+```
+
+Schemes: `fp` (= `lcpp:f16:f16`) and `lcpp:<K>:<V>` with `f16`, `q8_0`, `q5_1`, `q4_0` (`iq4_nl` on the CPU build). Flash attention is forced on (a quantized V needs it).
+The ids are fed as given (no tokenization, no chat template); character-window masks are not supported. The numbers are teacher-forced NLL of the prefill path: see section 3
+of `results/2026-12-19_realkv/REALKV_REPORT.md` for what that means for the CPU and CUDA kernels. Test: `python python/tests/test_llamacpp_runner_tiny.py` (skips without a build).
