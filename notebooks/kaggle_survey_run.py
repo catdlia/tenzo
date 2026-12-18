@@ -63,7 +63,7 @@ def trim_log(path):
         r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|split_mode|error|ERROR|failed|OOM|out of memory"
     )
     lines = [l for l in open(path, errors="replace").read().splitlines() if pat.search(l) and "llama_graph_n_input" not in l]
-    open(path, "w").write("\n".join(lines[:500]) + "\n")
+    open(path, "w").write("\n".join(lines[:1500]) + "\n")
 
 
 def parse_score_stats(path):
@@ -451,7 +451,6 @@ def run_hf_v2_probe(cfg):
     import gc
     import torch
     from huggingface_hub import HfApi, snapshot_download
-    from transformers import AutoModelForCausalLM
 
     probe = dict(name=cfg["name"], repo=cfg["repo"], langs={})
     hf_dir = "/tmp/hf_models/hf_v2_probe"
@@ -464,6 +463,7 @@ def run_hf_v2_probe(cfg):
         info = api.model_info(cfg["repo"], revision=cfg.get("revision"))
         probe["hf_revision"] = info.sha
         max_w = int(cfg.get("max_windows", 2))
+        skip_no_bos = bool(cfg.get("skip_no_bos", False))
 
         seqs = {}
         os.makedirs(ids_dir, exist_ok=True)
@@ -487,10 +487,21 @@ def run_hf_v2_probe(cfg):
         )
 
         say("hf_v2_probe PyTorch bfloat16", cfg["name"])
-        model = AutoModelForCausalLM.from_pretrained(hf_dir, torch_dtype=torch.bfloat16, device_map="auto")
+        if cfg.get("hf_cls") == "image_text_to_text":
+            from transformers import AutoModelForImageTextToText
+            model = AutoModelForImageTextToText.from_pretrained(
+                hf_dir,
+                torch_dtype=torch.bfloat16,
+                device_map="auto",
+                max_memory={0: "13GiB", 1: "13GiB", "cpu": "20GiB"},
+            )
+        else:
+            from transformers import AutoModelForCausalLM
+            model = AutoModelForCausalLM.from_pretrained(hf_dir, torch_dtype=torch.bfloat16, device_map="auto")
         model.eval()
-        hf_res = {"with_bos": {}, "no_bos": {}}
-        for mode_tag, s_idx in (("with_bos", 0), ("no_bos", 1)):
+        modes = (("with_bos", 0),) if skip_no_bos else (("with_bos", 0), ("no_bos", 1))
+        hf_res = {m: {} for m, _ in modes}
+        for mode_tag, s_idx in modes:
             for lg, win_list in seqs.items():
                 ws = []
                 tot_nll, tot_tok = 0.0, 0
@@ -498,7 +509,7 @@ def run_hf_v2_probe(cfg):
                     toks = seq[s_idx:]
                     inp = torch.tensor([toks], dtype=torch.long, device=model.device)
                     with torch.no_grad():
-                        logits = model(inp).logits[0, :-1].to(torch.float64)
+                        logits = model(input_ids=inp).logits[0, :-1].to(torch.float64)
                         lps = torch.log_softmax(logits, dim=-1).gather(1, inp[0, 1:].unsqueeze(1)).squeeze(1).cpu().tolist()
                     nll = float(-sum(lps))
                     n_tok = len(lps)
@@ -535,12 +546,12 @@ def run_hf_v2_probe(cfg):
                 w["first8_nll"] = lp
             return dict(nll_sum=tot_nll, scored_tokens=tot_tok, ppl=math.exp(tot_nll / tot_tok) if tot_tok else float("nan"), windows=ws)
 
-        def run_arm(tag, backend, kv, ngl, threads, ids_abs_map, env):
+        def run_arm(tag, backend, kv, ngl, threads, ids_abs_map, env, split_mode="none"):
             d = f"{scores_root}/{tag}"
             shutil.rmtree(d, ignore_errors=True)
             os.makedirs(d, exist_ok=True)
             cmd = [SCORER, "--model", q8_gguf, "--name", cfg["name"], "--wtype", "Q8_0", "--backend", backend, "--out", d,
-                   "--kv", kv, "--threads", str(threads), "--n-gpu-layers", str(ngl), "--split-mode", "none",
+                   "--kv", kv, "--threads", str(threads), "--n-gpu-layers", str(ngl), "--split-mode", split_mode,
                    "--max-windows", str(max_w)]
             for lg, p in ids_abs_map.items():
                 cmd += ["--ids", f"{lg}={p}"]
@@ -554,8 +565,9 @@ def run_hf_v2_probe(cfg):
             return arm_res
 
         with_bos_abs = {lg: f"{SRC}/{p}" for lg, p in cfg["ids"].items()}
-        probe["llama_bf16_q8_cuda_with_bos"] = run_arm("cuda_wb", "cuda", "f16/f16,f16/q4_0", 999, 2, with_bos_abs, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
-        probe["llama_bf16_q8_cuda_no_bos"] = run_arm("cuda_nb", "cuda", "f16/f16", 999, 2, no_bos_ids, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
+        probe["llama_bf16_q8_cuda_with_bos"] = run_arm("cuda_wb", "cuda", "f16/f16,q4_0/q4_0,f16/q4_0", 999, 2, with_bos_abs, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
+        if not skip_no_bos:
+            probe["llama_bf16_q8_cuda_no_bos"] = run_arm("cuda_nb", "cuda", "f16/f16", 999, 2, no_bos_ids, dict(ENVLIB, CUDA_VISIBLE_DEVICES="0"))
         probe["llama_bf16_q8_cpu_with_bos"] = run_arm("cpu_wb", "cpu", "f16/f16", 0, 4, with_bos_abs, dict(ENVLIB, CUDA_VISIBLE_DEVICES=""))
         probe["done"] = True
     except Exception:

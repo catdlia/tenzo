@@ -2,6 +2,44 @@
  "plan": "results/2026-12-19_survey/PLAN.md",
  "bootstrap": 10000,
  "runs": {
+  "flores32/uk/gemma-3-12b-it.cuda.q4_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q4_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
   "flores32/uk/llama-3.1-8b.cuda.q4_k_m": {
    "corpus": "flores32",
    "language": "uk",
@@ -28,6 +66,44 @@
    "backend": "cuda",
    "wtype": "q8_0",
    "arch": "no_bias_no_qknorm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q4_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q4_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
    "v2_status": "passed",
    "configs": [
     "f16_f16",
@@ -156,6 +232,42 @@
   }
  },
  "P12a": {
+  "flores32/uk/gemma-3-12b-it.cuda.q8_0": {
+   "q4_0_f16": {
+    "verdict": "confirmed",
+    "rel_en_pp": -0.3807186299648298,
+    "rel_en_ci": [
+     -0.6004466913454903,
+     -0.16239233963445984
+    ]
+   },
+   "q4_0_q4_0": {
+    "verdict": "confirmed",
+    "rel_en_pp": -0.2668312169488801,
+    "rel_en_ci": [
+     -0.5164025814916845,
+     -0.013728857825429458
+    ]
+   }
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "q4_0_f16": {
+    "verdict": "confirmed",
+    "rel_en_pp": -0.08029883691776238,
+    "rel_en_ci": [
+     -0.29507777920665207,
+     0.1355542654606917
+    ]
+   },
+   "q4_0_q4_0": {
+    "verdict": "confirmed",
+    "rel_en_pp": 0.06292051922911358,
+    "rel_en_ci": [
+     -0.14267119695474512,
+     0.261855027248386
+    ]
+   }
+  },
   "flores32/uk/olmo-2-1124-7b.cuda.q8_0": {
    "q4_0_f16": {
     "verdict": "confirmed",
@@ -232,12 +344,28 @@
   }
  },
  "P12c": {
+  "flores32/uk/gemma-3-12b-it.cuda.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": 0.03443041281210955,
+   "R_ci": [
+    -0.06785935812384446,
+    0.1310298015255777
+   ]
+  },
   "flores32/uk/llama-3.1-8b.cuda.q8_0": {
    "verdict": "confirmed",
    "R_pp": -0.0689476068949501,
    "R_ci": [
     -0.14522017123148,
     -0.004643316753314278
+   ]
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": -0.030205803198071805,
+   "R_ci": [
+    -0.08053199519647701,
+    0.021705419786378924
    ]
   },
   "flores32/uk/mistral-7b-v0.3.cuda.q8_0": {
@@ -295,6 +423,26 @@
   }
  },
  "P12e": {
+  "gemma-3-12b-it.cuda": {
+   "verdict": "inconclusive",
+   "R_q4km": 0.18833835163841556,
+   "R_q8": -0.24346162439246613,
+   "delta_R_q4km_minus_q8": 0.4317999760308817,
+   "delta_R_ci": [
+    -0.13109056811745362,
+    0.9880015858777023
+   ],
+   "descriptive_shared_baseline_q8_f16": {
+    "R_w_only": -0.2962421383184306,
+    "R_kv_only": -0.24346162439246613,
+    "R_both": -0.10806495721701662,
+    "interaction_I_pp": 0.4316388054938801,
+    "interaction_I_ci": [
+     -0.13085151352441857,
+     0.9877558894383763
+    ]
+   }
+  },
   "llama-3.1-8b.cuda": {
    "verdict": "inconclusive",
    "R_q4km": 0.33144490452679404,
@@ -312,6 +460,26 @@
     "interaction_I_ci": [
      -0.18058959482647394,
      0.4628786021562356
+    ]
+   }
+  },
+  "mamaylm-gemma-3-12b-it-v1.0.cuda": {
+   "verdict": "inconclusive",
+   "R_q4km": 0.2191326788223833,
+   "R_q8": 0.39144312920682867,
+   "delta_R_q4km_minus_q8": -0.17231045038444537,
+   "delta_R_ci": [
+    -0.542225324017715,
+    0.19884191004514187
+   ],
+   "descriptive_shared_baseline_q8_f16": {
+    "R_w_only": 0.4098839101376194,
+    "R_kv_only": 0.39144312920682867,
+    "R_both": 0.6307342460763126,
+    "interaction_I_pp": -0.17059279326813548,
+    "interaction_I_ci": [
+     -0.5417926531098143,
+     0.20180644028916456
     ]
    }
   },
@@ -414,7 +582,80 @@
    "verdict": "not_evaluated"
   }
  ],
- "gemma3_triplet": [],
+ "gemma3_triplet": [
+  {
+   "model": "gemma-3-12b-it",
+   "wtype": "q8_0",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.2731932712102845,
+   "kappa_ci": [
+    1.23801631560942,
+    1.3097352473431567
+   ],
+   "rel_en_pp": -0.2668312169488801,
+   "rel_uk_pp": -0.5102928413413463,
+   "R_pp": -0.24346162439246613,
+   "R_ci": [
+    -0.6656477807642159,
+    0.22821910722504102
+   ]
+  },
+  {
+   "model": "gemma-3-12b-it",
+   "wtype": "q4_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.26943202443731,
+   "kappa_ci": [
+    1.2363586923407044,
+    1.3024563222530376
+   ],
+   "rel_en_pp": 0.04334716400417308,
+   "rel_uk_pp": 0.23168551564258863,
+   "R_pp": 0.18833835163841556,
+   "R_ci": [
+    -0.16105201935795638,
+    0.547308909342038
+   ]
+  },
+  {
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "wtype": "q8_0",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.2027432220634457,
+   "kappa_ci": [
+    1.1720474082666286,
+    1.235163924637924
+   ],
+   "rel_en_pp": 0.06292051922911358,
+   "rel_uk_pp": 0.45436364843594224,
+   "R_pp": 0.39144312920682867,
+   "R_ci": [
+    0.1371859646339662,
+    0.6566315123953282
+   ]
+  },
+  {
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "wtype": "q4_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.2076533535692364,
+   "kappa_ci": [
+    1.1771378054531683,
+    1.2397160322971095
+   ],
+   "rel_en_pp": -0.014781037505803049,
+   "rel_uk_pp": 0.20435164131658023,
+   "R_pp": 0.2191326788223833,
+   "R_ci": [
+    -0.0409041098634307,
+    0.4813012461432306
+   ]
+  }
+ ],
  "stability_checks": {
   "n_cells_rel_en_ge_1": 3,
   "n_R_gt_0": 3,

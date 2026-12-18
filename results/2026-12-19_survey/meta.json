@@ -38,9 +38,27 @@
     "llama-3.1-8b"
    ],
    "notes": "Also ran hf_v2_probe on Qwen/Qwen3-8B-Base (windows 0-1)."
+  },
+  {
+   "slug": "catdlia/tenzo-survey-core2",
+   "type": "gpu_t4x2",
+   "commit": "71f6c7a65ac0766ad520d51a16ac769e7a22e345",
+   "elapsed_s": 6463.5,
+   "gpu_session_hours": 1.7954,
+   "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+   ],
+   "completed_models": [
+    "gemma-3-12b-it",
+    "mamaylm-gemma-3-12b-it-v1.0"
+   ],
+   "failed_validation_models": {
+    "lapa-v0.1.2-instruct": "V2-lite failed (EN PPL 75.56 / UK PPL 779.63 on Q8_0); scores excluded, pending hf_v2_probe in core3"
+   }
   }
  ],
- "total_gpu_session_hours": 1.7941,
+ "total_gpu_session_hours": 3.5895,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
@@ -242,6 +260,165 @@
       "tensor_signature_sha256": "76d42339765625c53af115a4efcdc2942eb9c45bece816b20ebc48c67925825c"
      },
      "v2_lite_passed": true
+    }
+   }
+  },
+  "gemma-3-12b-it": {
+   "hf_repo": "unsloth/gemma-3-12b-it",
+   "hf_revision": "9478e665381f42974aa06177b019352fb6291876",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 4979902192,
+     "sha256": "4847447e92599833e8dbaa3067cd201c3bb5c052efa91f11ba891e43234f7832"
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 4931296592,
+     "sha256": "891bd54eed03cba9ee1e705533a02a8217fcc29f356e4a1f53e5fd0d178883ad"
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 4931296656,
+     "sha256": "7cee411d9d57324e50ce064a192cc5a858276d508611b12fc599e0c9767112e0"
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 4931296656,
+     "sha256": "8bc75a29a730c9e743cad013feda3b0991a913fafe787c58a1c6e20afad97723"
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 4601000928,
+     "sha256": "ed14bd4908c98fed9f61e8cd410167e0846de9abd78e0452ab092072e5d9252d"
+    }
+   },
+   "f16_gguf_bytes": 23540151616,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 12510224736,
+     "gguf_sha256": "889d41ace88731a0c2812e1955a3b20a175d5e0cf7f004db4e68699f88c0802d",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q8_0": 337
+      },
+      "tensor_signature_sha256": "f0ca8731c0617c2d964fcd67b443352724b60e7de9ff6527cebc2e570ff072d8"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 7300790496,
+     "gguf_sha256": "bf1842b38d38c5a65d328ab0419cd2dd0f46c753890d30c4e96e4e0d763c5cb9",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q6_K": 49,
+       "Q4_K": 288
+      },
+      "tensor_signature_sha256": "2c1ad11e153c40e79b513c215cd223cfc9ac79ff8061023fddbe9cde45791e64"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "mamaylm-gemma-3-12b-it-v1.0": {
+   "hf_repo": "INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v1.0",
+   "hf_revision": "2d4fd7a65bef3534463a2abddeefff2c70fa0e83",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 4979902192
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 4931296592
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 4931296656
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 4931296656
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 4601000928
+    }
+   },
+   "f16_gguf_bytes": 23540151680,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 12510224800,
+     "gguf_sha256": "ddc38ae9fed6a67add33561ae5e71f37328707a72e78f2f2862ee62d0388fe9e",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q8_0": 337
+      },
+      "tensor_signature_sha256": "f0ca8731c0617c2d964fcd67b443352724b60e7de9ff6527cebc2e570ff072d8"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 7300790560,
+     "gguf_sha256": "ab8082014a90430e559dfd494ad33223e51177c36f79f9b1a7712bb1d342fff5",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q6_K": 49,
+       "Q4_K": 288
+      },
+      "tensor_signature_sha256": "2c1ad11e153c40e79b513c215cd223cfc9ac79ff8061023fddbe9cde45791e64"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "lapa-v0.1.2-instruct": {
+   "status": "v2_lite_failed_pending_hf_probe",
+   "hf_repo": "lapa-llm/lapa-v0.1.2-instruct",
+   "hf_revision": "10116908ee519a816cfcb4b4e90668ba8e0710a8",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 4979902192
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 4931296592
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 4931296656
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 4931296656
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 4601000928
+    }
+   },
+   "f16_gguf_bytes": 23540439488,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 12510512608,
+     "gguf_sha256": "98c1767dbf4c584d1f05fb9adeec976a4af3d6a3042a2a09702b1bb98aafa5bf",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q8_0": 337
+      },
+      "tensor_signature_sha256": "f0ca8731c0617c2d964fcd67b443352724b60e7de9ff6527cebc2e570ff072d8"
+     },
+     "v2_lite_passed": false
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 7301078368,
+     "gguf_sha256": "f012169b503b5037de1823cfe925855652332a73d83db2b3b8cc1dbc09ee1cb3",
+     "audit": {
+      "n_tensors": 626,
+      "types": {
+       "F32": 289,
+       "Q6_K": 49,
+       "Q4_K": 288
+      },
+      "tensor_signature_sha256": "2c1ad11e153c40e79b513c215cd223cfc9ac79ff8061023fddbe9cde45791e64"
+     },
+     "v2_lite_passed": false
     }
    }
   }

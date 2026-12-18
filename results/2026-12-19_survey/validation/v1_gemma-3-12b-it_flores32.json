@@ -1,0 +1,47 @@
+{
+ "gguf_vocab_info": {
+  "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "n_vocab": "262208",
+  "vocab_type": "1",
+  "bos": "2",
+  "eos": "106",
+  "add_bos": "1",
+  "add_eos": "0"
+ },
+ "hf_tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+ "langs": {
+  "en": {
+   "windows": 32,
+   "ids_file_equals_hf_encode": 32,
+   "detok_exact": 32,
+   "detok_equal_after_one_leading_space": 32,
+   "detok_equals_source_text": 32,
+   "detok_raw_exact": 32,
+   "detok_raw_equal_after_one_leading_space": 32,
+   "detok_raw_equals_source_text": 32,
+   "tokenize_equal_windows": 32,
+   "tokenize_differing_positions": 0,
+   "tokenize_first_differing_window": null,
+   "texts_sha256_16": "b00cf335df7cd30e"
+  },
+  "uk": {
+   "windows": 32,
+   "ids_file_equals_hf_encode": 32,
+   "detok_exact": 32,
+   "detok_equal_after_one_leading_space": 32,
+   "detok_equals_source_text": 32,
+   "detok_raw_exact": 32,
+   "detok_raw_equal_after_one_leading_space": 32,
+   "detok_raw_equals_source_text": 32,
+   "tokenize_equal_windows": 32,
+   "tokenize_differing_positions": 0,
+   "tokenize_first_differing_window": null,
+   "texts_sha256_16": "2a53937e1900597e"
+  }
+ },
+ "n_vocab_equals_hf_rows": true,
+ "detok_matches_hf_all": true,
+ "detok_raw_matches_hf_all": true,
+ "tokenize_matches_hf_all": true,
+ "v1_passed": true
+}

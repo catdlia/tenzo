@@ -171,6 +171,17 @@
      }
     ]
    }
-  ]
+  ],
+  "hf_v2_probe": {
+   "name": "lapa-v0.1.2-instruct",
+   "repo": "lapa-llm/lapa-v0.1.2-instruct",
+   "hf_cls": "image_text_to_text",
+   "skip_no_bos": true,
+   "max_windows": 2,
+   "ids": {
+    "en": "results/2026-12-19_survey/ids/flores32_lapa_en.ids",
+    "uk": "results/2026-12-19_survey/ids/flores32_lapa_uk.ids"
+   }
+  }
  }
 }
