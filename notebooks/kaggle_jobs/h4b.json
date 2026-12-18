@@ -1,0 +1,33 @@
+{
+ "slug": "tenzo-kv-h4b",
+ "timeout_s": 5400,
+ "jobs": [
+  {
+   "name": "olmo-2-1b",
+   "out": "h4b/scores/olmo-2-1b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "allenai/OLMo-2-0425-1B",
+    "--name",
+    "olmo-2-1b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_olmo2_en.ids",
+    "--ids",
+    "uk={data}/flores_olmo2_uk.ids",
+    "--schemes",
+    "fp,tenzo_int8,S3+s4r32,S3V4+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "slug": "tenzo-kv-smoke",
+ "timeout_s": 2400,
+ "jobs": [
+  {
+   "name": "qwen2.5-0.5b",
+   "out": "smoke/qwen2.5-0.5b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "Qwen/Qwen2.5-0.5B",
+    "--name",
+    "qwen2.5-0.5b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_qwen_en.ids",
+    "--ids",
+    "uk={data}/flores_qwen_uk.ids",
+    "--schemes",
+    "fp,S3+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8",
+    "--max-windows",
+    "4"
+   ]
+  }
+ ]
+}
