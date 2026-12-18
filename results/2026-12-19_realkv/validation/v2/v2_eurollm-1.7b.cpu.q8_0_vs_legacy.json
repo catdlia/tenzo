@@ -1,0 +1,54 @@
+{
+ "label": "V2 (loose, informational) eurollm vs committed legacy",
+ "a": "results/2026-12-19_realkv/validation/v2/eurollm-1.7b.cpu.q8_0/f16_f16",
+ "b": "results/2026-11-24_agent2/H3/scores/eurollm/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0013385301345032,
+   "passed": true,
+   "window_dNLL": [
+    0.4542,
+    1.1662,
+    1.1219,
+    0.1788
+   ],
+   "max_abs_window_dNLL": 1.1661825860001045,
+   "mean_abs_dlp": 0.04961147764919355,
+   "max_abs_dlp": 0.44790491899999907,
+   "scored_tokens": 744
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0021785747117502,
+   "passed": true,
+   "window_dNLL": [
+    -2.1958,
+    1.7746,
+    3.6403,
+    2.7383
+   ],
+   "max_abs_window_dNLL": 3.6403476719999617,
+   "mean_abs_dlp": 0.050802645956084184,
+   "max_abs_dlp": 1.4424219110000003,
+   "scored_tokens": 1093
+  }
+ },
+ "passed": true
+}

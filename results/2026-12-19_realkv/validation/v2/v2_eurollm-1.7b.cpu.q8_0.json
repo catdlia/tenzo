@@ -1,0 +1,54 @@
+{
+ "label": "V2 eurollm-1.7b Q8_0 weights vs HF fp32 (CPU, this session)",
+ "a": "results/2026-12-19_realkv/validation/v2/eurollm-1.7b.cpu.q8_0/f16_f16",
+ "b": "results/2026-12-19_realkv/validation/hf_ref/eurollm-1.7b/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0007761595015732,
+   "passed": true,
+   "window_dNLL": [
+    0.6636,
+    1.1459,
+    0.5734,
+    -0.6881
+   ],
+   "max_abs_window_dNLL": 1.1459169380000276,
+   "mean_abs_dlp": 0.045930381919354855,
+   "max_abs_dlp": 0.363134359,
+   "scored_tokens": 744
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0017513118490387,
+   "passed": true,
+   "window_dNLL": [
+    -1.6695,
+    0.8556,
+    3.0102,
+    2.5949
+   ],
+   "max_abs_window_dNLL": 3.010188835000008,
+   "mean_abs_dlp": 0.04799953569716377,
+   "max_abs_dlp": 1.2250939230000002,
+   "scored_tokens": 1093
+  }
+ },
+ "passed": true
+}

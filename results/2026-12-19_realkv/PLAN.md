@@ -193,3 +193,20 @@ Pass rules are on **pooled** ratios; the per-window figures are guidelines to re
 rules, on incomplete data, or from per-window comparisons; "q4_0 harms Ukrainian" when the CI of R contains 0; competence as a
 cause outside pairs with an identical tokenizer; CUDA numbers equal to CPU ones beyond the measured tolerance; anything about
 tasks.
+
+---
+
+# Amendment A1 (before any CUDA score; the first Kaggle build attempt failed at configure, no score exists)
+
+- **Why.** In llama.cpp `v1.2.0` the option `GGML_CUDA_FA_ALL_QUANTS=ON` is deprecated and means "all 64 K-V type combinations,
+  bf16 and f8 included"; the option that replaces it is `GGML_CUDA_FA_QUANTS=<list of K-V pairs | all>` (`f16-f16` is always
+  built). The build kernel fails at configure on the Kaggle image (CUDA 13.0, CMake 3.31): `CUDA::cuda_driver` is not found.
+- **Change.** The CUDA build uses `-DGGML_CUDA_FA_QUANTS=f16-f16,q8_0-q8_0,q4_0-q4_0,q4_0-f16,f16-q4_0,q4_0-q8_0,q8_0-q4_0,q5_1-q5_1`
+  (the seven pre-registered pairs and the exploratory q5_1), so that every configuration of the plan has a GPU flash-attention
+  kernel (the intent of `FA_ALL_QUANTS`); `iq4_nl` has no CUDA flash-attention kernel and stays CPU-only exploratory. Each run checks
+  from the log and from the timing that attention is on the GPU. `GGML_CUDA_NCCL=OFF` (one GPU per process). The configure step
+  retries with the located `libcuda`, and as a last resort with `GGML_CUDA_NO_VMM=ON` (changes the memory-pool strategy only); the
+  attempt that worked is recorded in `build_meta.json`.
+- **CPU part of the CUDA build.** `GGML_NATIVE=OFF` with AVX2, FMA, F16C, BMI2 (a Kaggle host may differ from the build host). The
+  CPU arm of V4 and V3-on-CUDA is the same binary started with `CUDA_VISIBLE_DEVICES` empty, so that no operation is offloaded.
+  Its numbers are labelled `cpu-avx2-kaggle` and are not mixed with the laptop's `-march=native` numbers.

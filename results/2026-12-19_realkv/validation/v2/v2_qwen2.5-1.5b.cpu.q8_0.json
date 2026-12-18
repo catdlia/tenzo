@@ -1,0 +1,54 @@
+{
+ "label": "V2 qwen2.5-1.5b Q8_0 weights vs HF fp32 (committed T4 H5 base)",
+ "a": "results/2026-12-19_realkv/validation/v2/qwen2.5-1.5b.cpu.q8_0/f16_f16",
+ "b": "results/2026-12-18_kvlib/h5/scores/qwen2.5-1.5b/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 0.9997380737760879,
+   "passed": true,
+   "window_dNLL": [
+    -0.7411,
+    1.2618,
+    -0.0994,
+    -0.98
+   ],
+   "max_abs_window_dNLL": 1.2617815449999625,
+   "mean_abs_dlp": 0.04678619870786517,
+   "max_abs_dlp": 0.552792291,
+   "scored_tokens": 712
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0014934063324632,
+   "passed": true,
+   "window_dNLL": [
+    0.4367,
+    2.066,
+    0.3059,
+    2.8955
+   ],
+   "max_abs_window_dNLL": 2.895478765999883,
+   "mean_abs_dlp": 0.04627294311171074,
+   "max_abs_dlp": 0.6494315259999999,
+   "scored_tokens": 1853
+  }
+ },
+ "passed": true
+}

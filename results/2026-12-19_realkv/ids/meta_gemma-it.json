@@ -1,0 +1,32 @@
+{
+ "name": "gemma-it",
+ "tokenizer_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+ "bos": 2,
+ "files": {
+  "flores32_gemma-it_en.ids": {
+   "sha256": "42d34000518c2f3d272fc9200d31d3ec8c36b21921bb3724c06c920e3ad9e43f",
+   "windows": 32,
+   "scored_tokens": 5862,
+   "max_scored": 249
+  },
+  "flores32_gemma-it_uk.ids": {
+   "sha256": "2676434c26ac7ba144709020a9aa63ece6f45d188f071493c6f4093707400696",
+   "windows": 32,
+   "scored_tokens": 9951,
+   "max_scored": 362
+  },
+  "flores11_gemma-it_en.ids": {
+   "sha256": "478c4da4ec2c2d2249cefddf8716ac776aced50c77a3ac275c9d9a9764cd3fa2",
+   "windows": 48,
+   "scored_tokens": 11722,
+   "max_scored": 293
+  },
+  "flores11_gemma-it_bg.ids": {
+   "sha256": "8619c37dfd90d5f44ea25a0a89eaffcf56136fda7da1b49debdf86cfe81037a6",
+   "windows": 48,
+   "scored_tokens": 18723,
+   "max_scored": 441
+  }
+ },
+ "control": "qwen and eurollm flores32, eurollm flores11 en/bg reproduce the committed ids byte for byte"
+}
