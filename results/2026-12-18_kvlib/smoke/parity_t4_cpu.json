@@ -1,0 +1,50 @@
+{
+ "ref": "results/2026-12-18_kvlib/smoke/cpu/qwen2.5-0.5b",
+ "got": "results/2026-12-18_kvlib/smoke/t4/qwen2.5-0.5b",
+ "files": {
+  "fp_en": {
+   "windows": 4,
+   "max_abs_dnll": 0.009847296999964783,
+   "max_abs_dlp": 0.00012111599999986566,
+   "tol": 0.001,
+   "ok": false
+  },
+  "fp_uk": {
+   "windows": 4,
+   "max_abs_dnll": 0.02237481699989985,
+   "max_abs_dlp": 0.00010991100000001808,
+   "tol": 0.001,
+   "ok": false
+  },
+  "S3_s4r32_en": {
+   "windows": 4,
+   "max_abs_dnll": 3.112739921999946,
+   "max_abs_dlp": 1.4039525979999998,
+   "tol": 0.05,
+   "ok": false
+  },
+  "S3_s4r32_uk": {
+   "windows": 4,
+   "max_abs_dnll": 13.814002939999682,
+   "max_abs_dlp": 2.8100204459999993,
+   "tol": 0.05,
+   "ok": false
+  }
+ },
+ "rel_pp": {
+  "en": {
+   "ref": 21.83898846071787,
+   "got": 21.938594302412344,
+   "diff": 0.09960584169447273,
+   "ok": false
+  },
+  "uk": {
+   "ref": 109.21856694541613,
+   "got": 108.94483497296386,
+   "diff": -0.27373197245226777,
+   "ok": false
+  }
+ },
+ "baseline_pass": false,
+ "quantized_pass": false
+}

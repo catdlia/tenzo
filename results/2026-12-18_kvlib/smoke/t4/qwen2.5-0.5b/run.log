@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-0.5B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:36,  3.00it/s]Loading weights:  76%|███████▌  | 219/290 [00:00<00:00, 648.01it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 553.70it/s]
+[tenzo.kv] checks {'fp': 0.0} 1.2874603271484375e-05
+[run] qwen2.5-0.5b fp en: 4 windows (chunk=8)
+  qwen2.5-0.5b fp         en   4/4 t=0s
+[run] qwen2.5-0.5b fp uk: 4 windows (chunk=8)
+  qwen2.5-0.5b fp         uk   4/4 t=1s
+[run] qwen2.5-0.5b S3+s4r32 en: 4 windows (chunk=8)
+  qwen2.5-0.5b S3+s4r32   en   4/4 t=1s
+[run] qwen2.5-0.5b S3+s4r32 uk: 4 windows (chunk=8)
+  qwen2.5-0.5b S3+s4r32   uk   4/4 t=2s
+[tenzo.kv] done qwen2.5-0.5b in 31.3s
