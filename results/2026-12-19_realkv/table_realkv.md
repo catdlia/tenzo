@@ -8,6 +8,13 @@
 | bggpt-gemma-2-9b-it-v1.0 | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 136.5 | 0.04 [-0.02, 0.11] | -0.00 [-0.13, 0.12] | -0.05 [-0.19, 0.10] |
 | bggpt-gemma-2-9b-it-v1.0 | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 136.5 | 0.10 [0.02, 0.20] | 0.12 [-0.08, 0.28] | 0.02 [-0.18, 0.19] |
 | bggpt-gemma-2-9b-it-v1.0 | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 126.0 | 0.05 [0.00, 0.10] | -0.05 [-0.15, 0.05] | -0.10 [-0.21, 0.00] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | f16/f16 | 96.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q8_0/q8_0 | 51.0 | 0.02 [-0.03, 0.08] | 0.06 [0.03, 0.10] | 0.04 [-0.03, 0.11] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q4_0/q4_0 | 27.0 | 0.25 [0.11, 0.40] | 0.31 [0.14, 0.49] | 0.06 [-0.13, 0.25] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q4_0/f16 | 61.5 | 0.26 [0.08, 0.45] | 0.41 [0.23, 0.58] | 0.15 [-0.11, 0.40] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | f16/q4_0 | 61.5 | -0.04 [-0.16, 0.08] | -0.11 [-0.21, -0.01] | -0.07 [-0.24, 0.09] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q4_0/q8_0 | 39.0 | 0.25 [0.08, 0.42] | 0.41 [0.22, 0.60] | 0.16 [-0.06, 0.41] |
+| eurollm-1.7b | llama.cpp 7b923e60a / cpu / q8_0 / 6 | passed | flores32 (UK) | q8_0/q4_0 | 39.0 | -0.14 [-0.25, -0.03] | -0.07 [-0.17, 0.02] | 0.07 [-0.10, 0.23] |
 | gemma-2-9b-it | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 336.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | gemma-2-9b-it | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 178.5 | -0.00 [-0.04, 0.03] | -0.03 [-0.06, 0.00] | -0.02 [-0.07, 0.02] |
 | gemma-2-9b-it | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 94.5 | 0.14 [0.06, 0.22] | 0.14 [0.03, 0.24] | -0.00 [-0.14, 0.15] |
@@ -87,6 +94,7 @@
 | run | V2 | P1 q8_0/q8_0 | P2 q4_0/q4_0 | P3 ΔR (V-only − K-only) | P4 ΔR (protect K − protect V) |
 |---|---|---|---|---|---|
 | flores32/bggpt-gemma-2-9b-it-v1.0.cuda.q8_0 | passed | confirmed: R = 0.00 [-0.05, 0.06] | confirmed: R = 0.19 [0.00, 0.38] | inconclusive: 0.08 [-0.12, 0.27] | inconclusive: 0.07 [-0.13, 0.25] |
+| flores32/eurollm-1.7b.cpu.q8_0 | passed | confirmed: R = 0.04 [-0.03, 0.11] | inconclusive: R = 0.06 [-0.13, 0.25] | inconclusive: -0.22 [-0.53, 0.12] | inconclusive: -0.09 [-0.38, 0.20] |
 | flores32/gemma-2-9b-it.cuda.q8_0 | passed | confirmed: R = -0.02 [-0.07, 0.02] | inconclusive: R = -0.00 [-0.14, 0.15] | inconclusive: 0.02 [-0.11, 0.16] | inconclusive: 0.08 [-0.05, 0.21] |
 | flores32/mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0 | passed | confirmed: R = 0.05 [-0.00, 0.09] | inconclusive: R = 0.05 [-0.08, 0.19] | refuted: -0.22 [-0.38, -0.08] | inconclusive: -0.09 [-0.22, 0.03] |
 | flores32/qwen2.5-1.5b-iq4nl.cpu.q8_0 | n/a-exploratory | exploratory, not counted: not evaluated | exploratory, not counted: not evaluated | exploratory, not counted: not evaluated | exploratory, not counted: not evaluated |
