@@ -51,7 +51,7 @@ def main():
     if gpu:
         meta["machine_shape"] = "NvidiaTeslaT4"
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
-    print("kernel", meta["id"], "commit", commit, "jobs", [j["name"] for j in spec["jobs"]])
+    print("kernel", meta["id"], "commit", commit, "jobs", [j["name"] for j in spec.get("jobs", [])])
     if a.no_push:
         return 0
     cmd = ["kaggle", "kernels", "push", "-p", str(out), "-t", str(spec["timeout_s"])]
