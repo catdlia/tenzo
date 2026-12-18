@@ -48,6 +48,7 @@ optimized.mlir
 
 # Python cache & virtual environments
 __pycache__/
+*.egg-info/
 *.py[cod]
 *$py.class
 .pytest_cache/

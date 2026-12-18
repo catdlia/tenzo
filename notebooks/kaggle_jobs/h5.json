@@ -57,6 +57,35 @@
    ]
   },
   {
+   "name": "qwen2.5-3b-rep",
+   "out": "h5/replicate/qwen2.5-3b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "Qwen/Qwen2.5-3B",
+    "--name",
+    "qwen2.5-3b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_qwen_en.ids",
+    "--ids",
+    "uk={data}/flores_qwen_uk.ids",
+    "--schemes",
+    "fp,S3+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8",
+    "--perturb-eps",
+    "1e-6"
+   ]
+  },
+  {
    "name": "qwen2.5-0.5b",
    "out": "h5/scores/qwen2.5-0.5b",
    "args": [
@@ -81,6 +110,64 @@
     "--check",
     "--chunk",
     "8"
+   ]
+  },
+  {
+   "name": "qwen2.5-1.5b-rep",
+   "out": "h5/replicate/qwen2.5-1.5b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "Qwen/Qwen2.5-1.5B",
+    "--name",
+    "qwen2.5-1.5b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_qwen_en.ids",
+    "--ids",
+    "uk={data}/flores_qwen_uk.ids",
+    "--schemes",
+    "fp,S3+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8",
+    "--perturb-eps",
+    "1e-6"
+   ]
+  },
+  {
+   "name": "qwen2.5-0.5b-rep",
+   "out": "h5/replicate/qwen2.5-0.5b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "Qwen/Qwen2.5-0.5B",
+    "--name",
+    "qwen2.5-0.5b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_qwen_en.ids",
+    "--ids",
+    "uk={data}/flores_qwen_uk.ids",
+    "--schemes",
+    "fp,S3+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8",
+    "--perturb-eps",
+    "1e-6"
    ]
   }
  ]

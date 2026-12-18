@@ -7,7 +7,8 @@ Compute regimes of HFRunner:
 
   legacy  weights bf16, every Linear computed in fp32 and cast back to bf16, so activations (and Q, K, V, attention
           matmuls) are bf16; softmax and log-softmax in fp32. This is what the committed CPU results used.
-  fp32    weights and all activations fp32. Use it on GPUs without bf16 (T4) and for GPU-to-CPU comparisons.
+  fp32    weights and all activations fp32, log-softmax in fp64. Use it on GPUs without bf16 (T4) and for GPU-to-CPU
+          comparisons (an fp32 sum over a 150k vocabulary differs between CPU and GPU by about 5e-5 per token).
 
 `dtype="auto"` picks legacy on CPU and fp32 on CUDA. Scores of the two regimes are not interchangeable.
 """
@@ -112,12 +113,21 @@ class HFRunner:
                 raise ValueError(f"{scheme} also quantizes the query, which HFRunner does not do")
             self.state.hook = schemes.make_hook(scheme)[0]
 
+    def perturb_embeddings(self, eps: float, seed: int) -> None:
+        """Numerical replicate: multiply the input embeddings of every later forward by 1 + eps * N(0, 1)."""
+        gen = torch.Generator().manual_seed(seed)
+
+        def noise(module, inputs, output):
+            return output * (1.0 + eps * torch.randn(output.shape, generator=gen).to(output.device, output.dtype))
+
+        self.model.get_input_embeddings().register_forward_hook(noise)
+
     # ------------------------------------------------------------ scoring
     def _ids(self, seq: list[int]) -> torch.Tensor:
         return torch.tensor([seq], dtype=torch.long, device=self.device)
 
     def _hidden_to_lps(self, inp: torch.Tensor, last_h: torch.Tensor) -> list[float]:
-        """LM head and log-softmax in fp32, 128 rows and 16384 vocabulary entries at a time."""
+        """LM head in fp32, 128 rows and 16384 vocabulary entries at a time; log-softmax in fp32 (legacy) or fp64."""
         hb = last_h[0, :-1].float()
         tgt = inp[0, 1:, None].to(hb.device)
         vocab = self.lm_w.shape[0]
@@ -131,6 +141,8 @@ class HFRunner:
                 lg[:, v0:v0 + 16384] = F.linear(hc, wc, bc)
             if self.logit_softcap is not None:
                 lg = torch.tanh(lg / self.logit_softcap) * self.logit_softcap
+            if self.regime == "fp32":
+                lg = lg.double()
             lps.extend(torch.log_softmax(lg, dim=-1).gather(1, tgt[r0:r0 + 128])[:, 0].tolist())
             del lg
         return lps
@@ -203,7 +215,7 @@ class HFRunner:
         self.set_scheme("eager")
         inp = self._ids(seq)
         with torch.no_grad():
-            lg = self.model(input_ids=inp, use_cache=False).logits[0, :-1].float()
+            lg = self.model(input_ids=inp, use_cache=False).logits[0, :-1].double()
             ref = torch.log_softmax(lg, -1).gather(1, inp[0, 1:, None].to(lg.device))[:, 0].tolist()
         got = self.score_b1(seq)
         md = max(abs(a - b) for a, b in zip(ref, got))

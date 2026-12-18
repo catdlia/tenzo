@@ -61,6 +61,8 @@ def main(argv=None) -> int:
     ap.add_argument("--max-windows", type=int, default=0)
     ap.add_argument("--chunk", type=int, default=8)
     ap.add_argument("--check", action="store_true", help="parity checks on window 0 before scoring")
+    ap.add_argument("--perturb-eps", type=float, default=0.0, help="numerical replicate: noise on the input embeddings")
+    ap.add_argument("--perturb-seed", type=int, default=1)
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--local-files-only", action="store_true")
     a = ap.parse_args(argv)
@@ -107,6 +109,10 @@ def main(argv=None) -> int:
         if runner.regime == "fp32":
             meta["lm_head_vs_model_max_abs_dlp"] = runner.check_logits(pair[0])
         print("[tenzo.kv] checks", meta.get("parity_max_abs_dlp"), meta.get("lm_head_vs_model_max_abs_dlp"), flush=True)
+
+    if a.perturb_eps:
+        runner.perturb_embeddings(a.perturb_eps, a.perturb_seed)  # after the checks, which compare two forwards
+        meta["perturbation"] = dict(eps=a.perturb_eps, seed=a.perturb_seed)
 
     score_windows(runner, ids_paths, schemes, out, model_name=name, chunk=a.chunk, max_windows=a.max_windows,
                   fresh=a.fresh, log=lambda s: print(s, flush=True))

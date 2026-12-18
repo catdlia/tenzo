@@ -6,7 +6,8 @@ corpus gets a fresh bootstrap stream, seed 0). The committed BitNet and EuroLLM 
 context rows; EuroLLM's UK ratio_lt4 must come out as the committed 1.60 [1.17, 2.41], which checks the wrapper.
 
 Scores are expected in results/2026-12-18_kvlib/{h5,h4b}/scores/<model>/<scheme>_<lang>.txt. A verdict is produced
-only when every file it needs holds all 32 windows.
+only when every file it needs holds all 32 windows. {h5,h4b}/replicate/<model>/ holds the numerical replicate of
+amendment A1 (noise on the embeddings); its verdict is reported next to the primary one and decides nothing.
 """
 from __future__ import annotations
 
@@ -34,14 +35,14 @@ EUROLLM_CI = (1.17, 2.41)
 N_WINDOWS, BOOT = 32, 10000
 
 
-def scores_dir(corpus: str) -> pathlib.Path:
-    return ROOT / RUN / corpus / "scores"
+def scores_dir(corpus: str, sub: str = "scores") -> pathlib.Path:
+    return ROOT / RUN / corpus / sub
 
 
-def complete(corpus: str, model: str, scheme: str) -> bool:
+def complete(corpus: str, model: str, scheme: str, sub: str = "scores") -> bool:
     for name in ("fp", scheme):
         for lang in ("en", "uk"):
-            p = scores_dir(corpus) / model / f"{name}_{lang}.txt"
+            p = scores_dir(corpus, sub) / model / f"{name}_{lang}.txt"
             if not p.exists() or sorted(M.read_scores(p)) != list(range(N_WINDOWS)):
                 return False
     return True
@@ -67,11 +68,11 @@ def run_committed_scripts(corpus: str, models: list[str]) -> None:
     DEC.main()
 
 
-def model_stats(corpus: str, model: str, scheme: str, idx: np.ndarray) -> dict:
+def model_stats(corpus: str, model: str, scheme: str, idx: np.ndarray, sub: str = "scores") -> dict:
     """Point estimates and per-resample values, computed with the functions of analyze_matched_difficulty."""
     arr = {}
     for lang in ("en", "uk"):
-        d = scores_dir(corpus) / model
+        d = scores_dir(corpus, sub) / model
         base, sch = M.read_scores(d / f"fp_{lang}.txt"), M.read_scores(d / f"{scheme}_{lang}.txt")
         S, C, B, D, N = M.per_window(base, sch, sorted(base))
         arr[lang] = dict(S=S, C=C, B=B, D=D, N=N)
@@ -162,10 +163,22 @@ def main() -> int:
                 report["with_7b"] = h5_verdict(stats, H5_MODELS[0], H5_MODELS[1], H5_LARGE, H5_MODELS + [H5_LARGE])
         else:
             report["verdicts"] = {m: h4b_verdict(stats[m]) for m in ready}
+        rep = {m: model_stats(corpus, m, PRIMARY, idx, "replicate") for m in ready
+               if complete(corpus, m, PRIMARY, "replicate")}
+        if rep:
+            report["replicate"] = {"models": {m: summarize(s) for m, s in rep.items()}}
+            if corpus == "h5" and all(m in rep for m in H5_MODELS):
+                report["replicate"]["primary"] = h5_verdict(rep, H5_MODELS[0], H5_MODELS[1], H5_MODELS[2], H5_MODELS)
+                report["replicate"]["agrees"] = report["replicate"]["primary"]["verdict"] == report["primary"]["verdict"]
+            if corpus == "h4b":
+                report["replicate"]["verdicts"] = {m: h4b_verdict(s) for m, s in rep.items()}
+                report["replicate"]["agrees"] = all(report["replicate"]["verdicts"][m] == report["verdicts"][m]
+                                                    for m in rep)
         path = ROOT / RUN / corpus / "verdict.json"
         path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         print(f"{corpus}:", json.dumps({k: (v["verdict"] if isinstance(v, dict) and "verdict" in v else v)
-                                        for k, v in report.items() if k in ("primary", "with_7b", "verdicts")}))
+                                        for k, v in report.items() if k in ("primary", "with_7b", "verdicts")}),
+              "replicate agrees:", report.get("replicate", {}).get("agrees"))
     return 0
 
 

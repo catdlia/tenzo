@@ -28,6 +28,35 @@
     "--chunk",
     "8"
    ]
+  },
+  {
+   "name": "olmo-2-1b-rep",
+   "out": "h4b/replicate/olmo-2-1b",
+   "args": [
+    "-m",
+    "tenzo.kv.cli",
+    "--model",
+    "allenai/OLMo-2-0425-1B",
+    "--name",
+    "olmo-2-1b",
+    "--device",
+    "cuda",
+    "--dtype",
+    "fp32",
+    "--ids",
+    "en={data}/flores_olmo2_en.ids",
+    "--ids",
+    "uk={data}/flores_olmo2_uk.ids",
+    "--schemes",
+    "fp,S3+s4r32",
+    "--out",
+    "{out}",
+    "--check",
+    "--chunk",
+    "8",
+    "--perturb-eps",
+    "1e-6"
+   ]
   }
  ]
 }
