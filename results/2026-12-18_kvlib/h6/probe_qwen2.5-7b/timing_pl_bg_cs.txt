@@ -1,0 +1,13 @@
+# H6 cost probe for pl, bg, cs, Qwen/Qwen2.5-7B, fp32, NVIDIA A100-SXM4-40GB (Colab), tenzo.kv pin 96ac7565b2005e7ccac67efd6de928f50328fe6a
+# 20 questions = 80 sequences per (scheme, language); `t` is seconds since process start (includes data and model loading).
+# Accuracies were scrubbed from the output (smoke run, not a result; no result file of the probe was copied or looked at).
+# Probe meta (no accuracies): dataset_revision c8e56b6fb6e58e7000e648ffb8828375ac7c059b, model revision d149729398750b98c0af14eb82c78cfe92750796,
+# torch 2.14.1+cu130, transformers 5.14.1, cuda 13.0, tf32 false, regime fp32, dropped_too_long 0, parity fp 0.0. Run on 2026-12-19 22:57-23:01 UTC.
+# ORDER=pl,bg,cs
+fp pl t=100s (first cell: includes loading, parity check, warm-up)
+fp bg t=121s
+fp cs t=140s
+S3+s4r32 pl t=159s
+S3+s4r32 bg t=181s
+S3+s4r32 cs t=202s
+# steady-state seconds per 20 questions (differences of consecutive t): bg fp 21, cs fp 19, pl S3+s4r32 19, bg S3+s4r32 22, cs S3+s4r32 21; pl fp not separable (first cell), taken as 19
