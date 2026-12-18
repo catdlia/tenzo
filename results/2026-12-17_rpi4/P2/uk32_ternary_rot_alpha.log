@@ -1,0 +1,46 @@
+[36m[1m  _____ _____ _   _ _____ ____  
+ |_   _| ____| \ | |__  / __ \ 
+   | | |  _| |  \| | / / |  | |
+   | | | |___| |\  |/ /| |__| |
+   |_| |_____|_| \_/____\____/ 
+[0m[1m ⚡ Tenzo Native LLM Inference Engine [32mv1.1.0-beta (Release)[0m
+[2m Heterogeneous MLIR runtime: CPU (AVX2/NEON/RVV), GPU (Vulkan/CUDA/ROCm)
+[0m────────────────────────────────────────────────────────────────────────────
+
+[36m📖 Loading vocabulary...[0m[32m [OK] [0m(128256 tokens, BPE)
+[36m⚙️  Initializing Execution Engine ([1mBackend: cpu, KV-Cache: ternary_rot[0m[36m, Max Context: 512)...[0m[32m [OK]
+[0m[36m📦 Mapping weights & MLIR graph from /bench/models/bitnet-1.58b-v2...[0m[32m [OK] [0m(10829.1 ms)
+
+score window 0 tokens=511 ppl=161.8 running_ppl=161.8
+score window 1 tokens=511 ppl=154.9 running_ppl=158.3
+score window 2 tokens=511 ppl=205.6 running_ppl=172.7
+score window 3 tokens=511 ppl=193.1 running_ppl=177.6
+score window 4 tokens=511 ppl=256.2 running_ppl=191.1
+score window 5 tokens=511 ppl=78.8 running_ppl=164.9
+score window 6 tokens=511 ppl=134.4 running_ppl=160.1
+score window 7 tokens=511 ppl=164.5 running_ppl=160.7
+score window 8 tokens=511 ppl=273.2 running_ppl=170.4
+score window 9 tokens=511 ppl=110.7 running_ppl=163.2
+score window 10 tokens=511 ppl=116.5 running_ppl=158.3
+score window 11 tokens=511 ppl=205.5 running_ppl=161.8
+score window 12 tokens=511 ppl=48.0 running_ppl=147.3
+score window 13 tokens=511 ppl=252.5 running_ppl=153.1
+score window 14 tokens=511 ppl=74.2 running_ppl=145.9
+score window 15 tokens=511 ppl=65.2 running_ppl=138.7
+score window 16 tokens=511 ppl=144.6 running_ppl=139.1
+score window 17 tokens=511 ppl=93.7 running_ppl=136.1
+score window 18 tokens=511 ppl=109.3 running_ppl=134.5
+score window 19 tokens=511 ppl=109.9 running_ppl=133.1
+score window 20 tokens=511 ppl=94.6 running_ppl=131.0
+score window 21 tokens=511 ppl=73.0 running_ppl=127.6
+score window 22 tokens=511 ppl=124.8 running_ppl=127.4
+score window 23 tokens=511 ppl=122.2 running_ppl=127.2
+score window 24 tokens=511 ppl=120.3 running_ppl=126.9
+score window 25 tokens=511 ppl=125.1 running_ppl=126.9
+score window 26 tokens=511 ppl=152.8 running_ppl=127.7
+score window 27 tokens=511 ppl=232.3 running_ppl=130.5
+score window 28 tokens=511 ppl=126.9 running_ppl=130.4
+score window 29 tokens=511 ppl=111.8 running_ppl=129.7
+score window 30 tokens=511 ppl=184.6 running_ppl=131.2
+score window 31 tokens=511 ppl=183.2 running_ppl=132.6
+PROC_RSS_KB=900904 PROC_HWM_KB=900904
