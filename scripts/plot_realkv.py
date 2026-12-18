@@ -49,6 +49,7 @@ def main() -> int:
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         ax.axhline(0, color="#bdbdbd", lw=0.8)
+        seen_x: dict[float, int] = {}
         for r in panels[key]:
             if r["type_k"] == "f16" and r["type_v"] == "f16":
                 continue  # the baseline has R = 0 by construction
@@ -56,8 +57,10 @@ def main() -> int:
             lo, hi = float(r["R_pp_lo"]), float(r["R_pp_hi"])
             ax.errorbar(x, y, yerr=[[y - lo], [hi - y]], fmt=KMARK[r["type_k"]], color=VCOL[r["type_v"]], ms=6.5, mec="white",
                         mew=1.0, elinewidth=1.1, capsize=0, zorder=3)
-            ax.annotate(f"{SHORT[r['type_k']]}/{SHORT[r['type_v']]}", (x, y), xytext=(6, 4), textcoords="offset points",
-                        fontsize=7.5, color=INK)
+            nth = seen_x.get(round(x, 3), 0)  # equal memory (e.g. 4/8 and 8/4) puts two points at one x: label the second one on the left
+            seen_x[round(x, 3)] = nth + 1
+            ax.annotate(f"{SHORT[r['type_k']]}/{SHORT[r['type_v']]}", (x, y), xytext=(6, 4) if nth == 0 else (-6, 4),
+                        textcoords="offset points", fontsize=7.5, color=INK, ha="left" if nth == 0 else "right")
         ax.margins(x=0.15)  # room for the direct labels to the right of the last point
         ax.set_title(f"{model} · {corpus} · {lang.upper()} − EN\n{backend}, {wtype} weights", fontsize=8.5, loc="left", color=INK)
         ax.set_xlabel("KV cache, KiB per token (K+V, all layers)")
