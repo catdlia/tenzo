@@ -94,7 +94,7 @@ def inspect_run_log(path):
 
 # ------------------------------------------------------------------ setup
 MODE = CONFIG.get("mode", "cuda")
-smi = out("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader").splitlines()
+smi = out("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader").splitlines() if MODE == "cuda" else []
 say("MODE:", MODE, "| GPUs:", smi, "| disk /tmp:", out("sh", "-c", "df -h /tmp | tail -1"), "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
 if MODE == "cuda":
     assert smi, "no GPU in cuda mode"
