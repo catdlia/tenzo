@@ -2,7 +2,7 @@
 
 - **Гілка:** `agent2/2026-12-19-pi-llamacpp` (від `agent2/2026-12-17-rpi4@70895b5`)
 - **Дата старту:** `2026-12-18` (сесія `18→19.12`)
-- **Живлення ноута:** `AC=1`, батарея `99%`
+- **Живлення ноута:** `AC=1`, батарея `100%`
 
 ---
 
@@ -11,30 +11,30 @@
 | Блок | Опис | Статус | Ключовий результат / артефакти | Коміт |
 |---|---|---|---|---|
 | **A0** | Перевірка і синхронізація `B2_q8_v2` | **DONE** | Уже зібрано, перевірено (`sha256sum` 7/7 файлів збігається з `rpi4`), проаналізовано та інтегровано в `70895b5` (`STATUS=done 2026-12-18T12:31:02+02:00`); [b2_q8_summary.md](../2026-12-17_rpi4/B2_q8_v2/b2_q8_summary.md), [RPI4_REPORT.md](../2026-12-17_rpi4/RPI4_REPORT.md) | `70895b5` (базовий) |
-| **A1** | Швидкість і памʼять KV-типів `llama.cpp` на `rpi4` (`Qwen2.5-1.5B-Instruct Q8_0`) | **IN PROGRESS (build)** | `llama.cpp` (`7b923e60af99239b876f33c192b736623ab573cf`, `v1.2.0`), GGUF завантажено на `rpi4` (`sha256` збігається з HF LFS, `4245 MiB` вільно); триває збірка `llama-bench` | — |
-| **A2** | Пошук новизни, `related_work.md`, `SUBMISSION_REQUIREMENTS.md` | **DONE** | Охоплено arXiv, ACL Anthology, OpenReview, GitHub `llama.cpp`, OpenAlex і HF; вердикт новизни **`частково`** (`ні` щодо прямої роботи з KV-квантизації на паралельних текстах; знайдено `KV-CoRE` `2602.05929` та ARR Oct 2026 `Equal Tokens, Unequal Losses` з eviction); оновлено [related_work.md](../../paper/related_work.md), створено [NOVELTY_CHECK.md](NOVELTY_CHECK.md) та [SUBMISSION_REQUIREMENTS.md](../../paper/SUBMISSION_REQUIREMENTS.md) | (поточний коміт A2) |
+| **A1** | Швидкість і памʼять KV-типів `llama.cpp` на `rpi4` (`Qwen2.5-1.5B-Instruct Q8_0`) | **IN PROGRESS (pre-registered, launching)** | `llama-bench` (`v1.2.0` `7b923e6`, GCC 14.2, `-mcpu=cortex-a72+...`), GGUF `sha256` перевірено, `-fa 0` і пілот `f16/f16` пройдені (`d=0: 52.2s`, `d=4096: 497.4s`, `d=16384: 2811.5s`); повна сітка ~`20.3 год > 8 год` → пре-реєстровано урізання `d=16384` до `f16/f16` і `q4_0/q4_0` (ABBA `-r 2`, ETA ~`6.89 год`); [PLAN.md](PLAN.md), [fa0_probe.txt](fa0_probe.txt), [meta.json](meta.json) | (поточний коміт A1-plan) |
+| **A2** | Пошук новизни, `related_work.md`, `SUBMISSION_REQUIREMENTS.md` | **DONE** | Охоплено arXiv, ACL Anthology, OpenReview, GitHub `llama.cpp`, OpenAlex і HF; вердикт новизни **`частково`** (`ні` щодо прямої роботи з KV-квантизації на паралельних текстах; знайдено `KV-CoRE` `2602.05929` та ARR Oct 2026 `Equal Tokens, Unequal Losses` з eviction); оновлено [related_work.md](../../paper/related_work.md), створено [NOVELTY_CHECK.md](NOVELTY_CHECK.md) та [SUBMISSION_REQUIREMENTS.md](../../paper/SUBMISSION_REQUIREMENTS.md) | `3c09f4d` |
 
 ---
 
-## 2. Початковий стан стенда `rpi4` (перевірка перед A1)
+## 2. Початковий стан стенда `rpi4` і підготовка A1
 
-- **Процеси:** стороннього навантаження немає, усі попередні черги `B2_q8_v2` завершені (`2026-12-18T12:31:02+02:00`).
-- **Диск (`/`):** до завантаження `6305 MiB` вільно; після клонування `llama.cpp` (`254 MiB`) і завантаження `qwen2.5-1.5b-instruct-q8_0.gguf` (`1,894,532,128 B`) лишилося **`4245 MiB` вільно** (`>= 3072 MiB`).
-- **Памʼять:** `7818 MiB` RAM (`7517 MiB` available), `2047 MiB` zram swap (`0 MiB` використано).
-- **Терміка й живлення:** `throttled=0x0`, `temp=37.9 °C` у спокої, `scaling_governor=ondemand` (`scaling_max=2200000`, робоча частота під навантаженням `2147.50 MHz`).
+- **Диск (`/`):** `4201 MiB` вільно після клону `llama.cpp` (`254 MiB`), GGUF (`1.89 GB`) і збірки `llama-bench` (`45 MiB`) — безпечно вище порога `3072 MiB`.
+- **Памʼять:** `7818 MiB` RAM, `2047 MiB` zram swap (`0 MiB` зайнято навіть під час `d=16384`).
+- **Терміка й частота на пілоті `f16/f16`:** `throttled=0x0` на всіх глибинах, частота `2147.50–2147.55 MHz`, пікова зафіксована температура на `d=16384` `68.6 °C < 80.0 °C`.
+- **Перевірка `-fa 0` (`fa0_probe.txt`):** `f16/f16` і `q4_0/f16` працюють (`exit_code=0`), тоді як будь-яка конфігурація з квантованим `V` (`f16/q4_0`, `q8_0/q8_0`, `q4_0/q4_0`) падає з `exit_code=1` (`llama_init_from_model: quantized V cache requires flash_attn to be enabled`).
 
 ---
 
 ## 3. Короткий підсумок A2 (новизна та CFP SlavicNLP 2027)
 
 - **Новизна (`NOVELTY_CHECK.md`):**
-  - Прямої публікації, що вимірює втрати **квантизації KV-кешу** (`f16`/`q8_0`/`q4_0` або тернарної) на **паралельних текстах** між мовами чи систематично профілює `-ctk/-ctv` `llama.cpp` на edge-CPU та неанглійських текстах, **не знайдено**.
+  - Прямої публікації з втрат **квантизації KV-кешу** (`f16`/`q8_0`/`q4_0` або тернарної) на **паралельних текстах** між мовами або систематичного профілю `-ctk/-ctv` `llama.cpp` на edge-CPU та неанглійських текстах **не знайдено**.
   - Найближчі суміжні роботи на боці KV-кешу: **`KV-CoRE` (`arXiv:2602.05929v2`)** (SVD low-rank стиснення, без квантизації та без паралельних корпусів) та анонімна подача **ACL ARR Oct 2026 *Equal Tokens, Unequal Losses* (`openreview.net/forum?id=57mHZnnuEe`, `[не перевірено напряму з PDF: OpenReview 403/browser-check]`)** (фіксовані токенні бюджети **eviction** vs фертильність; `< 3 міс.` до дедлайну 9 січня — contemporaneous за правилами ACL).
-  - **MamayLM і BgGPT (Gemma-2-9B):** перевірено за першоджерелами (`arXiv:2412.10893`, `2024.findings-emnlp.1000`, блог MamayLM, конфіги HF) — обидва застосовують CPT + model merging (Branch-and-Merge / Layer Swapping) і **зберігають токенізатор Gemma-2 без розширення словника** (`vocab_size=256000`, `GemmaTokenizer`, `added_tokens_decoder=249`).
+  - **MamayLM і BgGPT (Gemma-2-9B):** перевірено за першоджерелами (`arXiv:2412.10893`, `2024.findings-emnlp.1000`, блог MamayLM, конфіги HF) — обидва застосовують CPT + model merging і **зберігають токенізатор Gemma-2 без розширення словника** (`vocab_size=256000`).
 - **Вимоги SlavicNLP 2027 @ EACL 2027 (`paper/SUBMISSION_REQUIREMENTS.md`):**
   - **Дедлайни:** Direct submission **9 січня 2027** на сайті CFP (увага: OpenReview API `SlavicNLP/-/Submission` показує `2027-01-13 23:59 AoE` — орієнтуватися на **9 січня 2027 AoE**!); Shared task **13 січня**; ARR commitment **16 січня (`11:59 AoE`)**; notification **23 січня**; camera-ready **30 січня**; воркшоп **9–14 березня 2027** (на сайті EACL — неділя 14 березня, гібридний формат).
-  - **Ліміти й формат:** ACL Proceedings two-column A4 (`[review]`), **Long 8 стор.** (`+1` camera-ready, **double-blind**), **Short 4 стор.** (`+1` camera-ready, анонімність опційна), **References до 2 стор.** (суворіше за ARR!), **Limitations обовʼязковий** + Ethics опційний (обидва без ліміту, але розбіжність у розміщенні: CFP каже *після References*, ACLPUB — *перед References*), Appendices без ліміту; OpenReview-профілі обовʼязкові для всіх авторів.
-  - **Політика препринтів і перевірок:** періоду анонімності немає (arXiv дозволено), але EACL 2027 перевіряє бібліографію через **GPTZero** (вигадані/неперевірені посилання → desk rejection + 2-річний бан) і дотримується ліміту `<= 10%` текстового перекриття.
+  - **Ліміти й формат:** ACL Proceedings two-column A4 (`[review]`), **Long 8 стор.** (`+1` camera-ready, **double-blind**), **Short 4 стор.** (`+1` camera-ready, анонімність опційна), **References до 2 стор.**, **Limitations обовʼязковий** + Ethics опційний (обидва без ліміту, але розбіжність у розміщенні: CFP каже *після References*, ACLPUB — *перед References*), Appendices без ліміту; OpenReview-профілі обовʼязкові для всіх авторів.
+  - **Політика препринтів і перевірок:** періоду анонімності немає (arXiv дозволено), але EACL 2027 перевіряє бібліографію через **GPTZero** (вигадані/неперевірені посилання → desk rejection + 2-річний бан) і ліміт `<= 10%` текстового перекриття.
 
 ---
 

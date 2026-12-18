@@ -1,0 +1,70 @@
+=== FA0 PROBE ===
+--- fa=0 ctk=f16 ctv=f16 ---
+exit_code=0
+stderr:
+stdout_head:
+[
+  {
+    "build_commit": "7b923e6",
+    "build_number": 1,
+    "cpu_info": "CPU",
+    "gpu_info": "",
+    "backends": "CPU",
+    "model_filename": "~/tenzo-bench/gguf/qwen2.5-1.5b-instruct-q8_0.gguf",
+    "model_type": "qwen2 1.5B Q8_0",
+    "model_size": 1888581632,
+    "model_n_params": 1777088000,
+    "n_batch": 2048,
+    "n_ubatch": 512,
+    "n_threads": 4,
+    "cpu_mask": "0x0",
+    "cpu_strict": false,
+    "poll": 50,
+    "type_k": "f16",
+    "type_v": "f16",
+    "n_gpu_layers": -1,
+--- fa=0 ctk=q4_0 ctv=f16 ---
+exit_code=0
+stderr:
+stdout_head:
+[
+  {
+    "build_commit": "7b923e6",
+    "build_number": 1,
+    "cpu_info": "CPU",
+    "gpu_info": "",
+    "backends": "CPU",
+    "model_filename": "~/tenzo-bench/gguf/qwen2.5-1.5b-instruct-q8_0.gguf",
+    "model_type": "qwen2 1.5B Q8_0",
+    "model_size": 1888581632,
+    "model_n_params": 1777088000,
+    "n_batch": 2048,
+    "n_ubatch": 512,
+    "n_threads": 4,
+    "cpu_mask": "0x0",
+    "cpu_strict": false,
+    "poll": 50,
+    "type_k": "q4_0",
+    "type_v": "f16",
+    "n_gpu_layers": -1,
+--- fa=0 ctk=f16 ctv=q4_0 ---
+exit_code=1
+stderr:
+llama_init_from_model: quantized V cache requires flash_attn to be enabled
+llama_bench: error: failed to create context with model '~/tenzo-bench/gguf/qwen2.5-1.5b-instruct-q8_0.gguf'
+stdout_head:
+[
+--- fa=0 ctk=q8_0 ctv=q8_0 ---
+exit_code=1
+stderr:
+llama_init_from_model: quantized V cache requires flash_attn to be enabled
+llama_bench: error: failed to create context with model '~/tenzo-bench/gguf/qwen2.5-1.5b-instruct-q8_0.gguf'
+stdout_head:
+[
+--- fa=0 ctk=q4_0 ctv=q4_0 ---
+exit_code=1
+stderr:
+llama_init_from_model: quantized V cache requires flash_attn to be enabled
+llama_bench: error: failed to create context with model '~/tenzo-bench/gguf/qwen2.5-1.5b-instruct-q8_0.gguf'
+stdout_head:
+[
