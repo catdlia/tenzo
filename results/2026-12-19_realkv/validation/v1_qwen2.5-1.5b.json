@@ -1,0 +1,39 @@
+{
+ "gguf_vocab_info": {
+  "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "n_vocab": "151936",
+  "vocab_type": "2",
+  "bos": "151643",
+  "eos": "151643",
+  "add_bos": "0",
+  "add_eos": "0"
+ },
+ "hf_tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "langs": {
+  "en": {
+   "windows": 32,
+   "ids_file_equals_hf_encode": 32,
+   "detok_exact": 32,
+   "detok_equal_after_one_leading_space": 32,
+   "detok_equals_source_text": 32,
+   "tokenize_equal_windows": 32,
+   "tokenize_differing_positions": 0,
+   "tokenize_first_differing_window": null,
+   "texts_sha256_16": "b00cf335df7cd30e"
+  },
+  "uk": {
+   "windows": 32,
+   "ids_file_equals_hf_encode": 32,
+   "detok_exact": 32,
+   "detok_equal_after_one_leading_space": 32,
+   "detok_equals_source_text": 32,
+   "tokenize_equal_windows": 32,
+   "tokenize_differing_positions": 0,
+   "tokenize_first_differing_window": null,
+   "texts_sha256_16": "2a53937e1900597e"
+  }
+ },
+ "n_vocab_equals_hf_rows": true,
+ "detok_matches_hf_all": true,
+ "tokenize_matches_hf_all": true
+}

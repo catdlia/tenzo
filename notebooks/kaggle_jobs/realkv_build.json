@@ -1,0 +1,7 @@
+{
+ "slug": "tenzo-realkv-build",
+ "timeout_s": 14400,
+ "template": "notebooks/kaggle_realkv_build.py",
+ "dataset_sources": [],
+ "config": {"llama_tag": "v1.2.0", "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf"}
+}
