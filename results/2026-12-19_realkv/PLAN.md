@@ -234,3 +234,20 @@ tasks.
   (pooled ratios 0.99994 EN, 1.00084 UK), and the preview of the analysis shows, for **both Qwen2.5 models**, a collapse of the
   quality with a q4_0 K cache (+140-150 % NLL on EN); this is what the plan's rules will evaluate, and the reason for this
   amendment is not that result but the missing test described above.
+
+# Amendment A3 (18.12 evening; written before any Q4_K_M-weight score exists)
+
+- **What.** The "Q4_K_M row" of the task's R8: Qwen2.5-1.5B with **Q4_K_M weights** (the weight type most used in practice) on the
+  same 7 KV configurations, FLORES-32 EN/UK windows, llama.cpp commit and scorer as the main grid. **Exploratory.** Where: a
+  Kaggle CPU kernel (no GPU quota): `convert_hf_to_gguf.py --outtype f16`, then `llama-quantize` Q4_K_M built from the same pinned
+  llama.cpp commit, then the scorer with `--wtype Q4_K_M --backend cpu --threads 4`. The model's own ids files, as in section 3.
+- **Why.** Every number of the grid has Q8_0 (or F16) weights, which are almost lossless. Whether the K-cache and V-cache
+  effects measured there persist when the weights themselves are 4-bit is a question about the practical recommendation, not a
+  hypothesis P1-P5.
+- **Rules.** No new rule. The statistics of section 5 are computed (rel loss per language, R, paired bootstrap over windows) and the
+  rules P1-P4 of section 6 are evaluated by the same script, but **the verdicts of this row are exploratory: they are labelled as
+  such, are not counted among the confirmations/refutations of the main grid, and are not part of the replicate check.** V2 does
+  not apply (Q4_K_M weights are lossy by design and there is no reference to be within 1% of); V1 (vocabulary) is run, and the
+  GGUF tensor-type audit is recorded. Nothing else changes.
+- **Already observed when this was written:** the Qwen2.5-1.5B Q8_0 and F16 grids are complete and show a collapse with any
+  `q4_0` K cache; the point of this row is to see whether the same holds with 4-bit weights, not to re-test it.
