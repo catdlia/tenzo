@@ -1,0 +1,17 @@
+{
+ "model": "qwen2.5-1.5b",
+ "backend": "cpu",
+ "wtype": "Q8_0",
+ "config": "q4_0/q4_0",
+ "binary_commit_of_llamacpp": "7b923e60af99239b876f33c192b736623ab573cf",
+ "plan_rule": "byte-identical score files on CPU for a repeat with the same parameters (windows 0-7, EN and UK); a thread-count change compared and reported",
+ "repeat_same_params_byte_identical": {
+  "en": true,
+  "uk": true
+ },
+ "threads_1_vs_6_windows_0_1_score_lines_identical": {
+  "en": true,
+  "uk": true
+ },
+ "passed": true
+}

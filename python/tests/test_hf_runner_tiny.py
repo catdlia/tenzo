@@ -5,7 +5,9 @@ For each architecture and both compute regimes:
   * without a KV hook the tenzo_kv attention equals HF eager, and layer-major equals one forward per sequence;
   * the attention stays causal (changing the last token leaves earlier log-probs unchanged), with and without a scheme;
   * an INT8 window wider than the sequence makes S3 equal to tenzo_int8 (the alt-mask path picks the right tensors);
-  * the schemes actually change the output.
+  * the schemes actually change the output;
+  * the numerical replicate (noise on the embeddings) changes the output in both regimes: a bf16 product with
+    1 + 1e-6 * N(0, 1) would be the identity, so the noise must be applied in fp32.
 
 Usage: python python/tests/test_hf_runner_tiny.py
 """
@@ -56,6 +58,12 @@ def check(name, regime, model_dir):
     assert wide < (5e-2 if regime == "legacy" else 1e-4), f"{name} {regime}: wide INT8 window != tenzo_int8 ({wide})"
     moved = max(max_diff(x, y) for x, y in zip(scores["fp"], scores["S3"]))
     assert moved > 1e-3, f"{name} {regime}: S3 did not change the output"
+    r.set_scheme("fp")
+    clean = r.score_seqs(seqs)
+    r.perturb_embeddings(1e-3 if regime == "legacy" else 1e-6, 1)
+    noisy = r.score_seqs(seqs)
+    shift = max(max_diff(x, y) for x, y in zip(clean, noisy))
+    assert shift > 0, f"{name} {regime}: the embedding noise did not change a single log-prob"
     extra = ""
     if regime == "fp32":
         extra = f" lm_head vs model {r.check_logits(seqs[0]):.1e}"

@@ -1,0 +1,15 @@
+[llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
+print_info: arch                  = qwen2
+print_info: n_layer               = 28
+print_info: n_layer_all           = 28
+print_info: n_vocab               = 151936
+load_tensors:   CPU_Mapped model buffer size =  1564.62 MiB
+llama_context: n_ctx                 = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     3.94 MiB
+sched_reserve:        CPU compute buffer size =   312.27 MiB
+sched_reserve: graph: nodes = 1297, splits = 1, input objects = 4, input tensors = 9
+[llamacpp_score] q4_0/q4_0 en: 8 windows in 62.5 s
+[llamacpp_score] q4_0/q4_0 uk: 8 windows in 156.4 s
+~llama_context:        CPU compute buffer size is 312.2695 MiB, matches expectation of 312.2695 MiB

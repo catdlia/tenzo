@@ -118,7 +118,11 @@ class HFRunner:
         gen = torch.Generator().manual_seed(seed)
 
         def noise(module, inputs, output):
-            return output * (1.0 + eps * torch.randn(output.shape, generator=gen).to(output.device, output.dtype))
+            # the noise is applied in fp32 and the result is rounded back to the activation dtype: in bf16 a factor
+            # 1 + 1e-6 * N(0, 1) is exactly 1, so a bf16 multiplication would silently be the identity (legacy regime).
+            # In fp32 this is the same computation as before (same draws, same bits).
+            noisy = output.float() * (1.0 + eps * torch.randn(output.shape, generator=gen).to(output.device))
+            return noisy.to(output.dtype)
 
         self.model.get_input_embeddings().register_forward_hook(noise)
 
@@ -293,6 +297,17 @@ class BitNetRunner:
             GB.kv_quant = schemes.make_char_hook(scheme.startswith("K8V:"), self.state)
         else:
             schemes.install(scheme, GB)
+
+    def perturb_embeddings(self, eps: float, seed: int) -> None:
+        """Numerical replicate: multiply the embeddings of every later forward by 1 + eps * N(0, 1) (fp32 here)."""
+        gen = torch.Generator().manual_seed(seed)
+        orig = self.g.embed_ids
+
+        def noisy(inp):
+            x = orig(inp)
+            return x * (1.0 + eps * torch.randn(x.shape, generator=gen).to(x.device, x.dtype))
+
+        self.g.embed_ids = noisy
 
     def _lm(self, hn: torch.Tensor, tgt: torch.Tensor) -> list[float]:
         lps: list[float] = []

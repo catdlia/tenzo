@@ -240,6 +240,16 @@ int main(int argc, char **argv) {
             fprintf(stderr, "flash attention is not reported as enabled for %s/%s: stop\n", kvp.first.c_str(), kvp.second.c_str());
             return 7;
         }
+        // where the cache lives and how many graph splits the scheduler made: a flash-attention kernel that the backend
+        // lacks for this K/V pair would show up as many splits (the op falls back to the CPU) or as a CPU cache
+        int graph_splits = -1;
+        std::string kvdev = "?";
+        {
+            std::smatch sm;
+            if (std::regex_search(new_log, sm, std::regex("sched_reserve: graph[^\\n]*splits = (\\d+)"))) graph_splits = std::stoi(sm[1]);
+            if (std::regex_search(new_log, sm, std::regex("(\\S+) KV buffer size"))) kvdev = sm[1];
+            fprintf(stderr, "[llamacpp_score] %s/%s graph_splits=%d kv_buffer=%s\n", kvp.first.c_str(), kvp.second.c_str(), graph_splits, kvdev.c_str());
+        }
         llama_memory_t mem = llama_get_memory(ctx);
         llama_batch batch = llama_batch_init(n_ctx, 0, 1);
 
@@ -301,7 +311,7 @@ int main(int argc, char **argv) {
                << " engine=llama.cpp commit=" << LLAMACPP_COMMIT << " backend=" << a.backend << " type_k=" << kvp.first
                << " type_v=" << kvp.second << " wtype=" << a.wtype << " fa=1 threads=" << a.threads
                << " n_ctx=" << n_ctx << " n_ubatch=" << cp.n_ubatch << " n_vocab=" << n_vocab << " ngl=" << a.n_gpu_layers
-               << " scored_windows=" << n_do << " arch=\"" << desc << "\" cpu=\"" << cpu << "\"";
+               << " graph_splits=" << graph_splits << " kvdev=" << kvdev << " scored_windows=" << n_do << " arch=\"" << desc << "\" cpu=\"" << cpu << "\"";
             std::ofstream out(path + ".tmp");
             out << hd.str() << "\n" << body;
             out.close();
