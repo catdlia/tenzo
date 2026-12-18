@@ -101,7 +101,8 @@ def main(argv=None) -> int:
 
     if a.check:
         pair = [wins[lang][0] for lang in list(wins)[:2]]
-        checked = tuple(s for s in schemes if s in BASE_SCHEMES)[:1] + tuple(s for s in schemes if s not in BASE_SCHEMES)
+        # fp32 has no layer-major path, so for quantized schemes both sides would be the same code: base only there
+        checked = ("fp",) if runner.regime == "fp32" else ("fp",) + tuple(s for s in schemes if s not in BASE_SCHEMES)
         meta["parity_max_abs_dlp"] = runner.check_parity(pair, checked, tol=1e-5 if runner.regime == "legacy" else 1e-4)
         if runner.regime == "fp32":
             meta["lm_head_vs_model_max_abs_dlp"] = runner.check_logits(pair[0])

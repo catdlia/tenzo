@@ -1,0 +1,22 @@
+[tenzo.kv] loading /home/illia/tenzo-refs/hf/eurollm-1.7b regime=legacy device=cpu device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 59735.49it/s]
+R5 parity {'fp': 0.0, 'S3+s4r32': 0.0}
+[run] eurollm fp en: 4 windows (chunk=4)
+  eurollm fp         en   4/4 t=26s
+[run] eurollm fp uk: 4 windows (chunk=4)
+  eurollm fp         uk   4/4 t=66s
+[run] eurollm tenzo_int8 en: 4 windows (chunk=4)
+  eurollm tenzo_int8 en   4/4 t=91s
+[run] eurollm tenzo_int8 uk: 4 windows (chunk=4)
+  eurollm tenzo_int8 uk   4/4 t=132s
+[run] eurollm S3+s4r32 en: 4 windows (chunk=4)
+  eurollm S3+s4r32   en   4/4 t=164s
+[run] eurollm S3+s4r32 uk: 4 windows (chunk=4)
+  eurollm S3+s4r32   uk   4/4 t=235s
+eurollm fp_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm fp_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm tenzo_int8_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm tenzo_int8_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm S3_s4r32_en.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+eurollm S3_s4r32_uk.txt: identical=True max|dNLL|=0.000e+00 ratio=1.00000000 PASS
+RESULT: PASS

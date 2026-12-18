@@ -1,0 +1,30 @@
+{
+ "check": "bitnet",
+ "info": {
+  "model": "microsoft/bitnet-b1.58-2B-4T",
+  "runner": "golden_bitnet",
+  "regime": "fp32",
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.13.0+cu130",
+  "transformers": "5.14.1"
+ },
+ "files": {
+  "S3_s4r32_en.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "S3_s4r32_uk.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "elapsed_s": 104.8
+}

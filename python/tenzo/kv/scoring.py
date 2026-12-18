@@ -9,6 +9,7 @@ in the file are kept.
 """
 from __future__ import annotations
 
+import functools
 import pathlib
 import time
 
@@ -54,7 +55,7 @@ def format_window(wid: int, lps: list[float]) -> tuple[str, str]:
 
 def score_windows(runner, ids_paths: dict, schemes: list[str], out_dir, model_name: str, chunk: int = 32,
                   max_windows: int = 0, fresh: bool = False, masks_by_scheme_lang: dict | None = None,
-                  log=print) -> None:
+                  log=functools.partial(print, flush=True)) -> None:
     """Score every window of every language under every scheme and write one file per (scheme, language).
 
     `ids_paths` maps language to ids file. With `max_windows` > 0 only the first windows are scored; the header still

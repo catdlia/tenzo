@@ -1,0 +1,70 @@
+{
+ "check": "eurollm",
+ "R5_parity_max_abs_dlp": {
+  "fp": 0.0,
+  "S3+s4r32": 0.0
+ },
+ "info": {
+  "model": "~/tenzo-refs/hf/eurollm-1.7b",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 6,
+  "torch": "2.11.0+cpu",
+  "transformers": "4.57.6",
+  "numpy": "2.5.3",
+  "tf32": false
+ },
+ "files": {
+  "fp_en.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "fp_uk.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "tenzo_int8_en.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "tenzo_int8_uk.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "S3_s4r32_en.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  },
+  "S3_s4r32_uk.txt": {
+   "byte_identical": true,
+   "counts_equal": true,
+   "max_abs_dnll": 0.0,
+   "pooled_ratio": 1.0,
+   "ok": true
+  }
+ },
+ "ok": true,
+ "elapsed_s": 286.6
+}
