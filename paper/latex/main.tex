@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+
+% SlavicNLP 2027 @ EACL 2027 submission skeleton.
+% Official *ACL style: https://github.com/acl-org/acl-style-files (commit d5adc823ff0f80f98c80405ca0ab66c68e684409)
+% Page limits (paper/SUBMISSION_REQUIREMENTS.md, verified 2026-12-18):
+%   - Long paper: up to 8 pages main content at review (9 camera-ready), A4 two-column
+%   - References: maximum 2 pages per SlavicNLP CFP
+%   - Limitations: mandatory, unlimited pages; Ethics: optional, unlimited pages
+%   - Appendices: unlimited pages, placed after References
+% Change [review] to [preprint] for non-anonymous arXiv or [final] for camera-ready.
+\usepackage[review]{acl}
+
+% Standard *ACL packages (matching upstream acl_latex.tex)
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+
+% Required by manuscript math and results/paper/tables.tex
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+\title{KV-Cache Quantization Is Not Language-Neutral: Evidence from Parallel Corpora}
+
+% Double-blind review submission (see paper/SUBMISSION_REQUIREMENTS.md).
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textit{TODO: Summarize motivation, parallel-corpus protocol (FLORES-200, NTREX-128), evaluated models (BitNet b1.58 2B4T, EuroLLM-1.7B, Qwen2.5-1.5B, plus SmolLM2-1.7B control), main disparity findings, value/recent-window ablation, fertility vs.\ competence decomposition, and artifact release.}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+\noindent\textit{TODO: Context on edge KV-cache quantization and English-only validation (\citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,zhang-etal-2024-cq,saxena-roy-2025-kvlinc}) on English benchmarks (\citep{merity-etal-2016-wikitext,raffel-etal-2020-t5,bai-etal-2024-longbench}); multilingual weight-quantization and tokenization background (\citep{marchisio-etal-2024-quantization,thomas-2026-lcd,borgersen-goodwin-2025-kquant,petrov-etal-2023-tokenizers,arnett-etal-2024-bit}); paired parallel-corpus protocol; summary of main findings (including TODO H2/H4 thesis framing) and four contributions.}
+
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textit{TODO: Organize prose covering:
+(1) KV-cache quantization and eviction (\citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,zhang-etal-2024-cq,saxena-roy-2025-kvlinc,ashkboos-etal-2024-quarot,wang-etal-2024-bitneta48,chen-etal-2026-kvcore,chen-etal-2026-pitfalls,su-etal-2025-accurate,tao-etal-2025-asymkv,li-etal-2025-kvtuner,zandieh-etal-2026-turboquant,shutova-etal-2025-aquakv,li-etal-2025-antkv,kim-etal-2026-gsrq,nedelkoski-etal-2026-e8kv,zhou-etal-2025-dynamickv,zhang-etal-2026-mixkvq,muller-etal-2026-kvarn,song-yoo-2026-pnmix,cheong-etal-2026-tasq,zhang-2026-hopper4bit,andreiace-2026-llamacpp21297,dentity007-2026-llamacpp20969}); see NOVELTY\_CHECK.md regarding openreview:57mHZnnuEe once manually verified.
+(2) Multilingual quantization effects (\citep{marchisio-etal-2024-quantization,marie-fujita-2025-uneven,thomas-2026-lcd,chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality,soualhi-2026-quanttax,borgersen-goodwin-2025-kquant}).
+(3) Tokenization disparity and cost audits (\citep{petrov-etal-2023-tokenizers,arnett-etal-2024-bit,roy-etal-2026-tokenization,ruf-detyniecki-2026-energy,ovcharov-2026-ukrainian,kim-etal-2025-oneruler}).
+(4) Ternary-native LLMs, Slavic adaptations, and CPU runtimes (\citep{ma-etal-2024-bitnet158,ma-etal-2025-bitnet2b4t,kaushal-etal-2025-spectra,wang-etal-2025-bitnetcpp,duan-etal-2026-lutkv,haltiuk-smywinski-pohl-2025-kobza,paniv-etal-2026-ukrainian,alexandrov-etal-2024-bggpt,alexandrov-etal-2024-mitigating,alexandrov-etal-2025-mamaylm,gemma-team-2024-gemma2}).}
+
+\section{Method and Experimental Setup}
+\label{sec:method}
+
+\subsection{Models}
+\label{sec:models}
+\noindent\textit{TODO: Describe BitNet b1.58 2B4T (\citep{ma-etal-2025-bitnet2b4t}) and its fp32 golden reference (check T28 agreement numbers), plus full-precision comparison models EuroLLM-1.7B (\citep{martins-etal-2025-eurollm}), Qwen2.5-1.5B (\citep{qwen-2025-qwen25}), and SmolLM2-1.7B (\citep{ben-allal-etal-2025-smollm2}) via patched eager attention.}
+
+\subsection{KV-Cache Quantization}
+\label{sec:kv-quant}
+\noindent\textit{TODO: Define INT8 absmax, S3 rotated ternary with TWN threshold (\citep{li-etal-2022-twn}), sink+recent policies S3+s4r32 vs.\ character-defined S3+s4cC, comparators S13 / S3V2--V4 / K-only / V-only, effective bits accounting, and Tenzo C++ engine verification (Table~1, Table~7).}
+
+\subsection{Optional Clip Calibration}
+\label{sec:calib}
+\noindent\textit{TODO: Describe per-layer/head/group static clip calibration table on mixed EN+UK data and OOD evaluation.}
+
+\subsection{Parallel Evaluation Data}
+\label{sec:data}
+\noindent\textit{TODO: Document FLORES-200 (\citep{nllb-team-2022-flores200}; 32 EN/UK and 48 11-language windows), NTREX-128 (\citep{federmann-etal-2022-ntrex}; 24 EN/UK articles), and n-gram leakage control.}
+
+\subsection{Metrics}
+\label{sec:metrics}
+\noindent\textit{TODO: Define $B_w$, $\Delta_w$, pooled $D$, $\mathrm{rel}_L$, $R$, $\mathrm{excess}_L$, descriptors ($\varphi_L$, $\kappa_L$), matched-difficulty binning, iso-loss budget, and paired window bootstrap statistics.}
+
+\subsection{Scope}
+\label{sec:scope}
+\noindent\textit{TODO: Clarify NLL-only evaluation (note OneRuler \citep{kim-etal-2025-oneruler} not run), post-training focus, model scales, and 11-language coverage.}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{The Gap Exists on Content-Matched Text}
+\label{sec:res-gap}
+\noindent\textit{TODO: Present Table~2--6 results for INT8 neutrality (except Qwen), S3+s4r32 EN vs.\ UK disparity on FLORES-32 and NTREX-24, and 11-language ordering (de, pl, uk, bg, fr, cs, hu, el, es, fi).}
+
+\subsection{Values and the Recent Window Carry the Gap}
+\label{sec:res-mechanism}
+\noindent\textit{TODO: Present Figure~1 mechanism ablations (V 90\% vs.\ K 39\%, layer thirds, r=128/256 suppression, and ruled-out L2 error / attention mass hypotheses).}
+
+\subsection{A Window Defined in Tokens Is Not Language-Neutral}
+\label{sec:res-window}
+\noindent\textit{TODO: Present Figures~2--4 and Tables~5--6 comparing S3+s4cC across 5 languages and iso-loss slot ratios.}
+
+\subsection{Fertility or Fragility?}
+\label{sec:res-fertility}
+\noindent\textit{TODO: Present Figures~5--7, 3-way decomposition, matched-difficulty ratios ($b<4$), 11-language OLS separating $\varphi$ vs.\ $\kappa$ ($\mathrm{ratio}_{<4}$, $\mathrm{excess}$, $R$), and SmolLM2-1.7B control.}
+
+\subsection{Context Length: Concatenation, Not Language}
+\label{sec:res-context}
+\noindent\textit{TODO: Present Figure~8 showing single-document vs.\ concatenated multi-document positional curves at ctx=2048.}
+
+\subsection{Practice}
+\label{sec:res-practice}
+\noindent\textit{TODO: Present Figure~9 (V-bits Pareto S3V2--V4 vs.\ S13 vs.\ char-C), mixed calibration transfer, TenzoEngine parity, x86-64 i3-1215U and Raspberry Pi 4B B1/B2/B2-q8/T06 speed/RSS (Tables~8--10 + A1 llama.cpp KV-type speed/RSS results).}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the Disparity Is}
+\label{sec:disc-disparity}
+\noindent\textit{TODO: Synthesize token count vs.\ per-token fragility and metric normalization insights ($D$, $\mathrm{ratio}_{<4}$, $R$, $\mathrm{excess}$).}
+
+\subsection{Why Would a Less Competent Model Be More Fragile?}
+\label{sec:disc-margins}
+\noindent\textit{TODO: Discuss unverified logit-margin hypothesis, high-surprise bin sign flip, V-concentration, and potential direct test.}
+
+\subsection{Is It the Ternary Weights?}
+\label{sec:disc-ternary}
+\noindent\textit{TODO: Discuss BitNet vs.\ EuroLLM vs.\ Qwen vs.\ SmolLM2 uninformative control ($\kappa_{\mathrm{UK}} < 2.5$) and open full-precision weak-competence control.}
+
+\subsection{Practical Guidance}
+\label{sec:disc-guidance}
+\noindent\textit{TODO: Summarize five actionable recommendations for evaluation, character-defined windows, V-precision allocation, mixed calibration, and single-doc RAG contexts.}
+
+\subsection{Runtime}
+\label{sec:disc-runtime}
+\noindent\textit{TODO: Summarize simulator-to-C++ parity, i3-1215U LM-head attribution (\citep{wang-etal-2025-bitnetcpp}), RPi4 bandwidth-vs-compute analysis, and llama.cpp -ctk/-ctv speed/memory trade-offs.}
+
+% NOTE on Limitations placement (see paper/SUBMISSION_REQUIREMENTS.md):
+% ACLPUB and ARR require unnumbered \section*{Limitations} after Discussion/Conclusion and BEFORE \bibliography,
+% whereas the SlavicNLP 2027 CFP website phrases it as "can be added after the references".
+% Keep ACLPUB placement here unless workshop chairs confirm after-references placement.
+\section*{Limitations}
+\noindent\textit{TODO: Cover model scales (1.5--2B, one ternary-native model), European language scope (11 languages), sample counts, NLL-only metrics, post-training scope, hardware/governor coverage, and clearly label exploratory post-hoc analyses.}
+
+\section*{Ethical Considerations}
+\noindent\textit{TODO: Optional section covering computational fairness for lower-resource Slavic/non-English languages and artifact/data licensing (FLORES-200 CC-BY-SA 4.0, NTREX-128, non-redistribution of raw corpora).}
+
+% Note: acl.sty already issues \bibliographystyle{acl_natbib}; do NOT repeat \bibliographystyle here.
+% SlavicNLP 2027 CFP enforces <= 2 pages for References.
+\bibliography{references}
+
+\appendix
+
+\section{Summary Tables}
+\label{sec:appendix-tables}
+% NOTE: results/paper/tables.tex defines 10 table environments (Tables 1--10) using booktabs.
+% It currently has no \label{} tags and contains wide multi-column tables that will need
+% \resizebox{\columnwidth}{!}{...} or table* wrapping and selective placement into main sections
+% during prose drafting (keep results/paper/tables.tex unedited here).
+\input{../../results/paper/tables.tex}
+
+\end{document}
