@@ -1,0 +1,46 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-3B regime=fp32 device=cuda device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:46<00:46, 46.24s/it]Fetching 2 files: 100%|██████████| 2/2 [00:46<00:00, 23.12s/it]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:02<16:02,  2.22s/it]Loading weights:  31%|███       | 135/434 [00:02<00:03, 78.39it/s]Loading weights:  42%|████▏     | 184/434 [00:03<00:03, 70.14it/s]Loading weights:  49%|████▉     | 213/434 [00:03<00:03, 68.85it/s]Loading weights:  54%|█████▍    | 234/434 [00:03<00:02, 73.15it/s]Loading weights:  58%|█████▊    | 251/434 [00:03<00:02, 80.29it/s]Loading weights:  62%|██████▏   | 267/434 [00:04<00:03, 49.24it/s]Loading weights:  64%|██████▍   | 279/434 [00:05<00:04, 37.67it/s]Loading weights:  67%|██████▋   | 291/434 [00:05<00:04, 35.05it/s]Loading weights:  69%|██████▊   | 298/434 [00:06<00:04, 33.48it/s]Loading weights:  70%|███████   | 304/434 [00:06<00:04, 28.04it/s]Loading weights:  71%|███████   | 309/434 [00:06<00:04, 25.96it/s]Loading weights:  73%|███████▎  | 315/434 [00:07<00:05, 23.30it/s]Loading weights:  75%|███████▌  | 327/434 [00:07<00:05, 20.50it/s]Loading weights:  78%|███████▊  | 339/434 [00:08<00:04, 22.38it/s]Loading weights:  79%|███████▉  | 342/434 [00:08<00:04, 19.57it/s]Loading weights:  81%|████████  | 351/434 [00:09<00:03, 20.83it/s]Loading weights:  82%|████████▏ | 354/434 [00:09<00:04, 18.21it/s]Loading weights:  84%|████████▎ | 363/434 [00:09<00:03, 19.77it/s]Loading weights:  86%|████████▋ | 375/434 [00:10<00:03, 18.86it/s]Loading weights:  89%|████████▉ | 387/434 [00:10<00:02, 21.71it/s]Loading weights:  90%|████████▉ | 390/434 [00:11<00:02, 17.92it/s]Loading weights:  92%|█████████▏| 399/434 [00:11<00:01, 20.09it/s]Loading weights:  93%|█████████▎| 402/434 [00:11<00:01, 17.54it/s]Loading weights:  95%|█████████▍| 411/434 [00:12<00:01, 18.90it/s]Loading weights:  97%|█████████▋| 423/434 [00:12<00:00, 19.90it/s]Loading weights: 100%|██████████| 434/434 [00:12<00:00, 33.48it/s]
+[tenzo.kv] checks {'fp': 0.0} 3.590712708900767e-05
+[run] qwen2.5-3b fp en: 32 windows (chunk=8)
+  qwen2.5-3b fp         en   8/32 t=3s
+  qwen2.5-3b fp         en  16/32 t=7s
+  qwen2.5-3b fp         en  24/32 t=10s
+  qwen2.5-3b fp         en  32/32 t=14s
+[run] qwen2.5-3b fp uk: 32 windows (chunk=8)
+  qwen2.5-3b fp         uk   8/32 t=20s
+  qwen2.5-3b fp         uk  16/32 t=27s
+  qwen2.5-3b fp         uk  24/32 t=34s
+  qwen2.5-3b fp         uk  32/32 t=42s
+[run] qwen2.5-3b tenzo_int8 en: 32 windows (chunk=8)
+  qwen2.5-3b tenzo_int8 en   8/32 t=45s
+  qwen2.5-3b tenzo_int8 en  16/32 t=49s
+  qwen2.5-3b tenzo_int8 en  24/32 t=53s
+  qwen2.5-3b tenzo_int8 en  32/32 t=57s
+[run] qwen2.5-3b tenzo_int8 uk: 32 windows (chunk=8)
+  qwen2.5-3b tenzo_int8 uk   8/32 t=64s
+  qwen2.5-3b tenzo_int8 uk  16/32 t=72s
+  qwen2.5-3b tenzo_int8 uk  24/32 t=80s
+  qwen2.5-3b tenzo_int8 uk  32/32 t=89s
+[run] qwen2.5-3b S3+s4r32 en: 32 windows (chunk=8)
+  qwen2.5-3b S3+s4r32   en   8/32 t=93s
+  qwen2.5-3b S3+s4r32   en  16/32 t=97s
+  qwen2.5-3b S3+s4r32   en  24/32 t=102s
+  qwen2.5-3b S3+s4r32   en  32/32 t=106s
+[run] qwen2.5-3b S3+s4r32 uk: 32 windows (chunk=8)
+  qwen2.5-3b S3+s4r32   uk   8/32 t=115s
+  qwen2.5-3b S3+s4r32   uk  16/32 t=125s
+  qwen2.5-3b S3+s4r32   uk  24/32 t=134s
+  qwen2.5-3b S3+s4r32   uk  32/32 t=143s
+[run] qwen2.5-3b S3V4+s4r32 en: 32 windows (chunk=8)
+  qwen2.5-3b S3V4+s4r32 en   8/32 t=147s
+  qwen2.5-3b S3V4+s4r32 en  16/32 t=152s
+  qwen2.5-3b S3V4+s4r32 en  24/32 t=156s
+  qwen2.5-3b S3V4+s4r32 en  32/32 t=161s
+[run] qwen2.5-3b S3V4+s4r32 uk: 32 windows (chunk=8)
+  qwen2.5-3b S3V4+s4r32 uk   8/32 t=169s
+  qwen2.5-3b S3V4+s4r32 uk  16/32 t=178s
+  qwen2.5-3b S3V4+s4r32 uk  24/32 t=187s
+  qwen2.5-3b S3V4+s4r32 uk  32/32 t=196s
+[tenzo.kv] done qwen2.5-3b in 284.4s

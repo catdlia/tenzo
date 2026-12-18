@@ -1,0 +1,25 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-1.5B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<04:12,  1.34it/s]Loading weights:  43%|████▎     | 147/338 [00:00<00:00, 226.62it/s]Loading weights:  64%|██████▍   | 217/338 [00:01<00:00, 232.85it/s]Loading weights:  79%|███████▊  | 266/338 [00:01<00:00, 233.63it/s]Loading weights:  90%|█████████ | 305/338 [00:01<00:00, 216.39it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 202.15it/s]
+[tenzo.kv] checks {'fp': 0.0} 3.832553186633447e-05
+[run] qwen2.5-1.5b fp en: 32 windows (chunk=8)
+  qwen2.5-1.5b fp         en   8/32 t=2s
+  qwen2.5-1.5b fp         en  16/32 t=4s
+  qwen2.5-1.5b fp         en  24/32 t=7s
+  qwen2.5-1.5b fp         en  32/32 t=9s
+[run] qwen2.5-1.5b fp uk: 32 windows (chunk=8)
+  qwen2.5-1.5b fp         uk   8/32 t=13s
+  qwen2.5-1.5b fp         uk  16/32 t=18s
+  qwen2.5-1.5b fp         uk  24/32 t=23s
+  qwen2.5-1.5b fp         uk  32/32 t=28s
+[run] qwen2.5-1.5b S3+s4r32 en: 32 windows (chunk=8)
+  qwen2.5-1.5b S3+s4r32   en   8/32 t=30s
+  qwen2.5-1.5b S3+s4r32   en  16/32 t=33s
+  qwen2.5-1.5b S3+s4r32   en  24/32 t=35s
+  qwen2.5-1.5b S3+s4r32   en  32/32 t=38s
+[run] qwen2.5-1.5b S3+s4r32 uk: 32 windows (chunk=8)
+  qwen2.5-1.5b S3+s4r32   uk   8/32 t=43s
+  qwen2.5-1.5b S3+s4r32   uk  16/32 t=48s
+  qwen2.5-1.5b S3+s4r32   uk  24/32 t=53s
+  qwen2.5-1.5b S3+s4r32   uk  32/32 t=58s
+[tenzo.kv] done qwen2.5-1.5b in 74.1s

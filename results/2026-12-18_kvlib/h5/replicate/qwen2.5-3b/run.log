@@ -1,0 +1,25 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-3B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:01<07:34,  1.05s/it]Loading weights:  29%|██▊       | 124/434 [00:01<00:02, 145.78it/s]Loading weights:  43%|████▎     | 188/434 [00:01<00:01, 146.09it/s]Loading weights:  53%|█████▎    | 230/434 [00:01<00:01, 143.09it/s]Loading weights:  60%|██████    | 261/434 [00:02<00:01, 138.89it/s]Loading weights:  66%|██████▌   | 285/434 [00:02<00:01, 137.92it/s]Loading weights:  71%|███████   | 306/434 [00:02<00:00, 131.36it/s]Loading weights:  75%|███████▌  | 327/434 [00:02<00:00, 130.77it/s]Loading weights:  79%|███████▉  | 343/434 [00:02<00:00, 130.36it/s]Loading weights:  84%|████████▎ | 363/434 [00:02<00:00, 132.82it/s]Loading weights:  87%|████████▋ | 378/434 [00:03<00:00, 125.26it/s]Loading weights:  91%|█████████▏| 397/434 [00:03<00:00, 138.58it/s]Loading weights:  95%|█████████▌| 413/434 [00:03<00:00, 114.14it/s]Loading weights: 100%|██████████| 434/434 [00:03<00:00, 124.70it/s]
+[tenzo.kv] checks {'fp': 0.0} 3.590712708900767e-05
+[run] qwen2.5-3b fp en: 32 windows (chunk=8)
+  qwen2.5-3b fp         en   8/32 t=4s
+  qwen2.5-3b fp         en  16/32 t=8s
+  qwen2.5-3b fp         en  24/32 t=13s
+  qwen2.5-3b fp         en  32/32 t=17s
+[run] qwen2.5-3b fp uk: 32 windows (chunk=8)
+  qwen2.5-3b fp         uk   8/32 t=26s
+  qwen2.5-3b fp         uk  16/32 t=35s
+  qwen2.5-3b fp         uk  24/32 t=44s
+  qwen2.5-3b fp         uk  32/32 t=53s
+[run] qwen2.5-3b S3+s4r32 en: 32 windows (chunk=8)
+  qwen2.5-3b S3+s4r32   en   8/32 t=58s
+  qwen2.5-3b S3+s4r32   en  16/32 t=62s
+  qwen2.5-3b S3+s4r32   en  24/32 t=67s
+  qwen2.5-3b S3+s4r32   en  32/32 t=71s
+[run] qwen2.5-3b S3+s4r32 uk: 32 windows (chunk=8)
+  qwen2.5-3b S3+s4r32   uk   8/32 t=80s
+  qwen2.5-3b S3+s4r32   uk  16/32 t=89s
+  qwen2.5-3b S3+s4r32   uk  24/32 t=98s
+  qwen2.5-3b S3+s4r32   uk  32/32 t=107s
+[tenzo.kv] done qwen2.5-3b in 128.6s
