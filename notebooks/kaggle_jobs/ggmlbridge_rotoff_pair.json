@@ -1,0 +1,121 @@
+{
+ "slug": "tenzo-ggmlbridge-rotoff-pair",
+ "timeout_s": 10800,
+ "template": "notebooks/kaggle_ggmlbridge_rotoff.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "config": {
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "gemma-2-9b-it",
+    "repo": "unsloth/gemma-2-9b-it",
+    "bos": 2,
+    "vocab_rows": 256000,
+    "gpu": 0,
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores32_gemma-it_en.ids",
+       "uk": "results/2026-12-19_realkv/ids/flores32_gemma-it_uk.ids"
+      }
+     },
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores11_gemma-it_en.ids",
+       "bg": "results/2026-12-19_realkv/ids/flores11_gemma-it_bg.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "mamaylm-gemma-2-9b-it-v0.1",
+    "repo": "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1",
+    "bos": 2,
+    "vocab_rows": 256000,
+    "gpu": 1,
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores32_gemma-it_en.ids",
+       "uk": "results/2026-12-19_realkv/ids/flores32_gemma-it_uk.ids"
+      }
+     },
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores11_gemma-it_en.ids",
+       "bg": "results/2026-12-19_realkv/ids/flores11_gemma-it_bg.ids"
+      }
+     }
+    ],
+    "tokenizer_model_from": "unsloth/gemma-2-9b-it"
+   },
+   {
+    "name": "bggpt-gemma-2-9b-it-v1.0",
+    "repo": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+    "bos": 2,
+    "vocab_rows": 256000,
+    "gpu": 1,
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores32_gemma-it_en.ids",
+       "uk": "results/2026-12-19_realkv/ids/flores32_gemma-it_uk.ids"
+      }
+     },
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_realkv/ids/flores11_gemma-it_en.ids",
+       "bg": "results/2026-12-19_realkv/ids/flores11_gemma-it_bg.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "qwen2.5-7b",
+    "repo": "Qwen/Qwen2.5-7B",
+    "bos": 151643,
+    "vocab_rows": 152064,
+    "gpu": 0,
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+       "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
