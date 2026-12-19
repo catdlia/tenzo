@@ -1,0 +1,85 @@
+{
+ "passed": true,
+ "ppl_in_nominal_bounds": true,
+ "is_lossy_wtype": false,
+ "bounds": [
+  2.0,
+  50.0,
+  2.0,
+  500.0
+ ],
+ "en": {
+  "windows": 32,
+  "scored_tokens": 6308,
+  "nll_sum": 16721.916789959,
+  "ppl": 14.166871927407405,
+  "all_finite": true
+ },
+ "uk": {
+  "windows": 32,
+  "scored_tokens": 9312,
+  "nll_sum": 20325.52230997,
+  "ppl": 8.870433039002146,
+  "all_finite": true
+ },
+ "determinism": {
+  "label": "V2-lite eurollm-9b-instruct cuda F16",
+  "a": "/kaggle/working/scores/flores32/eurollm-9b-instruct.cuda.f16/f16_f16",
+  "b": "/tmp/v2lite_eurollm-9b-instruct_cuda_f16/f16_f16",
+  "rule": {
+   "pooled_ratio_a_over_b": [
+    0.999,
+    1.001
+   ]
+  },
+  "langs": {
+   "en": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 344
+   },
+   "uk": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 519
+   }
+  },
+  "passed": true
+ },
+ "cpu_byte_identical_0_1": {
+  "en": true,
+  "uk": true
+ },
+ "log_checks": {
+  "graph_splits": [
+   3
+  ],
+  "kv_buffers": [
+   "CUDA0,CUDA1"
+  ],
+  "fa_enabled_count": 4,
+  "splits_constant": true
+ }
+}

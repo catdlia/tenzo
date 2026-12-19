@@ -133,9 +133,28 @@
     "lapa-12b-pt"
    ],
    "notes": "Phase(v) flores11 Q8_0 (gemma-3-12b-it, mamaylm-gemma-3-12b-it-v1.0, lapa-12b-pt) + Phase(a) flores32 Q8_0/Q4_K_M (lapa-12b-pt). All passed V1 and lapa-12b-pt passed V2-lite on 1xT4."
+  },
+  {
+   "slug": "catdlia/tenzo-survey-edge1",
+   "type": "gpu_t4x2",
+   "commit": "60eba1ac7e7910f38a890fca0027dc1f85ca0e0f",
+   "elapsed_s": 4679.1,
+   "gpu_session_hours": 1.2998,
+   "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+   ],
+   "completed_models": [
+    "qwen3-8b-base-nobos",
+    "llama-3.1-8b",
+    "mistral-7b-v0.3",
+    "olmo-2-1124-7b",
+    "eurollm-9b-instruct"
+   ],
+   "notes": "Phase(b) F16 (2xT4 split_mode=layer) + Q3_K_M across 5 7B-9B models; 10/10 runs passed V1 and V2-lite without OOM."
   }
  ],
- "total_gpu_session_hours": 8.5561,
+ "total_gpu_session_hours": 9.8559,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
@@ -231,6 +250,35 @@
       "tensor_signature_sha256": "6f84c8b42d1c4423c71b807a92d9f456e1b4919b031a07024813410ba053c505"
      },
      "v2_lite_passed": true
+    },
+    "F16": {
+     "gguf_bytes": 14497337216,
+     "gguf_sha256": "0adf14583de055b31bdc84c6596d2f15c5ba34ad19ad4e0ef98abbafa603b584",
+     "audit": {
+      "n_tensors": 291,
+      "types": {
+       "F16": 226,
+       "F32": 65
+      },
+      "tensor_signature_sha256": "e0b5078802d568d0400993c70038484cff17246097abfec677abbedaf5edb724"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 3522945952,
+     "gguf_sha256": "e30052367bf2dd73add651dd31d9ee8413fe141d771d51bb3a7fe2b89812464a",
+     "audit": {
+      "n_tensors": 291,
+      "types": {
+       "Q6_K": 1,
+       "F32": 65,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "39db3f61986de3d51a97d4e21f04b4852eea091882971c58c4d2d373d2f92461"
+     },
+     "v2_lite_passed": true
     }
    }
   },
@@ -285,6 +333,35 @@
       "tensor_signature_sha256": "9540cc286a2020afa1224ba8905598ffd425c9949392f2c42e6493a7cfb2031a"
      },
      "v2_lite_passed": true
+    },
+    "F16": {
+     "gguf_bytes": 14601852992,
+     "gguf_sha256": "52ea90427aaa830a5153f54f94a3e40f4963dd9554530cda8c002e27d110ff27",
+     "audit": {
+      "n_tensors": 355,
+      "types": {
+       "F16": 226,
+       "F32": 129
+      },
+      "tensor_signature_sha256": "6ce16f1397c549b883d182e2ad44d1a1ca8fb9081dd4b4ac4eb60ae1d32d7534"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 3651842656,
+     "gguf_sha256": "19b28dfc3413ebe76f98a36a4b6343ad917f0dc3af510f6fe93f0462609295d6",
+     "audit": {
+      "n_tensors": 355,
+      "types": {
+       "Q6_K": 1,
+       "F32": 129,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "e1c7163ffedf1eac391d6fa306e80edf72ecad2d4a3706cadd7421eca94a4596"
+     },
+     "v2_lite_passed": true
     }
    }
   },
@@ -335,6 +412,35 @@
        "Q4_K": 193
       },
       "tensor_signature_sha256": "76d42339765625c53af115a4efcdc2942eb9c45bece816b20ebc48c67925825c"
+     },
+     "v2_lite_passed": true
+    },
+    "F16": {
+     "gguf_bytes": 16068891296,
+     "gguf_sha256": "f294e154543f577a82055554bbda92a49275add7715b18959ba7002c3a6496d8",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "F32": 66,
+       "F16": 226
+      },
+      "tensor_signature_sha256": "52dfa51b45385e3262c2568a62ed2f690d81bef9c662e73184889fc652553a59"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4018923232,
+     "gguf_sha256": "c5b12b423a39c83f9d97c3231a8a3f3a88216da4097e3aef849d268e4cd864b1",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q6_K": 1,
+       "F32": 66,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "71f4e2becc0be37543ab6ecbc8d31d9e574c3f2c57eb3a69fb5bb261df7fb82b"
      },
      "v2_lite_passed": true
     }
@@ -633,6 +739,35 @@
       "tensor_signature_sha256": "8e833144a9a0619b37e1a67711c393bff79ac40a3b148152babca4dc8807f897"
      },
      "v2_lite_passed": true
+    },
+    "F16": {
+     "gguf_bytes": 18308421568,
+     "gguf_sha256": "e442c45a6534bc547f451ff81efb41bd10424843f44564c13e66376b200d1dc5",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "F16": 296,
+       "F32": 85
+      },
+      "tensor_signature_sha256": "96605b3e1f09abcad71535de909d0e4dded325fb77d2b6478d14f25216bfd1af"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4553142816,
+     "gguf_sha256": "27de14a6a82aff294c31f641640a34b3571893fffb2ebfb7287db9a33a09e054",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q6_K": 1,
+       "F32": 85,
+       "Q3_K": 169,
+       "Q4_K": 122,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "0deb29da96702f976a3c0ab155ec8fee9cca73c92f29634b22d9b76b02e5036f"
+     },
+     "v2_lite_passed": true
     }
    }
   },
@@ -834,6 +969,35 @@
        "Q4_K": 217
       },
       "tensor_signature_sha256": "32267fd51b76fd334e19ead1d4765850ad981b6d40e3ec47f60c73ddbb4d3775"
+     },
+     "v2_lite_passed": true
+    },
+    "F16": {
+     "gguf_bytes": 16388043712,
+     "gguf_sha256": "d8dfdc0e161e464f3e84b4047efa7b76b24752a867cb8b3a044d0c58001bce45",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "F16": 254,
+       "F32": 145
+      },
+      "tensor_signature_sha256": "0db56570c7ba5df1067cce601d5befa7ecff6e5b885821f4b5b8187d59b8e2e3"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4124168480,
+     "gguf_sha256": "26bb423974c8a3f96b49e8695bc67c21c05a87357b586d1d73e7bb5a2a57a93f",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q6_K": 1,
+       "F32": 145,
+       "Q3_K": 145,
+       "Q4_K": 104,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "84f7808e435062024567249ad9def482c5531e0a64aa08ade3be4c91775c51d8"
      },
      "v2_lite_passed": true
     }

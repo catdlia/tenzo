@@ -1,0 +1,1405 @@
+{
+ "config": {
+  "commit": "60eba1ac7e7910f38a890fca0027dc1f85ca0e0f",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": false,
+  "hf_secret": false,
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "qwen3-8b-base-nobos",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": [
+     "F16",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    },
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": [
+     "F16",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_llama3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_llama3_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "mistral-7b-v0.3",
+    "repo": "mistralai/Mistral-7B-v0.3",
+    "ignore_patterns": [
+     "consolidated.safetensors"
+    ],
+    "bos": 1,
+    "vocab_rows": 32768,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": [
+     "F16",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_mistral3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_mistral3_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "olmo-2-1124-7b",
+    "repo": "allenai/OLMo-2-1124-7B",
+    "bos": 100257,
+    "vocab_rows": 100352,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": [
+     "F16",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_olmo2_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_olmo2_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "eurollm-9b-instruct",
+    "repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b",
+     "model-00002-of-00004.safetensors": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d",
+     "model-00003-of-00004.safetensors": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5",
+     "model-00004-of-00004.safetensors": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    },
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": [
+     "F16",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_eurollm9_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_eurollm9_uk.ids"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "results": {
+  "qwen3-8b-base-nobos": {
+   "gpu": "0,1",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 16388043712,
+     "gguf_sha256": "d8dfdc0e161e464f3e84b4047efa7b76b24752a867cb8b3a044d0c58001bce45",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "F16": 254,
+       "F32": 145
+      },
+      "tensor_signature_sha256": "0db56570c7ba5df1067cce601d5befa7ecff6e5b885821f4b5b8187d59b8e2e3"
+     },
+     "grid_s": {
+      "flores32": 187.7
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5922,
+       "nll_sum": 16288.330269122001,
+       "ppl": 15.650109668591567,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 15057,
+       "nll_sum": 22478.347023587998,
+       "ppl": 4.449908396445241,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite qwen3-8b-base-nobos cuda F16",
+       "a": "/kaggle/working/scores/flores32/qwen3-8b-base-nobos.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_qwen3-8b-base-nobos_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 324
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 871
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 205.4,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4124168480,
+     "gguf_sha256": "26bb423974c8a3f96b49e8695bc67c21c05a87357b586d1d73e7bb5a2a57a93f",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q6_K": 1,
+       "F32": 145,
+       "Q3_K": 145,
+       "Q4_K": 104,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "84f7808e435062024567249ad9def482c5531e0a64aa08ade3be4c91775c51d8"
+     },
+     "grid_s": {
+      "flores32": 180.2
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5922,
+       "nll_sum": 17129.890540389002,
+       "ppl": 18.039889087921875,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 15057,
+       "nll_sum": 24087.891148487,
+       "ppl": 4.951944090185292,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite qwen3-8b-base-nobos cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/qwen3-8b-base-nobos.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_qwen3-8b-base-nobos_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 324
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 871
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 185.8,
+     "done": true
+    }
+   },
+   "hf_repo": "Qwen/Qwen3-8B-Base",
+   "hf_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 3996250744
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 3993160032
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 3959604768
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 3187841392
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 1244659840
+    }
+   },
+   "convert_f16_s": 196.0,
+   "f16_gguf_bytes": 16388043712,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1021.7
+  },
+  "llama-3.1-8b": {
+   "gpu": "0,1",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 16068891296,
+     "gguf_sha256": "f294e154543f577a82055554bbda92a49275add7715b18959ba7002c3a6496d8",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "F32": 66,
+       "F16": 226
+      },
+      "tensor_signature_sha256": "52dfa51b45385e3262c2568a62ed2f690d81bef9c662e73184889fc652553a59"
+     },
+     "grid_s": {
+      "flores32": 160.3
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5810,
+       "nll_sum": 15446.092347463,
+       "ppl": 14.275370191086484,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9813,
+       "nll_sum": 21559.001718384,
+       "ppl": 8.997832979654982,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite llama-3.1-8b cuda F16",
+       "a": "/kaggle/working/scores/flores32/llama-3.1-8b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_llama-3.1-8b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 556
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 180.6,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4018923232,
+     "gguf_sha256": "c5b12b423a39c83f9d97c3231a8a3f3a88216da4097e3aef849d268e4cd864b1",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q6_K": 1,
+       "F32": 66,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "71f4e2becc0be37543ab6ecbc8d31d9e574c3f2c57eb3a69fb5bb261df7fb82b"
+     },
+     "grid_s": {
+      "flores32": 135.9
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5810,
+       "nll_sum": 15744.750356876006,
+       "ppl": 15.028371087211484,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9813,
+       "nll_sum": 22579.449610545,
+       "ppl": 9.983893646038055,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite llama-3.1-8b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/llama-3.1-8b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_llama-3.1-8b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 556
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 140.5,
+     "done": true
+    }
+   },
+   "hf_repo": "unsloth/Meta-Llama-3.1-8B",
+   "hf_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4976698672,
+     "sha256": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4999802720,
+     "sha256": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4915916176,
+     "sha256": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1168138808,
+     "sha256": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   },
+   "convert_f16_s": 177.6,
+   "f16_gguf_bytes": 16068891296,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 965.9
+  },
+  "mistral-7b-v0.3": {
+   "gpu": "0,1",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 14497337216,
+     "gguf_sha256": "0adf14583de055b31bdc84c6596d2f15c5ba34ad19ad4e0ef98abbafa603b584",
+     "audit": {
+      "n_tensors": 291,
+      "types": {
+       "F16": 226,
+       "F32": 65
+      },
+      "tensor_signature_sha256": "e0b5078802d568d0400993c70038484cff17246097abfec677abbedaf5edb724"
+     },
+     "grid_s": {
+      "flores32": 76.4
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6532,
+       "nll_sum": 15440.823287127,
+       "ppl": 10.632057638993196,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 12734,
+       "nll_sum": 21565.008358155996,
+       "ppl": 5.438473304893913,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite mistral-7b-v0.3 cuda F16",
+       "a": "/kaggle/working/scores/flores32/mistral-7b-v0.3.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_mistral-7b-v0.3_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 359
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 714
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 90.2,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 3522945952,
+     "gguf_sha256": "e30052367bf2dd73add651dd31d9ee8413fe141d771d51bb3a7fe2b89812464a",
+     "audit": {
+      "n_tensors": 291,
+      "types": {
+       "Q6_K": 1,
+       "F32": 65,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "39db3f61986de3d51a97d4e21f04b4852eea091882971c58c4d2d373d2f92461"
+     },
+     "grid_s": {
+      "flores32": 101.4
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6532,
+       "nll_sum": 15613.544787309,
+       "ppl": 10.916944280719482,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 12734,
+       "nll_sum": 22131.175710896,
+       "ppl": 5.685729595219609,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite mistral-7b-v0.3 cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/mistral-7b-v0.3.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_mistral-7b-v0.3_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 359
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 714
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 104.9,
+     "done": true
+    }
+   },
+   "hf_repo": "mistralai/Mistral-7B-v0.3",
+   "hf_revision": "caa1feb0e54d415e2df31207e5f4e273e33509b1",
+   "hf_shards": {
+    "model-00001-of-00003.safetensors": {
+     "bytes": 4949453792
+    },
+    "model-00002-of-00003.safetensors": {
+     "bytes": 4999819336
+    },
+    "model-00003-of-00003.safetensors": {
+     "bytes": 4546807800
+    }
+   },
+   "convert_f16_s": 167.4,
+   "f16_gguf_bytes": 14497337216,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "leading_space\": 32, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 0, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 686.3
+  },
+  "olmo-2-1124-7b": {
+   "gpu": "0,1",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 14601852992,
+     "gguf_sha256": "52ea90427aaa830a5153f54f94a3e40f4963dd9554530cda8c002e27d110ff27",
+     "audit": {
+      "n_tensors": 355,
+      "types": {
+       "F16": 226,
+       "F32": 129
+      },
+      "tensor_signature_sha256": "6ce16f1397c549b883d182e2ad44d1a1ca8fb9081dd4b4ac4eb60ae1d32d7534"
+     },
+     "grid_s": {
+      "flores32": 130.6
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5815,
+       "nll_sum": 15980.796326479,
+       "ppl": 15.61453625710807,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17514,
+       "nll_sum": 35868.52072727801,
+       "ppl": 7.752313870615178,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite olmo-2-1124-7b cuda F16",
+       "a": "/kaggle/working/scores/flores32/olmo-2-1124-7b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_olmo-2-1124-7b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 1001
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 145.9,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 3651842656,
+     "gguf_sha256": "19b28dfc3413ebe76f98a36a4b6343ad917f0dc3af510f6fe93f0462609295d6",
+     "audit": {
+      "n_tensors": 355,
+      "types": {
+       "Q6_K": 1,
+       "F32": 129,
+       "Q3_K": 129,
+       "Q4_K": 92,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "e1c7163ffedf1eac391d6fa306e80edf72ecad2d4a3706cadd7421eca94a4596"
+     },
+     "grid_s": {
+      "flores32": 153.6
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5815,
+       "nll_sum": 16199.724376754004,
+       "ppl": 16.2136120527666,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17514,
+       "nll_sum": 37783.229145646,
+       "ppl": 8.64789391112329,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite olmo-2-1124-7b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/olmo-2-1124-7b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_olmo-2-1124-7b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 1001
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 158.4,
+     "done": true
+    }
+   },
+   "hf_repo": "allenai/OLMo-2-1124-7B",
+   "hf_revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+   "hf_shards": {
+    "model-00001-of-00006.safetensors": {
+     "bytes": 4949546184
+    },
+    "model-00002-of-00006.safetensors": {
+     "bytes": 4991622816
+    },
+    "model-00003-of-00006.safetensors": {
+     "bytes": 4924546896
+    },
+    "model-00004-of-00006.safetensors": {
+     "bytes": 4857404928
+    },
+    "model-00005-of-00006.safetensors": {
+     "bytes": 4857404928
+    },
+    "model-00006-of-00006.safetensors": {
+     "bytes": 4613984792
+    }
+   },
+   "convert_f16_s": 199.6,
+   "f16_gguf_bytes": 14601852992,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 895.3
+  },
+  "eurollm-9b-instruct": {
+   "gpu": "0,1",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 18308421568,
+     "gguf_sha256": "e442c45a6534bc547f451ff81efb41bd10424843f44564c13e66376b200d1dc5",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "F16": 296,
+       "F32": 85
+      },
+      "tensor_signature_sha256": "96605b3e1f09abcad71535de909d0e4dded325fb77d2b6478d14f25216bfd1af"
+     },
+     "grid_s": {
+      "flores32": 171.8
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6308,
+       "nll_sum": 16721.916789959,
+       "ppl": 14.166871927407405,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9312,
+       "nll_sum": 20325.52230997,
+       "ppl": 8.870433039002146,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite eurollm-9b-instruct cuda F16",
+       "a": "/kaggle/working/scores/flores32/eurollm-9b-instruct.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_eurollm-9b-instruct_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 344
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 519
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 189.6,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 4553142816,
+     "gguf_sha256": "27de14a6a82aff294c31f641640a34b3571893fffb2ebfb7287db9a33a09e054",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q6_K": 1,
+       "F32": 85,
+       "Q3_K": 169,
+       "Q4_K": 122,
+       "Q5_K": 4
+      },
+      "tensor_signature_sha256": "0deb29da96702f976a3c0ab155ec8fee9cca73c92f29634b22d9b76b02e5036f"
+     },
+     "grid_s": {
+      "flores32": 147.2
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6308,
+       "nll_sum": 17023.051352591,
+       "ppl": 14.859580262170411,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9312,
+       "nll_sum": 20958.230617705998,
+       "ppl": 9.494086162380064,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite eurollm-9b-instruct cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/eurollm-9b-instruct.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_eurollm-9b-instruct_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 344
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 519
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        3
+       ],
+       "kv_buffers": [
+        "CUDA0,CUDA1"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 151.9,
+     "done": true
+    }
+   },
+   "hf_repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+   "hf_revision": "0143ff1d1114705534f5494d319c20ad39e2b871",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4991396632,
+     "sha256": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4983059672,
+     "sha256": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999836776,
+     "sha256": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 3330390280,
+     "sha256": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    }
+   },
+   "convert_f16_s": 211.3,
+   "f16_gguf_bytes": 18308421568,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1081.4
+  }
+ },
+ "elapsed_s": 4679.1
+}
