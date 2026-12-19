@@ -1,6 +1,6 @@
 # T54 — передача роботи (страховка на випадок обриву сесії лімітом)
 
-*Файл оновлюється після кожного завершеного блоку. Час — за годинником ноута (EET). Остання редакція: **19.12 18:25**.*
+*Файл оновлюється після кожного завершеного блоку. Час — за годинником ноута (EET). Остання редакція: **19.12 18:15**.*
 Читати разом із `PLAN.md` (поправки B-A1…B-A6) і `BRIDGE_REPORT.md` (там — висновки; тут — що робити далі й як перевірити).
 
 ## 0. Правила, які діють (від власника; не порушувати)
@@ -16,7 +16,7 @@
 
 ## 1. Завдання власника (19.12 вечір) і стан
 
-| п. | що | стан на 18:25 |
+| п. | що | стан на 18:15 |
 |---|---|---|
 | 1 | 7B (CUDA) і якір 7B із C5 — з позначкою «V2 за A4 (постфактум); V4 пройдено; llama.cpp ≈ fp32-подібний еталон до 0.0008», поза заголовковими підрахунками | **зроблено** в erratum E1 (`REALKV_REPORT.md`) і в таблиці пп. у `BRIDGE_REPORT.md`; позначку тримати в таблиці on/off (скрипт ставить її) |
 | 2 | Erratum E1 на початку `REALKV_REPORT.md` | **зроблено**, коміт `11835e2` |
@@ -27,12 +27,12 @@
 | 7 | Qwen2.5-0.5B (ноут CPU) і Qwen2.5-3B (Kaggle GPU), сітка C плану E13 | поправка B-A6 (`23026a7`) закомічена до даних (хеш плану E13: коміт `142bf18d18b3…`, sha256 файлу `087cb48f…`; `n_kv_head` обох = 2). 0.5B: у черзі ноута після OLMo. 3B: HF fp32-еталон готовий і закомічений; **GPU-ядро ще не запущено** (чекає завершення п. 4) |
 | 8 | Звіт, коміт, push, чистий `git status`, СТОП | після пп. 4–7 (див. §6 цього файлу) |
 
-## 2. Що закомічено, що ні (станом на 18:25)
+## 2. Що закомічено, що ні (станом на 18:15)
 
 Закомічено й запушено (гілка `claude/2026-12-19-ggmlbridge`): `PLAN.md` B-A5/B-A6; ids (`ids/`, OLMo і 6 мов Qwen); скрипти `ggmlbridge_rotation_table.py`, `ggmlbridge_olmo_w1.py`, `ggmlbridge_e13_csv.py`, `ggmlbridge_make_ids.py`, `ggmlbridge_laptop_queue.sh` (цей коміт); Kaggle-шаблони й job-файли (`notebooks/kaggle_ggmlbridge_{rotoff,sim,e13}.py`, `notebooks/kaggle_jobs/ggmlbridge_{rotoff_pair,sim_olmo2,hfref_qwen3b,e13_qwen3b}.json`); V1 OLMo (`validation/v1_olmo-2-1b_flores32.json`); симулятор OLMo (`sim/olmo-2-1b.cpu.fp32/`, `sim/kernel_meta_sim_olmo2.json`); HF fp32-еталон 3B (`e13_s/qwen2.5-3b.cuda.q8_0/hfref_fp32/`); erratum E1; історія релізу; таблиця рішень у `BRIDGE_REPORT.md`.
 
 **Не закомічено (лежить у worktree, неповне або ще пишеться):**
-- (`engine_olmo2/olmo-2-1b.cpu.q8_0/` — rot on, повне, **закомічено 18:3x** окремо: журнал показує `n_rot_k` = 128 для `q4_0` K, 0 для f16 K, 4 рядки `rotation buffer`, жодного `force disabled`.)
+- (`engine_olmo2/olmo-2-1b.cpu.q8_0/` — rot on, повне, **закомічено 18:15** окремо: журнал показує `n_rot_k` = 128 для `q4_0` K, 0 для f16 K, 4 рядки `rotation buffer`, жодного `force disabled`.)
 - `.../engine_olmo2/olmo-2-1b.cpu.q8_0.norot/` — **іде** (rot off); `.../olmo-2-1b.cpu.q8_0.det/` — ще не почато.
 - `e13_s/qwen2.5-0.5b.cpu.q8_0/` та `validation/v1_qwen2.5-0.5b_flores32x8.json` — ще не почато.
 - Зміна `scripts/ggmlbridge_e13_csv.py` (читання `run_*.log`) — закомітити з наступним блоком.
