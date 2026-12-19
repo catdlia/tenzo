@@ -181,9 +181,29 @@
     "spectra-trilm-2.4b.cpu-avx2-kaggle.q8_0"
    ],
    "notes": "Follow-up CPU Q8_0 run for 2.4B Spectra pair; both passed V1 (32/32 detok_raw) and V2-lite (byte-identical) with GGUF sha256 identical to core3."
+  },
+  {
+   "slug": "catdlia/tenzo-survey-norot1",
+   "mode": "cuda",
+   "rot_disable": true,
+   "commit": "4eefb0cbc0d25cae66bbb6ae66e52c3416a0e539",
+   "elapsed_s": 3154.1,
+   "gpu_session_hours": 0.8761,
+   "tpu_hours": 0.0,
+   "models": [
+    "eurollm-9b-instruct",
+    "llama-3.1-8b",
+    "mistral-7b-v0.3",
+    "olmo-2-1124-7b",
+    "qwen3-8b-base-nobos",
+    "spectra-floatlm-1.5b",
+    "spectra-floatlm-2.4b",
+    "spectra-trilm-1.5b",
+    "spectra-trilm-2.4b"
+   ]
   }
  ],
- "total_gpu_session_hours": 11.0895,
+ "total_gpu_session_hours": 11.9656,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
