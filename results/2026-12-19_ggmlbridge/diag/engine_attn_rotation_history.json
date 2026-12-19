@@ -1,0 +1,48 @@
+{
+ "note": "Found 19.12 2026 (T54, owner's instruction item 3) in the full history of ggml-org/llama.cpp (the clone ~/tenzo-refs/llama.cpp was unshallowed with `git fetch --unshallow --tags`; the pin is 7b923e60af99239b876f33c192b736623ab573cf = tag v1.2.0 = b13368).",
+ "commands": [
+  "git log -S'LLAMA_ATTN_ROT_DISABLE' --format='%H %ad %an | %s' -- src/llama-kv-cache.cpp",
+  "git tag --contains <commit> | sort -V | head -1",
+  "git tag --contains <commit> | grep '^v' | sort -V | head -1",
+  "git describe --contains <commit>",
+  "git log -S'llama_model_set_attn_rot' --format='%H %ad | %s'",
+  "grep -rn 'ATTN_ROT\\|attn_rot\\|attn-rot' include common tools examples docs   (no output)"
+ ],
+ "introducing_commit": {
+  "sha": "744c0c7310aad90e99a29c5739e4ee317fb6a748",
+  "subject": "llama : rotate activations for better quantization (#21038)",
+  "author": "Georgi Gerganov",
+  "date": "2026-04-01 16:58:01 +0300",
+  "pull_request": "#21038",
+  "files": [
+   "src/llama-graph.cpp    | 119 ++++++++++++++++++++++------",
+   " src/llama-graph.h      |   8 ++",
+   " src/llama-kv-cache.cpp | 210 ++++++++++++++++++++++++++++++++++++++++++++++++-",
+   " src/llama-kv-cache.h   |  26 ++++++"
+  ]
+ },
+ "first_tag_any": "b8624",
+ "first_tag_describe": "b8624~5",
+ "first_semver_tag": "v0.1.0",
+ "first_tag_dates": {
+  "b8624": "2026-04-01 21:28:19 +0200",
+  "v0.1.0": "2026-08-17 11:52:46 +0300"
+ },
+ "default_at_introduction": "ON when the cache type is quantized and the head size is a multiple of 64: attn_rot_k = !disable && ggml_is_quantized(type_k) && !is_n_embd_k_gqa_variable && n_embd_head_k % 64 == 0; the same for V (src/llama-kv-cache.cpp:271-288 at that commit); off only via the environment variable LLAMA_ATTN_ROT_DISABLE (atoi != 0)",
+ "at_pin": {
+  "env_var": "src/llama-kv-cache.cpp:302-308 (LLAMA_ATTN_ROT_DISABLE; `!model.attn_rot || env != 0`)",
+  "model_setting": {
+   "function": "llama_model_set_attn_rot(llama_model *, bool)",
+   "declared": "src/llama-ext.h:134-136 (internal extension header, 'Useful for testing purposes'), not in include/llama.h",
+   "introduced_by": {
+    "sha": "a17e94d229fc7fed1567a799baebd11b771fe5af",
+    "subject": "tests : consolidate context state tests into test-llama-context (#30023)",
+    "date": "2026-10-13 16:21:55 +0300",
+    "first_tag": "b11596"
+   }
+  },
+  "cli_flag": "none (no match in common/, tools/, examples/, docs/, include/)",
+  "public_header": "none (include/llama.h has no such function)"
+ },
+ "consequence": "Every llama.cpp build from tag b8624 (2026-04-01) onward rotates K and a quantized V by default before writing a quantized cache; the T53 pin (v1.2.0 = b13368, 2026-12-16) is one of them."
+}
