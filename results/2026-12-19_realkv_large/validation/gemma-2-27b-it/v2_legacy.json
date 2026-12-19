@@ -1,0 +1,46 @@
+{
+ "label": "V2 gemma-2-27b-it: llama.cpp cuda-a100 f16/f16 Q8_0 against HF legacy (cpu)",
+ "a": "/content/out/gemma-2-27b-it/scores/flores11/gemma-2-27b-it.cuda-a100.q8_0/f16_f16",
+ "b": "/content/out/gemma-2-27b-it/validation/hf_ref/legacy/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 1.0007278172677687,
+   "passed": true,
+   "window_dNLL": [
+    0.3234,
+    0.5209
+   ],
+   "max_abs_window_dNLL": 0.5208951690000276,
+   "mean_abs_dlp": 0.04461999201489362,
+   "max_abs_dlp": 0.30156861000000035,
+   "scored_tokens": 470
+  },
+  "bg": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9986635429640304,
+   "passed": true,
+   "window_dNLL": [
+    -2.6229,
+    0.5091
+   ],
+   "max_abs_window_dNLL": 2.6229101139999784,
+   "mean_abs_dlp": 0.05978801576666667,
+   "max_abs_dlp": 0.7235704569999992,
+   "scored_tokens": 810
+  }
+ },
+ "passed": true
+}

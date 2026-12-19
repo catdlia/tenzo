@@ -1,5 +1,22 @@
 {
  "_comment": "V2 status of every run <model>.cuda-a100.q8_0 (PLAN.md section 6), read by scripts/analyze_realkv_large.py. passed | failed | not_run | v1_failed. `a4_diagnostic` = legacy32 (T53 A4), recorded next to the planned legacy reference.",
+ "gemma-2-27b-it.cuda-a100.q8_0": {
+  "rule": "[0.99, 1.01], HF legacy reference (T53 amendment A2), the corpus it was run on",
+  "status": "passed",
+  "legacy": {
+   "passed": true,
+   "pooled_ratio": {
+    "en": 1.00073,
+    "bg": 0.99866
+   },
+   "evidence": "v2_legacy.json",
+   "corpus": "flores11"
+  }
+ },
+ "gemma-2-27b-it.cuda-a100.q8_0@flores32": {
+  "status": "not_run",
+  "rule": "V2 was run on flores11 only (PLAN.md section 6)"
+ },
  "qwen2.5-14b.cuda-a100.q8_0": {
   "rule": "[0.99, 1.01], HF legacy reference (T53 amendment A2), the corpus it was run on",
   "status": "passed",
@@ -9,7 +26,8 @@
     "en": 0.999,
     "uk": 1.00056
    },
-   "evidence": "v2_legacy.json"
+   "evidence": "v2_legacy.json",
+   "corpus": "flores32"
   },
   "a4_diagnostic": {
    "status": "passed",
@@ -18,7 +36,8 @@
     "en": 0.99977,
     "uk": 1.00029
    },
-   "evidence": "v2_legacy32.json"
+   "evidence": "v2_legacy32.json",
+   "corpus": "flores32"
   }
  },
  "qwen2.5-32b.cuda-a100.q8_0": {
@@ -30,7 +49,8 @@
     "en": 0.99911,
     "uk": 1.00004
    },
-   "evidence": "v2_legacy.json"
+   "evidence": "v2_legacy.json",
+   "corpus": "flores32"
   },
   "a4_diagnostic": {
    "status": "passed",
@@ -39,7 +59,8 @@
     "en": 1.00094,
     "uk": 1.00097
    },
-   "evidence": "v2_legacy32.json"
+   "evidence": "v2_legacy32.json",
+   "corpus": "flores32"
   }
  }
 }

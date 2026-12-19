@@ -1,0 +1,46 @@
+{
+ "label": "V4 gemma-2-27b-it: CUDA f16/f16 against the CPU path (avx2) on the same machine",
+ "a": "/content/out/gemma-2-27b-it/validation/v4/gemma-2-27b-it.cuda/f16_f16",
+ "b": "/content/out/gemma-2-27b-it/validation/v4/gemma-2-27b-it.cpu/f16_f16",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 1.0000594357619668,
+   "passed": true,
+   "window_dNLL": [
+    0.0103,
+    0.0587
+   ],
+   "max_abs_window_dNLL": 0.05867427600003339,
+   "mean_abs_dlp": 0.01991180044893617,
+   "max_abs_dlp": 0.19852946999999954,
+   "scored_tokens": 470
+  },
+  "bg": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9997823233498607,
+   "passed": true,
+   "window_dNLL": [
+    -1.0683,
+    0.7244
+   ],
+   "max_abs_window_dNLL": 1.0683213879999585,
+   "mean_abs_dlp": 0.028664274655555547,
+   "max_abs_dlp": 0.2845228950000003,
+   "scored_tokens": 810
+  }
+ },
+ "passed": true
+}

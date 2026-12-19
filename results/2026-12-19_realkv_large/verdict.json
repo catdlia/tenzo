@@ -2,6 +2,59 @@
  "plan": "results/2026-12-19_realkv_large/PLAN.md (rules of results/2026-12-19_realkv/PLAN.md section 6 by reference)",
  "bootstrap": 10000,
  "runs": {
+  "flores32/gemma-2-27b-it.cuda-a100.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "gemma-2-27b-it",
+   "backend": "cuda-a100",
+   "wtype": "q8_0",
+   "P1": {
+    "verdict": "confirmed",
+    "R_ci": [
+     -0.02992658667270002,
+     0.05698211459347868
+    ],
+    "R": 0.014130925184074127
+   },
+   "P2": {
+    "verdict": "inconclusive",
+    "R_ci": [
+     -0.2315696803143974,
+     0.14383563524992027
+    ],
+    "R": -0.035644010156837276
+   },
+   "P3": {
+    "verdict": "inconclusive",
+    "dR": 0.06773159282698976,
+    "dR_ci": [
+     -0.0828471344895594,
+     0.21537475250062296
+    ],
+    "R_v_only": 0.00034916609973140644,
+    "R_k_only": -0.06738242672725836
+   },
+   "P4": {
+    "verdict": "inconclusive",
+    "dR": 0.05773277535906026,
+    "dR_ci": [
+     -0.11389207416792042,
+     0.21766680430892035
+    ],
+    "R_protect_k": -0.008378668780529208,
+    "R_protect_v": -0.06611144413958947
+   },
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ],
+   "v2_status": "not_run"
+  },
   "flores32/qwen2.5-14b.cuda-a100.q8_0": {
    "corpus": "flores32",
    "language": "uk",
@@ -107,6 +160,59 @@
     "q8_0_q4_0"
    ],
    "v2_status": "passed"
+  },
+  "flores11/gemma-2-27b-it.cuda-a100.q8_0": {
+   "corpus": "flores11",
+   "language": "bg",
+   "model": "gemma-2-27b-it",
+   "backend": "cuda-a100",
+   "wtype": "q8_0",
+   "P1": {
+    "verdict": "confirmed",
+    "R_ci": [
+     -0.06354569534798397,
+     0.023559994314286802
+    ],
+    "R": -0.019587640215532828
+   },
+   "P2": {
+    "verdict": "inconclusive",
+    "R_ci": [
+     -0.1252967072725295,
+     0.1183539738720868
+    ],
+    "R": -0.0033564357036881213
+   },
+   "P3": {
+    "verdict": "confirmed",
+    "dR": 0.11455071679426654,
+    "dR_ci": [
+     0.009188936774319149,
+     0.22068426061349666
+    ],
+    "R_v_only": 0.0748934078129055,
+    "R_k_only": -0.03965730898136103
+   },
+   "P4": {
+    "verdict": "inconclusive",
+    "dR": 0.03559708401408332,
+    "dR_ci": [
+     -0.08192760852892489,
+     0.1573200628214398
+    ],
+    "R_protect_k": 0.0461822997134552,
+    "R_protect_v": 0.010585215699371884
+   },
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ],
+   "v2_status": "passed"
   }
  },
  "pairs": [
@@ -118,7 +224,6 @@
    "language": "bg",
    "verdict": "not_evaluated",
    "missing": [
-    "gemma-2-27b-it",
     "bggpt-gemma-2-27b-it-v1.0"
    ]
   }
