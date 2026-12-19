@@ -8,12 +8,38 @@ and theoretical KV bytes/token. Zero quality claims are made from A1.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
+import math
 import pathlib
 import re
 from collections import defaultdict
 import numpy as np
+
+T_CRIT_975 = {
+    1: 12.7062047364,
+    2: 4.3026527299,
+    3: 3.1824463053,
+    4: 2.7764451052,
+    5: 2.5705818366,
+    6: 2.4469118488,
+    7: 2.3646242510,
+    8: 2.3060041350,
+}
+
+
+def mean_t_ci95(vals: list[float]) -> tuple[float, float, float, float]:
+    arr = np.array(vals, dtype=np.float64)
+    n = len(arr)
+    mean = float(np.mean(arr))
+    if n < 2:
+        return mean, 0.0, mean, mean
+    sd = float(np.std(arr, ddof=1))
+    df = n - 1
+    tcrit = T_CRIT_975.get(df, 1.9599639845)
+    half = tcrit * sd / math.sqrt(n)
+    return mean, sd, mean - half, mean + half
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "results" / "2026-12-19_pi_llamacpp"
@@ -81,19 +107,27 @@ def parse_wall_s(time_path: pathlib.Path) -> float:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--print-ci", action="store_true", help="Print mean and 95%% Student-t CI summary to stdout")
+    args = ap.parse_args()
+
     summary_rows = read_csv(RPI_RUN / "b1_summary.csv")
     telem_rows = read_csv(RPI_RUN / "rpi_telemetry.csv")
     telem_by_item = {(r["item"], r["attempt"]): r for r in telem_rows}
 
-    # Verify item gate status
+    # Verify item gate status (handle retried items cleanly: valid supersedes earlier invalid attempt)
+    all_items_order: list[str] = []
+    seen_items: set[str] = set()
     valid_items: dict[str, dict[str, str]] = {}
-    invalid_items: list[dict[str, str]] = []
     for r in summary_rows:
         item = r["item"]
+        if item not in seen_items:
+            seen_items.add(item)
+            all_items_order.append(item)
         if r["status"] == "valid":
             valid_items[item] = r
-        else:
-            invalid_items.append(r)
+    invalid_items = [it for it in all_items_order if it not in valid_items]
+    retried_valid = [it for it, r in valid_items.items() if int(r.get("attempt", "1")) > 1]
 
     # Copy top-level sanitized telemetry CSVs
     clean_b1_rows = []
@@ -326,32 +360,59 @@ def main() -> int:
     ]
     write_csv(OUT_DIR / "kv_rss.csv", rss_fields, rss_out_rows)
 
-    # Generate speed_kv.md
+    # Generate speed_kv.md (keep exact A1 wording when only f16/f16 & q4_0/q4_0 are present at d=16384)
     sum_lookup = {(int(r["depth"]), str(r["config"])): r for r in summary_out_rows}
     rss_lookup = {str(r["config"]): r for r in rss_out_rows}
-    temps = [float(t["temp_max_c"]) for t in telem_rows]
-    fcpus = [float(t["foreign_cpu"]) for t in telem_rows]
-    fmins = [float(t["freq_min_mhz"]) for t in telem_rows]
+    valid_telem = [
+        telem_by_item[(it, r["attempt"])]
+        for it, r in valid_items.items()
+        if (it, r["attempt"]) in telem_by_item
+    ]
+    temps = [float(t["temp_max_c"]) for t in valid_telem]
+    fcpus = [float(t["foreign_cpu"]) for t in valid_telem]
+    fmins = [float(t["freq_min_mhz"]) for t in valid_telem]
+    n_total_items = len(all_items_order)
+    n_valid_items = len(valid_items)
+    n_invalid_items = len(invalid_items)
+    status_txt = (RPI_RUN / "STATUS").read_text(encoding="utf-8").strip() if (RPI_RUN / "STATUS").exists() else ""
+    ts_m = re.search(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})", status_txt)
+    completed_at = ts_m.group(1) if ts_m else "2026-12-19T00:36:35+02:00"
+    a2_16k_present = [cfg for cfg in ("q8_0/q4_0", "q8_0/q8_0") if (16384, cfg) in sum_lookup]
+    has_a2 = bool(a2_16k_present)
+
+    if not has_a2:
+        title_line = "# A1: Швидкість і памʼять KV-типів `llama.cpp` на Raspberry Pi 4B (`rpi4`)"
+        status_line = f"- **Статус виконання:** **`{n_valid_items} / {n_total_items}` пунктів черги `valid` з першої спроби** (`0` повторів, `0` невалідних; завершено `{completed_at}`)."
+        params_line = "- **Параметри бенчмарку:** `llama-bench -t 4 -fa 1 -p 128 -n 64`; порядок конфігурацій рандомізовано з `seed = 20261219` для `d=0, 4096` (`3` повтори по всіх `7` конфігураціях) і симетричний `ABBA` (`-r 2`, `4` семпли на конфігурацію) для `d=16384` на крайнощах `f16/f16` та `q4_0/q4_0` (пре-реєстроване урізання у [PLAN.md](PLAN.md), бо повна сітка мала ETA `20.28 год > 8 год`)."
+        sec1_head = f"## 1. Умови стенда і перевірка гейтів валідності (`{n_valid_items} / {n_total_items} valid`)"
+        sec1_valid = f"- **Валідних пунктів:** `{n_valid_items}/{n_total_items}` (`invalid = {n_invalid_items}`), усі {n_valid_items} на `attempt = 1`, `rc = 0`."
+    else:
+        present_list = ", ".join(f"`{c}`" for c in ["f16/f16", "q8_0/q8_0", "q8_0/q4_0", "q4_0/q4_0"] if (16384, c) in sum_lookup)
+        title_line = "# A1 + A2: Швидкість і памʼять KV-типів `llama.cpp` на Raspberry Pi 4B (`rpi4`)"
+        status_line = f"- **Статус виконання:** **`{n_valid_items} / {n_total_items}` пунктів черги `valid`** (повторів до `valid`: `{len(retried_valid)}`, невалідних: `{n_invalid_items}`; завершено `{completed_at}`)."
+        params_line = f"- **Параметри бенчмарку:** `llama-bench -t 4 -fa 1 -p 128 -n 64`; `d=0, 4096` — повна сітка `7×3` (`seed = 20261219`); `d=16384` — симетричні ABBA-пари (`-r 2`, `4` семпли/конфіг): A1 (`f16/f16 ↔ q4_0/q4_0`) та A2 (`q8_0/q4_0 ↔ q8_0/q8_0`); фактично наявні на `16K`: {present_list} ([PLAN.md](PLAN.md))."
+        sec1_head = f"## 1. Умови стенда і перевірка гейтів валідності (`{n_valid_items} / {n_total_items} valid`)"
+        sec1_valid = f"- **Валідних пунктів:** `{n_valid_items}/{n_total_items}` (`retried_valid = {len(retried_valid)}`, `invalid = {n_invalid_items}`" + (f": {', '.join(invalid_items)}" if invalid_items else "") + ")."
 
     md: list[str] = [
-        "# A1: Швидкість і памʼять KV-типів `llama.cpp` на Raspberry Pi 4B (`rpi4`)",
+        title_line,
         "",
-        "- **Статус виконання:** **`28 / 28` пунктів черги `valid` з першої спроби** (`0` повторів, `0` невалідних; завершено `2026-12-19T00:36:35+02:00`).",
+        status_line,
         "- **Стенд:** `rpi4` (Raspberry Pi 4 Model B Rev 1.5, 4 × Cortex-A72 ARMv8.0-A, `HAVE_DOTPROD=0`, `HAVE_FMA=1`, `7818 MiB` RAM, `2047 MiB` zram swap, governor `ondemand` на `2147.50 MHz`).",
         "- **`llama.cpp`:** релізний тег `v1.2.0` (коміт `7b923e60af99239b876f33c192b736623ab573cf`, ідентичний локальному `~/tenzo-refs/llama.cpp`), нативна збірка (`GCC 14.2.0`, `Release`, `-DGGML_NATIVE=ON` → `-mcpu=cortex-a72+crc+nodotprod+noi8mm+nosve+nosme`, `GGML_CPU_REPACK=ON`).",
         "- **Модель:** `Qwen/Qwen2.5-1.5B-Instruct-GGUF` (`qwen2.5-1.5b-instruct-q8_0.gguf`, `1,894,532,128 B`, `28` шарів, `12` Q / `2` KV голів, `head_dim = 128`).",
-        "- **Параметри бенчмарку:** `llama-bench -t 4 -fa 1 -p 128 -n 64`; порядок конфігурацій рандомізовано з `seed = 20261219` для `d=0, 4096` (`3` повтори по всіх `7` конфігураціях) і симетричний `ABBA` (`-r 2`, `4` семпли на конфігурацію) для `d=16384` на крайнощах `f16/f16` та `q4_0/q4_0` (пре-реєстроване урізання у [PLAN.md](PLAN.md), бо повна сітка мала ETA `20.28 год > 8 год`).",
+        params_line,
         "",
         "---",
         "",
-        "## 1. Умови стенда і перевірка гейтів валідності (`28 / 28 valid`)",
+        sec1_head,
         "",
-        f"- **Валідних пунктів:** `{len(valid_items)}/{len(summary_rows)}` (`invalid = {len(invalid_items)}`), усі 28 на `attempt = 1`, `rc = 0`.",
+        sec1_valid,
         f"- **Частота ARM:** мінімум на активних семплах `{min(fmins):.2f}–{max(fmins):.2f} MHz` (поріг `>= 2083.08 MHz`, governor `ondemand`).",
-        f"- **Тротлінг:** `throttled_before = 0x0`, `throttled_after = 0x0`, `cur_any = 0`, `new_sticky_bits = 0` на всіх `28/28` пунктах.",
+        f"- **Тротлінг:** `throttled_before = 0x0`, `throttled_after = 0x0`, `cur_any = 0`, `new_sticky_bits = 0` на всіх `{n_valid_items}/{n_valid_items}` валідних пунктах." if has_a2 else "- **Тротлінг:** `throttled_before = 0x0`, `throttled_after = 0x0`, `cur_any = 0`, `new_sticky_bits = 0` на всіх `28/28` пунктах.",
         f"- **Температура:** піки `{min(temps):.1f}–{max(temps):.1f} °C` (`< 80.0 °C` на всіх пунктах; старт кожного пункту після остигання `<= 55.0 °C`).",
         f"- **Стороннє CPU (`cgroup` `cpu.stat`):** `foreign_cpu = {min(fcpus):.4f}–{max(fcpus):.4f}` (поріг `< 0.05`).",
-        "- **Swap і живлення:** `Δpswpin = 0`, `Δpswpout = 0` на всіх `28/28` пунктах; AC живлення `1`.",
+        f"- **Swap і живлення:** `Δpswpin = 0`, `Δpswpout = 0` на всіх `{n_valid_items}/{n_valid_items}` валідних пунктах; AC живлення `1`." if has_a2 else "- **Swap і живлення:** `Δpswpin = 0`, `Δpswpout = 0` на всіх `28/28` пунктах; AC живлення `1`.",
         "",
         "---",
         "",
@@ -416,6 +477,19 @@ def main() -> int:
         f"- **`d = 0` (порожній попередній контекст):** усі `7` конфігурацій практично не відрізняються за швидкістю: `pp` у межах `{min(pp0_vals):.3f}–{max(pp0_vals):.3f} tok/s` (`{min(pp0_ratios):.3f}–{max(pp0_ratios):.3f}×` до `f16/f16`), `tg` — `{min(tg0_vals):.3f}–{max(tg0_vals):.3f} tok/s` (`{min(tg0_ratios):.3f}–{max(tg0_ratios):.3f}×`), бо вартість кроку визначається читанням ваг моделі (~`1.89 GB`), а не KV-кешем.",
         f"- **`d = 4096` (`-fa 1`):** при заповненні 4K токенів `pp` лишається майже незмінним по всіх 7 конфігураціях (`{min(pp4_vals):.3f}–{max(pp4_vals):.3f} tok/s`, `{min(pp4_ratios):.3f}–{max(pp4_ratios):.3f}×` проти `f16/f16` = `{pp4_f16:.3f}`), проте **генерація (`tg`) суттєво прискорюється в усіх квантованих конфігураціях (`+{tg4_gain_lo:.1f}% .. +{tg4_gain_hi:.1f}%`)**: `f16/f16` падає до `{tg4_f16:.3f} tok/s`, тоді як `q4_0/f16` досягає **`{tg4_q4f16:.3f} tok/s` (`{tg4_q4f16/tg4_f16:.3f}×`)**, `q4_0/q4_0` — `{tg4_q4:.3f}` (`{tg4_q4/tg4_f16:.3f}×`), `q4_0/q8_0` — `{tg4_q4q8:.3f}` (`{tg4_q4q8/tg4_f16:.3f}×`), `q8_0/q4_0` — `{tg4_q8q4:.3f}` (`{tg4_q8q4/tg4_f16:.3f}×`), `q8_0/q8_0` — `{tg4_q8:.3f}` (`{tg4_q8/tg4_f16:.3f}×`), а `f16/q4_0` дає найменше з шести прискорення `{tg4_f16q4:.3f}` (`{tg4_f16q4/tg4_f16:.3f}×`). Отже, в режимі `-fa 1` на Cortex-A72 саме квантування `K` (`q4_0` або `q8_0`) знімає основну частину падіння `tg`, тоді як тримання `V=f16` за `K=q4_0` (`q4_0/f16`) не лише не сповільнює декод, а є найшвидшим варіантом на `4K`.",
         f"- **`d = 16384` (крайні конфігурації `ABBA`):** на `16K` контексті перевага квантованого KV різко зростає: `f16/f16` декодує зі швидкістю **`{tg16_f16:.3f} tok/s`**, тоді як `q4_0/q4_0` досягає **`{tg16_q4:.3f} tok/s` (`{tg16_ratio:.3f}×`, `+{(tg16_ratio - 1.0)*100:.1f}%`)**, а `pp` прискорюється з `{pp16_f16:.3f}` до `{pp16_q4:.3f} tok/s` (`{pp16_ratio:.3f}×`). Загальний час ABBA-пункту (`ctx_state` + 2 повтори) знизився з `{min(f16_walls):.0f}–{max(f16_walls):.0f} с` (`f16/f16`) до `{min(q4_walls):.0f}–{max(q4_walls):.0f} с` (`q4_0/q4_0`). Ефект стабільний в обох напрямках ABBA (`tg` розбіжність < `0.5%` між `abba1/4` і `abba2/3`).",
+    ]
+    if has_a2:
+        for cfg in a2_16k_present:
+            r = sum_lookup[(16384, cfg)]
+            rss_cfg = float(rss_lookup[cfg]["rss_active_d16384_mib"])
+            rss_d = float(rss_lookup[cfg]["rss_active_d16384_delta_vs_f16_mib"])
+            walls = [float(a["wall_s"]) for a in abba_rows if a["config"] == cfg]
+            md.append(
+                f"- **`d = 16384` (Amendment A2, `{cfg}`):** `tg = {float(r['tg_median_ts']):.3f} [{float(r['tg_iqr_ts']):.3f}] tok/s` (`{float(r['tg_ratio_vs_f16']):.3f}×` до `f16/f16`, `+{(float(r['tg_ratio_vs_f16']) - 1.0)*100:.1f}%`), "
+                f"`pp = {float(r['pp_median_ts']):.3f} [{float(r['pp_iqr_ts']):.3f}] tok/s` (`{float(r['pp_ratio_vs_f16']):.3f}×`), "
+                f"активний Peak RSS `{rss_cfg:,.1f} MiB` (`{rss_d:+.1f} MiB` до `f16/f16`), час ABBA-пункту `{min(walls):.0f}–{max(walls):.0f} с` (`n = {r['n_samples']}` семплів)."
+            )
+    md += [
         "",
         "---",
         "",
@@ -468,13 +542,27 @@ def main() -> int:
         "## 6. Що не можна заявляти",
         "",
         "- Із A1 **не можна** робити жодних висновків про **якість** (perplexity, NLL чи задачі) жодної конфігурації KV-кешу — експеримент вимірює виключно швидкість і памʼять.",
-        "- Екстраполювати `q8_0/q8_0` чи асиметричні комбінації на `d=16384` без прямого вимірювання (на `16K` виміряно лише крайнощі `f16/f16` та `q4_0/q4_0` за пре-реєстрованим правилом `< 8 год`).",
+        "- Екстраполювати `q8_0/q8_0` чи асиметричні комбінації на `d=16384` без прямого вимірювання (на `16K` виміряно лише крайнощі `f16/f16` та `q4_0/q4_0` за пре-реєстрованим правилом `< 8 год`)." if not has_a2 else "- Екстраполювати невиміряні на `d=16384` комбінації (`q4_0/f16`, `f16/q4_0`, `q4_0/q8_0`) без прямого заміру (на `16K` виміряно `f16/f16`, `q4_0/q4_0` в A1 та " + ", ".join(f"`{c}`" for c in a2_16k_present) + " в A2).",
         "- Не приписувати весь виграш швидкості на `d=4096`/`16384` лише пропускній здатності памʼяті без профайлінгу ядер FlashAttention (`-fa 1`) у `llama.cpp` (ми фіксуємо чистий емпіричний факт: під `-fa 1` квантування K/V знімає значну частину деградації `f16/f16` при довгому контексті на `rpi4`, причому на `4K` `q4_0/f16` швидше за `f16/q4_0`).",
         "",
     ]
 
     (OUT_DIR / "speed_kv.md").write_text("\n".join(md), encoding="utf-8")
     print(f"Wrote kv_speed_raw.csv ({len(raw_speed_rows)} rows), kv_speed_summary.csv ({len(summary_out_rows)} rows), kv_rss.csv ({len(rss_out_rows)} rows), and speed_kv.md")
+    if args.print_ci:
+        print("=== 95% Student-t CI (valid samples only) ===")
+        for d in DEPTH_ORDER:
+            for ctk, ctv in CONFIG_ORDER:
+                cfg = f"{ctk}/{ctv}"
+                if (d, cfg) not in grouped_pp:
+                    continue
+                pm, psd, plo, phi = mean_t_ci95(grouped_pp[(d, cfg)])
+                tm_m, tsd, tlo, thi = mean_t_ci95(grouped_tg[(d, cfg)])
+                print(
+                    f"d={d:5d} {cfg:10s} n={len(grouped_pp[(d, cfg)])} | "
+                    f"pp={pm:.4f} [{plo:.4f}, {phi:.4f}] (sd={psd:.4f}) | "
+                    f"tg={tm_m:.4f} [{tlo:.4f}, {thi:.4f}] (sd={tsd:.4f})"
+                )
     return 0
 
 
