@@ -1,0 +1,44 @@
+{
+ "config": {
+  "commit": "ee98063abbaa006ed1035a1185c04c8bae4f5562",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "qwen2.5-1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "dtype": "legacy32",
+    "schemes": [
+     "ggml:f16:f16",
+     "ggml:q4_0:f16",
+     "ggml:f16:q4_0",
+     "ggml:q4_0:q4_0",
+     "ggml:q8_0:q8_0",
+     "fp",
+     "ggml:q4_0:f16:rot",
+     "ggml:q4_0:f16:prerope",
+     "KV8:S2",
+     "KV8:S3",
+     "ggml:q8_0:f16",
+     "cmp:uint4:f16"
+    ],
+    "ids": {
+     "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+     "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+    }
+   }
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "qwen2.5-1.5b": {
+   "done": true,
+   "seconds": 7898.5
+  }
+ },
+ "elapsed_s": 7956.8
+}
