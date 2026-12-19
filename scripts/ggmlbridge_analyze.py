@@ -7,6 +7,9 @@ The numbers of PLAN sections 4 and 6 are the constants below (TAU_*, COLLAPSE_PP
 Files read
   engine (committed T53, never re-run): results/2026-12-19_realkv/scores/flores32/<model>.<backend>.<wtype>/<k>_<v>_<lang>.txt
   simulator (this bridge):               results/2026-12-19_ggmlbridge/sim/<model>.cpu.legacy32/<scheme with ':' and '+' -> '_'>_<lang>.txt
+Amendment B-A3 (PLAN.md): attempt 1 = schemes without rotation against the engine default rows; attempt 2 = arm H (`ggml:K:V:hada[:norm]` against the engine default rows) which decides, and
+arm P (unrotated schemes against the engine rows made with LLAMA_ATTN_ROT_DISABLE=1, results/2026-12-19_ggmlbridge/engine_norot/) which is reported; hada simulator files are in
+sim/<model>.cpu.legacy32.hada/ (each with its own `ggml:f16:f16` base). M1h, the engine-direct rotation table, and the gating of the rows by arm are as in B-A3 items 4-6.
 A set is used only when every file it needs holds all 32 windows with the same token counts and ids_sha256 as its base; otherwise the rule is `not_evaluated`.
 Outputs (only here, from complete files): results/2026-12-19_ggmlbridge/{w1.json,table_bridge.csv,verdict_bridge.json}. `--out DIR` redirects them (smoke tests).
 Survey rows for M2 are read with `git show` from `--survey-ref` (default origin/agent2/2026-12-19-survey; never checked out) under the admission criteria of amendment B-A2; M2 is reported with and without them.
@@ -35,14 +38,17 @@ LANGS = ("en", "uk")
 ENG = ROOT / "results/2026-12-19_realkv/scores/flores32"
 SIM = ROOT / "results/2026-12-19_ggmlbridge/sim"
 V2_STATUS = {k: v["status"] for k, v in json.loads((ROOT / "results/2026-12-19_realkv/validation/v2_status.json").read_text()).items() if not k.startswith("_")}
-# model -> (engine primary set, engine secondary set or None, simulator directory, suffix of the K flags)
+NOROT = ROOT / "results/2026-12-19_ggmlbridge/engine_norot"
+# model -> engine primary set (T53), secondary set or None, engine set with the rotation off (B-A3 item 5; same device and weights as the laptop set), simulator directories (plain, hada), suffix of the K flags
 W1_MODELS = {
-    "qwen2.5-1.5b": dict(primary="qwen2.5-1.5b.cpu.f16", secondary="qwen2.5-1.5b.cpu.q8_0", sim="qwen2.5-1.5b.cpu.legacy32", norm=""),
-    "eurollm-1.7b": dict(primary="eurollm-1.7b.cpu.q8_0", secondary=None, sim="eurollm-1.7b.cpu.legacy32", norm=":norm"),
+    "qwen2.5-1.5b": dict(primary="qwen2.5-1.5b.cpu.f16", secondary="qwen2.5-1.5b.cpu.q8_0", on_laptop="qwen2.5-1.5b.cpu.q8_0", norot="qwen2.5-1.5b.cpu.q8_0.norot",
+                         sim="qwen2.5-1.5b.cpu.legacy32", simh="qwen2.5-1.5b.cpu.legacy32.hada", norm=""),
+    "eurollm-1.7b": dict(primary="eurollm-1.7b.cpu.q8_0", secondary=None, on_laptop="eurollm-1.7b.cpu.q8_0", norot="eurollm-1.7b.cpu.q8_0.norot",
+                         sim="eurollm-1.7b.cpu.legacy32", simh="eurollm-1.7b.cpu.legacy32.hada", norm=":norm"),
 }
-ABL_MODELS = {"qwen2.5-0.5b": dict(sim="qwen2.5-0.5b.cpu.legacy32", norm="", w1="not run (no llama.cpp data in T53)"),
-              "qwen2.5-1.5b": dict(sim="qwen2.5-1.5b.cpu.legacy32", norm="", w1=None),
-              "eurollm-1.7b": dict(sim="eurollm-1.7b.cpu.legacy32", norm=":norm", w1=None)}
+ABL_MODELS = {"qwen2.5-0.5b": dict(sim="qwen2.5-0.5b.cpu.legacy32", simh="qwen2.5-0.5b.cpu.legacy32.hada", norm="", w1="W1 not run (no llama.cpp data in T53)"),
+              "qwen2.5-1.5b": dict(sim="qwen2.5-1.5b.cpu.legacy32", simh="qwen2.5-1.5b.cpu.legacy32.hada", norm="", w1=None),
+              "eurollm-1.7b": dict(sim="eurollm-1.7b.cpu.legacy32", simh="eurollm-1.7b.cpu.legacy32.hada", norm=":norm", w1=None)}
 IDX = np.random.default_rng(SEED).integers(0, NW, size=(BOOT, NW))
 
 
@@ -125,12 +131,17 @@ def fmt_row(st):
 
 
 # ---- W1 ---------------------------------------------------------------------------------------------------------------------------------------------------------
-def w1_cell(eng_dir, sim_dir, cfg, norm, lg):
+def sim_cfg_name(cfg, norm, hada):
+    k, v = cfg
+    return f"ggml:{k}:{v}" + (":hada" if hada else "") + (norm if k != "f16" else "")
+
+
+def w1_cell(eng_dir, sim_dir, cfg, norm, lg, hada=False):
     k, v = cfg
     eb = load(eng_dir / f"f16_f16_{lg}.txt")
     ec = load(eng_dir / f"{k}_{v}_{lg}.txt")
     sb = load(sim_dir / f"{stem('ggml:f16:f16')}_{lg}.txt")
-    sname = f"ggml:{k}:{v}" + (norm if k != "f16" else "")
+    sname = sim_cfg_name(cfg, norm, hada)
     sc = load(sim_dir / f"{stem(sname)}_{lg}.txt")
     if None in (eb, ec, sb, sc):
         return None
@@ -144,74 +155,119 @@ def w1_cell(eng_dir, sim_dir, cfg, norm, lg):
     return dict(config=f"{k}/{v}", lang=lg, sim_scheme=sname, rel_engine_pp=100 * re_, rel_sim_pp=100 * rs_, delta=d, delta_ci=list(ci(db)), tau=tau, within=bool(abs(d) <= tau))
 
 
+def w1_block(eng_root, eng_key, sim_dirname, norm, hada):
+    cells = [w1_cell(eng_root / eng_key, SIM / sim_dirname, c, norm, lg, hada) for c in W1_CFGS for lg in LANGS]
+    complete = all(c is not None for c in cells)
+    return dict(engine_set=eng_key, sim_dir=sim_dirname, complete=complete, cells=[c for c in cells if c], passes=(all(c["within"] for c in cells) if complete else None),
+                max_abs_delta=(max(abs(c["delta"]) for c in cells if c) if any(cells) else None))
+
+
 def w1(out):
+    """attempt 1: unrotated schemes against the engine default rows (PLAN section 4 as committed); attempt 2 (B-A3): arm H decides, arm P is reported."""
     res = {}
     for model, m in W1_MODELS.items():
-        sim_dir = SIM / m["sim"]
-        sets = {"primary": m["primary"], **({"secondary": m["secondary"]} if m["secondary"] else {})}
-        r = {"sets": {}, "passes": None}
-        for role, key in sets.items():
-            cells = [w1_cell(ENG / key, sim_dir, c, m["norm"], lg) for c in W1_CFGS for lg in LANGS]
-            complete = all(c is not None for c in cells)
-            r["sets"][role] = dict(engine_set=key, complete=complete, cells=[c for c in cells if c],
-                                   passes=(all(c["within"] for c in cells) if complete else None),
-                                   max_abs_delta=(max(abs(c["delta"]) for c in cells if c) if any(cells) else None))
-        r["passes"] = r["sets"]["primary"]["passes"]
+        r = dict(attempt1=dict(primary=w1_block(ENG, m["primary"], m["sim"], m["norm"], False)),
+                 attempt2=dict(armH=dict(primary=w1_block(ENG, m["primary"], m["simh"], m["norm"], True)),
+                               armP=dict(primary=w1_block(NOROT, m["norot"], m["sim"], m["norm"], False))))
+        if m["secondary"]:
+            r["attempt1"]["secondary"] = w1_block(ENG, m["secondary"], m["sim"], m["norm"], False)
+            r["attempt2"]["armH"]["secondary"] = w1_block(ENG, m["secondary"], m["simh"], m["norm"], True)
+        r["attempt1_passes"] = r["attempt1"]["primary"]["passes"]
+        r["armH_passes"] = r["attempt2"]["armH"]["primary"]["passes"]
+        r["armP_passes"] = r["attempt2"]["armP"]["primary"]["passes"]
         res[model] = r
-    ok = [res[m]["passes"] for m in W1_MODELS]
-    res["_W1_passes"] = (all(ok) if all(x is not None for x in ok) else ("not_evaluated" if all(x is None for x in ok) else "incomplete"))
+
+    def overall(key):
+        ok = [res[m][key] for m in W1_MODELS]
+        return all(ok) if all(x is not None for x in ok) else ("not_evaluated" if all(x is None for x in ok) else "incomplete")
+
+    res["_attempt1_passes"] = overall("attempt1_passes")
+    res["_attempt2_passes"] = overall("armH_passes")
+    res["_armP_passes_reported"] = overall("armP_passes")
     res["_constants"] = dict(TAU_SMALL=TAU_SMALL, TAU_LARGE=TAU_LARGE, TAU_SWITCH=TAU_SWITCH)
     out["w1"] = res
+    return res
+
+
+def engine_rotation_table():
+    """B-A3 item 5: the engine with its rotation on (committed T53 laptop set) and off (new set), same device, weights and windows; descriptive."""
+    res = {}
+    for model, m in W1_MODELS.items():
+        rows = []
+        for k, v in W1_CFGS:
+            on, off = _engine_row(ENG / m["on_laptop"], k, v), _engine_row(NOROT / m["norot"], k, v)
+            if on is None or off is None:
+                continue
+            fo, ff = fmt_row(on), fmt_row(off)
+            rows.append(dict(config=f"{k}/{v}", on=fo, off=ff, ratio_off_over_on_rel_en=(ff["rel_en_pp"] / fo["rel_en_pp"]) if fo["rel_en_pp"] else None,
+                             ratio_off_over_on_rel_uk=(ff["rel_uk_pp"] / fo["rel_uk_pp"]) if fo["rel_uk_pp"] else None))
+        rep = {}
+        for lg in LANGS:  # the f16/f16 base has no quantized cache: the two sets must agree window for window
+            a, b = load(ENG / m["on_laptop"] / f"f16_f16_{lg}.txt"), load(NOROT / m["norot"] / f"f16_f16_{lg}.txt")
+            rep[lg] = None if a is None or b is None else dict(max_abs_dNLL_window=float(np.abs(a[1] - b[1]).max()), identical_lp=all((a[3][i] == b[3][i]).all() for i in range(NW)))
+        res[model] = dict(on_set=m["on_laptop"], off_set=m["norot"], rows=rows, base_replicate=rep)
     return res
 
 
 # ---- ablations --------------------------------------------------------------------------------------------------------------------------------------------------
 ABL = {"A": "ggml:q4_0:f16", "B": "ggml:q4_0:f16:rot", "C_S2": "KV8:S2", "C_S3": "KV8:S3", "D": "ggml:q4_0:f16:prerope", "E_V": "ggml:f16:q4_0", "E_KV": "ggml:q4_0:q4_0",
        "E_8": "ggml:q8_0:q8_0", "E_K8": "ggml:q8_0:f16", "F": "cmp:uint4:f16", "fp": "fp"}
+ABLH = {"B_h": "ggml:q4_0:f16:hada", "E_V_h": "ggml:f16:q4_0:hada", "E_KV_h": "ggml:q4_0:q4_0:hada", "E_8_h": "ggml:q8_0:q8_0:hada", "E_K8_h": "ggml:q8_0:f16:hada"}
+SIM_ONLY = ("B", "C_S3")  # randomized rotation of S3: no engine counterpart
 
 
 def scheme_name(model, tag):
     """Name of the scheme of ablation `tag` for `model`. `:norm` (the channel order of a NORM-rope cache, EuroLLM) is appended to every ggml/cmp scheme whose K is
     quantized, except B (`rot` is not combined with `norm`, PLAN section 2) and except the schemes with K in f16 (a permutation of an f16 round trip is the identity)."""
-    s = ABL[tag]
+    s = ABL.get(tag) or ABLH[tag]
     norm = ABL_MODELS[model]["norm"]
     if norm and s.startswith(("ggml:", "cmp:")) and s.split(":")[1] != "f16" and ":rot" not in s:
         s += norm
     return s
 
 
+def _state(x):
+    return "passed" if x is True else "FAILED" if x is False else "not complete"
+
+
 def ablations(w1res):
+    """Rows of the ablations. Gating of B-A3 item 4: `hada` rows need the arm H of their model to have passed; unrotated rows are always shown and carry the outcome of arm P; the
+    randomized rotation of S3 (B, C_S3) is labelled simulator-only; Qwen2.5-0.5B (no llama.cpp data) is labelled W1 not run."""
     rows = {}
     for model, m in ABL_MODELS.items():
-        d = SIM / m["sim"]
-        gate = w1res.get(model, {}).get("passes") if model in w1res else None
-        label = m["w1"] or ("W1 passed" if gate else "W1 FAILED" if gate is False else "W1 not complete")
-        evaluated = (model == "qwen2.5-0.5b") or gate is True  # 0.5B is simulator-only (labelled); the others need their own gate
-        rows[model] = dict(w1=label, evaluated=bool(evaluated), schemes={})
-        if not evaluated:
-            continue
-        for tag in ABL:
+        w = w1res.get(model)
+        armH, armP = (w["armH_passes"], w["armP_passes"]) if w else (None, None)
+        rows[model] = dict(w1=m["w1"] or f"attempt 1 {_state(w['attempt1_passes'])}; arm H {_state(armH)}; arm P {_state(armP)}", arm_H=armH, arm_P=armP, schemes={})
+        for tag in list(ABL) + list(ABLH):
+            hada = tag in ABLH
+            if hada and not (m["w1"] or armH is True):  # no rotated row without the gate (0.5B has no engine to compare with)
+                continue
+            d = SIM / (m["simh"] if hada else m["sim"])
             st = row_stats(d, scheme_name(model, tag), "ggml:f16:f16") if tag != "fp" else row_stats(d, "fp", "ggml:f16:f16")
-            if st is not None:
-                rows[model]["schemes"][tag] = dict(scheme=scheme_name(model, tag), _st=st, **fmt_row(st))
+            if st is None:
+                continue
+            label = m["w1"] or ("arm H passed" if hada else "simulator only (randomized rotation of S3, no engine counterpart)" if tag in SIM_ONLY else f"arm P {_state(armP)}")
+            rows[model]["schemes"][tag] = dict(scheme=scheme_name(model, tag), label=label, _st=st, **fmt_row(st))
     return rows
 
 
+def _m1(abl, model, b_tag):
+    r = abl.get(model)
+    if not r or "A" not in r["schemes"] or b_tag not in r["schemes"]:
+        return dict(verdict="not_evaluated", w1=r["w1"] if r else None)
+    A, B = r["schemes"]["A"], r["schemes"][b_tag]
+    v = "confirmed" if A["status"] == "collapse" and B["status"] == "no_collapse" else "refuted" if B["status"] == "collapse" else "inconclusive"
+    ratio = lambda x, y: (x["rel_en_pp"] / y["rel_en_pp"]) if y["rel_en_pp"] else math.nan  # noqa: E731
+    extra = dict(rel_en_B_over_A=ratio(B, A), rel_uk_B_over_A=(B["rel_uk_pp"] / A["rel_uk_pp"]) if A["rel_uk_pp"] else math.nan)
+    if b_tag == "B" and "C_S2" in r["schemes"] and "C_S3" in r["schemes"]:
+        extra["rel_en_S3_over_S2"] = ratio(r["schemes"]["C_S3"], r["schemes"]["C_S2"])
+    return dict(verdict=v, w1=r["w1"], A=A["status"], B=B["status"], label_A=A["label"], label_B=B["label"], **extra)
+
+
 def m1(abl):
-    out = {}
-    for model in ("qwen2.5-1.5b", "qwen2.5-0.5b"):
-        r = abl.get(model)
-        if not r or not r["evaluated"] or "A" not in r["schemes"] or "B" not in r["schemes"]:
-            out[model] = dict(verdict="not_evaluated", w1=r["w1"] if r else None)
-            continue
-        A, B = r["schemes"]["A"], r["schemes"]["B"]
-        v = "confirmed" if A["status"] == "collapse" and B["status"] == "no_collapse" else "refuted" if B["status"] == "collapse" else "inconclusive"
-        ratio = lambda x, y: (x["rel_en_pp"] / y["rel_en_pp"]) if y["rel_en_pp"] else math.nan  # noqa: E731
-        extra = dict(rel_en_B_over_A=ratio(B, A))
-        if "C_S2" in r["schemes"] and "C_S3" in r["schemes"]:
-            extra["rel_en_S3_over_S2"] = ratio(r["schemes"]["C_S3"], r["schemes"]["C_S2"])
-        out[model] = dict(verdict=v, w1=r["w1"], A=A["status"], B=B["status"], **extra)
-    return out
+    """M1 as committed (B = S3's rotation); M1h (B-A3 item 6): B' = ggml:q4_0:f16:hada. Same criteria."""
+    return {"M1": {model: _m1(abl, model, "B") for model in ("qwen2.5-1.5b", "qwen2.5-0.5b")},
+            "M1h": {model: _m1(abl, model, "B_h") for model in ("qwen2.5-1.5b", "qwen2.5-0.5b")}}
 
 
 # ---- M2 / M3 rows -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -247,6 +303,7 @@ def is_qwen(model):
 
 def m2(eng_rows, abl, w1res, survey_rows):
     rows = []
+    extra = []
     # (1) T53 rows, K q4_0 / V f16 where the grid has it, else q4_0/q4_0 (said in the row)
     by = {}
     for r in eng_rows:
@@ -255,16 +312,19 @@ def m2(eng_rows, abl, w1res, survey_rows):
         cfg = "q4_0/f16" if "q4_0/f16" in cfgs else "q4_0/q4_0" if "q4_0/q4_0" in cfgs else None
         if cfg:
             rows.append({k: v for k, v in cfgs[cfg].items() if k != "_st"} | {"role": "engine"})
-    # (2) simulator A rows of the models whose W1 passed
+    # (2) simulator rows of the models whose arm H passed: B' (the engine-faithful rotated scheme; B-A3 item 6); the plain A row is reported next to it, outside the verdict
     for model, r in abl.items():
-        if r["evaluated"] and "A" in r["schemes"] and (model != "qwen2.5-0.5b"):
-            a = r["schemes"]["A"]
-            rows.append(dict(model=model, source="tenzo.kv simulator", set=f"{model}.cpu.legacy32", config="ggml:q4_0:f16", role="simulator", **{k: a[k] for k in a if k not in ("_st", "scheme")}))
+        if model != "qwen2.5-0.5b" and r["arm_H"] is True and "B_h" in r["schemes"]:
+            a = r["schemes"]["B_h"]
+            rows.append(dict(model=model, source="tenzo.kv simulator", set=f"{ABL_MODELS[model]['simh']}", config="ggml:q4_0:f16:hada", role="simulator", **{k: a[k] for k in a if k not in ("_st", "scheme")}))
+            if "A" in r["schemes"]:
+                x = r["schemes"]["A"]
+                extra.append(dict(model=model, source="tenzo.kv simulator (not in the verdict)", set=f"{ABL_MODELS[model]['sim']}", config="ggml:q4_0:f16 (no rotation)", role="simulator_plain", **{k: x[k] for k in x if k not in ("_st", "scheme")}))
     rows += survey_rows
     qrows = [r for r in rows if is_qwen(r["model"])]
     orows = [r for r in rows if not is_qwen(r["model"])]
     if not qrows:
-        return dict(verdict="not_evaluated", rows=rows)
+        return dict(verdict="not_evaluated", rows=rows, rows_outside_verdict=extra)
     collapse = lambda r: r["status"] == "collapse"  # noqa: E731
     nocollapse = lambda r: r["status"] == "no_collapse"  # noqa: E731
     if any(collapse(r) for r in orows) or any(nocollapse(r) for r in qrows):
@@ -273,7 +333,7 @@ def m2(eng_rows, abl, w1res, survey_rows):
         v = "confirmed"
     else:
         v = "inconclusive"
-    return dict(verdict=v, rows=rows)
+    return dict(verdict=v, rows=rows, rows_outside_verdict=extra)
 
 
 def rankdata(a):
@@ -296,14 +356,15 @@ def spearman(x, y):
     return float(np.corrcoef(rankdata(x), rankdata(y))[0, 1])
 
 
-def m3(eng_rows, abl, survey_rows):
+def m3(eng_rows, abl, survey_rows, rot=None):
     pts = [(r["model"], f"T53 llama.cpp {r['set']} {r['config']}", r["rel_en_pp"], r["R_pp"]) for r in eng_rows]
     for model, r in abl.items():
-        if r["evaluated"]:
-            for tag, s in r["schemes"].items():
-                if tag != "fp":
-                    pts.append((model, f"simulator {s['scheme']} [{r['w1']}]", s["rel_en_pp"], s["R_pp"]))
+        for tag, s in r["schemes"].items():
+            if tag != "fp":
+                pts.append((model, f"simulator {s['scheme']} [{s['label']}]", s["rel_en_pp"], s["R_pp"]))
     pts += [(r["model"], f"{r['source']} {r['set']} {r['config']}", r["rel_en_pp"], r["R_pp"]) for r in survey_rows]
+    for model, t in (rot or {}).items():  # engine with the rotation off (B-A3 item 5): descriptive points
+        pts += [(model, f"engine {t['off_set']} {x['config']} (rotation off)", x["off"]["rel_en_pp"], x["off"]["R_pp"]) for x in t["rows"]]
     if len(pts) < 5:
         return dict(rows=len(pts), spearman=None)
     x = np.array([p[2] for p in pts])
@@ -392,17 +453,21 @@ def main():
     out = {}
     w = w1(out)
     for model in W1_MODELS:
-        s = w[model]["sets"]["primary"]
-        print(f"W1 {model}: complete={s['complete']} passes={s['passes']} max|delta|={s['max_abs_delta']}")
-    print("W1 overall:", w["_W1_passes"])
+        r = w[model]
+        for name, blk in (("attempt 1", r["attempt1"]["primary"]), ("attempt 2 arm H", r["attempt2"]["armH"]["primary"]), ("attempt 2 arm P", r["attempt2"]["armP"]["primary"])):
+            print(f"W1 {model} {name}: complete={blk['complete']} passes={blk['passes']} max|delta|={blk['max_abs_delta']}")
+    print("W1 attempt 1:", w["_attempt1_passes"], "| attempt 2 (arm H both models):", w["_attempt2_passes"], "| arm P (reported):", w["_armP_passes_reported"])
     abl = ablations(w)
     eng = engine_rows()
+    rot = engine_rotation_table()
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         survey, survey_audit = load_survey(None if a.survey_ref == "none" else a.survey_ref, tmp)
-    verdict = dict(M1=m1(abl), M2=m2(eng, abl, w, survey), M2_without_survey_rows=m2(eng, abl, w, []), M3=m3(eng, abl, survey), W1=w["_W1_passes"], survey_audit=survey_audit)
-    for k in ("M1", "M2"):
-        print(k, json.dumps({x: (y if k == "M1" else None) for x, y in verdict[k].items()}) if k == "M1" else verdict[k]["verdict"])
+    verdict = dict(M1=m1(abl), M2=m2(eng, abl, w, survey), M2_without_survey_rows=m2(eng, abl, w, []), M3=m3(eng, abl, survey, rot), W1_attempt1=w["_attempt1_passes"],
+                   W1_attempt2=w["_attempt2_passes"], W1_armP_reported=w["_armP_passes_reported"], engine_rotation_on_off=rot, survey_audit=survey_audit)
+    print("M1", json.dumps(verdict["M1"]["M1"], default=lambda o: None))
+    print("M1h", json.dumps(verdict["M1"]["M1h"], default=lambda o: None))
+    print("M2", verdict["M2"]["verdict"], "| without survey rows:", verdict["M2_without_survey_rows"]["verdict"])
     print("M3", {k: v for k, v in verdict["M3"].items() if k != "points"})
     # outputs
     (out_dir / "w1.json").write_text(json.dumps(w, indent=1) + "\n")
@@ -411,10 +476,14 @@ def main():
         wr = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         wr.writeheader()
         for r in eng:
-            wr.writerow({**r, "w1": "engine (V2 passed)", "role": "engine"})
+            wr.writerow({**r, "w1": "engine default (with the engine's rotation; V2 passed)", "role": "engine"})
+        for model, t in rot.items():
+            for x in t["rows"]:
+                wr.writerow(dict(model=model, source="llama.cpp (this bridge)", set=t["off_set"], config=x["config"], role="engine_norot", w1="engine, LLAMA_ATTN_ROT_DISABLE=1", **x["off"]))
         for model, r in abl.items():
             for tag, s in r["schemes"].items():
-                wr.writerow(dict(model=model, source="tenzo.kv simulator", set=f"{ABL_MODELS[model]['sim']}", config=f"{tag}: {s['scheme']}", role="simulator", w1=r["w1"], **{k: s[k] for k in s if k in cols}))
+                sd = ABL_MODELS[model]["simh" if tag in ABLH else "sim"]
+                wr.writerow(dict(model=model, source="tenzo.kv simulator", set=sd, config=f"{tag}: {s['scheme']}", role="simulator", w1=s["label"], **{k: s[k] for k in s if k in cols}))
         for r in survey:
             wr.writerow({**r, "w1": "survey (V2-lite passed)"})
     (out_dir / "verdict_bridge.json").write_text(json.dumps(verdict, indent=1, default=lambda o: None) + "\n")
