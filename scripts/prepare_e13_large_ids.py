@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""E13-L (results/2026-12-19_e13_large/PLAN_E13L.md): token ids of the FLORES-32 windows of T53 in 16 languages, for two tokenizer families.
+"""E13-L (results/2026-12-19_e13_large/PLAN_E13L.md, Amendment E13L-A2): token ids of the FLORES-32 windows of T53 in 16 languages,
+for two tokenizer families.
 
 The windows are those of T53 (`scripts/prepare_h3_flores.py`, `results/2026-11-24_agent2/H3/flores_windows_meta.json`): 32 windows, window w = sentences
 `sent_start..sent_end-1` of FLORES-200 devtest, each sentence `.strip()`ed and joined by one space, **the same sentence ranges for every language**.
 Per language the text of a window is encoded with the tokenizer (`add_special_tokens=False`) and BOS is prepended, as in T53.
 
-If the encoding has more than 511 tokens (the n_ctx of the scorer is 512 and T53 packed the sentences so that EN/UK stay <= 511; other languages are
-more expensive in tokens), the window is cut **at a token boundary that is also a character boundary**: the largest k <= 511 such that the prefix of
-the text up to the end offset of token k re-encodes to exactly the first k ids. The text of that window, for this language, is then the prefix (its
-character count is what `n_chars` of the E13 table counts). The number of cut windows and the share of characters kept are written to the meta.
+**No truncation (Amendment E13L-A2, following amendment A1 of the E13 plan, `origin/claude/2026-12-20-e13` commit `5763b84`):** every window is encoded in
+full, however long it is. The `n_ctx` of a scoring call is chosen by the scorer of T53 as the longest window among the languages of the call, rounded up to
+a multiple of 256 (`tools/llamacpp_score/llamacpp_score.cpp`: `n_ctx = (longest + 255) / 256 * 256`, `n_ubatch` defaults to `n_ctx`; verified locally on the
+CPU build with the longest Qwen `ka` window: `longest window 1114 ids, n_ctx 1280`, header `n_ctx=1280 n_ubatch=1280`). The per-(model, language) `n_ctx`
+column of the E13 table (the smallest multiple of 256 that fits the longest window of that language, A1) is computed by `scripts/e13_large_table.py` from
+this script's meta. The EN and UK controls stay byte-identical to the committed ids of T53 (their longest window including BOS is 250 and 512 tokens, so
+nothing changes for them) — this is checked and asserted here.
 
 Raw text is read from the FLORES-200 archive outside the repository and is written only to `--texts-out` (outside the repository, for V1 on the VM); the
 repository gets ids and a meta with counts and sha256 only.
 
-    prepare_e13_large_ids.py --family qwen --tokenizer tokenizer.json --bos 151643 --flores DIR/devtest --windows-meta flores_windows_meta.json \
+    prepare_e13_large_ids.py --family qwen --tokenizer tokenizer.json --bos 151643 --flores DIR --windows-meta flores_windows_meta.json \
         --out-ids results/2026-12-19_e13_large/ids --texts-out /tmp/e13l_texts_qwen.json [--control en=H3/flores_qwen_en.ids --control uk=...]
 """
 from __future__ import annotations
@@ -28,26 +32,6 @@ from tokenizers import Tokenizer
 # short name used in file names and score files (no underscore) -> FLORES-200 code
 LANGS = dict(en="eng_Latn", de="deu_Latn", uk="ukr_Cyrl", bg="bul_Cyrl", pl="pol_Latn", cs="ces_Latn", tr="tur_Latn", el="ell_Grek",
              fr="fra_Latn", kk="kaz_Cyrl", fi="fin_Latn", ka="kat_Geor", ar="arb_Arab", hi="hin_Deva", zh="zho_Hans", ja="jpn_Jpan")
-MAX_TOK = 511
-
-
-def encode_cut(tok: Tokenizer, text: str):
-    """(ids without BOS, kept text, was_cut, n_untruncated_tokens)."""
-    enc = tok.encode(text, add_special_tokens=False)
-    n = len(enc.ids)
-    if n <= MAX_TOK:
-        return list(enc.ids), text, False, n
-    k = MAX_TOK
-    while k > 0:
-        end = enc.offsets[k - 1][1]
-        starts_next = enc.offsets[k][0] if k < n else None
-        if starts_next is None or starts_next >= end:   # the cut is not inside a character shared with the next token
-            pre = text[:end]
-            e2 = tok.encode(pre, add_special_tokens=False)
-            if list(e2.ids) == list(enc.ids[:k]):
-                return list(enc.ids[:k]), pre, True, n
-        k -= 1
-    raise AssertionError("no valid cut")
 
 
 def main() -> int:
@@ -55,7 +39,7 @@ def main() -> int:
     ap.add_argument("--family", required=True)
     ap.add_argument("--tokenizer", required=True)
     ap.add_argument("--bos", type=int, required=True)
-    ap.add_argument("--flores", required=True, help="directory with <code>.devtest")
+    ap.add_argument("--flores", required=True, help="directory with <code>.devtest files")
     ap.add_argument("--windows-meta", required=True)
     ap.add_argument("--out-ids", required=True)
     ap.add_argument("--texts-out", required=True)
@@ -69,23 +53,22 @@ def main() -> int:
     out = pathlib.Path(a.out_ids)
     out.mkdir(parents=True, exist_ok=True)
     texts = {"windows": [dict(wid=w["wid"], sent_start=w["sent_start"], sent_end=w["sent_end"]) for w in meta_w]}
-    meta = dict(family=a.family, tokenizer_sha256=tok_sha, bos=a.bos, max_tokens_without_bos=MAX_TOK, windows=len(meta_w),
-                flores_archive_sha256="b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6", sentences_used=meta_w[-1]["sent_end"], languages={})
+    meta = dict(family=a.family, tokenizer_sha256=tok_sha, bos=a.bos, truncation="none (Amendment E13L-A2, following A1 of the E13 plan: n_ctx of the "
+                "scorer covers the longest window; no window is cut)", windows=len(meta_w),
+                flores_archive_sha256="b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6", sentences_used=meta_w[-1]["sent_end"],
+                languages={})
     for s, code in LANGS.items():
-        rows, st = [], dict(code=code, windows=len(meta_w), cut_windows=0, scored_tokens=0, max_scored=0, chars=0, chars_untruncated=0, tokens_untruncated=0)
+        rows, st = [], dict(code=code, windows=len(meta_w), scored_tokens=0, max_scored=0, chars=0)
         per_window = []
         for wi, w in enumerate(meta_w):
             text = " ".join(lines[s][w["sent_start"]:w["sent_end"]])
-            ids, kept, cut, n_full = encode_cut(tok, text)
+            ids = list(tok.encode(text, add_special_tokens=False).ids)
             rows.append([a.bos] + ids)
-            texts["windows"][wi][f"{s}_text"] = kept
-            st["cut_windows"] += int(cut)
+            texts["windows"][wi][f"{s}_text"] = text
             st["scored_tokens"] += len(ids)
             st["max_scored"] = max(st["max_scored"], len(ids))
-            st["chars"] += len(kept)
-            st["chars_untruncated"] += len(text)
-            st["tokens_untruncated"] += n_full
-            per_window.append(dict(chars=len(kept), tokens=len(ids), cut=cut, sha256_16=hashlib.sha256(kept.encode()).hexdigest()[:16]))
+            st["chars"] += len(text)
+            per_window.append(dict(chars=len(text), tokens=len(ids), sha256_16=hashlib.sha256(text.encode()).hexdigest()[:16]))
         body = "".join(" ".join(map(str, r)) + "\n" for r in rows)
         f = out / f"e13l_{a.family}_{s}.ids"
         f.write_text(body, encoding="utf-8")
@@ -102,8 +85,8 @@ def main() -> int:
     (out / f"meta_e13l_{a.family}.json").write_text(json.dumps(meta, indent=1) + "\n")
     pathlib.Path(a.texts_out).write_text(json.dumps(texts, ensure_ascii=False))
     for s, st in meta["languages"].items():
-        print(s, st["code"], "cut", st["cut_windows"], "of", st["windows"], "| tokens", st["scored_tokens"], "(untruncated", st["tokens_untruncated"], ")| chars kept",
-              f"{st['chars'] / st['chars_untruncated']:.3f}", "| max", st["max_scored"], "|", st["sha256"][:12])
+        print(s, st["code"], "| tokens", st["scored_tokens"], "| chars", st["chars"], "| max window (ids without BOS)", st["max_scored"], "|",
+              st["sha256"][:12])
     return 0
 
 

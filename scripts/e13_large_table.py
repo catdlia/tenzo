@@ -13,7 +13,12 @@ same backend label; otherwise the script stops. Metrics (E13 plan section 5): po
   R     = rel_L - rel_EN (percentage points; same model, rot, K, V)
 95% intervals: percentile of 10 000 paired bootstrap resamples of window indices, seed 0, one index set for every cell (as T53's analysis).
 f16/f16 has no rotation: one row per language with rot = na and rel = dnll_char = R = 0. bytes_per_token = n_layer*n_kv_head*head_dim*(bK+bV)/8.
-Also writes `kv_bytes_check.csv` (formula against the `KV buffer size` of the llama.cpp log) and `reuse_check.json`.
+Amendment E13L-A2 (following A1 of the E13 plan, `origin/claude/2026-12-20-e13` 5763b84): the last column `n_ctx` is the smallest multiple of 256 that
+fits the longest window (ids including BOS) of that language, from `ids/meta_e13l_<family>.json` — a property of the (model, language) windows, whatever
+the source tree of the row. The scorer chooses `n_ctx` per call as the longest window among the call's languages rounded up to 256; the score-file header
+therefore carries the maximum of the call and is checked to be >= the column (never smaller; equal when the language owns the longest window).
+Also writes `kv_bytes_check.csv` (formula against the `KV buffer size` of the llama.cpp log, with the call's `n_ctx` parsed from the log line
+`[llamacpp_score] ... n_ctx N`; 512 for the C5 / C5-B logs of the reused cells) and `reuse_check.json`.
 
     e13_large_table.py [--run results/2026-12-19_e13_large] [--c5 results/2026-12-19_realkv_large]
 """
@@ -113,13 +118,21 @@ def main() -> int:
                 src, d = "e13l", trees[("on", "e13l")] if rot in ("on", "na") else trees[("off", "e13l")]
             return d / f"{k}_{v}_{lang}.txt", src
 
+        def n_ctx_lang(lm):
+            """Smallest multiple of 256 that fits the longest window (ids including BOS) of one language — the A1 column."""
+            longest = lm["max_scored"] + 1
+            return 256 * ((longest + 255) // 256)
+
         def check(path, src, lang, rot):
             h = header(path)
             want_backend = "cuda-a100-rotoff" if rot == "off" else "cuda-a100"
+            ncol = n_ctx_lang(ids_meta["languages"][lang])
+            hctx = int(h.get("n_ctx", -1))
             ok = (h.get("backend") == want_backend and h.get("commit") == COMMIT and int(h.get("windows", -1)) == NW and h.get("wtype") == "Q8_0"
-                  and h.get("ids_sha256") == ids_sha[lang][:16])
-            reuse.setdefault(model, {})[f"{src}/{rot}/{path.name}"] = dict(ok=ok, backend=h.get("backend"), ids_sha256=h.get("ids_sha256"), expected=ids_sha[lang][:16])
-            assert ok, f"{path}: header does not match the E13-L ids / pins: {h}"
+                  and h.get("ids_sha256") == ids_sha[lang][:16] and hctx >= ncol)
+            reuse.setdefault(model, {})[f"{src}/{rot}/{path.name}"] = dict(ok=ok, backend=h.get("backend"), ids_sha256=h.get("ids_sha256"),
+                                                                          expected=ids_sha[lang][:16], n_ctx_header=hctx, n_ctx_column=ncol)
+            assert ok, f"{path}: header does not match the E13-L ids / pins / n_ctx column: {h}"
 
         for lang, code in LANGS.items():
             lm = ids_meta["languages"][lang]
@@ -161,7 +174,7 @@ def main() -> int:
                            rel=0.0 if z else rel, rel_lo=0.0 if z else ci(rb)[0], rel_hi=0.0 if z else ci(rb)[1],
                            dnll_char=0.0 if z else dn, dnll_char_lo=0.0 if z else ci(db)[0], dnll_char_hi=0.0 if z else ci(db)[1],
                            R=0.0 if z else R, R_lo=0.0 if z else ci(Rb)[0], R_hi=0.0 if z else ci(Rb)[1],
-                           bytes_per_token=mm["elems"] * bits / 8, v1="pass", v2lite=v2lite)
+                           bytes_per_token=mm["elems"] * bits / 8, v1="pass", v2lite=v2lite, n_ctx=n_ctx_lang(lm))
                 rows.append(row)
         # KV bytes of the formula against the llama.cpp log (one line per context: `KV buffer size` then the scorer's own line with the K/V pair)
         logs = [c5 / "scores" / "flores32" / f"{model}.cuda-a100.q8_0" / "run.log", c5 / "rotoff" / "scores" / "flores32" / f"{model}.cuda-a100-rotoff.q8_0" / "run.log"]
@@ -169,6 +182,9 @@ def main() -> int:
         for logp in logs:
             if not logp.exists():
                 continue
+            # the call's n_ctx, as the scorer prints it once at startup; the C5 / C5-B logs of the reused cells have 512 there (E13L-A2: not hardcoded)
+            mctx = re.search(r"\[llamacpp_score\] \d+ languages, longest window \d+ ids, n_ctx (\d+)", logp.read_text(errors="replace"))
+            log_n_ctx = int(mctx.group(1)) if mctx else 512
             buf = None
             for line in logp.read_text(errors="replace").splitlines():
                 m = re.search(r"KV buffer size =\s*([\d.]+) MiB", line)
@@ -177,8 +193,8 @@ def main() -> int:
                 m2 = re.search(r"\[llamacpp_score\] (\w+)/(\w+) graph_splits", line)
                 if m2 and buf is not None:
                     k, v = m2.group(1), m2.group(2)
-                    formula = mm["elems"] * (BITS[k] + BITS[v]) / 8 * 512 / 2 ** 20
-                    kvchk.append(dict(model=model, log=logp.name if logp.name != "run.log" else logp.parent.name, K=k, V=v, log_mib=buf,
+                    formula = mm["elems"] * (BITS[k] + BITS[v]) / 8 * log_n_ctx / 2 ** 20
+                    kvchk.append(dict(model=model, log=logp.name if logp.name != "run.log" else logp.parent.name, K=k, V=v, n_ctx=log_n_ctx, log_mib=buf,
                                       formula_mib=round(formula, 3), match=abs(buf - formula) < 0.01 * max(formula, 1) + 0.02))
                     buf = None
     if rows:

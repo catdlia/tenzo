@@ -51,3 +51,52 @@ Anything about a rule S1-S4, about the choice of a configuration (`kvselect`) or
 1. **Windowing.** The way the coordinator will describe in the amendment A1 of E13 (`origin/claude/2026-12-20-e13`, not there at the time of writing: the branch holds the plan only) may differ from section 1 (for example, windows packed again per language). If an E13 amendment on corpora appears before my first E13-L score, I read it and follow it, with an amendment here; if it appears later, the owner decides whether E13-L is repeated.
 2. **V2-lite** on the E13 windows (section 1) is inherited, not run.
 3. **Cell reuse** from another VM session (section 2).
+
+
+# Amendment E13L-A2: windows without truncation, per the coordinator's amendment A1 (written 19 Dec 2026, evening; committed before any score of E13-L)
+
+**The amendment followed.** A1 of the E13 plan is now on `origin/claude/2026-12-20-e13`: commit `5763b847d2aeb3d90033a8feb567ebaeaec4ead2`, sha256 of
+`results/2026-12-20_e13/PLAN.md` at that commit `90e58657be47e22d47719bdbcb5d7309c9d3f910b2ad9971aa3d756edd5879c1` (read in full before this file was
+written). Its words: the same 32 T53 FLORES-200 devtest windows for every language (sentence ranges of `flores_windows_meta.json`, `.strip()`, joined by one
+space, BOS as in T53), **no truncation**, `n_ctx` for each (model, language) pair is the smallest multiple of 256 that fits the longest window, `n_ctx` is an
+extra CSV column after the columns of section 6, and the ids built with truncation are rebuilt. Section 1 "Length rule" of this plan is thereby **superseded
+and stays as written** (no cut happens; the `n_chars`/`n_tokens` columns now describe whole windows for every language); the token counts of section 4 are
+superseded by the numbers below.
+
+**Ids rebuilt (before any E13-L score).** `scripts/prepare_e13_large_ids.py` no longer cuts (`encode_cut` and `MAX_TOK` removed); the ids of
+`results/2026-12-19_e13_large/ids/` are regenerated. Changed files: `e13l_qwen_{el,hi,ka,kk}.ids` (all 32 windows each, previously cut), `e13l_gemma2_ka.ids`,
+and the two metas. The controls are re-run and pass: the EN and UK ids of both families are byte-identical to the committed T53 files — truncation never
+touched them (longest window with BOS: EN 250, UK 512 tokens), so **section 2 (cell reuse from C5 / C5-B) stays valid unchanged**.
+
+**The `n_ctx` column, and how the scorer's per-call `n_ctx` relates to it (written before the data).** The scorer of T53 chooses `n_ctx` **per call**, not per
+language: the longest window among all languages of the call, rounded up to a multiple of 256 (`tools/llamacpp_score/llamacpp_score.cpp` at the pin,
+`n_ctx = (longest + 255) / 256 * 256`; `n_ubatch` defaults to `n_ctx`). The calls of the job remain per tier (main 6 languages, extended 7, japanese 1) as
+section 1 says: per-language calls would multiply the model loads by five for a zero numeric difference — every window is an independent sequence scored in
+an emptied cache, so the numbers depend on `n_ctx` only through `n_ctx` >= window length. The **CSV column `n_ctx` (last column, after `v2lite`) carries the
+per-(model, language) value of A1**: the smallest multiple of 256 that fits the longest window (ids including BOS) of that language, computed by
+`scripts/e13_large_table.py` from the rebuilt `ids/meta_e13l_<family>.json`. The score-file header carries the call's maximum; the table script checks
+`header n_ctx >= column` for every row (recorded in `reuse_check.json`).
+
+Per-language `n_ctx` (longest window with BOS in brackets), from the rebuilt metas — Qwen family: en 256 [250], de 512 [338], uk 512 [512], bg 512 [480],
+pl 512 [393], cs 512 [432], tr 512 [350], el 1280 [1040], fr 512 [350], kk 768 [637], fi 512 [421], ka 1280 [1114], ar 512 [387], hi 1024 [937], zh 512 [259],
+ja 512 [336]; Gemma-2 family: en 256 [250], de 512 [287], uk 512 [363], bg 512 [359], pl 512 [330], cs 512 [316], tr 512 [325], el 512 [495], fr 512 [300],
+kk 512 [495], fi 512 [359], ka 768 [768], ar 512 [356], hi 512 [401], zh 512 [257], ja 512 [293].
+Call-level `n_ctx` the scorer will log: Qwen main 1280 (el owns it), extended 1280 (ka), japanese 512; Gemma-2 main 512 (el), extended 768 (ka), japanese 512.
+
+**Checked locally before the data (CPU build of the pinned commit, `~/tenzo-refs/llamacpp-build-cpu`, Qwen2.5-1.5B Q8_0, one window — the longest Qwen `ka`
+window, 1113 tokens + BOS):** the log says `longest window 1114 ids, n_ctx 1280`, the score header `n_ctx=1280 n_ubatch=1280`, the `KV buffer size` line is
+present, exit 0. `--n-ubatch` is not changed anywhere (the default `n_ubatch = n_ctx` is what C5 and T53 used).
+
+**Table script.** `scripts/e13_large_table.py`: the new last column `n_ctx` as defined above; `kv_bytes_check.csv` takes the call's `n_ctx` from the log's own
+`[llamacpp_score] ... n_ctx N` line (the C5 / C5-B logs of the reused EN/UK cells have 512 there and keep it), and a `n_ctx` column is added to that CSV.
+Smoke-tested on a synthetic copy of the committed C5 scores in `/tmp` (never committed, fake `ka` rows patched into the header of a copy of a UK score file):
+14 rows, every header check passes including `n_ctx header >= column`, all 5 `KV buffer` lines of the committed C5 log match the formula at `n_ctx` 512.
+
+**Estimate superseded (still not measured; the measured amendment after the first model replaces it).** Tokens per pass over the 14 new languages: Qwen
+204 820 (was 166 122, +23.3%: el 29 142, ka 30 951, hi 26 054, kk 17 683 untruncated), Gemma-2 142 404 (was 137 379, +3.7%: ka 21 377). At the C5
+throughputs (14B about 1050 tokens/s, 32B about 680, Gemma about 590): scoring 14B about 36 min, 32B about 55 min, Gemma about 44 min, together about 2.25 h
+≈ 21.6 units, plus V1 on 16 languages, the rot probes and the model loads — about 24 units for the whole E13-L scoring phase, within the 40-unit limit with
+the same gates and the same 2x stop rule. The quadratic attention term on the longer windows (up to 1113/768 tokens for ka) adds a few percent on
+el/ka/hi/kk; it is inside the +-40% uncertainty of section 4 and is replaced by the measured numbers after the first model. Downloads are unchanged
+(`KEEP_GGUF=1` from C5-B; a re-download remains the +8-unit contingency of section 4). Nothing else changes: models, order, tiers, cut order, reuse,
+statistics, and the "not claimed" list of section 6 (which no longer needs the cut caveat: no window is cut).
