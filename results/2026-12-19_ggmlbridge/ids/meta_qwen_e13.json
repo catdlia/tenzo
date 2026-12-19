@@ -1,0 +1,1801 @@
+{
+ "source": "FLORES-200 devtest, windows of results/2026-11-24_agent2/H3/flores_windows_meta.json (same sentence ranges, joined by one space)",
+ "archive_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+ "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "bos": 151643,
+ "langs": [
+  "en",
+  "de",
+  "uk",
+  "bg",
+  "pl",
+  "cs",
+  "tr",
+  "el"
+ ],
+ "n_windows": 32,
+ "files": {
+  "en": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "identical_to_committed": true
+  },
+  "de": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_de.ids",
+   "sha256": "33c14b605c74df83dc798325f27cb6a9a89dfb26cd681dca85a2f4082b2d1146",
+   "longest_scored": 337,
+   "scored_tokens": 9304,
+   "chars": 33115
+  },
+  "uk": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids",
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "identical_to_committed": true
+  },
+  "bg": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_bg.ids",
+   "sha256": "99101d2010c24f8f261ef1c539551db637e0c332ecce6d002936b28ef51d6232",
+   "longest_scored": 479,
+   "scored_tokens": 13258,
+   "chars": 29859
+  },
+  "pl": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_pl.ids",
+   "sha256": "0fc9ece7ac9e9a16c1497753cfa5483d858016ce9d1d045811f8a9e56a56bb1b",
+   "longest_scored": 392,
+   "scored_tokens": 10598,
+   "chars": 30279
+  },
+  "cs": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_cs.ids",
+   "sha256": "30d1a750ba5d5cab9886ac345b524154ed59174754a7afe3a75979626c94d0c9",
+   "longest_scored": 431,
+   "scored_tokens": 11949,
+   "chars": 27336
+  },
+  "tr": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_tr.ids",
+   "sha256": "0c1412f6b452da75c532120e37046fb38601658e674ed7cb480e3ee2ddc2a4c7",
+   "longest_scored": 349,
+   "scored_tokens": 9490,
+   "chars": 29166
+  },
+  "el": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_el.ids",
+   "sha256": "7d59f0333c008478549782bc2525d98f1233b0dc0ddb1ca77bfd2b658e87f706",
+   "longest_scored": 1039,
+   "scored_tokens": 29142,
+   "chars": 33827
+  }
+ },
+ "windows": [
+  {
+   "wid": 0,
+   "sent_start": 0,
+   "sent_end": 4,
+   "n_sents": 4,
+   "en": {
+    "chars": 797,
+    "bytes": 797,
+    "sha256_16": "d0268fccaa2b721c",
+    "scored_tokens": 161
+   },
+   "de": {
+    "chars": 934,
+    "bytes": 951,
+    "sha256_16": "a9994fa500309e37",
+    "scored_tokens": 251
+   },
+   "uk": {
+    "chars": 787,
+    "bytes": 1423,
+    "sha256_16": "d35d960216338795",
+    "scored_tokens": 425
+   },
+   "bg": {
+    "chars": 847,
+    "bytes": 1520,
+    "sha256_16": "c201a8e0eba43968",
+    "scored_tokens": 369
+   },
+   "pl": {
+    "chars": 857,
+    "bytes": 902,
+    "sha256_16": "4ac11760d0659ace",
+    "scored_tokens": 299
+   },
+   "cs": {
+    "chars": 766,
+    "bytes": 851,
+    "sha256_16": "b21f0dac868a520c",
+    "scored_tokens": 328
+   },
+   "tr": {
+    "chars": 753,
+    "bytes": 811,
+    "sha256_16": "043997bccd9f1087",
+    "scored_tokens": 250
+   },
+   "el": {
+    "chars": 898,
+    "bytes": 1632,
+    "sha256_16": "bc4bea30bab24f85",
+    "scored_tokens": 774
+   }
+  },
+  {
+   "wid": 1,
+   "sent_start": 4,
+   "sent_end": 11,
+   "n_sents": 7,
+   "en": {
+    "chars": 788,
+    "bytes": 788,
+    "sha256_16": "4da5adcf711888be",
+    "scored_tokens": 165
+   },
+   "de": {
+    "chars": 982,
+    "bytes": 999,
+    "sha256_16": "e337b8c9cdc2c77d",
+    "scored_tokens": 259
+   },
+   "uk": {
+    "chars": 838,
+    "bytes": 1522,
+    "sha256_16": "94ef24e6d8cd493f",
+    "scored_tokens": 448
+   },
+   "bg": {
+    "chars": 874,
+    "bytes": 1551,
+    "sha256_16": "8d72b0014b4d6b00",
+    "scored_tokens": 380
+   },
+   "pl": {
+    "chars": 1016,
+    "bytes": 1078,
+    "sha256_16": "e781daa585ca4e0a",
+    "scored_tokens": 340
+   },
+   "cs": {
+    "chars": 806,
+    "bytes": 890,
+    "sha256_16": "a00821879389ba3d",
+    "scored_tokens": 356
+   },
+   "tr": {
+    "chars": 868,
+    "bytes": 983,
+    "sha256_16": "4ec10fc906938992",
+    "scored_tokens": 270
+   },
+   "el": {
+    "chars": 928,
+    "bytes": 1651,
+    "sha256_16": "f58c4f2e96d21cf6",
+    "scored_tokens": 770
+   }
+  },
+  {
+   "wid": 2,
+   "sent_start": 11,
+   "sent_end": 16,
+   "n_sents": 5,
+   "en": {
+    "chars": 929,
+    "bytes": 929,
+    "sha256_16": "92e5f58df5698cc7",
+    "scored_tokens": 178
+   },
+   "de": {
+    "chars": 1129,
+    "bytes": 1144,
+    "sha256_16": "1b5589211717464b",
+    "scored_tokens": 298
+   },
+   "uk": {
+    "chars": 950,
+    "bytes": 1747,
+    "sha256_16": "0aa00dd495437cde",
+    "scored_tokens": 483
+   },
+   "bg": {
+    "chars": 1063,
+    "bytes": 1934,
+    "sha256_16": "5e45e5f69bd5f4ec",
+    "scored_tokens": 436
+   },
+   "pl": {
+    "chars": 1011,
+    "bytes": 1058,
+    "sha256_16": "18925ddc5202efbf",
+    "scored_tokens": 328
+   },
+   "cs": {
+    "chars": 985,
+    "bytes": 1102,
+    "sha256_16": "114be32c7a61e440",
+    "scored_tokens": 421
+   },
+   "tr": {
+    "chars": 1031,
+    "bytes": 1111,
+    "sha256_16": "49f5413e2ad7e4d8",
+    "scored_tokens": 325
+   },
+   "el": {
+    "chars": 1098,
+    "bytes": 1981,
+    "sha256_16": "a23be39eca58ba08",
+    "scored_tokens": 938
+   }
+  },
+  {
+   "wid": 3,
+   "sent_start": 16,
+   "sent_end": 21,
+   "n_sents": 5,
+   "en": {
+    "chars": 843,
+    "bytes": 847,
+    "sha256_16": "aed3a6d51a3b2121",
+    "scored_tokens": 208
+   },
+   "de": {
+    "chars": 1011,
+    "bytes": 1023,
+    "sha256_16": "370102ab186572c5",
+    "scored_tokens": 277
+   },
+   "uk": {
+    "chars": 912,
+    "bytes": 1638,
+    "sha256_16": "a71ca83fc1a9263e",
+    "scored_tokens": 497
+   },
+   "bg": {
+    "chars": 989,
+    "bytes": 1769,
+    "sha256_16": "cbabb7cfae02834f",
+    "scored_tokens": 441
+   },
+   "pl": {
+    "chars": 1033,
+    "bytes": 1080,
+    "sha256_16": "efc506bf2b10b768",
+    "scored_tokens": 354
+   },
+   "cs": {
+    "chars": 881,
+    "bytes": 950,
+    "sha256_16": "5d4a0366ee426ecc",
+    "scored_tokens": 372
+   },
+   "tr": {
+    "chars": 901,
+    "bytes": 965,
+    "sha256_16": "80a3b3e05a1e523e",
+    "scored_tokens": 302
+   },
+   "el": {
+    "chars": 1109,
+    "bytes": 1983,
+    "sha256_16": "fc6af06e2daefbbc",
+    "scored_tokens": 979
+   }
+  },
+  {
+   "wid": 4,
+   "sent_start": 21,
+   "sent_end": 27,
+   "n_sents": 6,
+   "en": {
+    "chars": 851,
+    "bytes": 854,
+    "sha256_16": "d8d2292f7fc633f0",
+    "scored_tokens": 164
+   },
+   "de": {
+    "chars": 995,
+    "bytes": 1023,
+    "sha256_16": "b1a6d62190a3cc00",
+    "scored_tokens": 283
+   },
+   "uk": {
+    "chars": 879,
+    "bytes": 1616,
+    "sha256_16": "5b94a104d019a741",
+    "scored_tokens": 471
+   },
+   "bg": {
+    "chars": 886,
+    "bytes": 1576,
+    "sha256_16": "9bd841d12d7ba087",
+    "scored_tokens": 363
+   },
+   "pl": {
+    "chars": 926,
+    "bytes": 978,
+    "sha256_16": "1ada6ab1a18f47d3",
+    "scored_tokens": 309
+   },
+   "cs": {
+    "chars": 777,
+    "bytes": 861,
+    "sha256_16": "2f0ba09f49a6b599",
+    "scored_tokens": 324
+   },
+   "tr": {
+    "chars": 860,
+    "bytes": 940,
+    "sha256_16": "b97bf1bad634ff23",
+    "scored_tokens": 277
+   },
+   "el": {
+    "chars": 1036,
+    "bytes": 1881,
+    "sha256_16": "4eb81787be6f9821",
+    "scored_tokens": 907
+   }
+  },
+  {
+   "wid": 5,
+   "sent_start": 27,
+   "sent_end": 32,
+   "n_sents": 5,
+   "en": {
+    "chars": 876,
+    "bytes": 880,
+    "sha256_16": "c74ee184379523ae",
+    "scored_tokens": 171
+   },
+   "de": {
+    "chars": 1081,
+    "bytes": 1093,
+    "sha256_16": "8a6fe8a7ec67684a",
+    "scored_tokens": 282
+   },
+   "uk": {
+    "chars": 884,
+    "bytes": 1614,
+    "sha256_16": "91cfff18b7009920",
+    "scored_tokens": 457
+   },
+   "bg": {
+    "chars": 944,
+    "bytes": 1725,
+    "sha256_16": "a621983228f062c8",
+    "scored_tokens": 392
+   },
+   "pl": {
+    "chars": 822,
+    "bytes": 875,
+    "sha256_16": "794a100c2191669f",
+    "scored_tokens": 291
+   },
+   "cs": {
+    "chars": 837,
+    "bytes": 942,
+    "sha256_16": "50a5527f473eb455",
+    "scored_tokens": 381
+   },
+   "tr": {
+    "chars": 988,
+    "bytes": 1097,
+    "sha256_16": "ccaca5da3bd1033d",
+    "scored_tokens": 317
+   },
+   "el": {
+    "chars": 973,
+    "bytes": 1789,
+    "sha256_16": "9035ff62a833c2dc",
+    "scored_tokens": 843
+   }
+  },
+  {
+   "wid": 6,
+   "sent_start": 32,
+   "sent_end": 40,
+   "n_sents": 8,
+   "en": {
+    "chars": 914,
+    "bytes": 914,
+    "sha256_16": "c7eacb42dbdb95a1",
+    "scored_tokens": 185
+   },
+   "de": {
+    "chars": 1107,
+    "bytes": 1116,
+    "sha256_16": "5a76cf1f1e910d02",
+    "scored_tokens": 308
+   },
+   "uk": {
+    "chars": 913,
+    "bytes": 1671,
+    "sha256_16": "07b508f0a260cb6b",
+    "scored_tokens": 471
+   },
+   "bg": {
+    "chars": 916,
+    "bytes": 1670,
+    "sha256_16": "1f67c4ca01281331",
+    "scored_tokens": 408
+   },
+   "pl": {
+    "chars": 922,
+    "bytes": 974,
+    "sha256_16": "74b8c855c58f684d",
+    "scored_tokens": 322
+   },
+   "cs": {
+    "chars": 862,
+    "bytes": 963,
+    "sha256_16": "2f9a741590ab6b42",
+    "scored_tokens": 379
+   },
+   "tr": {
+    "chars": 960,
+    "bytes": 1068,
+    "sha256_16": "31d12915deee658e",
+    "scored_tokens": 323
+   },
+   "el": {
+    "chars": 1115,
+    "bytes": 2039,
+    "sha256_16": "2d9e5086061f1a1a",
+    "scored_tokens": 967
+   }
+  },
+  {
+   "wid": 7,
+   "sent_start": 40,
+   "sent_end": 48,
+   "n_sents": 8,
+   "en": {
+    "chars": 931,
+    "bytes": 931,
+    "sha256_16": "4f1223ca23cb7c4b",
+    "scored_tokens": 249
+   },
+   "de": {
+    "chars": 1083,
+    "bytes": 1103,
+    "sha256_16": "4f02aae594e49ae6",
+    "scored_tokens": 337
+   },
+   "uk": {
+    "chars": 966,
+    "bytes": 1697,
+    "sha256_16": "5fd730061f8f6931",
+    "scored_tokens": 511
+   },
+   "bg": {
+    "chars": 972,
+    "bytes": 1692,
+    "sha256_16": "9d4e7b9e91a16417",
+    "scored_tokens": 465
+   },
+   "pl": {
+    "chars": 988,
+    "bytes": 1064,
+    "sha256_16": "169df0a53d98565a",
+    "scored_tokens": 389
+   },
+   "cs": {
+    "chars": 856,
+    "bytes": 955,
+    "sha256_16": "83ef55765069fd43",
+    "scored_tokens": 431
+   },
+   "tr": {
+    "chars": 975,
+    "bytes": 1056,
+    "sha256_16": "2b5a0bf82e28a2ea",
+    "scored_tokens": 349
+   },
+   "el": {
+    "chars": 1045,
+    "bytes": 1817,
+    "sha256_16": "c6884dba4962abe5",
+    "scored_tokens": 877
+   }
+  },
+  {
+   "wid": 8,
+   "sent_start": 48,
+   "sent_end": 54,
+   "n_sents": 6,
+   "en": {
+    "chars": 750,
+    "bytes": 750,
+    "sha256_16": "3a1c5b1554c7f490",
+    "scored_tokens": 146
+   },
+   "de": {
+    "chars": 896,
+    "bytes": 918,
+    "sha256_16": "97fab7d7a5c7e2dd",
+    "scored_tokens": 252
+   },
+   "uk": {
+    "chars": 813,
+    "bytes": 1482,
+    "sha256_16": "afc6abdb0d22c628",
+    "scored_tokens": 410
+   },
+   "bg": {
+    "chars": 791,
+    "bytes": 1442,
+    "sha256_16": "e4cdf2436a3883fd",
+    "scored_tokens": 334
+   },
+   "pl": {
+    "chars": 856,
+    "bytes": 912,
+    "sha256_16": "6254b2a0909f4c19",
+    "scored_tokens": 305
+   },
+   "cs": {
+    "chars": 710,
+    "bytes": 812,
+    "sha256_16": "ee6166c68b5cbf94",
+    "scored_tokens": 337
+   },
+   "tr": {
+    "chars": 743,
+    "bytes": 805,
+    "sha256_16": "7fcb52a0c7ba7eee",
+    "scored_tokens": 235
+   },
+   "el": {
+    "chars": 872,
+    "bytes": 1586,
+    "sha256_16": "1b473a54905457f9",
+    "scored_tokens": 754
+   }
+  },
+  {
+   "wid": 9,
+   "sent_start": 54,
+   "sent_end": 59,
+   "n_sents": 5,
+   "en": {
+    "chars": 963,
+    "bytes": 965,
+    "sha256_16": "e436d4696210d3c8",
+    "scored_tokens": 173
+   },
+   "de": {
+    "chars": 1075,
+    "bytes": 1085,
+    "sha256_16": "235ee3473e96f052",
+    "scored_tokens": 281
+   },
+   "uk": {
+    "chars": 959,
+    "bytes": 1756,
+    "sha256_16": "7d9934c5a14269ea",
+    "scored_tokens": 494
+   },
+   "bg": {
+    "chars": 984,
+    "bytes": 1800,
+    "sha256_16": "769f5ee509b9bc7e",
+    "scored_tokens": 431
+   },
+   "pl": {
+    "chars": 1008,
+    "bytes": 1060,
+    "sha256_16": "363816ad60e9bffc",
+    "scored_tokens": 334
+   },
+   "cs": {
+    "chars": 929,
+    "bytes": 1004,
+    "sha256_16": "c395e7df6e13e878",
+    "scored_tokens": 362
+   },
+   "tr": {
+    "chars": 1047,
+    "bytes": 1136,
+    "sha256_16": "8c1b84379b16dfa8",
+    "scored_tokens": 304
+   },
+   "el": {
+    "chars": 1183,
+    "bytes": 2165,
+    "sha256_16": "b34c36e8cbaa562d",
+    "scored_tokens": 1035
+   }
+  },
+  {
+   "wid": 10,
+   "sent_start": 59,
+   "sent_end": 67,
+   "n_sents": 8,
+   "en": {
+    "chars": 995,
+    "bytes": 995,
+    "sha256_16": "dc82bb2e0a2ba5b6",
+    "scored_tokens": 212
+   },
+   "de": {
+    "chars": 1182,
+    "bytes": 1198,
+    "sha256_16": "27c3676d02d693a3",
+    "scored_tokens": 336
+   },
+   "uk": {
+    "chars": 991,
+    "bytes": 1803,
+    "sha256_16": "b0c26484fee6b932",
+    "scored_tokens": 505
+   },
+   "bg": {
+    "chars": 1092,
+    "bytes": 1978,
+    "sha256_16": "36b9e4c3340aced2",
+    "scored_tokens": 479
+   },
+   "pl": {
+    "chars": 1019,
+    "bytes": 1081,
+    "sha256_16": "809343da7878021c",
+    "scored_tokens": 358
+   },
+   "cs": {
+    "chars": 965,
+    "bytes": 1071,
+    "sha256_16": "96b7ff01d5180755",
+    "scored_tokens": 423
+   },
+   "tr": {
+    "chars": 1011,
+    "bytes": 1094,
+    "sha256_16": "9216d1e8fcc328cc",
+    "scored_tokens": 328
+   },
+   "el": {
+    "chars": 1180,
+    "bytes": 2151,
+    "sha256_16": "8dcc09f9f2305ebc",
+    "scored_tokens": 1039
+   }
+  },
+  {
+   "wid": 11,
+   "sent_start": 67,
+   "sent_end": 73,
+   "n_sents": 6,
+   "en": {
+    "chars": 899,
+    "bytes": 899,
+    "sha256_16": "b3d7ea39f79ca77a",
+    "scored_tokens": 192
+   },
+   "de": {
+    "chars": 1043,
+    "bytes": 1061,
+    "sha256_16": "eb353b597f32c0ef",
+    "scored_tokens": 305
+   },
+   "uk": {
+    "chars": 946,
+    "bytes": 1735,
+    "sha256_16": "ccb1a7643ee790c0",
+    "scored_tokens": 487
+   },
+   "bg": {
+    "chars": 941,
+    "bytes": 1718,
+    "sha256_16": "9ac04eea4844d904",
+    "scored_tokens": 430
+   },
+   "pl": {
+    "chars": 1054,
+    "bytes": 1097,
+    "sha256_16": "98ac82bc4787c3d8",
+    "scored_tokens": 362
+   },
+   "cs": {
+    "chars": 933,
+    "bytes": 1033,
+    "sha256_16": "55b6d513dc2ae687",
+    "scored_tokens": 389
+   },
+   "tr": {
+    "chars": 980,
+    "bytes": 1056,
+    "sha256_16": "6202770ce3bc3262",
+    "scored_tokens": 296
+   },
+   "el": {
+    "chars": 1078,
+    "bytes": 1962,
+    "sha256_16": "900eefb9ede67726",
+    "scored_tokens": 943
+   }
+  },
+  {
+   "wid": 12,
+   "sent_start": 73,
+   "sent_end": 78,
+   "n_sents": 5,
+   "en": {
+    "chars": 916,
+    "bytes": 916,
+    "sha256_16": "b7d497610a0e4347",
+    "scored_tokens": 177
+   },
+   "de": {
+    "chars": 1093,
+    "bytes": 1104,
+    "sha256_16": "84a98a0b662f1851",
+    "scored_tokens": 295
+   },
+   "uk": {
+    "chars": 972,
+    "bytes": 1788,
+    "sha256_16": "a8187bcd09023175",
+    "scored_tokens": 495
+   },
+   "bg": {
+    "chars": 999,
+    "bytes": 1827,
+    "sha256_16": "19c6c3c16b3fec1e",
+    "scored_tokens": 439
+   },
+   "pl": {
+    "chars": 992,
+    "bytes": 1047,
+    "sha256_16": "5e10486935cba86e",
+    "scored_tokens": 335
+   },
+   "cs": {
+    "chars": 866,
+    "bytes": 966,
+    "sha256_16": "be7a6e02e85d3de2",
+    "scored_tokens": 364
+   },
+   "tr": {
+    "chars": 982,
+    "bytes": 1055,
+    "sha256_16": "41f0faf669a84ac3",
+    "scored_tokens": 292
+   },
+   "el": {
+    "chars": 1159,
+    "bytes": 2117,
+    "sha256_16": "e1a0ad0b82d05427",
+    "scored_tokens": 995
+   }
+  },
+  {
+   "wid": 13,
+   "sent_start": 78,
+   "sent_end": 86,
+   "n_sents": 8,
+   "en": {
+    "chars": 861,
+    "bytes": 861,
+    "sha256_16": "9972bc4f154c6580",
+    "scored_tokens": 184
+   },
+   "de": {
+    "chars": 1018,
+    "bytes": 1040,
+    "sha256_16": "2387c6ebb0402e9b",
+    "scored_tokens": 290
+   },
+   "uk": {
+    "chars": 897,
+    "bytes": 1641,
+    "sha256_16": "937745ddbe74fc8e",
+    "scored_tokens": 458
+   },
+   "bg": {
+    "chars": 928,
+    "bytes": 1682,
+    "sha256_16": "5b9954be60670a93",
+    "scored_tokens": 397
+   },
+   "pl": {
+    "chars": 1012,
+    "bytes": 1066,
+    "sha256_16": "df154d9baf09487a",
+    "scored_tokens": 360
+   },
+   "cs": {
+    "chars": 855,
+    "bytes": 948,
+    "sha256_16": "dbc28232534f44d3",
+    "scored_tokens": 362
+   },
+   "tr": {
+    "chars": 923,
+    "bytes": 1005,
+    "sha256_16": "97b856eb240fadf5",
+    "scored_tokens": 305
+   },
+   "el": {
+    "chars": 1084,
+    "bytes": 1957,
+    "sha256_16": "c7d22be3e23c7264",
+    "scored_tokens": 943
+   }
+  },
+  {
+   "wid": 14,
+   "sent_start": 86,
+   "sent_end": 93,
+   "n_sents": 7,
+   "en": {
+    "chars": 970,
+    "bytes": 970,
+    "sha256_16": "ab4a9a3026811fe2",
+    "scored_tokens": 201
+   },
+   "de": {
+    "chars": 1173,
+    "bytes": 1191,
+    "sha256_16": "e3118f1aa31c10c0",
+    "scored_tokens": 318
+   },
+   "uk": {
+    "chars": 980,
+    "bytes": 1792,
+    "sha256_16": "c81a72084fd695ec",
+    "scored_tokens": 479
+   },
+   "bg": {
+    "chars": 1044,
+    "bytes": 1907,
+    "sha256_16": "3a3c85c15c7d76fe",
+    "scored_tokens": 453
+   },
+   "pl": {
+    "chars": 1011,
+    "bytes": 1081,
+    "sha256_16": "e83e7820fb4aadb9",
+    "scored_tokens": 341
+   },
+   "cs": {
+    "chars": 923,
+    "bytes": 1040,
+    "sha256_16": "035e286c03a850c0",
+    "scored_tokens": 423
+   },
+   "tr": {
+    "chars": 1022,
+    "bytes": 1100,
+    "sha256_16": "b84eecfd561f4c87",
+    "scored_tokens": 331
+   },
+   "el": {
+    "chars": 1158,
+    "bytes": 2119,
+    "sha256_16": "84719b2d152dfed3",
+    "scored_tokens": 1005
+   }
+  },
+  {
+   "wid": 15,
+   "sent_start": 93,
+   "sent_end": 101,
+   "n_sents": 8,
+   "en": {
+    "chars": 867,
+    "bytes": 867,
+    "sha256_16": "44ab2cbafe88cb59",
+    "scored_tokens": 182
+   },
+   "de": {
+    "chars": 1020,
+    "bytes": 1035,
+    "sha256_16": "2e9ad41f22bbb337",
+    "scored_tokens": 301
+   },
+   "uk": {
+    "chars": 878,
+    "bytes": 1595,
+    "sha256_16": "d9112dfc3ab1ea58",
+    "scored_tokens": 456
+   },
+   "bg": {
+    "chars": 876,
+    "bytes": 1587,
+    "sha256_16": "c13ee2a2339bfad9",
+    "scored_tokens": 389
+   },
+   "pl": {
+    "chars": 902,
+    "bytes": 956,
+    "sha256_16": "67c2ab9e53b6e27f",
+    "scored_tokens": 338
+   },
+   "cs": {
+    "chars": 822,
+    "bytes": 901,
+    "sha256_16": "e12fffd4f02eba6a",
+    "scored_tokens": 364
+   },
+   "tr": {
+    "chars": 877,
+    "bytes": 951,
+    "sha256_16": "d80fda0dcc50541d",
+    "scored_tokens": 293
+   },
+   "el": {
+    "chars": 1062,
+    "bytes": 1936,
+    "sha256_16": "b8a18a3f07c70ba7",
+    "scored_tokens": 904
+   }
+  },
+  {
+   "wid": 16,
+   "sent_start": 101,
+   "sent_end": 108,
+   "n_sents": 7,
+   "en": {
+    "chars": 881,
+    "bytes": 881,
+    "sha256_16": "5b2e3b9abf6d256e",
+    "scored_tokens": 193
+   },
+   "de": {
+    "chars": 1008,
+    "bytes": 1019,
+    "sha256_16": "5e98781171531a8a",
+    "scored_tokens": 301
+   },
+   "uk": {
+    "chars": 857,
+    "bytes": 1550,
+    "sha256_16": "38b32efd1ee2c86d",
+    "scored_tokens": 453
+   },
+   "bg": {
+    "chars": 834,
+    "bytes": 1487,
+    "sha256_16": "170a1a5e994e0d3c",
+    "scored_tokens": 401
+   },
+   "pl": {
+    "chars": 805,
+    "bytes": 859,
+    "sha256_16": "4c3d5f3b419a2a9e",
+    "scored_tokens": 308
+   },
+   "cs": {
+    "chars": 790,
+    "bytes": 866,
+    "sha256_16": "b1122b0262714f56",
+    "scored_tokens": 353
+   },
+   "tr": {
+    "chars": 862,
+    "bytes": 954,
+    "sha256_16": "95df251541e64b89",
+    "scored_tokens": 282
+   },
+   "el": {
+    "chars": 1015,
+    "bytes": 1840,
+    "sha256_16": "0469a33119302fc6",
+    "scored_tokens": 880
+   }
+  },
+  {
+   "wid": 17,
+   "sent_start": 108,
+   "sent_end": 116,
+   "n_sents": 8,
+   "en": {
+    "chars": 961,
+    "bytes": 961,
+    "sha256_16": "d17eaadd6590a7bf",
+    "scored_tokens": 206
+   },
+   "de": {
+    "chars": 1022,
+    "bytes": 1038,
+    "sha256_16": "81181970e1f9159c",
+    "scored_tokens": 289
+   },
+   "uk": {
+    "chars": 905,
+    "bytes": 1628,
+    "sha256_16": "fe6feb446e4c857a",
+    "scored_tokens": 449
+   },
+   "bg": {
+    "chars": 936,
+    "bytes": 1693,
+    "sha256_16": "a3e3face553bf9b4",
+    "scored_tokens": 427
+   },
+   "pl": {
+    "chars": 951,
+    "bytes": 997,
+    "sha256_16": "8d7730a3115c3c38",
+    "scored_tokens": 330
+   },
+   "cs": {
+    "chars": 894,
+    "bytes": 980,
+    "sha256_16": "331278a905b1d13e",
+    "scored_tokens": 371
+   },
+   "tr": {
+    "chars": 932,
+    "bytes": 1015,
+    "sha256_16": "4cc5927c5cff1e07",
+    "scored_tokens": 307
+   },
+   "el": {
+    "chars": 1047,
+    "bytes": 1853,
+    "sha256_16": "7482f8546c342f26",
+    "scored_tokens": 856
+   }
+  },
+  {
+   "wid": 18,
+   "sent_start": 116,
+   "sent_end": 122,
+   "n_sents": 6,
+   "en": {
+    "chars": 877,
+    "bytes": 879,
+    "sha256_16": "bdc4678c11108164",
+    "scored_tokens": 203
+   },
+   "de": {
+    "chars": 1083,
+    "bytes": 1111,
+    "sha256_16": "6e18d7ab1adb9b44",
+    "scored_tokens": 304
+   },
+   "uk": {
+    "chars": 941,
+    "bytes": 1702,
+    "sha256_16": "8e9b066f893360d1",
+    "scored_tokens": 495
+   },
+   "bg": {
+    "chars": 995,
+    "bytes": 1805,
+    "sha256_16": "9542871d6cca6565",
+    "scored_tokens": 427
+   },
+   "pl": {
+    "chars": 844,
+    "bytes": 896,
+    "sha256_16": "5d7ade1644128f07",
+    "scored_tokens": 309
+   },
+   "cs": {
+    "chars": 880,
+    "bytes": 985,
+    "sha256_16": "5dbbac346e819a1d",
+    "scored_tokens": 400
+   },
+   "tr": {
+    "chars": 839,
+    "bytes": 927,
+    "sha256_16": "a1c45543dffed8e2",
+    "scored_tokens": 284
+   },
+   "el": {
+    "chars": 1080,
+    "bytes": 1965,
+    "sha256_16": "f2bdb8f728039c65",
+    "scored_tokens": 944
+   }
+  },
+  {
+   "wid": 19,
+   "sent_start": 122,
+   "sent_end": 131,
+   "n_sents": 9,
+   "en": {
+    "chars": 963,
+    "bytes": 965,
+    "sha256_16": "36ed6086faebed91",
+    "scored_tokens": 193
+   },
+   "de": {
+    "chars": 1157,
+    "bytes": 1178,
+    "sha256_16": "e0d0ebc2f4c0dfd7",
+    "scored_tokens": 322
+   },
+   "uk": {
+    "chars": 1025,
+    "bytes": 1869,
+    "sha256_16": "fc63a4be460de6ce",
+    "scored_tokens": 511
+   },
+   "bg": {
+    "chars": 993,
+    "bytes": 1796,
+    "sha256_16": "d73217d5f8cafb55",
+    "scored_tokens": 416
+   },
+   "pl": {
+    "chars": 1048,
+    "bytes": 1109,
+    "sha256_16": "9945af7ff98040b2",
+    "scored_tokens": 360
+   },
+   "cs": {
+    "chars": 895,
+    "bytes": 1010,
+    "sha256_16": "33b2642fd7592dc8",
+    "scored_tokens": 406
+   },
+   "tr": {
+    "chars": 1056,
+    "bytes": 1169,
+    "sha256_16": "bf7c16baca470447",
+    "scored_tokens": 324
+   },
+   "el": {
+    "chars": 1193,
+    "bytes": 2184,
+    "sha256_16": "591cc2ac4a25d2ab",
+    "scored_tokens": 1030
+   }
+  },
+  {
+   "wid": 20,
+   "sent_start": 131,
+   "sent_end": 139,
+   "n_sents": 8,
+   "en": {
+    "chars": 908,
+    "bytes": 908,
+    "sha256_16": "dad1264b59b3de04",
+    "scored_tokens": 191
+   },
+   "de": {
+    "chars": 1065,
+    "bytes": 1092,
+    "sha256_16": "d41063b5ed47cd91",
+    "scored_tokens": 323
+   },
+   "uk": {
+    "chars": 882,
+    "bytes": 1601,
+    "sha256_16": "05460e4c2328da90",
+    "scored_tokens": 468
+   },
+   "bg": {
+    "chars": 937,
+    "bytes": 1689,
+    "sha256_16": "ec47373c36c2dcc9",
+    "scored_tokens": 410
+   },
+   "pl": {
+    "chars": 900,
+    "bytes": 971,
+    "sha256_16": "7c77da2f5ef60df1",
+    "scored_tokens": 341
+   },
+   "cs": {
+    "chars": 799,
+    "bytes": 894,
+    "sha256_16": "0f4753b6467dbd43",
+    "scored_tokens": 376
+   },
+   "tr": {
+    "chars": 881,
+    "bytes": 952,
+    "sha256_16": "88f0e91577ae61df",
+    "scored_tokens": 306
+   },
+   "el": {
+    "chars": 1071,
+    "bytes": 1951,
+    "sha256_16": "2f99834c7781bb07",
+    "scored_tokens": 928
+   }
+  },
+  {
+   "wid": 21,
+   "sent_start": 139,
+   "sent_end": 146,
+   "n_sents": 7,
+   "en": {
+    "chars": 924,
+    "bytes": 924,
+    "sha256_16": "1d937782df2d81b7",
+    "scored_tokens": 194
+   },
+   "de": {
+    "chars": 990,
+    "bytes": 1009,
+    "sha256_16": "282953fb079f64c9",
+    "scored_tokens": 287
+   },
+   "uk": {
+    "chars": 931,
+    "bytes": 1707,
+    "sha256_16": "1cc4749dc09e11df",
+    "scored_tokens": 444
+   },
+   "bg": {
+    "chars": 929,
+    "bytes": 1689,
+    "sha256_16": "0ecdf68b65fc14e2",
+    "scored_tokens": 436
+   },
+   "pl": {
+    "chars": 891,
+    "bytes": 959,
+    "sha256_16": "c46437be6e3d9ef5",
+    "scored_tokens": 321
+   },
+   "cs": {
+    "chars": 812,
+    "bytes": 903,
+    "sha256_16": "313975a1319b9e6e",
+    "scored_tokens": 356
+   },
+   "tr": {
+    "chars": 898,
+    "bytes": 993,
+    "sha256_16": "d0e1aa28dcf22b5e",
+    "scored_tokens": 295
+   },
+   "el": {
+    "chars": 1035,
+    "bytes": 1896,
+    "sha256_16": "70c8c34c147f7ed4",
+    "scored_tokens": 880
+   }
+  },
+  {
+   "wid": 22,
+   "sent_start": 146,
+   "sent_end": 153,
+   "n_sents": 7,
+   "en": {
+    "chars": 893,
+    "bytes": 893,
+    "sha256_16": "00c4554895a13358",
+    "scored_tokens": 188
+   },
+   "de": {
+    "chars": 1089,
+    "bytes": 1101,
+    "sha256_16": "19d94d6979c17cd4",
+    "scored_tokens": 310
+   },
+   "uk": {
+    "chars": 915,
+    "bytes": 1676,
+    "sha256_16": "7a9e2f13683e24d0",
+    "scored_tokens": 484
+   },
+   "bg": {
+    "chars": 942,
+    "bytes": 1713,
+    "sha256_16": "184175341355b69c",
+    "scored_tokens": 415
+   },
+   "pl": {
+    "chars": 961,
+    "bytes": 1012,
+    "sha256_16": "2a958e40406ca19b",
+    "scored_tokens": 340
+   },
+   "cs": {
+    "chars": 905,
+    "bytes": 1009,
+    "sha256_16": "31cc4c99d2fabccb",
+    "scored_tokens": 392
+   },
+   "tr": {
+    "chars": 861,
+    "bytes": 962,
+    "sha256_16": "d373d668219322b5",
+    "scored_tokens": 290
+   },
+   "el": {
+    "chars": 1038,
+    "bytes": 1854,
+    "sha256_16": "09ccbf6d8abe8074",
+    "scored_tokens": 872
+   }
+  },
+  {
+   "wid": 23,
+   "sent_start": 153,
+   "sent_end": 160,
+   "n_sents": 7,
+   "en": {
+    "chars": 935,
+    "bytes": 935,
+    "sha256_16": "e5320822e16172ef",
+    "scored_tokens": 198
+   },
+   "de": {
+    "chars": 1006,
+    "bytes": 1023,
+    "sha256_16": "0a5d168ed5b77916",
+    "scored_tokens": 292
+   },
+   "uk": {
+    "chars": 943,
+    "bytes": 1699,
+    "sha256_16": "2c7be8554c7c1400",
+    "scored_tokens": 480
+   },
+   "bg": {
+    "chars": 964,
+    "bytes": 1736,
+    "sha256_16": "499117a27c21b03d",
+    "scored_tokens": 445
+   },
+   "pl": {
+    "chars": 946,
+    "bytes": 1013,
+    "sha256_16": "25653f9a18fa2554",
+    "scored_tokens": 347
+   },
+   "cs": {
+    "chars": 870,
+    "bytes": 970,
+    "sha256_16": "0149b5230c8b7c7b",
+    "scored_tokens": 400
+   },
+   "tr": {
+    "chars": 922,
+    "bytes": 1024,
+    "sha256_16": "5b33b3ac282691af",
+    "scored_tokens": 298
+   },
+   "el": {
+    "chars": 1067,
+    "bytes": 1935,
+    "sha256_16": "ca0c40783259e5d9",
+    "scored_tokens": 929
+   }
+  },
+  {
+   "wid": 24,
+   "sent_start": 160,
+   "sent_end": 165,
+   "n_sents": 5,
+   "en": {
+    "chars": 779,
+    "bytes": 779,
+    "sha256_16": "9d867da79a8dc55d",
+    "scored_tokens": 147
+   },
+   "de": {
+    "chars": 879,
+    "bytes": 895,
+    "sha256_16": "63d0d2a15c283e25",
+    "scored_tokens": 238
+   },
+   "uk": {
+    "chars": 811,
+    "bytes": 1480,
+    "sha256_16": "f89d903c7b38b468",
+    "scored_tokens": 415
+   },
+   "bg": {
+    "chars": 826,
+    "bytes": 1515,
+    "sha256_16": "a9e034ad17400eac",
+    "scored_tokens": 365
+   },
+   "pl": {
+    "chars": 809,
+    "bytes": 862,
+    "sha256_16": "969e5c0744421c1a",
+    "scored_tokens": 269
+   },
+   "cs": {
+    "chars": 763,
+    "bytes": 846,
+    "sha256_16": "ce85e0c60ea7f21f",
+    "scored_tokens": 314
+   },
+   "tr": {
+    "chars": 801,
+    "bytes": 870,
+    "sha256_16": "47e6f4ef8752bf6a",
+    "scored_tokens": 249
+   },
+   "el": {
+    "chars": 945,
+    "bytes": 1734,
+    "sha256_16": "da3852e0bd239f80",
+    "scored_tokens": 815
+   }
+  },
+  {
+   "wid": 25,
+   "sent_start": 165,
+   "sent_end": 170,
+   "n_sents": 5,
+   "en": {
+    "chars": 828,
+    "bytes": 828,
+    "sha256_16": "23377991564f73c1",
+    "scored_tokens": 164
+   },
+   "de": {
+    "chars": 939,
+    "bytes": 960,
+    "sha256_16": "5b4a53033d5b56c1",
+    "scored_tokens": 255
+   },
+   "uk": {
+    "chars": 899,
+    "bytes": 1643,
+    "sha256_16": "06d8ba05a261beba",
+    "scored_tokens": 461
+   },
+   "bg": {
+    "chars": 947,
+    "bytes": 1708,
+    "sha256_16": "0869968d90efbaf3",
+    "scored_tokens": 394
+   },
+   "pl": {
+    "chars": 1019,
+    "bytes": 1075,
+    "sha256_16": "f283fc8b75e44b42",
+    "scored_tokens": 345
+   },
+   "cs": {
+    "chars": 831,
+    "bytes": 930,
+    "sha256_16": "ed00e6115adc14ac",
+    "scored_tokens": 370
+   },
+   "tr": {
+    "chars": 926,
+    "bytes": 1012,
+    "sha256_16": "d9be68577566285f",
+    "scored_tokens": 310
+   },
+   "el": {
+    "chars": 1036,
+    "bytes": 1884,
+    "sha256_16": "2ded71d3370a1579",
+    "scored_tokens": 895
+   }
+  },
+  {
+   "wid": 26,
+   "sent_start": 170,
+   "sent_end": 179,
+   "n_sents": 9,
+   "en": {
+    "chars": 935,
+    "bytes": 935,
+    "sha256_16": "3e91c4ac91b09d7d",
+    "scored_tokens": 211
+   },
+   "de": {
+    "chars": 1077,
+    "bytes": 1096,
+    "sha256_16": "878dc9b75e84af4f",
+    "scored_tokens": 310
+   },
+   "uk": {
+    "chars": 949,
+    "bytes": 1734,
+    "sha256_16": "199e4ac927873fe0",
+    "scored_tokens": 491
+   },
+   "bg": {
+    "chars": 940,
+    "bytes": 1682,
+    "sha256_16": "ca84bff1c98b54be",
+    "scored_tokens": 436
+   },
+   "pl": {
+    "chars": 1004,
+    "bytes": 1066,
+    "sha256_16": "c4696405c752627f",
+    "scored_tokens": 338
+   },
+   "cs": {
+    "chars": 952,
+    "bytes": 1052,
+    "sha256_16": "a0d163a036efc8fd",
+    "scored_tokens": 396
+   },
+   "tr": {
+    "chars": 944,
+    "bytes": 1015,
+    "sha256_16": "11978abfe98a81bd",
+    "scored_tokens": 314
+   },
+   "el": {
+    "chars": 1170,
+    "bytes": 2125,
+    "sha256_16": "ced6691aad966914",
+    "scored_tokens": 1030
+   }
+  },
+  {
+   "wid": 27,
+   "sent_start": 179,
+   "sent_end": 187,
+   "n_sents": 8,
+   "en": {
+    "chars": 916,
+    "bytes": 916,
+    "sha256_16": "68e492ff4df7bdd0",
+    "scored_tokens": 210
+   },
+   "de": {
+    "chars": 1051,
+    "bytes": 1069,
+    "sha256_16": "4a07d1d17e24d2ee",
+    "scored_tokens": 296
+   },
+   "uk": {
+    "chars": 953,
+    "bytes": 1721,
+    "sha256_16": "ee8983a7a2721eb3",
+    "scored_tokens": 510
+   },
+   "bg": {
+    "chars": 970,
+    "bytes": 1742,
+    "sha256_16": "e56f1e4c326b6953",
+    "scored_tokens": 472
+   },
+   "pl": {
+    "chars": 1077,
+    "bytes": 1124,
+    "sha256_16": "0c5706a330ed8645",
+    "scored_tokens": 392
+   },
+   "cs": {
+    "chars": 875,
+    "bytes": 956,
+    "sha256_16": "9b78e20f7387799a",
+    "scored_tokens": 381
+   },
+   "tr": {
+    "chars": 911,
+    "bytes": 981,
+    "sha256_16": "4708f0b58fe954f6",
+    "scored_tokens": 316
+   },
+   "el": {
+    "chars": 1058,
+    "bytes": 1886,
+    "sha256_16": "a82ce8e068830328",
+    "scored_tokens": 914
+   }
+  },
+  {
+   "wid": 28,
+   "sent_start": 187,
+   "sent_end": 193,
+   "n_sents": 6,
+   "en": {
+    "chars": 809,
+    "bytes": 809,
+    "sha256_16": "7f7c02e6c43c49cc",
+    "scored_tokens": 170
+   },
+   "de": {
+    "chars": 915,
+    "bytes": 938,
+    "sha256_16": "ef922afe7e228833",
+    "scored_tokens": 250
+   },
+   "uk": {
+    "chars": 855,
+    "bytes": 1560,
+    "sha256_16": "bdf31f372b1bbe86",
+    "scored_tokens": 435
+   },
+   "bg": {
+    "chars": 766,
+    "bytes": 1397,
+    "sha256_16": "c69b04cacef87528",
+    "scored_tokens": 372
+   },
+   "pl": {
+    "chars": 777,
+    "bytes": 831,
+    "sha256_16": "e3b16f4c1a4f303b",
+    "scored_tokens": 251
+   },
+   "cs": {
+    "chars": 758,
+    "bytes": 856,
+    "sha256_16": "4656b299814a7399",
+    "scored_tokens": 327
+   },
+   "tr": {
+    "chars": 801,
+    "bytes": 862,
+    "sha256_16": "c8ca49c6ee2a0d6d",
+    "scored_tokens": 271
+   },
+   "el": {
+    "chars": 1043,
+    "bytes": 1912,
+    "sha256_16": "9b0f7d405ebb9ea2",
+    "scored_tokens": 900
+   }
+  },
+  {
+   "wid": 29,
+   "sent_start": 193,
+   "sent_end": 198,
+   "n_sents": 5,
+   "en": {
+    "chars": 960,
+    "bytes": 960,
+    "sha256_16": "7da0b8ec996b1a2d",
+    "scored_tokens": 189
+   },
+   "de": {
+    "chars": 1134,
+    "bytes": 1152,
+    "sha256_16": "a31dc0539c2f0e5b",
+    "scored_tokens": 304
+   },
+   "uk": {
+    "chars": 957,
+    "bytes": 1736,
+    "sha256_16": "15b9a66a6409fd19",
+    "scored_tokens": 492
+   },
+   "bg": {
+    "chars": 985,
+    "bytes": 1779,
+    "sha256_16": "5defbf06b4082395",
+    "scored_tokens": 445
+   },
+   "pl": {
+    "chars": 985,
+    "bytes": 1047,
+    "sha256_16": "6890c31c6d1900cc",
+    "scored_tokens": 348
+   },
+   "cs": {
+    "chars": 993,
+    "bytes": 1098,
+    "sha256_16": "1fc7c0e2bf00337a",
+    "scored_tokens": 420
+   },
+   "tr": {
+    "chars": 985,
+    "bytes": 1078,
+    "sha256_16": "84fb8af3afdbe0e6",
+    "scored_tokens": 307
+   },
+   "el": {
+    "chars": 1160,
+    "bytes": 2116,
+    "sha256_16": "430c955bcfe55671",
+    "scored_tokens": 1002
+   }
+  },
+  {
+   "wid": 30,
+   "sent_start": 198,
+   "sent_end": 203,
+   "n_sents": 5,
+   "en": {
+    "chars": 706,
+    "bytes": 706,
+    "sha256_16": "a45b191dca268a7f",
+    "scored_tokens": 147
+   },
+   "de": {
+    "chars": 785,
+    "bytes": 792,
+    "sha256_16": "381cc08dfa8d4f5a",
+    "scored_tokens": 228
+   },
+   "uk": {
+    "chars": 855,
+    "bytes": 1584,
+    "sha256_16": "b8a6782a95b1129b",
+    "scored_tokens": 446
+   },
+   "bg": {
+    "chars": 738,
+    "bytes": 1323,
+    "sha256_16": "85c0102aca82da49",
+    "scored_tokens": 327
+   },
+   "pl": {
+    "chars": 796,
+    "bytes": 843,
+    "sha256_16": "f50966ec68f48923",
+    "scored_tokens": 277
+   },
+   "cs": {
+    "chars": 678,
+    "bytes": 756,
+    "sha256_16": "95dfe82703344525",
+    "scored_tokens": 298
+   },
+   "tr": {
+    "chars": 701,
+    "bytes": 750,
+    "sha256_16": "4cd67cf694545144",
+    "scored_tokens": 250
+   },
+   "el": {
+    "chars": 862,
+    "bytes": 1502,
+    "sha256_16": "794baaf9467ce56e",
+    "scored_tokens": 696
+   }
+  },
+  {
+   "wid": 31,
+   "sent_start": 203,
+   "sent_end": 209,
+   "n_sents": 6,
+   "en": {
+    "chars": 909,
+    "bytes": 909,
+    "sha256_16": "df2b1bfd274856c6",
+    "scored_tokens": 202
+   },
+   "de": {
+    "chars": 1093,
+    "bytes": 1108,
+    "sha256_16": "7faeb27554ece42d",
+    "scored_tokens": 322
+   },
+   "uk": {
+    "chars": 944,
+    "bytes": 1730,
+    "sha256_16": "acaaa14c8166659e",
+    "scored_tokens": 508
+   },
+   "bg": {
+    "chars": 1011,
+    "bytes": 1842,
+    "sha256_16": "fe9026cc678129a9",
+    "scored_tokens": 464
+   },
+   "pl": {
+    "chars": 1037,
+    "bytes": 1093,
+    "sha256_16": "c9b593ee6a6d7034",
+    "scored_tokens": 357
+   },
+   "cs": {
+    "chars": 868,
+    "bytes": 950,
+    "sha256_16": "4dcfefe696888e5f",
+    "scored_tokens": 373
+   },
+   "tr": {
+    "chars": 925,
+    "bytes": 1004,
+    "sha256_16": "917f0b2853b0ccff",
+    "scored_tokens": 290
+   },
+   "el": {
+    "chars": 1029,
+    "bytes": 1882,
+    "sha256_16": "01571b8ecd009f8b",
+    "scored_tokens": 898
+   }
+  }
+ ]
+}
