@@ -70,6 +70,36 @@
     "q5_1_q5_1"
    ]
   },
+  "flores32/uk/gemma-3-12b-it.cuda.f16": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "f16",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores32/uk/gemma-3-12b-it.cuda.q3_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q3_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
   "flores32/uk/gemma-3-12b-it.cuda.q4_k_m": {
    "corpus": "flores32",
    "language": "uk",
@@ -106,6 +136,36 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/lapa-12b-pt.cuda.f16": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "f16",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores32/uk/lapa-12b-pt.cuda.q3_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q3_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
    ]
   },
   "flores32/uk/lapa-12b-pt.cuda.q4_k_m": {
@@ -212,6 +272,36 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.f16": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "f16",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q3_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q3_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
    ]
   },
   "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q4_k_m": {
@@ -2135,6 +2225,19 @@
      -0.13085151352441857,
      0.9877558894383763
     ]
+   },
+   "descriptive_q3km": {
+    "R_q3km_own_base": 0.48609597780037167,
+    "R_w_only_vs_q8": 0.4721845514734606,
+    "R_both_vs_q8": 0.9643845986466129,
+    "interaction_I_pp": 0.7356616715656183,
+    "interaction_I_ci": [
+     0.176141696076459,
+     1.2679638545627276
+    ]
+   },
+   "descriptive_f16": {
+    "R_f16_own_base": -0.014899873397535533
    }
   },
   "lapa-12b-pt.cuda": {
@@ -2155,6 +2258,19 @@
      -0.4807765413620863,
      0.1935380297975577
     ]
+   },
+   "descriptive_q3km": {
+    "R_q3km_own_base": 0.012911877806085457,
+    "R_w_only_vs_q8": 0.5803499133751857,
+    "R_both_vs_q8": 0.5949758448557215,
+    "interaction_I_pp": -0.05233256189964208,
+    "interaction_I_ci": [
+     -0.2524250977292688,
+     0.138879632190573
+    ]
+   },
+   "descriptive_f16": {
+    "R_f16_own_base": 0.07809659044147033
    }
   },
   "llama-3.1-8b.cuda": {
@@ -2208,6 +2324,19 @@
      -0.5417926531098143,
      0.20180644028916456
     ]
+   },
+   "descriptive_q3km": {
+    "R_q3km_own_base": 0.045630056805980646,
+    "R_w_only_vs_q8": 1.1340484343871071,
+    "R_both_vs_q8": 1.1869081175778988,
+    "interaction_I_pp": -0.33858344601603685,
+    "interaction_I_ci": [
+     -0.7657676713951083,
+     0.03277636715591283
+    ]
+   },
+   "descriptive_f16": {
+    "R_f16_own_base": 0.38117701760468903
    }
   },
   "mistral-7b-v0.3.cuda": {
@@ -2614,6 +2743,24 @@
    ]
   },
   {
+   "model": "gemma-3-12b-it",
+   "wtype": "q3_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.2791583965576103,
+   "kappa_ci": [
+    1.245189932295144,
+    1.3135507334761993
+   ],
+   "rel_en_pp": 0.0007434590875780226,
+   "rel_uk_pp": 0.48683943688794973,
+   "R_pp": 0.48609597780037167,
+   "R_ci": [
+    0.17228489962444551,
+    0.7976856111603022
+   ]
+  },
+  {
    "model": "mamaylm-gemma-3-12b-it-v1.0",
    "wtype": "q8_0",
    "v2_status": "passed",
@@ -2650,6 +2797,24 @@
    ]
   },
   {
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "wtype": "q3_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.6406382617552198,
+   "kappa_uk": 1.216200897269735,
+   "kappa_ci": [
+    1.1862488924324504,
+    1.2472532970260113
+   ],
+   "rel_en_pp": 0.537456013887252,
+   "rel_uk_pp": 0.5830860706932326,
+   "R_pp": 0.045630056805980646,
+   "R_ci": [
+    -0.2599076768596444,
+    0.3354618738638382
+   ]
+  },
+  {
    "model": "lapa-12b-pt",
    "wtype": "q8_0",
    "v2_status": "passed",
@@ -2683,6 +2848,24 @@
    "R_ci": [
     -0.35030184374787127,
     0.20306539055689835
+   ]
+  },
+  {
+   "model": "lapa-12b-pt",
+   "wtype": "q3_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.051773892378204,
+   "kappa_uk": 1.1628758553419567,
+   "kappa_ci": [
+    1.1364339718468262,
+    1.191375034405198
+   ],
+   "rel_en_pp": 0.24639920131708162,
+   "rel_uk_pp": 0.2593110791231671,
+   "R_pp": 0.012911877806085457,
+   "R_ci": [
+    -0.16963928857115781,
+    0.19692346853173712
    ]
   }
  ],
