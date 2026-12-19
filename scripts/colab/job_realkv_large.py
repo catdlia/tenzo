@@ -391,7 +391,10 @@ def run_proc(key):
         for t in rd.tensors:
             types[t.tensor_type.name] = types.get(t.tensor_type.name, 0) + 1
             sig.update(f"{t.name}|{t.tensor_type.name}|{list(map(int, t.shape))}\n".encode())
-        done("convert", gguf_bytes=os.path.getsize(gguf), audit=dict(n_tensors=len(rd.tensors), types=types, tensor_signature_sha256=sig.hexdigest()))
+        c5m = f"{OWN}/results/2026-12-19_realkv_large/meta/{name}.json"
+        sig_c5 = json.load(open(c5m))["steps"]["convert"]["audit"]["tensor_signature_sha256"] if ROTOFF and os.path.exists(c5m) else None
+        done("convert", gguf_bytes=os.path.getsize(gguf), audit=dict(n_tensors=len(rd.tensors), types=types, tensor_signature_sha256=sig.hexdigest()),
+             tensor_signature_equal_c5=None if sig_c5 is None else sig_c5 == sig.hexdigest())
         # 2. V1: vocabulary of the GGUF against the HF tokenizer, on every corpus of the model (stops the model if it fails)
         step("v1")
         v1 = {}
