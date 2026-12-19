@@ -1,5 +1,5 @@
 [llamacpp_score] 2 languages, longest window 512 ids, n_ctx 512
-llama_model_loader: loaded meta data with 32 key-value pairs and 338 tensors from /home/illia/tenzo-refs/gguf/qwen2.5-1.5b-q8_0.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 32 key-value pairs and 338 tensors from ~/tenzo-refs/gguf/qwen2.5-1.5b-q8_0.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen2
 llama_model_loader: - kv   1:                               general.type str              = model
