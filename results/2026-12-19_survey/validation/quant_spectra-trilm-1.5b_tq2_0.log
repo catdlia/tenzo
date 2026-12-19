@@ -1,0 +1,1 @@
+[llamacpp_quant_survey] /tmp/gguf/spectra-trilm-1.5b-f16.gguf -> /tmp/gguf/spectra-trilm-1.5b-tq2_0.gguf (TQ2_0, threads=4)

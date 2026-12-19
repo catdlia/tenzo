@@ -1,0 +1,62 @@
+{
+ "slug": "tenzo-survey-spectra-tq2",
+ "timeout_s": 36000,
+ "gpu": false,
+ "parallel": false,
+ "template": "notebooks/kaggle_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "mode": "cpu",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "spectra-floatlm-2.4b",
+    "repo": "SpectraSuite/FloatLM_2.4B",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "cpu",
+    "split_mode": "none",
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [3.0, 150.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-trilm-2.4b",
+    "repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "cpu",
+    "split_mode": "none",
+    "weights": ["Q8_0"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [3.0, 150.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

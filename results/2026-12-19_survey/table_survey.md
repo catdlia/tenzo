@@ -128,6 +128,13 @@
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 58.5 | 0.90 [-0.03, 1.83] | 2.46 [1.19, 3.82] | 1.55 [-0.12, 3.29] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 58.5 | -0.43 [-0.80, -0.03] | -0.72 [-1.35, -0.13] | -0.29 [-0.98, 0.37] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 54.0 | 0.83 [0.30, 1.41] | 1.24 [0.59, 1.93] | 0.41 [-0.55, 1.33] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.00 [-0.03, 0.04] | -0.01 [-0.04, 0.03] | -0.01 [-0.06, 0.04] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.26 [0.06, 0.46] | 0.83 [0.63, 1.02] | 0.57 [0.30, 0.86] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.13 [-0.06, 0.31] | 0.58 [0.40, 0.76] | 0.45 [0.21, 0.70] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.09 [0.02, 0.16] | 0.16 [0.08, 0.24] | 0.07 [-0.06, 0.19] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.20 [0.03, 0.35] | 0.60 [0.45, 0.76] | 0.41 [0.21, 0.61] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.08 [0.02, 0.14] | 0.16 [0.08, 0.25] | 0.09 [-0.04, 0.22] |
 | spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.01, 0.03] | 0.01 [-0.02, 0.03] | 0.00 [-0.03, 0.03] |
 | spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.31 [0.13, 0.50] | 0.64 [0.44, 0.84] | 0.32 [0.05, 0.61] |
@@ -176,6 +183,20 @@
 | spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.12 [-0.01, 0.26] | 0.47 [0.33, 0.62] | 0.35 [0.17, 0.54] |
 | spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.07 [-0.02, 0.15] | 0.10 [0.03, 0.17] | 0.03 [-0.08, 0.14] |
 | spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 101.2 | 0.05 [-0.03, 0.14] | 0.14 [0.06, 0.23] | 0.09 [-0.03, 0.20] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.00, 0.03] | 0.01 [-0.01, 0.02] | -0.01 [-0.03, 0.01] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.11 [0.01, 0.21] | 0.11 [0.02, 0.20] | -0.00 [-0.16, 0.16] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.06 [-0.03, 0.14] | 0.13 [0.04, 0.21] | 0.07 [-0.07, 0.21] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.07 [0.03, 0.12] | 0.04 [-0.02, 0.10] | -0.04 [-0.10, 0.03] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.05 [-0.02, 0.12] | 0.13 [0.05, 0.20] | 0.08 [-0.03, 0.19] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / q8_0 / 4 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.05 [0.01, 0.09] | 0.06 [0.01, 0.11] | 0.01 [-0.06, 0.08] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | -0.03 [-0.08, 0.01] | 0.01 [-0.03, 0.06] | 0.05 [-0.03, 0.12] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.14 [0.02, 0.25] | 0.21 [0.08, 0.34] | 0.07 [-0.12, 0.27] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.07 [-0.03, 0.16] | 0.15 [0.05, 0.25] | 0.08 [-0.08, 0.24] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.06 [-0.01, 0.13] | 0.14 [0.06, 0.22] | 0.08 [-0.02, 0.19] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.04 [-0.05, 0.13] | 0.17 [0.07, 0.27] | 0.13 [-0.02, 0.29] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.03 [-0.04, 0.11] | 0.06 [-0.01, 0.15] | 0.03 [-0.07, 0.14] |
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.01, 0.02] | -0.01 [-0.02, 0.01] | -0.01 [-0.03, 0.01] |
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.12 [0.04, 0.21] | 0.11 [0.01, 0.20] | -0.01 [-0.15, 0.12] |
@@ -200,6 +221,13 @@
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.05 [-0.01, 0.11] | 0.12 [0.04, 0.20] | 0.07 [-0.04, 0.18] |
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.06 [0.02, 0.10] | 0.09 [0.02, 0.15] | 0.03 [-0.05, 0.10] |
 | spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 72.0 | 0.01 [-0.03, 0.05] | 0.07 [0.02, 0.11] | 0.05 [0.00, 0.10] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | -0.01 [-0.06, 0.04] | 0.00 [-0.04, 0.05] | 0.01 [-0.05, 0.08] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.04 [-0.05, 0.14] | 0.12 [0.05, 0.20] | 0.08 [-0.04, 0.19] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/f16 | 173.0 | -0.01 [-0.09, 0.06] | 0.13 [0.05, 0.20] | 0.14 [0.02, 0.27] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | f16/q4_0 | 173.0 | -0.04 [-0.10, 0.02] | 0.01 [-0.05, 0.06] | 0.04 [-0.04, 0.13] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.05 [-0.04, 0.12] | 0.06 [-0.01, 0.13] | 0.02 [-0.10, 0.14] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cpu-avx2-kaggle / tq2_0 / 4 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | -0.00 [-0.06, 0.05] | 0.04 [-0.03, 0.10] | 0.04 [-0.04, 0.12] |
 | spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.00 [-0.01, 0.02] | 0.01 [-0.01, 0.02] | 0.00 [-0.02, 0.03] |
 | spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.08 [0.01, 0.16] | 0.18 [0.10, 0.26] | 0.10 [-0.01, 0.21] |
@@ -440,8 +468,10 @@
 | flores32/uk/olmo-2-1124-7b.cuda.q8_0 | confirmed | 0.00 [-0.04, 0.05] |
 | flores32/uk/qwen3-8b-base-nobos.cuda.q8_0 | confirmed | -0.05 [-0.18, 0.06] |
 | flores32/uk/qwen3-8b-base.cuda.q8_0 | inconclusive | -0.17 [-0.48, 0.08] |
+| flores32/uk/spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0 | confirmed | -0.01 [-0.06, 0.04] |
 | flores32/uk/spectra-floatlm-1.5b.cuda.q8_0 | confirmed | -0.01 [-0.05, 0.03] |
 | flores32/uk/spectra-floatlm-2.4b.cuda.q8_0 | confirmed | -0.02 [-0.08, 0.03] |
+| flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0 | confirmed | -0.01 [-0.03, 0.01] |
 | flores32/uk/spectra-trilm-1.5b.cuda.q8_0 | confirmed | 0.03 [-0.00, 0.06] |
 | flores32/uk/spectra-trilm-2.4b.cuda.q8_0 | confirmed | 0.02 [-0.02, 0.05] |
 
@@ -475,7 +505,7 @@
 |---|---|---|---|---|
 | spectra_1.5b_cuda_q8 | inconclusive | 1.99 | 1.42 | 0.57 [-0.49, 4.64] |
 | spectra_2.4b_cuda_q8 | inconclusive | 1.11 | 1.61 | -0.50 [-1.61, 0.82] |
-| spectra_1.5b_cpu_tq2 | not_evaluated | — | — | — |
+| spectra_1.5b_cpu_tq2 | inconclusive | 1.21 | 1.54 | -0.33 [-1.20, 1.50] |
 | spectra_2.4b_cpu_tq2 | not_evaluated | — | — | — |
-| spectra_1.5b_cpu_q8 | not_evaluated | — | — | — |
+| spectra_1.5b_cpu_q8 | inconclusive | 1.05 | 1.54 | -0.49 [-1.43, 1.38] |
 | spectra_2.4b_cpu_q8 | not_evaluated | — | — | — |

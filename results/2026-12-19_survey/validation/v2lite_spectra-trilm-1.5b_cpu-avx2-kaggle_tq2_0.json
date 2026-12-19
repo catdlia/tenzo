@@ -1,0 +1,85 @@
+{
+ "passed": true,
+ "ppl_in_nominal_bounds": true,
+ "is_lossy_wtype": true,
+ "bounds": [
+  3.0,
+  150.0,
+  2.0,
+  500.0
+ ],
+ "en": {
+  "windows": 32,
+  "scored_tokens": 5833,
+  "nll_sum": 17998.110701702,
+  "ppl": 21.879863174959258,
+  "all_finite": true
+ },
+ "uk": {
+  "windows": 32,
+  "scored_tokens": 17447,
+  "nll_sum": 30043.037449766,
+  "ppl": 5.595485300313549,
+  "all_finite": true
+ },
+ "determinism": {
+  "label": "V2-lite spectra-trilm-1.5b cpu-avx2-kaggle TQ2_0",
+  "a": "/kaggle/working/scores/flores32/spectra-trilm-1.5b.cpu-avx2-kaggle.tq2_0/f16_f16",
+  "b": "/tmp/v2lite_spectra-trilm-1.5b_cpu-avx2-kaggle_tq2_0/f16_f16",
+  "rule": {
+   "pooled_ratio_a_over_b": [
+    0.999,
+    1.001
+   ]
+  },
+  "langs": {
+   "en": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 320
+   },
+   "uk": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 970
+   }
+  },
+  "passed": true
+ },
+ "cpu_byte_identical_0_1": {
+  "en": true,
+  "uk": true
+ },
+ "log_checks": {
+  "graph_splits": [
+   1
+  ],
+  "kv_buffers": [
+   "CPU"
+  ],
+  "fa_enabled_count": 7,
+  "splits_constant": true
+ }
+}

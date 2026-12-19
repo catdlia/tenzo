@@ -306,6 +306,24 @@
     "q5_1_q5_1"
    ]
   },
+  "flores32/uk/spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "spectra-floatlm-1.5b",
+   "backend": "cpu-avx2-kaggle",
+   "wtype": "q8_0",
+   "arch": "no_bias_no_qknorm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ]
+  },
   "flores32/uk/spectra-floatlm-1.5b.cuda.f16": {
    "corpus": "flores32",
    "language": "uk",
@@ -442,6 +460,42 @@
     "q5_1_q5_1"
    ]
   },
+  "flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "spectra-trilm-1.5b",
+   "backend": "cpu-avx2-kaggle",
+   "wtype": "q8_0",
+   "arch": "ternary",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.tq2_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "spectra-trilm-1.5b",
+   "backend": "cpu-avx2-kaggle",
+   "wtype": "tq2_0",
+   "arch": "ternary",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ]
+  },
   "flores32/uk/spectra-trilm-1.5b.cuda.f16": {
    "corpus": "flores32",
    "language": "uk",
@@ -508,6 +562,24 @@
     "q4_0_q8_0",
     "q8_0_q4_0",
     "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/spectra-trilm-2.4b.cpu-avx2-kaggle.tq2_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "spectra-trilm-2.4b",
+   "backend": "cpu-avx2-kaggle",
+   "wtype": "tq2_0",
+   "arch": "ternary",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
    ]
   },
   "flores32/uk/spectra-trilm-2.4b.cuda.f16": {
@@ -1467,6 +1539,14 @@
     0.0810504431400924
    ]
   },
+  "flores32/uk/spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": -0.012192174850939047,
+   "R_ci": [
+    -0.06339264252101659,
+    0.03841918304032312
+   ]
+  },
   "flores32/uk/spectra-floatlm-1.5b.cuda.q8_0": {
    "verdict": "confirmed",
    "R_pp": -0.009639579523600932,
@@ -1481,6 +1561,14 @@
    "R_ci": [
     -0.07660824710123662,
     0.032934018304999424
+   ]
+  },
+  "flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": -0.0074813741937722065,
+   "R_ci": [
+    -0.02986308221665224,
+    0.014823809851176057
    ]
   },
   "flores32/uk/spectra-trilm-1.5b.cuda.q8_0": {
@@ -1896,7 +1984,26 @@
    "pair": "spectra_1.5b_cpu_tq2",
    "trilm": "flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.tq2_0",
    "floatlm": "flores32/uk/spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0",
-   "verdict": "not_evaluated"
+   "trilm_defined": true,
+   "floatlm_defined": true,
+   "ratio_lt4_trilm": 1.2098555824997574,
+   "ratio_lt4_trilm_ci": [
+    0.5972969962516352,
+    2.9540436498281326
+   ],
+   "ratio_lt4_floatlm": 1.5413452703143737,
+   "ratio_lt4_floatlm_ci": [
+    1.1893919485558258,
+    2.104092613686703
+   ],
+   "rel_en_trilm": 0.13912956237482157,
+   "rel_en_floatlm": 0.2599521899720487,
+   "delta_ratio_lt4": -0.3314896878146163,
+   "delta_ratio_lt4_ci": [
+    -1.2004630817165762,
+    1.5042276979195144
+   ],
+   "verdict": "inconclusive"
   },
   {
    "pair": "spectra_2.4b_cpu_tq2",
@@ -1908,7 +2015,26 @@
    "pair": "spectra_1.5b_cpu_q8",
    "trilm": "flores32/uk/spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0",
    "floatlm": "flores32/uk/spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0",
-   "verdict": "not_evaluated"
+   "trilm_defined": true,
+   "floatlm_defined": true,
+   "ratio_lt4_trilm": 1.0543111981140962,
+   "ratio_lt4_trilm_ci": [
+    0.3871646126193087,
+    2.820643043882608
+   ],
+   "ratio_lt4_floatlm": 1.5413452703143737,
+   "ratio_lt4_floatlm_ci": [
+    1.1893919485558258,
+    2.104092613686703
+   ],
+   "rel_en_trilm": 0.10857354129576424,
+   "rel_en_floatlm": 0.2599521899720487,
+   "delta_ratio_lt4": -0.4870340722002775,
+   "delta_ratio_lt4_ci": [
+    -1.4327304041066546,
+    1.38239976821676
+   ],
+   "verdict": "inconclusive"
   },
   {
    "pair": "spectra_2.4b_cpu_q8",
