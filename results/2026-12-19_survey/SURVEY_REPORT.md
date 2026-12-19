@@ -12,7 +12,7 @@
 | Блок 2: TPU feasibility probe | очікує | ≤ 1 TPU-год |
 | Блок 3: фаза (а), пріоритети 1–4 (`Qwen3-8B-Base`, `Llama-3.1-8B`, `Mistral-7B-v0.3`, `OLMo-2-1124-7B`) | **виконано** | `core1` (`qwen3`, `mistral`, `olmo2`) + `core1b` (`llama-3.1-8b` під A1 + `hf_v2_probe` на Qwen3); 64 рядки; виявлено артефакт BOS=`151643` на Qwen3 (див. поправку A2) |
 | Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **частково (2/3, V2-lite fail на Lapa, HF-діагностика виконана)** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`); зонд `hf_v2_probe` у `core3` довів, що висока PPL властива самому HF `bf16` чекпоінту на сирій прозі (EN `133.64`, UK `1752.30`), а не GGUF. Скори `lapa-v0.1.2-instruct` виключено назавжди; заміну `lapa-12b-pt` буде внесено поправкою A3 |
-| Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | **CUDA завершено (`core3`); CPU 1.5B + `TriLM-2.4B TQ2_0` завершено; `2.4B Q8_0` CPU перенесено у `spectra-tq2`** | `core3` (1.443 GPU-год): 6/6 CUDA V1+V2-lite PASS; `spectra-tq` v3 (0 GPU-год) завершив `1.5B` (`TQ2_0`, `Q8_0` TriLM+FloatLM) і `2.4B TQ2_0` до 8-год таймауту CPU; неповний `2.4B Q8_0` виключено, дорозбір у `spectra-tq2` |
+| Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | **виконано** (`core3` + `spectra-tq` + `spectra-tq2`) | `core3` (1.443 GPU-год): 6/6 CUDA PASS; CPU 1.5B (`TQ2_0`/`Q8_0`) і 2.4B `TriLM TQ2_0` у `spectra-tq` v3 + 2.4B (`FloatLM`/`TriLM Q8_0`) у `spectra-tq2` (0 GPU-год) — усі 6/6 пар P12f оцінено |
 | Блок 6: фаза (в), багатомовний зріз `flores11` (6 мов, Q8_0) | **виконано** (`ml1` + `ml2`) | `ml1` (1.572 GPU-год, 9 моделей) + `ml2` (1.952 GPU-год, 3×12B включно з `lapa-12b-pt` для фаз (а)+(в)): усі 12/12 моделей × 6 мов пройшли V1 |
 | Блок 7: фаза (б), краї ваг (`F16` `split_mode=layer` і `Q3_K_M`) | **виконано** (`edge1` + `edge2`) | `edge1` (1.300 GPU-год, 5×{7–9B}) + `edge2` (1.234 GPU-год, 3×12B включно з `F16` 2×T4 без OOM): усі 16/16 прогонів пройшли V1+V2-lite |
 | Блок 8: попередній прогін E11 та фіналізація | очікує | із позначкою «неповні дані» |
@@ -77,11 +77,15 @@
   - `spectra-trilm-2.4b` (`TQ2_0`, 210 `TQ2_0` тензорів із 273, `737 MB`, sha `fa3473b17f2e`): EN PPL `20.07`, UK PPL `4.92` (`max_abs_dlp=0.0`).
 - **Виключено як неповний (сесія перервалась на 8-год таймауті CPU `CANCEL_ACKNOWLEDGED`):** `spectra-trilm-2.4b.cpu-avx2-kaggle.q8_0` (7/14 файлів, без `v2lite`); для завершення CPU-порівняння 2.4B створено окреме CPU-ядро `catdlia/tenzo-survey-spectra-tq2` (`spectra-floatlm-2.4b Q8_0` + `spectra-trilm-2.4b Q8_0`, 0 GPU-год).
 
+### `catdlia/tenzo-survey-spectra-tq2` (CPU, 17754.4 с = 4.93 CPU-год, 0 GPU-год, коміт `8a9c1c3`)
+
+- `spectra-floatlm-2.4b` (`Q8_0`, sha `44f16474e902`, побітово тотожний `core3`) та `spectra-trilm-2.4b` (`Q8_0`, sha `80730dbc3aa9`, тотожний `core3`) пройшли V1 (`32/32` `detok_raw`) та V2-lite (`passed=True`, `cpu_byte_identical_0_1={'en': True, 'uk': True}`, `kv=['CPU']`, `fa=7`, EN PPL `17.91` / UK `4.54` і `20.00` / `4.91`).
+
 ## 3. Таблиця та вердикти P12a–P12f
 
-Повна таблиця (наразі 572 рядки, 114 прогонів): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png).
+Повна таблиця (586 рядків, 116 прогонів — усі заплановані запуски E12 завершено): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png).
 
-Попередні часткові вердикти (очікує `spectra-tq2` для CPU 2.4B):
+Повні вердикти E12 за попередньо зареєстрованими правилами (`PLAN.md` + A1–A3):
 - **P12a (QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):** усі 5 QK-norm моделей (`+` контроль `qwen3-8b-base`) мають вердикт **`confirmed`** (`rel_EN < 5%`):
   - `gemma-3-12b-it`: `q4_0/f16` `rel_EN = -0.38% [-0.60, -0.16]`, `q4_0/q4_0` `-0.27% [-0.52, -0.01]` → `confirmed`.
   - `mamaylm-gemma-3-12b-it-v1.0`: `q4_0/f16` `rel_EN = -0.08% [-0.30, +0.14]`, `q4_0/q4_0` `+0.06% [-0.14, +0.26]` → `confirmed`.
@@ -101,7 +105,9 @@
   - `spectra_2.4b_cuda_q8`: `ratio_lt4(TriLM) = 1.11 [0.56, 2.45]`, `FloatLM = 1.61 [1.14, 2.58]`, `Δ = -0.50 [-1.61, +0.82]` (`inconclusive`).
   - `spectra_1.5b_cpu_tq2` (`TriLM TQ2_0` vs `FloatLM Q8_0`, CPU): `ratio_lt4(TriLM) = 1.21 [0.60, 2.95]`, `FloatLM = 1.54 [1.19, 2.10]`, `Δ = -0.33 [-1.20, +1.50]` (`inconclusive`; `TriLM` `rel_EN=+0.14%`, `R=+0.07` pp проти `FloatLM` `rel_EN=+0.26%`, `R=+0.57` pp).
   - `spectra_1.5b_cpu_q8` (`TriLM Q8_0` vs `FloatLM Q8_0`, CPU): `ratio_lt4(TriLM) = 1.05 [0.39, 2.82]`, `FloatLM = 1.54 [1.19, 2.10]`, `Δ = -0.49 [-1.43, +1.38]` (`inconclusive`; `TriLM` `R=-0.00` pp).
-  - CPU-пари 2.4B (`spectra_2.4b_cpu_tq2`, `spectra_2.4b_cpu_q8`) заплановано у дозбиранні `spectra-tq2`.
+  - `spectra_2.4b_cpu_tq2` (`TriLM TQ2_0` vs `FloatLM Q8_0`, CPU): `ratio_lt4(TriLM) = 1.34 [0.68, 3.18]`, `FloatLM = 1.30 [0.93, 1.87]`, `Δ = +0.04 [-0.81, +1.84]` (`inconclusive`; `TriLM` `rel_EN=+0.04%`, `R=+0.08` pp проти `FloatLM` `rel_EN=+0.24%`, `R=+0.43` pp).
+  - `spectra_2.4b_cpu_q8` (`TriLM Q8_0` vs `FloatLM Q8_0`, CPU): `ratio_lt4(TriLM) = 0.95 [0.48, 2.02]`, `FloatLM = 1.30 [0.93, 1.87]`, `Δ = -0.35 [-1.14, +0.77]` (`inconclusive`; `TriLM` `rel_EN=+0.11%`, `R=+0.01` pp).
+  - Підсумок P12f (6/6 пар оцінено, обидві визначені всюди): усі 6 вердиктів **`inconclusive`** через дуже малу шкоду реального KV `q4_0/q4_0` у `llama.cpp` (`rel_EN = 0.04–0.29%` → широкий знаменник `ratio_lt4`); при цьому абсолютно `FloatLM` стабільно зазнає більшого розриву (`R = +0.39..+0.57` pp), ніж `TriLM` (`R = -0.00..+0.09` pp).
 - **Трійка Gemma-3-12B (описово, `q4_0/q4_0`, шкода ≈ 0; `lapa-v0.1.2-instruct` виключено, заміна `lapa-12b-pt` пройшла валідацію):**
   - `gemma-3-12b-it` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.273`, `rel_EN=-0.27%`, `rel_UK=-0.51%`, `R=-0.24 [-0.67, +0.23]` pp; (`Q4_K_M`: `R=+0.19 [-0.16, +0.55]` pp; `Q3_K_M`: `R=+0.49 [+0.17, +0.80]` pp).
   - `mamaylm-gemma-3-12b-it-v1.0` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.203`, `rel_EN=+0.06%`, `rel_UK=+0.45%`, `R=+0.39 [+0.14, +0.66]` pp; (`Q4_K_M`: `R=+0.22 [-0.04, +0.48]` pp; `Q3_K_M`: `R=+0.05 [-0.26, +0.34]` pp).
@@ -145,7 +151,7 @@
 | `catdlia/tenzo-survey-edge1` | CUDA T4×2 | завершено (5×{7–9B} `F16` + `Q3_K_M`, 10/10 PASS) | 4679.1 с | 1.30 | 0.00 |
 | `catdlia/tenzo-survey-edge2` | CUDA T4×2 | завершено (3×12B `F16` + `Q3_K_M`, 6/6 PASS без OOM) | 4440.8 с | 1.23 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq` v3 | CPU | завершено 4/6 (`1.5B TQ2_0/Q8_0`, `2.4B TQ2_0`; 8-год таймаут CPU) | ~28800 с (останнє збереження 23595.1 с) | 0.00 | 0.00 |
-| `catdlia/tenzo-survey-spectra-tq2` | CPU | виконується (`2.4B FloatLM+TriLM Q8_0`) | — | 0.00 | 0.00 |
+| `catdlia/tenzo-survey-spectra-tq2` | CPU | завершено (2.4B `FloatLM`+`TriLM Q8_0`, V1+V2-lite PASS) | 17754.4 с | 0.00 | 0.00 |
 | `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 | у черзі з 20:20 EET | — | 0.00 | 0.00 |
 
 **Разом використано:** 11.09 / 15.00 GPU-год (`11.0895` — усі GPU-блоки завершено), 0.00 / 1.00 TPU-год.

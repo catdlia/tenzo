@@ -1,0 +1,328 @@
+{
+ "config": {
+  "commit": "8a9c1c3679f86600b55f534cc7764ca6539f1be1",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": false,
+  "hf_secret": false,
+  "mode": "cpu",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "spectra-floatlm-2.4b",
+    "repo": "SpectraSuite/FloatLM_2.4B",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "cpu",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-trilm-2.4b",
+    "repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "cpu",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "gpus": [],
+ "results": {
+  "spectra-floatlm-2.4b": {
+   "gpu": "cpu",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "44f16474e9023411af0b6ad131e35c324b929974c6213b1f32007710532bc561",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores32": 8594.3
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 16830.775502605004,
+       "ppl": 17.911459128007746,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 26389.685330893997,
+       "ppl": 4.538347340037805,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-2.4b cpu-avx2-kaggle Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-2.4b.cpu-avx2-kaggle.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-2.4b_cpu-avx2-kaggle_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        1
+       ],
+       "kv_buffers": [
+        "CPU"
+       ],
+       "fa_enabled_count": 7,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 8664.6,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/FloatLM_2.4B",
+   "hf_revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 73.5,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 8791.3
+  },
+  "spectra-trilm-2.4b": {
+   "gpu": "cpu",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "80730dbc3aa93ac262c2348b053402856d6edd9df4a9cd1a20a1ec08c550153f",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores32": 8553.7
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17474.256536494002,
+       "ppl": 20.000514955552983,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27779.467525021,
+       "ppl": 4.914648804281957,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-2.4b cpu-avx2-kaggle Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cpu-avx2-kaggle.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-2.4b_cpu-avx2-kaggle_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        1
+       ],
+       "kv_buffers": [
+        "CPU"
+       ],
+       "fa_enabled_count": 7,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 8622.7,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+   "hf_revision": "f7f0523855503e83f90d6f0e0f79daa61fabe8d1",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 57.9,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 8758.3
+  }
+ },
+ "elapsed_s": 17754.4
+}

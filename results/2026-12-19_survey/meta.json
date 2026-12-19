@@ -169,6 +169,18 @@
     "lapa-12b-pt"
    ],
    "notes": "Phase(b) 12B F16 (2xT4 split_mode=layer, all 3 fit cleanly without OOM) + Q3_K_M across gemma-3-12b-it, mamaylm-gemma-3-12b-it-v1.0, and lapa-12b-pt; 6/6 passed V1 and V2-lite."
+  },
+  {
+   "slug": "catdlia/tenzo-survey-spectra-tq2",
+   "type": "cpu",
+   "commit": "8a9c1c3679f86600b55f534cc7764ca6539f1be1",
+   "elapsed_s": 17754.4,
+   "gpu_session_hours": 0.0,
+   "completed_runs": [
+    "spectra-floatlm-2.4b.cpu-avx2-kaggle.q8_0",
+    "spectra-trilm-2.4b.cpu-avx2-kaggle.q8_0"
+   ],
+   "notes": "Follow-up CPU Q8_0 run for 2.4B Spectra pair; both passed V1 (32/32 detok_raw) and V2-lite (byte-identical) with GGUF sha256 identical to core3."
   }
  ],
  "total_gpu_session_hours": 11.0895,
