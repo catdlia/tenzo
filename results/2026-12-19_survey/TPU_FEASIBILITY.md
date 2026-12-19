@@ -7,17 +7,20 @@
 
 **Не варто** (особливо в межах графіка до заморозки експериментів **30 грудня**).
 
-Затрати на адаптацію, непередбачувана латентність черги Kaggle TPU (`> 13 год 54 хв` у `KernelWorkerStatus.QUEUED` для легкого 1-годинного зонда без виділення воркера) та несумісність `llama.cpp` із TPU роблять запуск повноцінного TPU-рушія недоцільним. Усі заплановані GPU/CPU-блоки E12 уже виконано у межах бюджету `11.09 / 15.00` GPU-год (`+` 0-GPU CPU-ядра для `Spectra TQ2_0/Q8_0`).
+Затрати на адаптацію, непередбачувана латентність черги Kaggle TPU (`~14 год` у `KernelWorkerStatus.QUEUED` з `2026-12-18 20:20 +0200` до скасування о `2026-12-19 10:20:54 +0200` без виділення воркера) та несумісність `llama.cpp` із TPU роблять запуск повноцінного TPU-рушія недоцільним. Усі заплановані GPU/CPU-блоки E12 уже виконано у межах бюджету `11.09 / 15.00` GPU-год (`+` 0-GPU CPU-ядра для `Spectra TQ2_0/Q8_0`).
 
 ---
 
 ## 1. Доступність і фактичний стан TPU на Kaggle
 
-- **Конфігурація та квота:** Kaggle пропонує окрему від GPU тижневу TPU-квоту з акселератором `TpuV5E8` (`--accelerator TpuV5E8` у [kaggle_push_survey.py](../../scripts/kaggle_push_survey.py), спека [survey_tpu_probe.json](../../notebooks/kaggle_jobs/survey_tpu_probe.json), `"tpu": true, "gpu": false, "machine_shape": "TpuV5E8", "timeout_s": 3600`).
-- **Стан зонда (`catdlia/tenzo-survey-tpu-probe`):**
-  - Запущено скрипт [kaggle_survey_tpu_probe.py](../../notebooks/kaggle_survey_tpu_probe.py) (час фіксації спеки — коміт `7c34012`, `2026-12-18 20:20:26 +0200`).
-  - Станом на `2026-12-19 10:14:27 +0200` (понад **13 год 54 хв** очікування) ядро досі має статус **`KernelWorkerStatus.QUEUED`**.
-  - **Фактична витрата квоти:** `0.00 / 1.00 TPU-год` (ядро залишено пасивно в черзі без скасування, згідно з правилами роботи).
+- **Конфігурація та квота (перевірено через API `get_accelerator_quota_statistics`):**
+  - Акселератор: `TpuV5E8` (`--accelerator TpuV5E8` у [kaggle_push_survey.py](../../scripts/kaggle_push_survey.py), спека [survey_tpu_probe.json](../../notebooks/kaggle_jobs/survey_tpu_probe.json), `"tpu": true, "gpu": false, "machine_shape": "TpuV5E8", "timeout_s": 3600`).
+  - Тижнева TPU-квота Kaggle (`tpuQuota`): **`72000s` (`20.0 год/тиждень`)**, `minimumTimeAllowed = "72000s"`, `isPayToScaleEnabled = false`, скидання квоти `quotaRefreshTime = "2026-12-26T00:00:00.000Z"`, у бюджеті експерименту виділено `≤ 1 TPU-год`.
+- **Стан і скасування зонда (`catdlia/tenzo-survey-tpu-probe`):**
+  - Запущено скрипт [kaggle_survey_tpu_probe.py](../../notebooks/kaggle_survey_tpu_probe.py) (коміт `7c34012`, `2026-12-18 20:20:26 +0200`).
+  - Станом на `2026-12-19 10:20:42 +0200` (~**14 год** очікування з `20:20`) ядро лишалося в **`KernelWorkerStatus.QUEUED`**.
+  - **Скасування за дорученням власника (`2026-12-19 10:20:54 +0200`):** запит `CancelKernelSession` (`kernel_session_id=153131470`) повернув `HTTP 403 Forbidden`, після чого виконано `kaggle kernels delete -y catdlia/tenzo-survey-tpu-probe` → `deleted successfully` (повторний запит `kaggle kernels status` повернув `exit=1`). Локальні скрипти у git (`notebooks/kaggle_survey_tpu_probe.py` та `notebooks/kaggle_jobs/survey_tpu_probe.json`) збережено без змін.
+  - **Фактична витрата квоти після скасування:** `tpuQuota.timeUsed = "0s"`, `tpuQuota.timeReserved = "0s"` (`0.00 / 1.00 TPU-год`).
 
 ---
 
@@ -27,7 +30,7 @@
 - **Неможливо без повної заміни рушія:** `llama.cpp` (`v1.2.0`, `7b923e6`) не має XLA/TPU бекенда — його типи KV-кешу (`f16`, `q8_0`, `q4_0`, `q5_1`) і тернарні ядра (`TQ2_0`/`TQ1_0`) не виконуються на TPU.
 
 ### 2.2. `vLLM` на TPU (`Qwen/Qwen2.5-0.5B`, KV `fp8`/`int8`, `prompt_logprobs`)
-- **Експериментальний статус на Kaggle TPU:** **не перевірено наживо**, оскільки воркер `catdlia/tenzo-survey-tpu-probe` понад 13.9 год не вийшов зі стану `QUEUED`.
+- **Експериментальний статус на Kaggle TPU:** **не перевірено наживо**, оскільки воркер `catdlia/tenzo-survey-tpu-probe` ~14 год (`2026-12-18 20:20` → `2026-12-19 10:20` EET) не вийшов зі стану `QUEUED` до скасування.
 - **Інженерні ризики та обмеження:**
   1. Для експериментів E12 (`q4_0`/`q8_0` KV та тернарний `TQ2_0`) `vLLM` у стандартному TPU-бекенді не підтримує блоковий формат `llama.cpp` (`q4_0`, `q5_1`), а лише власні схеми (`fp8`/`int8`/`auto` за наявності сумісного релізу `vllm` для TPU v5e-8).
   2. Навіть для базового скорингу фіксованих токен-послідовностей `ids/` (`FLORES-32` / `FLORES-11`) потрібно експериментально верифікувати витяг точних per-token log-probs (`prompt_logprobs`) та сувору відповідність NLL (V2-lite) проти еталону HF `fp32`/`bf16`.

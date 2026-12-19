@@ -9,7 +9,7 @@
 |---|---|---|
 | Блок 0: worktree, токенізатори, `ids/` | **виконано** | 8 токенізаторів + 4 контрольні перевірки; `lapa` скорочує UK-токени в 1.560× (6196 проти 9665 у `gemma3`) |
 | Блок 1: попередня реєстрація (`PLAN.md`, `PLAN_E11.md`), інструментарій, тест `analyze_e11.py` | **виконано** | закомічено до будь-яких даних сітки; синтетичні тести E11 пройшли |
-| Блок 2: TPU feasibility probe | **виконано** | звіт [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md): зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`) >13.9 год у `QUEUED` (0.00 TPU-год), висновок «не варто» |
+| Блок 2: TPU feasibility probe | **виконано** | звіт [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md): зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`) у черзі з `2026-12-18 20:20` (~14 год `QUEUED`), скасовано `2026-12-19 10:20:54` (0.00 / 1.00 TPU-год, квота 20.0 год/тиждень), висновок «не варто» |
 | Блок 3: фаза (а), пріоритети 1–4 (`Qwen3-8B-Base`, `Llama-3.1-8B`, `Mistral-7B-v0.3`, `OLMo-2-1124-7B`) | **виконано** | `core1` (`qwen3`, `mistral`, `olmo2`) + `core1b` (`llama-3.1-8b` під A1 + `hf_v2_probe` на Qwen3); 64 рядки; виявлено артефакт BOS=`151643` на Qwen3 (див. поправку A2) |
 | Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **виконано з заміною A3** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`); зонд `hf_v2_probe` у `core3` довів, що висока PPL властива самому HF `bf16` чекпоінту на сирій прозі (EN `133.64`, UK `1752.30`), а не GGUF. Скори `lapa-v0.1.2-instruct` виключено назавжди; заміну `lapa-12b-pt` внесено поправкою A3 (`a270bf5`) та виконано у `ml2`/`edge2` |
 | Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | **виконано** (`core3` + `spectra-tq` + `spectra-tq2`) | `core3` (1.443 GPU-год): 6/6 CUDA PASS; CPU 1.5B (`TQ2_0`/`Q8_0`) і 2.4B `TriLM TQ2_0` у `spectra-tq` v3 + 2.4B (`FloatLM`/`TriLM Q8_0`) у `spectra-tq2` (0 GPU-год) — усі 6/6 пар P12f оцінено |
@@ -80,6 +80,29 @@
 ### `catdlia/tenzo-survey-spectra-tq2` (CPU, 17754.4 с = 4.93 CPU-год, 0 GPU-год, коміт `8a9c1c3`)
 
 - `spectra-floatlm-2.4b` (`Q8_0`, sha `44f16474e902`, побітово тотожний `core3`) та `spectra-trilm-2.4b` (`Q8_0`, sha `80730dbc3aa9`, тотожний `core3`) пройшли V1 (`32/32` `detok_raw`) та V2-lite (`passed=True`, `cpu_byte_identical_0_1={'en': True, 'uk': True}`, `kv=['CPU']`, `fa=7`, EN PPL `17.91` / UK `4.54` і `20.00` / `4.91`).
+
+## 2b. Аудит провалу V2-lite на `lapa-v0.1.2-instruct` (модель vs конвертація токенізатора vs наш скорер)
+
+У `core2` модель `lapa-llm/lapa-v0.1.2-instruct` (SFT-чекпоінт, `hf_revision=10116908ee519a816cfcb4b4e90668ba8e0710a8`) провалила гейт V2-lite (задані межі `[2.0, 50.0]` для EN та `[2.0, 500.0]` для UK, 32 вікна FLORES-32, `CUDA0`, `splits=[2]`):
+- **`Q8_0` (`v2lite_lapa-v0.1.2-instruct_cuda_q8_0.json`):** EN `scored_tokens=5891`, `nll_sum=25477.92`, **PPL = `75.56`** (> 50); UK `scored_tokens=6196`, `nll_sum=41258.00`, **PPL = `779.62`** (> 500); `all_finite=True`, детермінізм вікон 0–1: `max_abs_dlp=0.0`, `max_abs_window_dNLL=0.0`, `cpu_byte_identical_0_1={'en': True, 'uk': True}`.
+- **`Q4_K_M` (`v2lite_lapa-v0.1.2-instruct_cuda_q4_k_m.json`):** EN `nll_sum=25099.63`, **PPL = `70.86`**; UK `nll_sum=42392.25`, **PPL = `936.24`**; `all_finite=True`, `max_abs_dlp=0.0`, `cpu_byte_identical_0_1={'en': True, 'uk': True}`.
+
+Нижче розібрано три можливі джерела помилки за даними [v1_lapa-v0.1.2-instruct_flores32.json](validation/v1_lapa-v0.1.2-instruct_flores32.json), [hf_v2_probe_lapa-v0.1.2-instruct.json](validation/hf_v2_probe_lapa-v0.1.2-instruct.json) і контролю `lapa-12b-pt`:
+
+1. **Чи винна конвертація токенізатора (GGUF `vocab` проти HF)? Ні.**
+   - V1 (`v1_passed=True`): у GGUF перенесено всі `n_vocab=262208` токенів (`vocab_type=1`, `bos=2`, `eos=1`, `add_bos=1`, `add_eos=0`, `n_vocab_equals_hf_rows=True`), SHA-256 `tokenizer.json` = `8332e5faa6f7b459e807033e1be87ec09697b04524bc01f5961a98ce8224d5d1`.
+   - На всіх 32/32 вікнах EN і UK `ids_file_equals_hf_encode=32/32`, `detok_exact=32/32`, `detok_equals_source_text=32/32`, `detok_raw_exact=32/32`.
+   - На UK `llama_tokenize()` розходиться з HF (`tokenize_equal_windows=0/32`, `5513` відмінних позицій проти `32/32` на EN), проте наш скорер `llamacpp_score_survey` **не викликає `llama_tokenize()`**, а напряму подає перевірені HF `ids` (бієкція `id → piece` ідентична на 100%).
+   - **Контрольний доказ (`lapa-12b-pt`):** базова модель [v1_lapa-12b-pt_flores32.json](validation/v1_lapa-12b-pt_flores32.json) має **той самий** `hf_tokenizer_sha256` (`8332e5faa6...`), ту саму розбіжність `llama_tokenize()` UK `0/32` (`5513` позицій), той самий `convert_hf_to_gguf.py` (з `tokenizer.model` від `lapa-v0.1.2-instruct`) і ті самі `ids/`, але дає здорову перплексію **EN PPL = `15.44`, UK PPL = `20.27`** (`Q8_0`, V2-lite PASS).
+2. **Чи винен наш скорер (`llamacpp_score_survey`) або конвертація ваг GGUF? Ні.**
+   - Пряма звірка вікон 0–1 (ті самі `ids` із `bos=2`, `EN 325` ток, `UK 356` ток) у [hf_v2_probe_lapa-v0.1.2-instruct.json](validation/hf_v2_probe_lapa-v0.1.2-instruct.json) (`core3`):
+     - **Нативний HF PyTorch `bfloat16`** (`AutoModelForImageTextToText`, повністю без `llama.cpp` і нашого скорера): EN `nll_sum=1590.93`, **PPL = `133.64`** (win 0 `90.84`, win 1 `197.08`); UK `nll_sum=2658.85`, **PPL = `1752.30`** (win 0 `487.65`, win 1 `6120.24`).
+     - **`llama.cpp` CUDA (`bf16 → Q8_0`, `f16/f16`):** EN `nll_sum=1583.90`, **PPL = `130.78`** (`ratio=0.99558` vs HF); UK `nll_sum=2653.01`, **PPL = `1723.78`** (`ratio=0.99780` vs HF).
+     - **`llama.cpp` CPU (`bf16 → Q8_0`, `f16/f16`):** EN `nll_sum=1588.98`, **PPL = `132.84`** (`ratio=0.99878` vs HF); UK `nll_sum=2656.95`, **PPL = `1742.98`** (`ratio=0.99929` vs HF).
+     - Перші по-токенні значення NLL збігаються до ~0.01–0.06 (напр., EN win 0: HF `[5.19, 10.81, 8.21, 0.34, ...]` vs `llama.cpp` CUDA `[5.21, 10.76, 8.26, 0.33, ...]`; EN win 1: `15.89` vs `15.83`).
+3. **Висновок — причина у самій моделі та політика виключення:**
+   - Аномально висока перплексія (`EN 75.56 / UK 779.62` на 32 вікнах, `EN 133.64 / UK 1752.30` на вікнах 0–1) відтворюється безпосередньо в нативному HF `bf16` і спричинена самою SFT-моделлю **`lapa-v0.1.2-instruct`** на сирій не-чатній прозі FLORES.
+   - У `scores/` та [table_survey.csv](table_survey.csv) міститься **0 рядків** `lapa-v0.1.2-instruct` — її результати лишаються виключеними назавжди; нові скори не додавались, а заміну на базову модель `lapa-12b-pt` проведено виключно після пререєстрованої поправки A3 (`a270bf5`).
 
 ## 3. Таблиця та вердикти P12a–P12f
 
@@ -157,7 +180,7 @@
 
 ## 3c. Оцінка доцільності TPU
 
-Повний розбір наведено в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md). Зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`, `timeout_s=3600`, запущено `2026-12-18 20:20:26 +0200` у `7c34012`) понад **13 год 54 хв** лишався у статусі `KernelWorkerStatus.QUEUED` (`0.00 / 1.00` TPU-год витрачено). Оскільки `llama.cpp` не підтримує TPU, а адаптація `vLLM`/XLA (`prompt_logprobs`) або `HFRunner` під статичні форми `torch_xla` + валідація V1/V2-lite потребує ~24–40 інженерних годин за непередбачуваної черги Kaggle, **висновок — «не варто»** на дедлайн 30 грудня.
+Повний розбір наведено в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md). Акселератор Kaggle — `TpuV5E8` (тижнева квота `tpuQuota`: `72000s` = `20.0 год/тиждень`). Зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`, `timeout_s=3600`, надіслано `2026-12-18 20:20:26 +0200` у `7c34012`) ~**14 год** перебував у статусі `KernelWorkerStatus.QUEUED`, після чого за дорученням власника скасовано о `2026-12-19 10:20:54 +0200` (`CancelKernelSession` → `403`, далі `kaggle kernels delete -y` → `deleted successfully`; `tpuQuota.timeUsed = "0s"`, `timeReserved = "0s"`). Оскільки `llama.cpp` не підтримує TPU, а адаптація `vLLM`/XLA (`prompt_logprobs`) або `HFRunner` під статичні форми `torch_xla` + валідація V1/V2-lite потребує ~24–40 інженерних годин за непередбачуваної черги Kaggle, **висновок — «не варто»** на дедлайн 30 грудня.
 
 ## 4. Витрата GPU/TPU-годин
 
@@ -173,7 +196,7 @@
 | `catdlia/tenzo-survey-edge2` | CUDA T4×2 | завершено (3×12B `F16` + `Q3_K_M`, 6/6 PASS без OOM) | 4440.8 с | 1.23 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq` v3 | CPU | завершено 4/6 (`1.5B TQ2_0/Q8_0`, `2.4B TQ2_0`; 8-год таймаут CPU) | ~28800 с (останнє збереження 23595.1 с) | 0.00 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq2` | CPU | завершено (2.4B `FloatLM`+`TriLM Q8_0`, V1+V2-lite PASS) | 17754.4 с | 0.00 | 0.00 |
-| `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 (`TpuV5E8`) | у черзі з `2026-12-18 20:20` (>13.9 год `QUEUED`, не скасовано) | — | 0.00 | 0.00 |
+| `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 (`TpuV5E8`) | у черзі з `2026-12-18 20:20` (~14 год `QUEUED`), скасовано `2026-12-19 10:20:54` | — | 0.00 | 0.00 |
 
 **Разом використано:** 11.09 / 15.00 GPU-год (`11.0895` — усі GPU-блоки завершено), 0.00 / 1.00 TPU-год.
 
@@ -215,10 +238,11 @@
 - `3b46d5d`: `survey: ingest edge1 F16 and Q3_K_M results across 5 7B-9B models`
 - `c9f7538`: `survey: ingest edge2 12B F16 and Q3_K_M results (all GPU phases complete, 11.09 GPU-h)`
 - `30c4db1`: `survey: ingest spectra-tq2 2.4B CPU Q8_0 results (all 6 P12f pairs complete)`
-- *(+ фінальний коміт звітів `TPU_FEASIBILITY.md`, `e11_preliminary.json`/`e11_cells.csv`, `fig_survey_R_vs_rel_en.csv` та фіналізованого `SURVEY_REPORT.md`)*
+- `5c23908`: `survey: add TPU feasibility, preliminary E11 results, figure CSV, and final report`
+- *(+ фінальний коміт зі скасуванням TPU-зонда й окремим розділом аудиту `lapa-v0.1.2-instruct` у `SURVEY_REPORT.md` та `TPU_FEASIBILITY.md`)*
 
 ## 8. Питання власнику та відкриті рішення
 
 1. **Заміна Lapa у таблицях статті:** підтвердити використання базової моделі `lapa-llm/lapa-12b-pt` (заміна A3, V1+V2-lite PASS) у трійці `Gemma-3-12B / MamayLM v1.0 / Lapa` разом із короткою приміткою про HF-верифіковану непридатність SFT-чекпоінта `lapa-v0.1.2-instruct` для raw-prose NLL.
-2. **TPU-рушій після 30.12:** за оцінкою в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md) рекомендація — **не варто** (черга `TpuV5E8` >13.9 год і ~24–40 год інженерної роботи для `vLLM`/`torch_xla`); чи варто планувати окремий TPU-бекенд уже після подачі статті (9 січня)?
+2. **TPU-рушій після 30.12:** за оцінкою в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md) рекомендація — **не варто** (черга `TpuV5E8` ~14 год до скасування і ~24–40 год інженерної роботи для `vLLM`/`torch_xla`); чи варто планувати окремий TPU-бекенд уже після подачі статті (9 січня)?
 3. **Фінальний запуск E11 (`--final`):** після завершення прогонів T53 (`llama.cpp` CPU / `BitNet`) та E6/E8 (`tenzo.kv`) до 30 грудня злити їхні `table_*.csv` і запустити `python3 scripts/analyze_e11.py --final` для остаточних вердиктів `S1–S3`.
