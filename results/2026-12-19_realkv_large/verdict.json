@@ -265,7 +265,7 @@
     "q4_0_q8_0",
     "q8_0_q4_0"
    ],
-   "v2_status": "failed"
+   "v2_status": "V2 \u0437\u0430 A4 (\u043f\u043e\u0441\u0442\u0444\u0430\u043a\u0442\u0443\u043c); V4 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u043e"
   },
   "flores11/bggpt-gemma-2-27b-it-v1.0.cuda-a100.q8_0": {
    "corpus": "flores11",

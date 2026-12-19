@@ -82,7 +82,9 @@
  },
  "qwen2.5-7b.cuda-a100.q8_0": {
   "rule": "[0.99, 1.01], HF legacy reference (T53 amendment A2), the corpus it was run on",
-  "status": "failed",
+  "status": "V2 за A4 (постфактум); V4 пройдено",
+  "legacy_status": "failed",
+  "owner_decision": "counted with this label (owner, 19 Dec 2026, answer to question 2 of the C5 report)",
   "legacy": {
    "passed": false,
    "pooled_ratio": {

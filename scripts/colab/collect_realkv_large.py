@@ -113,6 +113,11 @@ def main() -> int:
         else:
             entry["status"] = "passed" if legacy["passed"] else "failed"
             entry["legacy"] = legacy
+            if not legacy["passed"] and legacy32 is not None and legacy32["passed"] and name == "qwen2.5-7b":
+                # owner's decision of 19 Dec 2026 (after C5): the 7B anchor is counted with this label; the planned `legacy` outcome stays in `legacy`
+                entry["legacy_status"] = "failed"
+                entry["status"] = "V2 за A4 (постфактум); V4 пройдено"
+                entry["owner_decision"] = "counted with this label (owner, 19 Dec 2026, answer to question 2 of the C5 report)"
         if legacy32 is not None:
             entry["a4_diagnostic"] = dict(status="passed" if legacy32["passed"] else "failed", **legacy32)
         status[key] = entry
