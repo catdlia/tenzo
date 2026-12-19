@@ -126,6 +126,11 @@ def convert(job, res):
            log=f"{OUT}/validation/convert_{name}.log")
     trim_log(f"{OUT}/validation/convert_{name}.log")
     res["gguf_bytes"] = os.path.getsize(gguf)
+    h = hashlib.sha256()
+    with open(gguf, "rb") as fh:
+        for blk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(blk)
+    res["gguf_sha256"] = h.hexdigest()
     # audit: tensor types, names and shapes
     sys.path.insert(0, f"{LL}/gguf-py")
     from gguf import GGUFReader

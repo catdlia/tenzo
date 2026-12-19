@@ -1,0 +1,33 @@
+{
+    "slug": "tenzo-ggmlbridge-sim-olmo2",
+    "timeout_s": 36000,
+    "gpu": false,
+    "template": "notebooks/kaggle_ggmlbridge_sim.py",
+    "dataset_sources": [],
+    "kernel_sources": [],
+    "config": {
+        "models": [
+            {
+                "name": "olmo-2-1b",
+                "repo": "allenai/OLMo-2-0425-1B",
+                "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+                "dtype": "fp32",
+                "schemes": [
+                    "ggml:f16:f16",
+                    "ggml:q4_0:f16",
+                    "ggml:f16:q4_0",
+                    "ggml:q4_0:q4_0",
+                    "ggml:q8_0:q8_0",
+                    "ggml:q4_0:f16:hada",
+                    "ggml:f16:q4_0:hada",
+                    "ggml:q4_0:q4_0:hada",
+                    "ggml:q8_0:q8_0:hada"
+                ],
+                "ids": {
+                    "en": "results/2026-12-19_ggmlbridge/ids/flores32_olmo2_en.ids",
+                    "uk": "results/2026-12-19_ggmlbridge/ids/flores32_olmo2_uk.ids"
+                }
+            }
+        ]
+    }
+}
