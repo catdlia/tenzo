@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Job for the Colab VM, task C5: llama.cpp KV-cache grid of T53 on large dense models (results/2026-12-19_realkv_large/PLAN.md).
+
+Adapted from notebooks/kaggle_realkv_run.py and notebooks/kaggle_realkv_build.py of T53 (files of T53 are not edited; this is a
+new file). It is uploaded to the VM once (`colab upload scripts/colab/job_realkv_large.py /content/job_rkl.py`) and then called as
+`colab exec -s NAME --timeout 0 --env STAGE=... --env MODEL=... -f scripts/colab/job_realkv_large.py`; long stages are started in the
+background by this same file (STAGE=bg_*) and polled with STAGE=poll.
+
+STAGE:
+  setup     clone T53 at its pin and this branch at OWN_COMMIT, clone llama.cpp at the pinned commit, pip, GPU check (EXPECT_GPU)
+  build     start the CUDA build (sm_80, flash-attention kernels of the 7 pre-registered K/V pairs) in the background
+  dl        MODEL=...: download the pinned revision and verify sha256 of every shard (background)
+  proc      MODEL=...: convert to Q8_0, V1, V4, grid, V2, clean up (background); needs `dl` and `build` finished
+  poll      status of the background jobs, disk, memory, GPU
+  pack      MODEL=...: zip the result directory to /content/out_<MODEL>.zip and print its sha256
+  smoke_on  (SMOKE=1) MODEL=smoke is a tiny model: the same code path on a CPU VM, to find bugs before the GPU is paid for
+DRY=1 only prints the commands.
+"""
+import glob
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+
+T53_REPO = "https://github.com/catdlia/tenzo.git"
+T53_COMMIT = "1f62af8daed4b266d350f15f5bd150d39b23dbdd"          # claude/2026-12-19-realkv: tools/llamacpp_score, scripts/realkv_*, tenzo.kv (legacy32)
+LLAMA_REPO, LLAMA_TAG = "https://github.com/ggml-org/llama.cpp", "v1.2.0"
+LLAMA_COMMIT = "7b923e60af99239b876f33c192b736623ab573cf"
+T53, OWN, LL, BLD, BIN = "/content/t53", "/content/own", "/content/llama.cpp", "/content/build", "/content/bin"
+HFD, GGD, OUT, TEXTS = "/content/hf", "/content/gguf", "/content/out", "/content/texts"
+SELF = "/content/job_rkl.py"
+SRC_JSON = f"{OWN}/results/2026-12-19_realkv_large/sources.json"
+DRY = os.environ.get("DRY") == "1"
+BACKEND, CPU_BACKEND = "cuda-a100", "cpu-avx2-colab"
+KV = "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0"
+FA = "f16-f16,q8_0-q8_0,q4_0-q4_0,q4_0-f16,f16-q4_0,q4_0-q8_0,q8_0-q4_0"
+T0 = time.time()
+
+H3 = "results/2026-11-24_agent2/H3"
+RK = "results/2026-12-19_realkv/ids"
+QW32 = dict(corpus="flores32", texts="windows_flores_texts.json", text_key="{lang}_text",
+            ids=dict(en=f"{H3}/flores_qwen_en.ids", uk=f"{H3}/flores_qwen_uk.ids"))
+GM32 = dict(corpus="flores32", texts="windows_flores_texts.json", text_key="{lang}_text",
+            ids=dict(en=f"{RK}/flores32_gemma-it_en.ids", uk=f"{RK}/flores32_gemma-it_uk.ids"))
+GM11 = dict(corpus="flores11", texts="flores11_texts.json", text_key="{lang}",
+            ids=dict(en=f"{RK}/flores11_gemma-it_en.ids", bg=f"{RK}/flores11_gemma-it_bg.ids"))
+MODELS = {   # `v2`: the HF reference of PLAN section 7 (device, regimes, number of windows, corpus)
+    "qwen2.5-14b": dict(bos=151643, vocab_rows=152064, corpora=[QW32], v2=dict(device="cuda", regimes=["legacy", "legacy32"], windows=4, corpus=0)),
+    "qwen2.5-32b": dict(bos=151643, vocab_rows=152064, corpora=[QW32], v2=dict(device="cpu", regimes=["legacy", "legacy32"], windows=2, corpus=0)),
+    "qwen2.5-7b": dict(bos=151643, vocab_rows=152064, corpora=[QW32], v2=dict(device="cuda", regimes=["legacy", "legacy32"], windows=4, corpus=0)),
+    "gemma-2-27b-it": dict(bos=2, vocab_rows=256000, corpora=[GM11, GM32], v2=dict(device="cpu", regimes=["legacy"], windows=2, corpus=0)),
+    "bggpt-gemma-2-27b-it-v1.0": dict(bos=2, vocab_rows=256000, corpora=[GM11, GM32], v2=dict(device="cpu", regimes=["legacy"], windows=2, corpus=0)),
+    # not a result: a tiny model through the same code path, on a CPU VM (SMOKE=1); nothing of it is kept
+    "smoke": dict(bos=151643, vocab_rows=151936, corpora=[QW32], v2=dict(device="cpu", regimes=["legacy", "legacy32"], windows=1, corpus=0),
+                  repo="Qwen/Qwen2.5-0.5B", revision=None),
+}
+ENV = dict(os.environ, PYTHONPATH=f"{T53}/python:{LL}/gguf-py", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
+for _k in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN"):   # no token is used anywhere in this task
+    ENV.pop(_k, None)
+
+
+def say(*a):
+    print(f"[{time.time() - T0:6.0f}s]", *a, flush=True)
+
+
+def sh(cmd, log=None, env=None, check=True, cwd=None, timeout=None):
+    say("+", cmd if isinstance(cmd, str) else shlex.join(cmd))
+    if DRY:
+        return 0
+    f = open(log, "a") if log else None
+    try:
+        p = subprocess.Popen(cmd, shell=isinstance(cmd, str), stdout=f or subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             errors="replace", env=dict(ENV, **(env or {})), cwd=cwd)
+        if not f:   # the kernel does not forward a child's stdout: relay it line by line
+            for line in p.stdout:
+                print(line, end="", flush=True)
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            rc = -9
+            say("TIMEOUT", timeout, "s:", cmd if isinstance(cmd, str) else shlex.join(cmd))
+    finally:
+        if f:
+            f.close()
+    if check and rc:
+        raise RuntimeError(f"exit {rc}: {cmd}")
+    return rc
+
+
+def out(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+    except FileNotFoundError:   # e.g. nvidia-smi on a CPU machine (also the laptop in DRY mode)
+        return ""
+
+
+def sources():
+    return json.load(open(SRC_JSON))["models"]
+
+
+def trim_log(path, keep=400):
+    pat = re.compile(r"llamacpp_score|flash_attn|n_ctx |n_ubatch|KV buffer|model buffer|compute buffer|offloaded|graph:|"
+                     r"print_info: (arch|n_layer|n_head|n_embd_head_k|n_vocab|vocab type|n_swa|f_attn_logit|f_final_logit)|"
+                     r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|error|ERROR|failed|out of memory")
+    if not os.path.exists(path):
+        return
+    lines = [l for l in open(path, errors="replace").read().splitlines() if pat.search(l) and "llama_graph_n_input" not in l]
+    open(path, "w").write("\n".join(lines[:keep]) + "\n")
+
+
+def background(tag, stage, **env):
+    log, done = f"/content/job_{tag}.log", f"/content/job_{tag}.done"
+    cmd = f"{shlex.quote(sys.executable)} {SELF}; echo $? > {done}"
+    say("[bg]", tag, stage, env)
+    if DRY:
+        return
+    pathlib.Path(done).unlink(missing_ok=True)
+    subprocess.Popen(["bash", "-c", cmd], env=dict(ENV, STAGE=stage, **env), stdout=open(log, "w"), stderr=subprocess.STDOUT,
+                     start_new_session=True)
+    print(f"started {tag}; poll with STAGE=poll (log {log}, marker {done})")
+
+
+# ----------------------------------------------------------------------------------------------------------- setup
+def stage_setup():
+    smi = out("nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader")
+    print("GPU:", smi or "none", "| cpus:", os.cpu_count(), "|", out("sh", "-c", "free -g | sed -n 2p"), "|", out("sh", "-c", "df -h /content | tail -1"))
+    print("tools:", {t: shutil.which(t) for t in ("nvcc", "cmake", "g++", "ninja", "git")}, "|", out("sh", "-c", "nvcc --version | tail -1"))
+    if os.environ.get("SMOKE") != "1":
+        want = os.environ.get("EXPECT_GPU", "A100-SXM4-40GB")
+        assert want in smi, f"expected {want}, got {smi!r}: stop and re-plan, do not run on another device type"
+    sh(["git", "clone", "-q", T53_REPO, T53])
+    sh(["git", "-C", T53, "checkout", "-q", T53_COMMIT])
+    sh(["git", "clone", "-q", T53_REPO, OWN])
+    sh(["git", "-C", OWN, "checkout", "-q", os.environ["OWN_COMMIT"]])
+    sh(["git", "clone", "-q", "--depth", "1", "--branch", LLAMA_TAG, LLAMA_REPO, LL])
+    sh([sys.executable, "-m", "pip", "install", "-q", "transformers==5.14.1", "accelerate", "sentencepiece", "protobuf"])
+    sh([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", T53])
+    if DRY:
+        return
+    assert out("git", "-C", T53, "rev-parse", "HEAD") == T53_COMMIT
+    assert out("git", "-C", LL, "rev-parse", "HEAD") == LLAMA_COMMIT, "llama.cpp is not the pinned commit"
+    print("T53", T53_COMMIT, "| llama.cpp", LLAMA_COMMIT, "| own", out("git", "-C", OWN, "rev-parse", "HEAD"))
+    for d in (OUT, GGD, HFD):
+        os.makedirs(d, exist_ok=True)
+
+
+# ------------------------------------------------------------------------------------------------------------ build
+def run_build():
+    smoke = os.environ.get("SMOKE") == "1"
+    flags = ["-DCMAKE_BUILD_TYPE=Release", f"-DLLAMA_CPP_DIR={LL}", "-DGGML_NATIVE=OFF", "-DGGML_AVX2=ON", "-DGGML_FMA=ON",
+             "-DGGML_F16C=ON", "-DGGML_BMI2=ON"]
+    if not smoke:
+        flags += ["-DGGML_CUDA=ON", f"-DGGML_CUDA_FA_QUANTS={FA}", "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=80"]
+    cfg = ["cmake", "-S", f"{T53}/tools/llamacpp_score", "-B", BLD]
+    extra_sets, tried = [[]], []
+    if not smoke:
+        cands = out("sh", "-c", "find / \\( -name 'libcuda.so' -o -name 'libcuda.so.1' \\) -not -path '/proc/*' 2>/dev/null").splitlines()
+        extra_sets += [[f"-DCUDA_driver_LIBRARY={c}"] for c in sorted(cands, key=lambda c: "stubs" not in c)[:2]]
+        extra_sets += [["-DGGML_CUDA_NO_VMM=ON"]]   # last resort (T53 amendment A1): only the memory-pool strategy changes
+    for extra in extra_sets:
+        shutil.rmtree(BLD, ignore_errors=True)
+        rc = subprocess.run([*cfg, *flags, *extra]).returncode
+        tried.append(dict(extra=extra, rc=rc))
+        say("configure", extra, "->", rc)
+        if rc == 0:
+            flags += extra
+            break
+    else:
+        raise SystemExit(f"cmake configure failed: {tried}")
+    sh(["cmake", "--build", BLD, "--target", "llamacpp_score", "llamacpp_tok", f"-j{min(8, os.cpu_count() or 4)}"], log="/content/build.log")
+    os.makedirs(BIN, exist_ok=True)
+    for exe in ("llamacpp_score", "llamacpp_tok"):
+        shutil.copy2(f"{BLD}/{exe}", BIN)
+    for lib in glob.glob(f"{BLD}/bin/lib*.so*"):
+        if os.path.islink(lib) and not lib.endswith(".so.1"):
+            continue
+        shutil.copy2(os.path.realpath(lib), f"{BIN}/{os.path.basename(lib)}")
+    meta = dict(configure_attempts=tried, flags=flags, nvcc=out("sh", "-c", "nvcc --version | tail -1"), gpu=out("nvidia-smi", "--query-gpu=name", "--format=csv,noheader"),
+                cpu=[l for l in out("lscpu").splitlines() if "Model name" in l], files={f: os.path.getsize(f"{BIN}/{f}") for f in sorted(os.listdir(BIN))},
+                ldd=out("ldd", f"{BIN}/llamacpp_score").splitlines(), elapsed_s=round(time.time() - T0, 1), t53=T53_COMMIT, llama=LLAMA_COMMIT)
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(meta, open(f"{OUT}/build_meta.json", "w"), indent=1)
+    trim_log("/content/build.log", 200)
+    say("build done", meta["files"])
+
+
+# ------------------------------------------------------------------------------------------------------- download
+def model_repo(key):
+    m = MODELS[key]
+    if "repo" in m:
+        return m["repo"], m["revision"], None
+    s = sources()[key]
+    return s["repo"], s["revision"], s["shards"]
+
+
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while chunk := f.read(16 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_dl(key):
+    from huggingface_hub import snapshot_download
+
+    repo, rev, shards = model_repo(key)
+    local = f"{HFD}/{key}"
+    t = time.time()
+    snapshot_download(repo, revision=rev, local_dir=local, allow_patterns=["*.safetensors", "*.json", "tokenizer.model", "*.txt"])
+    say("downloaded", repo, rev, f"{time.time() - t:.0f}s", "| disk:", out("sh", "-c", "df -h /content | tail -1"))
+    files = sorted(glob.glob(f"{local}/*.safetensors"))
+    t = time.time()
+    with ThreadPoolExecutor(6) as ex:
+        got = dict(zip([os.path.basename(f) for f in files], ex.map(sha256_file, files)))
+    res = dict(repo=repo, revision=rev, sha256_computed=got, sha256_seconds=round(time.time() - t, 1))
+    if shards:
+        bad = [k for k, v in shards.items() if got.get(k) != v["sha256"]]
+        res["sha256_match_hub"] = not bad and set(got) == set(shards)
+        assert res["sha256_match_hub"], f"sha256 differs from the Hub's lfs oid: {bad or sorted(set(got) ^ set(shards))}"
+    os.makedirs(f"{OUT}/{key}", exist_ok=True)
+    json.dump(res, open(f"{OUT}/{key}/download.json", "w"), indent=1)
+    say("sha256 verified for", len(got), "shards", f"{res['sha256_seconds']}s")
+
+
+# ------------------------------------------------------------------------------------------------------- pipeline
+def score_cmd(gguf, name, backend, out_dir, corpus, kv, ngl, threads, max_windows=0):
+    cmd = [f"{BIN}/llamacpp_score", "--model", gguf, "--name", name, "--wtype", "Q8_0", "--backend", backend, "--out", out_dir,
+           "--kv", kv, "--threads", str(threads), "--n-gpu-layers", str(ngl)]
+    for lang, path in corpus["ids"].items():
+        cmd += ["--ids", f"{lang}={T53}/{path}"]
+    if max_windows:
+        cmd += ["--max-windows", str(max_windows)]
+    return cmd
+
+
+def offload_status(log):
+    m = re.findall(r"offloaded (\d+)/(\d+) layers", open(log, errors="replace").read()) if os.path.exists(log) else []
+    return dict(offloaded=[int(m[-1][0]), int(m[-1][1])] if m else None, all_on_gpu=bool(m) and m[-1][0] == m[-1][1])
+
+
+def run_proc(key):
+    m, name = MODELS[key], key
+    smoke = key == "smoke"
+    d = f"{OUT}/{name}"
+    os.makedirs(f"{d}/validation", exist_ok=True)
+    hf, gguf = f"{HFD}/{name}", f"{GGD}/{name}-q8_0.gguf"
+    meta = dict(name=name, t53_commit=T53_COMMIT, llama_commit=LLAMA_COMMIT, own_commit=out("git", "-C", OWN, "rev-parse", "HEAD"), backend=BACKEND,
+                gpu=out("nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"), kv=KV, steps={}, started=time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+    if os.path.exists(f"{d}/download.json"):
+        meta["download"] = json.load(open(f"{d}/download.json"))
+
+    def save():
+        json.dump(meta, open(f"{d}/meta.json", "w"), indent=1)
+
+    def step(label):
+        meta["steps"][label] = dict(t0=time.time())
+        say("STEP", label)
+        save()
+
+    def done(label, **kw):
+        s = meta["steps"][label]
+        s.update(seconds=round(time.time() - s.pop("t0"), 1), **kw)
+        save()
+
+    try:
+        # 1. conversion by the pinned commit of convert_hf_to_gguf.py, then the tensor audit (as in T53)
+        step("convert")
+        sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", hf, "--outtype", "q8_0", "--outfile", gguf], log=f"{d}/validation/convert.log")
+        trim_log(f"{d}/validation/convert.log")
+        sys.path.insert(0, f"{LL}/gguf-py")
+        from gguf import GGUFReader
+
+        rd = GGUFReader(gguf)
+        types, sig = {}, hashlib.sha256()
+        for t in rd.tensors:
+            types[t.tensor_type.name] = types.get(t.tensor_type.name, 0) + 1
+            sig.update(f"{t.name}|{t.tensor_type.name}|{list(map(int, t.shape))}\n".encode())
+        done("convert", gguf_bytes=os.path.getsize(gguf), audit=dict(n_tensors=len(rd.tensors), types=types, tensor_signature_sha256=sig.hexdigest()))
+        # 2. V1: vocabulary of the GGUF against the HF tokenizer, on every corpus of the model (stops the model if it fails)
+        step("v1")
+        v1 = {}
+        for c in m["corpora"]:
+            o = f"{d}/validation/v1_{c['corpus']}.json"
+            cmd = [sys.executable, f"{T53}/scripts/realkv_v1_tokens.py", "--gguf", gguf, "--tokenizer", f"{hf}/tokenizer.json", "--bos", str(m["bos"]),
+                   "--tok-bin", f"{BIN}/llamacpp_tok", "--texts", f"{TEXTS}/{c['texts']}", "--text-key", c["text_key"],
+                   "--hf-vocab-rows", str(m["vocab_rows"]), "--scratch", f"/tmp/v1_{name}", "--out", o]
+            for lang, path in c["ids"].items():
+                cmd += ["--ids", f"{lang}={T53}/{path}"]
+            rc = sh(cmd, log=f"{d}/validation/v1_{c['corpus']}.log", env=dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}"), check=False)
+            v1[c["corpus"]] = dict(rc=rc)
+        done("v1", result=v1)
+        assert not any(v["rc"] for v in v1.values()), "V1 failed: the GGUF vocabulary is not the HF one"
+        envg = dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}")
+        envc = dict(envg, CUDA_VISIBLE_DEVICES="")
+        threads_cpu = os.cpu_count() or 4
+        # 3. V4: CUDA against the CPU path of the same binary, f16/f16, windows 0-1 of the first corpus
+        c0 = m["corpora"][0]
+        langs0 = ",".join(c0["ids"])
+        if not smoke:
+            step("v4")
+            vd = f"{d}/validation/v4"
+            sh(score_cmd(gguf, name, BACKEND, f"{vd}/{name}.cuda", c0, "f16/f16", 999, 4, 2), log=f"{vd}.cuda.log", env=envg)
+            trim_log(f"{vd}.cuda.log")
+            off = offload_status(f"{vd}.cuda.log")
+            meta["offload"] = off
+            save()
+            assert off["all_on_gpu"], f"not all layers on the GPU: {off} -> skip the model (no partial offload)"
+            rc = sh(score_cmd(gguf, name, CPU_BACKEND, f"{vd}/{name}.cpu", c0, "f16/f16", 0, threads_cpu, 2), log=f"{vd}.cpu.log", env=envc,
+                    check=False, timeout=1500)
+            trim_log(f"{vd}.cpu.log")
+            if rc == 0:
+                sh([sys.executable, f"{T53}/scripts/realkv_v2_compare.py", "--a", f"{vd}/{name}.cuda/f16_f16", "--b", f"{vd}/{name}.cpu/f16_f16",
+                    "--langs", langs0, "--windows", "0-1", "--lo", "0.99", "--hi", "1.01", "--label",
+                    f"V4 {name}: CUDA f16/f16 against the CPU path (avx2) on the same machine", "--out", f"{d}/validation/v4.json"], check=False)
+            done("v4", cpu_rc=rc, passed=json.load(open(f"{d}/validation/v4.json")).get("passed") if os.path.exists(f"{d}/validation/v4.json") else None)
+        # 4. the grid (stops the model if everything does not fit on the GPU)
+        for c in m["corpora"]:
+            step(f"grid_{c['corpus']}")
+            gd = f"{d}/scores/{c['corpus']}/{name}.{BACKEND}.q8_0"
+            os.makedirs(gd, exist_ok=True)
+            if smoke:
+                sh(score_cmd(gguf, name, CPU_BACKEND, gd, c, "f16/f16,q4_0/q4_0", 0, threads_cpu, 2), log=f"{gd}/run.log", env=envc)
+            else:
+                sh(score_cmd(gguf, name, BACKEND, gd, c, KV, 999, 4), log=f"{gd}/run.log", env=envg)
+            trim_log(f"{gd}/run.log")
+            done(f"grid_{c['corpus']}", offload=offload_status(f"{gd}/run.log"))
+        # GGUF is not needed any more
+        if os.path.exists(gguf):
+            os.remove(gguf)
+        # 5. V2: the HF reference on the CPU or the GPU (PLAN section 7), after the grid so that a slow reference cannot cost the grid
+        v2 = m["v2"]
+        c2 = m["corpora"][v2["corpus"]]
+        langs2 = ",".join(c2["ids"])
+        for regime in v2["regimes"]:
+            step(f"v2_{regime}")
+            hd = f"{d}/validation/hf_ref/{regime}"
+            os.makedirs(hd, exist_ok=True)
+            cmd = [sys.executable, "-m", "tenzo.kv.cli", "--model", hf, "--name", name, "--device", v2["device"], "--dtype", regime, "--threads",
+                   str(os.cpu_count() or 4), "--schemes", "fp", "--out", hd, "--max-windows", str(v2["windows"]), "--chunk", "2"]
+            for lang, path in c2["ids"].items():
+                cmd += ["--ids", f"{lang}={T53}/{path}"]
+            rc = sh(cmd, log=f"{hd}/run.log", check=False, timeout=2400)
+            if rc == 0:
+                grid_dir = f"{d}/scores/{c2['corpus']}/{name}.{BACKEND}.q8_0/f16_f16"
+                sh([sys.executable, f"{T53}/scripts/realkv_v2_compare.py", "--a", grid_dir, "--b", f"{hd}/fp", "--langs", langs2, "--windows",
+                    f"0-{v2['windows'] - 1}", "--lo", "0.99", "--hi", "1.01", "--label", f"V2 {name}: llama.cpp {BACKEND} f16/f16 Q8_0 against HF {regime} ({v2['device']})",
+                    "--out", f"{d}/validation/v2_{regime}.json"], check=False)
+            trim_log(f"{hd}/run.log", 80)
+            done(f"v2_{regime}", rc=rc, device=v2["device"], windows=v2["windows"])
+        meta["finished"] = True
+    except Exception:  # noqa: BLE001
+        meta["error"] = traceback.format_exc()[-3000:]
+        say("ERROR", meta["error"])
+        raise
+    finally:
+        if os.path.exists(gguf):
+            os.remove(gguf)
+        meta["ended"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+        save()
+
+
+# ------------------------------------------------------------------------------------------------ control stages
+def stage_poll():
+    for log in sorted(glob.glob("/content/job_*.log")):
+        tag = os.path.basename(log)[4:-4]
+        done = f"/content/job_{tag}.done"
+        print(f"== {tag}: " + (f"FINISHED exit={open(done).read().strip()}" if os.path.exists(done) else "running"))
+        print("".join(open(log, errors="replace").readlines()[-5:]), end="")
+    sh("df -h /content | tail -1; free -g | sed -n 2p; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader", check=False)
+
+
+def stage_pack():
+    key = os.environ["MODEL"]
+    z = f"/content/out_{key}.zip"
+    sh(["zip", "-qr", z, key], cwd=OUT)
+    if os.path.exists(f"{OUT}/build_meta.json"):
+        sh(["zip", "-qj", z, f"{OUT}/build_meta.json"])
+    if not DRY:
+        print("sha256", sha256_file(z), os.path.getsize(z), "bytes")
+
+
+STAGES = dict(setup=stage_setup, build=lambda: background("build", "bg_build"), poll=stage_poll, pack=stage_pack,
+              dl=lambda: background(f"dl_{os.environ['MODEL']}", "bg_dl", MODEL=os.environ["MODEL"]),
+              proc=lambda: background(f"proc_{os.environ['MODEL']}", "bg_proc", MODEL=os.environ["MODEL"]),
+              bg_build=run_build, bg_dl=lambda: run_dl(os.environ["MODEL"]), bg_proc=lambda: run_proc(os.environ["MODEL"]))
+
+if __name__ == "__main__":
+    stage = os.environ.get("STAGE", "")
+    if stage not in STAGES:
+        raise SystemExit(f"set STAGE to one of {sorted(STAGES)}")
+    STAGES[stage]()
