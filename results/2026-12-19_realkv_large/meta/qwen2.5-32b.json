@@ -1,0 +1,93 @@
+{
+ "name": "qwen2.5-32b",
+ "t53_commit": "1f62af8daed4b266d350f15f5bd150d39b23dbdd",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "own_commit": "9480a7880b9cae0259e19f02dc4a6cc583a5e216",
+ "backend": "cuda-a100",
+ "gpu": "NVIDIA A100-SXM4-40GB, 580.82.07",
+ "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+ "steps": {
+  "convert": {
+   "seconds": 806.6,
+   "gguf_bytes": 34820884576,
+   "audit": {
+    "n_tensors": 771,
+    "types": {
+     "Q8_0": 450,
+     "F32": 321
+    },
+    "tensor_signature_sha256": "98ca801f5b012bc508969a8353e0658d57a62e441cdf41a0c31619301181ce43"
+   }
+  },
+  "v1": {
+   "seconds": 5.9,
+   "result": {
+    "flores32": {
+     "rc": 0
+    }
+   }
+  },
+  "v4": {
+   "seconds": 407.1,
+   "cpu_rc": 0,
+   "passed": true
+  },
+  "grid_flores32": {
+   "seconds": 215.8,
+   "offload": {
+    "offloaded": [
+     65,
+     65
+    ],
+    "all_on_gpu": true
+   }
+  },
+  "v2_legacy": {
+   "seconds": 811.0,
+   "rc": 0,
+   "device": "cpu",
+   "windows": 2
+  },
+  "v2_legacy32": {
+   "seconds": 621.6,
+   "rc": 0,
+   "device": "cpu",
+   "windows": 2
+  }
+ },
+ "started": "2026-12-19 02:17:20 UTC",
+ "download": {
+  "repo": "Qwen/Qwen2.5-32B",
+  "revision": "1818d35814b8319459f4bd55ed1ac8709630f003",
+  "sha256_computed": {
+   "model-00001-of-00017.safetensors": "c569737aa83e2e4fcc6a1ca9d33941008bc9e7571cb5816646bbb57a17ecaf62",
+   "model-00002-of-00017.safetensors": "cc884500edb17d9eda00ce41ba97775f1f0ab3bbf33d17256f8c647cdb4be952",
+   "model-00003-of-00017.safetensors": "e03d773a356510d40d38f25d1d36179feeff7b14a92dea3e11913820d9a37b9c",
+   "model-00004-of-00017.safetensors": "fa15074d9d26f4a9fb98e63bd3e1ca3437ca0e3de016d815c548341b9561ea45",
+   "model-00005-of-00017.safetensors": "b0a022b584cab2278b488c5ed49e7e12cbd79ef4a6bf108fc22df056fae2e79d",
+   "model-00006-of-00017.safetensors": "a18d92eb21c30e887ec52d6105094607b393e56adace973470877cc5ffa14f14",
+   "model-00007-of-00017.safetensors": "810803fe0312a192fedb8f2028143357df963149ba2a430b971b6c10f7606b50",
+   "model-00008-of-00017.safetensors": "b896e75cb3b4d2cee8bf1de2ffb52e41d706afc597a8f7d83c5b1682e6b8c003",
+   "model-00009-of-00017.safetensors": "273fc11a86b09ae342c9beb6441022b2a4c60333305332d21b6e894460c0bd2b",
+   "model-00010-of-00017.safetensors": "39d890c08b9200ce0001e7cefd9367f65662675432fccc08def619b96659714e",
+   "model-00011-of-00017.safetensors": "054170d4fb6f0b2c2a4522c092d3fe382294db4676250be2c1d2c03acf269fa6",
+   "model-00012-of-00017.safetensors": "866a2697d65ccf7c55e885433fd43e210ea05df7f6f557b016a536f26eed84ac",
+   "model-00013-of-00017.safetensors": "b013155496808ff156c3a41e0bfa30608213d1f627d14703ef84fac04e0c2412",
+   "model-00014-of-00017.safetensors": "3a71915970636dc19252e7c31229cf8747234bc9c3c79e0470154f43d519fb80",
+   "model-00015-of-00017.safetensors": "88d5f13f8ebcfcb447bde163addab2032a5b9d6335a1d0194728e56990cfe077",
+   "model-00016-of-00017.safetensors": "f99af3960f7f2fa195b40ccb1b5851be08c4191cacd64e1fb8bcf5e818160f25",
+   "model-00017-of-00017.safetensors": "8af67ca1cd45025ca8311da7972e83a6975c6ad7d936863b51278cdf6d25782e"
+  },
+  "sha256_seconds": 191.7,
+  "sha256_match_hub": true
+ },
+ "offload": {
+  "offloaded": [
+   65,
+   65
+  ],
+  "all_on_gpu": true
+ },
+ "finished": true,
+ "ended": "2026-12-19 03:05:08 UTC"
+}

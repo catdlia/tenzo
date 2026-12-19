@@ -20,5 +20,26 @@
    },
    "evidence": "v2_legacy32.json"
   }
+ },
+ "qwen2.5-32b.cuda-a100.q8_0": {
+  "rule": "[0.99, 1.01], HF legacy reference (T53 amendment A2), the corpus it was run on",
+  "status": "passed",
+  "legacy": {
+   "passed": true,
+   "pooled_ratio": {
+    "en": 0.99911,
+    "uk": 1.00004
+   },
+   "evidence": "v2_legacy.json"
+  },
+  "a4_diagnostic": {
+   "status": "passed",
+   "passed": true,
+   "pooled_ratio": {
+    "en": 1.00094,
+    "uk": 1.00097
+   },
+   "evidence": "v2_legacy32.json"
+  }
  }
 }
