@@ -7,7 +7,7 @@
 
 - Працювати **лише** у worktree `~/CLionProjects/tenzo-kvlib`, гілка `claude/2026-12-19-ggmlbridge`. **Кожну** Bash-команду починати з `cd ~/CLionProjects/tenzo-kvlib &&` (cwd поза worktree «залипає»).
 - Не чіпати: основне дерево (`~/CLionProjects/untitled`), `master`, `experimental`, `recovery`, `agent2/*`, `claude/2026-12-19-colab`, `claude/2026-12-20-e13` (лише `git show`), Raspberry Pi, `paper/`, `results/FINAL_STATUS.md`, Kaggle-ядра й файли інших агентів (colab, survey, e13).
-- **Коміти без жодної AI-атрибуції** (ні `Co-Authored-By`, ні «Generated with…»). Не комітити: `.claude/`, `CLAUDE.md`, `PROJECT.md`, `ORIGINAL_REQUEST.md`, `TENZO_WORKPLAN*`, `.env` (не читати), файли > 5 МБ, ваги/GGUF, сирий текст FLORES/NTREX/Belebele. У закомічених файлах — без домашніх шляхів (`/home/illia` → `~`), IP, імен хостів, токенів.
+- **Коміти без жодної AI-атрибуції** (ні `Co-Authored-By`, ні «Generated with…»). Не комітити: `.claude/`, `CLAUDE.md`, `PROJECT.md`, `ORIGINAL_REQUEST.md`, `TENZO_WORKPLAN*`, `.env` (не читати), файли > 5 МБ, ваги/GGUF, сирий текст FLORES/NTREX/Belebele. У закомічених файлах — без домашніх шляхів (домашній каталог → `~`), IP, імен хостів, токенів.
 - Ноут: `MemAvailable ≥ MemoryMax + 2 ГБ`; `systemd-run --user --scope -p MemoryMax=… -p MemorySwapMax=0`; **один важкий процес за раз**; ≥ 5 ГБ вільного диска; батарея < 25 % на батареї → закомітити, оновити звіт, чекати; **нічого не видаляти на ноуті, окрім своїх тимчасових файлів; зупиняти лише свої процеси за PID**.
 - Kaggle: перед кожним push дивитись стан **усіх** ядер акаунта; виходи — лише у каталог-скретч поза репозиторієм; **не більше одного GPU-ядра моє водночас**; ліміт акаунта — **2 batch-GPU-сесії, у черзі теж рахуються** (помилка push «Maximum batch GPU session count of 2 reached» = слота немає; чужі ядра не чіпати). Бюджет: пп. 4 + 7 разом ≤ 4 GPU-год (за часом сесії ядра, як у таблиці T53 §6). Токени Kaggle/HF не друкувати й не комітити.
 - Передреєстрація: поправка до плану — **окремим комітом, запушеним ДО даних**, яких стосується; поправка після відомого провалу це каже; час брати з `date`.
@@ -32,7 +32,7 @@
 Закомічено й запушено (гілка `claude/2026-12-19-ggmlbridge`): `PLAN.md` B-A5/B-A6; ids (`ids/`, OLMo і 6 мов Qwen); скрипти `ggmlbridge_rotation_table.py`, `ggmlbridge_olmo_w1.py`, `ggmlbridge_e13_csv.py`, `ggmlbridge_make_ids.py`, `ggmlbridge_laptop_queue.sh` (цей коміт); Kaggle-шаблони й job-файли (`notebooks/kaggle_ggmlbridge_{rotoff,sim,e13}.py`, `notebooks/kaggle_jobs/ggmlbridge_{rotoff_pair,sim_olmo2,hfref_qwen3b,e13_qwen3b}.json`); V1 OLMo (`validation/v1_olmo-2-1b_flores32.json`); симулятор OLMo (`sim/olmo-2-1b.cpu.fp32/`, `sim/kernel_meta_sim_olmo2.json`); HF fp32-еталон 3B (`e13_s/qwen2.5-3b.cuda.q8_0/hfref_fp32/`); erratum E1; історія релізу; таблиця рішень у `BRIDGE_REPORT.md`.
 
 **Не закомічено (лежить у worktree, неповне або ще пишеться):**
-- `results/2026-12-19_ggmlbridge/engine_olmo2/olmo-2-1b.cpu.q8_0/` — rot on, **повне** (10 файлів `*_{en,uk}.txt` + `run.log`); закомітити разом із rot off, коли блок завершиться (можна й раніше — це готові дані).
+- (`engine_olmo2/olmo-2-1b.cpu.q8_0/` — rot on, повне, **закомічено 18:3x** окремо: журнал показує `n_rot_k` = 128 для `q4_0` K, 0 для f16 K, 4 рядки `rotation buffer`, жодного `force disabled`.)
 - `.../engine_olmo2/olmo-2-1b.cpu.q8_0.norot/` — **іде** (rot off); `.../olmo-2-1b.cpu.q8_0.det/` — ще не почато.
 - `e13_s/qwen2.5-0.5b.cpu.q8_0/` та `validation/v1_qwen2.5-0.5b_flores32x8.json` — ще не почато.
 - Зміна `scripts/ggmlbridge_e13_csv.py` (читання `run_*.log`) — закомітити з наступним блоком.
@@ -103,7 +103,7 @@ cd ~/CLionProjects/tenzo-kvlib && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scr
 
 ## 6. Що лишилося зробити (по черзі)
 
-1. Дочекатись OLMo rot off й det → **закомітити** `engine_olmo2/` (з журналами, у яких `/home/illia` замінено на `~`) → запустити `ggmlbridge_olmo_w1.py` → закомітити `w1_olmo2.json`.
+1. Дочекатись OLMo rot off й det → **закомітити** `engine_olmo2/` (з журналами, у яких домашній шлях замінено на `~`) → запустити `ggmlbridge_olmo_w1.py` → закомітити `w1_olmo2.json`.
 2. Дочекатись `rotoff-pair` → скопіювати вихід, гейти G1–G4, `analyze_realkv.py` (rot off) → закомітити `rotoff/` → оновити таблицю on/off.
 3. Коли `rotoff-pair` завершено й є слот — push `ggmlbridge_e13_qwen3b.json`; GPU-години п. 4 + п. 7 ≤ 4.
 4. Сітка 0.5B: `ggmlbridge_e13_csv.py --model qwen2.5-0.5b`; коміт готових груп (повні `main7`/`el` по режимах), неповні не комітити.
