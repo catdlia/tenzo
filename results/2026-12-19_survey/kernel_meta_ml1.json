@@ -1,0 +1,716 @@
+{
+ "config": {
+  "commit": "a270bf57a60cf18e8b04807bd9bfb2047488e822",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "qwen3-8b-base-nobos",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_qwen3_nobos_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "mistral-7b-v0.3",
+    "repo": "mistralai/Mistral-7B-v0.3",
+    "ignore_patterns": [
+     "consolidated.safetensors"
+    ],
+    "bos": 1,
+    "vocab_rows": 32768,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 36,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_mistral3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_mistral3_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_mistral3_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_mistral3_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_mistral3_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_mistral3_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "olmo-2-1124-7b",
+    "repo": "allenai/OLMo-2-1124-7B",
+    "bos": 100257,
+    "vocab_rows": 100352,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 48,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_olmo2_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_olmo2_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_olmo2_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_olmo2_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_olmo2_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_olmo2_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    },
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_llama3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_llama3_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_llama3_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_llama3_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_llama3_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_llama3_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "eurollm-9b-instruct",
+    "repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b",
+     "model-00002-of-00004.safetensors": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d",
+     "model-00003-of-00004.safetensors": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5",
+     "model-00004-of-00004.safetensors": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    },
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 40,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_eurollm9_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_eurollm9_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_eurollm9_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_eurollm9_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_eurollm9_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_eurollm9_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-trilm-1.5b",
+    "repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 15,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_spectra_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_spectra_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_spectra_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_spectra_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_spectra_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-floatlm-1.5b",
+    "repo": "SpectraSuite/FloatLM_1.5B",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 15,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_spectra_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_spectra_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_spectra_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_spectra_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_spectra_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-trilm-2.4b",
+    "repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 15,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_spectra_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_spectra_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_spectra_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_spectra_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_spectra_de.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-floatlm-2.4b",
+    "repo": "SpectraSuite/FloatLM_2.4B",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 15,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "corpora": [
+     {
+      "corpus": "flores11",
+      "texts": "flores11_texts.json",
+      "text_key": "{lang}",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores11_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores11_spectra_uk.ids",
+       "bg": "results/2026-12-19_survey/ids/flores11_spectra_bg.ids",
+       "pl": "results/2026-12-19_survey/ids/flores11_spectra_pl.ids",
+       "cs": "results/2026-12-19_survey/ids/flores11_spectra_cs.ids",
+       "de": "results/2026-12-19_survey/ids/flores11_spectra_de.ids"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "results": {
+  "qwen3-8b-base-nobos": {
+   "gpu": "0",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8709525792,
+     "gguf_sha256": "643fe899a57c1681a5412e125331b2497d2b3c67b830c17cd1866dc08a0bc668",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q8_0": 254,
+       "F32": 145
+      },
+      "tensor_signature_sha256": "5cd5bf951c66c9d33a02eb5cb8f31f6afe33a70a709e2b40bece55a57a6f9b5a"
+     },
+     "grid_s": {
+      "flores11": 1296.2
+     },
+     "elapsed_s": 1319.6,
+     "done": true
+    }
+   },
+   "hf_repo": "Qwen/Qwen3-8B-Base",
+   "hf_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 3996250744
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 3993160032
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 3959604768
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 3187841392
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 1244659840
+    }
+   },
+   "convert_f16_s": 221.7,
+   "f16_gguf_bytes": 16388043712,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 48, \"detok_equal_after_one_leading_space\": 48, \"detok_equals_source_text\": 48, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 2276.0
+  },
+  "olmo-2-1124-7b": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 7759901280,
+     "gguf_sha256": "ada0bee35ddd29ae5aa8f95035dee7790d3385f3e80673e9ba9b5b9fc08c8c77",
+     "audit": {
+      "n_tensors": 355,
+      "types": {
+       "Q8_0": 226,
+       "F32": 129
+      },
+      "tensor_signature_sha256": "c4d6f1076afaf7a78e58c47df57de558f0f78e70db40fa0a883aebd2730ae5b4"
+     },
+     "grid_s": {
+      "flores11": 1062.2
+     },
+     "elapsed_s": 1154.0,
+     "done": true
+    }
+   },
+   "hf_repo": "allenai/OLMo-2-1124-7B",
+   "hf_revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+   "hf_shards": {
+    "model-00001-of-00006.safetensors": {
+     "bytes": 4949546184
+    },
+    "model-00002-of-00006.safetensors": {
+     "bytes": 4991622816
+    },
+    "model-00003-of-00006.safetensors": {
+     "bytes": 4924546896
+    },
+    "model-00004-of-00006.safetensors": {
+     "bytes": 4857404928
+    },
+    "model-00005-of-00006.safetensors": {
+     "bytes": 4857404928
+    },
+    "model-00006-of-00006.safetensors": {
+     "bytes": 4613984792
+    }
+   },
+   "convert_f16_s": 201.7,
+   "f16_gguf_bytes": 14601852992,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 48, \"detok_equal_after_one_leading_space\": 48, \"detok_equals_source_text\": 48, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1627.6
+  },
+  "llama-3.1-8b": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8540776160,
+     "gguf_sha256": "b9f97f8c01a4551565e7484929b994e022ca6bcd541db8effbe12f54d8a11b06",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q8_0": 226,
+       "F32": 66
+      },
+      "tensor_signature_sha256": "29db52045680f33b7f832159361ab84ccfb32aa99e45c32787fcec03ea6fdd46"
+     },
+     "grid_s": {
+      "flores11": 950.3
+     },
+     "elapsed_s": 975.6,
+     "done": true
+    }
+   },
+   "hf_repo": "unsloth/Meta-Llama-3.1-8B",
+   "hf_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4976698672,
+     "sha256": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4999802720,
+     "sha256": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4915916176,
+     "sha256": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1168138808,
+     "sha256": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   },
+   "convert_f16_s": 174.9,
+   "f16_gguf_bytes": 16068891296,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 46, \"detok_equal_after_one_leading_space\": 46, \"detok_equals_source_text\": 46, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1493.1
+  },
+  "mistral-7b-v0.3": {
+   "gpu": "0",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 7702569888,
+     "gguf_sha256": "a584dfb0602b9b7116576349214429ceec3f878a05ef7d8e5f6a14fed1232882",
+     "audit": {
+      "n_tensors": 291,
+      "types": {
+       "Q8_0": 226,
+       "F32": 65
+      },
+      "tensor_signature_sha256": "b77d9c365d9b9f50d12393895c381b51540ebb2322175827aaf1dd306156267c"
+     },
+     "grid_s": {
+      "flores11": 668.8
+     },
+     "elapsed_s": 686.5,
+     "done": true
+    }
+   },
+   "hf_repo": "mistralai/Mistral-7B-v0.3",
+   "hf_revision": "caa1feb0e54d415e2df31207e5f4e273e33509b1",
+   "hf_shards": {
+    "model-00001-of-00003.safetensors": {
+     "bytes": 4949453792
+    },
+    "model-00002-of-00003.safetensors": {
+     "bytes": 4999819336
+    },
+    "model-00003-of-00003.safetensors": {
+     "bytes": 4546807800
+    }
+   },
+   "convert_f16_s": 188.1,
+   "f16_gguf_bytes": 14497337216,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "leading_space\": 48, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 48, \"detok_equal_after_one_leading_space\": 48, \"detok_equals_source_text\": 48, \"detok_raw_exact\": 0, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1105.4
+  },
+  "spectra-trilm-2.4b": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "80730dbc3aa93ac262c2348b053402856d6edd9df4a9cd1a20a1ec08c550153f",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores11": 480.4
+     },
+     "elapsed_s": 500.0,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+   "hf_revision": "f7f0523855503e83f90d6f0e0f79daa61fabe8d1",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 42.8,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 46, \"detok_equal_after_one_leading_space\": 46, \"detok_equals_source_text\": 46, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 609.3
+  },
+  "eurollm-9b-instruct": {
+   "gpu": "0",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 9728455200,
+     "gguf_sha256": "1a98f674a85a2ad5629ed525c2292adb4c4cabb05211db8cca03964e0275b87e",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q8_0": 296,
+       "F32": 85
+      },
+      "tensor_signature_sha256": "63eeb462f30251bfe1a13bf60121f8da5de45ac383d1c4569174979d760f7048"
+     },
+     "grid_s": {
+      "flores11": 902.8
+     },
+     "elapsed_s": 946.2,
+     "done": true
+    }
+   },
+   "hf_repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+   "hf_revision": "0143ff1d1114705534f5494d319c20ad39e2b871",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4991396632,
+     "sha256": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4983059672,
+     "sha256": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999836776,
+     "sha256": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 3330390280,
+     "sha256": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    }
+   },
+   "convert_f16_s": 207.3,
+   "f16_gguf_bytes": 18308421568,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 48, \"detok_equal_after_one_leading_space\": 48, \"detok_equals_source_text\": 48, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1501.9
+  },
+  "spectra-floatlm-2.4b": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "44f16474e9023411af0b6ad131e35c324b929974c6213b1f32007710532bc561",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores11": 493.1
+     },
+     "elapsed_s": 513.9,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/FloatLM_2.4B",
+   "hf_revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 48.2,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 46, \"detok_equal_after_one_leading_space\": 46, \"detok_equals_source_text\": 46, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 842.3
+  },
+  "spectra-trilm-1.5b": {
+   "gpu": "0",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "1bbf2f1ec2341ba0cf4d33e814fb7511b58ab00f3d2bab96499562c4dd56da0f",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "grid_s": {
+      "flores11": 295.2
+     },
+     "elapsed_s": 314.8,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+   "hf_revision": "444d5b303d78ff34be544d5a7d0e7c7bd2545fbe",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "convert_f16_s": 32.4,
+   "f16_gguf_bytes": 3032571136,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 46, \"detok_equal_after_one_leading_space\": 46, \"detok_equals_source_text\": 46, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 388.2
+  },
+  "spectra-floatlm-1.5b": {
+   "gpu": "0",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "803edec23f0dd88104f7238bfbb8d5b1a44ed112a1e4eaea42874f9d89272e56",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "grid_s": {
+      "flores11": 295.8
+     },
+     "elapsed_s": 315.1,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/FloatLM_1.5B",
+   "hf_revision": "54b6956ab3c24136c42a9551a3d3c0ef2846ff94",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "convert_f16_s": 22.3,
+   "f16_gguf_bytes": 3032571136,
+   "v1": {
+    "flores11": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"6f47a0752c90f17c\"}, \"de\": {\"windows\": 48, \"ids_file_equals_hf_encode\": 48, \"detok_exact\": 46, \"detok_equal_after_one_leading_space\": 46, \"detok_equals_source_text\": 46, \"detok_raw_exact\": 48, \"detok_raw_equal_after_one_leading_space\": 48, \"detok_raw_equals_source_text\": 48, \"tokenize_equal_windows\": 48, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"23976f83867d877b\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 362.5
+  }
+ },
+ "elapsed_s": 5659.0
+}

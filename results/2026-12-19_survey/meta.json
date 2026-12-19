@@ -76,9 +76,32 @@
     "spectra-floatlm-2.4b"
    ],
    "notes": "All 6 Phase(a) models passed V1 & V2-lite (CUDA0). Also ran hf_v2_probe on lapa-llm/lapa-v0.1.2-instruct (win 0-1)."
+  },
+  {
+   "slug": "catdlia/tenzo-survey-ml1",
+   "type": "gpu_t4x2",
+   "commit": "a270bf57a60cf18e8b04807bd9bfb2047488e822",
+   "elapsed_s": 5659.0,
+   "gpu_session_hours": 1.5719,
+   "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+   ],
+   "completed_models": [
+    "qwen3-8b-base-nobos",
+    "olmo-2-1124-7b",
+    "llama-3.1-8b",
+    "mistral-7b-v0.3",
+    "spectra-trilm-2.4b",
+    "eurollm-9b-instruct",
+    "spectra-floatlm-2.4b",
+    "spectra-trilm-1.5b",
+    "spectra-floatlm-1.5b"
+   ],
+   "notes": "Phase(v) flores11 (en, uk, bg, pl, cs, de) Q8_0 across 9 models; all passed V1 (48/48 all 6 langs) with bit-identical Q8_0 GGUF sha256s to core1/core1b/core3."
   }
  ],
- "total_gpu_session_hours": 5.0322,
+ "total_gpu_session_hours": 6.6041,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
