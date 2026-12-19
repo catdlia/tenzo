@@ -69,8 +69,9 @@
     ]
    },
    {
-    "name": "lapa-v0.1.2-instruct",
-    "repo": "lapa-llm/lapa-v0.1.2-instruct",
+    "name": "lapa-12b-pt",
+    "repo": "lapa-llm/lapa-12b-pt",
+    "tokenizer_model_from": "lapa-llm/lapa-v0.1.2-instruct",
     "bos": 2,
     "vocab_rows": 262208,
     "gpu": "0,1",

@@ -388,6 +388,9 @@ def run_job(job):
             env = dict(ENVLIB, CUDA_VISIBLE_DEVICES=gpu_spec) if MODE == "cuda" else dict(ENVLIB, CUDA_VISIBLE_DEVICES="")
 
             for c in job["corpora"]:
+                if c.get("weights") and wu not in [w.upper() for w in c["weights"]]:
+                    continue
+                c_kv = c.get("kv", kv_str)
                 d = f"{OUT}/scores/{c['corpus']}/{name}.{backend_tag}.{wl}"
                 os.makedirs(d, exist_ok=True)
                 lg = f"{d}/run.log"
@@ -396,9 +399,9 @@ def run_job(job):
                 def invoke_score(cur_env, cur_split):
                     if MODE == "cuda" and "," in cur_env.get("CUDA_VISIBLE_DEVICES", ""):
                         with MULTI_GPU_LOCK:
-                            return sh(score_cmd(gguf, name, wu, backend_tag, d, c["ids"], kv_str, ngl, threads, cur_split),
+                            return sh(score_cmd(gguf, name, wu, backend_tag, d, c["ids"], c_kv, ngl, threads, cur_split),
                                       log=lg, env=cur_env, check=False)
-                    return sh(score_cmd(gguf, name, wu, backend_tag, d, c["ids"], kv_str, ngl, threads, cur_split),
+                    return sh(score_cmd(gguf, name, wu, backend_tag, d, c["ids"], c_kv, ngl, threads, cur_split),
                               log=lg, env=cur_env, check=False)
 
                 rc = invoke_score(env, split_mode)

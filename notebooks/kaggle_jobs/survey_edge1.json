@@ -113,6 +113,35 @@
       }
      }
     ]
+   },
+   {
+    "name": "eurollm-9b-instruct",
+    "repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b",
+     "model-00002-of-00004.safetensors": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d",
+     "model-00003-of-00004.safetensors": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5",
+     "model-00004-of-00004.safetensors": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    },
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "0,1",
+    "split_mode": "layer",
+    "allow_f16_oom_skip": true,
+    "weights": ["F16", "Q3_K_M"],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_eurollm9_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_eurollm9_uk.ids"
+      }
+     }
+    ]
    }
   ]
  }

@@ -75,20 +75,34 @@
     ]
    },
    {
-    "name": "lapa-v0.1.2-instruct",
-    "repo": "lapa-llm/lapa-v0.1.2-instruct",
+    "name": "lapa-12b-pt",
+    "repo": "lapa-llm/lapa-12b-pt",
+    "tokenizer_model_from": "lapa-llm/lapa-v0.1.2-instruct",
     "bos": 2,
     "vocab_rows": 262208,
     "gpu": "0",
     "split_mode": "none",
     "allow_2gpu_fallback": true,
-    "weights": ["Q8_0"],
+    "weights": ["Q8_0", "Q4_K_M"],
     "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+    "v2_lite_ppl_bounds": [2.0, 50.0, 2.0, 500.0],
     "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_lapa_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_lapa_uk.ids"
+      }
+     },
      {
       "corpus": "flores11",
       "texts": "flores11_texts.json",
       "text_key": "{lang}",
+      "weights": ["Q8_0"],
+      "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
       "ids": {
        "en": "results/2026-12-19_survey/ids/flores11_lapa_en.ids",
        "uk": "results/2026-12-19_survey/ids/flores11_lapa_uk.ids",

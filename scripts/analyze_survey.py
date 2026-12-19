@@ -41,6 +41,7 @@ KV_ELEMS = {
     "gemma-3-12b-it": 48 * 8 * 256,
     "mamaylm-gemma-3-12b-it-v1.0": 48 * 8 * 256,
     "lapa-v0.1.2-instruct": 48 * 8 * 256,
+    "lapa-12b-pt": 48 * 8 * 256,
     "eurollm-9b-instruct": 42 * 8 * 128,
     "spectra-trilm-1.5b": 24 * 32 * 64,
     "spectra-floatlm-1.5b": 24 * 32 * 64,
@@ -54,6 +55,7 @@ ARCH_CLASS = {
     "gemma-3-12b-it": "qk_norm",
     "mamaylm-gemma-3-12b-it-v1.0": "qk_norm",
     "lapa-v0.1.2-instruct": "qk_norm",
+    "lapa-12b-pt": "qk_norm",
     "llama-3.1-8b": "no_bias_no_qknorm",
     "mistral-7b-v0.3": "no_bias_no_qknorm",
     "eurollm-9b-instruct": "no_bias_no_qknorm",
@@ -425,7 +427,7 @@ def main() -> int:
         report["P12f"].append(out)
 
     # Descriptive Gemma-3 / MamayLM v1.0 / Lapa triplet
-    for m in ("gemma-3-12b-it", "mamaylm-gemma-3-12b-it-v1.0", "lapa-v0.1.2-instruct"):
+    for m in ("gemma-3-12b-it", "mamaylm-gemma-3-12b-it-v1.0", "lapa-12b-pt", "lapa-v0.1.2-instruct"):
         for w in ("q8_0", "q4_k_m", "q3_k_m"):
             rk = f"flores32/uk/{m}.cuda.{w}"
             if rk in runs_stats and ("q4_0", "q4_0") in runs_stats[rk]:

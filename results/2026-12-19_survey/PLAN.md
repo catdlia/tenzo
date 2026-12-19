@@ -129,3 +129,14 @@ Committed **before** scoring `qwen3-8b-base-nobos`, Phase (в) (`ml1`), and Phas
 - **Rule:**
   1. Keep `core1` `qwen3-8b-base` (`bos = 151643`) unchanged as the pre-registered primary run, annotated with the HF-verified `<|endoftext|>` BOS finding.
   2. Add a clean native no-BOS sensitivity arm `qwen3-8b-base-nobos` (`bos = -1`, using raw HF token IDs `flores{32,11}_qwen3_nobos_*.ids` matching `add_special_tokens=False` and validated via `survey_v1_tokens.py --bos -1`) on FLORES-32 (`Q8_0` & `Q4_K_M`, scheduled in `survey_core3.json`), and run `ml1` (Phase в) and `edge1` (Phase б) on `qwen3-8b-base-nobos` so cross-lingual and edge-weight results are free of `<|endoftext|>` prefix poisoning.
+
+# Amendment A3 (2026-12-19): Substitute `lapa-12b-pt` after HF-verified V2-lite failure of `lapa-v0.1.2-instruct`; extend Phase (в)/(б) to `eurollm-9b-instruct` and Spectra
+
+Committed **before** running `ml1`, `ml2`, `edge1`, or `edge2`.
+
+- **Diagnostic evidence (`validation/hf_v2_probe_lapa-v0.1.2-instruct.json`, windows 0–1):**
+  - `lapa-llm/lapa-v0.1.2-instruct` (`hf_revision: 10116908ee519a816cfcb4b4e90668ba8e0710a8`) passed V1 (`32/32` `detok_raw`) in `core2` but failed V2-lite (`Q8_0` EN PPL `75.56` > 50, UK PPL `779.63` > 500; `Q4_K_M` EN `70.86`, UK `936.24`).
+  - Native HF PyTorch `bfloat16` (`AutoModelForImageTextToText`, `hf_v2_probe` in `core3`, windows 0–1) produces **EN PPL = `133.64`** (`nll = 1590.93`, 325 tokens) and **UK PPL = `1752.30`** (`nll = 2658.85`, 356 tokens; win 0 `487.65`, win 1 `6120.24`), matching `llama.cpp` `bf16→Q8_0` CUDA (`130.78` / `1723.78`, `f16/f16`) and CPU (`132.84` / `1742.98`). Thus the high raw-prose PPL is intrinsic to the SFT checkpoint rather than a GGUF conversion/scorer bug. `lapa-v0.1.2-instruct` scores remain permanently excluded.
+- **Rules:**
+  1. Register `lapa-12b-pt` (`lapa-llm/lapa-12b-pt`, ungated, license `gemma`, `sha: b8687549c90a72be2fca579664d3c6e0117b8c8d`, `Gemma3ForConditionalGeneration` with QK-norm and no QKV bias, `vocab_rows = 262208`, `bos = 2`, byte-identical `tokenizer.json` sha256 `8332e5faa6f7b459e807033e1be87ec09697b04524bc01f5961a98ce8224d5d1` to `lapa-v0.1.2-instruct`) as the clean base substitute. It reuses `flores{32,11}_lapa_*.ids` and borrows `tokenizer.model` from `lapa-llm/lapa-v0.1.2-instruct` solely for `convert_hf_to_gguf.py` packing, subject to passing full V1 and V2-lite (`EN PPL ∈ [2.0, 50.0]`, `UK PPL ∈ [2.0, 500.0]`). On passing, `lapa-12b-pt` enters P12a, P12c, P12d, P12e, and the descriptive Gemma-3 triplet alongside `gemma-3-12b-it` and `mamaylm-gemma-3-12b-it-v1.0`.
+  2. Extend Phase (в) (`flores11` 6-language `Q8_0` slice in `ml1`) to include `eurollm-9b-instruct` and all 4 Spectra models (`spectra-{trilm,floatlm}-{1.5b,2.4b}`), and extend Phase (б) (`F16`/`Q3_K_M` edge weights in `edge1`) to include `eurollm-9b-instruct`.

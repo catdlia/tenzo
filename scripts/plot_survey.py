@@ -20,6 +20,7 @@ ARCH = {
     "gemma-3-12b-it": "qk_norm",
     "mamaylm-gemma-3-12b-it-v1.0": "qk_norm",
     "lapa-v0.1.2-instruct": "qk_norm",
+    "lapa-12b-pt": "qk_norm",
     "llama-3.1-8b": "no_bias_no_qknorm",
     "mistral-7b-v0.3": "no_bias_no_qknorm",
     "eurollm-9b-instruct": "no_bias_no_qknorm",
