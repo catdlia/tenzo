@@ -115,3 +115,24 @@ Every timed item is valid **iff ALL hold**:
   - **Retry limit (per A2 rule):** `--max-attempts 2` (at most **1 retry** per item; if still invalid, record and proceed to next item).
 - **Non-interference & outputs:** Appends new `d16384_abba5..8` items to `~/tenzo-bench/results/pi_llamacpp/raw/`, `b1_summary.csv`, and `rpi_telemetry.csv` without modifying or removing existing `d0_*`, `d4096_*`, `d16384_abba1..4`, or `rss/` outputs. Separate lockfile `$BASE/.pi_llamacpp_a2.lock` and PID file `PID_A2`.
 - **Claims constraint:** Strictly speed and memory only — **zero quality claims** are derived from A2 runs, and any item failing gates is excluded from medians and CIs.
+
+---
+
+## 7. Amendment A3 (`2026-12-19`, pre-registered BEFORE A3 runs): Cost of Hadamard Attention Rotation at `d = 16384`
+
+- **Scope & motivation:** `llama.cpp` (`7b923e60af99239b876f33c192b736623ab573cf`) enables Hadamard attention rotation by default on quantized K/V caches (`src/llama-kv-cache.cpp:302-345`; PR `#21038`). Amendment A3 measures **strictly descriptively** how much wall-clock speed (`pp`, `tg`) and active Peak RSS the default rotation costs on `rpi4` by rerunning `q8_0/q4_0` and `q4_0/q4_0` at `d = 16384` with `LLAMA_ATTN_ROT_DISABLE=1` (`rot_off`) and comparing against the completed A1/A2 `rot_on` measurements. **Zero quality claims** are derived from A3.
+- **Untimed `-v` probe confirmation ([rot_disable_probe.txt](rot_disable_probe.txt)):**
+  - Default env (`rot_on`), both `q8_0/q4_0` and `q4_0/q4_0`: `flash_attn = enabled`, `n_rot_k = 128`, `n_rot_v = 64` (no disable notice).
+  - `LLAMA_ATTN_ROT_DISABLE=1` (`rot_off`), both `q8_0/q4_0` and `q4_0/q4_0`: `llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)`, `n_rot_k = 0`, `n_rot_v = 0`.
+- **Symmetric 4-item ABBA queue (`-r 2` per item, `4` timed samples per config, `LLAMA_ATTN_ROT_DISABLE=1` exported before each run; NO `-v` flag during timed runs):**
+  1. `d16384_norot_abba1_q8_0_q4_0` (`-r 2`)
+  2. `d16384_norot_abba2_q4_0_q4_0` (`-r 2`)
+  3. `d16384_norot_abba3_q4_0_q4_0` (`-r 2`)
+  4. `d16384_norot_abba4_q8_0_q4_0` (`-r 2`)
+- **Time estimate from completed A1/A2 `d = 16384` runs:** `q8_0/q4_0` `2614–2652 s` (`43.6–44.2 min`) and `q4_0/q4_0` `2720–2785 s` (`45.3–46.4 min`) with `rot_on`; expected `rot_off` total including cooldowns `~44–48 min/item × 4 ≈ 3.0–3.2 h`.
+- **Identical hardware, build, model, flags, and gates:**
+  - Same `rpi4` host, same `llama-bench` build (`v1.2.0`, `7b923e60af99239b876f33c192b736623ab573cf`), same GGUF (`Qwen/Qwen2.5-1.5B-Instruct-GGUF`, `qwen2.5-1.5b-instruct-q8_0.gguf`, `sha256: d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8`).
+  - Same flags: `-t 4 -fa 1 -p 128 -n 64 -d 16384 -r 2 -o json`, wrapped with `/usr/bin/time -v` for active Peak RSS.
+  - Same `scripts/b1_idle_runner.sh` gates: `freq_min >= 2083.08 MHz`, `throttled == 0x0`, `temp <= 55.0 °C` pre-item & `< 80.0 °C` peak, `foreign_cpu < 0.05` (dedicated session cgroup), `Δpswpin == 0`, `Δpswpout == 0`, `--max-attempts 2`.
+- **Non-interference & outputs:** Isolated remote directory `~/tenzo-bench/results/pi_llamacpp_a3/` (separate lockfile `$BASE/.pi_llamacpp_a3.lock`, PID file `PID_A3`), synced to `results/2026-12-19_pi_llamacpp/rpi_run_a3/`. Existing A1/A2 artifacts (`kv_speed_raw.csv`, `kv_speed_summary.csv`, `kv_rss.csv`, `speed_kv.md`) are NOT modified. Analysis script `scripts/analyze_pi_llamacpp_a3_rot.py` outputs `rot_cost_raw.csv`, `rot_cost_summary.csv`, and `rot_cost.md`.
+- **Claims constraint:** Strictly descriptive speed & Peak RSS comparison of `rot_on` (A1/A2) vs `rot_off` (A3) on `rpi4` — zero quality claims; invalid items excluded from medians and CIs; note `rot_on` and `rot_off` ran in separate chronological sessions (both gated identically at `2147.50 MHz`, `throttled=0x0`).

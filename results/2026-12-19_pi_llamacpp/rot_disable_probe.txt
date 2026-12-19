@@ -1,0 +1,43 @@
+date=2026-12-19T16:32:10+02:00
+llama_cpp_commit=7b923e60af99239b876f33c192b736623ab573cf
+gguf_sha256=d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+=== PROBE env=default ctk=q8_0 ctv=q4_0 ===
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     2.84 MiB
+llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     2.84 MiB
+llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+=== PROBE env=default ctk=q4_0 ctv=q4_0 ===
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     1.97 MiB
+llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     1.97 MiB
+llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 128
+=== PROBE env=norot ctk=q8_0 ctv=q4_0 ===
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     2.84 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     2.84 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+=== PROBE env=norot ctk=q4_0 ctv=q4_0 ===
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     1.97 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+llama_context: flash_attn            = enabled
+llama_kv_cache:        CPU KV buffer size =     1.97 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
