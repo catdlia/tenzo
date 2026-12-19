@@ -1,0 +1,48 @@
+{
+ "name": "eurollm-1.7b",
+ "schemes": [
+  "ggml:f16:f16",
+  "ggml:q4_0:f16:hada:norm",
+  "ggml:f16:q4_0:hada",
+  "ggml:q4_0:q4_0:hada:norm",
+  "ggml:q8_0:q8_0:hada:norm",
+  "ggml:q8_0:f16:hada:norm"
+ ],
+ "commit": "1aa75150dd3dc0f77c924fb3b4bc66ba7ac9ed72",
+ "info": {
+  "model": "~/tenzo-refs/hf/eurollm-1.7b",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 6,
+  "torch": "2.13.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.5.1",
+  "tf32": false
+ },
+ "bos": [
+  1
+ ],
+ "ids": {
+  "en": {
+   "file": "flores_eurollm_en.ids",
+   "sha256": "de7a14ea0e683f86e68238c558a2d29201f5036929ee17567cc031cd7c78d998",
+   "windows": 32,
+   "scored_tokens": 6299
+  },
+  "uk": {
+   "file": "flores_eurollm_uk.ids",
+   "sha256": "2c6f9e46d50a7fab69f0c77494023452784f4de91b4d7d1fa520788a444f3359",
+   "windows": 32,
+   "scored_tokens": 9297
+  }
+ },
+ "max_windows": 0,
+ "elapsed_s": 2343.6
+}

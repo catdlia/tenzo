@@ -1,0 +1,63 @@
+[tenzo.kv] loading /home/illia/tenzo-refs/hf/eurollm-1.7b regime=legacy32 device=cpu device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 61204.20it/s]
+[run] eurollm-1.7b ggml:f16:f16 en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:f16:f16 en   8/32 t=37s
+  eurollm-1.7b ggml:f16:f16 en  16/32 t=75s
+  eurollm-1.7b ggml:f16:f16 en  24/32 t=115s
+  eurollm-1.7b ggml:f16:f16 en  32/32 t=154s
+[run] eurollm-1.7b ggml:f16:f16 uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:f16:f16 uk   8/32 t=211s
+  eurollm-1.7b ggml:f16:f16 uk  16/32 t=266s
+  eurollm-1.7b ggml:f16:f16 uk  24/32 t=322s
+  eurollm-1.7b ggml:f16:f16 uk  32/32 t=378s
+[run] eurollm-1.7b ggml:q4_0:f16:hada:norm en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q4_0:f16:hada:norm en   8/32 t=417s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm en  16/32 t=456s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm en  24/32 t=497s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm en  32/32 t=536s
+[run] eurollm-1.7b ggml:q4_0:f16:hada:norm uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q4_0:f16:hada:norm uk   8/32 t=593s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm uk  16/32 t=649s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm uk  24/32 t=706s
+  eurollm-1.7b ggml:q4_0:f16:hada:norm uk  32/32 t=762s
+[run] eurollm-1.7b ggml:f16:q4_0:hada en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:f16:q4_0:hada en   8/32 t=802s
+  eurollm-1.7b ggml:f16:q4_0:hada en  16/32 t=841s
+  eurollm-1.7b ggml:f16:q4_0:hada en  24/32 t=882s
+  eurollm-1.7b ggml:f16:q4_0:hada en  32/32 t=921s
+[run] eurollm-1.7b ggml:f16:q4_0:hada uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:f16:q4_0:hada uk   8/32 t=977s
+  eurollm-1.7b ggml:f16:q4_0:hada uk  16/32 t=1033s
+  eurollm-1.7b ggml:f16:q4_0:hada uk  24/32 t=1091s
+  eurollm-1.7b ggml:f16:q4_0:hada uk  32/32 t=1150s
+[run] eurollm-1.7b ggml:q4_0:q4_0:hada:norm en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm en   8/32 t=1191s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm en  16/32 t=1233s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm en  24/32 t=1277s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm en  32/32 t=1323s
+[run] eurollm-1.7b ggml:q4_0:q4_0:hada:norm uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm uk   8/32 t=1385s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm uk  16/32 t=1442s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm uk  24/32 t=1501s
+  eurollm-1.7b ggml:q4_0:q4_0:hada:norm uk  32/32 t=1560s
+[run] eurollm-1.7b ggml:q8_0:q8_0:hada:norm en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm en   8/32 t=1600s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm en  16/32 t=1640s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm en  24/32 t=1681s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm en  32/32 t=1721s
+[run] eurollm-1.7b ggml:q8_0:q8_0:hada:norm uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm uk   8/32 t=1778s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm uk  16/32 t=1835s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm uk  24/32 t=1893s
+  eurollm-1.7b ggml:q8_0:q8_0:hada:norm uk  32/32 t=1952s
+[run] eurollm-1.7b ggml:q8_0:f16:hada:norm en: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q8_0:f16:hada:norm en   8/32 t=1993s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm en  16/32 t=2034s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm en  24/32 t=2076s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm en  32/32 t=2115s
+[run] eurollm-1.7b ggml:q8_0:f16:hada:norm uk: 32 windows (chunk=8)
+  eurollm-1.7b ggml:q8_0:f16:hada:norm uk   8/32 t=2171s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm uk  16/32 t=2227s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm uk  24/32 t=2284s
+  eurollm-1.7b ggml:q8_0:f16:hada:norm uk  32/32 t=2342s
+[tenzo.kv] done eurollm-1.7b in 2343.6s
