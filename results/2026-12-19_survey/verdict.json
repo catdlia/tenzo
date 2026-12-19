@@ -78,6 +78,44 @@
     "q5_1_q5_1"
    ]
   },
+  "flores32/uk/lapa-12b-pt.cuda.q4_k_m": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q4_k_m",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
+  "flores32/uk/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0",
+    "q5_1_q5_1"
+   ]
+  },
   "flores32/uk/llama-3.1-8b.cuda.q4_k_m": {
    "corpus": "flores32",
    "language": "uk",
@@ -725,6 +763,156 @@
     "q8_0_q4_0"
    ]
   },
+  "flores11/uk/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "uk",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/bg/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "bg",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/pl/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "pl",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/cs/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "cs",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/de/gemma-3-12b-it.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "de",
+   "model": "gemma-3-12b-it",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/uk/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "uk",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/bg/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "bg",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/pl/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "pl",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/cs/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "cs",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/de/lapa-12b-pt.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "de",
+   "model": "lapa-12b-pt",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
   "flores11/uk/llama-3.1-8b.cuda.q8_0": {
    "corpus": "flores11",
    "language": "uk",
@@ -792,6 +980,81 @@
    "backend": "cuda",
    "wtype": "q8_0",
    "arch": "no_bias_no_qknorm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "uk",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/bg/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "bg",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/pl/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "pl",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/cs/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "cs",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
+   "v2_status": "passed",
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q8_0_q4_0"
+   ]
+  },
+  "flores11/de/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
+   "corpus": "flores11",
+   "language": "de",
+   "model": "mamaylm-gemma-3-12b-it-v1.0",
+   "backend": "cuda",
+   "wtype": "q8_0",
+   "arch": "qk_norm",
    "v2_status": "passed",
    "configs": [
     "f16_f16",
@@ -1345,6 +1608,24 @@
     ]
    }
   },
+  "flores32/uk/lapa-12b-pt.cuda.q8_0": {
+   "q4_0_f16": {
+    "verdict": "confirmed",
+    "rel_en_pp": 0.14835722605327237,
+    "rel_en_ci": [
+     -0.005596161806434233,
+     0.2926095353058618
+    ]
+   },
+   "q4_0_q4_0": {
+    "verdict": "confirmed",
+    "rel_en_pp": 0.23407918670762723,
+    "rel_en_ci": [
+     0.10643467988191656,
+     0.36714711669390915
+    ]
+   }
+  },
   "flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0": {
    "q4_0_f16": {
     "verdict": "confirmed",
@@ -1489,6 +1770,14 @@
    "R_ci": [
     -0.06785935812384446,
     0.1310298015255777
+   ]
+  },
+  "flores32/uk/lapa-12b-pt.cuda.q8_0": {
+   "verdict": "confirmed",
+   "R_pp": 0.013621821022653267,
+   "R_ci": [
+    -0.02359797666904005,
+    0.05040887411365477
    ]
   },
   "flores32/uk/llama-3.1-8b.cuda.q8_0": {
@@ -1673,6 +1962,26 @@
     "interaction_I_ci": [
      -0.13085151352441857,
      0.9877558894383763
+    ]
+   }
+  },
+  "lapa-12b-pt.cuda": {
+   "verdict": "inconclusive",
+   "R_q4km": -0.08436266200997232,
+   "R_q8": 0.0669584933801779,
+   "delta_R_q4km_minus_q8": -0.15132115539015023,
+   "delta_R_ci": [
+    -0.4792709150929529,
+    0.1920647987960912
+   ],
+   "descriptive_shared_baseline_q8_f16": {
+    "R_w_only": 0.07323102619293201,
+    "R_kv_only": 0.0669584933801779,
+    "R_both": -0.011459178390574656,
+    "interaction_I_pp": -0.15164869796368458,
+    "interaction_I_ci": [
+     -0.4807765413620863,
+     0.1935380297975577
     ]
    }
   },
@@ -2114,6 +2423,42 @@
    "R_ci": [
     -0.0409041098634307,
     0.4813012461432306
+   ]
+  },
+  {
+   "model": "lapa-12b-pt",
+   "wtype": "q8_0",
+   "v2_status": "passed",
+   "phi_uk": 1.051773892378204,
+   "kappa_uk": 1.1562723901323173,
+   "kappa_ci": [
+    1.129511296484488,
+    1.18473599521961
+   ],
+   "rel_en_pp": 0.23407918670762723,
+   "rel_uk_pp": 0.3010376800878051,
+   "R_pp": 0.0669584933801779,
+   "R_ci": [
+    -0.09896795689915337,
+    0.23497740392215544
+   ]
+  },
+  {
+   "model": "lapa-12b-pt",
+   "wtype": "q4_k_m",
+   "v2_status": "passed",
+   "phi_uk": 1.051773892378204,
+   "kappa_uk": 1.1571144662037187,
+   "kappa_ci": [
+    1.1301372981370983,
+    1.1861841918812914
+   ],
+   "rel_en_pp": 0.2765279724877178,
+   "rel_uk_pp": 0.1921653104777455,
+   "R_pp": -0.08436266200997232,
+   "R_ci": [
+    -0.35030184374787127,
+    0.20306539055689835
    ]
   }
  ],
