@@ -18,7 +18,8 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 RUN = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "results/2026-12-19_ggmlbridge")
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
-GROUPS = {"engine": ("#257de0", "o", "llama.cpp, T53 (V2 passed)"), "simulator": ("#f47230", "s", "tenzo.kv simulator (ggml schemes)"), "survey": ("#00b894", "D", "llama.cpp, survey branch (V2-lite)")}
+GROUPS = {"engine": ("#257de0", "o", "llama.cpp, T53, engine rotation on (V2 passed)"), "simulator": ("#f47230", "s", "tenzo.kv simulator (ggml schemes)"),
+          "survey": ("#00b894", "D", "llama.cpp, survey branch, rotation on (V2-lite)"), "engine_norot": ("#7a4fc4", "^", "llama.cpp, rotation off (LLAMA_ATTN_ROT_DISABLE=1, this bridge)")}
 plt.rcParams.update({"font.size": 8.5, "text.color": INK, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2, "axes.edgecolor": "#bdbdbd", "axes.linewidth": 0.8})
 
 
@@ -33,7 +34,7 @@ def main() -> int:
         ax.spines[s].set_visible(False)
     ax.axhline(0, color="#bdbdbd", lw=0.8)
     for r in rows:
-        col, mk, _ = GROUPS.get(r["role"], GROUPS["engine"])
+        col, mk, _ = GROUPS[r["role"]]
         x, y, lo, hi = float(r["rel_en_pp"]), float(r["R_pp"]), float(r["R_lo"]), float(r["R_hi"])
         ax.errorbar(x, y, yerr=[[y - lo], [hi - y]], fmt=mk, color=col, ms=5.5, mec="white", mew=0.8, elinewidth=0.9, capsize=0, zorder=3, alpha=0.95)
     ax.set_xlabel("rel_EN = NLL increase on EN vs the same engine's f16/f16, pp (symlog)")

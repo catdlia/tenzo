@@ -51,11 +51,11 @@ def main():
             md.append(f"| {r['model']} | {tag}: `{sch}` | {f(r['rel_en_pp'])} [{f(r['rel_en_lo'])}, {f(r['rel_en_hi'])}] | {f(r['rel_uk_pp'])} [{f(r['rel_uk_lo'])}, {f(r['rel_uk_hi'])}] | {f(r['R_pp'])} [{f(r['R_lo'])}, {f(r['R_hi'])}] | {r['status']} | {r['w1']} |")
     md.append("\n## Двигун: обертання ввімкнене (T53) і вимкнене (`LLAMA_ATTN_ROT_DISABLE=1`), той самий пристрій і ваги\n")
     rot = v["engine_rotation_on_off"]
-    md.append("| модель | K/V | rel EN, % (on → off) | rel UK, % (on → off) | R, п.п. (on → off) | off/on, EN | off/on, UK |\n|---|---|---|---|---|---|---|")
+    md.append("| модель | K/V | rel EN, % (on → off) | rel UK, % (on → off) | R, п.п. (on → off) | off/on, EN | off/on, UK |\n|---|---|---|---|---|---|---|")  # ratio only where rel(on) >= 0.5 pp (below that it is noise)
     for model, t in rot.items():
         for x in t["rows"]:
             o, p = x["on"], x["off"]
-            md.append(f"| {model} (`{t['on_set']}`) | {x['config']} | {f(o['rel_en_pp'])} [{f(o['rel_en_lo'])}, {f(o['rel_en_hi'])}] → {f(p['rel_en_pp'])} [{f(p['rel_en_lo'])}, {f(p['rel_en_hi'])}] | {f(o['rel_uk_pp'])} → {f(p['rel_uk_pp'])} | {f(o['R_pp'])} → {f(p['R_pp'])} | {f(x['ratio_off_over_on_rel_en'], 2, False)} | {f(x['ratio_off_over_on_rel_uk'], 2, False)} |")
+            md.append(f"| {model} (`{t['on_set']}`) | {x['config']} | {f(o['rel_en_pp'])} [{f(o['rel_en_lo'])}, {f(o['rel_en_hi'])}] → {f(p['rel_en_pp'])} [{f(p['rel_en_lo'])}, {f(p['rel_en_hi'])}] | {f(o['rel_uk_pp'])} → {f(p['rel_uk_pp'])} | {f(o['R_pp'])} → {f(p['R_pp'])} | {f(x['ratio_off_over_on_rel_en'], 2, False) if abs(o['rel_en_pp']) >= 0.5 else '—'} | {f(x['ratio_off_over_on_rel_uk'], 2, False) if abs(o['rel_uk_pp']) >= 0.5 else '—'} |")
     md.append("\nЗбіг бази `f16/f16` (без квантизованого кешу) між наборами on і off: " + "; ".join(f"{m}: " + ", ".join(f"{lg.upper()} max |ΔNLL вікна| = {x['max_abs_dNLL_window']:.2g}, lp ідентичні = {x['identical_lp']}" for lg, x in t["base_replicate"].items() if x) for m, t in rot.items()) + "\n")
     md.append("## Правила\n")
     for k in ("M1", "M1h"):

@@ -1,0 +1,20 @@
+{
+    "slug": "tenzo-ggmlbridge-kstats-h",
+    "timeout_s": 10800,
+    "gpu": false,
+    "template": "notebooks/kaggle_ggmlbridge_kstats.py",
+    "dataset_sources": [],
+    "kernel_sources": [],
+    "config": {
+        "models": [
+            {
+                "name": "qwen2.5-1.5b",
+                "repo": "Qwen/Qwen2.5-1.5B",
+                "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+                "dtype": "legacy32",
+                "ids": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+                "windows": 8
+            }
+        ]
+    }
+}

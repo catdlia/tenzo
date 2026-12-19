@@ -1,0 +1,1004 @@
+{
+ "qwen2.5-1.5b": {
+  "attempt1": {
+   "primary": {
+    "engine_set": "qwen2.5-1.5b.cpu.f16",
+    "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+    "complete": true,
+    "cells": [
+     {
+      "config": "q4_0/f16",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:f16",
+      "rel_engine_pp": 139.27763155611535,
+      "rel_sim_pp": 165.52548186336,
+      "delta": 0.10408629690109861,
+      "delta_ci": [
+       0.08396781907537473,
+       0.12531013426948695
+      ],
+      "tau": 0.02,
+      "within": false
+     },
+     {
+      "config": "q4_0/f16",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:f16",
+      "rel_engine_pp": 179.39679736329586,
+      "rel_sim_pp": 174.79922584647937,
+      "delta": -0.016592241014651288,
+      "delta_ci": [
+       -0.03129611012303557,
+       -0.0019833876232279845
+      ],
+      "tau": 0.02,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": 0.07972128692653276,
+      "rel_sim_pp": 0.28218735180588567,
+      "delta": 0.0020210042434571796,
+      "delta_ci": [
+       0.00044314904504580096,
+       0.003824696278621424
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": 0.33143250009121217,
+      "rel_sim_pp": 0.605064706495556,
+      "delta": 0.002723570673869099,
+      "delta_ci": [
+       0.0003873199896989199,
+       0.005063804847842657
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:q4_0",
+      "rel_engine_pp": 141.2777093941541,
+      "rel_sim_pp": 165.6107811301253,
+      "delta": 0.09608341716703372,
+      "delta_ci": [
+       0.07122884969390327,
+       0.12077607188250496
+      ],
+      "tau": 0.02,
+      "within": false
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:q4_0",
+      "rel_engine_pp": 180.49513960392136,
+      "rel_sim_pp": 174.97650031952702,
+      "delta": -0.01987075656568771,
+      "delta_ci": [
+       -0.03400388646357641,
+       -0.005410722331823954
+      ],
+      "tau": 0.02,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q8_0:q8_0",
+      "rel_engine_pp": 0.02037850965905758,
+      "rel_sim_pp": -0.015953766466192502,
+      "delta": -0.0003633147273771441,
+      "delta_ci": [
+       -0.0013867922228704107,
+       0.0006746349081544179
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q8_0:q8_0",
+      "rel_engine_pp": 0.344428927041785,
+      "rel_sim_pp": 0.33504651479376757,
+      "delta": -9.350644588039178e-05,
+      "delta_ci": [
+       -0.001838433216206997,
+       0.0016874247855728655
+      ],
+      "tau": 0.005,
+      "within": true
+     }
+    ],
+    "passes": false,
+    "max_abs_delta": 0.10408629690109861
+   },
+   "secondary": {
+    "engine_set": "qwen2.5-1.5b.cpu.q8_0",
+    "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+    "complete": true,
+    "cells": [
+     {
+      "config": "q4_0/f16",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:f16",
+      "rel_engine_pp": 138.0667965604857,
+      "rel_sim_pp": 165.52548186336,
+      "delta": 0.10915952085138125,
+      "delta_ci": [
+       0.08868672346985663,
+       0.13013094662412802
+      ],
+      "tau": 0.02,
+      "within": false
+     },
+     {
+      "config": "q4_0/f16",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:f16",
+      "rel_engine_pp": 178.81036654865014,
+      "rel_sim_pp": 174.79922584647937,
+      "delta": -0.014491117746078697,
+      "delta_ci": [
+       -0.028676713133708637,
+       -0.0005802212013284802
+      ],
+      "tau": 0.02,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": -0.0036950264751095447,
+      "rel_sim_pp": 0.28218735180588567,
+      "delta": 0.002854850454760185,
+      "delta_ci": [
+       0.0011035103222759891,
+       0.00488669029018097
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": 0.2205364374079547,
+      "rel_sim_pp": 0.605064706495556,
+      "delta": 0.0038294792777411168,
+      "delta_ci": [
+       0.001454378757199787,
+       0.006119043733230669
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:q4_0",
+      "rel_engine_pp": 138.94641651641186,
+      "rel_sim_pp": 165.6107811301253,
+      "delta": 0.10579268026372002,
+      "delta_ci": [
+       0.0848433462765004,
+       0.1279683780427543
+      ],
+      "tau": 0.02,
+      "within": false
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:q4_0",
+      "rel_engine_pp": 178.5306405090067,
+      "rel_sim_pp": 174.97650031952702,
+      "delta": -0.012842432464915232,
+      "delta_ci": [
+       -0.024456068018990897,
+       -0.000564940215884651
+      ],
+      "tau": 0.02,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q8_0:q8_0",
+      "rel_engine_pp": 0.03449872903545645,
+      "rel_sim_pp": -0.015953766466192502,
+      "delta": -0.0005044781880709751,
+      "delta_ci": [
+       -0.0016943411653691206,
+       0.0006529650328929858
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q8_0:q8_0",
+      "rel_engine_pp": 0.27112436248677624,
+      "rel_sim_pp": 0.33504651479376757,
+      "delta": 0.000637290011477591,
+      "delta_ci": [
+       -0.0012440382583249158,
+       0.0026423512210043145
+      ],
+      "tau": 0.005,
+      "within": true
+     }
+    ],
+    "passes": false,
+    "max_abs_delta": 0.10915952085138125
+   }
+  },
+  "attempt2": {
+   "armH": {
+    "primary": {
+     "engine_set": "qwen2.5-1.5b.cpu.f16",
+     "sim_dir": "qwen2.5-1.5b.cpu.legacy32.hada",
+     "complete": true,
+     "cells": [
+      {
+       "config": "q4_0/f16",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:f16:hada",
+       "rel_engine_pp": 139.27763155611535,
+       "rel_sim_pp": 139.33643771829725,
+       "delta": 0.0002457352019215042,
+       "delta_ci": [
+        -0.000974660417741427,
+        0.001487000274008176
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/f16",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:f16:hada",
+       "rel_engine_pp": 179.39679736329586,
+       "rel_sim_pp": 179.4542924643993,
+       "delta": 0.00020576179362552516,
+       "delta_ci": [
+        -0.0005740182360048418,
+        0.0009161807714180457
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": 0.07972128692653276,
+       "rel_sim_pp": 0.0767007269053726,
+       "delta": -3.018199457203248e-05,
+       "delta_ci": [
+        -0.0005265633847732515,
+        0.00047975979573098036
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": 0.33143250009121217,
+       "rel_sim_pp": 0.33332452482575925,
+       "delta": 1.8857568839238028e-05,
+       "delta_ci": [
+        -0.000312069258726599,
+        0.00035897886212289876
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:q4_0:hada",
+       "rel_engine_pp": 141.2777093941541,
+       "rel_sim_pp": 140.9728440694209,
+       "delta": -0.0012643442839243013,
+       "delta_ci": [
+        -0.0053418169130850625,
+        0.0016613471424681882
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:q4_0:hada",
+       "rel_engine_pp": 180.49513960392136,
+       "rel_sim_pp": 180.3322102997053,
+       "delta": -0.0005810319658188234,
+       "delta_ci": [
+        -0.0015981462013218094,
+        0.0003298653227363446
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q8_0:q8_0:hada",
+       "rel_engine_pp": 0.02037850965905758,
+       "rel_sim_pp": 0.026447875527411447,
+       "delta": 6.06794517052692e-05,
+       "delta_ci": [
+        -6.056259301443732e-05,
+        0.00017514427059801162
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q8_0:q8_0:hada",
+       "rel_engine_pp": 0.344428927041785,
+       "rel_sim_pp": 0.338845454085612,
+       "delta": -5.564462683631385e-05,
+       "delta_ci": [
+        -0.00014109391433808738,
+        3.0615213292866995e-05
+       ],
+       "tau": 0.005,
+       "within": true
+      }
+     ],
+     "passes": true,
+     "max_abs_delta": 0.0012643442839243013
+    },
+    "secondary": {
+     "engine_set": "qwen2.5-1.5b.cpu.q8_0",
+     "sim_dir": "qwen2.5-1.5b.cpu.legacy32.hada",
+     "complete": true,
+     "cells": [
+      {
+       "config": "q4_0/f16",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:f16:hada",
+       "rel_engine_pp": 138.0667965604857,
+       "rel_sim_pp": 139.33643771829725,
+       "delta": 0.00531895915220415,
+       "delta_ci": [
+        -0.002262968898736431,
+        0.013252093930532524
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/f16",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:f16:hada",
+       "rel_engine_pp": 178.81036654865014,
+       "rel_sim_pp": 179.4542924643993,
+       "delta": 0.0023068850621981163,
+       "delta_ci": [
+        -0.0029886751820270394,
+        0.007352129105862385
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": -0.0036950264751095447,
+       "rel_sim_pp": 0.0767007269053726,
+       "delta": 0.000803664216730973,
+       "delta_ci": [
+        -6.282642382300783e-05,
+        0.0016408032557450071
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": 0.2205364374079547,
+       "rel_sim_pp": 0.33332452482575925,
+       "delta": 0.001124766172711256,
+       "delta_ci": [
+        -0.00039660504762162844,
+        0.002568497879175145
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:q4_0:hada",
+       "rel_engine_pp": 138.94641651641186,
+       "rel_sim_pp": 140.9728440694209,
+       "delta": 0.008444918812761992,
+       "delta_ci": [
+        0.0007688362335377758,
+        0.01609054518334978
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:q4_0:hada",
+       "rel_engine_pp": 178.5306405090067,
+       "rel_sim_pp": 180.3322102997053,
+       "delta": 0.006447292134953653,
+       "delta_ci": [
+        0.0009708026689660088,
+        0.012299865019646724
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q8_0:q8_0:hada",
+       "rel_engine_pp": 0.03449872903545645,
+       "rel_sim_pp": 0.026447875527411447,
+       "delta": -8.048400898856176e-05,
+       "delta_ci": [
+        -0.000845926970556904,
+        0.0006466741302503589
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q8_0:q8_0:hada",
+       "rel_engine_pp": 0.27112436248677624,
+       "rel_sim_pp": 0.338845454085612,
+       "delta": 0.0006751518305216689,
+       "delta_ci": [
+        -0.00013000868511230066,
+        0.001458688237899331
+       ],
+       "tau": 0.005,
+       "within": true
+      }
+     ],
+     "passes": true,
+     "max_abs_delta": 0.008444918812761992
+    }
+   },
+   "armP": {
+    "primary": {
+     "engine_set": "qwen2.5-1.5b.cpu.q8_0.norot",
+     "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+     "complete": true,
+     "cells": [
+      {
+       "config": "q4_0/f16",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:f16",
+       "rel_engine_pp": 165.60324655387694,
+       "rel_sim_pp": 165.52548186336,
+       "delta": -0.00029282803550989556,
+       "delta_ci": [
+        -0.0036839121120144313,
+        0.00329453237333229
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/f16",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:f16",
+       "rel_engine_pp": 174.4999130817972,
+       "rel_sim_pp": 174.79922584647937,
+       "delta": 0.0010897988840459227,
+       "delta_ci": [
+        -0.0006492672177042747,
+        0.002798803724860324
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:f16:q4_0",
+       "rel_engine_pp": 0.12594863147558732,
+       "rel_sim_pp": 0.28218735180588567,
+       "delta": 0.0015592056801155484,
+       "delta_ci": [
+        -0.00019668328909342933,
+        0.0034616663141344406
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:f16:q4_0",
+       "rel_engine_pp": 0.4934612144025105,
+       "rel_sim_pp": 0.605064706495556,
+       "delta": 0.0011099385541449899,
+       "delta_ci": [
+        0.0002660378746727722,
+        0.001960164119224608
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:q4_0",
+       "rel_engine_pp": 165.31905531421947,
+       "rel_sim_pp": 165.6107811301253,
+       "delta": 0.001098924284299918,
+       "delta_ci": [
+        -0.002252760804008985,
+        0.004358677958384887
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:q4_0",
+       "rel_engine_pp": 174.77201293233767,
+       "rel_sim_pp": 174.97650031952702,
+       "delta": 0.0007439306944572177,
+       "delta_ci": [
+        -0.0014984623252682072,
+        0.003113544892015839
+       ],
+       "tau": 0.02,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q8_0:q8_0",
+       "rel_engine_pp": -0.02094637174933555,
+       "rel_sim_pp": -0.015953766466192502,
+       "delta": 4.993526593287861e-05,
+       "delta_ci": [
+        -0.0006381713473818206,
+        0.0007433315878922125
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q8_0:q8_0",
+       "rel_engine_pp": 0.31714836767716265,
+       "rel_sim_pp": 0.33504651479376757,
+       "delta": 0.0001783997147358201,
+       "delta_ci": [
+        -0.000553659109592392,
+        0.000966985426957122
+       ],
+       "tau": 0.005,
+       "within": true
+      }
+     ],
+     "passes": true,
+     "max_abs_delta": 0.0015592056801155484
+    }
+   }
+  },
+  "attempt1_passes": false,
+  "armH_passes": true,
+  "armP_passes": true
+ },
+ "eurollm-1.7b": {
+  "attempt1": {
+   "primary": {
+    "engine_set": "eurollm-1.7b.cpu.q8_0",
+    "sim_dir": "eurollm-1.7b.cpu.legacy32",
+    "complete": true,
+    "cells": [
+     {
+      "config": "q4_0/f16",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:f16:norm",
+      "rel_engine_pp": 0.2580241353006002,
+      "rel_sim_pp": 1.1152169184636072,
+      "delta": 0.008513524002712932,
+      "delta_ci": [
+       0.005396972519251775,
+       0.011345720799119448
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q4_0/f16",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:f16:norm",
+      "rel_engine_pp": 0.40645137880482374,
+      "rel_sim_pp": 1.5934568515488676,
+      "delta": 0.011752670048855524,
+      "delta_ci": [
+       0.008208090125838466,
+       0.015269823330435365
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": -0.044083462824323814,
+      "rel_sim_pp": 0.14446446451524414,
+      "delta": 0.001884533974373628,
+      "delta_ci": [
+       0.00047843295501931525,
+       0.0032104954380436273
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": -0.11276224522240197,
+      "rel_sim_pp": 0.1279411232207082,
+      "delta": 0.0024068521798359587,
+      "delta_ci": [
+       0.0008046796752655625,
+       0.0040442559900188855
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:q4_0:norm",
+      "rel_engine_pp": 0.25000974056062764,
+      "rel_sim_pp": 1.400076621321784,
+      "delta": 0.011406683441761042,
+      "delta_ci": [
+       0.00891072305524376,
+       0.013851132687831441
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:q4_0:norm",
+      "rel_engine_pp": 0.30983783668780157,
+      "rel_sim_pp": 2.1199496619404736,
+      "delta": 0.01788432517020026,
+      "delta_ci": [
+       0.015072090865785964,
+       0.020604801091975704
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q8_0:q8_0:norm",
+      "rel_engine_pp": 0.024743195970393626,
+      "rel_sim_pp": -0.003506037818552818,
+      "delta": -0.00028246234628008537,
+      "delta_ci": [
+       -0.000851533953994339,
+       0.0002853323627794755
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q8_0:q8_0:norm",
+      "rel_engine_pp": 0.06466916809415334,
+      "rel_sim_pp": -0.013526325476176593,
+      "delta": -0.0007817550696445619,
+      "delta_ci": [
+       -0.0012264433775215416,
+       -0.00035128770100978666
+      ],
+      "tau": 0.005,
+      "within": true
+     }
+    ],
+    "passes": false,
+    "max_abs_delta": 0.01788432517020026
+   }
+  },
+  "attempt2": {
+   "armH": {
+    "primary": {
+     "engine_set": "eurollm-1.7b.cpu.q8_0",
+     "sim_dir": "eurollm-1.7b.cpu.legacy32.hada",
+     "complete": true,
+     "cells": [
+      {
+       "config": "q4_0/f16",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:f16:hada:norm",
+       "rel_engine_pp": 0.2580241353006002,
+       "rel_sim_pp": 0.2531829696891882,
+       "delta": -4.828822969299559e-05,
+       "delta_ci": [
+        -0.0020126715833571032,
+        0.0018204381078480685
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/f16",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:f16:hada:norm",
+       "rel_engine_pp": 0.40645137880482374,
+       "rel_sim_pp": 0.537401297300431,
+       "delta": 0.0013033485253606883,
+       "delta_ci": [
+        -0.00010089726623865464,
+        0.0026878606889950735
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": -0.044083462824323814,
+       "rel_sim_pp": 0.004831004562748443,
+       "delta": 0.0004892407031287814,
+       "delta_ci": [
+        -0.0005517998939054974,
+        0.0015157536637299947
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:f16:q4_0:hada",
+       "rel_engine_pp": -0.11276224522240197,
+       "rel_sim_pp": -0.06477150138634405,
+       "delta": 0.0004803338249054146,
+       "delta_ci": [
+        -0.000515861761953653,
+        0.0014594447497961423
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:q4_0:hada:norm",
+       "rel_engine_pp": 0.25000974056062764,
+       "rel_sim_pp": 0.2897435330380973,
+       "delta": 0.00039626849389014576,
+       "delta_ci": [
+        -0.0014113238942703751,
+        0.002116339921432403
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:q4_0:hada:norm",
+       "rel_engine_pp": 0.30983783668780157,
+       "rel_sim_pp": 0.3114918932904953,
+       "delta": 1.648933944319291e-05,
+       "delta_ci": [
+        -0.001677982543222202,
+        0.0016490266718920486
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q8_0:q8_0:hada:norm",
+       "rel_engine_pp": 0.024743195970393626,
+       "rel_sim_pp": -0.008766644186606325,
+       "delta": -0.00033507163825830855,
+       "delta_ci": [
+        -0.0008714271329495085,
+        0.00021093889437439516
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q8_0:q8_0:hada:norm",
+       "rel_engine_pp": 0.06466916809415334,
+       "rel_sim_pp": -0.010115231623193709,
+       "delta": -0.0007476400984562283,
+       "delta_ci": [
+        -0.001138910238648551,
+        -0.00035998924642066297
+       ],
+       "tau": 0.005,
+       "within": true
+      }
+     ],
+     "passes": true,
+     "max_abs_delta": 0.0013033485253606883
+    }
+   },
+   "armP": {
+    "primary": {
+     "engine_set": "eurollm-1.7b.cpu.q8_0.norot",
+     "sim_dir": "eurollm-1.7b.cpu.legacy32",
+     "complete": true,
+     "cells": [
+      {
+       "config": "q4_0/f16",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:f16:norm",
+       "rel_engine_pp": 1.178437391019726,
+       "rel_sim_pp": 1.1152169184636072,
+       "delta": -0.0006250366560445753,
+       "delta_ci": [
+        -0.0021179645793039862,
+        0.0007791924348074264
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/f16",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:f16:norm",
+       "rel_engine_pp": 1.7902246238044321,
+       "rel_sim_pp": 1.5934568515488676,
+       "delta": -0.0019349421961463685,
+       "delta_ci": [
+        -0.0033862077119729416,
+        -0.00041606448312527384
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:f16:q4_0",
+       "rel_engine_pp": 0.30741617790175985,
+       "rel_sim_pp": 0.14446446451524414,
+       "delta": -0.0016258440555349581,
+       "delta_ci": [
+        -0.0025574363222116204,
+        -0.000644443312255273
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "f16/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:f16:q4_0",
+       "rel_engine_pp": 0.14610242869573106,
+       "rel_sim_pp": 0.1279411232207082,
+       "delta": -0.00018136454632571258,
+       "delta_ci": [
+        -0.0010432339510089656,
+        0.0007072007117229485
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q4_0:q4_0:norm",
+       "rel_engine_pp": 1.5484120815260314,
+       "rel_sim_pp": 1.400076621321784,
+       "delta": -0.0014618042988822078,
+       "delta_ci": [
+        -0.003988303497706243,
+        0.0010221726689214198
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q4_0/q4_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q4_0:q4_0:norm",
+       "rel_engine_pp": 2.0011724080648112,
+       "rel_sim_pp": 2.1199496619404736,
+       "delta": 0.0011637920277651308,
+       "delta_ci": [
+        -0.0010878817991009982,
+        0.003492478693132143
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "en",
+       "sim_scheme": "ggml:q8_0:q8_0:norm",
+       "rel_engine_pp": -0.0007738726300462068,
+       "rel_sim_pp": -0.003506037818552818,
+       "delta": -2.7322236570394642e-05,
+       "delta_ci": [
+        -0.0004611809220337495,
+        0.00039830612173406767
+       ],
+       "tau": 0.005,
+       "within": true
+      },
+      {
+       "config": "q8_0/q8_0",
+       "lang": "uk",
+       "sim_scheme": "ggml:q8_0:q8_0:norm",
+       "rel_engine_pp": 0.008627321765487053,
+       "rel_sim_pp": -0.013526325476176593,
+       "delta": -0.0002215418999956864,
+       "delta_ci": [
+        -0.0006443309002619421,
+        0.00019951018265820098
+       ],
+       "tau": 0.005,
+       "within": true
+      }
+     ],
+     "passes": true,
+     "max_abs_delta": 0.0019349421961463685
+    }
+   }
+  },
+  "attempt1_passes": false,
+  "armH_passes": true,
+  "armP_passes": true
+ },
+ "_attempt1_passes": false,
+ "_attempt2_passes": true,
+ "_armP_passes_reported": true,
+ "_constants": {
+  "TAU_SMALL": 0.005,
+  "TAU_LARGE": 0.02,
+  "TAU_SWITCH": 0.1
+ }
+}
