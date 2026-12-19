@@ -1,0 +1,69 @@
+{
+ "_comment": "V2 status of every run <model>.<backend>.<wtype> (PLAN.md section 7 and amendment A2). read by scripts/analyze_realkv.py; a run without an entry is `not_checked`. Statuses: passed | pending-A2 | failed. Flip a pending-A2 entry only from the committed hf_ref comparison files.",
+ "qwen2.5-1.5b.cpu.q8_0": {
+  "status": "passed",
+  "evidence": "validation/v2/v2_qwen2.5-1.5b.cpu.q8_0.json",
+  "rule": "[0.99, 1.01], T4 fp32 reference"
+ },
+ "qwen2.5-1.5b.cpu.f16": {
+  "status": "passed",
+  "evidence": "validation/v2/v2_qwen2.5-1.5b.cpu.f16.json",
+  "rule": "[0.998, 1.002], T4 fp32 reference"
+ },
+ "eurollm-1.7b.cpu.q8_0": {
+  "status": "passed",
+  "evidence": "validation/v2/v2_eurollm-1.7b.cpu.q8_0.json",
+  "rule": "[0.99, 1.01], HF fp32 CPU reference"
+ },
+ "gemma-2-9b-it.cuda.q8_0": {
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_gemma-2-9b-it.cuda.q8_0.flores32.json",
+   "validation/v2/v2_gemma-2-9b-it.cuda.q8_0.flores11.json"
+  ],
+  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
+ },
+ "mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0": {
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0.flores32.json",
+   "validation/v2/v2_mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0.flores11.json"
+  ],
+  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
+ },
+ "bggpt-gemma-2-9b-it-v1.0.cuda.q8_0": {
+  "status": "passed",
+  "evidence": [
+   "validation/v2/v2_bggpt-gemma-2-9b-it-v1.0.cuda.q8_0.flores32.json",
+   "validation/v2/v2_bggpt-gemma-2-9b-it-v1.0.cuda.q8_0.flores11.json"
+  ],
+  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)"
+ },
+ "qwen2.5-7b.cuda.q8_0": {
+  "status": "failed",
+  "evidence": [
+   "validation/v2/v2_qwen2.5-7b.cuda.q8_0.flores32.json"
+  ],
+  "rule": "[0.99, 1.01], HF legacy CPU reference (amendment A2)",
+  "a4_diagnostic": {
+   "status": "passed",
+   "pooled_ratio": {
+    "en": 1.0,
+    "uk": 1.00077
+   },
+   "evidence": "validation/v2/v2_qwen2.5-7b.cuda.q8_0.a4_legacy32.json",
+   "reference": "HF legacy32 (fp32 activations, bf16-valued weights), CPU, windows 0-3",
+   "note": "reference chosen after the planned test failed (PLAN.md A4): `status` stays failed; whether the rows count as results is the owner's decision"
+  }
+ },
+ "qwen2.5-1.5b.cpu.q4_k_m": {
+  "status": "n/a-exploratory",
+  "evidence": null,
+  "rule": "PLAN.md amendment A3: Q4_K_M weights are lossy by design, no HF reference; exploratory row, verdicts not counted"
+ },
+ "qwen2.5-1.5b-iq4nl.cpu.q8_0": {
+  "status": "n/a-exploratory",
+  "evidence": null,
+  "rule": "PLAN.md amendment A5: exploratory iq4_nl row, no verdict rules, V2 does not apply"
+ }
+}

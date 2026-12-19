@@ -57,8 +57,11 @@ def trim_log(path, keep=60):
     pat = re.compile(r"llamacpp_score|flash_attn|n_ctx |n_ubatch|KV buffer|model buffer|compute buffer|offloaded|graph:|"
                      r"print_info: (arch|n_layer|n_head|n_embd_head_k|n_vocab|vocab type|n_swa|f_attn_logit|f_final_logit)|"
                      r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|error|ERROR|failed|rotation|n_rot_[kv]")
-    lines = [l for l in open(path, errors="replace").read().splitlines() if pat.search(l) and "llama_graph_n_input" not in l]
-    open(path, "w").write("\n".join(lines[:400]) + "\n")
+    # the per-layer lines "llama_kv_cache: layer N: dev = CUDA0" matched `CUDA\d` and used the whole 400-line budget (the rot-off kernel of 19.12 kept only the first
+    # 5 of 8 configurations of the Gemma models): they are dropped and the cap is raised, so that every KV cache created stays in the log
+    skip = re.compile(r"^llama_kv_cache(_iswa)?: layer\s+\d+: dev|llama_graph_n_input")
+    lines = [l for l in open(path, errors="replace").read().splitlines() if pat.search(l) and not skip.search(l)]
+    open(path, "w").write("\n".join(lines[:6000]) + "\n")
 
 
 # ------------------------------------------------------------------ setup

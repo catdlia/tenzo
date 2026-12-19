@@ -1,0 +1,557 @@
+{
+ "gemma-2-9b-it": {
+  "G1": {
+   "signature_equal": true,
+   "types_equal": true,
+   "n_tensors_equal": true,
+   "safetensors_sizes_equal": true,
+   "gguf_bytes_equal": true,
+   "signature": "ce48a2e1302314980ce2df7f2a38bdf05e22926d578de886dcfd7bb89db4a7cb",
+   "gguf_sha256": "9e822ebccf64b61008aaa9e867fb9e5a29c30c380b242c7194754c8d41091326",
+   "hf_sha": "fc7d4737cda11c3a19af2b722319e846670b4d89",
+   "ok": true
+  },
+  "G2": {
+   "per_corpus": {
+    "flores32": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     },
+     "uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     }
+    },
+    "flores11": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     },
+     "bg": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G3": {
+   "per_corpus": {
+    "flores32": {
+     "q4_0_q4_0 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_q4_0 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G4": {
+   "per_invocation": {
+    "flores32": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores11": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores32 (control)": {
+     "force_disabled": 0,
+     "n_rot_k_lines": 4,
+     "n_rot_v_lines": 4,
+     "n_rot_k_values": [
+      256
+     ],
+     "n_rot_v_values": [
+      0,
+      64
+     ],
+     "rotation_buffer": 4,
+     "configurations": 2,
+     "ok": true
+    }
+   },
+   "ok": true
+  },
+  "all_ok": true,
+  "kernel": {
+   "elapsed_s": 2056.2,
+   "convert_s": 508.9,
+   "grid_s": {
+    "flores32": 510.0,
+    "flores11": 954.4
+   },
+   "gpu": 0
+  }
+ },
+ "mamaylm-gemma-2-9b-it-v0.1": {
+  "G1": {
+   "signature_equal": true,
+   "types_equal": true,
+   "n_tensors_equal": true,
+   "safetensors_sizes_equal": true,
+   "gguf_bytes_equal": true,
+   "signature": "ce48a2e1302314980ce2df7f2a38bdf05e22926d578de886dcfd7bb89db4a7cb",
+   "gguf_sha256": "d0463df67a2ffe9baf322233f00252b8db7d2bab56a58c3249504440d603b198",
+   "hf_sha": "c6f0a6d999c433b2a2d727e95c288255c157c303",
+   "ok": true
+  },
+  "G2": {
+   "per_corpus": {
+    "flores32": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     },
+     "uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     }
+    },
+    "flores11": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     },
+     "bg": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G3": {
+   "per_corpus": {
+    "flores32": {
+     "q4_0_q4_0 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_q4_0 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G4": {
+   "per_invocation": {
+    "flores32": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores11": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores32 (control)": {
+     "force_disabled": 0,
+     "n_rot_k_lines": 4,
+     "n_rot_v_lines": 4,
+     "n_rot_k_values": [
+      256
+     ],
+     "n_rot_v_values": [
+      0,
+      64
+     ],
+     "rotation_buffer": 4,
+     "configurations": 2,
+     "ok": true
+    }
+   },
+   "ok": true
+  },
+  "all_ok": true,
+  "kernel": {
+   "elapsed_s": 2381.5,
+   "convert_s": 812.3,
+   "grid_s": {
+    "flores32": 518.7,
+    "flores11": 985.2
+   },
+   "gpu": 1
+  }
+ },
+ "bggpt-gemma-2-9b-it-v1.0": {
+  "G1": {
+   "signature_equal": true,
+   "types_equal": true,
+   "n_tensors_equal": true,
+   "safetensors_sizes_equal": true,
+   "gguf_bytes_equal": true,
+   "signature": "ce48a2e1302314980ce2df7f2a38bdf05e22926d578de886dcfd7bb89db4a7cb",
+   "gguf_sha256": "f5937809d57191bae2d2130fe7645af05142942794571f7744c2ac5f64a3c0bf",
+   "hf_sha": "ce97d72567883ef36a5c3effcfa6b17b5840c6e5",
+   "ok": true
+  },
+  "G2": {
+   "per_corpus": {
+    "flores32": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     },
+     "uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     }
+    },
+    "flores11": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     },
+     "bg": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 48,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G3": {
+   "per_corpus": {
+    "flores32": {
+     "q4_0_q4_0 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_q4_0 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G4": {
+   "per_invocation": {
+    "flores32": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores11": {
+     "force_disabled": 11,
+     "n_rot_k_lines": 11,
+     "n_rot_v_lines": 11,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 5,
+     "ok": true,
+     "literal_plan_count_equal": false
+    },
+    "flores32 (control)": {
+     "force_disabled": 0,
+     "n_rot_k_lines": 4,
+     "n_rot_v_lines": 4,
+     "n_rot_k_values": [
+      256
+     ],
+     "n_rot_v_values": [
+      0,
+      64
+     ],
+     "rotation_buffer": 4,
+     "configurations": 2,
+     "ok": true
+    }
+   },
+   "ok": true
+  },
+  "all_ok": true,
+  "kernel": {
+   "elapsed_s": 1544.0,
+   "convert_s": 427.6,
+   "grid_s": {
+    "flores32": 397.4,
+    "flores11": 689.5
+   },
+   "gpu": 1
+  }
+ },
+ "qwen2.5-7b": {
+  "G1": {
+   "signature_equal": true,
+   "types_equal": true,
+   "n_tensors_equal": true,
+   "safetensors_sizes_equal": true,
+   "gguf_bytes_equal": true,
+   "signature": "5423f3abe23cb8f5ab74b50ae8e08b153e479e5a6e0919c74b76fcd0eaa81c33",
+   "gguf_sha256": "f1af469bd15629d08c9cedcf57e30ca4e15977c15d10ef61c36db44cba6d2085",
+   "hf_sha": "d149729398750b98c0af14eb82c78cfe92750796",
+   "ok": true
+  },
+  "G2": {
+   "per_corpus": {
+    "flores32": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     },
+     "uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 32,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G3": {
+   "per_corpus": {
+    "flores32": {
+     "q4_0_q4_0 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_q4_0 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     },
+     "q4_0_f16 uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "windows": 2,
+      "ok": true
+     }
+    }
+   },
+   "ok": true
+  },
+  "G4": {
+   "per_invocation": {
+    "flores32": {
+     "force_disabled": 8,
+     "n_rot_k_lines": 8,
+     "n_rot_v_lines": 8,
+     "n_rot_k_values": [
+      0
+     ],
+     "n_rot_v_values": [
+      0
+     ],
+     "rotation_buffer": 0,
+     "configurations": 8,
+     "ok": true,
+     "literal_plan_count_equal": true
+    },
+    "flores32 (control)": {
+     "force_disabled": 0,
+     "n_rot_k_lines": 2,
+     "n_rot_v_lines": 2,
+     "n_rot_k_values": [
+      128
+     ],
+     "n_rot_v_values": [
+      0,
+      64
+     ],
+     "rotation_buffer": 2,
+     "configurations": 2,
+     "ok": true
+    }
+   },
+   "ok": true
+  },
+  "all_ok": true,
+  "kernel": {
+   "elapsed_s": 882.6,
+   "convert_s": 462.6,
+   "grid_s": {
+    "flores32": 399.3
+   },
+   "gpu": 0
+  }
+ },
+ "_kernel": {
+  "elapsed_s": 3954.9,
+  "gpus": [
+   "Tesla T4, 15360 MiB",
+   "Tesla T4, 15360 MiB"
+  ]
+ }
+}
