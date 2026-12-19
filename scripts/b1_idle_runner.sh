@@ -38,6 +38,7 @@ THERMAL_GATE="none"
 EXPECTED_MAX_MHZ="2147"
 N_CPUS=4
 QUEUE_FILE=""
+MAX_ATTEMPTS=3
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -62,6 +63,7 @@ while [ $# -gt 0 ]; do
     --expected-max-mhz) EXPECTED_MAX_MHZ="$2"; shift 2 ;;
     --n-cpus) N_CPUS="$2"; shift 2 ;;
     --queue-file) QUEUE_FILE="$2"; shift 2 ;;
+    --max-attempts) MAX_ATTEMPTS="$2"; shift 2 ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
 done
@@ -308,7 +310,7 @@ run_item() {
     return 0
   fi
 
-  local max_attempts=3
+  local max_attempts="$MAX_ATTEMPTS"
   if [ "$SMOKE" -eq 1 ]; then
     max_attempts=1
   fi

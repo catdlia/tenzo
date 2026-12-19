@@ -90,3 +90,28 @@ Every timed item is valid **iff ALL hold**:
 **Peak RSS (`/usr/bin/time -v`) Protocol:**
 - Every timed `d=0`, `d=4096`, and `d=16384` run is wrapped with `/usr/bin/time -v` (yielding **100%-faulted execution Peak RSS for all 7 configs at `d=4096`** and for `f16/f16` & `q4_0/q4_0` at `d=16384`).
 - In addition, a dedicated separate pass (`run_rss_pass.sh`) runs `/usr/bin/time -v` across **all 7 configs at `d=16384`** (`-p 128 -n 64 -d 16384 -r 0 --no-warmup -v`), capturing both `Maximum resident set size (kbytes)` and `llama_kv_cache` allocated MiB (`K`, `V`, total). Both metrics are reported distinctly in `speed_kv.md`.
+
+---
+
+## 6. Amendment A2 (`2026-12-19`, pre-registered BEFORE A2 runs): 16K Points for Quality-Viable Configs
+
+- **Motivation (read-only cross-reference to T53, `claude/2026-12-19-realkv@1f62af8`):** On `Qwen2.5-1.5B` (`flores32 UK`, `Q8_0` weights, CPU), T53 measured `+138.95%` EN / `+178.53%` UK relative NLL loss for `q4_0/q4_0` and `+138.07%` EN / `+178.81%` UK for `q4_0/f16` (and similarly `+139.28%` / `+179.40%` for `q4_0/f16` on `F16` weights), showing `K = q4_0` destroys quality on this model. By contrast, `q8_0/q4_0` (`+0.12%` EN / `+0.51%` UK on `Q8_0`; `+0.16%` / `+0.69%` on `F16`) and `q8_0/q8_0` (`+0.03%` EN / `+0.27%` UK on `Q8_0`; `+0.02%` / `+0.34%` on `F16`) remain quality-viable. Because A1 trimmed `d = 16384` to `f16/f16` and `q4_0/q4_0`, Amendment A2 measures `d = 16384` speed and active Peak RSS directly for the quality-viable configurations.
+- **Selected ABBA pair & justification:**
+  - **`A = q8_0/q4_0` (primary), `B = q8_0/q8_0` (secondary)** in symmetric 4-item ABBA order:
+    1. `d16384_abba5_q8_0_q4_0` (`-r 2`)
+    2. `d16384_abba6_q8_0_q8_0` (`-r 2`)
+    3. `d16384_abba7_q8_0_q8_0` (`-r 2`)
+    4. `d16384_abba8_q8_0_q4_0` (`-r 2`)
+  - Yield: `4` timed samples per config across `2` independent ABBA sessions, matching the exact protocol of `d16384_abba1..4` (`f16/f16` ↔ `q4_0/q4_0`).
+  - *Justification for pairing `q8_0/q4_0` with `q8_0/q8_0`:* (1) balances thermal/temporal drift directly across the exact V-precision choice (`V = q4_0` vs `V = q8_0` at fixed `K = q8_0`) between the two recommended quality-viable configurations; (2) fits **both** configs comfortably before `09:00` Kyiv time with retry headroom (pairing each separately against `f16/f16` would require 8 items ≈ `6.8 h`, leaving insufficient margin before `09:00`), while `f16/f16` and `q4_0/q4_0` completed `< 2 h` earlier on the identical `rpi4` host under identical gates (`<= 0.5%` ABBA drift).
+- **Time estimate from existing 16K runs (`rpi_telemetry.csv`):**
+  - Observed `d = 16384 -r 2` wall times: `f16/f16` `2940–2994 s` (`49.0–49.9 min`), `q4_0/q4_0` `2720–2785 s` (`45.3–46.4 min`).
+  - Expected per-item time for `q8_0/q4_0` and `q8_0/q8_0`: `~46–49 min` + `~2 min` cooldown (`<= 55.0 °C`) ≈ `~50 min/item`.
+  - Total 4-item ABBA ETA: `~200 min` (`~3.33 h`). Starting around `02:10` Kyiv time gives expected finish **`~05:40–05:55` Kyiv time** (`> 3 h` margin before `09:00`; even if 1–2 items trigger their single retry, total `<= 5.0 h`, finishing `~07:15 < 09:00`). Both configs fit before `09:00`.
+- **Identical hardware, build, model, flags, and gates:**
+  - Same `rpi4` host, same `llama-bench` build (`v1.2.0`, commit `7b923e60af99239b876f33c192b736623ab573cf`), same GGUF (`Qwen/Qwen2.5-1.5B-Instruct-GGUF`, `qwen2.5-1.5b-instruct-q8_0.gguf`, `sha256: d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8`).
+  - Same benchmark flags: `-t 4 -fa 1 -p 128 -n 64 -d 16384 -r 2 -o json`, wrapped with `/usr/bin/time -v` for active execution Peak RSS (note: `-r 0 --no-warmup -v` `llama_kv_cache` allocation MiB is already verified for all 7 configs in `rss/kv_rss_d16384_alloc.csv`).
+  - Same `scripts/b1_idle_runner.sh` gates: `freq_min >= 2083.08 MHz`, `throttled == 0x0` (zero current / new sticky bits), `temp <= 55.0 °C` pre-item & `< 80.0 °C` peak, `foreign_cpu < 0.05` (dedicated session cgroup), `Δpswpin == 0`, `Δpswpout == 0`.
+  - **Retry limit (per A2 rule):** `--max-attempts 2` (at most **1 retry** per item; if still invalid, record and proceed to next item).
+- **Non-interference & outputs:** Appends new `d16384_abba5..8` items to `~/tenzo-bench/results/pi_llamacpp/raw/`, `b1_summary.csv`, and `rpi_telemetry.csv` without modifying or removing existing `d0_*`, `d4096_*`, `d16384_abba1..4`, or `rss/` outputs. Separate lockfile `$BASE/.pi_llamacpp_a2.lock` and PID file `PID_A2`.
+- **Claims constraint:** Strictly speed and memory only — **zero quality claims** are derived from A2 runs, and any item failing gates is excluded from medians and CIs.
