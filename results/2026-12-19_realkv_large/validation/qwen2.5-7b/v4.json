@@ -1,0 +1,46 @@
+{
+ "label": "V4 qwen2.5-7b: CUDA f16/f16 against the CPU path (avx2) on the same machine",
+ "a": "/content/out/qwen2.5-7b/validation/v4/qwen2.5-7b.cuda/f16_f16",
+ "b": "/content/out/qwen2.5-7b/validation/v4/qwen2.5-7b.cpu/f16_f16",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 1.0006640360551189,
+   "passed": true,
+   "window_dNLL": [
+    0.161,
+    0.514
+   ],
+   "max_abs_window_dNLL": 0.5139669639999056,
+   "mean_abs_dlp": 0.026720478420245407,
+   "max_abs_dlp": 0.3489506890000005,
+   "scored_tokens": 326
+  },
+  "uk": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9992985090371783,
+   "passed": true,
+   "window_dNLL": [
+    -0.1723,
+    -0.9132
+   ],
+   "max_abs_window_dNLL": 0.9132053920000089,
+   "mean_abs_dlp": 0.023202689405498272,
+   "max_abs_dlp": 0.22433414799999962,
+   "scored_tokens": 873
+  }
+ },
+ "passed": true
+}

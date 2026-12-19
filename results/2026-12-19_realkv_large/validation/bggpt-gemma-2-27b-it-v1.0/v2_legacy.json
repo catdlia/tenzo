@@ -1,0 +1,46 @@
+{
+ "label": "V2 bggpt-gemma-2-27b-it-v1.0: llama.cpp cuda-a100 f16/f16 Q8_0 against HF legacy (cpu)",
+ "a": "/content/out/bggpt-gemma-2-27b-it-v1.0/scores/flores11/bggpt-gemma-2-27b-it-v1.0.cuda-a100.q8_0/f16_f16",
+ "b": "/content/out/bggpt-gemma-2-27b-it-v1.0/validation/hf_ref/legacy/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9984444113094358,
+   "passed": true,
+   "window_dNLL": [
+    -1.0367,
+    -0.6573
+   ],
+   "max_abs_window_dNLL": 1.0366621300000247,
+   "mean_abs_dlp": 0.049413170382978724,
+   "max_abs_dlp": 0.6882811709999999,
+   "scored_tokens": 470
+  },
+  "bg": {
+   "windows": [
+    0,
+    1
+   ],
+   "pooled_ratio": 0.9977115279670793,
+   "passed": true,
+   "window_dNLL": [
+    -1.9083,
+    -0.8978
+   ],
+   "max_abs_window_dNLL": 1.9082519670000693,
+   "mean_abs_dlp": 0.033734498451851856,
+   "max_abs_dlp": 0.48318600800000056,
+   "scored_tokens": 810
+  }
+ },
+ "passed": true
+}

@@ -1,0 +1,54 @@
+{
+ "label": "V2 qwen2.5-7b: llama.cpp cuda-a100 f16/f16 Q8_0 against HF legacy32 (cuda)",
+ "a": "/content/out/qwen2.5-7b/scores/flores32/qwen2.5-7b.cuda-a100.q8_0/f16_f16",
+ "b": "/content/out/qwen2.5-7b/validation/hf_ref/legacy32/fp",
+ "rule": {
+  "pooled_ratio_a_over_b": [
+   0.99,
+   1.01
+  ]
+ },
+ "langs": {
+  "en": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0005054118210603,
+   "passed": true,
+   "window_dNLL": [
+    1.2201,
+    0.5874,
+    -0.9218,
+    0.1202
+   ],
+   "max_abs_window_dNLL": 1.2200587130000144,
+   "mean_abs_dlp": 0.03474205684410115,
+   "max_abs_dlp": 0.49803042100000106,
+   "scored_tokens": 712
+  },
+  "uk": {
+   "windows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pooled_ratio": 1.0007858024652299,
+   "passed": true,
+   "window_dNLL": [
+    0.8027,
+    -1.8804,
+    2.6152,
+    0.9145
+   ],
+   "max_abs_window_dNLL": 2.61518787600005,
+   "mean_abs_dlp": 0.03017476455531571,
+   "max_abs_dlp": 0.3410702219999999,
+   "scored_tokens": 1853
+  }
+ },
+ "passed": true
+}

@@ -1,0 +1,43 @@
+{
+ "name": "bggpt-gemma-2-27b-it-v1.0",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "1f62af8daed4b266d350f15f5bd150d39b23dbdd",
+ "info": {
+  "model": "/content/hf/bggpt-gemma-2-27b-it-v1.0",
+  "revision": null,
+  "model_type": "gemma2",
+  "layers": 46,
+  "heads": 32,
+  "kv_heads": 16,
+  "head_dim": 128,
+  "regime": "legacy",
+  "layer_major": false,
+  "device": "cpu",
+  "threads": 12,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false
+ },
+ "bos": [
+  2
+ ],
+ "ids": {
+  "en": {
+   "file": "flores11_gemma-it_en.ids",
+   "sha256": "478c4da4ec2c2d2249cefddf8716ac776aced50c77a3ac275c9d9a9764cd3fa2",
+   "windows": 48,
+   "scored_tokens": 11722
+  },
+  "bg": {
+   "file": "flores11_gemma-it_bg.ids",
+   "sha256": "8619c37dfd90d5f44ea25a0a89eaffcf56136fda7da1b49debdf86cfe81037a6",
+   "windows": 48,
+   "scored_tokens": 18723
+  }
+ },
+ "max_windows": 2,
+ "elapsed_s": 1064.5
+}
