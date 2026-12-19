@@ -111,9 +111,22 @@ def main() -> int:
              ha="center", fontsize=7, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     out = RUN / "fig_survey_R_vs_rel_en"
+    csv_cols = [
+        "source", "arch_class", "corpus", "language", "model", "backend", "wtype",
+        "type_k", "type_v", "rel_en_pp", "rel_en_pp_lo", "rel_en_pp_hi",
+        "R_pp", "R_pp_lo", "R_pp_hi", "kappa", "phi",
+    ]
+    with open(str(out) + ".csv", "w", newline="", encoding="utf-8") as cf:
+        w = csv.DictWriter(cf, fieldnames=csv_cols)
+        w.writeheader()
+        for r in all_rows:
+            row = {k: r.get(k, "") for k in csv_cols}
+            row["source"] = r["_source"]
+            row["arch_class"] = ARCH.get(r["model"], "no_bias_no_qknorm")
+            w.writerow(row)
     fig.savefig(str(out) + ".png", dpi=200)
     fig.savefig(str(out) + ".pdf")
-    print("wrote", str(out) + ".png")
+    print("wrote", str(out) + ".png", "and", str(out) + ".csv")
     return 0
 
 

@@ -9,13 +9,13 @@
 |---|---|---|
 | Блок 0: worktree, токенізатори, `ids/` | **виконано** | 8 токенізаторів + 4 контрольні перевірки; `lapa` скорочує UK-токени в 1.560× (6196 проти 9665 у `gemma3`) |
 | Блок 1: попередня реєстрація (`PLAN.md`, `PLAN_E11.md`), інструментарій, тест `analyze_e11.py` | **виконано** | закомічено до будь-яких даних сітки; синтетичні тести E11 пройшли |
-| Блок 2: TPU feasibility probe | очікує | ≤ 1 TPU-год |
+| Блок 2: TPU feasibility probe | **виконано** | звіт [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md): зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`) >13.9 год у `QUEUED` (0.00 TPU-год), висновок «не варто» |
 | Блок 3: фаза (а), пріоритети 1–4 (`Qwen3-8B-Base`, `Llama-3.1-8B`, `Mistral-7B-v0.3`, `OLMo-2-1124-7B`) | **виконано** | `core1` (`qwen3`, `mistral`, `olmo2`) + `core1b` (`llama-3.1-8b` під A1 + `hf_v2_probe` на Qwen3); 64 рядки; виявлено артефакт BOS=`151643` на Qwen3 (див. поправку A2) |
-| Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **частково (2/3, V2-lite fail на Lapa, HF-діагностика виконана)** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`); зонд `hf_v2_probe` у `core3` довів, що висока PPL властива самому HF `bf16` чекпоінту на сирій прозі (EN `133.64`, UK `1752.30`), а не GGUF. Скори `lapa-v0.1.2-instruct` виключено назавжди; заміну `lapa-12b-pt` буде внесено поправкою A3 |
+| Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **виконано з заміною A3** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`); зонд `hf_v2_probe` у `core3` довів, що висока PPL властива самому HF `bf16` чекпоінту на сирій прозі (EN `133.64`, UK `1752.30`), а не GGUF. Скори `lapa-v0.1.2-instruct` виключено назавжди; заміну `lapa-12b-pt` внесено поправкою A3 (`a270bf5`) та виконано у `ml2`/`edge2` |
 | Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | **виконано** (`core3` + `spectra-tq` + `spectra-tq2`) | `core3` (1.443 GPU-год): 6/6 CUDA PASS; CPU 1.5B (`TQ2_0`/`Q8_0`) і 2.4B `TriLM TQ2_0` у `spectra-tq` v3 + 2.4B (`FloatLM`/`TriLM Q8_0`) у `spectra-tq2` (0 GPU-год) — усі 6/6 пар P12f оцінено |
 | Блок 6: фаза (в), багатомовний зріз `flores11` (6 мов, Q8_0) | **виконано** (`ml1` + `ml2`) | `ml1` (1.572 GPU-год, 9 моделей) + `ml2` (1.952 GPU-год, 3×12B включно з `lapa-12b-pt` для фаз (а)+(в)): усі 12/12 моделей × 6 мов пройшли V1 |
 | Блок 7: фаза (б), краї ваг (`F16` `split_mode=layer` і `Q3_K_M`) | **виконано** (`edge1` + `edge2`) | `edge1` (1.300 GPU-год, 5×{7–9B}) + `edge2` (1.234 GPU-год, 3×12B включно з `F16` 2×T4 без OOM): усі 16/16 прогонів пройшли V1+V2-lite |
-| Блок 8: попередній прогін E11 та фіналізація | очікує | із позначкою «неповні дані» |
+| Блок 8: попередній прогін E11 та фіналізація | **виконано** | попередній прогін E11 ([e11_preliminary.json](e11_preliminary.json), [e11_cells.csv](e11_cells.csv) — **неповні дані**), фінальні перевірки та звіт завершено |
 
 ## 1. Реєстр моделей і верифікація джерел (HF API `?blobs=true`)
 
@@ -83,7 +83,7 @@
 
 ## 3. Таблиця та вердикти P12a–P12f
 
-Повна таблиця (586 рядків, 116 прогонів — усі заплановані запуски E12 завершено): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png).
+Повна таблиця (586 рядків, 116 прогонів — усі заплановані запуски E12 завершено): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png) ([PDF](fig_survey_R_vs_rel_en.pdf), дані [CSV](fig_survey_R_vs_rel_en.csv)).
 
 Повні вердикти E12 за попередньо зареєстрованими правилами (`PLAN.md` + A1–A3):
 - **P12a (QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):** усі 5 QK-norm моделей (`+` контроль `qwen3-8b-base`) мають вердикт **`confirmed`** (`rel_EN < 5%`):
@@ -97,9 +97,12 @@
   - `llama-3.1-8b`: `q4_0/f16` `rel_EN = +0.19% [-0.01, +0.39]`, `q4_0/q4_0` `+0.26% [+0.04, +0.48]` → `confirmed`.
   - `mistral-7b-v0.3`: `q4_0/f16` `rel_EN = +0.09% [-0.03, +0.22]`, `q4_0/q4_0` `+0.20% [+0.03, +0.37]` → `confirmed`.
   - `eurollm-9b-instruct`: `q4_0/f16` `rel_EN = +0.12% [-0.01, +0.27]`, `q4_0/q4_0` `+0.17% [+0.03, +0.31]` → `confirmed`.
-- **P12c (`q8_0/q8_0`):** 12/13 прогонів **`confirmed`** (усі в межах `[-0.2, +0.2]` pp: включно з `lapa-12b-pt` `+0.01 [-0.02, +0.05]` pp); лише артефактний `qwen3-8b-base` (`bos=151643`) `inconclusive` (`-0.17 [-0.48, +0.08]`).
+- **P12c (`q8_0/q8_0`):** 16/17 прогонів **`confirmed`** (усі в межах `[-0.2, +0.2]` pp: 8 валідних CUDA-моделей, `lapa-12b-pt` `+0.01 [-0.02, +0.05]` pp, 4 Spectra CUDA і 4 Spectra CPU у `Q8_0`); лише артефактний `qwen3-8b-base` (`bos=151643`) `inconclusive` (`-0.17 [-0.48, +0.08]`).
 - **P12d (`rel_EN >= 1%`):** 6 клітинок (лише `Qwen3` у `Q4_K_M` та `Q3_K_M`, усі інші моделі мають `rel_EN < 1%`): додано `qwen3-8b-base-nobos.cuda.q3_k_m` `q4_0/q4_0` (`rel_EN=+2.09%`, `R=+0.40 [-0.94, +1.71]` pp — `inconclusive`), усі 6 `inconclusive`.
-- **P12e (ваги × кеш, `q4_0/q4_0`):** 11/12 пар `inconclusive` (включно з `lapa-12b-pt` `R(Q8_0)=+0.07`, `R(Q4_K_M)=-0.08`, `ΔR=-0.15 [-0.48, +0.19]` pp), `qwen3-8b-base-nobos` **`refuted`** (`R(Q8_0)=+1.17` pp, `R(Q4_K_M)=+0.03` pp, `ΔR = -1.14 [-2.03, -0.33]` pp). На Spectra `Q3_K_M` проти `Q8_0`: `FloatLM` дає більший розрив (`1.5B` `R=+0.73` pp vs `+0.50`, `2.4B` `+0.48` vs `+0.39`), тоді як `TriLM` залишається близько нуля (`1.5B` `+0.02`, `2.4B` `+0.08`).
+- **P12e (ваги × кеш, `q4_0/q4_0`):** 12/13 прогонів (`11/12` валідних без `qwen3-8b-base`) `inconclusive` (включно з `lapa-12b-pt` `R(Q8_0)=+0.07`, `R(Q4_K_M)=-0.08`, `ΔR=-0.15 [-0.48, +0.19]` pp), `qwen3-8b-base-nobos` **`refuted`** (`R(Q8_0)=+1.17` pp, `R(Q4_K_M)=+0.03` pp, `ΔR = -1.14 [-2.03, -0.33]` pp). На Spectra `Q3_K_M` проти `Q8_0`: `FloatLM` дає більший розрив (`1.5B` `R=+0.73` pp vs `+0.50`, `2.4B` `+0.48` vs `+0.39`), тоді як `TriLM` залишається близько нуля (`1.5B` `+0.02`, `2.4B` `+0.08`).
+- **Взаємодія ваг × кешу (спільна база `(Q8_0, f16/f16)` по всіх CUDA-прогонах):**
+  - Під `Q4_K_M`: ефекти ваг і KV `q4_0/q4_0` майже адитивні (`|I| <= 0.43` pp, CI перетинає 0 у 12/13 прогонів включно з `qwen3-8b-base`), крім субадитивного `qwen3-8b-base-nobos` (`I = -1.14 [-2.03, -0.32]` pp, `R_w_only = +0.24` pp).
+  - Під `Q3_K_M`: агресивна квантизація ваг сама по собі створює мовний розрив `R_w_only_vs_q8 = +0.47..+5.24` pp по всіх 12 моделях (`+0.47` у `gemma-3-12b-it`, `+1.33..+3.90` у 5 моделей `7B–9B`, `+5.24` у `spectra-floatlm-1.5b`); у парі з `q4_0/q4_0` (`R_both = +0.60..+6.06` pp) для `gemma-3-12b-it` (`I = +0.74 [+0.18, +1.27]` pp) і `llama-3.1-8b` (`I = +0.42 [+0.02, +0.80]` pp) фіксується суперадитивне підсилення (`I > 0`), тоді як у решти 10 моделей CI охоплює 0.
 - **P12f (Spectra `TriLM` vs `FloatLM` під `q4_0/q4_0`):** CUDA-пари (обидві у `Q8_0`, обидві визначені, `rel_EN < 0.3%` — малий знаменник) **`inconclusive`**:
   - `spectra_1.5b_cuda_q8`: `ratio_lt4(TriLM) = 1.99 [1.00, 6.16]`, `FloatLM = 1.42 [1.09, 1.94]`, `Δ = +0.57 [-0.49, +4.64]` (`inconclusive`).
   - `spectra_2.4b_cuda_q8`: `ratio_lt4(TriLM) = 1.11 [0.56, 2.45]`, `FloatLM = 1.61 [1.14, 2.58]`, `Δ = -0.50 [-1.61, +0.82]` (`inconclusive`).
@@ -112,6 +115,9 @@
   - `gemma-3-12b-it` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.273`, `rel_EN=-0.27%`, `rel_UK=-0.51%`, `R=-0.24 [-0.67, +0.23]` pp; (`Q4_K_M`: `R=+0.19 [-0.16, +0.55]` pp; `Q3_K_M`: `R=+0.49 [+0.17, +0.80]` pp).
   - `mamaylm-gemma-3-12b-it-v1.0` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.203`, `rel_EN=+0.06%`, `rel_UK=+0.45%`, `R=+0.39 [+0.14, +0.66]` pp; (`Q4_K_M`: `R=+0.22 [-0.04, +0.48]` pp; `Q3_K_M`: `R=+0.05 [-0.26, +0.34]` pp).
   - `lapa-12b-pt` (`Q8_0`): `φ_UK=1.052`, `κ_UK=1.156`, `rel_EN=+0.23%`, `rel_UK=+0.30%`, `R=+0.07 [-0.10, +0.23]` pp; (`Q4_K_M`: `R=-0.08 [-0.35, +0.20]` pp; `Q3_K_M`: `R=+0.01 [-0.17, +0.20]` pp).
+- **Описово: `R` проти `rel_EN`, `q5_1/q5_1` та `flores11` ([fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png) / [csv](fig_survey_R_vs_rel_en.csv)):**
+  - `q5_1/q5_1` (`Q8_0`, 12 валідних моделей `FLORES-32`): практично безвтратний (`rel_EN` у `[-0.141%, +0.089%]`, `R` у `[-0.01, +0.30]` pp).
+  - По всій валідній сітці E12 (без артефактного `qwen3-8b-base`) максимальне `rel_EN` не перевищує `+2.09%` (`qwen3-8b-base-nobos` `Q3_K_M`, `q4_0/q4_0`); у `flores11` (`60` не-EN клітинок під `Q8_0`, `q4_0/q4_0`) лише `qwen3-8b-base-nobos` має `rel_EN >= 1%` (`+1.94%`), а розрив `R` по всіх 12 моделях і 5 мовах тримається в `[-0.43, +0.47]` pp.
 - **Стійкість (stability_checks):** 8/11 клітинок з `rel_EN >= 1%` мають `R > 0` (`n_R_ci_gt_0 = 0`, `n_R_ci_lt_0 = 0`).
 
 ### `catdlia/tenzo-survey-edge2` (2×T4 `split_mode=layer`, 4440.8 с = 1.2336 GPU-сеансових год, коміт `3b46d5d`)
@@ -138,6 +144,21 @@
   - `gemma-3-12b-it` (побітово тотожний `Q8_0` `889d41ace887`) та `mamaylm-gemma-3-12b-it-v1.0` (`ddc38ae9fed6`) на `flores11` показують малу шкоду (`|rel_EN| <= 0.3%`, `R` у межах `[-0.43, +0.14]` pp).
   - `lapa-12b-pt` (`lapa-llm/lapa-12b-pt`, `b8687549c90a`, заміна поправки A3 з `tokenizer.model` від `lapa-v0.1.2-instruct`): V1 `32/32` (`flores32`) та `48/48` на всіх 6 мовах (`flores11`). **V2-lite PASSED** (`CUDA0`, `splits=[2]`, `fa=8`, `max_abs_dlp=0.0`): `Q8_0` EN PPL `15.44` (`nll=16123.7`, 5891 ток), UK PPL `20.27` (`nll=18643.4`, 6196 ток); `Q4_K_M` EN PPL `15.68`, UK PPL `20.65`. Пройдено повну фазу (а) (`flores32` `Q8_0`+`Q4_K_M`, 8 KV) і фазу (в) (`flores11`, `Q8_0`, 6 мов): `rel_EN < 0.3%`, на UK (`φ=1.052`, `κ=1.156`) `R = +0.07 [-0.10, +0.23]` pp.
 
+## 3b. Попередній прогін E11 (`неповні дані` / `preliminary_incomplete_data`)
+
+> **Важливо:** це **проміжний** запуск [analyze_e11.py](../../scripts/analyze_e11.py) (`status = "preliminary_incomplete_data"`; повний `--final` запуск відбудеться після появи фінальних CSV від T53 `cpu`/`BitNet` та E6/E8 симулятора не пізніше 30.12). Результати збережено у [e11_preliminary.json](e11_preliminary.json) та [e11_cells.csv](e11_cells.csv).
+
+- **Поточне покриття (`577` вхідних клітинок із доступних `table_*.csv`):** критерій `rel_EN >= 1%` виконується лише для **`30`** клітинок (`qualifying_rel_en_ge_1 = 30`, `excluded_non_positive_rel_l = 0`), із них **`11`** належать моделям, яких не було у пререєстрації E11 (`unseen_qualifying = 11`: лише `qwen3-8b-base` `3` і `qwen3-8b-base-nobos` `8`, бо решта нових архітектур E12 без QKV-bias або з QK-norm не мають колапсу `rel_EN >= 1%` під KV-квантизацією).
+- **Попередні метрики за правилами [PLAN_E11.md](PLAN_E11.md):**
+  - **`S1_all`:** `17/30` (`56.7%`) мають `R > 0` із `CI > 0` → **`inconclusive`**; **`S1_unseen`:** `0/11` (`0.0%`) → **`refuted`** (хоча на 8/11 цих клітинок `Qwen3` точкова оцінка `R > 0`, довірчі інтервали на 32/48 вікнах охоплюють 0).
+  - **`S2_all` (OLS по `7` моделях, `n_valid_boot = 9788`):** `a = -1.007 [-3.940, -0.297]`, **`b = +1.858 [+0.321, +5.726]`** (`CI > 0` → **`confirmed`**), `c = +0.548 [-0.378, +2.547]`. (`S2_unseen` по виродженій групі лише `2` моделей `qwen3-8b-base` / `qwen3-8b-base-nobos`: `b = +5.414 [+4.466, +5.414]`, `confirmed`, `n_valid_boot = 7568`).
+  - **`S3_lomo_all` (leave-one-model-out):** модель зі S2 перемагає нульову модель на **`4/7`** моделей (`57.1%`, нижче порога `>= 2/3` → **`inconclusive`**; краща на `bitnet-b1.58-2b`, `qwen2.5-0.5b`, `qwen3-8b-base-nobos`, `smollm2-1.7b`; гірша на `qwen2.5-1.5b`, `qwen2.5-3b`, `qwen3-8b-base`). **`S3_lomo_unseen`:** `1/1` (`qwen3-8b-base`, MAE `0.102` проти `0.519`, вироджено при `2` моделях).
+  - **`S3_loeo_all` (leave-one-engine-out):** перемагає нульову модель на **`2/4`** рушіїв (`50.0%` → **`inconclusive`**; виграє на `tenzo.kv_sim` `0.616 vs 0.803` і `tenzo_cpp` `0.337 vs 0.468`, програє на `llama.cpp_cpu` `0.619 vs 0.253` і `llama.cpp_cuda` `1.248 vs 0.503`).
+
+## 3c. Оцінка доцільності TPU
+
+Повний розбір наведено в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md). Зонд `catdlia/tenzo-survey-tpu-probe` (`TpuV5E8`, `timeout_s=3600`, запущено `2026-12-18 20:20:26 +0200` у `7c34012`) понад **13 год 54 хв** лишався у статусі `KernelWorkerStatus.QUEUED` (`0.00 / 1.00` TPU-год витрачено). Оскільки `llama.cpp` не підтримує TPU, а адаптація `vLLM`/XLA (`prompt_logprobs`) або `HFRunner` під статичні форми `torch_xla` + валідація V1/V2-lite потребує ~24–40 інженерних годин за непередбачуваної черги Kaggle, **висновок — «не варто»** на дедлайн 30 грудня.
+
 ## 4. Витрата GPU/TPU-годин
 
 | Ядро | Тип | Статус | Тривалість | GPU-год | TPU-год |
@@ -152,7 +173,7 @@
 | `catdlia/tenzo-survey-edge2` | CUDA T4×2 | завершено (3×12B `F16` + `Q3_K_M`, 6/6 PASS без OOM) | 4440.8 с | 1.23 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq` v3 | CPU | завершено 4/6 (`1.5B TQ2_0/Q8_0`, `2.4B TQ2_0`; 8-год таймаут CPU) | ~28800 с (останнє збереження 23595.1 с) | 0.00 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq2` | CPU | завершено (2.4B `FloatLM`+`TriLM Q8_0`, V1+V2-lite PASS) | 17754.4 с | 0.00 | 0.00 |
-| `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 | у черзі з 20:20 EET | — | 0.00 | 0.00 |
+| `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 (`TpuV5E8`) | у черзі з `2026-12-18 20:20` (>13.9 год `QUEUED`, не скасовано) | — | 0.00 | 0.00 |
 
 **Разом використано:** 11.09 / 15.00 GPU-год (`11.0895` — усі GPU-блоки завершено), 0.00 / 1.00 TPU-год.
 
@@ -168,7 +189,36 @@
 
 ## 6. Що не можна заявляти
 
-- Числа моделі, для якої V1 або V2-lite не пройшла.
+- Числа моделі, для якої V1 або V2-lite не пройшла (`lapa-v0.1.2-instruct` виключено назавжди; у корпусі присутня лише базова заміна A3 `lapa-12b-pt`).
 - Вердикти поза закоміченими правилами, на неповних даних або на per-window порівняннях.
+- Попередній прогін E11 (`preliminary_incomplete_data`) не можна видавати за фінальні результати S1–S3 до злиття повних таблиць T53 та E6/E8.
 - Причинність «bias у QKV → колапс» лише з цього огляду: це кореляція по кількох моделях; механізм перевіряє E6 (Colab-агент).
 - Будь-що про задачі — тут лише NLL.
+
+## 7. Історія комітів (`ab4a538..HEAD`)
+
+- `e6a1f7e`: `feat(survey): pre-register E12/E11 plans, generate tokenizer IDs, and add survey/E11 tooling`
+- `7c34012`: `chore(survey): add disk-safe pre-quantize, v2lite backend tag, and core1/tpu job specs`
+- `afea633`: `chore(survey): add core2, core3, and spectra-tq Kaggle job specs`
+- `a23d5be`: `chore(survey): add ml1, ml2, edge1, and edge2 Kaggle job specs`
+- `493eeeb`: `fix(survey): skip nvidia-smi in CPU Kaggle mode`
+- `4fd37ba`: `e12: pre-data Amendment A1 (detok_raw V1 check for clean_spaces BPE vocabs)`
+- `5652880`: `e12: core1 results (Qwen3-8B-Base, Mistral-7B-v0.3, OLMo-2-7B) + core1b spec`
+- `df0f04f`: `e12: fix core1b job spec schema`
+- `71f6c7a`: `e12: core1b results (Llama-3.1-8B + Qwen3 HF probe) and Amendment A2 (qwen3-8b-base-nobos)`
+- `fffdeb5`: `e12: core2 results (Gemma-3-12B-IT, MamayLM v1.0; Lapa V2-lite fail audited) + core3 probe`
+- `546f49a`: `survey: ingest core3 results (Spectra, EuroLLM-9B, Qwen3-nobos, Lapa HF probe)`
+- `a270bf5`: `survey: PLAN Amendment A3 (lapa-12b-pt substitute, ml/edge extensions) and update job specs`
+- `cebe7d8`: `survey: ingest ml1 flores11 results across 9 models and 6 languages`
+- `8a9c1c3`: `survey: ingest completed spectra-tq CPU runs and add spectra-tq2 job`
+- `60eba1a`: `survey: ingest ml2 results (12B flores11 and lapa-12b-pt)`
+- `3b46d5d`: `survey: ingest edge1 F16 and Q3_K_M results across 5 7B-9B models`
+- `c9f7538`: `survey: ingest edge2 12B F16 and Q3_K_M results (all GPU phases complete, 11.09 GPU-h)`
+- `30c4db1`: `survey: ingest spectra-tq2 2.4B CPU Q8_0 results (all 6 P12f pairs complete)`
+- *(+ фінальний коміт звітів `TPU_FEASIBILITY.md`, `e11_preliminary.json`/`e11_cells.csv`, `fig_survey_R_vs_rel_en.csv` та фіналізованого `SURVEY_REPORT.md`)*
+
+## 8. Питання власнику та відкриті рішення
+
+1. **Заміна Lapa у таблицях статті:** підтвердити використання базової моделі `lapa-llm/lapa-12b-pt` (заміна A3, V1+V2-lite PASS) у трійці `Gemma-3-12B / MamayLM v1.0 / Lapa` разом із короткою приміткою про HF-верифіковану непридатність SFT-чекпоінта `lapa-v0.1.2-instruct` для raw-prose NLL.
+2. **TPU-рушій після 30.12:** за оцінкою в [TPU_FEASIBILITY.md](TPU_FEASIBILITY.md) рекомендація — **не варто** (черга `TpuV5E8` >13.9 год і ~24–40 год інженерної роботи для `vLLM`/`torch_xla`); чи варто планувати окремий TPU-бекенд уже після подачі статті (9 січня)?
+3. **Фінальний запуск E11 (`--final`):** після завершення прогонів T53 (`llama.cpp` CPU / `BitNet`) та E6/E8 (`tenzo.kv`) до 30 грудня злити їхні `table_*.csv` і запустити `python3 scripts/analyze_e11.py --final` для остаточних вердиктів `S1–S3`.
