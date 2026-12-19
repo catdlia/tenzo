@@ -15,7 +15,11 @@ The primitives follow ggml at the pinned commit 7b923e60af99239b876f33c192b73662
         (The portable quantize_row_q8_0_ref, ggml-quants.c:273, uses 1/d and half away from zero.)
   f16   round through fp16 (round to nearest even), as ggml_set_rows into an F16 cache.
 
-Flags (K only): `rot` quantizes in the randomized Hadamard basis of S3 (K_hat = Q(K R) R^T); `norm` permutes the channels of a head to the
+  hada  (amendment B-A3) the attention rotation that the pinned engine applies by default to a QUANTIZED cache (src/llama-kv-cache.cpp:302-345, src/llama-graph.cpp:3549-3556,
+        :3598-3600; the op is the FWHT of ggml/src/ggml-cpu/ops.cpp:12839-12913: x * (1.0f/sqrtf(n)), then butterflies len = 1, 2, 4, ..., (u+v, u-v), in fp32, on consecutive
+        chunks of n channels): K with n = n_rot_k(head_dim) (64, doubled while head_dim % (2n) == 0), V with n = 64; each only if its type is q8_0/q4_0.
+
+Flags (K only unless said): `rot` quantizes in the randomized Hadamard basis of S3 (K_hat = Q(K R) R^T); `norm` permutes the channels of a head to the
 llama.cpp NORM-rope order before blocking (new channel 2i = HF channel i, 2i+1 = HF channel i + D/2: the order of the cache of the
 `llama` architecture, whose converter permutes k_proj; Qwen2 uses NEOX, no permutation); `prerope` quantizes K before RoPE through a forward hook
 on k_proj (installed by HFRunner.set_scheme). `rot` and `norm` are not combined.
@@ -82,9 +86,59 @@ def norm_perm(d: int) -> tuple[torch.Tensor, torch.Tensor]:
     return perm, inv
 
 
-def k_function(ktype: str, rot: bool = False, norm: bool = False):
+def fwht(x: torch.Tensor, n: int) -> torch.Tensor:
+    """ggml's CPU Walsh-Hadamard transform (ggml_compute_forward_fwht_impl, ops.cpp:12839) on consecutive chunks of n channels of the last dimension, fp32.
+    Same operations in the same order, so the result is bit-identical (each butterfly stage is elementwise)."""
+    assert n >= 2 and n & (n - 1) == 0 and x.shape[-1] % n == 0
+    shp = x.shape
+    y = x.float().reshape(-1, n)
+    scale = torch.tensor(1.0, dtype=torch.float32, device=x.device) / torch.sqrt(torch.tensor(float(n), dtype=torch.float32, device=x.device))  # 1.0f / sqrtf((float) n)
+    y = y * scale
+    ln = 1
+    while ln < n:
+        y = y.reshape(-1, n // (2 * ln), 2, ln)
+        u, v = y[:, :, 0, :], y[:, :, 1, :]
+        y = torch.stack((u + v, u - v), dim=2)
+        ln *= 2
+    return y.reshape(shp)
+
+
+def n_rot_k(head_dim: int) -> int:
+    """llama-kv-cache.cpp:311-335: 0 unless head_dim % 64 == 0, else 64 doubled while head_dim % (2n) == 0."""
+    if head_dim % 64:
+        return 0
+    n = 64
+    while head_dim % (2 * n) == 0:
+        n *= 2
+    return n
+
+
+def n_rot_v(head_dim: int) -> int:
+    """llama-kv-cache.cpp:322-343: 64 if head_dim % 64 == 0 (the doubling loop for V is commented out in the pin)."""
+    return 64 if head_dim % 64 == 0 else 0
+
+
+def _hada_quant(q, x: torch.Tensor, n: int) -> torch.Tensor:
+    return fwht(q(fwht(x, n)), n) if n else q(x)
+
+
+def k_function(ktype: str, rot: bool = False, norm: bool = False, hada: bool = False):
     assert not (rot and norm), "rot and norm are not combined (PLAN section 2)"
+    assert not (hada and rot), "hada and rot are not combined (B-A3)"
     q = QUANT[ktype]
+    if hada:
+        quantized = ktype != "f16"  # the engine rotates only a quantized cache (llama-kv-cache.cpp:314)
+
+        def fh(k):
+            k = k.float()
+            n = n_rot_k(k.shape[-1]) if quantized else 0
+            if norm:
+                perm, inv = norm_perm(k.shape[-1])
+                perm, inv = perm.to(k.device), inv.to(k.device)
+                return _hada_quant(q, k[..., perm], n)[..., inv]
+            return _hada_quant(q, k, n)
+
+        return fh
     if rot:
         return lambda k: schemes.rotated(q, k.float())
     if norm:
@@ -96,6 +150,13 @@ def k_function(ktype: str, rot: bool = False, norm: bool = False):
 
         return f
     return lambda k: q(k.float())
+
+
+def v_function(vtype: str, hada: bool = False):
+    q = QUANT[vtype]
+    if hada and vtype != "f16":
+        return lambda v: _hada_quant(q, v.float(), n_rot_v(v.shape[-1]))
+    return q
 
 
 # names whose K is quantized by a k_proj forward hook (before RoPE) instead of by the attention hook: name -> function on [..., D]
@@ -127,6 +188,11 @@ def _register_all() -> None:
                 schemes.register(name, (None, vf, False, 0, 0, desc))  # K left to the k_proj hook
             else:
                 schemes.register(name, (kf, vf, False, 0, 0, desc))
+    for kt, vt in itertools.product(TYPES, TYPES):  # amendment B-A3: the engine's attention rotation
+        for flags in (("hada",), ("hada", "norm")):
+            name = ":".join(("ggml", kt, vt) + flags)
+            desc = f"llama.cpp cache types K={kt} V={vt} + the engine's attention rotation (Hadamard)" + (" + norm order" if "norm" in flags else "")
+            schemes.register(name, (k_function(kt, norm="norm" in flags, hada=True), v_function(vt, hada=True), False, 0, 0, desc))
     schemes.register("cmp:uint4:f16", (schemes.int4_g32, ggml_f16, False, 0, 0, "K INT4 asymmetric min-max g=32 (S9's quantizer), V f16"))
 
     def _uint4_norm(k):  # the same quantizer on the blocks of the llama.cpp cache of a NORM-rope architecture (amendment B-A2)

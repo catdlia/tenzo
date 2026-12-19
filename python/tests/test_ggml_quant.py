@@ -9,10 +9,13 @@ Checks:
     q8_0 against `ref` and f16 against ggml_fp32_to_fp16 are reported;
   * the `norm` permutation equals the permutation that conversion/llama.py:177 applies to k_proj rows (copied code, cited);
   * block axis: quantizing a [B, H, T, D] tensor equals quantizing each (b, h, t) row on its own;
+  * T0b (amendment B-A3): the FWHT of the simulator equals the real FWHT op of ggml (tools/ggml_quant_ref/ggml_hadamard_ref, hint GGML_HINT_SRC0_IS_HADAMARD) bit for bit for n in
+    {64, 128, 256} on every distribution, and the K / V paths of the `hada` schemes equal the chain assembled from the real ops (FWHT, q4_0 / q8_0 `cpu`, FWHT) bit for bit;
+    the distance between the FWHT path and the dense matmul path of ggml is reported; n_rot_k / n_rot_v follow llama-kv-cache.cpp:311-343;
   * the registered schemes exist, and `prerope` fires a forward hook on every k_proj of a tiny Qwen2 and changes the output only through K.
 
 Usage: python python/tests/test_ggml_quant.py [--out results/2026-12-19_ggmlbridge/t0/t0_ggml_quant.json]
-Exit code 1 if T0 fails (q4_0 vs cpu/ref, q8_0 vs cpu not identical).
+Exit code 1 if T0 or T0b fails (q4_0 vs cpu/ref, q8_0 vs cpu, or the FWHT / hada paths not identical).
 """
 import argparse
 import json
@@ -30,6 +33,7 @@ from tenzo.kv import ggml_quant as G  # noqa: E402
 from tenzo.kv import schemes  # noqa: E402
 
 BIN = pathlib.Path(os.environ.get("GGML_QUANT_REF", "~/tenzo-refs/ggml-quant-ref-build/ggml_quant_ref")).expanduser()
+HBIN = pathlib.Path(os.environ.get("GGML_HADAMARD_REF", "~/tenzo-refs/ggml-quant-ref-build/ggml_hadamard_ref")).expanduser()
 N = 2_097_152  # elements per distribution (65 536 blocks)
 
 
@@ -91,6 +95,57 @@ def compare(name, kind, path, x, fn):
     nd = int(diff.sum())
     return dict(distribution=name, type=kind, path=path, elements=int(x.size), mismatches=nd, rate=nd / x.size,
                 max_abs_diff=float(np.abs(mine - ref).max()) if nd else 0.0)
+
+
+def run_had(n, x, dense=False):
+    """The real ggml op of llama_mul_mat_hadamard on rows of n floats: (FWHT path, dense path or None)."""
+    with tempfile.TemporaryDirectory() as d:
+        fi, fo, fd = (pathlib.Path(d) / f for f in ("in.f32", "fwht.f32", "dense.f32"))
+        x.astype(np.float32).tofile(fi)
+        cmd = [str(HBIN), str(n), str(fi), str(fo)] + ([str(fd)] if dense else [])
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return np.fromfile(fo, dtype=np.float32), (np.fromfile(fd, dtype=np.float32) if dense else None)
+
+
+def t0b(X):
+    rows, ok = [], True
+    for name, x in X.items():
+        for n in (64, 128, 256):
+            real, dense = run_had(n, x, dense=True)
+            mine = G.fwht(torch.from_numpy(x).reshape(-1, n), n).numpy().reshape(-1)
+            nd = int((~(mine == real)).sum())
+            ok &= nd == 0
+            rows.append(dict(distribution=name, test="fwht_vs_real_fwht", n=n, mismatches=nd, elements=int(x.size),
+                             max_abs_diff_fwht_path_vs_dense_path=float(np.abs(real - dense).max()),
+                             max_rel_diff_fwht_path_vs_dense_path=float(np.abs(real - dense).max() / max(np.abs(real).max(), 1e-30))))
+        # the K and V paths of the `hada` schemes against the chain of the real ops (K: head 128 -> n 128; head 64 -> n 64; V: head 128 -> n 64)
+        for t in ("q4_0", "q8_0"):
+            for head, n_expect in ((128, 128), (64, 64)):
+                a = run_had(n_expect, run_ref(t, "cpu", run_had(n_expect, x)[0]))[0]
+                kf = G.k_function(t, hada=True)
+                mine = kf(torch.from_numpy(x).reshape(-1, head)).numpy().reshape(-1)
+                nd = int((~(mine == a)).sum())
+                ok &= nd == 0
+                rows.append(dict(distribution=name, test=f"K_path_{t}_head{head}", n=n_expect, mismatches=nd, elements=int(x.size)))
+            a = run_had(64, run_ref(t, "cpu", run_had(64, x)[0]))[0]
+            vf = G.v_function(t, hada=True)
+            mine = vf(torch.from_numpy(x).reshape(-1, 128)).numpy().reshape(-1)
+            nd = int((~(mine == a)).sum())
+            ok &= nd == 0
+            rows.append(dict(distribution=name, test=f"V_path_{t}_head128", n=64, mismatches=nd, elements=int(x.size)))
+        # hada + norm: the permutation is outside the chain
+        perm, inv = G.norm_perm(128)
+        xp = x.reshape(-1, 128)[:, perm.numpy()].reshape(-1)
+        a = run_had(128, run_ref("q4_0", "cpu", run_had(128, xp)[0]))[0].reshape(-1, 128)[:, inv.numpy()].reshape(-1)
+        mine = G.k_function("q4_0", norm=True, hada=True)(torch.from_numpy(x).reshape(-1, 128)).numpy().reshape(-1)
+        nd = int((~(mine == a)).sum())
+        ok &= nd == 0
+        rows.append(dict(distribution=name, test="K_path_q4_0_head128_norm", n=128, mismatches=nd, elements=int(x.size)))
+    table = {d: (G.n_rot_k(d), G.n_rot_v(d)) for d in (32, 64, 96, 128, 192, 256, 512)}
+    expect = {32: (0, 0), 64: (64, 64), 96: (0, 0), 128: (128, 64), 192: (64, 64), 256: (256, 64), 512: (512, 64)}  # llama-kv-cache.cpp:311-343 read by hand
+    ok &= table == expect
+    return dict(T0b_passed=bool(ok), rows=rows, n_rot_table_k_v=table, n_rot_table_expected=expect)
 
 
 def perm_check():
@@ -157,7 +212,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-    assert BIN.exists(), f"build tools/ggml_quant_ref first ({BIN})"
+    assert BIN.exists() and HBIN.exists(), f"build tools/ggml_quant_ref first ({BIN}, {HBIN})"
     X = inputs()
     rows = []
     for name, x in X.items():
@@ -168,19 +223,24 @@ def main():
         rows.append(compare(name, "f16", "cpu", x, G.ggml_f16))
     gate = [r for r in rows if (r["type"] == "q4_0") or (r["type"] == "q8_0" and r["path"] == "cpu")]
     t0 = all(r["mismatches"] == 0 for r in gate)
-    res = dict(binary=str(BIN).replace(str(pathlib.Path.home()), "~"), elements_per_distribution=N, T0_passed=bool(t0), rows=rows,
+    tb = t0b(X)
+    res = dict(binary=str(BIN).replace(str(pathlib.Path.home()), "~"), hadamard_binary=str(HBIN).replace(str(pathlib.Path.home()), "~"), elements_per_distribution=N, T0_passed=bool(t0), T0b=tb, rows=rows,
                norm_permutation_equals_conversion=perm_check(), block_axis=block_axis_check(), schemes_registered=sum(1 for n in schemes.SCHEMES if n.startswith(("ggml:", "cmp:"))),
                hooks=hook_check())
     for r in rows:
         if r["mismatches"] or r["path"] == "ref" and r["type"] == "q8_0":
             print("DIFF", r)
+    for r in tb["rows"]:
+        if r["mismatches"]:
+            print("DIFF-T0b", r)
+    print("T0b", "PASSED" if tb["T0b_passed"] else "FAILED", "| max dense-vs-fwht rel diff", max((r.get("max_rel_diff_fwht_path_vs_dense_path", 0.0) for r in tb["rows"]), default=0.0))
     print("T0", "PASSED" if t0 else "FAILED", "| perm", res["norm_permutation_equals_conversion"], "| block axis", res["block_axis"],
           "| schemes", res["schemes_registered"], "| hooks", res["hooks"])
     if a.out:
         p = pathlib.Path(a.out)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(res, indent=1) + "\n")
-    return 0 if t0 and all(res["norm_permutation_equals_conversion"].values()) and all(res["block_axis"].values()) else 1
+    return 0 if t0 and tb["T0b_passed"] and all(res["norm_permutation_equals_conversion"].values()) and all(res["block_axis"].values()) else 1
 
 
 if __name__ == "__main__":
