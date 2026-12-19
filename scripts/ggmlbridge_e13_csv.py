@@ -73,14 +73,18 @@ def v1_status(model):
     return {l: ("pass" if ok_all and l in j["langs"] and j["langs"][l]["detok_exact"] == j["langs"][l]["windows"] == N else "fail") if l in j["langs"] else "not_run" for l in LANG}
 
 
+def read_logs(d: pathlib.Path) -> str:
+    """text of all logs of an invocation group: run.log (one invocation with all configurations) and/or run_<K>_<V>.log (one invocation per configuration)"""
+    return "\n".join(p.read_text(errors="replace") for p in sorted(d.glob("run*.log")))
+
+
 def kv_bytes_check(m, base, rot):
     """bytes per token of the formula against the KV buffer lines of the logs of one invocation (config order of the --kv list)"""
     out = []
     for grp, kvlist in (("main7", None), ("el", None)):
-        log = base / rot / grp / "run.log"
-        if not log.exists():
+        txt = read_logs(base / rot / grp)
+        if not txt:
             continue
-        txt = log.read_text(errors="replace")
         n_ctx = int(re.search(r"n_ctx (\d+)", txt).group(1)) if re.search(r"n_ctx (\d+)", txt) else None
         bufs = [float(x) for x in re.findall(r"KV buffer size =\s+([\d.]+) MiB", txt)]
         kinds = re.findall(r"type_k=(\w+) type_v=(\w+)", txt)
@@ -165,11 +169,10 @@ def rotation_log_check(model):
     out = {}
     for rot in ("on", "off"):
         for grp in ("main7", "el"):
-            log = base / rot / grp / "run.log"
-            if not log.exists():
+            t = read_logs(base / rot / grp)
+            if not t:
                 out[f"{rot}/{grp}"] = "no log"
                 continue
-            t = log.read_text(errors="replace")
             nk = [int(x) for x in re.findall(r"n_rot_k = (\d+)", t)]
             nv = [int(x) for x in re.findall(r"n_rot_v = (\d+)", t)]
             dis = len(re.findall(r"attention rotation force disabled \(LLAMA_ATTN_ROT_DISABLE\)", t))
@@ -177,7 +180,7 @@ def rotation_log_check(model):
             if rot == "off":
                 ok = bool(nk) and all(x == 0 for x in nk) and all(x == 0 for x in nv) and dis >= 1 and buf == 0
             else:
-                ok = (any(x > 0 for x in nk) if nk else None) if True else None
+                ok = bool(nk) and any(x > 0 for x in nk) and dis == 0
             out[f"{rot}/{grp}"] = dict(ok=ok, n_rot_k=sorted(set(nk)), n_rot_v=sorted(set(nv)), force_disabled_lines=dis, rotation_buffer_lines=buf)
     return out
 
