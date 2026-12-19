@@ -14,7 +14,6 @@
  "config": {
   "mode": "cuda",
   "rot_disable": true,
-  "parallel": true,
   "llama_tag": "v1.2.0",
   "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
   "models": [
@@ -318,5 +317,6 @@
     "revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22"
    }
   ]
- }
+ },
+ "parallel": true
 }
