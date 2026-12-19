@@ -1,0 +1,74 @@
+{
+ "plan": "results/2026-12-19_realkv_large/PLAN.md (rules of results/2026-12-19_realkv/PLAN.md section 6 by reference)",
+ "bootstrap": 10000,
+ "runs": {
+  "flores32/qwen2.5-14b.cuda-a100.q8_0": {
+   "corpus": "flores32",
+   "language": "uk",
+   "model": "qwen2.5-14b",
+   "backend": "cuda-a100",
+   "wtype": "q8_0",
+   "P1": {
+    "verdict": "confirmed",
+    "R_ci": [
+     0.006782968755438513,
+     0.13847025858761655
+    ],
+    "R": 0.07192324356051279
+   },
+   "P2": {
+    "verdict": "confirmed",
+    "R_ci": [
+     0.2108194208593866,
+     0.9508460881982198
+    ],
+    "R": 0.5851720725003076
+   },
+   "P3": {
+    "verdict": "refuted",
+    "dR": -0.5900772132158107,
+    "dR_ci": [
+     -0.9534819715236239,
+     -0.24503416661027538
+    ],
+    "R_v_only": -0.006854281077718714,
+    "R_k_only": 0.5832229321380921
+   },
+   "P4": {
+    "verdict": "inconclusive",
+    "dR": -0.29407135010663954,
+    "dR_ci": [
+     -0.632505392603006,
+     0.015201990350257799
+    ],
+    "R_protect_k": 0.12715015223810433,
+    "R_protect_v": 0.42122150234474387
+   },
+   "configs": [
+    "f16_f16",
+    "q8_0_q8_0",
+    "q4_0_q4_0",
+    "q4_0_f16",
+    "f16_q4_0",
+    "q4_0_q8_0",
+    "q8_0_q4_0"
+   ],
+   "v2_status": "passed"
+  }
+ },
+ "pairs": [
+  {
+   "pair": "bg-27b",
+   "corpus": "flores11",
+   "base_model": "gemma-2-27b-it",
+   "adapted_model": "bggpt-gemma-2-27b-it-v1.0",
+   "language": "bg",
+   "verdict": "not_evaluated",
+   "missing": [
+    "gemma-2-27b-it",
+    "bggpt-gemma-2-27b-it-v1.0"
+   ]
+  }
+ ],
+ "replicate": {}
+}

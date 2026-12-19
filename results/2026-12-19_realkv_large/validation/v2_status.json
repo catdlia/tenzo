@@ -1,0 +1,24 @@
+{
+ "_comment": "V2 status of every run <model>.cuda-a100.q8_0 (PLAN.md section 6), read by scripts/analyze_realkv_large.py. passed | failed | not_run | v1_failed. `a4_diagnostic` = legacy32 (T53 A4), recorded next to the planned legacy reference.",
+ "qwen2.5-14b.cuda-a100.q8_0": {
+  "rule": "[0.99, 1.01], HF legacy reference (T53 amendment A2), the corpus it was run on",
+  "status": "passed",
+  "legacy": {
+   "passed": true,
+   "pooled_ratio": {
+    "en": 0.999,
+    "uk": 1.00056
+   },
+   "evidence": "v2_legacy.json"
+  },
+  "a4_diagnostic": {
+   "status": "passed",
+   "passed": true,
+   "pooled_ratio": {
+    "en": 0.99977,
+    "uk": 1.00029
+   },
+   "evidence": "v2_legacy32.json"
+  }
+ }
+}

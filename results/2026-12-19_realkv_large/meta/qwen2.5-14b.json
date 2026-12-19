@@ -1,0 +1,84 @@
+{
+ "name": "qwen2.5-14b",
+ "t53_commit": "1f62af8daed4b266d350f15f5bd150d39b23dbdd",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "own_commit": "9480a7880b9cae0259e19f02dc4a6cc583a5e216",
+ "backend": "cuda-a100",
+ "gpu": "NVIDIA A100-SXM4-40GB, 580.82.07",
+ "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0",
+ "steps": {
+  "convert": {
+   "seconds": 273.2,
+   "gguf_bytes": 15701597536,
+   "audit": {
+    "n_tensors": 579,
+    "types": {
+     "Q8_0": 338,
+     "F32": 241
+    },
+    "tensor_signature_sha256": "251a106dc0056cb23b65a847f6ff85d0139e364fa909c7c14d0d1a705097ae5b"
+   }
+  },
+  "v1": {
+   "seconds": 5.9,
+   "result": {
+    "flores32": {
+     "rc": 0
+    }
+   }
+  },
+  "v4": {
+   "seconds": 155.3,
+   "cpu_rc": 0,
+   "passed": true
+  },
+  "grid_flores32": {
+   "seconds": 144.8,
+   "offload": {
+    "offloaded": [
+     49,
+     49
+    ],
+    "all_on_gpu": true
+   }
+  },
+  "v2_legacy": {
+   "seconds": 85.6,
+   "rc": 0,
+   "device": "cuda",
+   "windows": 4
+  },
+  "v2_legacy32": {
+   "seconds": 30.4,
+   "rc": 0,
+   "device": "cuda",
+   "windows": 4
+  }
+ },
+ "started": "2026-12-19 02:04:44 UTC",
+ "download": {
+  "repo": "Qwen/Qwen2.5-14B",
+  "revision": "97e1e76335b7017d8f67c08a19d103c0504298c9",
+  "sha256_computed": {
+   "model-00001-of-00008.safetensors": "e015e2bc9a26b4e46d77913d8c667608ae7e48aa1eca04af5786c2408f4bc0fa",
+   "model-00002-of-00008.safetensors": "e7efa1adc8257218813dcb494bb2a3d5775fa268735ab39e5b8119e233c21462",
+   "model-00003-of-00008.safetensors": "68127c9bc4fab170f7aaf63d5c7ac9e182afd10b74a1c6bb8025afefc11447cb",
+   "model-00004-of-00008.safetensors": "7250708a789da850ff40a4a5be335971dfa0d2bd7cba2e9905916dab06744d75",
+   "model-00005-of-00008.safetensors": "c2754167c1cbaf94b9af9c7eb646a2286a596f9ded5e2e3c4c5e6a4464352c9e",
+   "model-00006-of-00008.safetensors": "7045cf78c68178b626546982d12b6e9c8e289f1bf1e65c42225ed13e07847180",
+   "model-00007-of-00008.safetensors": "4d870a72c656404ee7524163ba996bf55050fff252dfe639a90715a9e2c47dba",
+   "model-00008-of-00008.safetensors": "9b693615965d8548eab4d1dc6bb578aa063e8656e2b9d25125ad5b8c7f59565f"
+  },
+  "sha256_seconds": 39.7,
+  "sha256_match_hub": true
+ },
+ "offload": {
+  "offloaded": [
+   49,
+   49
+  ],
+  "all_on_gpu": true
+ },
+ "finished": true,
+ "ended": "2026-12-19 02:16:19 UTC"
+}

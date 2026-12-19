@@ -1,0 +1,64 @@
+{
+ "configure_attempts": [
+  {
+   "extra": [],
+   "rc": 0
+  }
+ ],
+ "flags": [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DLLAMA_CPP_DIR=/content/llama.cpp",
+  "-DGGML_NATIVE=OFF",
+  "-DGGML_AVX2=ON",
+  "-DGGML_FMA=ON",
+  "-DGGML_F16C=ON",
+  "-DGGML_BMI2=ON",
+  "-DGGML_CUDA=ON",
+  "-DGGML_CUDA_FA_QUANTS=f16-f16,q8_0-q8_0,q4_0-q4_0,q4_0-f16,f16-q4_0,q4_0-q8_0,q8_0-q4_0",
+  "-DGGML_CUDA_NCCL=OFF",
+  "-DCMAKE_CUDA_ARCHITECTURES=80"
+ ],
+ "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "cpu": [
+  "Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz"
+ ],
+ "files": {
+  "libggml-base.so.1": 1001352,
+  "libggml-base.so.1.3.0": 1001352,
+  "libggml-cpu.so.1": 1513032,
+  "libggml-cpu.so.1.3.0": 1513032,
+  "libggml-cuda.so.1": 84758488,
+  "libggml-cuda.so.1.3.0": 84758488,
+  "libggml.so.1": 56208,
+  "libggml.so.1.3.0": 56208,
+  "libllama.so.1": 6379208,
+  "libllama.so.1.2.0": 6379208,
+  "llamacpp_score": 257720,
+  "llamacpp_tok": 27816
+ },
+ "ldd": [
+  "linux-vdso.so.1 (0x00007ffd84ac9000)",
+  "\tlibllama.so.1 => /content/build/bin/libllama.so.1 (0x00007eee01c99000)",
+  "\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007eee01c35000)",
+  "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007eee019b7000)",
+  "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007eee018ce000)",
+  "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007eee018a0000)",
+  "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007eee0168c000)",
+  "\tlibggml.so.1 => /content/build/bin/libggml.so.1 (0x00007eee0167f000)",
+  "\tlibggml-base.so.1 => /content/build/bin/libggml-base.so.1 (0x00007eee0159f000)",
+  "\t/lib64/ld-linux-x86-64.so.2 (0x00007eee0220b000)",
+  "\tlibggml-cpu.so.1 => /content/build/bin/libggml-cpu.so.1 (0x00007eee013c0000)",
+  "\tlibggml-cuda.so.1 => /content/build/bin/libggml-cuda.so.1 (0x00007eedfcb2d000)",
+  "\tlibcudart.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.13 (0x00007eedfc800000)",
+  "\tlibcublas.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.13 (0x00007eedf9200000)",
+  "\tlibcublasLt.so.13 => /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.13 (0x00007eedd3200000)",
+  "\tlibcuda.so.1 => /usr/lib64-nvidia/libcuda.so.1 (0x00007eedcd400000)",
+  "\tlibdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007eedfcb26000)",
+  "\tlibpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007eedfcb1f000)",
+  "\tlibrt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007eedfcb1a000)"
+ ],
+ "elapsed_s": 836.0,
+ "t53": "1f62af8daed4b266d350f15f5bd150d39b23dbdd",
+ "llama": "7b923e60af99239b876f33c192b736623ab573cf"
+}
