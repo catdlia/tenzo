@@ -119,6 +119,11 @@ def main():
     err = {t: {"K": np.zeros((L, D // 32)), "V": np.zeros((L, D // 32))} for t in ("q4_0", "q8_0")}
     den = {"K": np.zeros((L, D // 32)), "V": np.zeros((L, D // 32))}
     glob_x, glob_y, top_overlap = [], [], []
+    # amendment B-A4 (descriptive only): the same errors after the engine's own rotation (ggml_quant.fwht; K: n_rot_k of the head, in the cache channel order; V: n_rot_v)
+    nk, nv = G.n_rot_k(D), G.n_rot_v(D)
+    herr = {t: {"K": 0.0, "V": 0.0} for t in ("q4_0", "q8_0")}
+    hden = {"K": 0.0, "V": 0.0}
+    hshare = []
     for li in range(L):
         p0, p1, v1 = torch.cat(pre[li]), torch.cat(post[li]), torch.cat(vv[li])  # [Ttot, Hkv, D]
         row = dict(layer=li)
@@ -137,6 +142,13 @@ def main():
             for t, fn in (("q4_0", G.ggml_q4_0), ("q8_0", G.ggml_q8_0)):
                 e = (xp - fn(xp)).double() ** 2
                 err[t][nm][li] = e.reshape(xp.shape[0], Hkv, D // 32, 32).sum((0, 1, 3)).numpy()
+        if nk and nv:
+            xr = G.fwht(p1[..., perm] if perm is not None else p1, nk)
+            hshare.append(block_share(xr)[0])
+            for nm, x in (("K", xr), ("V", G.fwht(v1, nv))):
+                hden[nm] += float((x.double() ** 2).sum())
+                for t, fn in (("q4_0", G.ggml_q4_0), ("q8_0", G.ggml_q8_0)):
+                    herr[t][nm] += float(((x - fn(x)).double() ** 2).sum())
         # bias overlap (before RoPE: the bias is added in k_proj)
         if li in biases:
             mx0 = channel_stats(p0)[0]  # [H, D]
@@ -156,6 +168,9 @@ def main():
                recon_error={t: {nm: dict(per_layer_by_block_position=(err[t][nm] / np.maximum(den[nm], 1e-30)).tolist(),
                                          overall_by_block_position=(err[t][nm].sum(0) / den[nm].sum(0)).tolist(), overall=float(err[t][nm].sum() / den[nm].sum()))
                                 for nm in ("K", "V")} for t in ("q4_0", "q8_0")})
+    if hshare:
+        res["after_engine_rotation_B_A4"] = dict(n_rot_k=nk, n_rot_v=nv, K_block_share_max_over_median_gt8_mean_over_layers=float(np.mean(hshare)), K_block_share_max_over_median_gt8_max_over_layers=float(np.max(hshare)),
+                                                 recon_error={t: {nm: herr[t][nm] / hden[nm] for nm in ("K", "V")} for t in ("q4_0", "q8_0")})
     if glob_x:
         gx, gy = np.concatenate(glob_x), np.concatenate(glob_y)
         sp = float(np.corrcoef(rank(gx), rank(gy))[0, 1]) if gx.std() > 0 and gy.std() > 0 else None  # None: constant bias
@@ -166,6 +181,8 @@ def main():
     p = pathlib.Path(a.out)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(res, indent=1) + "\n")
+    if "after_engine_rotation_B_A4" in res:
+        print("after the engine's rotation:", res["after_engine_rotation_B_A4"])
     print("done", a.name, "tokens", res["tokens"], "K q4_0 err", res["recon_error"]["q4_0"]["K"]["overall"], "V q4_0 err", res["recon_error"]["q4_0"]["V"]["overall"], res["bias_vs_max_k_pre_rope"])
 
 

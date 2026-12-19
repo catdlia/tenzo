@@ -281,3 +281,9 @@ their score files carry the same header and a passed V2 in their own files"); it
 *Corrections to B-A3 (written 19.12 03:30 EET, before any `:hada` model score, in the commit that adds the code):* (i) the time stamp in the title of B-A3 says "~03:45"; the commit `9a38dcd` was made at **03:24 EET** by the clock of the laptop. (ii) item 3 lists `n_rot_k(192) = 128`; the code of the pin gives
 **64** for `head_dim = 192` (`64` is doubled only while `192 % (2 n) == 0`, and `192 % 128 != 0`); the implementation follows the code (see `n_rot_table_k_v` in `t0_ggml_quant.json`). No model in this bridge has
 `head_dim = 192`; Qwen2.5-0.5B has 64, Qwen2.5-1.5B and EuroLLM-1.7B have 128. (iii) T0b passed (0 mismatching elements of 191 365 120 compared, FWHT path against the dense matmul path of ggml: largest relative difference 3.6e-7), rule 4 was re-run after the edit: 16/16 byte-identical in both regimes.
+
+## Amendment B-A4 (descriptive diagnostic after the engine's rotation; written 19.12 04:50 EET, after W1 attempt 2 passed in both models and the first ablation rows were read; before the diagnostic is run)
+
+Section 7 is unchanged except for one addition to `scripts/ggmlbridge_kstats.py`, written after the ablation table of B-A3 was seen (so after it was known that the engine's rotation does not remove the collapse of Qwen2.5-1.5B and
+Qwen2.5-0.5B): the same relative reconstruction errors (`q4_0`, `q8_0`; K and V) and the share of 32-blocks with `max/median > 8` are also computed **after the engine's rotation** (K: `n_rot_k`, in the cache channel order; V: `n_rot_v = 64`),
+as new keys `after_engine_rotation_B_A4` (the existing keys are unchanged). Run on the same three models, `legacy32`, CPU, EN windows 0-7, on the laptop (one process at a time). Descriptive; it is not a test and no rule uses it.
