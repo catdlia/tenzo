@@ -1,0 +1,30 @@
+{
+    "slug": "tenzo-ggmlbridge-simh-qwen15",
+    "timeout_s": 18000,
+    "gpu": false,
+    "template": "notebooks/kaggle_ggmlbridge_sim.py",
+    "dataset_sources": [],
+    "kernel_sources": [],
+    "config": {
+        "models": [
+            {
+                "name": "qwen2.5-1.5b",
+                "repo": "Qwen/Qwen2.5-1.5B",
+                "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+                "dtype": "legacy32",
+                "schemes": [
+                    "ggml:f16:f16",
+                    "ggml:q4_0:f16:hada",
+                    "ggml:f16:q4_0:hada",
+                    "ggml:q4_0:q4_0:hada",
+                    "ggml:q8_0:q8_0:hada",
+                    "ggml:q8_0:f16:hada"
+                ],
+                "ids": {
+                    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+                    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+                }
+            }
+        ]
+    }
+}
