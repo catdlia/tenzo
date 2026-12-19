@@ -1,0 +1,21 @@
+{
+ "label": "post hoc diagnostic after W1 attempt 1 of EuroLLM failed (written after the failure is known): is the 32-block layout the reason? Simulator on the laptop CPU, legacy32, windows 0-7 of FLORES-32; engine = committed T53 eurollm-1.7b.cpu.q8_0, same windows. Not a W1 attempt; no verdict depends on it.",
+ "rel_pct_windows_0_7": {
+  "en": {
+   "engine q4_0/f16": 0.297,
+   "sim HF-consecutive blocks (ggml:q4_0:f16)": 0.5,
+   "sim cache layout (ggml:q4_0:f16:norm)": 0.715
+  },
+  "uk": {
+   "engine q4_0/f16": 0.34,
+   "sim HF-consecutive blocks (ggml:q4_0:f16)": 1.289,
+   "sim cache layout (ggml:q4_0:f16:norm)": 1.724
+  }
+ },
+ "replicate": "the base and the norm scheme re-run in a separate process reproduce the main run byte-for-byte in the NLL sums (determinism)",
+ "gguf_row_order_check": "blk.0.attn_k.weight of the EuroLLM Q8_0 GGUF, heads 0 and 3: GGUF row 2i = HF row i, row 2i+1 = HF row i+64 (the conversion permutation), so the cache channel order is the permuted one",
+ "kstats_eurollm_recon_error_q4_0_K": {
+  "cache layout (--norm)": 0.01614,
+  "HF order": 0.01691
+ }
+}
