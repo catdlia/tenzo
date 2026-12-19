@@ -1,0 +1,66 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen2.5-1.5B regime=legacy32 device=cpu device_map=None
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 338/338 [00:00<00:00, 3390.88it/s]
+[run] qwen2.5-1.5b ggml:f16:f16 en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:f16:f16 en   8/32 t=39s
+  qwen2.5-1.5b ggml:f16:f16 en  16/32 t=78s
+  qwen2.5-1.5b ggml:f16:f16 en  24/32 t=120s
+  qwen2.5-1.5b ggml:f16:f16 en  32/32 t=158s
+[run] qwen2.5-1.5b ggml:f16:f16 uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:f16:f16 uk   8/32 t=249s
+  qwen2.5-1.5b ggml:f16:f16 uk  16/32 t=348s
+  qwen2.5-1.5b ggml:f16:f16 uk  24/32 t=443s
+  qwen2.5-1.5b ggml:f16:f16 uk  32/32 t=535s
+[run] qwen2.5-1.5b ggml:q4_0:f16:hada en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q4_0:f16:hada en   8/32 t=576s
+  qwen2.5-1.5b ggml:q4_0:f16:hada en  16/32 t=617s
+  qwen2.5-1.5b ggml:q4_0:f16:hada en  24/32 t=660s
+  qwen2.5-1.5b ggml:q4_0:f16:hada en  32/32 t=701s
+[run] qwen2.5-1.5b ggml:q4_0:f16:hada uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q4_0:f16:hada uk   8/32 t=796s
+  qwen2.5-1.5b ggml:q4_0:f16:hada uk  16/32 t=892s
+  qwen2.5-1.5b ggml:q4_0:f16:hada uk  24/32 t=987s
+  qwen2.5-1.5b ggml:q4_0:f16:hada uk  32/32 t=1084s
+[run] qwen2.5-1.5b ggml:f16:q4_0:hada en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:f16:q4_0:hada en   8/32 t=1126s
+  qwen2.5-1.5b ggml:f16:q4_0:hada en  16/32 t=1168s
+  qwen2.5-1.5b ggml:f16:q4_0:hada en  24/32 t=1211s
+  qwen2.5-1.5b ggml:f16:q4_0:hada en  32/32 t=1250s
+[run] qwen2.5-1.5b ggml:f16:q4_0:hada uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:f16:q4_0:hada uk   8/32 t=1344s
+  qwen2.5-1.5b ggml:f16:q4_0:hada uk  16/32 t=1439s
+  qwen2.5-1.5b ggml:f16:q4_0:hada uk  24/32 t=1532s
+  qwen2.5-1.5b ggml:f16:q4_0:hada uk  32/32 t=1625s
+[run] qwen2.5-1.5b ggml:q4_0:q4_0:hada en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada en   8/32 t=1666s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada en  16/32 t=1707s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada en  24/32 t=1750s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada en  32/32 t=1790s
+[run] qwen2.5-1.5b ggml:q4_0:q4_0:hada uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada uk   8/32 t=1885s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada uk  16/32 t=1981s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada uk  24/32 t=2076s
+  qwen2.5-1.5b ggml:q4_0:q4_0:hada uk  32/32 t=2169s
+[run] qwen2.5-1.5b ggml:q8_0:q8_0:hada en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada en   8/32 t=2210s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada en  16/32 t=2250s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada en  24/32 t=2293s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada en  32/32 t=2332s
+[run] qwen2.5-1.5b ggml:q8_0:q8_0:hada uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada uk   8/32 t=2426s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada uk  16/32 t=2519s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada uk  24/32 t=2613s
+  qwen2.5-1.5b ggml:q8_0:q8_0:hada uk  32/32 t=2706s
+[run] qwen2.5-1.5b ggml:q8_0:f16:hada en: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q8_0:f16:hada en   8/32 t=2746s
+  qwen2.5-1.5b ggml:q8_0:f16:hada en  16/32 t=2786s
+  qwen2.5-1.5b ggml:q8_0:f16:hada en  24/32 t=2829s
+  qwen2.5-1.5b ggml:q8_0:f16:hada en  32/32 t=2868s
+[run] qwen2.5-1.5b ggml:q8_0:f16:hada uk: 32 windows (chunk=8)
+  qwen2.5-1.5b ggml:q8_0:f16:hada uk   8/32 t=2960s
+  qwen2.5-1.5b ggml:q8_0:f16:hada uk  16/32 t=3054s
+  qwen2.5-1.5b ggml:q8_0:f16:hada uk  24/32 t=3148s
+  qwen2.5-1.5b ggml:q8_0:f16:hada uk  32/32 t=3240s
+[tenzo.kv] done qwen2.5-1.5b in 3271.5s
