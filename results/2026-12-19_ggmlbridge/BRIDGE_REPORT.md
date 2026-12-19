@@ -5,14 +5,13 @@
 
 ## Головне (для читача, що має хвилину)
 
-1. **Знахідка, яка змінює читання T53.** Піновий llama.cpp (`7b923e6`) **за замовчуванням обертає K (і квантований V) перетворенням Адамара перед записом квантизованого кешу**
-   (`src/llama-kv-cache.cpp:302-345`; вимикається `LLAMA_ATTN_ROT_DISABLE=1`). Усі рядки T53 і survey з `q4_0`/`q8_0` — це «квантизація з обертанням». Опис «квантизація — лише округлення значень у кеші» (T53 і `PLAN.md` §1 цього мосту) неповний.
-   Я знайшов це **після** провалу W1 (спроба 1) і зафіксував у поправці B-A3, яка прямо каже, що написана після провалу й після погляду на дані (§7).
+1. **Знахідка, яка змінює читання T53.** Піновий llama.cpp (`7b923e6`) **за замовчуванням обертає K (і квантований V) перетворенням Адамара перед записом квантизованого кешу** (`src/llama-kv-cache.cpp:302-345`; вимикається `LLAMA_ATTN_ROT_DISABLE=1`). Опис «квантизація — лише округлення значень у кеші» (T53 і `PLAN.md` §1 цього мосту) неповний. Я знайшов це **після** провалу W1 (спроба 1) і зафіксував у поправці B-A3, яка прямо каже, що написана після провалу й після погляду на дані (§7).
+   **Що перевірено для рядків T53/survey:** EuroLLM (ноут CPU) — прогін за замовчуванням байт-у-байт відтворює закомічений файл T53 (2 вікна), із вимкненим обертанням — ні; Qwen2.5-1.5B Q8_0 (ноут) — набір із вимкненим обертанням відрізняється від закомічених рядків T53 (EN `q4_0/f16`: +165.6 % проти +138.1 %); набір F16 (Kaggle CPU) — лише непрямо (плече H проходить, спроба 1 — ні); журнали CUDA-ядер T53 (Gemma-родина, Qwen2.5-7B) і журнали survey містять `init_rotation: CUDA0 rotation buffer`, тобто буфери обертання виділено; журнали CPU-наборів T53 таких рядків не мають (причину не встановлено). Для CUDA-рядків висновок «з обертанням» — з коду того ж піна й журналів, а не з порівняння чисел.
 2. **W1.** Спроба 1 (як у PLAN §4, схеми без обертання) — **провал в обох моделях** (EuroLLM: 4 з 8 клітинок, max |δ| 0.0179; Qwen2.5-1.5B: 2 з 8, max |δ| 0.104 у клітинках колапсу). Спроба 2 (поправка B-A3, схема `hada` = обертання рушія, **той самий допуск τ**) — **пройдена в обох**:
    max |δ| = 0.0013 (EuroLLM) і 0.0013 (Qwen2.5-1.5B; клітинки колапсу: двигун +139.28 % / +179.40 %, симулятор +139.34 % / +179.45 %). Для EuroLLM ідея сформована з даних, що я вже бачив (її проходження — не незалежний тест); **для Qwen2.5-1.5B — перший тест на даних, не використаних для формування ідеї.**
    Плече P (без обертання проти двигуна з вимкненим обертанням) також збігається — див. §4.
-3. **M1 спростовано** (колапс K у Qwen **не** зникає з обертанням — ні з рандомізованим S3, ні з точним обертанням рушія), **M2** — підтверджено лише на рядках T53 і **спростовано** з допущеними рядками survey (Qwen3-8B-Base не колапсує): «колапс виміряно у Qwen2.5, а не в родині Qwen»; **M3** — описово, Spearman 0.78.
-4. **Для статті:** називати типи кешу «llama.cpp q4_0 (з обертанням уваги за замовчуванням, піновий реліз)»; без обертання шкода q4_0 на K у EuroLLM у 4–6 разів більша (двигун, §4) — отже висновок «q4_0 нешкідливий» залежить від версії рушія (§6).
+3. **M1 спростовано прямо двигуном** (це не залежить від спроби 2): рядки T53 з обертанням колапсують (Qwen2.5-1.5B: +138.1 % EN на Q8_0, +139.3 % на F16), і набір із вимкненим обертанням теж (+165.6 %); симуляторні входи M1h (обидві моделі Qwen) спираються на B-A3. **M2 спростовано** допущеними рядками survey (Qwen3-8B-Base не колапсує; офіційний вердикт за B-A2 — з ними), без рядків survey — підтверджено: «колапс виміряно у Qwen2.5, а не в родині Qwen». **M3** — описово, Spearman 0.78.
+4. **Для статті:** називати типи кешу «llama.cpp q4_0 (з обертанням уваги, ввімкненим за замовчуванням у v1.2.0)»; без обертання шкода q4_0 на K у EuroLLM у 4–6 разів більша (двигун, §4), отже висновок «q4_0 нешкідливий» залежить від налаштування обертання (з якого релізу воно за замовчуванням — не встановлено; §6, §8).
 
 ## 0. Стан блоків
 
@@ -100,6 +99,7 @@
 #### Qwen2.5-1.5B
 
 **Спроба 1 (схеми без обертання проти рядків двигуна за замовчуванням)** — engine `qwen2.5-1.5b.cpu.f16`, simulator `qwen2.5-1.5b.cpu.legacy32`; завершено: True; **НЕ пройдено**; max |δ| = 0.10409
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги F16; engine fp32 activations; CPU: Intel(R) Xeon(R) CPU @ 2.20GHz. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -113,6 +113,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0` | +0.34 | +0.34 | -0.00009 [-0.00184, +0.00169] | 0.005 | так |
 
 **Спроба 1, вторинний набір** — engine `qwen2.5-1.5b.cpu.q8_0`, simulator `qwen2.5-1.5b.cpu.legacy32`; завершено: True; **НЕ пройдено**; max |δ| = 0.10916
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -126,6 +127,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0` | +0.27 | +0.34 | +0.00064 [-0.00124, +0.00264] | 0.005 | так |
 
 **Спроба 2, плече H (схеми `hada` проти рядків двигуна за замовчуванням) — вирішує** — engine `qwen2.5-1.5b.cpu.f16`, simulator `qwen2.5-1.5b.cpu.legacy32.hada`; завершено: True; **пройдено**; max |δ| = 0.00126
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги F16; engine fp32 activations; CPU: Intel(R) Xeon(R) CPU @ 2.20GHz. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -139,6 +141,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0:hada` | +0.34 | +0.34 | -0.00006 [-0.00014, +0.00003] | 0.005 | так |
 
 **Спроба 2, плече H, вторинний набір** — engine `qwen2.5-1.5b.cpu.q8_0`, simulator `qwen2.5-1.5b.cpu.legacy32.hada`; завершено: True; **пройдено**; max |δ| = 0.00844
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -152,6 +155,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0:hada` | +0.27 | +0.34 | +0.00068 [-0.00013, +0.00146] | 0.005 | так |
 
 **Спроба 2, плече P (схеми без обертання проти двигуна з `LLAMA_ATTN_ROT_DISABLE=1`) — повідомляється** — engine `qwen2.5-1.5b.cpu.q8_0.norot`, simulator `qwen2.5-1.5b.cpu.legacy32`; завершено: True; **пройдено**; max |δ| = 0.00156
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -167,6 +171,7 @@
 #### EuroLLM-1.7B
 
 **Спроба 1 (схеми без обертання проти рядків двигуна за замовчуванням)** — engine `eurollm-1.7b.cpu.q8_0`, simulator `eurollm-1.7b.cpu.legacy32`; завершено: True; **НЕ пройдено**; max |δ| = 0.01788
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -180,6 +185,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0:norm` | +0.06 | -0.01 | -0.00078 [-0.00123, -0.00035] | 0.005 | так |
 
 **Спроба 2, плече H (схеми `hada` проти рядків двигуна за замовчуванням) — вирішує** — engine `eurollm-1.7b.cpu.q8_0`, simulator `eurollm-1.7b.cpu.legacy32.hada`; завершено: True; **пройдено**; max |δ| = 0.00130
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -193,6 +199,7 @@
 | q8_0/q8_0 | UK | `ggml:q8_0:q8_0:hada:norm` | +0.06 | -0.01 | -0.00075 [-0.00114, -0.00036] | 0.005 | так |
 
 **Спроба 2, плече P (схеми без обертання проти двигуна з `LLAMA_ATTN_ROT_DISABLE=1`) — повідомляється** — engine `eurollm-1.7b.cpu.q8_0.norot`, simulator `eurollm-1.7b.cpu.legacy32`; завершено: True; **пройдено**; max |δ| = 0.00193
+двигун: llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U. Симулятор: tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U.
 
 | конфігурація K/V | мова | схема симулятора | rel двигуна, % | rel симулятора, % | δ = ln ρ_sim − ln ρ_eng [95% CI] | τ | у межах |
 |---|---|---|---|---|---|---|---|
@@ -213,53 +220,53 @@
 Рядки A і B′ Qwen2.5-1.5B — з різних ядер Kaggle (A: Xeon, B′: EPYC; §3). `fp` (без округлення f16) має `rel` ≈ 0 в усіх моделях (у CSV).
 Тег: A = `q4_0` на K без обертання; B = + обертання S3; B_h = + обертання рушія (`hada`); C = `KV8:S2`/`KV8:S3` (тернарний квантизатор K, V INT8); D = K до RoPE; E = V/обидва/8 біт; F = сітка INT4 min-max замість `q4_0`.
 
-| модель | id: схема | rel EN [CI] | rel UK [CI] | R [CI] | статус | позначка (ворота) |
-|---|---|---|---|---|---|---|
-| qwen2.5-0.5b | A: `ggml:q4_0:f16` | +42.41 [+37.20, +48.30] | +70.49 [+67.42, +73.66] | +28.08 [+22.14, +33.56] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | B: `ggml:q4_0:f16:rot` | +49.75 [+41.53, +58.96] | +125.78 [+103.45, +150.57] | +76.03 [+49.84, +103.58] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | C_S2: `KV8:S2` | +150.13 [+141.07, +159.54] | +159.74 [+144.78, +177.94] | +9.61 [-7.87, +31.36] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | C_S3: `KV8:S3` | +147.66 [+136.69, +159.28] | +183.50 [+165.55, +202.27] | +35.84 [+15.62, +56.62] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | D: `ggml:q4_0:f16:prerope` | +33.35 [+29.01, +38.24] | +73.10 [+69.74, +76.48] | +39.75 [+34.43, +44.84] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_V: `ggml:f16:q4_0` | +0.23 [+0.11, +0.36] | +0.67 [+0.54, +0.81] | +0.44 [+0.25, +0.63] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_KV: `ggml:q4_0:q4_0` | +47.49 [+41.74, +54.02] | +73.27 [+69.99, +76.65] | +25.78 [+19.17, +31.73] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_8: `ggml:q8_0:q8_0` | +0.86 [+0.56, +1.19] | +2.71 [+2.28, +3.16] | +1.85 [+1.35, +2.35] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_K8: `ggml:q8_0:f16` | +0.87 [+0.56, +1.20] | +2.71 [+2.28, +3.15] | +1.84 [+1.35, +2.33] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | F: `cmp:uint4:f16` | +50.78 [+41.47, +60.70] | +110.11 [+97.56, +124.38] | +59.33 [+46.07, +72.98] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | B_h: `ggml:q4_0:f16:hada` | +46.68 [+39.83, +53.97] | +122.46 [+103.37, +144.37] | +75.78 [+54.39, +99.84] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_V_h: `ggml:f16:q4_0:hada` | -0.01 [-0.10, +0.07] | +0.25 [+0.18, +0.33] | +0.27 [+0.16, +0.38] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_KV_h: `ggml:q4_0:q4_0:hada` | +45.34 [+38.76, +52.28] | +122.24 [+103.26, +143.77] | +76.90 [+55.55, +100.73] | collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_8_h: `ggml:q8_0:q8_0:hada` | +0.45 [+0.25, +0.68] | +2.47 [+2.08, +2.90] | +2.02 [+1.56, +2.49] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-0.5b | E_K8_h: `ggml:q8_0:f16:hada` | +0.44 [+0.24, +0.67] | +2.48 [+2.09, +2.90] | +2.04 [+1.59, +2.50] | no_collapse | W1 not run (no llama.cpp data in T53) |
-| qwen2.5-1.5b | A: `ggml:q4_0:f16` | +165.53 [+156.95, +173.93] | +174.80 [+167.25, +182.67] | +9.27 [+0.08, +18.01] | collapse | arm P passed |
-| qwen2.5-1.5b | B: `ggml:q4_0:f16:rot` | +151.91 [+140.77, +163.10] | +183.06 [+176.36, +189.64] | +31.15 [+18.74, +43.11] | collapse | simulator only (randomized rotation of S3, no engine counterpart) |
-| qwen2.5-1.5b | C_S2: `KV8:S2` | +166.08 [+156.31, +176.33] | +207.06 [+199.02, +214.97] | +40.98 [+31.25, +50.50] | collapse | arm P passed |
-| qwen2.5-1.5b | C_S3: `KV8:S3` | +223.88 [+210.70, +237.10] | +271.50 [+260.94, +282.74] | +47.62 [+33.06, +62.22] | collapse | simulator only (randomized rotation of S3, no engine counterpart) |
-| qwen2.5-1.5b | D: `ggml:q4_0:f16:prerope` | +167.65 [+158.39, +176.74] | +177.38 [+169.99, +185.05] | +9.74 [-0.09, +18.92] | collapse | arm P passed |
-| qwen2.5-1.5b | E_V: `ggml:f16:q4_0` | +0.28 [+0.14, +0.46] | +0.61 [+0.44, +0.78] | +0.32 [+0.08, +0.56] | no_collapse | arm P passed |
-| qwen2.5-1.5b | E_KV: `ggml:q4_0:q4_0` | +165.61 [+156.86, +174.11] | +174.98 [+167.49, +182.73] | +9.37 [+0.13, +18.03] | collapse | arm P passed |
-| qwen2.5-1.5b | E_8: `ggml:q8_0:q8_0` | -0.02 [-0.11, +0.08] | +0.34 [+0.21, +0.46] | +0.35 [+0.19, +0.51] | no_collapse | arm P passed |
-| qwen2.5-1.5b | E_K8: `ggml:q8_0:f16` | -0.00 [-0.10, +0.09] | +0.34 [+0.21, +0.46] | +0.34 [+0.18, +0.50] | no_collapse | arm P passed |
-| qwen2.5-1.5b | F: `cmp:uint4:f16` | +106.07 [+99.94, +112.48] | +119.43 [+113.36, +126.15] | +13.36 [+5.86, +21.15] | collapse | arm P passed |
-| qwen2.5-1.5b | B_h: `ggml:q4_0:f16:hada` | +139.34 [+130.43, +148.04] | +179.45 [+172.66, +186.16] | +40.12 [+29.09, +50.39] | collapse | arm H passed |
-| qwen2.5-1.5b | E_V_h: `ggml:f16:q4_0:hada` | +0.08 [-0.02, +0.18] | +0.33 [+0.17, +0.51] | +0.26 [+0.07, +0.44] | no_collapse | arm H passed |
-| qwen2.5-1.5b | E_KV_h: `ggml:q4_0:q4_0:hada` | +140.97 [+131.75, +149.96] | +180.33 [+173.84, +186.77] | +39.36 [+28.39, +49.89] | collapse | arm H passed |
-| qwen2.5-1.5b | E_8_h: `ggml:q8_0:q8_0:hada` | +0.03 [-0.06, +0.11] | +0.34 [+0.21, +0.47] | +0.31 [+0.15, +0.48] | no_collapse | arm H passed |
-| qwen2.5-1.5b | E_K8_h: `ggml:q8_0:f16:hada` | +0.03 [-0.06, +0.11] | +0.34 [+0.21, +0.48] | +0.31 [+0.14, +0.49] | no_collapse | arm H passed |
-| eurollm-1.7b | A: `ggml:q4_0:f16:norm` | +1.12 [+0.85, +1.37] | +1.59 [+1.24, +1.94] | +0.48 [+0.05, +0.90] | no_collapse | arm P passed |
-| eurollm-1.7b | B: `ggml:q4_0:f16:rot` | +0.25 [+0.11, +0.39] | +0.44 [+0.26, +0.61] | +0.19 [-0.04, +0.41] | no_collapse | simulator only (randomized rotation of S3, no engine counterpart) |
-| eurollm-1.7b | C_S2: `KV8:S2` | +62.46 [+58.02, +66.99] | +109.68 [+102.89, +116.60] | +47.22 [+40.47, +53.98] | collapse | arm P passed |
-| eurollm-1.7b | C_S3: `KV8:S3` | +15.89 [+14.27, +17.60] | +31.65 [+29.12, +34.24] | +15.76 [+13.34, +18.26] | collapse | simulator only (randomized rotation of S3, no engine counterpart) |
-| eurollm-1.7b | D: `ggml:q4_0:f16:prerope:norm` | +0.97 [+0.64, +1.27] | +1.80 [+1.48, +2.12] | +0.83 [+0.45, +1.20] | no_collapse | arm P passed |
-| eurollm-1.7b | E_V: `ggml:f16:q4_0` | +0.14 [+0.07, +0.21] | +0.13 [+0.02, +0.25] | -0.02 [-0.14, +0.12] | no_collapse | arm P passed |
-| eurollm-1.7b | E_KV: `ggml:q4_0:q4_0:norm` | +1.40 [+1.17, +1.63] | +2.12 [+1.79, +2.43] | +0.72 [+0.27, +1.14] | no_collapse | arm P passed |
-| eurollm-1.7b | E_8: `ggml:q8_0:q8_0:norm` | -0.00 [-0.02, +0.02] | -0.01 [-0.04, +0.01] | -0.01 [-0.04, +0.02] | no_collapse | arm P passed |
-| eurollm-1.7b | E_K8: `ggml:q8_0:f16:norm` | +0.01 [-0.00, +0.03] | -0.01 [-0.02, +0.01] | -0.02 [-0.04, +0.00] | no_collapse | arm P passed |
-| eurollm-1.7b | F: `cmp:uint4:f16:norm` | +0.79 [+0.61, +0.98] | +0.82 [+0.51, +1.11] | +0.02 [-0.34, +0.37] | no_collapse | arm P passed |
-| eurollm-1.7b | B_h: `ggml:q4_0:f16:hada:norm` | +0.25 [+0.08, +0.43] | +0.54 [+0.36, +0.72] | +0.28 [+0.07, +0.50] | no_collapse | arm H passed |
-| eurollm-1.7b | E_V_h: `ggml:f16:q4_0:hada` | +0.00 [-0.08, +0.08] | -0.06 [-0.15, +0.03] | -0.07 [-0.19, +0.06] | no_collapse | arm H passed |
-| eurollm-1.7b | E_KV_h: `ggml:q4_0:q4_0:hada:norm` | +0.29 [+0.12, +0.46] | +0.31 [+0.13, +0.49] | +0.02 [-0.24, +0.26] | no_collapse | arm H passed |
-| eurollm-1.7b | E_8_h: `ggml:q8_0:q8_0:hada:norm` | -0.01 [-0.02, -0.00] | -0.01 [-0.02, -0.00] | -0.00 [-0.01, +0.01] | no_collapse | arm H passed |
-| eurollm-1.7b | E_K8_h: `ggml:q8_0:f16:hada:norm` | +0.00 [-0.01, +0.01] | -0.00 [-0.01, +0.00] | -0.01 [-0.02, +0.01] | no_collapse | arm H passed |
+| модель | id: схема | rel EN [CI] | rel UK [CI] | R [CI] | статус | позначка (ворота) | рушій; бекенд; ваги; режим; пристрій (правило 2) |
+|---|---|---|---|---|---|---|---|
+| qwen2.5-0.5b | A: `ggml:q4_0:f16` | +42.41 [+37.20, +48.30] | +70.49 [+67.42, +73.66] | +28.08 [+22.14, +33.56] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | B: `ggml:q4_0:f16:rot` | +49.75 [+41.53, +58.96] | +125.78 [+103.45, +150.57] | +76.03 [+49.84, +103.58] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | C_S2: `KV8:S2` | +150.13 [+141.07, +159.54] | +159.74 [+144.78, +177.94] | +9.61 [-7.87, +31.36] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | C_S3: `KV8:S3` | +147.66 [+136.69, +159.28] | +183.50 [+165.55, +202.27] | +35.84 [+15.62, +56.62] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | D: `ggml:q4_0:f16:prerope` | +33.35 [+29.01, +38.24] | +73.10 [+69.74, +76.48] | +39.75 [+34.43, +44.84] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_V: `ggml:f16:q4_0` | +0.23 [+0.11, +0.36] | +0.67 [+0.54, +0.81] | +0.44 [+0.25, +0.63] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_KV: `ggml:q4_0:q4_0` | +47.49 [+41.74, +54.02] | +73.27 [+69.99, +76.65] | +25.78 [+19.17, +31.73] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_8: `ggml:q8_0:q8_0` | +0.86 [+0.56, +1.19] | +2.71 [+2.28, +3.16] | +1.85 [+1.35, +2.35] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_K8: `ggml:q8_0:f16` | +0.87 [+0.56, +1.20] | +2.71 [+2.28, +3.15] | +1.84 [+1.35, +2.33] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | F: `cmp:uint4:f16` | +50.78 [+41.47, +60.70] | +110.11 [+97.56, +124.38] | +59.33 [+46.07, +72.98] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | B_h: `ggml:q4_0:f16:hada` | +46.68 [+39.83, +53.97] | +122.46 [+103.37, +144.37] | +75.78 [+54.39, +99.84] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_V_h: `ggml:f16:q4_0:hada` | -0.01 [-0.10, +0.07] | +0.25 [+0.18, +0.33] | +0.27 [+0.16, +0.38] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_KV_h: `ggml:q4_0:q4_0:hada` | +45.34 [+38.76, +52.28] | +122.24 [+103.26, +143.77] | +76.90 [+55.55, +100.73] | collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_8_h: `ggml:q8_0:q8_0:hada` | +0.45 [+0.25, +0.68] | +2.47 [+2.08, +2.90] | +2.02 [+1.56, +2.49] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-0.5b | E_K8_h: `ggml:q8_0:f16:hada` | +0.44 [+0.24, +0.67] | +2.48 [+2.09, +2.90] | +2.04 [+1.59, +2.50] | no_collapse | W1 not run (no llama.cpp data in T53) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | A: `ggml:q4_0:f16` | +165.53 [+156.95, +173.93] | +174.80 [+167.25, +182.67] | +9.27 [+0.08, +18.01] | collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | B: `ggml:q4_0:f16:rot` | +151.91 [+140.77, +163.10] | +183.06 [+176.36, +189.64] | +31.15 [+18.74, +43.11] | collapse | simulator only (randomized rotation of S3, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | C_S2: `KV8:S2` | +166.08 [+156.31, +176.33] | +207.06 [+199.02, +214.97] | +40.98 [+31.25, +50.50] | collapse | simulator only (ternary K quantizer S2, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | C_S3: `KV8:S3` | +223.88 [+210.70, +237.10] | +271.50 [+260.94, +282.74] | +47.62 [+33.06, +62.22] | collapse | simulator only (randomized rotation of S3, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | D: `ggml:q4_0:f16:prerope` | +167.65 [+158.39, +176.74] | +177.38 [+169.99, +185.05] | +9.74 [-0.09, +18.92] | collapse | arm P passed (validates the q4_0 primitive; no engine twin of this scheme) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | E_V: `ggml:f16:q4_0` | +0.28 [+0.14, +0.46] | +0.61 [+0.44, +0.78] | +0.32 [+0.08, +0.56] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | E_KV: `ggml:q4_0:q4_0` | +165.61 [+156.86, +174.11] | +174.98 [+167.49, +182.73] | +9.37 [+0.13, +18.03] | collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | E_8: `ggml:q8_0:q8_0` | -0.02 [-0.11, +0.08] | +0.34 [+0.21, +0.46] | +0.35 [+0.19, +0.51] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | E_K8: `ggml:q8_0:f16` | -0.00 [-0.10, +0.09] | +0.34 [+0.21, +0.46] | +0.34 [+0.18, +0.50] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | F: `cmp:uint4:f16` | +106.07 [+99.94, +112.48] | +119.43 [+113.36, +126.15] | +13.36 [+5.86, +21.15] | collapse | arm P passed (validates the q4_0 primitive; no engine twin of this scheme) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| qwen2.5-1.5b | B_h: `ggml:q4_0:f16:hada` | +139.34 [+130.43, +148.04] | +179.45 [+172.66, +186.16] | +40.12 [+29.09, +50.39] | collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| qwen2.5-1.5b | E_V_h: `ggml:f16:q4_0:hada` | +0.08 [-0.02, +0.18] | +0.33 [+0.17, +0.51] | +0.26 [+0.07, +0.44] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| qwen2.5-1.5b | E_KV_h: `ggml:q4_0:q4_0:hada` | +140.97 [+131.75, +149.96] | +180.33 [+173.84, +186.77] | +39.36 [+28.39, +49.89] | collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| qwen2.5-1.5b | E_8_h: `ggml:q8_0:q8_0:hada` | +0.03 [-0.06, +0.11] | +0.34 [+0.21, +0.47] | +0.31 [+0.15, +0.48] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| qwen2.5-1.5b | E_K8_h: `ggml:q8_0:f16:hada` | +0.03 [-0.06, +0.11] | +0.34 [+0.21, +0.48] | +0.31 [+0.14, +0.49] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| eurollm-1.7b | A: `ggml:q4_0:f16:norm` | +1.12 [+0.85, +1.37] | +1.59 [+1.24, +1.94] | +0.48 [+0.05, +0.90] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | B: `ggml:q4_0:f16:rot` | +0.25 [+0.11, +0.39] | +0.44 [+0.26, +0.61] | +0.19 [-0.04, +0.41] | no_collapse | simulator only (randomized rotation of S3, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | C_S2: `KV8:S2` | +62.46 [+58.02, +66.99] | +109.68 [+102.89, +116.60] | +47.22 [+40.47, +53.98] | collapse | simulator only (ternary K quantizer S2, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | C_S3: `KV8:S3` | +15.89 [+14.27, +17.60] | +31.65 [+29.12, +34.24] | +15.76 [+13.34, +18.26] | collapse | simulator only (randomized rotation of S3, no engine counterpart) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | D: `ggml:q4_0:f16:prerope:norm` | +0.97 [+0.64, +1.27] | +1.80 [+1.48, +2.12] | +0.83 [+0.45, +1.20] | no_collapse | arm P passed (validates the q4_0 primitive; no engine twin of this scheme) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_V: `ggml:f16:q4_0` | +0.14 [+0.07, +0.21] | +0.13 [+0.02, +0.25] | -0.02 [-0.14, +0.12] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_KV: `ggml:q4_0:q4_0:norm` | +1.40 [+1.17, +1.63] | +2.12 [+1.79, +2.43] | +0.72 [+0.27, +1.14] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_8: `ggml:q8_0:q8_0:norm` | -0.00 [-0.02, +0.02] | -0.01 [-0.04, +0.01] | -0.01 [-0.04, +0.02] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_K8: `ggml:q8_0:f16:norm` | +0.01 [-0.00, +0.03] | -0.01 [-0.02, +0.01] | -0.02 [-0.04, +0.00] | no_collapse | arm P passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | F: `cmp:uint4:f16:norm` | +0.79 [+0.61, +0.98] | +0.82 [+0.51, +1.11] | +0.02 [-0.34, +0.37] | no_collapse | arm P passed (validates the q4_0 primitive; no engine twin of this scheme) | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | B_h: `ggml:q4_0:f16:hada:norm` | +0.25 [+0.08, +0.43] | +0.54 [+0.36, +0.72] | +0.28 [+0.07, +0.50] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_V_h: `ggml:f16:q4_0:hada` | +0.00 [-0.08, +0.08] | -0.06 [-0.15, +0.03] | -0.07 [-0.19, +0.06] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_KV_h: `ggml:q4_0:q4_0:hada:norm` | +0.29 [+0.12, +0.46] | +0.31 [+0.13, +0.49] | +0.02 [-0.24, +0.26] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_8_h: `ggml:q8_0:q8_0:hada:norm` | -0.01 [-0.02, -0.00] | -0.01 [-0.02, -0.00] | -0.00 [-0.01, +0.01] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b | E_K8_h: `ggml:q8_0:f16:hada:norm` | +0.00 [-0.01, +0.01] | -0.00 [-0.01, +0.00] | -0.01 [-0.02, +0.01] | no_collapse | arm H passed | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
 
 **Що показують абляції (описово; механізм не встановлено).**
 - **Qwen2.5-1.5B.** Колапс (нижня межа ІД `rel_EN` > +10 п.п.) мають **усі** 4-бітні й коротші схеми K: `q4_0` без обертання (+165.5 % EN / +174.8 % UK), з обертанням рушія (+139.3 / +179.5), з обертанням S3 (+151.9 / +183.1), до RoPE (+167.7 / +177.4), INT4 min-max (+106.1 / +119.4), тернарні S2 (+166 / +207) і S3 (+224 / +272).
@@ -272,16 +279,16 @@
 
 Відношення off/on показане лише там, де `rel_EN(on)` ≥ 0.5 п.п. (нижче — шум). Бази `f16/f16` обох наборів ідентичні по кожному токену.
 
-| модель | K/V | rel EN, % (on → off) | rel UK, % (on → off) | R, п.п. (on → off) | off/on, EN | off/on, UK |
-|---|---|---|---|---|---|---|
-| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q4_0/f16 | +138.07 [+129.38, +146.60] → +165.60 [+156.91, +174.13] | +178.81 → +174.50 | +40.74 → +8.90 | 1.20 | 0.98 |
-| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | f16/q4_0 | -0.00 [-0.11, +0.10] → +0.13 [-0.03, +0.29] | +0.22 → +0.49 | +0.22 → +0.37 | — | — |
-| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q4_0/q4_0 | +138.95 [+130.22, +147.54] → +165.32 [+156.73, +173.75] | +178.53 → +174.77 | +39.58 → +9.45 | 1.19 | 0.98 |
-| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q8_0/q8_0 | +0.03 [-0.06, +0.13] → -0.02 [-0.12, +0.08] | +0.27 → +0.32 | +0.24 → +0.34 | — | — |
-| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q4_0/f16 | +0.26 [+0.08, +0.45] → +1.18 [+0.91, +1.43] | +0.41 → +1.79 | +0.15 → +0.61 | — | — |
-| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | f16/q4_0 | -0.04 [-0.16, +0.08] → +0.31 [+0.19, +0.42] | -0.11 → +0.15 | -0.07 → -0.16 | — | — |
-| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q4_0/q4_0 | +0.25 [+0.11, +0.40] → +1.55 [+1.30, +1.80] | +0.31 → +2.00 | +0.06 → +0.45 | — | — |
-| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q8_0/q8_0 | +0.02 [-0.03, +0.08] → -0.00 [-0.05, +0.05] | +0.06 → +0.01 | +0.04 → +0.01 | — | — |
+| модель | K/V | rel EN, % (on → off) | rel UK, % (on → off) | R, п.п. (on → off) | off/on, EN | off/on, UK | рушій; бекенд; ваги; режим; пристрій (обидва набори; off — з `LLAMA_ATTN_ROT_DISABLE=1`) |
+|---|---|---|---|---|---|---|---|
+| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q4_0/f16 | +138.07 [+129.38, +146.60] → +165.60 [+156.91, +174.13] | +178.81 → +174.50 | +40.74 → +8.90 | 1.20 | 0.98 | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | f16/q4_0 | -0.00 [-0.11, +0.10] → +0.13 [-0.03, +0.29] | +0.22 → +0.49 | +0.22 → +0.37 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q4_0/q4_0 | +138.95 [+130.22, +147.54] → +165.32 [+156.73, +173.75] | +178.53 → +174.77 | +39.58 → +9.45 | 1.19 | 0.98 | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| qwen2.5-1.5b (`qwen2.5-1.5b.cpu.q8_0`) | q8_0/q8_0 | +0.03 [-0.06, +0.13] → -0.02 [-0.12, +0.08] | +0.27 → +0.32 | +0.24 → +0.34 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q4_0/f16 | +0.26 [+0.08, +0.45] → +1.18 [+0.91, +1.43] | +0.41 → +1.79 | +0.15 → +0.61 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | f16/q4_0 | -0.04 [-0.16, +0.08] → +0.31 [+0.19, +0.42] | -0.11 → +0.15 | -0.07 → -0.16 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q4_0/q4_0 | +0.25 [+0.11, +0.40] → +1.55 [+1.30, +1.80] | +0.31 → +2.00 | +0.06 → +0.45 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-1.7b (`eurollm-1.7b.cpu.q8_0`) | q8_0/q8_0 | +0.02 [-0.03, +0.08] → -0.00 [-0.05, +0.05] | +0.06 → +0.01 | +0.04 → +0.01 | — | — | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
 
 Збіг бази `f16/f16` (без квантизованого кешу) між наборами on і off: qwen2.5-1.5b: EN max |ΔNLL вікна| = 0, lp ідентичні = True, UK max |ΔNLL вікна| = 0, lp ідентичні = True; eurollm-1.7b: EN max |ΔNLL вікна| = 0, lp ідентичні = True, UK max |ΔNLL вікна| = 0, lp ідентичні = True
 
@@ -289,41 +296,41 @@
 
 ### 4.4 Правила M1–M3
 
-- **M1 (колапс Qwen знімається обертанням) — СПРОСТОВАНО.** Правило з PLAN §6: підтверджено, якщо A колапсує, а B ні; спростовано, якщо B колапсує. B (рандомізоване обертання S3) колапсує в Qwen2.5-1.5B (+151.9 / +183.1 %) і в Qwen2.5-0.5B (+49.8 / +125.8 %). `rel_EN(B)/rel_EN(A)` = 0.92 (1.5B), 1.17 (0.5B); `rel_EN(S3)/rel_EN(S2)` = 1.35 (1.5B), 0.98 (0.5B).
+- **M1 (колапс Qwen знімається обертанням) — СПРОСТОВАНО.** *Прямо двигуном, незалежно від спроби 2:* рядки T53 з обертанням колапсують (Qwen2.5-1.5B EN `q4_0/f16`: +138.1 % Q8_0, +139.3 % F16), і двигун із вимкненим обертанням теж (+165.6 %, §4.3); обертання колапс не знімає. *Симулятор* (входи, що спираються на B-A3): правило з PLAN §6: підтверджено, якщо A колапсує, а B ні; спростовано, якщо B колапсує. B (рандомізоване обертання S3) колапсує в Qwen2.5-1.5B (+151.9 / +183.1 %) і в Qwen2.5-0.5B (+49.8 / +125.8 %). `rel_EN(B)/rel_EN(A)` = 0.92 (1.5B), 1.17 (0.5B); `rel_EN(S3)/rel_EN(S2)` = 1.35 (1.5B), 0.98 (0.5B).
   **M1h** (поправка B-A3: те саме правило з `B′` = обертання рушія) — **СПРОСТОВАНО** в обох (1.5B: +139.3 / +179.5; відношення EN 0.84×, UK 1.03×; 0.5B: +46.7 / +122.5; EN 1.10×, UK 1.74×). Для 1.5B двигунний рядок із обертанням (T53: +139.3 %) це спростування давав ще до цього моста (§7, п. 9, B-A3 п. 5). **Нічого не стверджується поза двома моделями й цими двома обертаннями.**
-- **M2 (колапс специфічний для Qwen серед виміряних моделей) — ПІДТВЕРДЖЕНО без рядків survey, СПРОСТОВАНО з ними.** Рядки: двигун T53 з V2 пройденим (Qwen2.5-1.5B Q8_0 і F16 — колапс; EuroLLM, Gemma-2-9B-IT, MamayLM, BgGPT — ні), симулятор `B′` для моделей з пройденим плечем H (Qwen2.5-1.5B — колапс; EuroLLM — ні; рядок A без обертання — окремо, поза вердиктом),
+- **M2 (колапс специфічний для Qwen серед виміряних моделей) — СПРОСТОВАНО (з допущеними рядками survey; офіційний вердикт за B-A2); без рядків survey — ПІДТВЕРДЖЕНО.** Рядки: двигун T53 з V2 пройденим (Qwen2.5-1.5B Q8_0 і F16 — колапс; EuroLLM, Gemma-2-9B-IT, MamayLM, BgGPT — ні), симулятор `B′` для моделей з пройденим плечем H (Qwen2.5-1.5B — колапс; EuroLLM — ні; рядок A без обертання — окремо, поза вердиктом),
   і допущені рядки survey (14: коміт гілки `8a9c1c36`; критерій допуску — B-A2; їхній V2-lite слабший за V2 T53; пристрій: CUDA T4 для 12 рядків, Kaggle CPU для двох рядків Spectra 1.5B). Єдині рядки з назвою Qwen у survey — **Qwen3-8B-Base** (`q4_0/f16`: EN +0.67 %, UK +2.99 %; його варіант `-nobos`: +0.56 %, +1.56 %) — **не колапсують**, звідки спростування;
   жоден не-Qwen рядок не колапсує. Опис, що випливає (без причини): колапс виміряно в **Qwen2.5**, а не в родині Qwen. Рядки Qwen2.5-7B T53 (V2 не пройдено, статус не змінено) у M2 не входять; їхній колапс на CPU і CUDA описано в §1.
 - **M3 (описово, без вердикту, не причинно).** За **103** рядками (двигун T53, двигун без обертання, симулятор, survey) Spearman між `rel_EN` і `R` = **0.78** [0.66, 0.85] (bootstrap за рядками). Малюнок: `fig_bridge_R_vs_rel_en.{png,pdf}` (вісь x симлог, смуги — ІД `R`). Рядки однієї моделі залежні; варіація шкоди між конфігураціями — це дизайн, а не експеримент про шкоду; жодного речення про «шкода породжує нерівність».
 
 ### Рядки M2
 
-| модель | роль | конфігурація | набір | rel EN, % | rel UK, % | статус |
-|---|---|---|---|---|---|---|
-| qwen2.5-1.5b | engine | q4_0/f16 | `qwen2.5-1.5b.cpu.q8_0` | +138.07 | +178.81 | collapse |
-| qwen2.5-1.5b | engine | q4_0/f16 | `qwen2.5-1.5b.cpu.f16` | +139.28 | +179.40 | collapse |
-| eurollm-1.7b | engine | q4_0/f16 | `eurollm-1.7b.cpu.q8_0` | +0.26 | +0.41 | no_collapse |
-| gemma-2-9b-it | engine | q4_0/f16 | `gemma-2-9b-it.cuda.q8_0` | +0.04 | +0.05 | no_collapse |
-| mamaylm-gemma-2-9b-it-v0.1 | engine | q4_0/f16 | `mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0` | -0.04 | +0.13 | no_collapse |
-| bggpt-gemma-2-9b-it-v1.0 | engine | q4_0/f16 | `bggpt-gemma-2-9b-it-v1.0.cuda.q8_0` | -0.01 | +0.01 | no_collapse |
-| qwen2.5-1.5b | simulator | ggml:q4_0:f16:hada | `qwen2.5-1.5b.cpu.legacy32.hada` | +139.34 | +179.45 | collapse |
-| eurollm-1.7b | simulator | ggml:q4_0:f16:hada | `eurollm-1.7b.cpu.legacy32.hada` | +0.25 | +0.54 | no_collapse |
-| eurollm-9b-instruct | survey | q4_0/f16 | `eurollm-9b-instruct.cuda.q8_0` | +0.12 | +0.20 | no_collapse |
-| gemma-3-12b-it | survey | q4_0/f16 | `gemma-3-12b-it.cuda.q8_0` | -0.38 | -0.43 | no_collapse |
-| llama-3.1-8b | survey | q4_0/f16 | `llama-3.1-8b.cuda.q8_0` | +0.19 | +0.51 | no_collapse |
-| mamaylm-gemma-3-12b-it-v1.0 | survey | q4_0/f16 | `mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0` | -0.08 | +0.29 | no_collapse |
-| mistral-7b-v0.3 | survey | q4_0/f16 | `mistral-7b-v0.3.cuda.q8_0` | +0.09 | +0.35 | no_collapse |
-| olmo-2-1124-7b | survey | q4_0/f16 | `olmo-2-1124-7b.cuda.q8_0` | +0.07 | +0.13 | no_collapse |
-| qwen3-8b-base-nobos | survey | q4_0/f16 | `qwen3-8b-base-nobos.cuda.q8_0` | +0.56 | +1.56 | no_collapse |
-| qwen3-8b-base | survey | q4_0/f16 | `qwen3-8b-base.cuda.q8_0` | +0.67 | +2.99 | no_collapse |
-| spectra-floatlm-1.5b | survey | q4_0/f16 | `spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0` | +0.13 | +0.58 | no_collapse |
-| spectra-floatlm-1.5b | survey | q4_0/f16 | `spectra-floatlm-1.5b.cuda.q8_0` | +0.19 | +0.67 | no_collapse |
-| spectra-floatlm-2.4b | survey | q4_0/f16 | `spectra-floatlm-2.4b.cuda.q8_0` | +0.15 | +0.52 | no_collapse |
-| spectra-trilm-1.5b | survey | q4_0/f16 | `spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0` | +0.06 | +0.13 | no_collapse |
-| spectra-trilm-1.5b | survey | q4_0/f16 | `spectra-trilm-1.5b.cuda.q8_0` | +0.06 | +0.07 | no_collapse |
-| spectra-trilm-2.4b | survey | q4_0/f16 | `spectra-trilm-2.4b.cuda.q8_0` | +0.08 | +0.11 | no_collapse |
-| qwen2.5-1.5b | simulator_plain | ggml:q4_0:f16 (no rotation) | `qwen2.5-1.5b.cpu.legacy32` | +165.53 | +174.80 | collapse |
-| eurollm-1.7b | simulator_plain | ggml:q4_0:f16 (no rotation) | `eurollm-1.7b.cpu.legacy32` | +1.12 | +1.59 | no_collapse |
+| модель | роль | конфігурація | набір | rel EN, % | rel UK, % | статус | рушій; бекенд; ваги; режим; пристрій |
+|---|---|---|---|---|---|---|---|
+| qwen2.5-1.5b | engine | q4_0/f16 | `qwen2.5-1.5b.cpu.q8_0` | +138.07 | +178.81 | collapse | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| qwen2.5-1.5b | engine | q4_0/f16 | `qwen2.5-1.5b.cpu.f16` | +139.28 | +179.40 | collapse | llama.cpp 7b923e6, FA=1; cpu; ваги F16; engine fp32 activations; CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| eurollm-1.7b | engine | q4_0/f16 | `eurollm-1.7b.cpu.q8_0` | +0.26 | +0.41 | no_collapse | llama.cpp 7b923e6, FA=1; cpu; ваги Q8_0; engine fp32 activations; CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| gemma-2-9b-it | engine | q4_0/f16 | `gemma-2-9b-it.cuda.q8_0` | +0.04 | +0.05 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| mamaylm-gemma-2-9b-it-v0.1 | engine | q4_0/f16 | `mamaylm-gemma-2-9b-it-v0.1.cuda.q8_0` | -0.04 | +0.13 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| bggpt-gemma-2-9b-it-v1.0 | engine | q4_0/f16 | `bggpt-gemma-2-9b-it-v1.0.cuda.q8_0` | -0.01 | +0.01 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| qwen2.5-1.5b | simulator | ggml:q4_0:f16:hada | `qwen2.5-1.5b.cpu.legacy32.hada` | +139.34 | +179.45 | collapse | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: AMD EPYC 7B12 |
+| eurollm-1.7b | simulator | ggml:q4_0:f16:hada | `eurollm-1.7b.cpu.legacy32.hada` | +0.25 | +0.54 | no_collapse | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
+| eurollm-9b-instruct | survey | q4_0/f16 | `eurollm-9b-instruct.cuda.q8_0` | +0.12 | +0.20 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| gemma-3-12b-it | survey | q4_0/f16 | `gemma-3-12b-it.cuda.q8_0` | -0.38 | -0.43 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| llama-3.1-8b | survey | q4_0/f16 | `llama-3.1-8b.cuda.q8_0` | +0.19 | +0.51 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| mamaylm-gemma-3-12b-it-v1.0 | survey | q4_0/f16 | `mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0` | -0.08 | +0.29 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| mistral-7b-v0.3 | survey | q4_0/f16 | `mistral-7b-v0.3.cuda.q8_0` | +0.09 | +0.35 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| olmo-2-1124-7b | survey | q4_0/f16 | `olmo-2-1124-7b.cuda.q8_0` | +0.07 | +0.13 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| qwen3-8b-base-nobos | survey | q4_0/f16 | `qwen3-8b-base-nobos.cuda.q8_0` | +0.56 | +1.56 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| qwen3-8b-base | survey | q4_0/f16 | `qwen3-8b-base.cuda.q8_0` | +0.67 | +2.99 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| spectra-floatlm-1.5b | survey | q4_0/f16 | `spectra-floatlm-1.5b.cpu-avx2-kaggle.q8_0` | +0.13 | +0.58 | no_collapse | llama.cpp 7b923e6, FA=1; cpu-avx2-kaggle; ваги Q8_0; engine fp32 activations; CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| spectra-floatlm-1.5b | survey | q4_0/f16 | `spectra-floatlm-1.5b.cuda.q8_0` | +0.19 | +0.67 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| spectra-floatlm-2.4b | survey | q4_0/f16 | `spectra-floatlm-2.4b.cuda.q8_0` | +0.15 | +0.52 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| spectra-trilm-1.5b | survey | q4_0/f16 | `spectra-trilm-1.5b.cpu-avx2-kaggle.q8_0` | +0.06 | +0.13 | no_collapse | llama.cpp 7b923e6, FA=1; cpu-avx2-kaggle; ваги Q8_0; engine fp32 activations; CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| spectra-trilm-1.5b | survey | q4_0/f16 | `spectra-trilm-1.5b.cuda.q8_0` | +0.06 | +0.07 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| spectra-trilm-2.4b | survey | q4_0/f16 | `spectra-trilm-2.4b.cuda.q8_0` | +0.08 | +0.11 | no_collapse | llama.cpp 7b923e6, FA=1; cuda; ваги Q8_0; engine fp32 activations; CUDA0 (ngl 999); host Intel(R) Xeon(R) CPU @ 2.00GHz |
+| qwen2.5-1.5b | simulator_plain | ggml:q4_0:f16 (no rotation) | `qwen2.5-1.5b.cpu.legacy32` | +165.53 | +174.80 | collapse | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz |
+| eurollm-1.7b | simulator_plain | ggml:q4_0:f16 (no rotation) | `eurollm-1.7b.cpu.legacy32` | +1.12 | +1.59 | no_collapse | tenzo.kv HFRunner (fake-quantization); cpu; ваги bf16-valued Linear weights, upcast per layer; legacy32 (fp32 activations); laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U |
 
 ## 5. Діагностики K (описово; жодна не є тестом, жодне правило їх не використовує)
 
@@ -344,12 +351,12 @@
 
 ## 6. Що це означає для статті (лише пропозиція; `paper/` не редагувалась)
 
-Для розділу про реальні типи KV-кешу llama.cpp слід називати їх так, як вони працюють у піновому релізі (v1.2.0): `q4_0`/`q8_0` у кеші — це квантизація **з обертанням Адамара за замовчуванням** (K — на всю голову, V — блоками по 64), і всі наші цифри T53 і survey стосуються цього режиму. Без обертання (`LLAMA_ATTN_ROT_DISABLE=1`)
-шкода `q4_0` на K у EuroLLM-1.7B у 4–6 разів більша (EN +1.18 % проти +0.26 %; `q4_0/q4_0` +1.55 % проти +0.25 %), тож твердження «`q4_0` майже нешкідливий поза Qwen» слід прив'язувати до версії рушія з обертанням (з якого релізу воно за замовчуванням — не встановлено) і не переносити на інші рушії.
+Для розділу про реальні типи KV-кешу llama.cpp слід називати їх так, як вони працюють у піновому релізі (v1.2.0): `q4_0`/`q8_0` у кеші — це квантизація **з обертанням Адамара за замовчуванням** (K — на всю голову, V — блоками по 64), і наші цифри T53 і survey стосуються цього режиму (що саме перевірено — «Головне», п. 1). Без обертання (`LLAMA_ATTN_ROT_DISABLE=1`)
+шкода `q4_0` на K у EuroLLM-1.7B у 4–6 разів більша (EN +1.18 % проти +0.26 %; `q4_0/q4_0` +1.55 % проти +0.25 %), тож твердження «`q4_0` майже нешкідливий поза Qwen» слід прив'язувати до налаштування обертання (ввімкнене за замовчуванням у v1.2.0; з якого релізу — не встановлено) і не переносити на рушії чи збірки без нього.
 Симулятор `tenzo.kv` зі схемою `ggml:*:hada` відтворює рушій в обох режимах у зареєстрованому допуску на двох моделях (спроба 1 провалилась — це в звіті, причина знайдена й зафіксована в поправці), включно з колапсом Qwen2.5-1.5B (+139.3 % проти +139.3 % EN); у цих межах його можна використовувати для питання «що змінює шкоду», але не як доказ механізму.
 
 Щодо колапсу K у Qwen2.5: 4-бітний K колапсує за кожної випробуваної сітки й обертання (`q4_0` з обертанням рушія й без, рандомізоване обертання S3, квантизація до RoPE, INT4 min-max, тернарні S2/S3), 8-бітний K і 4-бітний V — ні; гіпотеза M1 «обертання знімає колапс» спростована (в Qwen2.5-1.5B — двигуном
-напряму, в 0.5B — лише симулятором); M2 «специфічно для Qwen» — підтверджена на рядках T53 і спростована допущеними рядками survey (Qwen3-8B-Base не колапсує), тож коректно писати «Qwen2.5», а не «родина Qwen». Обертання зменшує EN-шкоду в Qwen2.5-1.5B (1.20× у двигуні), але не UK, через що розрив R **зростає** (+8.9 → +40.7 п.п.) — описово;
+напряму, в 0.5B — лише симулятором); M2 «специфічно для Qwen» — спростована допущеними рядками survey (Qwen3-8B-Base не колапсує; офіційний вердикт за B-A2) і підтверджена лише на рядках T53, тож коректно писати «Qwen2.5», а не «родина Qwen». Обертання зменшує EN-шкоду в Qwen2.5-1.5B (1.20× у двигуні), але не UK, через що розрив R **зростає** (+8.9 → +40.7 п.п.) — описово;
 Spearman між `rel_EN` і `R` за 103 рядками 0.78 [0.66, 0.85] — опис дизайну, не причинність. Чому саме Qwen2.5 — цей міст не встановлює; діагностики (§5) показують лише, що агрегована похибка K і частка викидних блоків колапс не пояснюють.
 
 ## 7. Decision log
@@ -360,7 +367,7 @@ Spearman між `rel_EN` і `R` за 103 рядками 0.78 [0.66, 0.85] — о
 3. **Спільне ядро W1 і абляцій:** одне ядро на модель із 12 схемами (PLAN §4 «база і всі схеми на одній машині»).
 4. **T0 не пройшов з першого разу** (§2); виправлення до будь-яких даних моделей.
 5. **Гачки git:** у репозиторії немає активних гачків (`core.hooksPath` не задано, у `hooks/` лише `*.sample`); атрибуції в комітах немає.
-6. **`.venv` воркдерева** підключає site-packages основного дерева лише на читання (`zz_main_venv_readonly.pth`); усі запуски — з `PYTHONDONTWRITEBYTECODE=1` (нових `__pycache__` в основному `.venv` немає).
+6. **`.venv` воркдерева** підключає site-packages основного дерева лише на читання (`zz_main_venv_readonly.pth`). Усі запуски моделей — з `PYTHONDONTWRITEBYTECODE=1`; **два виклики python були без нього** (`-m tenzo.kv.cli --help` і одноразовий скрипт `posthoc_rot.py`, обидва без завантаження моделі). **Перевірка основного дерева наприкінці:** жодного файлу поза `.git`, зміненого після (перший коміт T54 − 3 год); жодного нового `__pycache__` в його `.venv`; його reflog має лише записи Pi-агента (`agent2/2026-12-19-pi-llamacpp`: 00:48:31, 02:06:01, 02:06:52, 05:26:38 EET), жодної моєї дії. У основному дереві я виконував лише читання (`git status/log/reflog/branch`, `find`), `checkout` там не робив; нічого не видалено.
 7. **W1, спроба 1, провалилась в обох моделях** (чесно, як і було зареєстровано): EuroLLM — 4 з 8 клітинок поза τ (`w1_attempts/attempt1_eurollm.json`, коміт `284e097`), Qwen2.5-1.5B — 2 з 8 клітинок первинного набору (EN `q4_0/f16` і `q4_0/q4_0`: δ = +0.104 і +0.096 при τ = 0.02;
    UK у межах), стільки ж у вторинному. Скоуп, зареєстрований у PLAN, на цьому зупиняв міст (лише діагностики).
 8. **Описова діагностика після провалу (не спроба W1):** чи пояснює розбіжність порядок блоків (`diag/w1_eurollm_layout_diag.json`). Ні: ні HF-послідовні, ні блоки кешу не відтворюють двигун (двигун +0.297 %, симулятор +0.500 % і +0.715 % на EN-вікнах 0–7).
@@ -372,6 +379,10 @@ Spearman між `rel_EN` і `R` за 103 рядками 0.78 [0.66, 0.85] — о
 12. **Qwen2.5-0.5B** — лише симулятор («W1 not run»: у T53 для нього немає даних двигуна); рядки показані й позначені, у вердикти M2 не входять; M1/M1h для 0.5B — окремо.
 13. **OLMo-2-1B не запускалась** (ні часу, ні даних двигуна); у B-A3 п. 7 це заявлено до запусків.
 14. **Основне дерево, `paper/`, `results/FINAL_STATUS.md`, чужі гілки не чіпано**; `REALKV_REPORT.md` змінено лише додаванням §11 (B0), решта розділів і `v2_status.json` без змін. Знахідка про обертання **не внесена** в текст T53 — це рішення власника (§9).
+
+15. **M3 і рядки двигуна без обертання.** У 103 рядки M3 увійшли 8 рядків набору `LLAMA_ATTN_ROT_DISABLE=1`; B-A3 п. 6 розширював M3 лише рядками `hada`, тож це **незареєстроване описове доповнення**. Без цих 8 рядків: Spearman 0.786 [0.676, 0.855] (з ними 0.777 [0.662, 0.847]; у тексті §4.4 округлено до 0.78).
+16. **Kaggle-сесії.** Перед пушем ядер `simh-qwen05`, `simh-qwen15` і `kstats-h` я перевіряв статус лише **своїх** ядер, а не кількість зайнятих сесій усього акаунта, як вимагали правила (акаунт спільний із survey-агентом). Відкотити це не можна; проблем не помічено (усі три ядра завершились), чужих ядер я не чіпав.
+17. **Мітки воріт для рядків без двійника в двигуні.** За B-A3 п. 4 рядки D (`prerope`) і F (`cmp`) несуть результат плеча P, хоча самі схеми двигуна не мають; у позначці це дописано. `KV8:S2` (як і B, `KV8:S3`) — «simulator only».
 
 ## 8. Що не можна заявляти
 

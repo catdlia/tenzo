@@ -52,6 +52,34 @@ ABL_MODELS = {"qwen2.5-0.5b": dict(sim="qwen2.5-0.5b.cpu.legacy32", simh="qwen2.
 IDX = np.random.default_rng(SEED).integers(0, NW, size=(BOOT, NW))
 
 
+def _model_name(lscpu: str) -> str:
+    import re
+    m = re.search(r"Model name:\s*([^\n]*)", lscpu or "")
+    return m.group(1).strip() if m else "?"
+
+
+def prov_header(h: dict) -> dict:
+    """provenance of an engine row from the header of its score file (rule 2)"""
+    cpu = (h.get("cpu") or "?").split(" [")[0]
+    dev = f"{h.get('kvdev', '?')} (ngl {h.get('ngl', '?')}); host {cpu}" if h.get("backend") == "cuda" else f"CPU: {cpu}"
+    return dict(engine=f"llama.cpp {str(h.get('commit', '?'))[:7]}, FA={h.get('fa', '?')}", backend=h.get("backend", "?"), weights=h.get("wtype", "?"), regime="engine fp32 activations", device=dev)
+
+
+def prov_engine(set_dir: pathlib.Path) -> dict:
+    return prov_header(header(set_dir / "f16_f16_en.txt"))
+
+
+def prov_sim(sim_dirname: str) -> dict:
+    """simulator provenance: the device is the CPU line of the kernel that made the set (kernel_meta_*.json) or, for the laptop runs, of the engine set of the same machine"""
+    meta = {"qwen2.5-1.5b.cpu.legacy32": "kernel_meta_sim_qwen15.json", "qwen2.5-1.5b.cpu.legacy32.hada": "kernel_meta_simh_qwen15.json", "qwen2.5-0.5b.cpu.legacy32": "kernel_meta_sim_qwen05.json",
+            "qwen2.5-0.5b.cpu.legacy32.hada": "kernel_meta_simh_qwen05.json"}.get(sim_dirname)
+    if meta:
+        dev = "Kaggle CPU: " + _model_name(json.loads((SIM / meta).read_text()).get("cpu", ""))
+    else:  # EuroLLM: the laptop, the machine of eurollm-1.7b.cpu.q8_0
+        dev = "laptop CPU: " + (header(ENG / "eurollm-1.7b.cpu.q8_0" / "f16_f16_en.txt").get("cpu") or "?").split(" [")[0]
+    return dict(engine="tenzo.kv HFRunner (fake-quantization)", backend="cpu", weights="bf16-valued Linear weights, upcast per layer", regime="legacy32 (fp32 activations)", device=dev)
+
+
 def stem(s: str) -> str:
     return s.replace(":", "_").replace("+", "_")
 
@@ -158,7 +186,7 @@ def w1_cell(eng_dir, sim_dir, cfg, norm, lg, hada=False):
 def w1_block(eng_root, eng_key, sim_dirname, norm, hada):
     cells = [w1_cell(eng_root / eng_key, SIM / sim_dirname, c, norm, lg, hada) for c in W1_CFGS for lg in LANGS]
     complete = all(c is not None for c in cells)
-    return dict(engine_set=eng_key, sim_dir=sim_dirname, complete=complete, cells=[c for c in cells if c], passes=(all(c["within"] for c in cells) if complete else None),
+    return dict(engine_set=eng_key, sim_dir=sim_dirname, engine_provenance=prov_engine(eng_root / eng_key), simulator_provenance=prov_sim(sim_dirname), complete=complete, cells=[c for c in cells if c], passes=(all(c["within"] for c in cells) if complete else None),
                 max_abs_delta=(max(abs(c["delta"]) for c in cells if c) if any(cells) else None))
 
 
@@ -199,6 +227,8 @@ def engine_rotation_table():
             if on is None or off is None:
                 continue
             fo, ff = fmt_row(on), fmt_row(off)
+            ff.update(prov_engine(NOROT / m["norot"]))
+            fo.update(prov_engine(ENG / m["on_laptop"]))
             rows.append(dict(config=f"{k}/{v}", on=fo, off=ff, ratio_off_over_on_rel_en=(ff["rel_en_pp"] / fo["rel_en_pp"]) if fo["rel_en_pp"] else None,
                              ratio_off_over_on_rel_uk=(ff["rel_uk_pp"] / fo["rel_uk_pp"]) if fo["rel_uk_pp"] else None))
         rep = {}
@@ -213,7 +243,9 @@ def engine_rotation_table():
 ABL = {"A": "ggml:q4_0:f16", "B": "ggml:q4_0:f16:rot", "C_S2": "KV8:S2", "C_S3": "KV8:S3", "D": "ggml:q4_0:f16:prerope", "E_V": "ggml:f16:q4_0", "E_KV": "ggml:q4_0:q4_0",
        "E_8": "ggml:q8_0:q8_0", "E_K8": "ggml:q8_0:f16", "F": "cmp:uint4:f16", "fp": "fp"}
 ABLH = {"B_h": "ggml:q4_0:f16:hada", "E_V_h": "ggml:f16:q4_0:hada", "E_KV_h": "ggml:q4_0:q4_0:hada", "E_8_h": "ggml:q8_0:q8_0:hada", "E_K8_h": "ggml:q8_0:f16:hada"}
-SIM_ONLY = ("B", "C_S3")  # randomized rotation of S3: no engine counterpart
+ONLY_LABEL = {"B": "simulator only (randomized rotation of S3, no engine counterpart)", "C_S3": "simulator only (randomized rotation of S3, no engine counterpart)",
+              "C_S2": "simulator only (ternary K quantizer S2, no engine counterpart)"}
+NO_TWIN = ("D", "F")  # carry arm P by B-A3 item 4, but the scheme itself has no engine twin
 
 
 def scheme_name(model, tag):
@@ -246,8 +278,8 @@ def ablations(w1res):
             st = row_stats(d, scheme_name(model, tag), "ggml:f16:f16") if tag != "fp" else row_stats(d, "fp", "ggml:f16:f16")
             if st is None:
                 continue
-            label = m["w1"] or ("arm H passed" if hada else "simulator only (randomized rotation of S3, no engine counterpart)" if tag in SIM_ONLY else f"arm P {_state(armP)}")
-            rows[model]["schemes"][tag] = dict(scheme=scheme_name(model, tag), label=label, _st=st, **fmt_row(st))
+            label = m["w1"] or ("arm H " + _state(armH) if hada else ONLY_LABEL[tag] if tag in ONLY_LABEL else f"arm P {_state(armP)}" + (" (validates the q4_0 primitive; no engine twin of this scheme)" if tag in NO_TWIN else ""))
+            rows[model]["schemes"][tag] = dict(scheme=scheme_name(model, tag), label=label, _st=st, **prov_sim(m["simh"] if hada else m["sim"]), **fmt_row(st))
     return rows
 
 
@@ -282,7 +314,7 @@ def engine_rows():
         for k, v in [("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q4_0"), ("q8_0", "q8_0"), ("q4_0", "q8_0"), ("q8_0", "q4_0")]:
             st = _engine_row(d, k, v)
             if st is not None:
-                rows.append(dict(model=model, source="T53 llama.cpp", set=key, config=f"{k}/{v}", **fmt_row(st), _st=st))
+                rows.append(dict(model=model, source="T53 llama.cpp", set=key, config=f"{k}/{v}", **prov_engine(d), **fmt_row(st), _st=st))
     return rows
 
 
@@ -438,7 +470,8 @@ def load_survey(ref, scratch):
             continue
         st = _engine_row(d, *cfg)
         extra = {k: header(d / f"f16_f16_en.txt").get(k) for k in ("backend", "wtype", "threads", "split_mode", "graph_splits", "kvdev")}
-        rows.append(dict(model=model, source=f"survey branch @{commit[:8]} (llama.cpp, same pin; V2-lite passed)", set=key, config=f"{cfg[0]}/{cfg[1]}", role="survey", header=extra, **fmt_row(st)))
+        rows.append(dict(model=model, source=f"survey branch @{commit[:8]} (llama.cpp, same pin; V2-lite passed)", set=key, config=f"{cfg[0]}/{cfg[1]}", role="survey", header=extra,
+                         **prov_header(header(d / "f16_f16_en.txt")), **fmt_row(st)))
         audit["sets"][key] = f"admitted ({cfg[0]}/{cfg[1]})"
     return rows, audit
 
@@ -471,7 +504,7 @@ def main():
     print("M3", {k: v for k, v in verdict["M3"].items() if k != "points"})
     # outputs
     (out_dir / "w1.json").write_text(json.dumps(w, indent=1) + "\n")
-    cols = ["model", "source", "set", "config", "role", "w1", "rel_en_pp", "rel_en_lo", "rel_en_hi", "rel_uk_pp", "rel_uk_lo", "rel_uk_hi", "R_pp", "R_lo", "R_hi", "status", "status_en", "status_uk", "tokens_en", "tokens_uk"]
+    cols = ["model", "source", "engine", "backend", "weights", "regime", "device", "set", "config", "role", "w1", "rel_en_pp", "rel_en_lo", "rel_en_hi", "rel_uk_pp", "rel_uk_lo", "rel_uk_hi", "R_pp", "R_lo", "R_hi", "status", "status_en", "status_uk", "tokens_en", "tokens_uk"]
     with open(out_dir / "table_bridge.csv", "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         wr.writeheader()

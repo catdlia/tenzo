@@ -4,6 +4,20 @@
    "primary": {
     "engine_set": "qwen2.5-1.5b.cpu.f16",
     "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+    "engine_provenance": {
+     "engine": "llama.cpp 7b923e6, FA=1",
+     "backend": "cpu",
+     "weights": "F16",
+     "regime": "engine fp32 activations",
+     "device": "CPU: Intel(R) Xeon(R) CPU @ 2.20GHz"
+    },
+    "simulator_provenance": {
+     "engine": "tenzo.kv HFRunner (fake-quantization)",
+     "backend": "cpu",
+     "weights": "bf16-valued Linear weights, upcast per layer",
+     "regime": "legacy32 (fp32 activations)",
+     "device": "Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz"
+    },
     "complete": true,
     "cells": [
      {
@@ -125,6 +139,20 @@
    "secondary": {
     "engine_set": "qwen2.5-1.5b.cpu.q8_0",
     "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+    "engine_provenance": {
+     "engine": "llama.cpp 7b923e6, FA=1",
+     "backend": "cpu",
+     "weights": "Q8_0",
+     "regime": "engine fp32 activations",
+     "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+    },
+    "simulator_provenance": {
+     "engine": "tenzo.kv HFRunner (fake-quantization)",
+     "backend": "cpu",
+     "weights": "bf16-valued Linear weights, upcast per layer",
+     "regime": "legacy32 (fp32 activations)",
+     "device": "Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz"
+    },
     "complete": true,
     "cells": [
      {
@@ -249,6 +277,20 @@
     "primary": {
      "engine_set": "qwen2.5-1.5b.cpu.f16",
      "sim_dir": "qwen2.5-1.5b.cpu.legacy32.hada",
+     "engine_provenance": {
+      "engine": "llama.cpp 7b923e6, FA=1",
+      "backend": "cpu",
+      "weights": "F16",
+      "regime": "engine fp32 activations",
+      "device": "CPU: Intel(R) Xeon(R) CPU @ 2.20GHz"
+     },
+     "simulator_provenance": {
+      "engine": "tenzo.kv HFRunner (fake-quantization)",
+      "backend": "cpu",
+      "weights": "bf16-valued Linear weights, upcast per layer",
+      "regime": "legacy32 (fp32 activations)",
+      "device": "Kaggle CPU: AMD EPYC 7B12"
+     },
      "complete": true,
      "cells": [
       {
@@ -370,6 +412,20 @@
     "secondary": {
      "engine_set": "qwen2.5-1.5b.cpu.q8_0",
      "sim_dir": "qwen2.5-1.5b.cpu.legacy32.hada",
+     "engine_provenance": {
+      "engine": "llama.cpp 7b923e6, FA=1",
+      "backend": "cpu",
+      "weights": "Q8_0",
+      "regime": "engine fp32 activations",
+      "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
+     "simulator_provenance": {
+      "engine": "tenzo.kv HFRunner (fake-quantization)",
+      "backend": "cpu",
+      "weights": "bf16-valued Linear weights, upcast per layer",
+      "regime": "legacy32 (fp32 activations)",
+      "device": "Kaggle CPU: AMD EPYC 7B12"
+     },
      "complete": true,
      "cells": [
       {
@@ -493,6 +549,20 @@
     "primary": {
      "engine_set": "qwen2.5-1.5b.cpu.q8_0.norot",
      "sim_dir": "qwen2.5-1.5b.cpu.legacy32",
+     "engine_provenance": {
+      "engine": "llama.cpp 7b923e6, FA=1",
+      "backend": "cpu",
+      "weights": "Q8_0",
+      "regime": "engine fp32 activations",
+      "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
+     "simulator_provenance": {
+      "engine": "tenzo.kv HFRunner (fake-quantization)",
+      "backend": "cpu",
+      "weights": "bf16-valued Linear weights, upcast per layer",
+      "regime": "legacy32 (fp32 activations)",
+      "device": "Kaggle CPU: Intel(R) Xeon(R) CPU @ 2.20GHz"
+     },
      "complete": true,
      "cells": [
       {
@@ -622,6 +692,20 @@
    "primary": {
     "engine_set": "eurollm-1.7b.cpu.q8_0",
     "sim_dir": "eurollm-1.7b.cpu.legacy32",
+    "engine_provenance": {
+     "engine": "llama.cpp 7b923e6, FA=1",
+     "backend": "cpu",
+     "weights": "Q8_0",
+     "regime": "engine fp32 activations",
+     "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+    },
+    "simulator_provenance": {
+     "engine": "tenzo.kv HFRunner (fake-quantization)",
+     "backend": "cpu",
+     "weights": "bf16-valued Linear weights, upcast per layer",
+     "regime": "legacy32 (fp32 activations)",
+     "device": "laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+    },
     "complete": true,
     "cells": [
      {
@@ -746,6 +830,20 @@
     "primary": {
      "engine_set": "eurollm-1.7b.cpu.q8_0",
      "sim_dir": "eurollm-1.7b.cpu.legacy32.hada",
+     "engine_provenance": {
+      "engine": "llama.cpp 7b923e6, FA=1",
+      "backend": "cpu",
+      "weights": "Q8_0",
+      "regime": "engine fp32 activations",
+      "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
+     "simulator_provenance": {
+      "engine": "tenzo.kv HFRunner (fake-quantization)",
+      "backend": "cpu",
+      "weights": "bf16-valued Linear weights, upcast per layer",
+      "regime": "legacy32 (fp32 activations)",
+      "device": "laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
      "complete": true,
      "cells": [
       {
@@ -869,6 +967,20 @@
     "primary": {
      "engine_set": "eurollm-1.7b.cpu.q8_0.norot",
      "sim_dir": "eurollm-1.7b.cpu.legacy32",
+     "engine_provenance": {
+      "engine": "llama.cpp 7b923e6, FA=1",
+      "backend": "cpu",
+      "weights": "Q8_0",
+      "regime": "engine fp32 activations",
+      "device": "CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
+     "simulator_provenance": {
+      "engine": "tenzo.kv HFRunner (fake-quantization)",
+      "backend": "cpu",
+      "weights": "bf16-valued Linear weights, upcast per layer",
+      "regime": "legacy32 (fp32 activations)",
+      "device": "laptop CPU: 12th Gen Intel(R) Core(TM) i3-1215U"
+     },
      "complete": true,
      "cells": [
       {
