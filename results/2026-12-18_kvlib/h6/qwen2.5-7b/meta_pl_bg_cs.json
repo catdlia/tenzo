@@ -1,0 +1,46 @@
+{
+ "name": "qwen2.5-7b",
+ "dataset": "facebook/belebele",
+ "dataset_revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+ "bos": 151643,
+ "limit": 0,
+ "questions": 900,
+ "dropped_too_long": [],
+ "max_tokens": 1024,
+ "commit": "96ac7565b2005e7ccac67efd6de928f50328fe6a",
+ "info": {
+  "model": "Qwen/Qwen2.5-7B",
+  "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+  "model_type": "qwen2",
+  "layers": 28,
+  "heads": 28,
+  "kv_heads": 4,
+  "head_dim": 128,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB"
+  ],
+  "cuda": "13.0"
+ },
+ "score_langs": [
+  "pl",
+  "bg",
+  "cs"
+ ],
+ "schemes": [
+  "fp",
+  "S3+s4r32"
+ ],
+ "parity_max_abs_dlp": {
+  "fp": 0.0
+ },
+ "lm_head_vs_model_max_abs_dlp": 5.760733152726516e-07,
+ "elapsed_s": 5425.2
+}
