@@ -14,6 +14,9 @@ STAGE:
   poll      status of the background jobs, disk, memory, GPU
   pack      MODEL=...: zip the result directory to /content/out_<MODEL>.zip and print its sha256
   smoke_on  (SMOKE=1) MODEL=smoke is a tiny model: the same code path on a CPU VM, to find bugs before the GPU is paid for
+ROT=off (proc, pack; Amendment C5-A1): the same grid with LLAMA_ATTN_ROT_DISABLE=1, backend label `cuda-a100-rotoff`, result directory
+  `<model>-rotoff`; V2 and V4 are not repeated (they use f16/f16, where no rotation is applied); the log must prove the switch.
+  KEEP_GGUF=1 keeps the Q8_0 file after the grid (default: deleted); KEEP_HF=1 keeps the safetensors (default with ROT=off: deleted after V1).
 DRY=1 only prints the commands.
 """
 import glob
@@ -63,8 +66,11 @@ MODELS = {   # `v2`: the HF reference of PLAN section 7 (device, regimes, number
                   repo="Qwen/Qwen2.5-0.5B", revision=None),
 }
 ENV = dict(os.environ, PYTHONPATH=f"{T53}/python:{LL}/gguf-py", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
-for _k in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN"):   # no token is used anywhere in this task
-    ENV.pop(_k, None)
+for _k in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN", "LLAMA_ATTN_ROT_DISABLE"):   # no token is used anywhere in this task;
+    ENV.pop(_k, None)   # the rotation switch is never inherited: it is set explicitly, or not at all (Amendment C5-A1)
+ROTOFF = os.environ.get("ROT") == "off"
+BACKEND_ROTOFF = "cuda-a100-rotoff"
+ROT_ENV = {"LLAMA_ATTN_ROT_DISABLE": "1"}
 
 
 def say(*a):
@@ -110,11 +116,21 @@ def sources():
 def trim_log(path, keep=400):
     pat = re.compile(r"llamacpp_score|flash_attn|n_ctx |n_ubatch|KV buffer|model buffer|compute buffer|offloaded|graph:|"
                      r"print_info: (arch|n_layer|n_head|n_embd_head_k|n_vocab|vocab type|n_swa|f_attn_logit|f_final_logit)|"
-                     r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|error|ERROR|failed|out of memory")
+                     r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|error|ERROR|failed|out of memory|n_rot_|attention rotation|ATTN_ROT")
     if not os.path.exists(path):
         return
     lines = [l for l in open(path, errors="replace").read().splitlines() if pat.search(l) and "llama_graph_n_input" not in l]
     open(path, "w").write("\n".join(lines[:keep]) + "\n")
+
+
+def rot_report(log):
+    """Rotation state as llama.cpp logs it for every context (llama-kv-cache.cpp: `n_rot_k = N`, `n_rot_v = N`, and `attention rotation
+    force disabled (LLAMA_ATTN_ROT_DISABLE)` when the switch is on). Read from the RAW log, before trim_log."""
+    txt = open(log, errors="replace").read() if os.path.exists(log) else ""
+    k = [int(x) for x in re.findall(r"n_rot_k = (\d+)", txt)]
+    v = [int(x) for x in re.findall(r"n_rot_v = (\d+)", txt)]
+    return dict(n_rot_k=sorted(set(k)), n_rot_v=sorted(set(v)), contexts_k=len(k), contexts_v=len(v),
+                force_disabled_lines=len(re.findall(r"attention rotation force disabled \(LLAMA_ATTN_ROT_DISABLE\)", txt)))
 
 
 def background(tag, stage, **env):
@@ -248,16 +264,48 @@ def offload_status(log):
     return dict(offloaded=[int(m[-1][0]), int(m[-1][1])] if m else None, all_on_gpu=bool(m) and m[-1][0] == m[-1][1])
 
 
+def lp_lines(path):
+    """{window: [lp...]} of a score file (the `w` line carries the timing, which is not compared)."""
+    res, cur = {}, None
+    for line in open(path, errors="replace"):
+        if line.startswith("w "):
+            cur = int(line.split()[1])
+        elif line.startswith("lp ") and cur is not None:
+            res[cur] = [float(x) for x in line.split()[1:]]
+    return res
+
+
+def identity_f16(name, c, gd):
+    """Amendment C5-A1: f16/f16 is not touched by the rotation (only a quantized cache is rotated), so the rot-off f16/f16 scores must equal
+    the committed C5 (rot-on) f16/f16 scores of the same model and corpus; the max abs difference of the log-probs is recorded."""
+    res = {}
+    for lg in c["ids"]:
+        a = f"{OWN}/results/2026-12-19_realkv_large/scores/{c['corpus']}/{name}.{BACKEND}.q8_0/f16_f16_{lg}.txt"
+        b = f"{gd}/f16_f16_{lg}.txt"
+        if not (os.path.exists(a) and os.path.exists(b)):
+            res[lg] = dict(status="no_reference" if not os.path.exists(a) else "missing")
+            continue
+        x, y = lp_lines(a), lp_lines(b)
+        same = set(x) == set(y) and all(len(x[w]) == len(y[w]) for w in x)
+        mx = max((abs(p - q) for w in x for p, q in zip(x[w], y.get(w, []))), default=None) if same else None
+        res[lg] = dict(windows=len(x), same_shape=same, max_abs_dlp=mx, bit_identical=bool(same and mx == 0.0))
+    return dict(f16_identity=res)
+
+
 def run_proc(key):
     m, name = MODELS[key], key
     smoke = key == "smoke"
-    d = f"{OUT}/{name}"
+    backend = BACKEND_ROTOFF if ROTOFF else BACKEND
+    d = f"{OUT}/{name}-rotoff" if ROTOFF else f"{OUT}/{name}"
     os.makedirs(f"{d}/validation", exist_ok=True)
     hf, gguf = f"{HFD}/{name}", f"{GGD}/{name}-q8_0.gguf"
-    meta = dict(name=name, t53_commit=T53_COMMIT, llama_commit=LLAMA_COMMIT, own_commit=out("git", "-C", OWN, "rev-parse", "HEAD"), backend=BACKEND,
+    meta = dict(name=name, t53_commit=T53_COMMIT, llama_commit=LLAMA_COMMIT, own_commit=out("git", "-C", OWN, "rev-parse", "HEAD"), backend=backend,
+                attn_rot="off (LLAMA_ATTN_ROT_DISABLE=1, Amendment C5-A1)" if ROTOFF else "on (llama.cpp default at the pin)",
                 gpu=out("nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"), kv=KV, steps={}, started=time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()))
-    if os.path.exists(f"{d}/download.json"):
-        meta["download"] = json.load(open(f"{d}/download.json"))
+    for dj in (f"{d}/download.json", f"{OUT}/{name}/download.json"):
+        if os.path.exists(dj):
+            meta["download"] = json.load(open(dj))
+            break
 
     def save():
         json.dump(meta, open(f"{d}/meta.json", "w"), indent=1)
@@ -300,13 +348,34 @@ def run_proc(key):
             v1[c["corpus"]] = dict(rc=rc)
         done("v1", result=v1)
         assert not any(v["rc"] for v in v1.values()), "V1 failed: the GGUF vocabulary is not the HF one"
+        if ROTOFF and os.environ.get("KEEP_HF") != "1":   # V2 is not repeated: the weights in bf16 are not needed any more (the owner's rule: delete right after use)
+            for f in glob.glob(f"{hf}/*.safetensors"):
+                os.remove(f)
+            say("safetensors deleted | disk:", out("sh", "-c", "df -h /content | tail -1"))
         envg = dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}")
         envc = dict(envg, CUDA_VISIBLE_DEVICES="")
+        if ROTOFF:
+            envg = dict(envg, **ROT_ENV)   # explicit, not inherited
+            step("rot_probe")   # PROOF that the switch works at this pin, before the grid: one window, q4_0/q4_0, switch unset and set
+            c0p = m["corpora"][0]
+            pr = {}
+            for tag, e in (("rot_on_default", dict(LD_LIBRARY_PATH=envg["LD_LIBRARY_PATH"])), ("rot_off", envg)):
+                pdir = f"/tmp/probe_{name}_{tag}"
+                shutil.rmtree(pdir, ignore_errors=True)
+                sh(score_cmd(gguf, name, CPU_BACKEND if smoke else BACKEND, pdir, c0p, "q4_0/q4_0", 0 if smoke else 999, (os.cpu_count() or 4) if smoke else 4, 1),
+                   log=f"{d}/validation/probe_{tag}.raw.log", env=dict(e, CUDA_VISIBLE_DEVICES="") if smoke else e)
+                pr[tag] = rot_report(f"{d}/validation/probe_{tag}.raw.log")
+                trim_log(f"{d}/validation/probe_{tag}.raw.log", 120)
+            meta["rot_probe"] = pr
+            ok = (pr["rot_on_default"]["n_rot_k"] != [0] and pr["rot_on_default"]["contexts_k"] > 0 and pr["rot_off"]["n_rot_k"] == [0]
+                  and pr["rot_off"]["n_rot_v"] == [0] and pr["rot_off"]["force_disabled_lines"] > 0)
+            done("rot_probe", ok=ok, probe=pr)
+            assert ok, f"the rotation switch is not proven by the log: {pr}"
         threads_cpu = os.cpu_count() or 4
         # 3. V4: CUDA against the CPU path of the same binary, f16/f16, windows 0-1 of the first corpus
         c0 = m["corpora"][0]
         langs0 = ",".join(c0["ids"])
-        if not smoke:
+        if not smoke and not ROTOFF:
             step("v4")
             vd = f"{d}/validation/v4"
             sh(score_cmd(gguf, name, BACKEND, f"{vd}/{name}.cuda", c0, "f16/f16", 999, 4, 2), log=f"{vd}.cuda.log", env=envg)
@@ -326,17 +395,27 @@ def run_proc(key):
         # 4. the grid (stops the model if everything does not fit on the GPU)
         for c in m["corpora"]:
             step(f"grid_{c['corpus']}")
-            gd = f"{d}/scores/{c['corpus']}/{name}.{BACKEND}.q8_0"
+            gd = f"{d}/scores/{c['corpus']}/{name}.{backend}.q8_0"
             os.makedirs(gd, exist_ok=True)
             if smoke:
-                sh(score_cmd(gguf, name, CPU_BACKEND, gd, c, "f16/f16,q4_0/q4_0", 0, threads_cpu, 2), log=f"{gd}/run.log", env=envc)
+                sh(score_cmd(gguf, name, CPU_BACKEND, gd, c, "f16/f16,q4_0/q4_0", 0, threads_cpu, 2), log=f"{gd}/run.log",
+                   env=dict(envc, **ROT_ENV) if ROTOFF else envc)
             else:
-                sh(score_cmd(gguf, name, BACKEND, gd, c, KV, 999, 4), log=f"{gd}/run.log", env=envg)
+                sh(score_cmd(gguf, name, backend, gd, c, KV, 999, 4), log=f"{gd}/run.log", env=envg)
+            rr = rot_report(f"{gd}/run.log") if ROTOFF else None   # from the RAW log, before trimming
             trim_log(f"{gd}/run.log")
-            done(f"grid_{c['corpus']}", offload=offload_status(f"{gd}/run.log"))
-        # GGUF is not needed any more
-        if os.path.exists(gguf):
+            if ROTOFF:
+                ok = rr["contexts_k"] > 0 and rr["n_rot_k"] == [0] and rr["n_rot_v"] == [0] and rr["force_disabled_lines"] > 0
+                done(f"grid_{c['corpus']}", offload=offload_status(f"{gd}/run.log"), rot=rr, rot_ok=ok, **identity_f16(name, c, gd))
+                assert ok, f"rotation is not off in the grid log: {rr}"
+            else:
+                done(f"grid_{c['corpus']}", offload=offload_status(f"{gd}/run.log"))
+        # GGUF is not needed any more (kept only on request: the same VM may score the same model again)
+        if os.path.exists(gguf) and not (ROTOFF and os.environ.get("KEEP_GGUF") == "1"):
             os.remove(gguf)
+        if ROTOFF:
+            meta["finished"] = True   # V2 and V4 are not repeated (Amendment C5-A1): f16/f16 is the identity check above
+            return
         # 5. V2: the HF reference on the CPU or the GPU (PLAN section 7), after the grid so that a slow reference cannot cost the grid
         v2 = m["v2"]
         c2 = m["corpora"][v2["corpus"]]
@@ -363,7 +442,7 @@ def run_proc(key):
         say("ERROR", meta["error"])
         raise
     finally:
-        if os.path.exists(gguf):
+        if os.path.exists(gguf) and not (ROTOFF and os.environ.get("KEEP_GGUF") == "1" and meta.get("finished")):
             os.remove(gguf)
         meta["ended"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
         save()
@@ -380,7 +459,7 @@ def stage_poll():
 
 
 def stage_pack():
-    key = os.environ["MODEL"]
+    key = os.environ["MODEL"] + ("-rotoff" if ROTOFF else "")
     z = f"/content/out_{key}.zip"
     sh(["zip", "-qr", z, key], cwd=OUT)
     if os.path.exists(f"{OUT}/build_meta.json"):
