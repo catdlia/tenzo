@@ -4,6 +4,7 @@ rebuild `validation/v2_status.json` from the committed validation files.
 
     collect_realkv_large.py --src <unpacked dir with <model>/ and build_meta.json> --model qwen2.5-14b [--run results/2026-12-19_realkv_large]
 
+Corpora of a model on which V2 was not run get a separate key `<model>.cuda-a100.q8_0@<corpus>` = `not_run` (read by v2s() in the analysis script).
 Status rule (PLAN section 6): the status of a model is the outcome of the planned HF reference (`legacy`) on the corpus it was run on;
 `legacy32` (T53 amendment A4) is recorded next to it as `a4_diagnostic`; a model without V2 files is `not_run`. V1 failed -> `v1_failed`.
 Only copies files; nothing is deleted or overwritten in the source.
@@ -20,8 +21,9 @@ def v2_outcome(p: pathlib.Path):
     if not p.exists():
         return None
     j = json.loads(p.read_text())
+    corpus = pathlib.PurePosixPath(j["a"]).parts[-3]  # .../scores/<corpus>/<model>.<backend>.<wtype>/f16_f16
     return dict(passed=bool(j.get("passed")), pooled_ratio={k: round(v["pooled_ratio"], 5) for k, v in j["langs"].items()},
-                evidence=str(p.name))
+                evidence=str(p.name), corpus=corpus)
 
 
 def main() -> int:
@@ -70,6 +72,11 @@ def main() -> int:
         if legacy32 is not None:
             entry["a4_diagnostic"] = dict(status="passed" if legacy32["passed"] else "failed", **legacy32)
         status[key] = entry
+        # V2 is run on one corpus only (PLAN section 6: Gemma on flores11); the rows of the model's other corpora are `not_run`
+        if legacy is not None:
+            for cdir in sorted((run / "scores").glob("*")):
+                if cdir.name != legacy["corpus"] and (cdir / key).is_dir():
+                    status[f"{key}@{cdir.name}"] = dict(status="not_run", rule=f"V2 was run on {legacy['corpus']} only (PLAN.md section 6)")
     (run / "validation" / "v2_status.json").write_text(json.dumps(status, indent=1) + "\n")
     print({k: v["status"] for k, v in status.items() if not k.startswith("_")})
     return 0
