@@ -91,5 +91,44 @@
       "speed_report_md": "results/2026-12-19_pi_llamacpp/speed_kv.md",
       "telemetry_csv": "results/2026-12-19_pi_llamacpp/rpi_telemetry.csv"
     }
+  },
+  "amendment_a2": {
+    "plan_commit": "047e750",
+    "analyzer_commit": "969b995",
+    "status": "done",
+    "completed_at": "2026-12-19T05:14:00+02:00",
+    "pair": "q8_0/q4_0 <-> q8_0/q8_0",
+    "depth": 16384,
+    "schedule": "ABBA (d16384_abba5..8, -r 2 per item, 4 samples/config)",
+    "max_attempts": 2,
+    "deadline_kyiv": "2026-12-19T09:00:00+02:00",
+    "items_a2_total": 4,
+    "items_a2_valid": 4,
+    "items_a2_invalid": 0,
+    "max_attempt": 1,
+    "freq_min_mhz": 2147.5,
+    "temp_max_c": 70.6,
+    "throttled_final": "0x0",
+    "swap_delta_total": 0,
+    "foreign_cpu_range": [0.005, 0.0053],
+    "disk_free_after_run_mib": 4198,
+    "total_items_combined": 32,
+    "total_valid_combined": 32,
+    "total_invalid_combined": 0
+  },
+  "execution_combined": {
+    "status": "done",
+    "completed_at": "2026-12-19T05:14:00+02:00",
+    "items_total": 32,
+    "items_valid": 32,
+    "items_invalid": 0,
+    "retried_valid": 0,
+    "max_attempt": 1,
+    "freq_min_mhz": 2147.5,
+    "temp_max_c": 70.6,
+    "throttled_final": "0x0",
+    "swap_delta_total": 0,
+    "foreign_cpu_range": [0.005, 0.0072],
+    "disk_free_after_run_mib": 4198
   }
 }
