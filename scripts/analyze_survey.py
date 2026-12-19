@@ -106,6 +106,10 @@ def diff(a, b, key):
     return dict(diff=point(a, key) - point(b, key), ci=list(ci(d)))
 
 
+def is_rot_off(backend: str) -> bool:
+    return (backend or "").lower().endswith("-norot")
+
+
 def get_validation_status(model: str, backend: str, corpus: str, wtype: str) -> str:
     v1_path = RUN / "validation" / f"v1_{model}_{corpus}.json"
     if v1_path.exists():
@@ -121,6 +125,18 @@ def get_validation_status(model: str, backend: str, corpus: str, wtype: str) -> 
         v2 = json.loads(v2_path.read_text(encoding="utf-8"))
         if not v2.get("passed", False):
             return "failed"
+        if is_rot_off(backend):
+            lc = v2.get("log_checks", {})
+            rk = lc.get("n_rot_k_vals", [])
+            rv = lc.get("n_rot_v_vals", [])
+            if (
+                lc.get("rot_disabled_count", 0) < 5
+                or len(rk) < 5
+                or len(rv) < 5
+                or any(x != 0 for x in rk)
+                or any(x != 0 for x in rv)
+            ):
+                return "failed"
         return "passed" if v1_path.exists() else "not_checked"
     # Fallback override file if manually recorded
     st_path = RUN / "validation" / "v2_status.json"
@@ -147,6 +163,7 @@ class Run:
 
     def check_headers(self, cfgs):
         ref = None
+        rot_off = is_rot_off(self.backend)
         for c in cfgs:
             for lg in self.langs:
                 h = header(self.dir / f"{cfg_name(c)}_{lg}.txt")
@@ -155,6 +172,11 @@ class Run:
                     ref = cur
                 assert cur == ref, f"{self.key}/{self.lang}: header differs inside one run: {cur} vs {ref}"
                 assert (h["type_k"], h["type_v"]) == c, (self.key, c, h)
+                if rot_off:
+                    exp_rot = "na" if c == BASE else "off"
+                    assert h.get("rot") == exp_rot, f"{self.key}/{self.lang}/{c}: expected rot={exp_rot}, got {h.get('rot')}"
+                    assert h.get("n_rot_k") == "0", f"{self.key}/{self.lang}/{c}: expected n_rot_k=0, got {h.get('n_rot_k')}"
+                    assert h.get("n_rot_v") == "0", f"{self.key}/{self.lang}/{c}: expected n_rot_v=0, got {h.get('n_rot_v')}"
                 hb = header(self.dir / f"{cfg_name(BASE)}_{lg}.txt")
                 assert h["ids_sha256"] == hb["ids_sha256"], f"{self.key}/{self.lang}: windows differ between {c} and base"
         assert ref["backend"] == self.backend and ref["wtype"].lower() == self.wtype.lower(), (self.key, ref)
@@ -274,13 +296,24 @@ def main() -> int:
         "bootstrap": BOOT,
         "runs": {},
         "P12a": {},
+        "P12a_rot_on": {},
+        "P12a_rot_off": {},
         "P12b": {},
+        "P12b_rot_on": {},
+        "P12b_rot_off": {},
         "P12c": {},
+        "P12c_rot_on": {},
+        "P12c_rot_off": {},
         "P12d": {},
+        "P12d_rot_on": {},
+        "P12d_rot_off": {},
         "P12e": {},
         "P12f": [],
         "gemma3_triplet": [],
+        "rot_on_vs_off": {},
         "stability_checks": {},
+        "stability_checks_rot_on": {},
+        "stability_checks_rot_off": {},
     }
     rows = []
     runs_stats = {}
@@ -310,36 +343,93 @@ def main() -> int:
                 rows.extend(table_rows(run, hdr, st, v2_st))
                 report["runs"][rkey] = dict(
                     corpus=corpus, language=lang, model=run.model, backend=run.backend,
+                    rot_mode="off" if is_rot_off(run.backend) else "on",
                     wtype=run.wtype, arch=ARCH_CLASS.get(run.model, "unknown"),
                     v2_status=v2_st, configs=[cfg_name(c) for c in cfgs],
                 )
 
-    # Evaluate P12a, P12b, P12c, P12d on FLORES-32 UK
+    # Evaluate P12a, P12b, P12c, P12d on FLORES-32 UK (separately for rot on and rot off)
     for rkey, st in sorted(runs_stats.items()):
         run = run_objs[rkey]
         v2_st = report["runs"][rkey]["v2_status"]
         if v2_st == "failed":
             continue
+        rot_tag = "rot_off" if is_rot_off(run.backend) else "rot_on"
         if run.corpus == "flores32" and run.lang == "uk":
             if run.wtype == "q8_0":
                 if run.model in QK_NORM_MODELS:
-                    report["P12a"][rkey] = {
-                        cfg_name(c): rule_p12ab(st[c]) for c in (("q4_0", "f16"), ("q4_0", "q4_0")) if c in st
-                    }
+                    val_a = {cfg_name(c): rule_p12ab(st[c]) for c in (("q4_0", "f16"), ("q4_0", "q4_0")) if c in st}
+                    report[f"P12a_{rot_tag}"][rkey] = val_a
+                    if rot_tag == "rot_on":
+                        report["P12a"][rkey] = val_a
                 if run.model in NO_BIAS_NO_QKNORM_MODELS:
-                    report["P12b"][rkey] = {
-                        cfg_name(c): rule_p12ab(st[c]) for c in (("q4_0", "f16"), ("q4_0", "q4_0")) if c in st
-                    }
+                    val_b = {cfg_name(c): rule_p12ab(st[c]) for c in (("q4_0", "f16"), ("q4_0", "q4_0")) if c in st}
+                    report[f"P12b_{rot_tag}"][rkey] = val_b
+                    if rot_tag == "rot_on":
+                        report["P12b"][rkey] = val_b
                 if ("q8_0", "q8_0") in st:
-                    report["P12c"][rkey] = rule_p12c(st[("q8_0", "q8_0")])
+                    val_c = rule_p12c(st[("q8_0", "q8_0")])
+                    report[f"P12c_{rot_tag}"][rkey] = val_c
+                    if rot_tag == "rot_on":
+                        report["P12c"][rkey] = val_c
             for c, s in st.items():
                 if c != BASE and point(s, "rel_en_pp") >= 1.0:
-                    report["P12d"][f"{rkey}:{cfg_name(c)}"] = rule_p12d(s)
+                    val_d = rule_p12d(s)
+                    report[f"P12d_{rot_tag}"][f"{rkey}:{cfg_name(c)}"] = val_d
+                    if rot_tag == "rot_on":
+                        report["P12d"][f"{rkey}:{cfg_name(c)}"] = val_d
 
-    # Evaluate P12e: weights x cache on FLORES-32 UK (paired over windows)
+    # Paired rot on vs rot off comparison (CUDA Q8_0, FLORES-32 UK)
+    def _f16_ppl(run_obj: Run, lg: str) -> float:
+        sc = M.read_scores(run_obj.dir / f"{cfg_name(BASE)}_{lg}.txt")
+        tot_n = sum(v[0] for v in sc.values())
+        tot_nll = sum(v[1] for v in sc.values())
+        return float(np.exp(tot_nll / tot_n))
+
+    all_models = sorted({r.model for r in run_objs.values() if r.corpus == "flores32" and r.lang == "uk"})
+    for m in all_models:
+        k_on = f"flores32/uk/{m}.cuda.q8_0"
+        k_off = f"flores32/uk/{m}.cuda-norot.q8_0"
+        if k_on not in runs_stats or k_off not in runs_stats:
+            continue
+        if report["runs"][k_on]["v2_status"] == "failed" or report["runs"][k_off]["v2_status"] == "failed":
+            continue
+        r_on, r_off = run_objs[k_on], run_objs[k_off]
+        ppl_on_en, ppl_off_en = _f16_ppl(r_on, "en"), _f16_ppl(r_off, "en")
+        ppl_on_uk, ppl_off_uk = _f16_ppl(r_on, "uk"), _f16_ppl(r_off, "uk")
+        cfgs_cmp = {}
+        for c in (("q8_0", "q8_0"), ("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q4_0")):
+            if c in runs_stats[k_on] and c in runs_stats[k_off]:
+                s_on, s_off = runs_stats[k_on][c], runs_stats[k_off][c]
+                d_en = diff(s_off, s_on, "rel_en_pp")
+                d_l = diff(s_off, s_on, "rel_l_pp")
+                d_r = diff(s_off, s_on, "R_pp")
+                cfgs_cmp[cfg_name(c)] = dict(
+                    rel_en_on=point(s_on, "rel_en_pp"),
+                    rel_en_off=point(s_off, "rel_en_pp"),
+                    delta_rel_en_off_minus_on=d_en["diff"],
+                    delta_rel_en_ci=d_en["ci"],
+                    rel_uk_on=point(s_on, "rel_l_pp"),
+                    rel_uk_off=point(s_off, "rel_l_pp"),
+                    delta_rel_uk_off_minus_on=d_l["diff"],
+                    delta_rel_uk_ci=d_l["ci"],
+                    R_on=point(s_on, "R_pp"),
+                    R_off=point(s_off, "R_pp"),
+                    delta_R_off_minus_on=d_r["diff"],
+                    delta_R_ci=d_r["ci"],
+                )
+        report["rot_on_vs_off"][m] = dict(
+            arch=ARCH_CLASS.get(m, "unknown"),
+            f16_ppl_on=dict(en=ppl_on_en, uk=ppl_on_uk),
+            f16_ppl_off=dict(en=ppl_off_en, uk=ppl_off_uk),
+            f16_ppl_diff=dict(en=ppl_off_en - ppl_on_en, uk=ppl_off_uk - ppl_on_uk),
+            configs=cfgs_cmp,
+        )
+
+    # Evaluate P12e: weights x cache on FLORES-32 UK (paired over windows, rot on)
     if "flores32" in corpus_idx:
         idx32 = corpus_idx["flores32"]
-        models_be = sorted({(r.model, r.backend) for r in run_objs.values() if r.corpus == "flores32" and r.lang == "uk"})
+        models_be = sorted({(r.model, r.backend) for r in run_objs.values() if r.corpus == "flores32" and r.lang == "uk" and not is_rot_off(r.backend)})
         for m, be in models_be:
             k8 = f"flores32/uk/{m}.{be}.q8_0"
             k4 = f"flores32/uk/{m}.{be}.q4_k_m"
@@ -439,17 +529,22 @@ def main() -> int:
                     R_pp=point(s, "R_pp"), R_ci=list(ci(s["boot"]["R_pp"])),
                 ))
 
-    # Stability check across all qualifying cells (rel_en_pp >= 1.0, valid V2)
+    def _stability(subset):
+        return dict(
+            n_cells_rel_en_ge_1=len(subset),
+            n_R_gt_0=sum(1 for r in subset if r["R_pp"] > 0),
+            n_R_ci_gt_0=sum(1 for r in subset if r["R_pp_lo"] > 0),
+            n_R_ci_lt_0=sum(1 for r in subset if r["R_pp_hi"] < 0),
+        )
+
+    # Stability checks across all qualifying cells (rel_en_pp >= 1.0, valid V2)
     valid_dmg = [
         r for r in rows
         if (r["type_k"], r["type_v"]) != BASE and r["v2_status"] != "failed" and r["rel_en_pp"] >= 1.0
     ]
-    report["stability_checks"] = dict(
-        n_cells_rel_en_ge_1=len(valid_dmg),
-        n_R_gt_0=sum(1 for r in valid_dmg if r["R_pp"] > 0),
-        n_R_ci_gt_0=sum(1 for r in valid_dmg if r["R_pp_lo"] > 0),
-        n_R_ci_lt_0=sum(1 for r in valid_dmg if r["R_pp_hi"] < 0),
-    )
+    report["stability_checks"] = _stability(valid_dmg)
+    report["stability_checks_rot_on"] = _stability([r for r in valid_dmg if not is_rot_off(r["backend"])])
+    report["stability_checks_rot_off"] = _stability([r for r in valid_dmg if is_rot_off(r["backend"])])
 
     (RUN / "verdict.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     if rows:
@@ -457,7 +552,7 @@ def main() -> int:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-    print(f"analyze_survey: {len(rows)} rows, {len(report['runs'])} runs, stability={report['stability_checks']}")
+    print(f"analyze_survey: {len(rows)} rows, {len(report['runs'])} runs, stability_on={report['stability_checks_rot_on']}, stability_off={report['stability_checks_rot_off']}")
     return 0
 
 

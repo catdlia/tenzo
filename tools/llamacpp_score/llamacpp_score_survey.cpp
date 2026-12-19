@@ -228,6 +228,22 @@ int main(int argc, char **argv) {
             fprintf(stderr, "flash attention is not reported as enabled for %s/%s: stop\n", kvp.first.c_str(), kvp.second.c_str());
             return 7;
         }
+        int n_rot_k = -1;
+        int n_rot_v = -1;
+        bool rot_disabled_msg = (new_log.find("attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)") != std::string::npos);
+        {
+            std::smatch rm;
+            if (std::regex_search(new_log, rm, std::regex("n_rot_k\\s*=\\s*(\\d+)"))) n_rot_k = std::stoi(rm[1]);
+            if (std::regex_search(new_log, rm, std::regex("n_rot_v\\s*=\\s*(\\d+)"))) n_rot_v = std::stoi(rm[1]);
+        }
+        const char *rot_env = std::getenv("LLAMA_ATTN_ROT_DISABLE");
+        const bool want_rot_off = (rot_env != nullptr && rot_env[0] != '\0' && std::string(rot_env) != "0");
+        if (want_rot_off && !(rot_disabled_msg && n_rot_k == 0 && n_rot_v == 0)) {
+            fprintf(stderr, "LLAMA_ATTN_ROT_DISABLE=1 requested but log did not confirm disable for %s/%s (msg=%d n_rot_k=%d n_rot_v=%d): stop\n",
+                    kvp.first.c_str(), kvp.second.c_str(), rot_disabled_msg ? 1 : 0, n_rot_k, n_rot_v);
+            return 12;
+        }
+        const char *rot_tag = (kvp.first == "f16" && kvp.second == "f16") ? "na" : (want_rot_off ? "off" : "on");
         int graph_splits = -1;
         std::string kvdev;
         {
@@ -243,8 +259,8 @@ int main(int argc, char **argv) {
             }
             for (size_t di = 0; di < devs.size(); di++) kvdev += (di ? "," : "") + devs[di];
             if (kvdev.empty()) kvdev = "?";
-            fprintf(stderr, "[llamacpp_score_survey] %s/%s graph_splits=%d kv_buffer=%s\n",
-                    kvp.first.c_str(), kvp.second.c_str(), graph_splits, kvdev.c_str());
+            fprintf(stderr, "[llamacpp_score_survey] %s/%s graph_splits=%d kv_buffer=%s n_rot_k=%d n_rot_v=%d rot_disabled=%d\n",
+                    kvp.first.c_str(), kvp.second.c_str(), graph_splits, kvdev.c_str(), n_rot_k, n_rot_v, rot_disabled_msg ? 1 : 0);
         }
         llama_memory_t mem = llama_get_memory(ctx);
         llama_batch batch = llama_batch_init(n_ctx, 0, 1);
@@ -306,6 +322,8 @@ int main(int argc, char **argv) {
                << " type_v=" << kvp.second << " wtype=" << a.wtype << " fa=1 threads=" << a.threads
                << " n_ctx=" << n_ctx << " n_ubatch=" << cp.n_ubatch << " n_vocab=" << n_vocab << " ngl=" << a.n_gpu_layers
                << " split_mode=" << a.split_mode << " graph_splits=" << graph_splits << " kvdev=" << kvdev
+               << " rot=" << rot_tag << " n_rot_k=" << n_rot_k << " n_rot_v=" << n_rot_v
+               << " rot_disabled=" << (rot_disabled_msg ? 1 : 0)
                << " scored_windows=" << n_do << " arch=\"" << desc << "\" cpu=\"" << cpu << "\"";
             std::ofstream out(path + ".tmp");
             out << hd.str() << "\n" << body;

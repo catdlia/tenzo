@@ -13,7 +13,7 @@ import analyze_e11 as E11  # noqa: E402
 def make_synthetic_cells(n_models: int = 9, b_true: float = 0.75, c_true: float = 0.15, noise_sd: float = 0.05,
                          negative_sign: bool = False):
     rng = np.random.default_rng(42)
-    engines = ["llama.cpp_cuda", "llama.cpp_cpu", "tenzo.kv_sim", "tenzo_cpp"]
+    engines = ["llama.cpp_cuda_rot_on", "llama.cpp_cuda_rot_off", "llama.cpp_cpu_rot_on", "tenzo.kv_sim", "tenzo_cpp"]
     cells = []
     for mi in range(n_models):
         model = f"synth_model_{mi}"
@@ -37,6 +37,7 @@ def make_synthetic_cells(n_models: int = 9, b_true: float = 0.75, c_true: float 
                     language=f"l{lang_i}",
                     model=model,
                     engine_backend=eng,
+                    engine_rot_group=E11.norm_engine_rot_group(eng),
                     wtype="q8_0",
                     kv_config="q4_0/q4_0",
                     v2_status="passed",
@@ -53,25 +54,37 @@ def make_synthetic_cells(n_models: int = 9, b_true: float = 0.75, c_true: float 
     # 1. rel_en_pp < 1.0 (must be excluded even if R < 0)
     cells.append(dict(
         source="synthetic", corpus="synth_corpus", language="uk", model="filtered_low_en",
-        engine_backend="llama.cpp_cuda", wtype="q8_0", kv_config="q4_0/q4_0", v2_status="passed",
+        engine_backend="llama.cpp_cuda_rot_on", engine_rot_group="llama.cpp_rot_on",
+        wtype="q8_0", kv_config="q4_0/q4_0", v2_status="passed",
         rel_en_pp=0.3, rel_l_pp=0.1, R_pp=-0.2, R_pp_lo=-0.4, R_pp_hi=-0.05, kappa=2.0, phi=2.0, seen_prior=False,
     ))
     # 2. v2_status == "failed" (must be excluded by default)
     cells.append(dict(
         source="synthetic", corpus="synth_corpus", language="uk", model="filtered_v2_fail",
-        engine_backend="llama.cpp_cuda", wtype="q8_0", kv_config="q4_0/q4_0", v2_status="failed",
+        engine_backend="llama.cpp_cuda_rot_on", engine_rot_group="llama.cpp_rot_on",
+        wtype="q8_0", kv_config="q4_0/q4_0", v2_status="failed",
         rel_en_pp=50.0, rel_l_pp=10.0, R_pp=-40.0, R_pp_lo=-50.0, R_pp_hi=-30.0, kappa=2.0, phi=2.0, seen_prior=False,
     ))
     # 3. rel_en_pp >= 1.0 and rel_l_pp <= 0 (fails S1, excluded from log-fit with audit count)
     cells.append(dict(
         source="synthetic", corpus="synth_corpus", language="uk", model="edge_neg_l",
-        engine_backend="llama.cpp_cuda", wtype="q8_0", kv_config="q4_0/q4_0", v2_status="passed",
+        engine_backend="llama.cpp_cuda_rot_off", engine_rot_group="llama.cpp_rot_off",
+        wtype="q8_0", kv_config="q4_0/q4_0", v2_status="passed",
         rel_en_pp=2.5, rel_l_pp=-0.5, R_pp=-3.0, R_pp_lo=-4.0, R_pp_hi=-2.0, kappa=2.0, phi=2.0, seen_prior=False,
     ))
     return cells
 
 
 def main() -> int:
+    # Verify rotation-aware engine normalization
+    assert E11.norm_engine_backend("llama.cpp", "cuda") == "llama.cpp_cuda_rot_on"
+    assert E11.norm_engine_backend("llama.cpp", "cuda-norot") == "llama.cpp_cuda_rot_off"
+    assert E11.norm_engine_backend("llama.cpp", "cuda", rot="off") == "llama.cpp_cuda_rot_off"
+    assert E11.norm_engine_backend("llama.cpp", "cpu-avx2-kaggle") == "llama.cpp_cpu_rot_on"
+    assert E11.norm_engine_backend("llama.cpp", "cpu-avx2-kaggle-norot") == "llama.cpp_cpu_rot_off"
+    assert E11.norm_engine_rot_group("llama.cpp_cuda_rot_on") == "llama.cpp_rot_on"
+    assert E11.norm_engine_rot_group("llama.cpp_cpu_rot_off") == "llama.cpp_rot_off"
+
     # Case 1: Positive synthetic ground truth
     cells = make_synthetic_cells(n_models=10, b_true=0.8, c_true=0.1, noise_sd=0.04, negative_sign=False)
     res = E11.evaluate_e11(cells, boot=1000, seed=0)
@@ -85,6 +98,10 @@ def main() -> int:
     assert res["S2_all"]["b_ci"][0] > 0, res["S2_all"]
     assert res["S3_lomo_all"]["verdict"] == "confirmed", res["S3_lomo_all"]
     assert res["S3_loeo_all"]["verdict"] == "confirmed", res["S3_loeo_all"]
+    assert "llama.cpp_cuda_rot_on" in res["S3_loeo_all"]["per_group"]
+    assert "llama.cpp_cuda_rot_off" in res["S3_loeo_all"]["per_group"]
+    assert res["S3_loeo_rot_group"]["verdict"] == "confirmed", res["S3_loeo_rot_group"]
+    assert set(res["S3_loeo_rot_group"]["per_group"]) == {"llama.cpp_rot_on", "llama.cpp_rot_off", "tenzo.kv_sim", "tenzo_cpp"}
     # Verify filtered models didn't enter S3_lomo_all
     assert "filtered_low_en" not in res["S3_lomo_all"]["per_group"]
     assert "filtered_v2_fail" not in res["S3_lomo_all"]["per_group"]

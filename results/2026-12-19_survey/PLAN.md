@@ -140,3 +140,21 @@ Committed **before** running `ml1`, `ml2`, `edge1`, or `edge2`.
 - **Rules:**
   1. Register `lapa-12b-pt` (`lapa-llm/lapa-12b-pt`, ungated, license `gemma`, `sha: b8687549c90a72be2fca579664d3c6e0117b8c8d`, `Gemma3ForConditionalGeneration` with QK-norm and no QKV bias, `vocab_rows = 262208`, `bos = 2`, byte-identical `tokenizer.json` sha256 `8332e5faa6f7b459e807033e1be87ec09697b04524bc01f5961a98ce8224d5d1` to `lapa-v0.1.2-instruct`) as the clean base substitute. It reuses `flores{32,11}_lapa_*.ids` and borrows `tokenizer.model` from `lapa-llm/lapa-v0.1.2-instruct` solely for `convert_hf_to_gguf.py` packing, subject to passing full V1 and V2-lite (`EN PPL ∈ [2.0, 50.0]`, `UK PPL ∈ [2.0, 500.0]`). On passing, `lapa-12b-pt` enters P12a, P12c, P12d, P12e, and the descriptive Gemma-3 triplet alongside `gemma-3-12b-it` and `mamaylm-gemma-3-12b-it-v1.0`.
   2. Extend Phase (в) (`flores11` 6-language `Q8_0` slice in `ml1`) to include `eurollm-9b-instruct` and all 4 Spectra models (`spectra-{trilm,floatlm}-{1.5b,2.4b}`), and extend Phase (б) (`F16`/`Q3_K_M` edge weights in `edge1`) to include `eurollm-9b-instruct`.
+
+# Amendment A4 (2026-12-19): Attention Rotation Off Repeat (`LLAMA_ATTN_ROT_DISABLE=1`)
+
+Committed **before** any `rot off` survey data exists.
+
+- **Finding from T54 (`origin/claude/2026-12-19-ggmlbridge`, `src/llama-kv-cache.cpp:302-345`):** `llama.cpp` at pin `7b923e60af99239b876f33c192b736623ab573cf` applies a Hadamard rotation by default to quantized K (and quantized V) prior to cache storage (logged as `n_rot_k` / `n_rot_v`, 0 for unquantized `f16`). Setting `LLAMA_ATTN_ROT_DISABLE=1` disables this rotation (logged as `llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)`, `n_rot_k = 0`, `n_rot_v = 0`). Therefore, **all prior E12 survey rows** (`backend` = `cuda` or `cpu-avx2-kaggle`) are **`rot on`**.
+- **Repeat scope (`rot off`, backend tag `cuda-norot`):**
+  - Models: all **12 validated survey models**: `qwen3-8b-base-nobos`, `olmo-2-1124-7b`, `gemma-3-12b-it`, `mamaylm-gemma-3-12b-it-v1.0`, `lapa-12b-pt`, `llama-3.1-8b`, `mistral-7b-v0.3`, `eurollm-9b-instruct`, `spectra-trilm-1.5b`, `spectra-floatlm-1.5b`, `spectra-trilm-2.4b`, `spectra-floatlm-2.4b`. Excluded: V2-failed `lapa-v0.1.2-instruct` and `<|endoftext|>` BOS-artifact duplicate `qwen3-8b-base`.
+  - Weights: `Q8_0` (pinned HF revisions and mirror sha256 identical to `rot on` runs).
+  - Corpus: `FLORES-32` EN/UK (32 windows, exact same `ids/` as `rot on`).
+  - KV configurations: `f16/f16`, `q8_0/q8_0`, `q4_0/f16`, `f16/q4_0`, `q4_0/q4_0` (flash attention enabled, `LLAMA_ATTN_ROT_DISABLE=1`).
+  - Output directories: `results/2026-12-19_survey/scores/flores32/<model>.cuda-norot.q8_0/`; exact same 36-column `table_survey.csv` schema matching `table_realkv.csv`.
+- **Mandatory verification gates for every `rot off` run:**
+  1. V1 token/vocab gate passed (same `ids/` and GGUF `Q8_0` sha256 matching `meta.json`).
+  2. V2-lite passed (`f16/f16` EN/UK PPL in bounds, determinism `max_abs_window_dNLL <= 0.01`, `fa_enabled_count > 0`, `splits_constant == True`, CUDA KV buffer) and `f16/f16` consistency checked against `rot on`.
+  3. **Rotation-off log verification (hard gate):** `llamacpp_score_survey` aborts (`exit 12`) if `LLAMA_ATTN_ROT_DISABLE=1` is active and any KV context log lacks `attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)`, `n_rot_k = 0`, or `n_rot_v = 0`; every score-file header records `rot=<na|off|on> n_rot_k=<int> n_rot_v=<int> rot_disabled=<0|1>`, and `run_v2_lite` / `analyze_survey.py` verify all 5 KV contexts in `run.log` and all headers.
+- **Verdict reporting:** P12a, P12b, and P12c (and descriptive P12d / stability checks) are evaluated and reported **separately** for `rot on` and `rot off`, alongside a paired `rot on` vs `rot off` comparison table per model and KV configuration.
+- **Budget:** Cumulative GPU limit for E12 + Block 1 (`rot off`) is **≤ 20.0 GPU-h** (including 11.09 GPU-h already spent; ≤ 8.91 GPU-h remaining). Only 1 Kaggle GPU kernel runs at a time.

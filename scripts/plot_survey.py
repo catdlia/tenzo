@@ -67,6 +67,10 @@ def load_csv(p: pathlib.Path, source: str):
     return out
 
 
+def is_rot_off(backend: str) -> bool:
+    return (backend or "").lower().endswith("-norot")
+
+
 def main() -> int:
     rows = load_csv(RUN / "table_survey.csv", "survey")
     realkv_p = RUN.parent / "2026-12-19_realkv" / "table_realkv.csv"
@@ -87,6 +91,7 @@ def main() -> int:
     for r in all_rows:
         cls = ARCH.get(r["model"], "no_bias_no_qknorm")
         mk = WMARK.get(r["wtype"].lower(), "o")
+        roff = is_rot_off(r.get("backend", ""))
         x = float(r["rel_en_pp"])
         y = float(r["R_pp"])
         y_lo = max(0.0, y - float(r["R_pp_lo"]))
@@ -95,7 +100,11 @@ def main() -> int:
         ax.errorbar(
             x, y, yerr=[[y_lo], [y_hi]],
             fmt=mk, color=COL[cls], ms=5.0 if r["_source"] == "survey" else 4.2,
-            mec="white", mew=0.6, elinewidth=0.8, alpha=alpha, capsize=0, zorder=3 if r["_source"] == "survey" else 2,
+            mfc="white" if roff else COL[cls],
+            mec=COL[cls] if roff else "white",
+            mew=0.9 if roff else 0.6,
+            elinewidth=0.8, alpha=alpha, capsize=0,
+            zorder=4 if roff else (3 if r["_source"] == "survey" else 2),
         )
 
     ax.set_xscale("symlog", linthresh=1.0)
@@ -106,13 +115,17 @@ def main() -> int:
 
     handles = [Line2D([], [], color=COL[k], marker="o", ls="", ms=6, label=LABEL[k]) for k in COL]
     handles += [Line2D([], [], color=INK2, marker=WMARK[w], ls="", ms=5.5, label=f"w={w}") for w in ("q8_0", "q4_k_m", "q3_k_m", "f16", "tq2_0")]
+    handles += [
+        Line2D([], [], color=INK2, marker="o", mfc=INK2, mec="white", ls="", ms=5.5, label="rot on"),
+        Line2D([], [], color=INK2, marker="o", mfc="white", mec=INK2, mew=0.9, ls="", ms=5.5, label="rot off"),
+    ]
     ax.legend(handles=handles, loc="upper left", ncol=2, frameon=False, fontsize=7.5)
-    fig.text(0.5, 0.01, "Dashed line: rel_EN = 1% inclusion threshold for E11; bars: 95% paired bootstrap CI; faded points = T53 reference",
+    fig.text(0.5, 0.01, "Dashed line: rel_EN = 1% inclusion threshold for E11; bars: 95% paired bootstrap CI; faded = T53 ref; hollow = rot off",
              ha="center", fontsize=7, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     out = RUN / "fig_survey_R_vs_rel_en"
     csv_cols = [
-        "source", "arch_class", "corpus", "language", "model", "backend", "wtype",
+        "source", "arch_class", "rot_mode", "corpus", "language", "model", "backend", "wtype",
         "type_k", "type_v", "rel_en_pp", "rel_en_pp_lo", "rel_en_pp_hi",
         "R_pp", "R_pp_lo", "R_pp_hi", "kappa", "phi",
     ]
@@ -123,6 +136,7 @@ def main() -> int:
             row = {k: r.get(k, "") for k in csv_cols}
             row["source"] = r["_source"]
             row["arch_class"] = ARCH.get(r["model"], "no_bias_no_qknorm")
+            row["rot_mode"] = "off" if is_rot_off(r.get("backend", "")) else "on"
             w.writerow(row)
     fig.savefig(str(out) + ".png", dpi=200)
     fig.savefig(str(out) + ".pdf")

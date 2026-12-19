@@ -52,3 +52,19 @@ The following datasets already exist in the repository and were seen before writ
 ## 3. Script & Synthetic Self-Test
 
 `scripts/analyze_e11.py` reads `table_*.csv` files (merged by CSV paths, never branch merges) plus raw simulator/T30 directories in the repo, and is tested via `python/tests/test_analyze_e11_synthetic.py` on synthetic datasets prior to any E12 data.
+
+---
+
+# Amendment E11-A1 (2026-12-19): Separating `llama.cpp rot on` vs `llama.cpp rot off` in LOEO
+
+Written **before** any `rot off` survey data exists (after T54's finding that `llama.cpp` `7b923e6` enables Hadamard K/V rotation by default unless `LLAMA_ATTN_ROT_DISABLE=1`).
+
+1. **Rotation-aware `engine_backend` labels (fine-grained LOEO, `S3_loeo_all`):**
+   - `llama.cpp_cuda_rot_on`: `engine == llama.cpp`, `backend == cuda` (default, rotation enabled);
+   - `llama.cpp_cpu_rot_on`: `engine == llama.cpp`, `backend` starts with `cpu` without `-norot`/`norot` (rotation enabled);
+   - `llama.cpp_cuda_rot_off`: `engine == llama.cpp`, `backend` is `cuda-norot` (or `rot == "off"`);
+   - `llama.cpp_cpu_rot_off`: `engine == llama.cpp`, `backend` starts with `cpu` with `-norot`/`norot` (or `rot == "off"`);
+   - `tenzo.kv_sim`, `tenzo_cpp`: unchanged.
+2. **Engine-family rotation group LOEO (`S3_loeo_rot_group`):**
+   - `llama.cpp_rot_on` (both CUDA and CPU `rot on`), `llama.cpp_rot_off` (both CUDA and CPU `rot off`), `tenzo.kv_sim`, `tenzo_cpp`.
+   - `llama.cpp rot on` and `llama.cpp rot off` are strictly distinct held-out engines in leave-one-engine-out cross-validation (`S3`).

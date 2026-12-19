@@ -1,0 +1,322 @@
+{
+ "slug": "tenzo-survey-norot1",
+ "timeout_s": 14400,
+ "gpu": true,
+ "tpu": false,
+ "machine_shape": "NvidiaTeslaT4",
+ "template": "notebooks/kaggle_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-realkv-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "config": {
+  "mode": "cuda",
+  "rot_disable": true,
+  "parallel": true,
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "qwen3-8b-base-nobos",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4"
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    },
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_llama3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_llama3_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc"
+   },
+   {
+    "name": "mistral-7b-v0.3",
+    "repo": "mistralai/Mistral-7B-v0.3",
+    "ignore_patterns": [
+     "consolidated.safetensors"
+    ],
+    "bos": 1,
+    "vocab_rows": 32768,
+    "gpu": "0",
+    "split_mode": "none",
+    "min_free_gb": 36,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_mistral3_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_mistral3_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "caa1feb0e54d415e2df31207e5f4e273e33509b1"
+   },
+   {
+    "name": "spectra-trilm-1.5b",
+    "repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "444d5b303d78ff34be544d5a7d0e7c7bd2545fbe"
+   },
+   {
+    "name": "spectra-floatlm-1.5b",
+    "repo": "SpectraSuite/FloatLM_1.5B",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "54b6956ab3c24136c42a9551a3d3c0ef2846ff94"
+   },
+   {
+    "name": "olmo-2-1124-7b",
+    "repo": "allenai/OLMo-2-1124-7B",
+    "bos": 100257,
+    "vocab_rows": 100352,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 48,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_olmo2_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_olmo2_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032"
+   },
+   {
+    "name": "eurollm-9b-instruct",
+    "repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b",
+     "model-00002-of-00004.safetensors": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d",
+     "model-00003-of-00004.safetensors": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5",
+     "model-00004-of-00004.safetensors": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    },
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 40,
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_eurollm9_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_eurollm9_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "0143ff1d1114705534f5494d319c20ad39e2b871"
+   },
+   {
+    "name": "spectra-trilm-2.4b",
+    "repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "1",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "f7f0523855503e83f90d6f0e0f79daa61fabe8d1"
+   },
+   {
+    "name": "spectra-floatlm-2.4b",
+    "repo": "SpectraSuite/FloatLM_2.4B",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "1",
+    "split_mode": "none",
+    "weights": [
+     "Q8_0"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0",
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      },
+      "kv": "f16/f16,q8_0/q8_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+     }
+    ],
+    "revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22"
+   }
+  ]
+ }
+}

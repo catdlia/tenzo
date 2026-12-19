@@ -59,6 +59,7 @@ def file_sha256(path):
 def trim_log(path):
     pat = re.compile(
         r"llamacpp_score|llamacpp_quant|flash_attn|n_ctx |n_ubatch|KV buffer|model buffer|compute buffer|offloaded|graph:|"
+        r"llama_kv_cache: size|attention rotation|LLAMA_ATTN_ROT_DISABLE|n_rot_k|n_rot_v|"
         r"print_info: (arch|n_layer|n_head|n_embd_head_k|n_vocab|vocab type|n_swa|f_attn_logit|f_final_logit)|"
         r"ggml_cuda_init|Device \d|CUDA\d|type_k|type_v|split_mode|error|ERROR|failed|OOM|out of memory"
     )
@@ -89,7 +90,17 @@ def inspect_run_log(path):
     splits = [int(m.group(1)) for m in re.finditer(r"graph_splits=(-?\d+)", txt)]
     kv_bufs = sorted({m.group(1) for m in re.finditer(r"kv_buffer=(\S+)", txt)})
     fa_count = len(re.findall(r"flash_attn\s*=\s*enabled", txt))
-    return dict(graph_splits=sorted(set(splits)), kv_buffers=kv_bufs, fa_enabled_count=fa_count)
+    n_rot_k_vals = [int(m.group(1)) for m in re.finditer(r"llama_kv_cache:\s*n_rot_k\s*=\s*(\d+)", txt)]
+    n_rot_v_vals = [int(m.group(1)) for m in re.finditer(r"llama_kv_cache:\s*n_rot_v\s*=\s*(\d+)", txt)]
+    rot_disabled_count = len(re.findall(r"attention rotation force disabled \(LLAMA_ATTN_ROT_DISABLE\)", txt))
+    return dict(
+        graph_splits=sorted(set(splits)),
+        kv_buffers=kv_bufs,
+        fa_enabled_count=fa_count,
+        n_rot_k_vals=n_rot_k_vals,
+        n_rot_v_vals=n_rot_v_vals,
+        rot_disabled_count=rot_disabled_count,
+    )
 
 
 # ------------------------------------------------------------------ setup
@@ -284,7 +295,7 @@ def run_v1(job, gguf, hf_tok, res):
     return all(v["v1_ok"] for v in v1.values())
 
 
-def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, split_mode):
+def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, split_mode, rot_disable=False, expected_kv_count=0):
     wl = wtype.lower()
     en_stats = parse_score_stats(f"{score_dir}/f16_f16_en.txt")
     uk_stats = parse_score_stats(f"{score_dir}/f16_f16_uk.txt")
@@ -324,23 +335,38 @@ def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, spl
     log_info = inspect_run_log(f"{score_dir}/run.log")
     splits_constant = (len(log_info["graph_splits"]) == 1)
     log_info["splits_constant"] = splits_constant
-    if backend_tag == "cuda":
+    if backend_tag.startswith("cuda"):
         kv_ok = all(part.startswith("CUDA") for b in log_info["kv_buffers"] for part in b.split(",")) and len(log_info["kv_buffers"]) > 0
     else:
         kv_ok = all(b == "CPU" for b in log_info["kv_buffers"]) and len(log_info["kv_buffers"]) > 0
     fa_ok = log_info["fa_enabled_count"] > 0
+    if rot_disable:
+        need = max(1, expected_kv_count)
+        rot_ok = (
+            log_info["rot_disabled_count"] >= need
+            and len(log_info["n_rot_k_vals"]) >= need
+            and len(log_info["n_rot_v_vals"]) >= need
+            and all(v == 0 for v in log_info["n_rot_k_vals"])
+            and all(v == 0 for v in log_info["n_rot_v_vals"])
+        )
+    else:
+        rot_ok = True
+    log_info["rot_disable"] = bool(rot_disable)
+    log_info["rot_ok"] = bool(rot_ok)
     det_ok = rep_json.get("passed", False) and all(
         v.get("max_abs_window_dNLL", 99.0) <= 0.01 for v in rep_json.get("langs", {}).values()
     )
-    if backend_tag != "cuda":
+    if not backend_tag.startswith("cuda"):
         det_ok = det_ok and all(byte_id.values())
 
     is_lossy_gate = wtype.upper() in ("Q3_K_M", "TQ2_0", "TQ1_0")
-    passed = det_ok and kv_ok and fa_ok and splits_constant and (en_stats["all_finite"] and uk_stats["all_finite"]) and (ppl_ok or is_lossy_gate)
+    passed = det_ok and kv_ok and fa_ok and rot_ok and splits_constant and (en_stats["all_finite"] and uk_stats["all_finite"]) and (ppl_ok or is_lossy_gate)
     out = dict(
         passed=bool(passed),
         ppl_in_nominal_bounds=bool(ppl_ok),
         is_lossy_wtype=is_lossy_gate,
+        rot_disable=bool(rot_disable),
+        rot_ok=bool(rot_ok),
         bounds=bounds,
         en=en_stats,
         uk=uk_stats,
@@ -355,7 +381,8 @@ def run_v2_lite(job, gguf, wtype, backend_tag, score_dir, env, ngl, threads, spl
 def run_job(job):
     name = job["name"]
     gpu_spec = str(job.get("gpu", "0"))
-    res = RESULTS.setdefault(name, {"gpu": gpu_spec, "weights": {}})
+    rot_disable = bool(job.get("rot_disable", CONFIG.get("rot_disable", False)))
+    res = RESULTS.setdefault(name, {"gpu": gpu_spec, "rot_disable": rot_disable, "weights": {}})
     t_job = time.time()
     f16_gguf = None
     try:
@@ -381,11 +408,16 @@ def run_job(job):
                 save_meta()
 
             kv_str = job.get("kv_by_weight", {}).get(wu, job["kv"])
-            backend_tag = "cuda" if MODE == "cuda" else "cpu-avx2-kaggle"
+            if MODE == "cuda":
+                backend_tag = "cuda-norot" if rot_disable else "cuda"
+            else:
+                backend_tag = "cpu-avx2-kaggle-norot" if rot_disable else "cpu-avx2-kaggle"
             split_mode = job.get("split_mode", "layer")
             threads = 2 if MODE == "cuda" else 4
             ngl = 999 if MODE == "cuda" else 0
             env = dict(ENVLIB, CUDA_VISIBLE_DEVICES=gpu_spec) if MODE == "cuda" else dict(ENVLIB, CUDA_VISIBLE_DEVICES="")
+            if rot_disable:
+                env["LLAMA_ATTN_ROT_DISABLE"] = "1"
 
             for c in job["corpora"]:
                 if c.get("weights") and wu not in [w.upper() for w in c["weights"]]:
@@ -411,6 +443,8 @@ def run_job(job):
                     shutil.rmtree(d, ignore_errors=True)
                     os.makedirs(d, exist_ok=True)
                     env2 = dict(ENVLIB, CUDA_VISIBLE_DEVICES="0,1")
+                    if rot_disable:
+                        env2["LLAMA_ATTN_ROT_DISABLE"] = "1"
                     rc = invoke_score(env2, "layer")
                     if rc == 0:
                         env = env2
@@ -429,7 +463,10 @@ def run_job(job):
                 trim_log(lg)
                 wres.setdefault("grid_s", {})[c["corpus"]] = round(time.time() - t1, 1)
                 if c["corpus"] == "flores32":
-                    wres["v2_lite"] = run_v2_lite(job, gguf, wu, backend_tag, d, env, ngl, threads, split_mode)
+                    wres["v2_lite"] = run_v2_lite(
+                        job, gguf, wu, backend_tag, d, env, ngl, threads, split_mode,
+                        rot_disable=rot_disable, expected_kv_count=len(c_kv.split(",")),
+                    )
             wres["elapsed_s"] = round(time.time() - t_w, 1)
             wres["done"] = not wres.get("oom_skipped", False)
             if wu != "F16" and os.path.exists(gguf):

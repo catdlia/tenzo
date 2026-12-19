@@ -28,15 +28,35 @@ SEEN_PRIOR_MODELS = {
 }
 
 
-def norm_engine_backend(engine: str, backend: str) -> str:
+def is_rot_off_backend(backend: str, rot: str = "") -> bool:
+    b = (backend or "").lower()
+    r = (rot or "").lower()
+    return r == "off" or b.endswith("-norot") or b.endswith("_norot") or "norot" in b
+
+
+def norm_engine_backend(engine: str, backend: str, rot: str = "") -> str:
     if engine == "llama.cpp":
-        if backend == "cuda":
-            return "llama.cpp_cuda"
+        rot_suffix = "rot_off" if is_rot_off_backend(backend, rot) else "rot_on"
+        if backend.startswith("cuda"):
+            return f"llama.cpp_cuda_{rot_suffix}"
         if backend.startswith("cpu"):
-            return "llama.cpp_cpu"
-    if engine in ("tenzo.kv_sim", "tenzo_cpp", "llama.cpp_cuda", "llama.cpp_cpu"):
+            return f"llama.cpp_cpu_{rot_suffix}"
+    if engine in (
+        "tenzo.kv_sim", "tenzo_cpp",
+        "llama.cpp_cuda_rot_on", "llama.cpp_cpu_rot_on",
+        "llama.cpp_cuda_rot_off", "llama.cpp_cpu_rot_off",
+        "llama.cpp_cuda", "llama.cpp_cpu",
+    ):
         return engine
     return f"{engine}_{backend}" if backend else engine
+
+
+def norm_engine_rot_group(engine_backend: str) -> str:
+    if engine_backend in ("llama.cpp_cuda_rot_on", "llama.cpp_cpu_rot_on"):
+        return "llama.cpp_rot_on"
+    if engine_backend in ("llama.cpp_cuda_rot_off", "llama.cpp_cpu_rot_off"):
+        return "llama.cpp_rot_off"
+    return engine_backend
 
 
 def load_table_csv(path: pathlib.Path) -> list[dict]:
@@ -49,12 +69,14 @@ def load_table_csv(path: pathlib.Path) -> list[dict]:
             if kv == "f16/f16":
                 continue
             model = r["model"]
+            eb = norm_engine_backend(r["engine"], r.get("backend", ""), r.get("rot", ""))
             out.append(dict(
                 source=path.name,
                 corpus=r["corpus"],
                 language=r["language"],
                 model=model,
-                engine_backend=norm_engine_backend(r["engine"], r.get("backend", "")),
+                engine_backend=eb,
+                engine_rot_group=norm_engine_rot_group(eb),
                 wtype=r.get("wtype", ""),
                 kv_config=kv,
                 v2_status=r.get("v2_status", "not_checked"),
@@ -112,6 +134,7 @@ def _eval_sim_dir(corpus: str, model: str, engine_backend: str, wtype: str, scor
                 language=lang,
                 model=model,
                 engine_backend=engine_backend,
+                engine_rot_group=norm_engine_rot_group(engine_backend),
                 wtype=wtype,
                 kv_config=sch,
                 v2_status="passed",
@@ -158,6 +181,7 @@ def _eval_nonparallel_t30(base_root: pathlib.Path) -> list[dict]:
             language="uk",
             model="bitnet-b1.58-2b",
             engine_backend="tenzo_cpp",
+            engine_rot_group="tenzo_cpp",
             wtype="i2_s",
             kv_config=sch,
             v2_status="passed",
@@ -326,6 +350,7 @@ def evaluate_e11(all_cells: list[dict], boot: int = BOOT, seed: int = 0, include
         S2_unseen=eval_s2(unseen_log, boot=boot, seed=seed),
         S3_lomo_all=eval_cv(log_cells, "model"),
         S3_loeo_all=eval_cv(log_cells, "engine_backend"),
+        S3_loeo_rot_group=eval_cv(log_cells, "engine_rot_group"),
         S3_lomo_unseen=eval_cv(unseen_log, "model"),
         non_positive_rel_l_cells=[
             {k: c[k] for k in ("model", "engine_backend", "wtype", "kv_config", "language", "rel_en_pp", "rel_l_pp")}
