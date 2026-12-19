@@ -1,0 +1,11 @@
+{
+ "set": "qwen2.5-1.5b.cpu.q8_0.norot",
+ "plan": "B-A3 item 5",
+ "env": "LLAMA_ATTN_ROT_DISABLE=1",
+ "binary": "tools/llamacpp_score built at the pin 7b923e60af99239b876f33c192b736623ab573cf (~/tenzo-refs/llamacpp-build-cpu)",
+ "command": "llamacpp_score --model qwen2.5-1.5b-q8_0.gguf --name qwen2.5-1.5b --ids en=flores_qwen_en.ids --ids uk=flores_qwen_uk.ids --kv f16/f16,q4_0/f16,f16/q4_0,q4_0/q4_0,q8_0/q8_0 --threads 6 --wtype Q8_0 --backend cpu",
+ "device": "laptop CPU (the header of every score file carries the cpu line)",
+ "started": "2026-12-19 04:38 EET",
+ "finished": "2026-12-19 05:21 EET",
+ "note": "run.log shows \"attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)\" and n_rot_k = 0 in every context"
+}
