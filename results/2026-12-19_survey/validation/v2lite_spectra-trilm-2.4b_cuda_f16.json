@@ -1,0 +1,85 @@
+{
+ "passed": true,
+ "ppl_in_nominal_bounds": true,
+ "is_lossy_wtype": false,
+ "bounds": [
+  3.0,
+  150.0,
+  2.0,
+  500.0
+ ],
+ "en": {
+  "windows": 32,
+  "scored_tokens": 5833,
+  "nll_sum": 17474.861713062,
+  "ppl": 20.002590126290254,
+  "all_finite": true
+ },
+ "uk": {
+  "windows": 32,
+  "scored_tokens": 17447,
+  "nll_sum": 27777.901208540003,
+  "ppl": 4.914207608094141,
+  "all_finite": true
+ },
+ "determinism": {
+  "label": "V2-lite spectra-trilm-2.4b cuda F16",
+  "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cuda.f16/f16_f16",
+  "b": "/tmp/v2lite_spectra-trilm-2.4b_cuda_f16/f16_f16",
+  "rule": {
+   "pooled_ratio_a_over_b": [
+    0.999,
+    1.001
+   ]
+  },
+  "langs": {
+   "en": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 320
+   },
+   "uk": {
+    "windows": [
+     0,
+     1
+    ],
+    "pooled_ratio": 1.0,
+    "passed": true,
+    "window_dNLL": [
+     0.0,
+     0.0
+    ],
+    "max_abs_window_dNLL": 0.0,
+    "mean_abs_dlp": 0.0,
+    "max_abs_dlp": 0.0,
+    "scored_tokens": 970
+   }
+  },
+  "passed": true
+ },
+ "cpu_byte_identical_0_1": {
+  "en": true,
+  "uk": true
+ },
+ "log_checks": {
+  "graph_splits": [
+   2
+  ],
+  "kv_buffers": [
+   "CUDA0"
+  ],
+  "fa_enabled_count": 4,
+  "splits_constant": true
+ }
+}

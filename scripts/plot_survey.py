@@ -15,6 +15,7 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 ARCH = {
     "qwen3-8b-base": "qk_norm",
+    "qwen3-8b-base-nobos": "qk_norm",
     "olmo-2-1124-7b": "qk_norm",
     "gemma-3-12b-it": "qk_norm",
     "mamaylm-gemma-3-12b-it-v1.0": "qk_norm",

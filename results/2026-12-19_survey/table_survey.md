@@ -1,5 +1,21 @@
 | model | engine / backend / weights / threads | V2 | corpus (L − EN) | K/V | KV KiB/tok | rel. loss EN, % | rel. loss L, % | R, pp |
 |---|---|---|---|---|---|---|---|---|
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 168.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 89.2 | 0.01 [-0.03, 0.04] | -0.01 [-0.05, 0.03] | -0.02 [-0.06, 0.03] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 47.2 | 0.35 [0.15, 0.55] | 0.25 [0.11, 0.40] | -0.10 [-0.34, 0.13] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 107.6 | 0.17 [0.03, 0.30] | 0.19 [0.05, 0.32] | 0.02 [-0.16, 0.20] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 107.6 | 0.03 [-0.04, 0.10] | 0.12 [0.05, 0.20] | 0.10 [-0.01, 0.20] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 68.2 | 0.23 [0.10, 0.35] | 0.23 [0.07, 0.40] | 0.01 [-0.20, 0.20] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 68.2 | 0.06 [-0.03, 0.15] | 0.07 [-0.01, 0.15] | 0.01 [-0.11, 0.13] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 63.0 | 0.03 [-0.04, 0.10] | 0.04 [-0.03, 0.11] | 0.01 [-0.09, 0.10] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 168.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 89.2 | 0.02 [-0.01, 0.05] | -0.02 [-0.05, 0.01] | -0.04 [-0.08, -0.00] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 47.2 | 0.17 [0.03, 0.31] | 0.22 [0.08, 0.36] | 0.05 [-0.14, 0.24] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 107.6 | 0.12 [-0.01, 0.27] | 0.20 [0.08, 0.33] | 0.08 [-0.10, 0.25] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 107.6 | 0.03 [-0.03, 0.09] | -0.04 [-0.12, 0.03] | -0.07 [-0.17, 0.03] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 68.2 | 0.05 [-0.07, 0.17] | 0.21 [0.12, 0.30] | 0.16 [0.01, 0.31] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 68.2 | 0.07 [-0.01, 0.16] | -0.01 [-0.09, 0.06] | -0.08 [-0.21, 0.03] |
+| eurollm-9b-instruct | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 63.0 | 0.05 [-0.01, 0.12] | 0.05 [-0.03, 0.12] | -0.00 [-0.11, 0.11] |
 | gemma-3-12b-it | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 384.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | gemma-3-12b-it | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 204.0 | 0.04 [-0.02, 0.09] | -0.04 [-0.11, 0.03] | -0.08 [-0.18, 0.03] |
 | gemma-3-12b-it | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 108.0 | 0.04 [-0.20, 0.27] | 0.23 [-0.02, 0.48] | 0.19 [-0.16, 0.55] |
@@ -80,6 +96,22 @@
 | olmo-2-1124-7b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 208.0 | -0.02 [-0.17, 0.11] | 0.14 [0.06, 0.22] | 0.16 [0.01, 0.33] |
 | olmo-2-1124-7b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 208.0 | 0.19 [0.09, 0.29] | 0.17 [0.10, 0.24] | -0.02 [-0.14, 0.11] |
 | olmo-2-1124-7b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 192.0 | -0.03 [-0.10, 0.04] | 0.01 [-0.04, 0.07] | 0.04 [-0.05, 0.13] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 144.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 76.5 | -0.02 [-0.11, 0.05] | 0.02 [-0.02, 0.08] | 0.05 [-0.03, 0.13] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 40.5 | 1.13 [0.23, 2.15] | 1.16 [0.74, 1.61] | 0.03 [-1.13, 1.13] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 92.2 | 0.83 [0.00, 1.73] | 1.21 [0.78, 1.66] | 0.38 [-0.70, 1.41] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 92.2 | 0.04 [-0.07, 0.14] | 0.17 [0.10, 0.24] | 0.13 [0.02, 0.24] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 58.5 | 1.04 [0.19, 2.00] | 1.13 [0.71, 1.57] | 0.09 [-0.98, 1.09] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 58.5 | -0.04 [-0.19, 0.11] | 0.14 [0.06, 0.22] | 0.17 [0.01, 0.35] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 54.0 | -0.43 [-0.72, -0.19] | 0.06 [-0.09, 0.22] | 0.49 [0.20, 0.83] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 144.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 76.5 | 0.03 [-0.05, 0.14] | -0.02 [-0.06, 0.03] | -0.05 [-0.18, 0.06] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 40.5 | 0.55 [0.04, 1.09] | 1.72 [1.27, 2.17] | 1.17 [0.46, 1.92] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 92.2 | 0.56 [-0.03, 1.21] | 1.56 [1.25, 1.90] | 1.00 [0.25, 1.74] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 92.2 | 0.11 [-0.02, 0.26] | 0.15 [0.07, 0.22] | 0.04 [-0.13, 0.19] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 58.5 | 0.34 [-0.19, 0.87] | 1.56 [1.20, 1.91] | 1.22 [0.52, 1.92] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 58.5 | 0.15 [-0.03, 0.36] | 0.09 [0.02, 0.17] | -0.06 [-0.29, 0.14] |
+| qwen3-8b-base-nobos | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 54.0 | -0.14 [-0.43, 0.15] | 0.16 [-0.01, 0.33] | 0.30 [-0.07, 0.65] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 144.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 76.5 | -0.13 [-0.24, -0.00] | -0.22 [-0.39, -0.07] | -0.09 [-0.32, 0.10] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 40.5 | 1.38 [0.61, 2.22] | 2.45 [1.28, 3.70] | 1.07 [-0.42, 2.63] |
@@ -96,6 +128,102 @@
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 58.5 | 0.90 [-0.03, 1.83] | 2.46 [1.19, 3.82] | 1.55 [-0.12, 3.29] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 58.5 | -0.43 [-0.80, -0.03] | -0.72 [-1.35, -0.13] | -0.29 [-0.98, 0.37] |
 | qwen3-8b-base | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 54.0 | 0.83 [0.30, 1.41] | 1.24 [0.59, 1.93] | 0.41 [-0.55, 1.33] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.01, 0.03] | 0.01 [-0.02, 0.03] | 0.00 [-0.03, 0.03] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.31 [0.13, 0.50] | 0.64 [0.44, 0.84] | 0.32 [0.05, 0.61] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.14 [0.07, 0.22] | 0.14 [0.05, 0.23] | -0.01 [-0.10, 0.09] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | -0.00 [-0.04, 0.03] | -0.03 [-0.06, 0.01] | -0.03 [-0.08, 0.03] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.52 [0.37, 0.68] | 1.25 [1.07, 1.45] | 0.73 [0.50, 0.97] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.04 [-0.05, 0.13] | 0.40 [0.30, 0.49] | 0.36 [0.23, 0.48] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | -0.02 [-0.05, 0.02] | -0.01 [-0.06, 0.03] | 0.00 [-0.07, 0.06] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.38 [0.20, 0.56] | 0.95 [0.75, 1.16] | 0.58 [0.29, 0.86] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.38 [0.24, 0.54] | 0.67 [0.53, 0.83] | 0.29 [0.05, 0.52] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.14 [0.07, 0.22] | 0.24 [0.14, 0.35] | 0.10 [-0.03, 0.24] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.32 [0.17, 0.47] | 0.76 [0.61, 0.92] | 0.44 [0.22, 0.66] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.11 [0.03, 0.19] | 0.23 [0.13, 0.33] | 0.12 [-0.00, 0.24] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 72.0 | 0.02 [-0.06, 0.10] | 0.16 [0.06, 0.25] | 0.14 [0.02, 0.26] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.02, 0.04] | -0.00 [-0.03, 0.02] | -0.01 [-0.05, 0.03] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.29 [0.12, 0.46] | 0.79 [0.59, 0.98] | 0.50 [0.29, 0.72] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.19 [0.00, 0.37] | 0.67 [0.52, 0.83] | 0.48 [0.25, 0.72] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.11 [0.04, 0.17] | 0.11 [0.01, 0.22] | 0.01 [-0.12, 0.14] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.20 [0.00, 0.40] | 0.62 [0.46, 0.80] | 0.42 [0.20, 0.65] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.10 [0.03, 0.16] | 0.08 [-0.03, 0.18] | -0.02 [-0.17, 0.12] |
+| spectra-floatlm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 72.0 | 0.04 [-0.03, 0.12] | 0.09 [0.01, 0.17] | 0.05 [-0.07, 0.17] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.01 [-0.02, 0.03] | -0.00 [-0.03, 0.02] | -0.01 [-0.05, 0.03] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.30 [0.17, 0.43] | 0.65 [0.48, 0.82] | 0.35 [0.13, 0.57] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.06 [-0.00, 0.13] | 0.11 [0.02, 0.19] | 0.04 [-0.05, 0.13] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.00 [-0.03, 0.04] | 0.00 [-0.03, 0.04] | -0.00 [-0.05, 0.05] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.34 [0.23, 0.46] | 0.82 [0.66, 0.99] | 0.48 [0.29, 0.67] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | -0.01 [-0.08, 0.07] | 0.14 [0.06, 0.22] | 0.14 [0.03, 0.25] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | -0.03 [-0.06, 0.01] | 0.01 [-0.03, 0.05] | 0.04 [-0.01, 0.08] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.26 [0.09, 0.41] | 0.70 [0.51, 0.89] | 0.45 [0.22, 0.67] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 173.0 | 0.25 [0.09, 0.40] | 0.54 [0.35, 0.72] | 0.29 [0.06, 0.52] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 173.0 | 0.06 [-0.01, 0.13] | 0.21 [0.10, 0.32] | 0.15 [0.02, 0.28] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.25 [0.11, 0.41] | 0.55 [0.37, 0.73] | 0.30 [0.06, 0.54] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.08 [0.02, 0.14] | 0.24 [0.14, 0.34] | 0.16 [0.04, 0.28] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 101.2 | 0.03 [-0.04, 0.10] | 0.20 [0.13, 0.28] | 0.17 [0.07, 0.27] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.03 [0.01, 0.06] | 0.01 [-0.03, 0.06] | -0.02 [-0.08, 0.03] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.18 [0.05, 0.31] | 0.57 [0.41, 0.74] | 0.39 [0.21, 0.57] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 173.0 | 0.15 [0.02, 0.28] | 0.52 [0.36, 0.68] | 0.37 [0.18, 0.56] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 173.0 | 0.05 [-0.03, 0.13] | 0.13 [0.05, 0.21] | 0.08 [-0.03, 0.19] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.12 [-0.01, 0.26] | 0.47 [0.33, 0.62] | 0.35 [0.17, 0.54] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.07 [-0.02, 0.15] | 0.10 [0.03, 0.17] | 0.03 [-0.08, 0.14] |
+| spectra-floatlm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 101.2 | 0.05 [-0.03, 0.14] | 0.14 [0.06, 0.23] | 0.09 [-0.03, 0.20] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.01, 0.02] | -0.01 [-0.02, 0.01] | -0.01 [-0.03, 0.01] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.12 [0.04, 0.21] | 0.11 [0.01, 0.20] | -0.01 [-0.15, 0.12] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.05 [0.01, 0.10] | 0.01 [-0.04, 0.06] | -0.04 [-0.11, 0.02] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | -0.02 [-0.04, 0.00] | -0.01 [-0.03, 0.01] | 0.01 [-0.02, 0.05] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.05 [-0.04, 0.14] | 0.07 [-0.04, 0.18] | 0.02 [-0.13, 0.17] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.03 [-0.02, 0.08] | -0.01 [-0.06, 0.05] | -0.04 [-0.11, 0.04] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.00 [-0.02, 0.03] | 0.02 [0.00, 0.04] | 0.01 [-0.02, 0.04] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.10 [0.03, 0.17] | 0.13 [0.04, 0.23] | 0.03 [-0.10, 0.16] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.09 [0.01, 0.16] | 0.13 [0.04, 0.22] | 0.05 [-0.07, 0.17] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.05 [-0.00, 0.10] | 0.05 [0.00, 0.11] | 0.01 [-0.07, 0.09] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.05 [-0.01, 0.12] | 0.12 [0.04, 0.20] | 0.07 [-0.05, 0.18] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.03 [-0.02, 0.08] | 0.02 [-0.04, 0.08] | -0.01 [-0.10, 0.08] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 72.0 | 0.03 [-0.01, 0.08] | 0.08 [0.03, 0.12] | 0.05 [-0.03, 0.11] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 192.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 102.0 | 0.01 [-0.01, 0.03] | 0.04 [0.02, 0.06] | 0.03 [-0.00, 0.06] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 54.0 | 0.11 [0.03, 0.19] | 0.19 [0.08, 0.29] | 0.08 [-0.06, 0.21] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 123.0 | 0.06 [-0.01, 0.13] | 0.07 [-0.01, 0.14] | 0.01 [-0.12, 0.13] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 123.0 | 0.06 [0.02, 0.10] | 0.07 [0.02, 0.12] | 0.01 [-0.05, 0.07] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 78.0 | 0.05 [-0.01, 0.11] | 0.12 [0.04, 0.20] | 0.07 [-0.04, 0.18] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 78.0 | 0.06 [0.02, 0.10] | 0.09 [0.02, 0.15] | 0.03 [-0.05, 0.10] |
+| spectra-trilm-1.5b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 72.0 | 0.01 [-0.03, 0.05] | 0.07 [0.02, 0.11] | 0.05 [0.00, 0.10] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.00 [-0.01, 0.02] | 0.01 [-0.01, 0.02] | 0.00 [-0.02, 0.03] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.08 [0.01, 0.16] | 0.18 [0.10, 0.26] | 0.10 [-0.01, 0.21] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / f16 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.01 [-0.03, 0.05] | 0.08 [0.02, 0.13] | 0.07 [0.00, 0.13] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.01 [-0.02, 0.03] | 0.01 [-0.01, 0.02] | 0.00 [-0.03, 0.03] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.06 [-0.00, 0.13] | 0.14 [0.06, 0.23] | 0.08 [-0.04, 0.20] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q3_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | -0.00 [-0.04, 0.04] | 0.02 [-0.03, 0.08] | 0.03 [-0.04, 0.09] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | 0.01 [-0.01, 0.02] | 0.01 [-0.01, 0.03] | 0.00 [-0.03, 0.03] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.05 [-0.02, 0.12] | 0.14 [0.05, 0.24] | 0.09 [-0.01, 0.20] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/f16 | 173.0 | 0.07 [0.01, 0.12] | 0.12 [0.06, 0.17] | 0.05 [-0.03, 0.13] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | f16/q4_0 | 173.0 | 0.02 [-0.02, 0.06] | 0.09 [0.04, 0.14] | 0.07 [-0.00, 0.14] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.06 [0.00, 0.12] | 0.11 [0.03, 0.19] | 0.05 [-0.06, 0.15] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.02 [-0.02, 0.06] | 0.07 [0.02, 0.12] | 0.05 [-0.01, 0.12] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q4_k_m / 2 | passed | flores32 (UK) | q5_1/q5_1 | 101.2 | 0.03 [-0.02, 0.07] | 0.02 [-0.03, 0.07] | -0.01 [-0.07, 0.05] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/f16 | 270.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q8_0 | 143.4 | -0.01 [-0.02, 0.01] | 0.01 [-0.02, 0.04] | 0.02 [-0.02, 0.05] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q4_0 | 75.9 | 0.07 [-0.02, 0.15] | 0.16 [0.08, 0.24] | 0.09 [-0.04, 0.22] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/f16 | 173.0 | 0.08 [0.01, 0.14] | 0.11 [0.04, 0.18] | 0.04 [-0.07, 0.14] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | f16/q4_0 | 173.0 | 0.03 [-0.01, 0.07] | 0.08 [0.04, 0.13] | 0.06 [0.00, 0.11] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q4_0/q8_0 | 109.7 | 0.02 [-0.06, 0.09] | 0.11 [0.03, 0.19] | 0.10 [-0.02, 0.22] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q8_0/q4_0 | 109.7 | 0.00 [-0.05, 0.05] | 0.08 [0.02, 0.13] | 0.08 [0.00, 0.15] |
+| spectra-trilm-2.4b | llama.cpp 7b923e60a / cuda / q8_0 / 2 | passed | flores32 (UK) | q5_1/q5_1 | 101.2 | -0.01 [-0.05, 0.02] | 0.04 [-0.00, 0.07] | 0.05 [0.00, 0.09] |
 
 ### P12a
 | run | K/V | verdict | rel_EN, % [95% CI] |
@@ -106,12 +234,16 @@
 | flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.06 [-0.14, 0.26] |
 | flores32/uk/olmo-2-1124-7b.cuda.q8_0 | q4_0_f16 | confirmed | 0.07 [-0.08, 0.22] |
 | flores32/uk/olmo-2-1124-7b.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.24 [0.05, 0.44] |
+| flores32/uk/qwen3-8b-base-nobos.cuda.q8_0 | q4_0_f16 | confirmed | 0.56 [-0.03, 1.21] |
+| flores32/uk/qwen3-8b-base-nobos.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.55 [0.04, 1.09] |
 | flores32/uk/qwen3-8b-base.cuda.q8_0 | q4_0_f16 | confirmed | 0.67 [-0.31, 1.67] |
 | flores32/uk/qwen3-8b-base.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.05 [-0.66, 0.73] |
 
 ### P12b
 | run | K/V | verdict | rel_EN, % [95% CI] |
 |---|---|---|---|
+| flores32/uk/eurollm-9b-instruct.cuda.q8_0 | q4_0_f16 | confirmed | 0.12 [-0.01, 0.27] |
+| flores32/uk/eurollm-9b-instruct.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.17 [0.03, 0.31] |
 | flores32/uk/llama-3.1-8b.cuda.q8_0 | q4_0_f16 | confirmed | 0.19 [-0.01, 0.39] |
 | flores32/uk/llama-3.1-8b.cuda.q8_0 | q4_0_q4_0 | confirmed | 0.26 [0.04, 0.48] |
 | flores32/uk/mistral-7b-v0.3.cuda.q8_0 | q4_0_f16 | confirmed | 0.09 [-0.03, 0.22] |
@@ -120,16 +252,24 @@
 ### P12c (q8_0/q8_0)
 | run | verdict | R, pp [95% CI] |
 |---|---|---|
+| flores32/uk/eurollm-9b-instruct.cuda.q8_0 | confirmed | -0.04 [-0.08, -0.00] |
 | flores32/uk/gemma-3-12b-it.cuda.q8_0 | confirmed | 0.03 [-0.07, 0.13] |
 | flores32/uk/llama-3.1-8b.cuda.q8_0 | confirmed | -0.07 [-0.15, -0.00] |
 | flores32/uk/mamaylm-gemma-3-12b-it-v1.0.cuda.q8_0 | confirmed | -0.03 [-0.08, 0.02] |
 | flores32/uk/mistral-7b-v0.3.cuda.q8_0 | confirmed | 0.04 [-0.01, 0.08] |
 | flores32/uk/olmo-2-1124-7b.cuda.q8_0 | confirmed | 0.00 [-0.04, 0.05] |
+| flores32/uk/qwen3-8b-base-nobos.cuda.q8_0 | confirmed | -0.05 [-0.18, 0.06] |
 | flores32/uk/qwen3-8b-base.cuda.q8_0 | inconclusive | -0.17 [-0.48, 0.08] |
+| flores32/uk/spectra-floatlm-1.5b.cuda.q8_0 | confirmed | -0.01 [-0.05, 0.03] |
+| flores32/uk/spectra-floatlm-2.4b.cuda.q8_0 | confirmed | -0.02 [-0.08, 0.03] |
+| flores32/uk/spectra-trilm-1.5b.cuda.q8_0 | confirmed | 0.03 [-0.00, 0.06] |
+| flores32/uk/spectra-trilm-2.4b.cuda.q8_0 | confirmed | 0.02 [-0.02, 0.05] |
 
 ### P12d (rel_EN >= 1%)
 | cell | verdict | rel_EN, % | R, pp [95% CI] |
 |---|---|---|---|
+| flores32/uk/qwen3-8b-base-nobos.cuda.q4_k_m:q4_0_q4_0 | inconclusive | 1.13 | 0.03 [-1.13, 1.13] |
+| flores32/uk/qwen3-8b-base-nobos.cuda.q4_k_m:q4_0_q8_0 | inconclusive | 1.04 | 0.09 [-0.98, 1.09] |
 | flores32/uk/qwen3-8b-base.cuda.q4_k_m:q4_0_q4_0 | inconclusive | 1.38 | 1.07 [-0.42, 2.63] |
 | flores32/uk/qwen3-8b-base.cuda.q4_k_m:q4_0_f16 | inconclusive | 1.25 | 0.78 [-0.49, 2.15] |
 | flores32/uk/qwen3-8b-base.cuda.q4_k_m:q4_0_q8_0 | inconclusive | 1.56 | 0.97 [-0.22, 2.31] |
@@ -137,18 +277,24 @@
 ### P12e (weights x cache, q4_0/q4_0)
 | model.backend | verdict | R(Q8_0) | R(Q4_K_M) | ΔR (Q4_K_M − Q8_0) [95% CI] | I_pp (shared Q8_0 base) |
 |---|---|---|---|---|---|
+| eurollm-9b-instruct.cuda | inconclusive | 0.05 | -0.10 | -0.15 [-0.42, 0.12] | -0.15 [-0.42, 0.12] |
 | gemma-3-12b-it.cuda | inconclusive | -0.24 | 0.19 | 0.43 [-0.13, 0.99] | 0.43 [-0.13, 0.99] |
 | llama-3.1-8b.cuda | inconclusive | 0.20 | 0.33 | 0.13 [-0.19, 0.45] | 0.14 [-0.18, 0.46] |
 | mamaylm-gemma-3-12b-it-v1.0.cuda | inconclusive | 0.39 | 0.22 | -0.17 [-0.54, 0.20] | -0.17 [-0.54, 0.20] |
 | mistral-7b-v0.3.cuda | inconclusive | 0.05 | 0.15 | 0.10 [-0.11, 0.33] | 0.10 [-0.11, 0.33] |
 | olmo-2-1124-7b.cuda | inconclusive | 0.10 | 0.16 | 0.06 [-0.22, 0.33] | 0.07 [-0.21, 0.33] |
 | qwen3-8b-base.cuda | inconclusive | 1.50 | 1.07 | -0.43 [-1.86, 0.98] | -0.39 [-1.83, 1.03] |
+| qwen3-8b-base-nobos.cuda | refuted | 1.17 | 0.03 | -1.14 [-2.03, -0.33] | -1.14 [-2.03, -0.32] |
+| spectra-floatlm-1.5b.cuda | inconclusive | 0.50 | 0.58 | 0.08 [-0.22, 0.38] | 0.10 [-0.20, 0.40] |
+| spectra-floatlm-2.4b.cuda | inconclusive | 0.39 | 0.45 | 0.06 [-0.19, 0.29] | 0.07 [-0.18, 0.30] |
+| spectra-trilm-1.5b.cuda | inconclusive | 0.08 | 0.03 | -0.05 [-0.16, 0.07] | -0.05 [-0.16, 0.07] |
+| spectra-trilm-2.4b.cuda | inconclusive | 0.09 | 0.09 | 0.01 [-0.10, 0.12] | 0.01 [-0.10, 0.12] |
 
 ### P12f (Spectra TriLM vs FloatLM, q4_0/q4_0)
 | pair | verdict | ratio_lt4(TriLM) | ratio_lt4(FloatLM) | Δ ratio_lt4 [95% CI] |
 |---|---|---|---|---|
-| spectra_1.5b_cuda_q8 | not_evaluated | — | — | — |
-| spectra_2.4b_cuda_q8 | not_evaluated | — | — | — |
+| spectra_1.5b_cuda_q8 | inconclusive | 1.99 | 1.42 | 0.57 [-0.49, 4.64] |
+| spectra_2.4b_cuda_q8 | inconclusive | 1.11 | 1.61 | -0.50 [-1.61, 0.82] |
 | spectra_1.5b_cpu_tq2 | not_evaluated | — | — | — |
 | spectra_2.4b_cpu_tq2 | not_evaluated | — | — | — |
 | spectra_1.5b_cpu_q8 | not_evaluated | — | — | — |

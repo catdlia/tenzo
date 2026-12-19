@@ -1,0 +1,2892 @@
+{
+ "config": {
+  "commit": "fffdeb5957d4e5aedde171f2e60601ba5c277424",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "spectra-trilm-1.5b",
+    "repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "F16",
+     "Q8_0",
+     "Q4_K_M",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "kv_by_weight": {
+     "F16": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+     "Q3_K_M": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0"
+    },
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-floatlm-1.5b",
+    "repo": "SpectraSuite/FloatLM_1.5B",
+    "bos": 0,
+    "vocab_rows": 50432,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "F16",
+     "Q8_0",
+     "Q4_K_M",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "kv_by_weight": {
+     "F16": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+     "Q3_K_M": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0"
+    },
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-trilm-2.4b",
+    "repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "F16",
+     "Q8_0",
+     "Q4_K_M",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "kv_by_weight": {
+     "F16": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+     "Q3_K_M": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0"
+    },
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "spectra-floatlm-2.4b",
+    "repo": "SpectraSuite/FloatLM_2.4B",
+    "bos": 0,
+    "vocab_rows": 50304,
+    "gpu": "0",
+    "split_mode": "none",
+    "weights": [
+     "F16",
+     "Q8_0",
+     "Q4_K_M",
+     "Q3_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "kv_by_weight": {
+     "F16": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0",
+     "Q3_K_M": "f16/f16,q8_0/q8_0,q4_0/q4_0,q8_0/q4_0"
+    },
+    "v2_lite_ppl_bounds": [
+     3.0,
+     150.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_spectra_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_spectra_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "eurollm-9b-instruct",
+    "repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b",
+     "model-00002-of-00004.safetensors": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d",
+     "model-00003-of-00004.safetensors": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5",
+     "model-00004-of-00004.safetensors": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    },
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 40,
+    "weights": [
+     "Q8_0",
+     "Q4_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_eurollm9_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_eurollm9_uk.ids"
+      }
+     }
+    ]
+   },
+   {
+    "name": "qwen3-8b-base-nobos",
+    "repo": "Qwen/Qwen3-8B-Base",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "1",
+    "split_mode": "none",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0",
+     "Q4_K_M"
+    ],
+    "kv": "f16/f16,q8_0/q8_0,q4_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q8_0,q8_0/q4_0,q5_1/q5_1",
+    "v2_lite_ppl_bounds": [
+     2.0,
+     50.0,
+     2.0,
+     500.0
+    ],
+    "corpora": [
+     {
+      "corpus": "flores32",
+      "texts": "windows_flores_texts.json",
+      "text_key": "{lang}_text",
+      "ids": {
+       "en": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_en.ids",
+       "uk": "results/2026-12-19_survey/ids/flores32_qwen3_nobos_uk.ids"
+      }
+     }
+    ]
+   }
+  ],
+  "hf_v2_probe": {
+   "name": "lapa-v0.1.2-instruct",
+   "repo": "lapa-llm/lapa-v0.1.2-instruct",
+   "hf_cls": "image_text_to_text",
+   "skip_no_bos": true,
+   "max_windows": 2,
+   "ids": {
+    "en": "results/2026-12-19_survey/ids/flores32_lapa_en.ids",
+    "uk": "results/2026-12-19_survey/ids/flores32_lapa_uk.ids"
+   }
+  }
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "results": {
+  "spectra-trilm-1.5b": {
+   "gpu": "0",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 3032571136,
+     "gguf_sha256": "b0654c696b251c126b8f0baef302480c25a155317710e0e2f5baebfab2d1dc11",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "F16": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "1101de79eccc069d2b639caadb89bb5a4ea1339ae0251a83f3b43c7511f15a35"
+     },
+     "grid_s": {
+      "flores32": 137.7
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17970.842354494,
+       "ppl": 21.777817005458385,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 30034.680153859,
+       "ppl": 5.59280564603647,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-1.5b cuda F16",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-1.5b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-1.5b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 150.9,
+     "done": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "1bbf2f1ec2341ba0cf4d33e814fb7511b58ab00f3d2bab96499562c4dd56da0f",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "grid_s": {
+      "flores32": 135.7
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17968.805569131004,
+       "ppl": 21.770213886051057,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 30021.838845686998,
+       "ppl": 5.588690754232205,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-1.5b cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-1.5b.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-1.5b_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 143.7,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 933018688,
+     "gguf_sha256": "4a1cc1a93d9a29b457011e1f1826aaa0f322105525690a289f83fbf3f27f5851",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 25,
+       "F32": 49,
+       "Q4_K": 145
+      },
+      "tensor_signature_sha256": "e01a77d2a666d0a9d00b343c0a3fa2f262f134765cfc6cc96b74189d4437805d"
+     },
+     "grid_s": {
+      "flores32": 127.5
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17975.739565902008,
+       "ppl": 21.796108683277684,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 30034.245713267996,
+       "ppl": 5.592666383610867,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-1.5b cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-1.5b.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-1.5b_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 130.0,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 763063360,
+     "gguf_sha256": "47a26ba04194534e228dc32c7eed602d2188a30d827bb989bc10a24eb37aa916",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 1,
+       "F32": 49,
+       "Q3_K": 97,
+       "Q4_K": 69,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "680869ea8b0093613bfb09cfcfc7e42ba99726f65e9040f15561df8b200fef95"
+     },
+     "grid_s": {
+      "flores32": 71.1
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 18037.599277534995,
+       "ppl": 22.028489240618885,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 30402.485933448006,
+       "ppl": 5.711960930611008,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-1.5b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-1.5b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-1.5b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 74.5,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+   "hf_revision": "444d5b303d78ff34be544d5a7d0e7c7bd2545fbe",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "convert_f16_s": 51.8,
+   "f16_gguf_bytes": 3032571136,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 726.1
+  },
+  "eurollm-9b-instruct": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 9728455200,
+     "gguf_sha256": "1a98f674a85a2ad5629ed525c2292adb4c4cabb05211db8cca03964e0275b87e",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q8_0": 296,
+       "F32": 85
+      },
+      "tensor_signature_sha256": "63eeb462f30251bfe1a13bf60121f8da5de45ac383d1c4569174979d760f7048"
+     },
+     "grid_s": {
+      "flores32": 394.2
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6308,
+       "nll_sum": 16718.501320825,
+       "ppl": 14.159203345177115,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9312,
+       "nll_sum": 20318.649035483,
+       "ppl": 8.863888104963852,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite eurollm-9b-instruct cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/eurollm-9b-instruct.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_eurollm-9b-instruct_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 344
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 519
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 410.5,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 5582844448,
+     "gguf_sha256": "8d65fc88cb19b055c846abefd878957b2a04f1e6c49970a84f27599af7ef908b",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q6_K": 43,
+       "F32": 85,
+       "Q4_K": 253
+      },
+      "tensor_signature_sha256": "8e833144a9a0619b37e1a67711c393bff79ac40a3b148152babca4dc8807f897"
+     },
+     "grid_s": {
+      "flores32": 334.9
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 6308,
+       "nll_sum": 16951.660471337,
+       "ppl": 14.692354820699828,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 9312,
+       "nll_sum": 20591.447767792004,
+       "ppl": 9.12740022191886,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite eurollm-9b-instruct cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/eurollm-9b-instruct.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_eurollm-9b-instruct_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 344
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 519
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 340.1,
+     "done": true
+    }
+   },
+   "hf_repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+   "hf_revision": "0143ff1d1114705534f5494d319c20ad39e2b871",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4991396632,
+     "sha256": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4983059672,
+     "sha256": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999836776,
+     "sha256": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 3330390280,
+     "sha256": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    }
+   },
+   "convert_f16_s": 226.7,
+   "f16_gguf_bytes": 18308421568,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 2078.3
+  },
+  "spectra-floatlm-1.5b": {
+   "gpu": "0",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 3032571136,
+     "gguf_sha256": "5aada86915eab2bef5c4b9819ef30bfecd91fc146df2dc7f29b28847ac2dca29",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "F16": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "1101de79eccc069d2b639caadb89bb5a4ea1339ae0251a83f3b43c7511f15a35"
+     },
+     "grid_s": {
+      "flores32": 63.3
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17336.600834897,
+       "ppl": 19.534039364175875,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27700.532330437003,
+       "ppl": 4.892463757628994,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-1.5b cuda F16",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-1.5b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-1.5b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 73.5,
+     "done": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "803edec23f0dd88104f7238bfbb8d5b1a44ed112a1e4eaea42874f9d89272e56",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "grid_s": {
+      "flores32": 127.0
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17336.434932447,
+       "ppl": 19.533483784045128,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27704.934933156,
+       "ppl": 4.89369848521168,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-1.5b cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-1.5b.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-1.5b_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 129.5,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 933018688,
+     "gguf_sha256": "a88095ddd66923c4618f59ec1dc5ea8533206d267d567bbedd69c90a65499636",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 25,
+       "F32": 49,
+       "Q4_K": 145
+      },
+      "tensor_signature_sha256": "e01a77d2a666d0a9d00b343c0a3fa2f262f134765cfc6cc96b74189d4437805d"
+     },
+     "grid_s": {
+      "flores32": 132.8
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17428.254763647998,
+       "ppl": 19.8434018652895,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 28317.840708508,
+       "ppl": 5.068667353565016,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-1.5b cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-1.5b.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-1.5b_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 135.1,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 763063360,
+     "gguf_sha256": "1036665a4d8df375f2c98d2289890ae82993d8687cadac12e8324c0458413afe",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 1,
+       "F32": 49,
+       "Q3_K": 97,
+       "Q4_K": 69,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "680869ea8b0093613bfb09cfcfc7e42ba99726f65e9040f15561df8b200fef95"
+     },
+     "grid_s": {
+      "flores32": 69.0
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17708.195506453,
+       "ppl": 20.818960546077257,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 29751.944218665998,
+       "ppl": 5.502902318408016,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-1.5b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-1.5b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-1.5b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 71.2,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/FloatLM_1.5B",
+   "hf_revision": "54b6956ab3c24136c42a9551a3d3c0ef2846ff94",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "convert_f16_s": 42.3,
+   "f16_gguf_bytes": 3032571136,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1269.0
+  },
+  "spectra-trilm-2.4b": {
+   "gpu": "0",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 4925018784,
+     "gguf_sha256": "105e0dbda2ba7b5d40ff9785a5e2457842988e3a75ee5dec70375a74de1e4dcb",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "F16": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "30768ae779a2250d497eeb28dca9dffff8e17672d6f74f750faae323d0a347d8"
+     },
+     "grid_s": {
+      "flores32": 139.2
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17474.861713062,
+       "ppl": 20.002590126290254,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27777.901208540003,
+       "ppl": 4.914207608094141,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-2.4b cuda F16",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-2.4b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 156.7,
+     "done": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "80730dbc3aa93ac262c2348b053402856d6edd9df4a9cd1a20a1ec08c550153f",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores32": 172.4
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17475.094874994,
+       "ppl": 20.003389703827324,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27774.815305699005,
+       "ppl": 4.91333849442535,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-2.4b cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-2.4b_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 175.7,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 1499761312,
+     "gguf_sha256": "49492d88210c1ea6608e7676ce34a29498238005421e46c804a1c5f673b4b953",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 29,
+       "F32": 61,
+       "Q4_K": 183
+      },
+      "tensor_signature_sha256": "e3b8d33003b9661b26c26e008371bd008cd15b6c2ebb1215333ef9232e8b39cb"
+     },
+     "grid_s": {
+      "flores32": 177.1
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17478.804846836996,
+       "ppl": 20.016116537045143,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27784.679746364003,
+       "ppl": 4.916117255256123,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-2.4b cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-2.4b_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 181.2,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 1221574048,
+     "gguf_sha256": "e306c93c0fd7754aa81597efd8c58394ab3b74d931ed6fdfe85fa85e7650ee26",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 1,
+       "F32": 61,
+       "Q3_K": 121,
+       "Q4_K": 87,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "e4e02e552ff57fc756af1f855ffa40112173e3e17967b97020b593efa1ca457d"
+     },
+     "grid_s": {
+      "flores32": 123.5
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17534.829124123,
+       "ppl": 20.209291755944143,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 28059.11227651299,
+       "ppl": 4.99405667269663,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-trilm-2.4b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-trilm-2.4b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-trilm-2.4b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 127.3,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+   "hf_revision": "f7f0523855503e83f90d6f0e0f79daa61fabe8d1",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 44.1,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 954.4
+  },
+  "qwen3-8b-base-nobos": {
+   "gpu": "1",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8709525792,
+     "gguf_sha256": "643fe899a57c1681a5412e125331b2497d2b3c67b830c17cd1866dc08a0bc668",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q8_0": 254,
+       "F32": 145
+      },
+      "tensor_signature_sha256": "5cd5bf951c66c9d33a02eb5cb8f31f6afe33a70a709e2b40bece55a57a6f9b5a"
+     },
+     "grid_s": {
+      "flores32": 513.7
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5922,
+       "nll_sum": 16310.756916411001,
+       "ppl": 15.709489086007984,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 15057,
+       "nll_sum": 22473.273491359003,
+       "ppl": 4.448409229916915,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite qwen3-8b-base-nobos cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/qwen3-8b-base-nobos.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_qwen3-8b-base-nobos_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 324
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 871
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 534.2,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 5027791136,
+     "gguf_sha256": "048de7daf319d273b2a109e67762bb2ba45ac65d1aff21aa800de7ef1d4661cb",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q6_K": 37,
+       "F32": 145,
+       "Q4_K": 217
+      },
+      "tensor_signature_sha256": "32267fd51b76fd334e19ead1d4765850ad981b6d40e3ec47f60c73ddbb4d3775"
+     },
+     "grid_s": {
+      "flores32": 436.6
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       2.0,
+       50.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5922,
+       "nll_sum": 16502.447741797005,
+       "ppl": 16.226313288367926,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 15057,
+       "nll_sum": 22791.234803553998,
+       "ppl": 4.543345938150602,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite qwen3-8b-base-nobos cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/qwen3-8b-base-nobos.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_qwen3-8b-base-nobos_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 324
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 871
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 441.9,
+     "done": true
+    }
+   },
+   "hf_repo": "Qwen/Qwen3-8B-Base",
+   "hf_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 3996250744
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 3993160032
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 3959604768
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 3187841392
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 1244659840
+    }
+   },
+   "convert_f16_s": 202.4,
+   "f16_gguf_bytes": 16388043712,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 2177.2
+  },
+  "spectra-floatlm-2.4b": {
+   "gpu": "0",
+   "weights": {
+    "F16": {
+     "gguf_bytes": 4925018784,
+     "gguf_sha256": "fb90b5855f4fce5bd962f8d0f10c748f74f7805505f5b1bb3e62b61c0439df5d",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "F16": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "30768ae779a2250d497eeb28dca9dffff8e17672d6f74f750faae323d0a347d8"
+     },
+     "grid_s": {
+      "flores32": 76.9
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 16831.80297997,
+       "ppl": 17.914614492282254,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 26389.750486713994,
+       "ppl": 4.538364288527203,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-2.4b cuda F16",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-2.4b.cuda.f16/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-2.4b_cuda_f16/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 87.6,
+     "done": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "44f16474e9023411af0b6ad131e35c324b929974c6213b1f32007710532bc561",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "grid_s": {
+      "flores32": 168.3
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 16826.371939688004,
+       "ppl": 17.897942160400664,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 26388.02599017099,
+       "ppl": 4.537915729648829,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-2.4b cuda Q8_0",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-2.4b.cuda.q8_0/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-2.4b_cuda_q8_0/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 171.1,
+     "done": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 1499761312,
+     "gguf_sha256": "82dde6ac30d35bbe153895eb6e2d8da4410b5d35b59ce939208b3947c62be289",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 29,
+       "F32": 61,
+       "Q4_K": 183
+      },
+      "tensor_signature_sha256": "e3b8d33003b9661b26c26e008371bd008cd15b6c2ebb1215333ef9232e8b39cb"
+     },
+     "grid_s": {
+      "flores32": 167.1
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": false,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 16919.151156580003,
+       "ppl": 18.184901477801453,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 26833.841370349997,
+       "ppl": 4.655365235553098,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-2.4b cuda Q4_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-2.4b.cuda.q4_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-2.4b_cuda_q4_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 8,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 169.7,
+     "done": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 1221574048,
+     "gguf_sha256": "1a05d016369a7df21ef87c4efe529e1c7f5bb3c7c197bb59afcfd7ee05e26aff",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 1,
+       "F32": 61,
+       "Q3_K": 121,
+       "Q4_K": 87,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "e4e02e552ff57fc756af1f855ffa40112173e3e17967b97020b593efa1ca457d"
+     },
+     "grid_s": {
+      "flores32": 89.2
+     },
+     "v2_lite": {
+      "passed": true,
+      "ppl_in_nominal_bounds": true,
+      "is_lossy_wtype": true,
+      "bounds": [
+       3.0,
+       150.0,
+       2.0,
+       500.0
+      ],
+      "en": {
+       "windows": 32,
+       "scored_tokens": 5833,
+       "nll_sum": 17115.479180601,
+       "ppl": 18.807388851985753,
+       "all_finite": true
+      },
+      "uk": {
+       "windows": 32,
+       "scored_tokens": 17447,
+       "nll_sum": 27862.925043487,
+       "ppl": 4.9382142864673995,
+       "all_finite": true
+      },
+      "determinism": {
+       "label": "V2-lite spectra-floatlm-2.4b cuda Q3_K_M",
+       "a": "/kaggle/working/scores/flores32/spectra-floatlm-2.4b.cuda.q3_k_m/f16_f16",
+       "b": "/tmp/v2lite_spectra-floatlm-2.4b_cuda_q3_k_m/f16_f16",
+       "rule": {
+        "pooled_ratio_a_over_b": [
+         0.999,
+         1.001
+        ]
+       },
+       "langs": {
+        "en": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 320
+        },
+        "uk": {
+         "windows": [
+          0,
+          1
+         ],
+         "pooled_ratio": 1.0,
+         "passed": true,
+         "window_dNLL": [
+          0.0,
+          0.0
+         ],
+         "max_abs_window_dNLL": 0.0,
+         "mean_abs_dlp": 0.0,
+         "max_abs_dlp": 0.0,
+         "scored_tokens": 970
+        }
+       },
+       "passed": true
+      },
+      "cpu_byte_identical_0_1": {
+       "en": true,
+       "uk": true
+      },
+      "log_checks": {
+       "graph_splits": [
+        2
+       ],
+       "kv_buffers": [
+        "CUDA0"
+       ],
+       "fa_enabled_count": 4,
+       "splits_constant": true
+      }
+     },
+     "elapsed_s": 91.9,
+     "done": true
+    }
+   },
+   "hf_repo": "SpectraSuite/FloatLM_2.4B",
+   "hf_revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "convert_f16_s": 69.2,
+   "f16_gguf_bytes": 4925018784,
+   "v1": {
+    "flores32": {
+     "rc": 0,
+     "vocab_ok": true,
+     "v1_ok": true,
+     "tail": "ding_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b00cf335df7cd30e\"}, \"uk\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"2a53937e1900597e\"}}\n"
+    }
+   },
+   "done": true,
+   "elapsed_s": 1264.3
+  },
+  "_hf_v2_probe": {
+   "name": "lapa-v0.1.2-instruct",
+   "repo": "lapa-llm/lapa-v0.1.2-instruct",
+   "langs": {},
+   "hf_revision": "10116908ee519a816cfcb4b4e90668ba8e0710a8",
+   "hf_pytorch_bf16": {
+    "with_bos": {
+     "en": {
+      "nll_sum": 1590.9262188780813,
+      "scored_tokens": 325,
+      "ppl": 133.64106632575061,
+      "windows": [
+       {
+        "wid": 0,
+        "n_tok": 163,
+        "nll": 734.9829789144104,
+        "ppl": 90.83984674509165,
+        "first8_nll": [
+         5.191807,
+         10.811212,
+         8.20628,
+         0.339169,
+         1.909324,
+         3.662176,
+         6.773515,
+         8.205666
+        ]
+       },
+       {
+        "wid": 1,
+        "n_tok": 162,
+        "nll": 855.943239963671,
+        "ppl": 197.0781295252696,
+        "first8_nll": [
+         15.891026,
+         3.027818,
+         9.945149,
+         6.463884,
+         0.97742,
+         9.396684,
+         1.056535,
+         2.978383
+        ]
+       }
+      ]
+     },
+     "uk": {
+      "nll_sum": 2658.852414711944,
+      "scored_tokens": 356,
+      "ppl": 1752.3036245753983,
+      "windows": [
+       {
+        "wid": 0,
+        "n_tok": 176,
+        "nll": 1089.3682478654434,
+        "ppl": 487.6472603896389,
+        "first8_nll": [
+         5.191807,
+         6.748712,
+         2.317066,
+         0.149932,
+         0.27313,
+         0.314612,
+         4.655289,
+         5.463152
+        ]
+       },
+       {
+        "wid": 1,
+        "n_tok": 180,
+        "nll": 1569.4841668465008,
+        "ppl": 6120.2393393619195,
+        "first8_nll": [
+         9.004307,
+         12.42443,
+         7.304785,
+         5.630064,
+         1.523928,
+         7.414961,
+         0.534357,
+         10.84183
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "llama_bf16_q8_cuda_with_bos": {
+    "rc": 0,
+    "tail": "aph: nodes = 2218, splits = 2, input objects = 4, input tensors = 13\nsched_reserve: reserve took 29.10 ms, sched copies = 1\n[llamacpp_score_survey] f16/q4_0 graph_splits=2 kv_buffer=CUDA0\n[llamacpp_score_survey] f16/q4_0 en: 2 windows in 1.2 s\n[llamacpp_score_survey] f16/q4_0 uk: 2 windows in 1.5 s\n~llama_context:      CUDA0 compute buffer size is 271.3252 MiB, matches expectation of 271.3252 MiB\n~llama_context:  CUDA_Host compute buffer size is  15.2646 MiB, matches expectation of  15.2646 MiB\n",
+    "kvs": {
+     "f16_f16": {
+      "en": {
+       "nll_sum": 1583.895407058,
+       "scored_tokens": 325,
+       "ppl": 130.7810210395543,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 163,
+         "nll": 728.983851104,
+         "ppl": 87.5573112838746,
+         "first8_nll": [
+          5.211318,
+          10.757314,
+          8.256073,
+          0.327048,
+          1.903883,
+          3.610255,
+          6.730399,
+          8.23914
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 162,
+         "nll": 854.911555954,
+         "ppl": 195.82704121665967,
+         "first8_nll": [
+          15.828765,
+          3.065837,
+          10.034489,
+          6.471244,
+          0.943477,
+          9.312326,
+          1.211687,
+          3.009774
+         ]
+        }
+       ]
+      },
+      "uk": {
+       "nll_sum": 2653.010422048,
+       "scored_tokens": 356,
+       "ppl": 1723.7828158917716,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 176,
+         "nll": 1087.481886708,
+         "ppl": 482.44858537620496,
+         "first8_nll": [
+          5.211318,
+          6.754196,
+          2.281801,
+          0.141125,
+          0.283451,
+          0.340692,
+          4.568047,
+          5.503112
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 180,
+         "nll": 1565.52853534,
+         "ppl": 5987.209674180164,
+         "first8_nll": [
+          8.980138,
+          12.518463,
+          7.321456,
+          5.465208,
+          1.533152,
+          7.288651,
+          0.595306,
+          10.768448
+         ]
+        }
+       ]
+      }
+     },
+     "q4_0_q4_0": {
+      "en": {
+       "nll_sum": 1595.754839651,
+       "scored_tokens": 325,
+       "ppl": 135.64143426174294,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 163,
+         "nll": 734.228901922,
+         "ppl": 90.42057046755238,
+         "first8_nll": [
+          5.201362,
+          10.278863,
+          8.469405,
+          0.33147,
+          1.863693,
+          3.804127,
+          7.591849,
+          10.675569
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 162,
+         "nll": 861.525937729,
+         "ppl": 203.98803578389226,
+         "first8_nll": [
+          15.904601,
+          3.942164,
+          9.955156,
+          7.991376,
+          1.605345,
+          9.289873,
+          1.220126,
+          3.119957
+         ]
+        }
+       ]
+      },
+      "uk": {
+       "nll_sum": 2841.6751716569997,
+       "scored_tokens": 356,
+       "ppl": 2928.4648661767515,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 176,
+         "nll": 1187.996639707,
+         "ppl": 854.0424565018062,
+         "first8_nll": [
+          5.201362,
+          6.850884,
+          2.261593,
+          0.154391,
+          0.275304,
+          0.329459,
+          4.583467,
+          5.330133
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 180,
+         "nll": 1653.67853195,
+         "ppl": 9770.304928812504,
+         "first8_nll": [
+          8.983861,
+          13.091053,
+          7.854866,
+          5.238006,
+          1.654178,
+          7.423699,
+          0.567863,
+          11.139146
+         ]
+        }
+       ]
+      }
+     },
+     "f16_q4_0": {
+      "en": {
+       "nll_sum": 1587.49931488,
+       "scored_tokens": 325,
+       "ppl": 132.23931540072417,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 163,
+         "nll": 721.548119774,
+         "ppl": 83.65285703111927,
+         "first8_nll": [
+          5.223105,
+          10.685666,
+          8.296802,
+          0.317717,
+          1.929822,
+          3.646097,
+          6.688441,
+          8.529863
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 162,
+         "nll": 865.951195106,
+         "ppl": 209.63705953324032,
+         "first8_nll": [
+          15.886802,
+          3.072253,
+          9.739488,
+          6.379945,
+          0.944731,
+          9.483067,
+          1.168996,
+          3.090989
+         ]
+        }
+       ]
+      },
+      "uk": {
+       "nll_sum": 2667.054635202,
+       "scored_tokens": 356,
+       "ppl": 1793.14529226631,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 176,
+         "nll": 1097.815981221,
+         "ppl": 511.62442062567857,
+         "first8_nll": [
+          5.223105,
+          6.786462,
+          2.252976,
+          0.149987,
+          0.287876,
+          0.325858,
+          4.595993,
+          5.439667
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 180,
+         "nll": 1569.238653981,
+         "ppl": 6111.897265907555,
+         "first8_nll": [
+          8.982498,
+          12.39369,
+          7.25028,
+          5.588992,
+          1.618233,
+          7.154809,
+          0.552096,
+          10.979865
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "llama_bf16_q8_cpu_with_bos": {
+    "rc": 0,
+    "tail": "node 'node_0' (GET_ROWS)\nsched_reserve:        CPU compute buffer size =   275.08 MiB\nsched_reserve: graph: nodes = 1930, splits = 1, input objects = 4, input tensors = 13\nsched_reserve: reserve took 19.20 ms, sched copies = 1\n[llamacpp_score_survey] f16/f16 graph_splits=1 kv_buffer=CPU\n[llamacpp_score_survey] f16/f16 en: 2 windows in 84.6 s\n[llamacpp_score_survey] f16/f16 uk: 2 windows in 92.7 s\n~llama_context:        CPU compute buffer size is 275.0771 MiB, matches expectation of 275.0771 MiB\n",
+    "kvs": {
+     "f16_f16": {
+      "en": {
+       "nll_sum": 1588.977555021,
+       "scored_tokens": 325,
+       "ppl": 132.842166803906,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 163,
+         "nll": 729.82017946,
+         "ppl": 88.00770908369107,
+         "first8_nll": [
+          5.221521,
+          10.776599,
+          8.281827,
+          0.317029,
+          1.891058,
+          3.624311,
+          6.726046,
+          8.238886
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 162,
+         "nll": 859.157375561,
+         "ppl": 201.02727389679592,
+         "first8_nll": [
+          15.844948,
+          3.093341,
+          10.009797,
+          6.647402,
+          1.004016,
+          9.357466,
+          1.200416,
+          3.02995
+         ]
+        }
+       ]
+      },
+      "uk": {
+       "nll_sum": 2656.952142734,
+       "scored_tokens": 356,
+       "ppl": 1742.9750230324012,
+       "windows": [
+        {
+         "wid": 0,
+         "n_tok": 176,
+         "nll": 1089.774079986,
+         "ppl": 488.7730062185433,
+         "first8_nll": [
+          5.221521,
+          6.775327,
+          2.320038,
+          0.139366,
+          0.290064,
+          0.336004,
+          4.601425,
+          5.406685
+         ]
+        },
+        {
+         "wid": 1,
+         "n_tok": 180,
+         "nll": 1567.178062748,
+         "ppl": 6042.32888164369,
+         "first8_nll": [
+          8.982912,
+          12.409681,
+          7.374895,
+          5.457633,
+          1.62252,
+          7.310814,
+          0.569516,
+          10.776266
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "done": true
+  }
+ },
+ "elapsed_s": 5193.8
+}

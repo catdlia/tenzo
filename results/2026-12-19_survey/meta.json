@@ -56,9 +56,29 @@
    "failed_validation_models": {
     "lapa-v0.1.2-instruct": "V2-lite failed (EN PPL 75.56 / UK PPL 779.63 on Q8_0); scores excluded, pending hf_v2_probe in core3"
    }
+  },
+  {
+   "slug": "catdlia/tenzo-survey-core3",
+   "type": "gpu_t4x2",
+   "commit": "fffdeb5957d4e5aedde171f2e60601ba5c277424",
+   "elapsed_s": 5193.8,
+   "gpu_session_hours": 1.4427,
+   "gpus": [
+    "Tesla T4, 15360 MiB",
+    "Tesla T4, 15360 MiB"
+   ],
+   "completed_models": [
+    "spectra-trilm-1.5b",
+    "eurollm-9b-instruct",
+    "spectra-floatlm-1.5b",
+    "spectra-trilm-2.4b",
+    "qwen3-8b-base-nobos",
+    "spectra-floatlm-2.4b"
+   ],
+   "notes": "All 6 Phase(a) models passed V1 & V2-lite (CUDA0). Also ran hf_v2_probe on lapa-llm/lapa-v0.1.2-instruct (win 0-1)."
   }
  ],
- "total_gpu_session_hours": 3.5895,
+ "total_gpu_session_hours": 5.0322,
  "total_tpu_hours": 0.0,
  "models": {
   "qwen3-8b-base": {
@@ -371,7 +391,7 @@
    }
   },
   "lapa-v0.1.2-instruct": {
-   "status": "v2_lite_failed_pending_hf_probe",
+   "status": "excluded_v2_lite_failed_hf_verified",
    "hf_repo": "lapa-llm/lapa-v0.1.2-instruct",
    "hf_revision": "10116908ee519a816cfcb4b4e90668ba8e0710a8",
    "hf_shards": {
@@ -419,6 +439,382 @@
       "tensor_signature_sha256": "2c1ad11e153c40e79b513c215cd223cfc9ac79ff8061023fddbe9cde45791e64"
      },
      "v2_lite_passed": false
+    }
+   },
+   "hf_v2_probe": "results/2026-12-19_survey/validation/hf_v2_probe_lapa-v0.1.2-instruct.json"
+  },
+  "spectra-trilm-1.5b": {
+   "hf_repo": "SpectraSuite/TriLM_1.5B_Unpacked",
+   "hf_revision": "444d5b303d78ff34be544d5a7d0e7c7bd2545fbe",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "f16_gguf_bytes": 3032571136,
+   "weights": {
+    "F16": {
+     "gguf_bytes": 3032571136,
+     "gguf_sha256": "b0654c696b251c126b8f0baef302480c25a155317710e0e2f5baebfab2d1dc11",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "F16": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "1101de79eccc069d2b639caadb89bb5a4ea1339ae0251a83f3b43c7511f15a35"
+     },
+     "v2_lite_passed": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "1bbf2f1ec2341ba0cf4d33e814fb7511b58ab00f3d2bab96499562c4dd56da0f",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 933018688,
+     "gguf_sha256": "4a1cc1a93d9a29b457011e1f1826aaa0f322105525690a289f83fbf3f27f5851",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 25,
+       "F32": 49,
+       "Q4_K": 145
+      },
+      "tensor_signature_sha256": "e01a77d2a666d0a9d00b343c0a3fa2f262f134765cfc6cc96b74189d4437805d"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 763063360,
+     "gguf_sha256": "47a26ba04194534e228dc32c7eed602d2188a30d827bb989bc10a24eb37aa916",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 1,
+       "F32": 49,
+       "Q3_K": 97,
+       "Q4_K": 69,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "680869ea8b0093613bfb09cfcfc7e42ba99726f65e9040f15561df8b200fef95"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "eurollm-9b-instruct": {
+   "hf_repo": "adamo1139/EuroLLM-9B-Instruct-ungated",
+   "hf_revision": "0143ff1d1114705534f5494d319c20ad39e2b871",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4991396632,
+     "sha256": "645d76c91894206d0b72bc852689fae9b3d7f4def2396399d6bda93a779a631b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4983059672,
+     "sha256": "742829398a42b9c4ab020a7c226b0cb8868b553c09e64c1bcd8440789170514d"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999836776,
+     "sha256": "1d31dcab00321b2897ff7ef4ad3f90f70e01f1520d92635e0d1635f27b7682c5"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 3330390280,
+     "sha256": "944a65be49a2e4f7d9d1f8add3307283034c07864e1d199ac858d852623e8a64"
+    }
+   },
+   "f16_gguf_bytes": 18308421568,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 9728455200,
+     "gguf_sha256": "1a98f674a85a2ad5629ed525c2292adb4c4cabb05211db8cca03964e0275b87e",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q8_0": 296,
+       "F32": 85
+      },
+      "tensor_signature_sha256": "63eeb462f30251bfe1a13bf60121f8da5de45ac383d1c4569174979d760f7048"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 5582844448,
+     "gguf_sha256": "8d65fc88cb19b055c846abefd878957b2a04f1e6c49970a84f27599af7ef908b",
+     "audit": {
+      "n_tensors": 381,
+      "types": {
+       "Q6_K": 43,
+       "F32": 85,
+       "Q4_K": 253
+      },
+      "tensor_signature_sha256": "8e833144a9a0619b37e1a67711c393bff79ac40a3b148152babca4dc8807f897"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "spectra-floatlm-1.5b": {
+   "hf_repo": "SpectraSuite/FloatLM_1.5B",
+   "hf_revision": "54b6956ab3c24136c42a9551a3d3c0ef2846ff94",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 3030610416
+    }
+   },
+   "f16_gguf_bytes": 3032571136,
+   "weights": {
+    "F16": {
+     "gguf_bytes": 3032571136,
+     "gguf_sha256": "5aada86915eab2bef5c4b9819ef30bfecd91fc146df2dc7f29b28847ac2dca29",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "F16": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "1101de79eccc069d2b639caadb89bb5a4ea1339ae0251a83f3b43c7511f15a35"
+     },
+     "v2_lite_passed": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 1612082240,
+     "gguf_sha256": "803edec23f0dd88104f7238bfbb8d5b1a44ed112a1e4eaea42874f9d89272e56",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "8f503aa3280cbfd70ec08932435f24d9e73c288b506063cbe4ef4411942d9e15"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 933018688,
+     "gguf_sha256": "a88095ddd66923c4618f59ec1dc5ea8533206d267d567bbedd69c90a65499636",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 25,
+       "F32": 49,
+       "Q4_K": 145
+      },
+      "tensor_signature_sha256": "e01a77d2a666d0a9d00b343c0a3fa2f262f134765cfc6cc96b74189d4437805d"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 763063360,
+     "gguf_sha256": "1036665a4d8df375f2c98d2289890ae82993d8687cadac12e8324c0458413afe",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q6_K": 1,
+       "F32": 49,
+       "Q3_K": 97,
+       "Q4_K": 69,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "680869ea8b0093613bfb09cfcfc7e42ba99726f65e9040f15561df8b200fef95"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "spectra-trilm-2.4b": {
+   "hf_repo": "SpectraSuite/TriLM_2.4B_Unpacked",
+   "hf_revision": "f7f0523855503e83f90d6f0e0f79daa61fabe8d1",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "f16_gguf_bytes": 4925018784,
+   "weights": {
+    "F16": {
+     "gguf_bytes": 4925018784,
+     "gguf_sha256": "105e0dbda2ba7b5d40ff9785a5e2457842988e3a75ee5dec70375a74de1e4dcb",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "F16": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "30768ae779a2250d497eeb28dca9dffff8e17672d6f74f750faae323d0a347d8"
+     },
+     "v2_lite_passed": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "80730dbc3aa93ac262c2348b053402856d6edd9df4a9cd1a20a1ec08c550153f",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 1499761312,
+     "gguf_sha256": "49492d88210c1ea6608e7676ce34a29498238005421e46c804a1c5f673b4b953",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 29,
+       "F32": 61,
+       "Q4_K": 183
+      },
+      "tensor_signature_sha256": "e3b8d33003b9661b26c26e008371bd008cd15b6c2ebb1215333ef9232e8b39cb"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 1221574048,
+     "gguf_sha256": "e306c93c0fd7754aa81597efd8c58394ab3b74d931ed6fdfe85fa85e7650ee26",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 1,
+       "F32": 61,
+       "Q3_K": 121,
+       "Q4_K": 87,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "e4e02e552ff57fc756af1f855ffa40112173e3e17967b97020b593efa1ca457d"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "qwen3-8b-base-nobos": {
+   "hf_repo": "Qwen/Qwen3-8B-Base",
+   "hf_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+   "hf_shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 3996250744
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 3993160032
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 3959604768
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 3187841392
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 1244659840
+    }
+   },
+   "f16_gguf_bytes": 16388043712,
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8709525792,
+     "gguf_sha256": "643fe899a57c1681a5412e125331b2497d2b3c67b830c17cd1866dc08a0bc668",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q8_0": 254,
+       "F32": 145
+      },
+      "tensor_signature_sha256": "5cd5bf951c66c9d33a02eb5cb8f31f6afe33a70a709e2b40bece55a57a6f9b5a"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 5027791136,
+     "gguf_sha256": "048de7daf319d273b2a109e67762bb2ba45ac65d1aff21aa800de7ef1d4661cb",
+     "audit": {
+      "n_tensors": 399,
+      "types": {
+       "Q6_K": 37,
+       "F32": 145,
+       "Q4_K": 217
+      },
+      "tensor_signature_sha256": "32267fd51b76fd334e19ead1d4765850ad981b6d40e3ec47f60c73ddbb4d3775"
+     },
+     "v2_lite_passed": true
+    }
+   }
+  },
+  "spectra-floatlm-2.4b": {
+   "hf_repo": "SpectraSuite/FloatLM_2.4B",
+   "hf_revision": "6107a85d9bc1af65262cfe7233a8dfc08a44da22",
+   "hf_shards": {
+    "model.safetensors": {
+     "bytes": 4922983528
+    }
+   },
+   "f16_gguf_bytes": 4925018784,
+   "weights": {
+    "F16": {
+     "gguf_bytes": 4925018784,
+     "gguf_sha256": "fb90b5855f4fce5bd962f8d0f10c748f74f7805505f5b1bb3e62b61c0439df5d",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "F16": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "30768ae779a2250d497eeb28dca9dffff8e17672d6f74f750faae323d0a347d8"
+     },
+     "v2_lite_passed": true
+    },
+    "Q8_0": {
+     "gguf_bytes": 2617521568,
+     "gguf_sha256": "44f16474e9023411af0b6ad131e35c324b929974c6213b1f32007710532bc561",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q8_0": 212,
+       "F32": 61
+      },
+      "tensor_signature_sha256": "ee5eccca71aada8b5fd2a88b307ed9d908a2de43378761e145f8ecceea862e6a"
+     },
+     "v2_lite_passed": true
+    },
+    "Q4_K_M": {
+     "gguf_bytes": 1499761312,
+     "gguf_sha256": "82dde6ac30d35bbe153895eb6e2d8da4410b5d35b59ce939208b3947c62be289",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 29,
+       "F32": 61,
+       "Q4_K": 183
+      },
+      "tensor_signature_sha256": "e3b8d33003b9661b26c26e008371bd008cd15b6c2ebb1215333ef9232e8b39cb"
+     },
+     "v2_lite_passed": true
+    },
+    "Q3_K_M": {
+     "gguf_bytes": 1221574048,
+     "gguf_sha256": "1a05d016369a7df21ef87c4efe529e1c7f5bb3c7c197bb59afcfd7ee05e26aff",
+     "audit": {
+      "n_tensors": 273,
+      "types": {
+       "Q6_K": 1,
+       "F32": 61,
+       "Q3_K": 121,
+       "Q4_K": 87,
+       "Q5_K": 3
+      },
+      "tensor_signature_sha256": "e4e02e552ff57fc756af1f855ffa40112173e3e17967b97020b593efa1ca457d"
+     },
+     "v2_lite_passed": true
     }
    }
   }

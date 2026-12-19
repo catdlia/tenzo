@@ -11,8 +11,8 @@
 | Блок 1: попередня реєстрація (`PLAN.md`, `PLAN_E11.md`), інструментарій, тест `analyze_e11.py` | **виконано** | закомічено до будь-яких даних сітки; синтетичні тести E11 пройшли |
 | Блок 2: TPU feasibility probe | очікує | ≤ 1 TPU-год |
 | Блок 3: фаза (а), пріоритети 1–4 (`Qwen3-8B-Base`, `Llama-3.1-8B`, `Mistral-7B-v0.3`, `OLMo-2-1124-7B`) | **виконано** | `core1` (`qwen3`, `mistral`, `olmo2`) + `core1b` (`llama-3.1-8b` під A1 + `hf_v2_probe` на Qwen3); 64 рядки; виявлено артефакт BOS=`151643` на Qwen3 (див. поправку A2) |
-| Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **частково (2/3, V2-lite fail на Lapa)** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`), скори виключено, додано `hf_v2_probe` у `core3` |
-| Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | виконується | `spectra-tq` v3 (CPU) виконується; `core3` (T4×2) запускається |
+| Блок 4: фаза (а), пріоритети 5–7 (`Gemma-3-12B-IT`, `MamayLM-Gemma-3-12B-IT-v1.0`, `Lapa v0.1.2`) | **частково (2/3, V2-lite fail на Lapa, HF-діагностика виконана)** | `core2` (1.795 GPU-год): `gemma-3-12b-it` і `mamaylm-gemma-3-12b-it-v1.0` пройшли V1+V2-lite на 1×T4; `lapa-v0.1.2-instruct` не пройшов V2-lite (`Q8_0` EN PPL `75.56`, UK `779.63`); зонд `hf_v2_probe` у `core3` довів, що висока PPL властива самому HF `bf16` чекпоінту на сирій прозі (EN `133.64`, UK `1752.30`), а не GGUF. Скори `lapa-v0.1.2-instruct` виключено назавжди; заміну `lapa-12b-pt` буде внесено поправкою A3 |
+| Блок 5: фаза (а), Spectra (`TriLM`/`FloatLM` 1.5B, 2.4B; CUDA + CPU `TQ2_0`) + `EuroLLM-9B-Instruct` + `Qwen3-nobos` | **CUDA завершено (`core3`); CPU `TQ2_0` виконується** | `core3` (1.443 GPU-год): усі 6 CUDA-моделі пройшли V1 (`32/32`) та V2-lite (`CUDA0`, `max_abs_dlp=0.0`); `spectra-tq` v3 (CPU `TQ2_0`/`Q8_0`) виконується |
 | Блок 6: фаза (в), багатомовний зріз `flores11` (6 мов, Q8_0) | очікує | T4×2 |
 | Блок 7: фаза (б), краї ваг (`F16` `split_mode=layer` і `Q3_K_M`) | очікує | T4×2 |
 | Блок 8: попередній прогін E11 та фіналізація | очікує | із позначкою «неповні дані» |
@@ -56,28 +56,45 @@
   - `mamaylm-gemma-3-12b-it-v1.0` (`INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v1.0`): V1 `32/32` (`n_vocab=262208`, `detok_raw=32/32`, `tokenize=32/32`). V2-lite `Q8_0`: `passed=True`, EN PPL `14.63`, UK PPL `7.15`, `max_abs_dlp=0.0`, `kv=['CUDA0']`, `splits=[2]`. V2-lite `Q4_K_M`: `passed=True`, EN PPL `14.79`, UK PPL `7.26`, `max_abs_dlp=0.0`.
   - *(Примітка до логів `core2`: `fa_enabled_count=7` замість `8` у JSON є суто наслідком обрізання `trim_log` на 500 рядках через 48 шарів Gemma-3; в усіх 8/8 score-файлах заголовок фіксує `fa=1`. У `kaggle_survey_run.py` ліміт `trim_log` збільшено до 1500 рядків.)*
 - **Не пройшов V2-lite (скори НЕ прийнято, збережено лише `validation/` для аудиту):**
-  - `lapa-v0.1.2-instruct` (`lapa-llm/lapa-v0.1.2-instruct`): V1 `detok_raw=32/32` і `ids_eq=32/32` (`v1_passed=True`, при `llama_tokenize` EN `32/32`, UK `0/32`), але V2-lite **FAILED**: `Q8_0` EN PPL `75.56` (> 50), UK PPL `779.63` (> 500); `Q4_K_M` EN PPL `70.86`, UK PPL `936.24` (`CUDA0`, `splits=[2]`, `max_abs_dlp=0.0`). Для діагностики (`f16` GGUF overflow чи поведінка самої HF-моделі) до `core3` додано `hf_v2_probe` на `lapa-llm/lapa-v0.1.2-instruct`.
+  - `lapa-v0.1.2-instruct` (`lapa-llm/lapa-v0.1.2-instruct`): V1 `detok_raw=32/32` і `ids_eq=32/32` (`v1_passed=True`, при `llama_tokenize` EN `32/32`, UK `0/32`), але V2-lite **FAILED**: `Q8_0` EN PPL `75.56` (> 50), UK PPL `779.63` (> 500); `Q4_K_M` EN PPL `70.86`, UK PPL `936.24` (`CUDA0`, `splits=[2]`, `max_abs_dlp=0.0`).
+  - **Діагностика `hf_v2_probe_lapa-v0.1.2-instruct.json` (виконано в `core3`, вікна 0–1):** нативний HF PyTorch `bfloat16` (`AutoModelForImageTextToText`, `hf_revision=10116908ee519a816cfcb4b4e90668ba8e0710a8`) на тих самих ids дає **EN PPL = `133.64`** (`nll=1590.93`, 325 ток), **UK PPL = `1752.30`** (`nll=2658.85`, 356 ток; win 0 `487.65`, win 1 `6120.24`), що майже тотожно з `llama.cpp` `bf16→Q8_0` CUDA (`130.78` / `1723.78`, `f16/f16`) та CPU (`132.84` / `1742.98`). Отже, аномальна перплексія властива самому SFT-чекпоінту на сирій не-чатній прозі, а не конвертації/рушію. Скори виключено назавжди.
+
+### `catdlia/tenzo-survey-core3` (T4×2, 5193.8 с = 1.4427 GPU-сеансових год, коміт `fffdeb5`)
+
+Усі 6 моделей пройшли V1 (`32/32`, `ids_file_equals_hf_encode=32/32`, `detok_raw_exact=32/32`, `tokenize_equal_windows=32/32`) та V2-lite (`CUDA0`, `splits=[2]`, `max_abs_dlp=0.0`):
+- `qwen3-8b-base-nobos` (`Qwen/Qwen3-8B-Base`, `49e3418fbbbc`, `bos=-1`): V2-lite `Q8_0` EN PPL `15.71` (`nll=16310.8`, 5922 ток), UK PPL `4.45` (`nll=22473.3`, 15057 ток); `Q4_K_M` EN `16.23`, UK `4.54` (`fa=8`).
+- `eurollm-9b-instruct` (`adamo1139/EuroLLM-9B-Instruct-ungated`, `0143ff1d1114`, дзеркало `utter-project/EuroLLM-9B-Instruct`, 4/4 LFS SHA-256 пройшли): V2-lite `Q8_0` EN PPL `14.16` (`nll=16718.5`, 6308 ток), UK PPL `8.86` (`nll=20318.6`, 9312 ток); `Q4_K_M` EN `14.69`, UK `9.13` (`fa=8`).
+- `spectra-trilm-1.5b` (`SpectraSuite/TriLM_1.5B_Unpacked`, `444d5b303d78`, `bos=0`): `F16` EN `21.78` / UK `5.59` (`fa=4`), `Q8_0` EN `21.77` / UK `5.59` (`fa=8`), `Q4_K_M` EN `21.80` / UK `5.59` (`fa=8`), `Q3_K_M` EN `22.03` / UK `5.71` (`fa=4`).
+- `spectra-floatlm-1.5b` (`SpectraSuite/FloatLM_1.5B`, `54b6956ab3c2`, `bos=0`): `F16` EN `19.53` / UK `4.89` (`fa=4`), `Q8_0` EN `19.53` / UK `4.89` (`fa=8`), `Q4_K_M` EN `19.84` / UK `5.07` (`fa=8`), `Q3_K_M` EN `20.82` / UK `5.50` (`fa=4`).
+- `spectra-trilm-2.4b` (`SpectraSuite/TriLM_2.4B_Unpacked`, `f7f052385550`, `bos=0`): `F16` EN `20.00` / UK `4.91` (`fa=4`), `Q8_0` EN `20.00` / UK `4.91` (`fa=8`), `Q4_K_M` EN `20.02` / UK `4.92` (`fa=8`), `Q3_K_M` EN `20.21` / UK `4.99` (`fa=4`).
+- `spectra-floatlm-2.4b` (`SpectraSuite/FloatLM_2.4B`, `6107a85d9bc1`, `bos=0`): `F16` EN `17.91` / UK `4.54` (`fa=4`), `Q8_0` EN `17.90` / UK `4.54` (`fa=8`), `Q4_K_M` EN `18.18` / UK `4.66` (`fa=8`), `Q3_K_M` EN `18.81` / UK `4.94` (`fa=4`).
 
 ## 3. Таблиця та вердикти P12a–P12f
 
-Повна таблиця (наразі 96 рядків, 12 прогонів): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png).
+Повна таблиця (наразі 224 рядки, 32 прогони): [table_survey.md](table_survey.md) · CSV: [table_survey.csv](table_survey.csv) · Рисунок: [fig_survey_R_vs_rel_en.png](fig_survey_R_vs_rel_en.png).
 
-Попередні часткові вердикти (неповна вибірка — доповниться після `core3`, `spectra-tq`, `ml*`, `edge*`):
-- **P12a (QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):**
+Попередні часткові вердикти (неповна вибірка — доповниться після `spectra-tq`, `ml*`, `edge*`):
+- **P12a (QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):** усі 4 доступні QK-norm моделі (`+` контроль `qwen3-8b-base`) мають вердикт **`confirmed`** (`rel_EN < 5%`):
   - `gemma-3-12b-it`: `q4_0/f16` `rel_EN = -0.38% [-0.60, -0.16]`, `q4_0/q4_0` `-0.27% [-0.52, -0.01]` → `confirmed`.
   - `mamaylm-gemma-3-12b-it-v1.0`: `q4_0/f16` `rel_EN = -0.08% [-0.30, +0.14]`, `q4_0/q4_0` `+0.06% [-0.14, +0.26]` → `confirmed`.
   - `olmo-2-1124-7b`: `q4_0/f16` `rel_EN = +0.07% [-0.08, +0.22]`, `q4_0/q4_0` `+0.24% [+0.05, +0.44]` → `confirmed`.
-  - `qwen3-8b-base` (`bos=151643`): `q4_0/f16` `rel_EN = +0.67% [-0.31, +1.67]`, `q4_0/q4_0` `+0.05% [-0.66, +0.73]` → `confirmed` (додатковий чистий прогін `qwen3-8b-base-nobos` у `core3`).
-- **P12b (без bias, без QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):**
+  - `qwen3-8b-base-nobos` (`bos=-1`, чистий прогін): `q4_0/f16` `rel_EN = +0.56% [-0.03, +1.21]`, `q4_0/q4_0` `+0.55% [+0.04, +1.09]` → `confirmed` (`R(q4_0/q4_0) = +1.17 [+0.46, +1.92]` pp, `f16/q4_0` EN `+0.11%` / UK `+0.15%`, `R = +0.04` pp — артефакт `-0.52%` повністю зник).
+  - `qwen3-8b-base` (`bos=151643`): `q4_0/f16` `rel_EN = +0.67% [-0.31, +1.67]`, `q4_0/q4_0` `+0.05% [-0.66, +0.73]` → `confirmed`.
+- **P12b (без bias, без QK-norm, `Q8_0`, FLORES-32, K=`q4_0`):** усі 3 моделі **`confirmed`**:
   - `llama-3.1-8b`: `q4_0/f16` `rel_EN = +0.19% [-0.01, +0.39]`, `q4_0/q4_0` `+0.26% [+0.04, +0.48]` → `confirmed`.
   - `mistral-7b-v0.3`: `q4_0/f16` `rel_EN = +0.09% [-0.03, +0.22]`, `q4_0/q4_0` `+0.20% [+0.03, +0.37]` → `confirmed`.
-- **P12c (`q8_0/q8_0`):** `gemma-3-12b-it` `R = +0.03 [-0.07, +0.13]` pp (`confirmed`), `mamaylm-gemma-3-12b-it-v1.0` `-0.03 [-0.08, +0.02]` pp (`confirmed`), `llama-3.1-8b` `-0.07 [-0.15, -0.00]` pp (`confirmed`), `mistral-7b-v0.3` `+0.04 [-0.01, +0.08]` pp (`confirmed`), `olmo-2-1124-7b` `+0.00 [-0.04, +0.05]` pp (`confirmed`), `qwen3-8b-base` `-0.17 [-0.48, +0.08]` pp (`inconclusive`).
-- **P12d (`rel_EN >= 1%`):** 3 клітинки (`qwen3-8b-base` у `q4_k_m`): `q4_0/q4_0` `rel_EN=+1.38%`, `R=+1.07 [-0.42, +2.63]` pp (`inconclusive`), `q4_0/f16` `+0.78 [-0.49, +2.15]` pp (`inconclusive`), `q4_0/q8_0` `+0.97 [-0.22, +2.31]` pp (`inconclusive`).
-- **P12e (ваги × кеш, `q4_0/q4_0`):** усі 6 моделей `inconclusive` (`ΔR`: `gemma-3` `+0.43 [-0.13, +0.99]`, `mamaylm` `-0.17 [-0.54, +0.20]`, `llama-3.1` `+0.13 [-0.19, +0.45]`, `mistral` `+0.10 [-0.11, +0.33]`, `olmo-2` `+0.06 [-0.22, +0.33]`, `qwen3` `-0.43 [-1.86, +0.98]`).
-- **Трійка Gemma-3-12B (описово, `q4_0/q4_0`, шкода ≈ 0; Lapa очікує діагностики):**
+  - `eurollm-9b-instruct`: `q4_0/f16` `rel_EN = +0.12% [-0.01, +0.27]`, `q4_0/q4_0` `+0.17% [+0.03, +0.31]` → `confirmed`.
+- **P12c (`q8_0/q8_0`):** 11/12 прогонів **`confirmed`** (усі в межах `[-0.2, +0.2]` pp: `eurollm-9b` `-0.04 [-0.08, -0.00]`, `gemma-3` `+0.03 [-0.07, +0.13]`, `llama-3.1` `-0.07 [-0.15, -0.00]`, `mamaylm` `-0.03 [-0.08, +0.02]`, `mistral` `+0.04 [-0.01, +0.08]`, `olmo-2` `+0.00 [-0.04, +0.05]`, `qwen3-nobos` `-0.05 [-0.18, +0.06]`, Spectra 1.5B/2.4B TriLM/FloatLM у межах `[-0.08, +0.06]`); лише артефактний `qwen3-8b-base` (`bos=151643`) `inconclusive` (`-0.17 [-0.48, +0.08]`).
+- **P12d (`rel_EN >= 1%`):** 5 клітинок (лише `Qwen3` у `Q4_K_M`, усі інші моделі на `Q8_0`/`Q4_K_M` мають `rel_EN < 1%`): `qwen3-8b-base-nobos` `q4_0/q4_0` (`rel_EN=+1.13%`, `R=+0.03 [-1.13, +1.13]`), `q4_0/q8_0` (`rel_EN=+1.04%`, `R=+0.09 [-0.98, +1.09]`) та 3 клітинки `qwen3-8b-base` — усі 5 `inconclusive`.
+- **P12e (ваги × кеш, `q4_0/q4_0`):** 10/11 пар `inconclusive` (малі ΔR біля 0: `eurollm-9b` `-0.15`, `gemma-3` `+0.43`, `llama-3.1` `+0.13`, `mamaylm` `-0.17`, `mistral` `+0.10`, `olmo-2` `+0.06`, `spectra-*` `[-0.05, +0.08]`), `qwen3-8b-base-nobos` **`refuted`** (`R(Q8_0)=+1.17` pp, `R(Q4_K_M)=+0.03` pp, `ΔR = -1.14 [-2.03, -0.33]` pp). На Spectra `Q3_K_M` проти `Q8_0`: `FloatLM` дає більший розрив (`1.5B` `R=+0.73` pp vs `+0.50`, `2.4B` `+0.48` vs `+0.39`), тоді як `TriLM` залишається близько нуля (`1.5B` `+0.02`, `2.4B` `+0.08`).
+- **P12f (Spectra `TriLM` vs `FloatLM` під `q4_0/q4_0`):** CUDA-пари (обидві у `Q8_0`, обидві визначені, `rel_EN < 0.3%` — малий знаменник) **`inconclusive`**:
+  - `spectra_1.5b_cuda_q8`: `ratio_lt4(TriLM) = 1.99 [1.00, 6.16]`, `FloatLM = 1.42 [1.09, 1.94]`, `Δ = +0.57 [-0.49, +4.64]` (`inconclusive`).
+  - `spectra_2.4b_cuda_q8`: `ratio_lt4(TriLM) = 1.11 [0.56, 2.45]`, `FloatLM = 1.61 [1.14, 2.58]`, `Δ = -0.50 [-1.61, +0.82]` (`inconclusive`).
+  - CPU `TQ2_0` та `Q8_0` пари очікують завершення `spectra-tq` v3.
+- **Трійка Gemma-3-12B (описово, `q4_0/q4_0`, шкода ≈ 0; `lapa-v0.1.2-instruct` виключено, заміна `lapa-12b-pt` піде в `ml2`):**
   - `gemma-3-12b-it` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.273`, `rel_EN=-0.27%`, `rel_UK=-0.51%`, `R=-0.24 [-0.67, +0.23]` pp; (`Q4_K_M`: `R=+0.19 [-0.16, +0.55]` pp).
   - `mamaylm-gemma-3-12b-it-v1.0` (`Q8_0`): `φ_UK=1.641`, `κ_UK=1.203`, `rel_EN=+0.06%`, `rel_UK=+0.45%`, `R=+0.39 [+0.14, +0.66]` pp; (`Q4_K_M`: `R=+0.22 [-0.04, +0.48]` pp).
-- **Стійкість (stability_checks):** 3/3 клітинки з `rel_EN >= 1%` мають `R > 0` (`n_R_ci_gt_0 = 0`, `n_R_ci_lt_0 = 0`).
+- **Стійкість (stability_checks):** 5/5 клітинок з `rel_EN >= 1%` мають `R > 0` (`n_R_ci_gt_0 = 0`, `n_R_ci_lt_0 = 0`).
 
 ## 4. Витрата GPU/TPU-годин
 
@@ -86,11 +103,11 @@
 | `catdlia/tenzo-survey-core1` | CUDA T4×2 | завершено (3/4; GPU1 pre-A1 V1) | 4387.9 с | 1.22 | 0.00 |
 | `catdlia/tenzo-survey-core1b` | CUDA T4×2 | завершено (`llama-3.1-8b` + `hf_v2_probe`) | 2070.7 с | 0.58 | 0.00 |
 | `catdlia/tenzo-survey-core2` | CUDA T4×2 | завершено (`gemma-3`, `mamaylm`; `lapa` V2-fail) | 6463.5 с | 1.80 | 0.00 |
-| `catdlia/tenzo-survey-core3` | CUDA T4×2 | запускається (`Spectra`+`EuroLLM`+`Qwen3-nobos`+Lapa probe) | — | — | 0.00 |
+| `catdlia/tenzo-survey-core3` | CUDA T4×2 | завершено (`Spectra`+`EuroLLM`+`Qwen3-nobos`+Lapa probe) | 5193.8 с | 1.44 | 0.00 |
 | `catdlia/tenzo-survey-spectra-tq` v3 | CPU | виконується | — | 0.00 | 0.00 |
 | `catdlia/tenzo-survey-tpu-probe` | TPU v5e-8 | у черзі з 20:20 EET | — | 0.00 | 0.00 |
 
-**Разом використано:** 3.59 / 15.00 GPU-год, 0.00 / 1.00 TPU-год.
+**Разом використано:** 5.03 / 15.00 GPU-год (`5.0322`), 0.00 / 1.00 TPU-год.
 
 ## 5. Decision log
 
@@ -99,7 +116,7 @@
 3. Ревізії, розміри й хеші всіх шардів та GGUF фіксуватимуться у `meta.json` і цьому звіті після кожного ядра.
 4. **Поправка A1 (`4fd37ba`, до даних `spectra-tq` v3 і `core1b`):** у `llama.cpp v1.2.0` (`src/llama-vocab.cpp`) BPE-словники (`gpt-2`/`default`, `llama3`, `olmo`) типово вмикають `clean_spaces=true`, що видаляє пробіл перед `[?!.,]` у `llama_detokenize()` (вікно 5 EN/UK у FLORES-32 містить `" ."`), хоча `llama_tokenize()` і таблиця токенів 32/32 збігаються з HF. Додано режим `--mode detok_raw` (`llama_token_to_piece` без `clean_spaces`) у `llamacpp_tok_survey.cpp` та `survey_v1_tokens.py`.
 5. **Діагностичний прапорець і поправка A2 (до даних `qwen3-8b-base-nobos`, `ml1`, `edge1`):** `hf_v2_probe` підтвердив точну відповідність `llama.cpp` до HF PyTorch `bfloat16` (`ratio = 0.994–1.007` із BOS і `0.998–1.000` без BOS) та довів, що артефакт EN PPL=`30.71` спричинений саме примусовим префіксом `<|endoftext|>` (`151643`, попри `add_bos_token=false`). Збережено `qwen3-8b-base` (`core1`), а для чистої оцінки додано `qwen3-8b-base-nobos` (`bos=-1`) у `core3`, `ml1` та `edge1`.
-6. **Відмова V2-lite на `lapa-v0.1.2-instruct` (`core2`):** попри успішний V1 (`detok_raw=32/32`), модель видала EN PPL=`75.56` і UK PPL=`779.63` (скори виключено з корпусу). До `core3` додано `hf_v2_probe` (через `AutoModelForImageTextToText` та `--outtype bf16`) для з'ясування причини перед рішенням щодо `lapa` / `lapa-12b-pt` у Блоках 6–7; також ліміт `trim_log` піднято з 500 до 1500 рядків для 48-шарових моделей.
+6. **Відмова V2-lite на `lapa-v0.1.2-instruct` (`core2`) та верифікація на HF (`core3`):** попри успішний V1 (`detok_raw=32/32`), модель видала EN PPL=`75.56` і UK PPL=`779.63` (скори виключено з корпусу). Зонд `hf_v2_probe_lapa-v0.1.2-instruct.json` (через `AutoModelForImageTextToText` у нативному HF PyTorch `bf16` проти `--outtype bf16` `llama.cpp`) підтвердив тотожні значення на вікнах 0–1 (HF `bf16` EN `133.64` / UK `1752.30` проти `llama.cpp` CUDA `130.78` / `1723.78`), довівши, що це властивість самого інструктивного чекпоінта на неформатованій прозі; тому в наступному коміті буде зареєстровано заміну `lapa-llm/lapa-12b-pt` (базова модель із тим самим SHA-256 токенізатора). Також ліміт `trim_log` піднято з 500 до 1500 рядків для 48-шарових моделей.
 
 ## 6. Що не можна заявляти
 

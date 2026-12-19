@@ -1,0 +1,4 @@
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_quant_survey] /tmp/gguf/eurollm-9b-instruct-f16.gguf -> /tmp/gguf/eurollm-9b-instruct-q8_0.gguf (Q8_0, threads=4)
