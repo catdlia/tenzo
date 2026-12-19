@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""E13-L (results/2026-12-19_e13_large/PLAN_E13L.md): the table of section 6 of the E13 plan (commit 142bf18 of claude/2026-12-20-e13) for the set L,
+from score files. No model is run. Committed before the data of E13-L.
+
+One row per (model, weights, device, rot, K, V, language). Cells come from three trees (the `source` column says which):
+  e13l  results/2026-12-19_e13_large/scores/e13l/<model>.cuda-a100[-rotoff].q8_0/<k>_<v>_<lang>.txt     (E13-L, 14 languages)
+  c5    results/2026-12-19_realkv_large/scores/flores32/<model>.cuda-a100.q8_0/...                     (C5, rot on, EN and UK)
+  c5b   results/2026-12-19_realkv_large/rotoff/scores/flores32/<model>.cuda-a100-rotoff.q8_0/...       (C5-B, rot off, EN and UK)
+A reused cell is taken only if its header has the same ids hash as the E13-L ids file of that language, 32 windows, the pinned llama.cpp commit and the
+same backend label; otherwise the script stops. Metrics (E13 plan section 5): pooled over windows,
+  rel   = 100 * sum(NLL_c - NLL_base) / sum(NLL_base)                       [% of the model's own f16/f16 NLL, same device and weights]
+  dnll_char = sum(NLL_c - NLL_base) / (number of Unicode characters of the scored text of the windows)   [nat/char]
+  R     = rel_L - rel_EN (percentage points; same model, rot, K, V)
+95% intervals: percentile of 10 000 paired bootstrap resamples of window indices, seed 0, one index set for every cell (as T53's analysis).
+f16/f16 has no rotation: one row per language with rot = na and rel = dnll_char = R = 0. bytes_per_token = n_layer*n_kv_head*head_dim*(bK+bV)/8.
+Also writes `kv_bytes_check.csv` (formula against the `KV buffer size` of the llama.cpp log) and `reuse_check.json`.
+
+    e13_large_table.py [--run results/2026-12-19_e13_large] [--c5 results/2026-12-19_realkv_large]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import pathlib
+import re
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LANGS = dict(en="eng_Latn", de="deu_Latn", uk="ukr_Cyrl", bg="bul_Cyrl", pl="pol_Latn", cs="ces_Latn", tr="tur_Latn", el="ell_Grek",
+             fr="fra_Latn", kk="kaz_Cyrl", fi="fin_Latn", ka="kat_Geor", ar="arb_Arab", hi="hin_Deva", zh="zho_Hans", ja="jpn_Jpan")
+REUSE = ("en", "uk")
+BITS = {"f16": 16.0, "q8_0": 8.5, "q5_1": 6.0, "q4_0": 4.5}
+GRID_C = [("f16", "f16"), ("q8_0", "q8_0"), ("q8_0", "q4_0"), ("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q4_0")]
+MODELS = {   # family, hf_repo, hf_revision (sources.json of C5), K elements per token = n_layer * n_kv_head * head_dim (config.json)
+    "qwen2.5-14b": dict(family="qwen", elems=48 * 8 * 128), "qwen2.5-32b": dict(family="qwen", elems=64 * 8 * 128),
+    "gemma-2-27b-it": dict(family="gemma2", elems=46 * 16 * 128)}
+BOOT, NW = 10000, 32
+COMMIT = "7b923e60af99239b876f33c192b736623ab573cf"
+DEVICE = "A100-SXM4-40GB"
+
+
+def read_scores(p: pathlib.Path) -> dict[int, np.ndarray]:
+    out, cur, n = {}, None, None
+    for line in open(p):
+        if line.startswith("w "):
+            _, i, n_, _s = line.split()
+            cur, n = int(i), int(n_)
+        elif line.startswith("lp ") and cur is not None:
+            lp = np.array(line.split()[1:], dtype=np.float64)
+            assert len(lp) == n, (p, cur, len(lp), n)
+            out[cur] = lp
+    return out
+
+
+def header(p: pathlib.Path) -> dict:
+    first = open(p, encoding="utf-8").readline()
+    return {m.group(1): m.group(2).strip('"') for m in re.finditer(r'(\w+)=("[^"]*"|\S+)', first.lstrip("# "))}
+
+
+def ci(x):
+    x = x[np.isfinite(x)]
+    return float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))
+
+
+class Cell:
+    """The per-window sums of one (model, rot, K, V, language) cell against the base f16/f16 of the same language and device."""
+
+    def __init__(self, base, sch, chars):
+        ws = sorted(base)
+        assert ws == list(range(NW)) and sorted(sch) == ws, "incomplete windows"
+        self.B = np.array([-base[w].sum() for w in ws])
+        self.D = np.array([base[w].sum() - sch[w].sum() for w in ws])
+        self.N = np.array([len(base[w]) for w in ws], dtype=float)
+        assert all(len(base[w]) == len(sch[w]) for w in ws)
+        self.chars = np.asarray(chars, dtype=float)
+
+
+def boot_sum(v, idx):
+    return v[idx].sum(axis=1)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", default=str(ROOT / "results/2026-12-19_e13_large"))
+    ap.add_argument("--c5", default=str(ROOT / "results/2026-12-19_realkv_large"))
+    a = ap.parse_args()
+    run, c5 = pathlib.Path(a.run), pathlib.Path(a.c5)
+    idx = np.random.default_rng(0).integers(0, NW, size=(BOOT, NW))
+    sources = json.loads((c5 / "sources.json").read_text())["models"]
+    v2s = json.loads((c5 / "validation" / "v2_status.json").read_text())
+    rows, reuse, kvchk = [], {}, []
+    for model, mm in MODELS.items():
+        fam = mm["family"]
+        ids_meta = json.loads((run / "ids" / f"meta_e13l_{fam}.json").read_text())
+        ids_sha = {lg: hashlib.sha256((run / "ids" / f"e13l_{fam}_{lg}.ids").read_bytes()).hexdigest() for lg in LANGS}
+        trees = {("on", "e13l"): run / "scores" / "e13l" / f"{model}.cuda-a100.q8_0", ("off", "e13l"): run / "scores" / "e13l" / f"{model}.cuda-a100-rotoff.q8_0",
+                 ("on", "c5"): c5 / "scores" / "flores32" / f"{model}.cuda-a100.q8_0", ("off", "c5b"): c5 / "rotoff" / "scores" / "flores32" / f"{model}.cuda-a100-rotoff.q8_0"}
+        if not trees[("on", "e13l")].exists():
+            continue
+        v1p = run / "validation" / model / "v1_e13l.json"
+        v1 = json.loads(v1p.read_text())["langs"] if v1p.exists() else {}
+        v2 = v2s.get(f"{model}.cuda-a100.q8_0", {}).get("status", "not_checked")
+        v2lite = f"inherited: C5 V2 legacy {v2}" + (" (flores11 EN/BG; not run on the E13 windows)" if fam == "gemma2" else " (flores32 EN/UK windows of T53)")
+
+        def cell_file(lang, rot, k, v):
+            """(path, source) of a score file; EN and UK come from C5 / C5-B."""
+            if lang in REUSE:
+                src, d = ("c5", trees[("on", "c5")]) if (rot == "on" or rot == "na") else ("c5b", trees[("off", "c5b")])
+            else:
+                src, d = "e13l", trees[("on", "e13l")] if rot in ("on", "na") else trees[("off", "e13l")]
+            return d / f"{k}_{v}_{lang}.txt", src
+
+        def check(path, src, lang, rot):
+            h = header(path)
+            want_backend = "cuda-a100-rotoff" if rot == "off" else "cuda-a100"
+            ok = (h.get("backend") == want_backend and h.get("commit") == COMMIT and int(h.get("windows", -1)) == NW and h.get("wtype") == "Q8_0"
+                  and h.get("ids_sha256") == ids_sha[lang][:16])
+            reuse.setdefault(model, {})[f"{src}/{rot}/{path.name}"] = dict(ok=ok, backend=h.get("backend"), ids_sha256=h.get("ids_sha256"), expected=ids_sha[lang][:16])
+            assert ok, f"{path}: header does not match the E13-L ids / pins: {h}"
+
+        for lang, code in LANGS.items():
+            lm = ids_meta["languages"][lang]
+            chars = [w["chars"] for w in lm["window"]]
+            vv = v1.get(lang)
+            v1_ok = bool(vv) and vv["windows"] == NW and vv["ids_file_equals_hf_encode"] == NW and vv["tokenize_equal_windows"] == NW and \
+                (vv["detok_exact"] == NW or vv["detok_equal_after_one_leading_space"] == NW)
+            if not v1_ok:
+                continue   # E13 plan section 3: a (model, language) pair that does not pass V1 has no rows
+            bpath, bsrc = cell_file(lang, "na", "f16", "f16")
+            if not bpath.exists():
+                continue
+            check(bpath, bsrc, lang, "na")
+            base = read_scores(bpath)
+            cfgs = [("na", "f16", "f16")] + [(rot, k, v) for rot in ("on", "off") for k, v in GRID_C if (k, v) != ("f16", "f16")]
+            for rot, k, v in cfgs:
+                path, src = cell_file(lang, rot, k, v)
+                en_path, _ = cell_file("en", rot, k, v)
+                if not path.exists() or not en_path.exists():
+                    continue
+                if (rot, k, v) != ("na", "f16", "f16"):
+                    check(path, src, lang, rot)
+                    check(en_path, "c5" if rot != "off" else "c5b", "en", rot)
+                bits = BITS[k] + BITS[v]
+                en_chars = [w["chars"] for w in ids_meta["languages"]["en"]["window"]]
+                bpath_en, bsrc_en = cell_file("en", "na", "f16", "f16")
+                cl = Cell(base, read_scores(path) if (rot, k, v) != ("na", "f16", "f16") else base, chars)
+                ce = Cell(read_scores(bpath_en), read_scores(en_path) if (rot, k, v) != ("na", "f16", "f16") else read_scores(bpath_en), en_chars)
+                relb = lambda c: 100 * boot_sum(c.D, idx) / boot_sum(c.B, idx)   # noqa: E731
+                rel, rel_en = 100 * cl.D.sum() / cl.B.sum(), 100 * ce.D.sum() / ce.B.sum()
+                rb, rb_en = relb(cl), relb(ce)
+                db = boot_sum(cl.D, idx) / boot_sum(cl.chars, idx)
+                dn = cl.D.sum() / cl.chars.sum()
+                R, Rb = rel - rel_en, rb - rb_en
+                z = (rot, k, v) == ("na", "f16", "f16")
+                row = dict(source=src, model=model, hf_repo=sources[model]["repo"], hf_revision=sources[model]["revision"], weights="Q8_0", device=DEVICE,
+                           engine_commit=COMMIT[:7], rot=rot, K=k, V=v, lang=code, n_windows=NW, n_tokens=int(cl.N.sum()), n_chars=int(cl.chars.sum()),
+                           nll_base=cl.B.sum() / cl.N.sum(), nll=(cl.B.sum() + cl.D.sum()) / cl.N.sum(),
+                           rel=0.0 if z else rel, rel_lo=0.0 if z else ci(rb)[0], rel_hi=0.0 if z else ci(rb)[1],
+                           dnll_char=0.0 if z else dn, dnll_char_lo=0.0 if z else ci(db)[0], dnll_char_hi=0.0 if z else ci(db)[1],
+                           R=0.0 if z else R, R_lo=0.0 if z else ci(Rb)[0], R_hi=0.0 if z else ci(Rb)[1],
+                           bytes_per_token=mm["elems"] * bits / 8, v1="pass", v2lite=v2lite)
+                rows.append(row)
+        # KV bytes of the formula against the llama.cpp log (one line per context: `KV buffer size` then the scorer's own line with the K/V pair)
+        logs = [c5 / "scores" / "flores32" / f"{model}.cuda-a100.q8_0" / "run.log", c5 / "rotoff" / "scores" / "flores32" / f"{model}.cuda-a100-rotoff.q8_0" / "run.log"]
+        logs += [run / "validation" / model / f"e13l_{t}_{r}.raw.log" for t in ("main", "extended", "japanese") for r in ("on", "off")]
+        for logp in logs:
+            if not logp.exists():
+                continue
+            buf = None
+            for line in logp.read_text(errors="replace").splitlines():
+                m = re.search(r"KV buffer size =\s*([\d.]+) MiB", line)
+                if m:
+                    buf = float(m.group(1))
+                m2 = re.search(r"\[llamacpp_score\] (\w+)/(\w+) graph_splits", line)
+                if m2 and buf is not None:
+                    k, v = m2.group(1), m2.group(2)
+                    formula = mm["elems"] * (BITS[k] + BITS[v]) / 8 * 512 / 2 ** 20
+                    kvchk.append(dict(model=model, log=logp.name if logp.name != "run.log" else logp.parent.name, K=k, V=v, log_mib=buf,
+                                      formula_mib=round(formula, 3), match=abs(buf - formula) < 0.01 * max(formula, 1) + 0.02))
+                    buf = None
+    if rows:
+        run.mkdir(parents=True, exist_ok=True)
+        with open(run / "table_e13_large.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    (run / "reuse_check.json").write_text(json.dumps(reuse, indent=1) + "\n")
+    if kvchk:
+        with open(run / "kv_bytes_check.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(kvchk[0]))
+            w.writeheader()
+            w.writerows(kvchk)
+    print(len(rows), "rows;", len(kvchk), "kv-bytes lines;", sum(1 for k in kvchk if k["match"]), "match")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

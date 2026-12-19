@@ -8,6 +8,7 @@ background by this same file (STAGE=bg_*) and polled with STAGE=poll.
 
 STAGE:
   setup     clone T53 at its pin and this branch at OWN_COMMIT, clone llama.cpp at the pinned commit, pip, GPU check (EXPECT_GPU)
+  own       OWN_COMMIT=...: fetch and check out another commit of this branch (e.g. the one with the ids of E13-L)
   build     start the CUDA build (sm_80, flash-attention kernels of the 7 pre-registered K/V pairs) in the background
   dl        MODEL=...: download the pinned revision and verify sha256 of every shard (background)
   proc      MODEL=...: convert to Q8_0, V1, V4, grid, V2, clean up (background); needs `dl` and `build` finished
@@ -16,6 +17,8 @@ STAGE:
   smoke_on  (SMOKE=1) MODEL=smoke is a tiny model: the same code path on a CPU VM, to find bugs before the GPU is paid for
 ROT=off (proc, pack; Amendment C5-A1): the same grid with LLAMA_ATTN_ROT_DISABLE=1, backend label `cuda-a100-rotoff`, result directory
   `<model>-rotoff`; V2 and V4 are not repeated (they use f16/f16, where no rotation is applied); the log must prove the switch.
+  e13l      MODEL=...: E13-L (results/2026-12-19_e13_large/PLAN_E13L.md): V1 on the 16 languages, then the grid C (rot on and off) on 14 languages, in three
+            language tiers; downloads and converts the model if its GGUF is not on the disk (background; needs `build` finished)
   KEEP_GGUF=1 keeps the Q8_0 file after the grid (default: deleted); KEEP_HF=1 keeps the safetensors (default with ROT=off: deleted after V1).
 DRY=1 only prints the commands.
 """
@@ -264,6 +267,61 @@ def offload_status(log):
     return dict(offloaded=[int(m[-1][0]), int(m[-1][1])] if m else None, all_on_gpu=bool(m) and m[-1][0] == m[-1][1])
 
 
+def trim_log_lean(path, head=100):
+    """Log of a long run: the first `head` lines that trim_log keeps (one context in full), then only the lines that matter for every context:
+    the scorer's own lines, the KV buffer sizes, the rotation lines, offload and errors."""
+    if not os.path.exists(path):
+        return
+    allv = open(path, errors="replace").read().splitlines()
+    pat = re.compile(r"\[llamacpp_score\]|KV buffer size|n_rot_k|n_rot_v|attention rotation|offloaded|error|ERROR|failed|out of memory")
+    first = [l for l in allv[:400] if re.search(r"ggml_cuda_init|Device \d|print_info: (arch|n_layer|n_head|n_embd_head_k|n_vocab)|llama_prepare", l)][:head]
+    open(path, "w").write("\n".join(first + [l for l in allv if pat.search(l)]) + "\n")
+
+
+# E13-L (PLAN_E13L.md): grid C of the E13 plan section 2, the languages of section 3, in tiers (cut order of section 10: main -> extended -> Japanese)
+E13L_FAMILY = {"qwen2.5-14b": "qwen", "qwen2.5-32b": "qwen", "gemma-2-27b-it": "gemma2"}
+E13L_TIERS = [("main", ["de", "bg", "pl", "cs", "tr", "el"]), ("extended", ["fr", "kk", "fi", "ka", "ar", "hi", "zh"]), ("japanese", ["ja"])]
+E13L_ALL_LANGS = ["en", "de", "uk", "bg", "pl", "cs", "tr", "el", "fr", "kk", "fi", "ka", "ar", "hi", "zh", "ja"]
+E13L_REUSE = ["en", "uk"]   # cells already scored in C5 / C5-B (the ids files are byte-identical to the T53 ones, checked in the table script)
+E13L_KV_ON = "f16/f16,q8_0/q8_0,q8_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q4_0"
+E13L_KV_OFF = "q8_0/q8_0,q8_0/q4_0,q4_0/f16,f16/q4_0,q4_0/q4_0"   # f16/f16 has no rotation: one row, rot = na
+
+
+def e13l_score_cmd(bin_dir, ids_dir, gguf, name, backend, out_dir, family, langs, kv, ngl, threads, max_windows=0):
+    cmd = [f"{bin_dir}/llamacpp_score", "--model", gguf, "--name", name, "--wtype", "Q8_0", "--backend", backend, "--out", out_dir, "--kv", kv,
+           "--threads", str(threads), "--n-gpu-layers", str(ngl)]
+    for lg in langs:
+        cmd += ["--ids", f"{lg}={ids_dir}/e13l_{family}_{lg}.ids"]
+    if max_windows:
+        cmd += ["--max-windows", str(max_windows)]
+    return cmd
+
+
+def run_e13l_calls(key, d, gguf, meta, save, bin_dir=None, ids_dir=None, backend_on=None, ngl=999, threads=4, max_windows=0, tiers=None, extra_env=None):
+    """The scoring calls of E13-L: for every tier, rot on (variable unset) and rot off (variable set), the raw log is parsed for the rotation state."""
+    bin_dir, family = bin_dir or BIN, E13L_FAMILY[key]
+    ids_dir = ids_dir or f"{OWN}/results/2026-12-19_e13_large/ids"
+    b_on, b_off = backend_on or BACKEND, (backend_on or BACKEND) + "-rotoff"
+    base_env = dict(LD_LIBRARY_PATH=f"{bin_dir}:{os.environ.get('LD_LIBRARY_PATH', '')}", **(extra_env or {}))
+    meta.setdefault("e13l_calls", {})
+    for tier, langs in (tiers or E13L_TIERS):
+        for rot, kv, backend, env in (("on", E13L_KV_ON, b_on, base_env), ("off", E13L_KV_OFF, b_off, dict(base_env, **ROT_ENV))):
+            tag = f"{tier}_{rot}"
+            gd = f"{d}/scores/e13l/{key}.{backend}.q8_0"
+            os.makedirs(gd, exist_ok=True)
+            log = f"{d}/validation/e13l_{tag}.raw.log"
+            t = time.time()
+            sh(e13l_score_cmd(bin_dir, ids_dir, gguf, key, backend, gd, family, langs, kv, ngl, threads, max_windows), log=log, env=env)
+            rr = rot_report(log)
+            ok = (rr["contexts_k"] > 0 and rr["n_rot_k"] == [0] and rr["n_rot_v"] == [0] and rr["force_disabled_lines"] > 0) if rot == "off" else \
+                 (rr["contexts_k"] > 0 and max(rr["n_rot_k"]) > 0 and rr["force_disabled_lines"] == 0)
+            meta["e13l_calls"][tag] = dict(langs=langs, kv=kv, backend=backend, seconds=round(time.time() - t, 1), rot=rr, rot_ok=ok,
+                                          offload=offload_status(log) if ngl else None)
+            trim_log_lean(log)
+            save()
+            assert ok, f"rotation state of the call {tag} is not the intended one: {rr}"
+
+
 def lp_lines(path):
     """{window: [lp...]} of a score file (the `w` line carries the timing, which is not compared)."""
     res, cur = {}, None
@@ -403,7 +461,7 @@ def run_proc(key):
             else:
                 sh(score_cmd(gguf, name, backend, gd, c, KV, 999, 4), log=f"{gd}/run.log", env=envg)
             rr = rot_report(f"{gd}/run.log") if ROTOFF else None   # from the RAW log, before trimming
-            trim_log(f"{gd}/run.log")
+            (trim_log_lean if ROTOFF else trim_log)(f"{gd}/run.log")
             if ROTOFF:
                 ok = rr["contexts_k"] > 0 and rr["n_rot_k"] == [0] and rr["n_rot_v"] == [0] and rr["force_disabled_lines"] > 0
                 done(f"grid_{c['corpus']}", offload=offload_status(f"{gd}/run.log"), rot=rr, rot_ok=ok, **identity_f16(name, c, gd))
@@ -448,6 +506,79 @@ def run_proc(key):
         save()
 
 
+def run_e13l(key):
+    """E13-L, one model: GGUF (kept from C5-B, or downloaded and converted again), V1 on the 16 languages of its family, the grid C in tiers."""
+    m, name, family = MODELS[key], key, E13L_FAMILY[key]
+    d = f"{OUT}/{name}-e13l"
+    os.makedirs(f"{d}/validation", exist_ok=True)
+    hf, gguf = f"{HFD}/{name}", f"{GGD}/{name}-q8_0.gguf"
+    meta = dict(name=name, t53_commit=T53_COMMIT, llama_commit=LLAMA_COMMIT, own_commit=out("git", "-C", OWN, "rev-parse", "HEAD"), family=family,
+                gpu=out("nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"), steps={}, started=time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+                kv_on=E13L_KV_ON, kv_off=E13L_KV_OFF, tiers=E13L_TIERS)
+
+    def save():
+        json.dump(meta, open(f"{d}/meta.json", "w"), indent=1)
+
+    def step(label):
+        meta["steps"][label] = dict(t0=time.time())
+        say("STEP", label)
+        save()
+
+    def done(label, **kw):
+        s = meta["steps"][label]
+        s.update(seconds=round(time.time() - s.pop("t0"), 1), **kw)
+        save()
+
+    try:
+        if not os.path.exists(gguf):
+            if not glob.glob(f"{hf}/*.safetensors"):
+                step("download")
+                run_dl(key)
+                done("download")
+                if os.path.exists(f"{OUT}/{name}/download.json"):
+                    meta["download"] = json.load(open(f"{OUT}/{name}/download.json"))
+            step("convert")
+            sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", hf, "--outtype", "q8_0", "--outfile", gguf], log=f"{d}/validation/convert.log")
+            trim_log(f"{d}/validation/convert.log")
+            done("convert", gguf_bytes=os.path.getsize(gguf))
+            for f in glob.glob(f"{hf}/*.safetensors"):   # bf16 on the VM is deleted at once after its last use
+                os.remove(f)
+        sys.path.insert(0, f"{LL}/gguf-py")
+        from gguf import GGUFReader
+
+        sig = hashlib.sha256()
+        for t in GGUFReader(gguf).tensors:
+            sig.update(f"{t.name}|{t.tensor_type.name}|{list(map(int, t.shape))}\n".encode())
+        meta["tensor_signature_sha256"] = sig.hexdigest()
+        c5 = f"{OWN}/results/2026-12-19_realkv_large/meta/{name}.json"
+        if os.path.exists(c5):
+            ref = json.load(open(c5))["steps"]["convert"]["audit"]["tensor_signature_sha256"]
+            meta["tensor_signature_equal_c5"] = ref == meta["tensor_signature_sha256"]
+        step("v1")
+        o = f"{d}/validation/v1_e13l.json"
+        cmd = [sys.executable, f"{T53}/scripts/realkv_v1_tokens.py", "--gguf", gguf, "--tokenizer", f"{hf}/tokenizer.json", "--bos", str(m["bos"]),
+               "--tok-bin", f"{BIN}/llamacpp_tok", "--texts", f"{TEXTS}/e13l_texts_{family}.json", "--text-key", "{lang}_text",
+               "--hf-vocab-rows", str(m["vocab_rows"]), "--scratch", f"/tmp/v1_e13l_{name}", "--out", o]
+        for lg in E13L_ALL_LANGS:
+            cmd += ["--ids", f"{lg}={OWN}/results/2026-12-19_e13_large/ids/e13l_{family}_{lg}.ids"]
+        rc = sh(cmd, log=f"{d}/validation/v1_e13l.log", env=dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}"), check=False)
+        done("v1", rc=rc)
+        assert rc == 0, "V1 failed on the E13-L windows: the model is not scored (PLAN_E13L.md)"
+        step("grid")
+        run_e13l_calls(key, d, gguf, meta, save)
+        done("grid")
+        meta["finished"] = True
+    except Exception:  # noqa: BLE001
+        meta["error"] = traceback.format_exc()[-3000:]
+        say("ERROR", meta["error"])
+        raise
+    finally:
+        if os.path.exists(gguf) and not (os.environ.get("KEEP_GGUF") == "1" and meta.get("finished")):
+            os.remove(gguf)
+        meta["ended"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+        save()
+
+
 # ------------------------------------------------------------------------------------------------ control stages
 def stage_poll():
     for log in sorted(glob.glob("/content/job_*.log")):
@@ -458,8 +589,15 @@ def stage_poll():
     sh("df -h /content | tail -1; free -g | sed -n 2p; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader", check=False)
 
 
+def stage_own():
+    """Move the checkout of this branch on the VM to OWN_COMMIT (a later commit: ids of E13-L, scripts) without touching anything else."""
+    sh(["git", "-C", OWN, "fetch", "-q", "origin", "claude/2026-12-19-colab"])
+    sh(["git", "-C", OWN, "checkout", "-q", os.environ["OWN_COMMIT"]])
+    print("own", out("git", "-C", OWN, "rev-parse", "HEAD"))
+
+
 def stage_pack():
-    key = os.environ["MODEL"] + ("-rotoff" if ROTOFF else "")
+    key = os.environ["MODEL"] + ("-rotoff" if ROTOFF else "") + ("-e13l" if os.environ.get("E13L") == "1" else "")
     z = f"/content/out_{key}.zip"
     sh(["zip", "-qr", z, key], cwd=OUT)
     if os.path.exists(f"{OUT}/build_meta.json"):
@@ -468,9 +606,10 @@ def stage_pack():
         print("sha256", sha256_file(z), os.path.getsize(z), "bytes")
 
 
-STAGES = dict(setup=stage_setup, build=lambda: background("build", "bg_build"), poll=stage_poll, pack=stage_pack,
+STAGES = dict(setup=stage_setup, own=stage_own, build=lambda: background("build", "bg_build"), poll=stage_poll, pack=stage_pack,
               dl=lambda: background(f"dl_{os.environ['MODEL']}", "bg_dl", MODEL=os.environ["MODEL"]),
               proc=lambda: background(f"proc_{os.environ['MODEL']}", "bg_proc", MODEL=os.environ["MODEL"]),
+              e13l=lambda: background(f"e13l_{os.environ['MODEL']}", "bg_e13l", MODEL=os.environ["MODEL"]), bg_e13l=lambda: run_e13l(os.environ["MODEL"]),
               bg_build=run_build, bg_dl=lambda: run_dl(os.environ["MODEL"]), bg_proc=lambda: run_proc(os.environ["MODEL"]))
 
 if __name__ == "__main__":

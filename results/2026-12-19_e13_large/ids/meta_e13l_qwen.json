@@ -1,0 +1,3317 @@
+{
+ "family": "qwen",
+ "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "bos": 151643,
+ "max_tokens_without_bos": 511,
+ "windows": 32,
+ "flores_archive_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+ "sentences_used": 209,
+ "languages": {
+  "en": {
+   "code": "eng_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 5954,
+   "max_scored": 249,
+   "chars": 28334,
+   "chars_untruncated": 28334,
+   "tokens_untruncated": 5954,
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "tokens_per_char": 0.2101,
+   "window": [
+    {
+     "chars": 797,
+     "tokens": 161,
+     "cut": false,
+     "sha256_16": "d0268fccaa2b721c"
+    },
+    {
+     "chars": 788,
+     "tokens": 165,
+     "cut": false,
+     "sha256_16": "4da5adcf711888be"
+    },
+    {
+     "chars": 929,
+     "tokens": 178,
+     "cut": false,
+     "sha256_16": "92e5f58df5698cc7"
+    },
+    {
+     "chars": 843,
+     "tokens": 208,
+     "cut": false,
+     "sha256_16": "aed3a6d51a3b2121"
+    },
+    {
+     "chars": 851,
+     "tokens": 164,
+     "cut": false,
+     "sha256_16": "d8d2292f7fc633f0"
+    },
+    {
+     "chars": 876,
+     "tokens": 171,
+     "cut": false,
+     "sha256_16": "c74ee184379523ae"
+    },
+    {
+     "chars": 914,
+     "tokens": 185,
+     "cut": false,
+     "sha256_16": "c7eacb42dbdb95a1"
+    },
+    {
+     "chars": 931,
+     "tokens": 249,
+     "cut": false,
+     "sha256_16": "4f1223ca23cb7c4b"
+    },
+    {
+     "chars": 750,
+     "tokens": 146,
+     "cut": false,
+     "sha256_16": "3a1c5b1554c7f490"
+    },
+    {
+     "chars": 963,
+     "tokens": 173,
+     "cut": false,
+     "sha256_16": "e436d4696210d3c8"
+    },
+    {
+     "chars": 995,
+     "tokens": 212,
+     "cut": false,
+     "sha256_16": "dc82bb2e0a2ba5b6"
+    },
+    {
+     "chars": 899,
+     "tokens": 192,
+     "cut": false,
+     "sha256_16": "b3d7ea39f79ca77a"
+    },
+    {
+     "chars": 916,
+     "tokens": 177,
+     "cut": false,
+     "sha256_16": "b7d497610a0e4347"
+    },
+    {
+     "chars": 861,
+     "tokens": 184,
+     "cut": false,
+     "sha256_16": "9972bc4f154c6580"
+    },
+    {
+     "chars": 970,
+     "tokens": 201,
+     "cut": false,
+     "sha256_16": "ab4a9a3026811fe2"
+    },
+    {
+     "chars": 867,
+     "tokens": 182,
+     "cut": false,
+     "sha256_16": "44ab2cbafe88cb59"
+    },
+    {
+     "chars": 881,
+     "tokens": 193,
+     "cut": false,
+     "sha256_16": "5b2e3b9abf6d256e"
+    },
+    {
+     "chars": 961,
+     "tokens": 206,
+     "cut": false,
+     "sha256_16": "d17eaadd6590a7bf"
+    },
+    {
+     "chars": 877,
+     "tokens": 203,
+     "cut": false,
+     "sha256_16": "bdc4678c11108164"
+    },
+    {
+     "chars": 963,
+     "tokens": 193,
+     "cut": false,
+     "sha256_16": "36ed6086faebed91"
+    },
+    {
+     "chars": 908,
+     "tokens": 191,
+     "cut": false,
+     "sha256_16": "dad1264b59b3de04"
+    },
+    {
+     "chars": 924,
+     "tokens": 194,
+     "cut": false,
+     "sha256_16": "1d937782df2d81b7"
+    },
+    {
+     "chars": 893,
+     "tokens": 188,
+     "cut": false,
+     "sha256_16": "00c4554895a13358"
+    },
+    {
+     "chars": 935,
+     "tokens": 198,
+     "cut": false,
+     "sha256_16": "e5320822e16172ef"
+    },
+    {
+     "chars": 779,
+     "tokens": 147,
+     "cut": false,
+     "sha256_16": "9d867da79a8dc55d"
+    },
+    {
+     "chars": 828,
+     "tokens": 164,
+     "cut": false,
+     "sha256_16": "23377991564f73c1"
+    },
+    {
+     "chars": 935,
+     "tokens": 211,
+     "cut": false,
+     "sha256_16": "3e91c4ac91b09d7d"
+    },
+    {
+     "chars": 916,
+     "tokens": 210,
+     "cut": false,
+     "sha256_16": "68e492ff4df7bdd0"
+    },
+    {
+     "chars": 809,
+     "tokens": 170,
+     "cut": false,
+     "sha256_16": "7f7c02e6c43c49cc"
+    },
+    {
+     "chars": 960,
+     "tokens": 189,
+     "cut": false,
+     "sha256_16": "7da0b8ec996b1a2d"
+    },
+    {
+     "chars": 706,
+     "tokens": 147,
+     "cut": false,
+     "sha256_16": "a45b191dca268a7f"
+    },
+    {
+     "chars": 909,
+     "tokens": 202,
+     "cut": false,
+     "sha256_16": "df2b1bfd274856c6"
+    }
+   ]
+  },
+  "de": {
+   "code": "deu_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 9304,
+   "max_scored": 337,
+   "chars": 33115,
+   "chars_untruncated": 33115,
+   "tokens_untruncated": 9304,
+   "sha256": "33c14b605c74df83dc798325f27cb6a9a89dfb26cd681dca85a2f4082b2d1146",
+   "tokens_per_char": 0.281,
+   "window": [
+    {
+     "chars": 934,
+     "tokens": 251,
+     "cut": false,
+     "sha256_16": "a9994fa500309e37"
+    },
+    {
+     "chars": 982,
+     "tokens": 259,
+     "cut": false,
+     "sha256_16": "e337b8c9cdc2c77d"
+    },
+    {
+     "chars": 1129,
+     "tokens": 298,
+     "cut": false,
+     "sha256_16": "1b5589211717464b"
+    },
+    {
+     "chars": 1011,
+     "tokens": 277,
+     "cut": false,
+     "sha256_16": "370102ab186572c5"
+    },
+    {
+     "chars": 995,
+     "tokens": 283,
+     "cut": false,
+     "sha256_16": "b1a6d62190a3cc00"
+    },
+    {
+     "chars": 1081,
+     "tokens": 282,
+     "cut": false,
+     "sha256_16": "8a6fe8a7ec67684a"
+    },
+    {
+     "chars": 1107,
+     "tokens": 308,
+     "cut": false,
+     "sha256_16": "5a76cf1f1e910d02"
+    },
+    {
+     "chars": 1083,
+     "tokens": 337,
+     "cut": false,
+     "sha256_16": "4f02aae594e49ae6"
+    },
+    {
+     "chars": 896,
+     "tokens": 252,
+     "cut": false,
+     "sha256_16": "97fab7d7a5c7e2dd"
+    },
+    {
+     "chars": 1075,
+     "tokens": 281,
+     "cut": false,
+     "sha256_16": "235ee3473e96f052"
+    },
+    {
+     "chars": 1182,
+     "tokens": 336,
+     "cut": false,
+     "sha256_16": "27c3676d02d693a3"
+    },
+    {
+     "chars": 1043,
+     "tokens": 305,
+     "cut": false,
+     "sha256_16": "eb353b597f32c0ef"
+    },
+    {
+     "chars": 1093,
+     "tokens": 295,
+     "cut": false,
+     "sha256_16": "84a98a0b662f1851"
+    },
+    {
+     "chars": 1018,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "2387c6ebb0402e9b"
+    },
+    {
+     "chars": 1173,
+     "tokens": 318,
+     "cut": false,
+     "sha256_16": "e3118f1aa31c10c0"
+    },
+    {
+     "chars": 1020,
+     "tokens": 301,
+     "cut": false,
+     "sha256_16": "2e9ad41f22bbb337"
+    },
+    {
+     "chars": 1008,
+     "tokens": 301,
+     "cut": false,
+     "sha256_16": "5e98781171531a8a"
+    },
+    {
+     "chars": 1022,
+     "tokens": 289,
+     "cut": false,
+     "sha256_16": "81181970e1f9159c"
+    },
+    {
+     "chars": 1083,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "6e18d7ab1adb9b44"
+    },
+    {
+     "chars": 1157,
+     "tokens": 322,
+     "cut": false,
+     "sha256_16": "e0d0ebc2f4c0dfd7"
+    },
+    {
+     "chars": 1065,
+     "tokens": 323,
+     "cut": false,
+     "sha256_16": "d41063b5ed47cd91"
+    },
+    {
+     "chars": 990,
+     "tokens": 287,
+     "cut": false,
+     "sha256_16": "282953fb079f64c9"
+    },
+    {
+     "chars": 1089,
+     "tokens": 310,
+     "cut": false,
+     "sha256_16": "19d94d6979c17cd4"
+    },
+    {
+     "chars": 1006,
+     "tokens": 292,
+     "cut": false,
+     "sha256_16": "0a5d168ed5b77916"
+    },
+    {
+     "chars": 879,
+     "tokens": 238,
+     "cut": false,
+     "sha256_16": "63d0d2a15c283e25"
+    },
+    {
+     "chars": 939,
+     "tokens": 255,
+     "cut": false,
+     "sha256_16": "5b4a53033d5b56c1"
+    },
+    {
+     "chars": 1077,
+     "tokens": 310,
+     "cut": false,
+     "sha256_16": "878dc9b75e84af4f"
+    },
+    {
+     "chars": 1051,
+     "tokens": 296,
+     "cut": false,
+     "sha256_16": "4a07d1d17e24d2ee"
+    },
+    {
+     "chars": 915,
+     "tokens": 250,
+     "cut": false,
+     "sha256_16": "ef922afe7e228833"
+    },
+    {
+     "chars": 1134,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "a31dc0539c2f0e5b"
+    },
+    {
+     "chars": 785,
+     "tokens": 228,
+     "cut": false,
+     "sha256_16": "381cc08dfa8d4f5a"
+    },
+    {
+     "chars": 1093,
+     "tokens": 322,
+     "cut": false,
+     "sha256_16": "7faeb27554ece42d"
+    }
+   ]
+  },
+  "uk": {
+   "code": "ukr_Cyrl",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 15089,
+   "max_scored": 511,
+   "chars": 29187,
+   "chars_untruncated": 29187,
+   "tokens_untruncated": 15089,
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "tokens_per_char": 0.517,
+   "window": [
+    {
+     "chars": 787,
+     "tokens": 425,
+     "cut": false,
+     "sha256_16": "d35d960216338795"
+    },
+    {
+     "chars": 838,
+     "tokens": 448,
+     "cut": false,
+     "sha256_16": "94ef24e6d8cd493f"
+    },
+    {
+     "chars": 950,
+     "tokens": 483,
+     "cut": false,
+     "sha256_16": "0aa00dd495437cde"
+    },
+    {
+     "chars": 912,
+     "tokens": 497,
+     "cut": false,
+     "sha256_16": "a71ca83fc1a9263e"
+    },
+    {
+     "chars": 879,
+     "tokens": 471,
+     "cut": false,
+     "sha256_16": "5b94a104d019a741"
+    },
+    {
+     "chars": 884,
+     "tokens": 457,
+     "cut": false,
+     "sha256_16": "91cfff18b7009920"
+    },
+    {
+     "chars": 913,
+     "tokens": 471,
+     "cut": false,
+     "sha256_16": "07b508f0a260cb6b"
+    },
+    {
+     "chars": 966,
+     "tokens": 511,
+     "cut": false,
+     "sha256_16": "5fd730061f8f6931"
+    },
+    {
+     "chars": 813,
+     "tokens": 410,
+     "cut": false,
+     "sha256_16": "afc6abdb0d22c628"
+    },
+    {
+     "chars": 959,
+     "tokens": 494,
+     "cut": false,
+     "sha256_16": "7d9934c5a14269ea"
+    },
+    {
+     "chars": 991,
+     "tokens": 505,
+     "cut": false,
+     "sha256_16": "b0c26484fee6b932"
+    },
+    {
+     "chars": 946,
+     "tokens": 487,
+     "cut": false,
+     "sha256_16": "ccb1a7643ee790c0"
+    },
+    {
+     "chars": 972,
+     "tokens": 495,
+     "cut": false,
+     "sha256_16": "a8187bcd09023175"
+    },
+    {
+     "chars": 897,
+     "tokens": 458,
+     "cut": false,
+     "sha256_16": "937745ddbe74fc8e"
+    },
+    {
+     "chars": 980,
+     "tokens": 479,
+     "cut": false,
+     "sha256_16": "c81a72084fd695ec"
+    },
+    {
+     "chars": 878,
+     "tokens": 456,
+     "cut": false,
+     "sha256_16": "d9112dfc3ab1ea58"
+    },
+    {
+     "chars": 857,
+     "tokens": 453,
+     "cut": false,
+     "sha256_16": "38b32efd1ee2c86d"
+    },
+    {
+     "chars": 905,
+     "tokens": 449,
+     "cut": false,
+     "sha256_16": "fe6feb446e4c857a"
+    },
+    {
+     "chars": 941,
+     "tokens": 495,
+     "cut": false,
+     "sha256_16": "8e9b066f893360d1"
+    },
+    {
+     "chars": 1025,
+     "tokens": 511,
+     "cut": false,
+     "sha256_16": "fc63a4be460de6ce"
+    },
+    {
+     "chars": 882,
+     "tokens": 468,
+     "cut": false,
+     "sha256_16": "05460e4c2328da90"
+    },
+    {
+     "chars": 931,
+     "tokens": 444,
+     "cut": false,
+     "sha256_16": "1cc4749dc09e11df"
+    },
+    {
+     "chars": 915,
+     "tokens": 484,
+     "cut": false,
+     "sha256_16": "7a9e2f13683e24d0"
+    },
+    {
+     "chars": 943,
+     "tokens": 480,
+     "cut": false,
+     "sha256_16": "2c7be8554c7c1400"
+    },
+    {
+     "chars": 811,
+     "tokens": 415,
+     "cut": false,
+     "sha256_16": "f89d903c7b38b468"
+    },
+    {
+     "chars": 899,
+     "tokens": 461,
+     "cut": false,
+     "sha256_16": "06d8ba05a261beba"
+    },
+    {
+     "chars": 949,
+     "tokens": 491,
+     "cut": false,
+     "sha256_16": "199e4ac927873fe0"
+    },
+    {
+     "chars": 953,
+     "tokens": 510,
+     "cut": false,
+     "sha256_16": "ee8983a7a2721eb3"
+    },
+    {
+     "chars": 855,
+     "tokens": 435,
+     "cut": false,
+     "sha256_16": "bdf31f372b1bbe86"
+    },
+    {
+     "chars": 957,
+     "tokens": 492,
+     "cut": false,
+     "sha256_16": "15b9a66a6409fd19"
+    },
+    {
+     "chars": 855,
+     "tokens": 446,
+     "cut": false,
+     "sha256_16": "b8a6782a95b1129b"
+    },
+    {
+     "chars": 944,
+     "tokens": 508,
+     "cut": false,
+     "sha256_16": "acaaa14c8166659e"
+    }
+   ]
+  },
+  "bg": {
+   "code": "bul_Cyrl",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 13258,
+   "max_scored": 479,
+   "chars": 29859,
+   "chars_untruncated": 29859,
+   "tokens_untruncated": 13258,
+   "sha256": "99101d2010c24f8f261ef1c539551db637e0c332ecce6d002936b28ef51d6232",
+   "tokens_per_char": 0.444,
+   "window": [
+    {
+     "chars": 847,
+     "tokens": 369,
+     "cut": false,
+     "sha256_16": "c201a8e0eba43968"
+    },
+    {
+     "chars": 874,
+     "tokens": 380,
+     "cut": false,
+     "sha256_16": "8d72b0014b4d6b00"
+    },
+    {
+     "chars": 1063,
+     "tokens": 436,
+     "cut": false,
+     "sha256_16": "5e45e5f69bd5f4ec"
+    },
+    {
+     "chars": 989,
+     "tokens": 441,
+     "cut": false,
+     "sha256_16": "cbabb7cfae02834f"
+    },
+    {
+     "chars": 886,
+     "tokens": 363,
+     "cut": false,
+     "sha256_16": "9bd841d12d7ba087"
+    },
+    {
+     "chars": 944,
+     "tokens": 392,
+     "cut": false,
+     "sha256_16": "a621983228f062c8"
+    },
+    {
+     "chars": 916,
+     "tokens": 408,
+     "cut": false,
+     "sha256_16": "1f67c4ca01281331"
+    },
+    {
+     "chars": 972,
+     "tokens": 465,
+     "cut": false,
+     "sha256_16": "9d4e7b9e91a16417"
+    },
+    {
+     "chars": 791,
+     "tokens": 334,
+     "cut": false,
+     "sha256_16": "e4cdf2436a3883fd"
+    },
+    {
+     "chars": 984,
+     "tokens": 431,
+     "cut": false,
+     "sha256_16": "769f5ee509b9bc7e"
+    },
+    {
+     "chars": 1092,
+     "tokens": 479,
+     "cut": false,
+     "sha256_16": "36b9e4c3340aced2"
+    },
+    {
+     "chars": 941,
+     "tokens": 430,
+     "cut": false,
+     "sha256_16": "9ac04eea4844d904"
+    },
+    {
+     "chars": 999,
+     "tokens": 439,
+     "cut": false,
+     "sha256_16": "19c6c3c16b3fec1e"
+    },
+    {
+     "chars": 928,
+     "tokens": 397,
+     "cut": false,
+     "sha256_16": "5b9954be60670a93"
+    },
+    {
+     "chars": 1044,
+     "tokens": 453,
+     "cut": false,
+     "sha256_16": "3a3c85c15c7d76fe"
+    },
+    {
+     "chars": 876,
+     "tokens": 389,
+     "cut": false,
+     "sha256_16": "c13ee2a2339bfad9"
+    },
+    {
+     "chars": 834,
+     "tokens": 401,
+     "cut": false,
+     "sha256_16": "170a1a5e994e0d3c"
+    },
+    {
+     "chars": 936,
+     "tokens": 427,
+     "cut": false,
+     "sha256_16": "a3e3face553bf9b4"
+    },
+    {
+     "chars": 995,
+     "tokens": 427,
+     "cut": false,
+     "sha256_16": "9542871d6cca6565"
+    },
+    {
+     "chars": 993,
+     "tokens": 416,
+     "cut": false,
+     "sha256_16": "d73217d5f8cafb55"
+    },
+    {
+     "chars": 937,
+     "tokens": 410,
+     "cut": false,
+     "sha256_16": "ec47373c36c2dcc9"
+    },
+    {
+     "chars": 929,
+     "tokens": 436,
+     "cut": false,
+     "sha256_16": "0ecdf68b65fc14e2"
+    },
+    {
+     "chars": 942,
+     "tokens": 415,
+     "cut": false,
+     "sha256_16": "184175341355b69c"
+    },
+    {
+     "chars": 964,
+     "tokens": 445,
+     "cut": false,
+     "sha256_16": "499117a27c21b03d"
+    },
+    {
+     "chars": 826,
+     "tokens": 365,
+     "cut": false,
+     "sha256_16": "a9e034ad17400eac"
+    },
+    {
+     "chars": 947,
+     "tokens": 394,
+     "cut": false,
+     "sha256_16": "0869968d90efbaf3"
+    },
+    {
+     "chars": 940,
+     "tokens": 436,
+     "cut": false,
+     "sha256_16": "ca84bff1c98b54be"
+    },
+    {
+     "chars": 970,
+     "tokens": 472,
+     "cut": false,
+     "sha256_16": "e56f1e4c326b6953"
+    },
+    {
+     "chars": 766,
+     "tokens": 372,
+     "cut": false,
+     "sha256_16": "c69b04cacef87528"
+    },
+    {
+     "chars": 985,
+     "tokens": 445,
+     "cut": false,
+     "sha256_16": "5defbf06b4082395"
+    },
+    {
+     "chars": 738,
+     "tokens": 327,
+     "cut": false,
+     "sha256_16": "85c0102aca82da49"
+    },
+    {
+     "chars": 1011,
+     "tokens": 464,
+     "cut": false,
+     "sha256_16": "fe9026cc678129a9"
+    }
+   ]
+  },
+  "pl": {
+   "code": "pol_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 10598,
+   "max_scored": 392,
+   "chars": 30279,
+   "chars_untruncated": 30279,
+   "tokens_untruncated": 10598,
+   "sha256": "0fc9ece7ac9e9a16c1497753cfa5483d858016ce9d1d045811f8a9e56a56bb1b",
+   "tokens_per_char": 0.35,
+   "window": [
+    {
+     "chars": 857,
+     "tokens": 299,
+     "cut": false,
+     "sha256_16": "4ac11760d0659ace"
+    },
+    {
+     "chars": 1016,
+     "tokens": 340,
+     "cut": false,
+     "sha256_16": "e781daa585ca4e0a"
+    },
+    {
+     "chars": 1011,
+     "tokens": 328,
+     "cut": false,
+     "sha256_16": "18925ddc5202efbf"
+    },
+    {
+     "chars": 1033,
+     "tokens": 354,
+     "cut": false,
+     "sha256_16": "efc506bf2b10b768"
+    },
+    {
+     "chars": 926,
+     "tokens": 309,
+     "cut": false,
+     "sha256_16": "1ada6ab1a18f47d3"
+    },
+    {
+     "chars": 822,
+     "tokens": 291,
+     "cut": false,
+     "sha256_16": "794a100c2191669f"
+    },
+    {
+     "chars": 922,
+     "tokens": 322,
+     "cut": false,
+     "sha256_16": "74b8c855c58f684d"
+    },
+    {
+     "chars": 988,
+     "tokens": 389,
+     "cut": false,
+     "sha256_16": "169df0a53d98565a"
+    },
+    {
+     "chars": 856,
+     "tokens": 305,
+     "cut": false,
+     "sha256_16": "6254b2a0909f4c19"
+    },
+    {
+     "chars": 1008,
+     "tokens": 334,
+     "cut": false,
+     "sha256_16": "363816ad60e9bffc"
+    },
+    {
+     "chars": 1019,
+     "tokens": 358,
+     "cut": false,
+     "sha256_16": "809343da7878021c"
+    },
+    {
+     "chars": 1054,
+     "tokens": 362,
+     "cut": false,
+     "sha256_16": "98ac82bc4787c3d8"
+    },
+    {
+     "chars": 992,
+     "tokens": 335,
+     "cut": false,
+     "sha256_16": "5e10486935cba86e"
+    },
+    {
+     "chars": 1012,
+     "tokens": 360,
+     "cut": false,
+     "sha256_16": "df154d9baf09487a"
+    },
+    {
+     "chars": 1011,
+     "tokens": 341,
+     "cut": false,
+     "sha256_16": "e83e7820fb4aadb9"
+    },
+    {
+     "chars": 902,
+     "tokens": 338,
+     "cut": false,
+     "sha256_16": "67c2ab9e53b6e27f"
+    },
+    {
+     "chars": 805,
+     "tokens": 308,
+     "cut": false,
+     "sha256_16": "4c3d5f3b419a2a9e"
+    },
+    {
+     "chars": 951,
+     "tokens": 330,
+     "cut": false,
+     "sha256_16": "8d7730a3115c3c38"
+    },
+    {
+     "chars": 844,
+     "tokens": 309,
+     "cut": false,
+     "sha256_16": "5d7ade1644128f07"
+    },
+    {
+     "chars": 1048,
+     "tokens": 360,
+     "cut": false,
+     "sha256_16": "9945af7ff98040b2"
+    },
+    {
+     "chars": 900,
+     "tokens": 341,
+     "cut": false,
+     "sha256_16": "7c77da2f5ef60df1"
+    },
+    {
+     "chars": 891,
+     "tokens": 321,
+     "cut": false,
+     "sha256_16": "c46437be6e3d9ef5"
+    },
+    {
+     "chars": 961,
+     "tokens": 340,
+     "cut": false,
+     "sha256_16": "2a958e40406ca19b"
+    },
+    {
+     "chars": 946,
+     "tokens": 347,
+     "cut": false,
+     "sha256_16": "25653f9a18fa2554"
+    },
+    {
+     "chars": 809,
+     "tokens": 269,
+     "cut": false,
+     "sha256_16": "969e5c0744421c1a"
+    },
+    {
+     "chars": 1019,
+     "tokens": 345,
+     "cut": false,
+     "sha256_16": "f283fc8b75e44b42"
+    },
+    {
+     "chars": 1004,
+     "tokens": 338,
+     "cut": false,
+     "sha256_16": "c4696405c752627f"
+    },
+    {
+     "chars": 1077,
+     "tokens": 392,
+     "cut": false,
+     "sha256_16": "0c5706a330ed8645"
+    },
+    {
+     "chars": 777,
+     "tokens": 251,
+     "cut": false,
+     "sha256_16": "e3b16f4c1a4f303b"
+    },
+    {
+     "chars": 985,
+     "tokens": 348,
+     "cut": false,
+     "sha256_16": "6890c31c6d1900cc"
+    },
+    {
+     "chars": 796,
+     "tokens": 277,
+     "cut": false,
+     "sha256_16": "f50966ec68f48923"
+    },
+    {
+     "chars": 1037,
+     "tokens": 357,
+     "cut": false,
+     "sha256_16": "c9b593ee6a6d7034"
+    }
+   ]
+  },
+  "cs": {
+   "code": "ces_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 11949,
+   "max_scored": 431,
+   "chars": 27336,
+   "chars_untruncated": 27336,
+   "tokens_untruncated": 11949,
+   "sha256": "30d1a750ba5d5cab9886ac345b524154ed59174754a7afe3a75979626c94d0c9",
+   "tokens_per_char": 0.4371,
+   "window": [
+    {
+     "chars": 766,
+     "tokens": 328,
+     "cut": false,
+     "sha256_16": "b21f0dac868a520c"
+    },
+    {
+     "chars": 806,
+     "tokens": 356,
+     "cut": false,
+     "sha256_16": "a00821879389ba3d"
+    },
+    {
+     "chars": 985,
+     "tokens": 421,
+     "cut": false,
+     "sha256_16": "114be32c7a61e440"
+    },
+    {
+     "chars": 881,
+     "tokens": 372,
+     "cut": false,
+     "sha256_16": "5d4a0366ee426ecc"
+    },
+    {
+     "chars": 777,
+     "tokens": 324,
+     "cut": false,
+     "sha256_16": "2f0ba09f49a6b599"
+    },
+    {
+     "chars": 837,
+     "tokens": 381,
+     "cut": false,
+     "sha256_16": "50a5527f473eb455"
+    },
+    {
+     "chars": 862,
+     "tokens": 379,
+     "cut": false,
+     "sha256_16": "2f9a741590ab6b42"
+    },
+    {
+     "chars": 856,
+     "tokens": 431,
+     "cut": false,
+     "sha256_16": "83ef55765069fd43"
+    },
+    {
+     "chars": 710,
+     "tokens": 337,
+     "cut": false,
+     "sha256_16": "ee6166c68b5cbf94"
+    },
+    {
+     "chars": 929,
+     "tokens": 362,
+     "cut": false,
+     "sha256_16": "c395e7df6e13e878"
+    },
+    {
+     "chars": 965,
+     "tokens": 423,
+     "cut": false,
+     "sha256_16": "96b7ff01d5180755"
+    },
+    {
+     "chars": 933,
+     "tokens": 389,
+     "cut": false,
+     "sha256_16": "55b6d513dc2ae687"
+    },
+    {
+     "chars": 866,
+     "tokens": 364,
+     "cut": false,
+     "sha256_16": "be7a6e02e85d3de2"
+    },
+    {
+     "chars": 855,
+     "tokens": 362,
+     "cut": false,
+     "sha256_16": "dbc28232534f44d3"
+    },
+    {
+     "chars": 923,
+     "tokens": 423,
+     "cut": false,
+     "sha256_16": "035e286c03a850c0"
+    },
+    {
+     "chars": 822,
+     "tokens": 364,
+     "cut": false,
+     "sha256_16": "e12fffd4f02eba6a"
+    },
+    {
+     "chars": 790,
+     "tokens": 353,
+     "cut": false,
+     "sha256_16": "b1122b0262714f56"
+    },
+    {
+     "chars": 894,
+     "tokens": 371,
+     "cut": false,
+     "sha256_16": "331278a905b1d13e"
+    },
+    {
+     "chars": 880,
+     "tokens": 400,
+     "cut": false,
+     "sha256_16": "5dbbac346e819a1d"
+    },
+    {
+     "chars": 895,
+     "tokens": 406,
+     "cut": false,
+     "sha256_16": "33b2642fd7592dc8"
+    },
+    {
+     "chars": 799,
+     "tokens": 376,
+     "cut": false,
+     "sha256_16": "0f4753b6467dbd43"
+    },
+    {
+     "chars": 812,
+     "tokens": 356,
+     "cut": false,
+     "sha256_16": "313975a1319b9e6e"
+    },
+    {
+     "chars": 905,
+     "tokens": 392,
+     "cut": false,
+     "sha256_16": "31cc4c99d2fabccb"
+    },
+    {
+     "chars": 870,
+     "tokens": 400,
+     "cut": false,
+     "sha256_16": "0149b5230c8b7c7b"
+    },
+    {
+     "chars": 763,
+     "tokens": 314,
+     "cut": false,
+     "sha256_16": "ce85e0c60ea7f21f"
+    },
+    {
+     "chars": 831,
+     "tokens": 370,
+     "cut": false,
+     "sha256_16": "ed00e6115adc14ac"
+    },
+    {
+     "chars": 952,
+     "tokens": 396,
+     "cut": false,
+     "sha256_16": "a0d163a036efc8fd"
+    },
+    {
+     "chars": 875,
+     "tokens": 381,
+     "cut": false,
+     "sha256_16": "9b78e20f7387799a"
+    },
+    {
+     "chars": 758,
+     "tokens": 327,
+     "cut": false,
+     "sha256_16": "4656b299814a7399"
+    },
+    {
+     "chars": 993,
+     "tokens": 420,
+     "cut": false,
+     "sha256_16": "1fc7c0e2bf00337a"
+    },
+    {
+     "chars": 678,
+     "tokens": 298,
+     "cut": false,
+     "sha256_16": "95dfe82703344525"
+    },
+    {
+     "chars": 868,
+     "tokens": 373,
+     "cut": false,
+     "sha256_16": "4dcfefe696888e5f"
+    }
+   ]
+  },
+  "tr": {
+   "code": "tur_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 9490,
+   "max_scored": 349,
+   "chars": 29166,
+   "chars_untruncated": 29166,
+   "tokens_untruncated": 9490,
+   "sha256": "0c1412f6b452da75c532120e37046fb38601658e674ed7cb480e3ee2ddc2a4c7",
+   "tokens_per_char": 0.3254,
+   "window": [
+    {
+     "chars": 753,
+     "tokens": 250,
+     "cut": false,
+     "sha256_16": "043997bccd9f1087"
+    },
+    {
+     "chars": 868,
+     "tokens": 270,
+     "cut": false,
+     "sha256_16": "4ec10fc906938992"
+    },
+    {
+     "chars": 1031,
+     "tokens": 325,
+     "cut": false,
+     "sha256_16": "49f5413e2ad7e4d8"
+    },
+    {
+     "chars": 901,
+     "tokens": 302,
+     "cut": false,
+     "sha256_16": "80a3b3e05a1e523e"
+    },
+    {
+     "chars": 860,
+     "tokens": 277,
+     "cut": false,
+     "sha256_16": "b97bf1bad634ff23"
+    },
+    {
+     "chars": 988,
+     "tokens": 317,
+     "cut": false,
+     "sha256_16": "ccaca5da3bd1033d"
+    },
+    {
+     "chars": 960,
+     "tokens": 323,
+     "cut": false,
+     "sha256_16": "31d12915deee658e"
+    },
+    {
+     "chars": 975,
+     "tokens": 349,
+     "cut": false,
+     "sha256_16": "2b5a0bf82e28a2ea"
+    },
+    {
+     "chars": 743,
+     "tokens": 235,
+     "cut": false,
+     "sha256_16": "7fcb52a0c7ba7eee"
+    },
+    {
+     "chars": 1047,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "8c1b84379b16dfa8"
+    },
+    {
+     "chars": 1011,
+     "tokens": 328,
+     "cut": false,
+     "sha256_16": "9216d1e8fcc328cc"
+    },
+    {
+     "chars": 980,
+     "tokens": 296,
+     "cut": false,
+     "sha256_16": "6202770ce3bc3262"
+    },
+    {
+     "chars": 982,
+     "tokens": 292,
+     "cut": false,
+     "sha256_16": "41f0faf669a84ac3"
+    },
+    {
+     "chars": 923,
+     "tokens": 305,
+     "cut": false,
+     "sha256_16": "97b856eb240fadf5"
+    },
+    {
+     "chars": 1022,
+     "tokens": 331,
+     "cut": false,
+     "sha256_16": "b84eecfd561f4c87"
+    },
+    {
+     "chars": 877,
+     "tokens": 293,
+     "cut": false,
+     "sha256_16": "d80fda0dcc50541d"
+    },
+    {
+     "chars": 862,
+     "tokens": 282,
+     "cut": false,
+     "sha256_16": "95df251541e64b89"
+    },
+    {
+     "chars": 932,
+     "tokens": 307,
+     "cut": false,
+     "sha256_16": "4cc5927c5cff1e07"
+    },
+    {
+     "chars": 839,
+     "tokens": 284,
+     "cut": false,
+     "sha256_16": "a1c45543dffed8e2"
+    },
+    {
+     "chars": 1056,
+     "tokens": 324,
+     "cut": false,
+     "sha256_16": "bf7c16baca470447"
+    },
+    {
+     "chars": 881,
+     "tokens": 306,
+     "cut": false,
+     "sha256_16": "88f0e91577ae61df"
+    },
+    {
+     "chars": 898,
+     "tokens": 295,
+     "cut": false,
+     "sha256_16": "d0e1aa28dcf22b5e"
+    },
+    {
+     "chars": 861,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "d373d668219322b5"
+    },
+    {
+     "chars": 922,
+     "tokens": 298,
+     "cut": false,
+     "sha256_16": "5b33b3ac282691af"
+    },
+    {
+     "chars": 801,
+     "tokens": 249,
+     "cut": false,
+     "sha256_16": "47e6f4ef8752bf6a"
+    },
+    {
+     "chars": 926,
+     "tokens": 310,
+     "cut": false,
+     "sha256_16": "d9be68577566285f"
+    },
+    {
+     "chars": 944,
+     "tokens": 314,
+     "cut": false,
+     "sha256_16": "11978abfe98a81bd"
+    },
+    {
+     "chars": 911,
+     "tokens": 316,
+     "cut": false,
+     "sha256_16": "4708f0b58fe954f6"
+    },
+    {
+     "chars": 801,
+     "tokens": 271,
+     "cut": false,
+     "sha256_16": "c8ca49c6ee2a0d6d"
+    },
+    {
+     "chars": 985,
+     "tokens": 307,
+     "cut": false,
+     "sha256_16": "84fb8af3afdbe0e6"
+    },
+    {
+     "chars": 701,
+     "tokens": 250,
+     "cut": false,
+     "sha256_16": "4cd67cf694545144"
+    },
+    {
+     "chars": 925,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "917f0b2853b0ccff"
+    }
+   ]
+  },
+  "el": {
+   "code": "ell_Grek",
+   "windows": 32,
+   "cut_windows": 32,
+   "scored_tokens": 16350,
+   "max_scored": 511,
+   "chars": 19025,
+   "chars_untruncated": 33827,
+   "tokens_untruncated": 29142,
+   "sha256": "b0c957136992a65346658cfbad625256572c202c36b17264e4db3d803bd109e5",
+   "tokens_per_char": 0.8594,
+   "window": [
+    {
+     "chars": 591,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "a5eb45e0a6e7c051"
+    },
+    {
+     "chars": 618,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "98293c84c900c955"
+    },
+    {
+     "chars": 586,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "95085029420edaaf"
+    },
+    {
+     "chars": 586,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "78703a9d7c1b1fd7"
+    },
+    {
+     "chars": 568,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3e273b1bd6e2c736"
+    },
+    {
+     "chars": 596,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "6bfbd1c62c78b726"
+    },
+    {
+     "chars": 588,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "4cb49b80c2c82fe3"
+    },
+    {
+     "chars": 612,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "ff3c6223fc697bd1"
+    },
+    {
+     "chars": 599,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1aa386fec1b43eb0"
+    },
+    {
+     "chars": 585,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "ed58ee7232b7a35f"
+    },
+    {
+     "chars": 583,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "845819d9b4b8f984"
+    },
+    {
+     "chars": 574,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "7d6e14367c444cc7"
+    },
+    {
+     "chars": 595,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "77535d396ecf07de"
+    },
+    {
+     "chars": 572,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "14d4ef0db8d4cf56"
+    },
+    {
+     "chars": 583,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "7aae0165fc3cd67a"
+    },
+    {
+     "chars": 606,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1d0a059afceaa126"
+    },
+    {
+     "chars": 593,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "17c034b39ca0773e"
+    },
+    {
+     "chars": 654,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c88fc8088f958fd3"
+    },
+    {
+     "chars": 587,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "4a302193804c1e5c"
+    },
+    {
+     "chars": 600,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "5f17523a19a9dfbb"
+    },
+    {
+     "chars": 598,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "946629c7dccec963"
+    },
+    {
+     "chars": 603,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "8c8ac3463d09354e"
+    },
+    {
+     "chars": 617,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3ffb3165e3e30bd5"
+    },
+    {
+     "chars": 586,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "aa1d83b040e3e381"
+    },
+    {
+     "chars": 589,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "466c48cc2279f81a"
+    },
+    {
+     "chars": 598,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "41d4adc136b54d1f"
+    },
+    {
+     "chars": 569,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "809d8eac6ee10ad6"
+    },
+    {
+     "chars": 589,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c4e28bdc9c60b821"
+    },
+    {
+     "chars": 606,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "be6ae46d92a2e36b"
+    },
+    {
+     "chars": 588,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "625ae81669c4f827"
+    },
+    {
+     "chars": 619,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c4dc19315c9de3ec"
+    },
+    {
+     "chars": 587,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3f7684eac44bb5e0"
+    }
+   ]
+  },
+  "fr": {
+   "code": "fra_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 9410,
+   "max_scored": 349,
+   "chars": 33227,
+   "chars_untruncated": 33227,
+   "tokens_untruncated": 9410,
+   "sha256": "bf81e65b176e6631a490c04ab16f0c073152c95b384418d2c46fd4cdcef3deef",
+   "tokens_per_char": 0.2832,
+   "window": [
+    {
+     "chars": 889,
+     "tokens": 261,
+     "cut": false,
+     "sha256_16": "5fbb0fb93cf59ac1"
+    },
+    {
+     "chars": 956,
+     "tokens": 276,
+     "cut": false,
+     "sha256_16": "46457a57224d660f"
+    },
+    {
+     "chars": 1239,
+     "tokens": 331,
+     "cut": false,
+     "sha256_16": "df6b26ee6bca3f4a"
+    },
+    {
+     "chars": 1059,
+     "tokens": 305,
+     "cut": false,
+     "sha256_16": "bfac105bee211295"
+    },
+    {
+     "chars": 1080,
+     "tokens": 276,
+     "cut": false,
+     "sha256_16": "50510f3b5fa7cba8"
+    },
+    {
+     "chars": 1096,
+     "tokens": 295,
+     "cut": false,
+     "sha256_16": "0d448504d5f2b2ba"
+    },
+    {
+     "chars": 1085,
+     "tokens": 298,
+     "cut": false,
+     "sha256_16": "6206389ded9fe721"
+    },
+    {
+     "chars": 1045,
+     "tokens": 343,
+     "cut": false,
+     "sha256_16": "bbd479730291eabc"
+    },
+    {
+     "chars": 874,
+     "tokens": 241,
+     "cut": false,
+     "sha256_16": "3010eb607be49584"
+    },
+    {
+     "chars": 1132,
+     "tokens": 292,
+     "cut": false,
+     "sha256_16": "cfbe4ad223a7003b"
+    },
+    {
+     "chars": 1274,
+     "tokens": 349,
+     "cut": false,
+     "sha256_16": "2c8015a54fb431da"
+    },
+    {
+     "chars": 1080,
+     "tokens": 299,
+     "cut": false,
+     "sha256_16": "8bf56c45782904ef"
+    },
+    {
+     "chars": 1039,
+     "tokens": 282,
+     "cut": false,
+     "sha256_16": "ce157adc83353c36"
+    },
+    {
+     "chars": 1059,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "038d67f24565314b"
+    },
+    {
+     "chars": 1116,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "1c0989778c293d5a"
+    },
+    {
+     "chars": 965,
+     "tokens": 279,
+     "cut": false,
+     "sha256_16": "71ab2cd26866e72e"
+    },
+    {
+     "chars": 970,
+     "tokens": 283,
+     "cut": false,
+     "sha256_16": "ea5158026373f1b6"
+    },
+    {
+     "chars": 1131,
+     "tokens": 324,
+     "cut": false,
+     "sha256_16": "fbb8a36e592b3b32"
+    },
+    {
+     "chars": 1019,
+     "tokens": 284,
+     "cut": false,
+     "sha256_16": "6b84f3cb94820f47"
+    },
+    {
+     "chars": 1119,
+     "tokens": 306,
+     "cut": false,
+     "sha256_16": "2795e9161c52dc1c"
+    },
+    {
+     "chars": 1035,
+     "tokens": 302,
+     "cut": false,
+     "sha256_16": "e8b6e80cbd1a33ed"
+    },
+    {
+     "chars": 975,
+     "tokens": 280,
+     "cut": false,
+     "sha256_16": "338ca93ca003eb67"
+    },
+    {
+     "chars": 1057,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "801ae1e284be24e6"
+    },
+    {
+     "chars": 1042,
+     "tokens": 316,
+     "cut": false,
+     "sha256_16": "f661864bd3f3ec7d"
+    },
+    {
+     "chars": 889,
+     "tokens": 241,
+     "cut": false,
+     "sha256_16": "704a42d9fef9b126"
+    },
+    {
+     "chars": 988,
+     "tokens": 274,
+     "cut": false,
+     "sha256_16": "db701afcdddc6d46"
+    },
+    {
+     "chars": 1079,
+     "tokens": 319,
+     "cut": false,
+     "sha256_16": "fa13d643d5b07cbe"
+    },
+    {
+     "chars": 1052,
+     "tokens": 329,
+     "cut": false,
+     "sha256_16": "07102530d739919d"
+    },
+    {
+     "chars": 1013,
+     "tokens": 271,
+     "cut": false,
+     "sha256_16": "875fef91ba640526"
+    },
+    {
+     "chars": 1071,
+     "tokens": 296,
+     "cut": false,
+     "sha256_16": "19310f9fbdf75447"
+    },
+    {
+     "chars": 759,
+     "tokens": 224,
+     "cut": false,
+     "sha256_16": "73688cde02f347f2"
+    },
+    {
+     "chars": 1040,
+     "tokens": 336,
+     "cut": false,
+     "sha256_16": "c46dd6b610ce3078"
+    }
+   ]
+  },
+  "kk": {
+   "code": "kaz_Cyrl",
+   "windows": 32,
+   "cut_windows": 26,
+   "scored_tokens": 16086,
+   "max_scored": 511,
+   "chars": 26811,
+   "chars_untruncated": 29483,
+   "tokens_untruncated": 17683,
+   "sha256": "810bb0592ced1b27202377f0b1b3852d9566e9f6595943a2a625f1c07935f335",
+   "tokens_per_char": 0.6,
+   "window": [
+    {
+     "chars": 819,
+     "tokens": 484,
+     "cut": false,
+     "sha256_16": "ce85ecf2599a1684"
+    },
+    {
+     "chars": 894,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "ce92106432b83ab8"
+    },
+    {
+     "chars": 866,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "2e89f107900f7f81"
+    },
+    {
+     "chars": 794,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "79303456faed6f44"
+    },
+    {
+     "chars": 911,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "0286e9ee9945f9db"
+    },
+    {
+     "chars": 825,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "b935ea1d4b8a7821"
+    },
+    {
+     "chars": 855,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "bc85a8d631ac1799"
+    },
+    {
+     "chars": 791,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "ca3472f5d34b487b"
+    },
+    {
+     "chars": 717,
+     "tokens": 449,
+     "cut": false,
+     "sha256_16": "06ab4bc34a13edfe"
+    },
+    {
+     "chars": 851,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "cf56d9ea01a32733"
+    },
+    {
+     "chars": 858,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "48698fe7a9587af8"
+    },
+    {
+     "chars": 898,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9148cfb1e9d8b0e7"
+    },
+    {
+     "chars": 875,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "14bf0bc8f8b32494"
+    },
+    {
+     "chars": 840,
+     "tokens": 508,
+     "cut": false,
+     "sha256_16": "9f3b86618ea54e75"
+    },
+    {
+     "chars": 844,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "191e1ea1ca726632"
+    },
+    {
+     "chars": 818,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "a94061651ec1e717"
+    },
+    {
+     "chars": 809,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9e5cd6a082d08d3a"
+    },
+    {
+     "chars": 874,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "40984bab72963cc3"
+    },
+    {
+     "chars": 847,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "cef336c1cf756f01"
+    },
+    {
+     "chars": 811,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "005cb15058f38636"
+    },
+    {
+     "chars": 827,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "425568b70de71725"
+    },
+    {
+     "chars": 843,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "cb8694fc615eae23"
+    },
+    {
+     "chars": 877,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "8dc8ed053e457f39"
+    },
+    {
+     "chars": 808,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "b8a9a596da769fab"
+    },
+    {
+     "chars": 816,
+     "tokens": 467,
+     "cut": false,
+     "sha256_16": "a7e39bc203270601"
+    },
+    {
+     "chars": 898,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9cad964cadfe80ac"
+    },
+    {
+     "chars": 889,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "0ee9e86c6d687d2d"
+    },
+    {
+     "chars": 826,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1e1f5755067985ef"
+    },
+    {
+     "chars": 808,
+     "tokens": 469,
+     "cut": false,
+     "sha256_16": "a5c5c293ab53ec77"
+    },
+    {
+     "chars": 844,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "f0064c125c04eaae"
+    },
+    {
+     "chars": 737,
+     "tokens": 423,
+     "cut": false,
+     "sha256_16": "2cb8706a15d21ec3"
+    },
+    {
+     "chars": 841,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "035d7affdc070cdc"
+    }
+   ]
+  },
+  "fi": {
+   "code": "fin_Latn",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 11777,
+   "max_scored": 420,
+   "chars": 30486,
+   "chars_untruncated": 30486,
+   "tokens_untruncated": 11777,
+   "sha256": "a004bfc4d3ff5918e54ca01ad1a866af02a575237ae5d2e0cdd63aa40d549f74",
+   "tokens_per_char": 0.3863,
+   "window": [
+    {
+     "chars": 819,
+     "tokens": 302,
+     "cut": false,
+     "sha256_16": "7cca879911371d92"
+    },
+    {
+     "chars": 906,
+     "tokens": 356,
+     "cut": false,
+     "sha256_16": "80fd56664679c948"
+    },
+    {
+     "chars": 1024,
+     "tokens": 404,
+     "cut": false,
+     "sha256_16": "e3746410ac848e32"
+    },
+    {
+     "chars": 1053,
+     "tokens": 411,
+     "cut": false,
+     "sha256_16": "a32ab50d544fa96e"
+    },
+    {
+     "chars": 886,
+     "tokens": 327,
+     "cut": false,
+     "sha256_16": "a22f1fdbb0b8c750"
+    },
+    {
+     "chars": 947,
+     "tokens": 371,
+     "cut": false,
+     "sha256_16": "65bad8921c03c1f4"
+    },
+    {
+     "chars": 967,
+     "tokens": 381,
+     "cut": false,
+     "sha256_16": "2f0f5adcac5ff7ca"
+    },
+    {
+     "chars": 982,
+     "tokens": 408,
+     "cut": false,
+     "sha256_16": "4602361d03450d1a"
+    },
+    {
+     "chars": 791,
+     "tokens": 314,
+     "cut": false,
+     "sha256_16": "f5abf327104af9ac"
+    },
+    {
+     "chars": 1054,
+     "tokens": 371,
+     "cut": false,
+     "sha256_16": "56c47c8804994059"
+    },
+    {
+     "chars": 1080,
+     "tokens": 416,
+     "cut": false,
+     "sha256_16": "c852c182b66feae9"
+    },
+    {
+     "chars": 969,
+     "tokens": 357,
+     "cut": false,
+     "sha256_16": "e9db4512243a9eed"
+    },
+    {
+     "chars": 1055,
+     "tokens": 396,
+     "cut": false,
+     "sha256_16": "fced535368dd0370"
+    },
+    {
+     "chars": 923,
+     "tokens": 350,
+     "cut": false,
+     "sha256_16": "634082bd8a5173cc"
+    },
+    {
+     "chars": 1006,
+     "tokens": 391,
+     "cut": false,
+     "sha256_16": "c07749c1c65b3fd2"
+    },
+    {
+     "chars": 917,
+     "tokens": 346,
+     "cut": false,
+     "sha256_16": "98b6830e1aa3513b"
+    },
+    {
+     "chars": 834,
+     "tokens": 339,
+     "cut": false,
+     "sha256_16": "f716a0b7ef532203"
+    },
+    {
+     "chars": 1061,
+     "tokens": 411,
+     "cut": false,
+     "sha256_16": "0cd9a8896f55fabe"
+    },
+    {
+     "chars": 945,
+     "tokens": 374,
+     "cut": false,
+     "sha256_16": "a17c41f2bf35c5b1"
+    },
+    {
+     "chars": 1071,
+     "tokens": 420,
+     "cut": false,
+     "sha256_16": "ddfa0ea1fe8ed75d"
+    },
+    {
+     "chars": 962,
+     "tokens": 393,
+     "cut": false,
+     "sha256_16": "9974d1d3127e0c14"
+    },
+    {
+     "chars": 925,
+     "tokens": 348,
+     "cut": false,
+     "sha256_16": "0e0238f68e1e74a4"
+    },
+    {
+     "chars": 931,
+     "tokens": 359,
+     "cut": false,
+     "sha256_16": "90a9be28aa7bc2bb"
+    },
+    {
+     "chars": 985,
+     "tokens": 388,
+     "cut": false,
+     "sha256_16": "b900b9796b475b9a"
+    },
+    {
+     "chars": 876,
+     "tokens": 345,
+     "cut": false,
+     "sha256_16": "873ae52d25239190"
+    },
+    {
+     "chars": 938,
+     "tokens": 371,
+     "cut": false,
+     "sha256_16": "8f5f307d85e719b9"
+    },
+    {
+     "chars": 971,
+     "tokens": 380,
+     "cut": false,
+     "sha256_16": "321dcce76f2cac47"
+    },
+    {
+     "chars": 1001,
+     "tokens": 369,
+     "cut": false,
+     "sha256_16": "d974d027accf5b04"
+    },
+    {
+     "chars": 903,
+     "tokens": 309,
+     "cut": false,
+     "sha256_16": "783e7f3932d380c8"
+    },
+    {
+     "chars": 1014,
+     "tokens": 395,
+     "cut": false,
+     "sha256_16": "9af4788940466fdb"
+    },
+    {
+     "chars": 759,
+     "tokens": 297,
+     "cut": false,
+     "sha256_16": "1b69e9127f294045"
+    },
+    {
+     "chars": 931,
+     "tokens": 378,
+     "cut": false,
+     "sha256_16": "1b84818d133f0aaa"
+    }
+   ]
+  },
+  "ka": {
+   "code": "kat_Geor",
+   "windows": 32,
+   "cut_windows": 32,
+   "scored_tokens": 16352,
+   "max_scored": 511,
+   "chars": 16498,
+   "chars_untruncated": 31233,
+   "tokens_untruncated": 30951,
+   "sha256": "733d0c599b1e46ad0d59cca7288372adfe88b3f3f240ffe8d8d3fc60994ed93a",
+   "tokens_per_char": 0.9912,
+   "window": [
+    {
+     "chars": 508,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "fd62257036110df7"
+    },
+    {
+     "chars": 529,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c722964c8a306fc4"
+    },
+    {
+     "chars": 520,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "5e788c5103e3818d"
+    },
+    {
+     "chars": 514,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9598fb4e754062d9"
+    },
+    {
+     "chars": 522,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "4de3fef4f0ed1625"
+    },
+    {
+     "chars": 510,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "2042e8235c6f71d0"
+    },
+    {
+     "chars": 514,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "89884c56098be079"
+    },
+    {
+     "chars": 509,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "e596b024cd50cf76"
+    },
+    {
+     "chars": 515,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c11c72f337b40918"
+    },
+    {
+     "chars": 512,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1d6aa76762879a05"
+    },
+    {
+     "chars": 511,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "6a388bfa5c46fcf9"
+    },
+    {
+     "chars": 511,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "28e3054526051975"
+    },
+    {
+     "chars": 510,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "7e4423fb60c65afc"
+    },
+    {
+     "chars": 515,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "92c6eeef1b1eeae5"
+    },
+    {
+     "chars": 512,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "fe5ddb6ebfd770a8"
+    },
+    {
+     "chars": 507,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "2fdc87a03daa7ee2"
+    },
+    {
+     "chars": 514,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9a0164d97cc4af69"
+    },
+    {
+     "chars": 510,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3815a5085277de09"
+    },
+    {
+     "chars": 512,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "26744e7a67ca8e04"
+    },
+    {
+     "chars": 516,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "9c92b807d5e8e47c"
+    },
+    {
+     "chars": 511,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "58150b2f91028e14"
+    },
+    {
+     "chars": 511,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3f08c2d3fa3a5dce"
+    },
+    {
+     "chars": 515,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1173fde54c95123a"
+    },
+    {
+     "chars": 511,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "af1705da715bc1b7"
+    },
+    {
+     "chars": 542,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c216def709345153"
+    },
+    {
+     "chars": 518,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "5dfda4ce07acc5dd"
+    },
+    {
+     "chars": 534,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "db9121cfa5d40409"
+    },
+    {
+     "chars": 523,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1bd69b576eb524ca"
+    },
+    {
+     "chars": 515,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "6b89ec4a9627917b"
+    },
+    {
+     "chars": 517,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "7b846fb16cf8bdd5"
+    },
+    {
+     "chars": 518,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "cfda6d2eedfa89a4"
+    },
+    {
+     "chars": 512,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "0701c142348954a4"
+    }
+   ]
+  },
+  "ar": {
+   "code": "arb_Arab",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 9750,
+   "max_scored": 386,
+   "chars": 25097,
+   "chars_untruncated": 25097,
+   "tokens_untruncated": 9750,
+   "sha256": "33c5fc0a5aa5ff7d488c15e9744bb2d1767969100e1e6e929e7d434b89579c32",
+   "tokens_per_char": 0.3885,
+   "window": [
+    {
+     "chars": 727,
+     "tokens": 258,
+     "cut": false,
+     "sha256_16": "921712421b109df2"
+    },
+    {
+     "chars": 727,
+     "tokens": 288,
+     "cut": false,
+     "sha256_16": "d553b708f5d35be5"
+    },
+    {
+     "chars": 846,
+     "tokens": 308,
+     "cut": false,
+     "sha256_16": "334e438c9975a422"
+    },
+    {
+     "chars": 781,
+     "tokens": 303,
+     "cut": false,
+     "sha256_16": "630fffa9c9963016"
+    },
+    {
+     "chars": 695,
+     "tokens": 272,
+     "cut": false,
+     "sha256_16": "612fc6eb893da2d8"
+    },
+    {
+     "chars": 786,
+     "tokens": 303,
+     "cut": false,
+     "sha256_16": "1451677500c90a04"
+    },
+    {
+     "chars": 727,
+     "tokens": 289,
+     "cut": false,
+     "sha256_16": "a60e84b6e2dc61a4"
+    },
+    {
+     "chars": 866,
+     "tokens": 386,
+     "cut": false,
+     "sha256_16": "4592647d0bb55a81"
+    },
+    {
+     "chars": 646,
+     "tokens": 244,
+     "cut": false,
+     "sha256_16": "93168ce85bd6d3c4"
+    },
+    {
+     "chars": 803,
+     "tokens": 319,
+     "cut": false,
+     "sha256_16": "f7a49795673d5875"
+    },
+    {
+     "chars": 872,
+     "tokens": 343,
+     "cut": false,
+     "sha256_16": "6a082285ba196b9e"
+    },
+    {
+     "chars": 841,
+     "tokens": 316,
+     "cut": false,
+     "sha256_16": "72e6b6287d8a6af6"
+    },
+    {
+     "chars": 761,
+     "tokens": 299,
+     "cut": false,
+     "sha256_16": "beb6d65e398b0ec2"
+    },
+    {
+     "chars": 775,
+     "tokens": 304,
+     "cut": false,
+     "sha256_16": "8cd2fba1bf09df27"
+    },
+    {
+     "chars": 823,
+     "tokens": 307,
+     "cut": false,
+     "sha256_16": "bcac15c674e1b945"
+    },
+    {
+     "chars": 778,
+     "tokens": 300,
+     "cut": false,
+     "sha256_16": "2f979d5b7283577e"
+    },
+    {
+     "chars": 736,
+     "tokens": 291,
+     "cut": false,
+     "sha256_16": "b390b4bd086a5d3f"
+    },
+    {
+     "chars": 859,
+     "tokens": 317,
+     "cut": false,
+     "sha256_16": "fd4faf69c8005e23"
+    },
+    {
+     "chars": 797,
+     "tokens": 292,
+     "cut": false,
+     "sha256_16": "9c0e49c9c7802f43"
+    },
+    {
+     "chars": 853,
+     "tokens": 329,
+     "cut": false,
+     "sha256_16": "9fc38b656d98e176"
+    },
+    {
+     "chars": 735,
+     "tokens": 298,
+     "cut": false,
+     "sha256_16": "8a5773ee25353c1c"
+    },
+    {
+     "chars": 730,
+     "tokens": 285,
+     "cut": false,
+     "sha256_16": "0e49b6594a36e509"
+    },
+    {
+     "chars": 769,
+     "tokens": 287,
+     "cut": false,
+     "sha256_16": "0ea4f4c6da9dc7bd"
+    },
+    {
+     "chars": 849,
+     "tokens": 323,
+     "cut": false,
+     "sha256_16": "3c1af832ccce354d"
+    },
+    {
+     "chars": 657,
+     "tokens": 267,
+     "cut": false,
+     "sha256_16": "8008038df57e1f4e"
+    },
+    {
+     "chars": 804,
+     "tokens": 314,
+     "cut": false,
+     "sha256_16": "529472888d1a1bb2"
+    },
+    {
+     "chars": 950,
+     "tokens": 361,
+     "cut": false,
+     "sha256_16": "c1d12fa5ea44aaf9"
+    },
+    {
+     "chars": 856,
+     "tokens": 328,
+     "cut": false,
+     "sha256_16": "2806d934229e9981"
+    },
+    {
+     "chars": 677,
+     "tokens": 283,
+     "cut": false,
+     "sha256_16": "ac1bec71ef735265"
+    },
+    {
+     "chars": 814,
+     "tokens": 315,
+     "cut": false,
+     "sha256_16": "0c449db80c84e551"
+    },
+    {
+     "chars": 675,
+     "tokens": 278,
+     "cut": false,
+     "sha256_16": "e4b11074194d0080"
+    },
+    {
+     "chars": 882,
+     "tokens": 343,
+     "cut": false,
+     "sha256_16": "28b9b0395c5beb28"
+    }
+   ]
+  },
+  "hi": {
+   "code": "hin_Deva",
+   "windows": 32,
+   "cut_windows": 32,
+   "scored_tokens": 16344,
+   "max_scored": 511,
+   "chars": 17682,
+   "chars_untruncated": 28177,
+   "tokens_untruncated": 26054,
+   "sha256": "0ad4ea67513fd9cde01d8faf31bf1cfd554d057c76ce86b44cfbdc240bd7bc6f",
+   "tokens_per_char": 0.9243,
+   "window": [
+    {
+     "chars": 550,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "c4c2b4a0416239c8"
+    },
+    {
+     "chars": 539,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "cb62d2c0764fcec1"
+    },
+    {
+     "chars": 573,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "b631579ea396b04d"
+    },
+    {
+     "chars": 553,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "a085426467b13620"
+    },
+    {
+     "chars": 544,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "0c11034a4fc3c921"
+    },
+    {
+     "chars": 547,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "61df1e1b9495a5ce"
+    },
+    {
+     "chars": 564,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "347a9dbabc51f9d9"
+    },
+    {
+     "chars": 540,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "ad2474c52cd47ea5"
+    },
+    {
+     "chars": 564,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "b7c088f2047d887b"
+    },
+    {
+     "chars": 566,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "a258aacfa76e0021"
+    },
+    {
+     "chars": 557,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "6c89928fd64fb22e"
+    },
+    {
+     "chars": 564,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "a6980dd6a56fbaec"
+    },
+    {
+     "chars": 564,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1412186aa12da1a5"
+    },
+    {
+     "chars": 534,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "f2d7e51cbaa50451"
+    },
+    {
+     "chars": 558,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "df050b629e676eca"
+    },
+    {
+     "chars": 552,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "0b17995a7ea50fad"
+    },
+    {
+     "chars": 553,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "51c47b9efe78796a"
+    },
+    {
+     "chars": 554,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "5ddd66602bbdf99d"
+    },
+    {
+     "chars": 555,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "bdf5d4c009f5af5e"
+    },
+    {
+     "chars": 553,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "d0c2977f8cc6be1b"
+    },
+    {
+     "chars": 545,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1ead2f480100f6cc"
+    },
+    {
+     "chars": 548,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "1d887f9ba4ede147"
+    },
+    {
+     "chars": 555,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "7e8f23f7b2029d8a"
+    },
+    {
+     "chars": 537,
+     "tokens": 510,
+     "cut": true,
+     "sha256_16": "b9064802f99abb55"
+    },
+    {
+     "chars": 537,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "46832317636d9b1a"
+    },
+    {
+     "chars": 567,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "46014a81b27e3802"
+    },
+    {
+     "chars": 550,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "30db8d2a66d90f0f"
+    },
+    {
+     "chars": 538,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "680444bb7e42c6b4"
+    },
+    {
+     "chars": 558,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "ca1736becd7da5ff"
+    },
+    {
+     "chars": 546,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "30da4b9842310d14"
+    },
+    {
+     "chars": 564,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "181a2ac5b15c7792"
+    },
+    {
+     "chars": 553,
+     "tokens": 511,
+     "cut": true,
+     "sha256_16": "3c0c2d3183e3fdf9"
+    }
+   ]
+  },
+  "zh": {
+   "code": "zho_Hans",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 6625,
+   "max_scored": 258,
+   "chars": 9850,
+   "chars_untruncated": 9850,
+   "tokens_untruncated": 6625,
+   "sha256": "73f6f665e055066bf06aad1adcf4a76fec1baad74c0f36752ab13f95ed24e6df",
+   "tokens_per_char": 0.6726,
+   "window": [
+    {
+     "chars": 248,
+     "tokens": 161,
+     "cut": false,
+     "sha256_16": "1ee4941ee85820ea"
+    },
+    {
+     "chars": 327,
+     "tokens": 219,
+     "cut": false,
+     "sha256_16": "efe4bc330cffc961"
+    },
+    {
+     "chars": 324,
+     "tokens": 200,
+     "cut": false,
+     "sha256_16": "b5833269047174b3"
+    },
+    {
+     "chars": 366,
+     "tokens": 248,
+     "cut": false,
+     "sha256_16": "ccac586d13133aa3"
+    },
+    {
+     "chars": 299,
+     "tokens": 192,
+     "cut": false,
+     "sha256_16": "e0a8683d62e5a20c"
+    },
+    {
+     "chars": 253,
+     "tokens": 164,
+     "cut": false,
+     "sha256_16": "f78b2dfe6e5acc99"
+    },
+    {
+     "chars": 284,
+     "tokens": 200,
+     "cut": false,
+     "sha256_16": "174d67224a4ef395"
+    },
+    {
+     "chars": 328,
+     "tokens": 238,
+     "cut": false,
+     "sha256_16": "5edd671b00ff15e3"
+    },
+    {
+     "chars": 220,
+     "tokens": 136,
+     "cut": false,
+     "sha256_16": "026b7a8ec20e876d"
+    },
+    {
+     "chars": 348,
+     "tokens": 229,
+     "cut": false,
+     "sha256_16": "d7c3458f9e53fd35"
+    },
+    {
+     "chars": 360,
+     "tokens": 258,
+     "cut": false,
+     "sha256_16": "ead2176111adeeb1"
+    },
+    {
+     "chars": 324,
+     "tokens": 213,
+     "cut": false,
+     "sha256_16": "71a0fbdeb85bc352"
+    },
+    {
+     "chars": 291,
+     "tokens": 201,
+     "cut": false,
+     "sha256_16": "32daa893823135fb"
+    },
+    {
+     "chars": 352,
+     "tokens": 237,
+     "cut": false,
+     "sha256_16": "30171d2cac5a5318"
+    },
+    {
+     "chars": 310,
+     "tokens": 201,
+     "cut": false,
+     "sha256_16": "acdfa4d82f099580"
+    },
+    {
+     "chars": 274,
+     "tokens": 183,
+     "cut": false,
+     "sha256_16": "4f42e97c66b00112"
+    },
+    {
+     "chars": 270,
+     "tokens": 190,
+     "cut": false,
+     "sha256_16": "aee8e7b8af935bc5"
+    },
+    {
+     "chars": 321,
+     "tokens": 232,
+     "cut": false,
+     "sha256_16": "f4c79cbb3afae01f"
+    },
+    {
+     "chars": 317,
+     "tokens": 217,
+     "cut": false,
+     "sha256_16": "8775b95e740ac841"
+    },
+    {
+     "chars": 298,
+     "tokens": 193,
+     "cut": false,
+     "sha256_16": "03ae92daa1f283f1"
+    },
+    {
+     "chars": 284,
+     "tokens": 206,
+     "cut": false,
+     "sha256_16": "e5231665e97717b7"
+    },
+    {
+     "chars": 300,
+     "tokens": 197,
+     "cut": false,
+     "sha256_16": "5526372d23955d5a"
+    },
+    {
+     "chars": 282,
+     "tokens": 182,
+     "cut": false,
+     "sha256_16": "d15ed0e571496d8f"
+    },
+    {
+     "chars": 327,
+     "tokens": 222,
+     "cut": false,
+     "sha256_16": "cea40a5639dd680b"
+    },
+    {
+     "chars": 243,
+     "tokens": 169,
+     "cut": false,
+     "sha256_16": "ed3e4da7a6ea8e89"
+    },
+    {
+     "chars": 282,
+     "tokens": 188,
+     "cut": false,
+     "sha256_16": "10f8bc177dcfd774"
+    },
+    {
+     "chars": 361,
+     "tokens": 236,
+     "cut": false,
+     "sha256_16": "37e4f4c29ea4163e"
+    },
+    {
+     "chars": 369,
+     "tokens": 258,
+     "cut": false,
+     "sha256_16": "6f2be929f42cc16f"
+    },
+    {
+     "chars": 289,
+     "tokens": 200,
+     "cut": false,
+     "sha256_16": "02a7651c8324d690"
+    },
+    {
+     "chars": 310,
+     "tokens": 211,
+     "cut": false,
+     "sha256_16": "431d096e188bea9d"
+    },
+    {
+     "chars": 260,
+     "tokens": 186,
+     "cut": false,
+     "sha256_16": "ac697e9d917efc91"
+    },
+    {
+     "chars": 429,
+     "tokens": 258,
+     "cut": false,
+     "sha256_16": "09fa02ed99910180"
+    }
+   ]
+  },
+  "ja": {
+   "code": "jpn_Jpan",
+   "windows": 32,
+   "cut_windows": 0,
+   "scored_tokens": 8829,
+   "max_scored": 335,
+   "chars": 12601,
+   "chars_untruncated": 12601,
+   "tokens_untruncated": 8829,
+   "sha256": "dedd7daf55bc21d2b1cba82244efd1a80fe48a08020e2591d33d09e59773dda5",
+   "tokens_per_char": 0.7007,
+   "window": [
+    {
+     "chars": 368,
+     "tokens": 257,
+     "cut": false,
+     "sha256_16": "9ffadaff83bf877a"
+    },
+    {
+     "chars": 395,
+     "tokens": 264,
+     "cut": false,
+     "sha256_16": "e02493c276a4afd5"
+    },
+    {
+     "chars": 403,
+     "tokens": 265,
+     "cut": false,
+     "sha256_16": "7acffdef85fc36db"
+    },
+    {
+     "chars": 413,
+     "tokens": 291,
+     "cut": false,
+     "sha256_16": "a6a57b3b424af2d9"
+    },
+    {
+     "chars": 398,
+     "tokens": 289,
+     "cut": false,
+     "sha256_16": "e9402e820947af7e"
+    },
+    {
+     "chars": 347,
+     "tokens": 233,
+     "cut": false,
+     "sha256_16": "b2e1b4664844afaf"
+    },
+    {
+     "chars": 371,
+     "tokens": 258,
+     "cut": false,
+     "sha256_16": "b2368086860d896b"
+    },
+    {
+     "chars": 481,
+     "tokens": 335,
+     "cut": false,
+     "sha256_16": "f0cd8512054fc82d"
+    },
+    {
+     "chars": 316,
+     "tokens": 213,
+     "cut": false,
+     "sha256_16": "4ae5415c2001e6a7"
+    },
+    {
+     "chars": 425,
+     "tokens": 307,
+     "cut": false,
+     "sha256_16": "dedc2c69220d1ba3"
+    },
+    {
+     "chars": 438,
+     "tokens": 308,
+     "cut": false,
+     "sha256_16": "823e537765eabf9a"
+    },
+    {
+     "chars": 376,
+     "tokens": 270,
+     "cut": false,
+     "sha256_16": "23e40afca47ec6fc"
+    },
+    {
+     "chars": 403,
+     "tokens": 282,
+     "cut": false,
+     "sha256_16": "bde4454198b22b80"
+    },
+    {
+     "chars": 423,
+     "tokens": 317,
+     "cut": false,
+     "sha256_16": "709fb0fcae17b0b8"
+    },
+    {
+     "chars": 456,
+     "tokens": 286,
+     "cut": false,
+     "sha256_16": "aeda83c8b7c8a056"
+    },
+    {
+     "chars": 383,
+     "tokens": 260,
+     "cut": false,
+     "sha256_16": "7c7d8baee93d2ac8"
+    },
+    {
+     "chars": 360,
+     "tokens": 256,
+     "cut": false,
+     "sha256_16": "c5190a8161091dbe"
+    },
+    {
+     "chars": 404,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "2fcf934bda1f30f5"
+    },
+    {
+     "chars": 387,
+     "tokens": 290,
+     "cut": false,
+     "sha256_16": "ad031f58095aad10"
+    },
+    {
+     "chars": 421,
+     "tokens": 264,
+     "cut": false,
+     "sha256_16": "ab986fba80011a83"
+    },
+    {
+     "chars": 347,
+     "tokens": 264,
+     "cut": false,
+     "sha256_16": "aff7dc321708ac3e"
+    },
+    {
+     "chars": 396,
+     "tokens": 282,
+     "cut": false,
+     "sha256_16": "096005b880a6b36c"
+    },
+    {
+     "chars": 371,
+     "tokens": 269,
+     "cut": false,
+     "sha256_16": "dadb3af800989190"
+    },
+    {
+     "chars": 413,
+     "tokens": 288,
+     "cut": false,
+     "sha256_16": "b52b698bce2a7083"
+    },
+    {
+     "chars": 302,
+     "tokens": 211,
+     "cut": false,
+     "sha256_16": "66676d2623ceaa5e"
+    },
+    {
+     "chars": 373,
+     "tokens": 238,
+     "cut": false,
+     "sha256_16": "fc8dde9ccf1376c2"
+    },
+    {
+     "chars": 456,
+     "tokens": 322,
+     "cut": false,
+     "sha256_16": "94cd278d1ed9a40b"
+    },
+    {
+     "chars": 418,
+     "tokens": 308,
+     "cut": false,
+     "sha256_16": "4cacab7831bda8cb"
+    },
+    {
+     "chars": 385,
+     "tokens": 275,
+     "cut": false,
+     "sha256_16": "84f22c5b0b53d7fe"
+    },
+    {
+     "chars": 409,
+     "tokens": 300,
+     "cut": false,
+     "sha256_16": "43cead035b7dd0f0"
+    },
+    {
+     "chars": 344,
+     "tokens": 223,
+     "cut": false,
+     "sha256_16": "41f85df1774cde5a"
+    },
+    {
+     "chars": 419,
+     "tokens": 314,
+     "cut": false,
+     "sha256_16": "5af4b18c922eecac"
+    }
+   ]
+  }
+ },
+ "controls": {
+  "en": {
+   "file": "flores_qwen_en.ids",
+   "byte_identical": true
+  },
+  "uk": {
+   "file": "flores_qwen_uk.ids",
+   "byte_identical": true
+  }
+ }
+}
