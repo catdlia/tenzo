@@ -25,3 +25,7 @@ add_subdirectory(${LLAMA_CPP_DIR} llama.cpp EXCLUDE_FROM_ALL)
 
 add_executable(ggml_quant_ref ggml_quant_ref.cpp)
 target_link_libraries(ggml_quant_ref PRIVATE ggml)
+
+# the attention-rotation op of the pinned llama.cpp (amendment B-A3): FWHT path and dense path of ggml_mul_mat
+add_executable(ggml_hadamard_ref ggml_hadamard_ref.cpp)
+target_link_libraries(ggml_hadamard_ref PRIVATE ggml)

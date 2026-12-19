@@ -1,0 +1,69 @@
+{
+ "title": "the pinned llama.cpp rotates the K (and a quantized V) before it writes a quantized cache, by default",
+ "written": "2026-12-19 ~03:30 EET, AFTER W1 attempt 1 failed (284e097) and after the post hoc layout diagnostic (4303e4b); a finding of reading code, not a W1 attempt",
+ "source_at_pin_7b923e6": {
+  "decision": "src/llama-kv-cache.cpp:302-345: attn_rot_k = !disabled && ggml_is_quantized(type_k) && head_k % 64 == 0; n_rot_k = 64, doubled while head_k % (2*n_rot_k) == 0; attn_rot_v likewise with n_rot_v = 64 (fixed); disabled by env LLAMA_ATTN_ROT_DISABLE=1 or model.attn_rot == false",
+  "matrix": "src/llama-kv-cache.cpp:23-57 ggml_gen_hadamard: orthonormal Sylvester Walsh-Hadamard, H*H = I",
+  "graph": "src/llama-graph.cpp:3549-3556 (build_attn): q_cur and k_cur are multiplied by the K rotation, v_cur by the V rotation, BEFORE the cache write (K after RoPE); :3598-3600 the attention output is multiplied by the V rotation (undo); the same in the iswa and other build_attn variants (:3828-3890, :3942-3981)",
+  "op": "src/llama-impl.h:57 llama_mul_mat_hadamard: reshape to [n, rows], ggml_mul_mat(rot, x) with hint GGML_HINT_SRC0_IS_HADAMARD; ggml/src/ggml-cpu/ggml-cpu.c:1368 dispatches the hint (F32 dst, !use_ref) to ggml_compute_forward_fwht (ggml/src/ggml-cpu/ops.cpp:12839-12913): dst = x * (1.0f/sqrtf(n)), then butterfly passes len = 1, 2, 4, ... (u+v, u-v) in fp32",
+  "not_applied": "f16 / f32 / bf16 caches (ggml_is_quantized false)"
+ },
+ "consequence": "every T53 and survey llama.cpp row with a quantized K (or V) cache is the cache type WITH this rotation; the T53 report, section on what a quantized K is in this engine (REALKV_REPORT item \"\u0429\u043e \u0442\u0430\u043a\u0435 \u043a\u0432\u0430\u043d\u0442\u043e\u0432\u0430\u043d\u0438\u0439 K\"), and PLAN section 1 of this bridge, say quantization acts only as rounding of the cache values: that is incomplete",
+ "engine_check": {
+  "device": "laptop CPU i3-1215U, EuroLLM-1.7B Q8_0, EN windows 0-1, threads 6, scorer of tools/llamacpp_score at the pin",
+  "log_lines": {
+   "on": [
+    "llama_kv_cache: n_rot_k = 128, n_embd_head_k_all = 128",
+    "llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128",
+    "init_rotation:        CPU rotation buffer size =     1.50 MiB",
+    "llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128",
+    "llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128"
+   ],
+   "off": [
+    "llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)",
+    "llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128",
+    "llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128",
+    "llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)",
+    "llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128",
+    "llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128"
+   ]
+  },
+  "window_nll_sums": {
+   "on/f16_f16": [
+    443.544205103,
+    655.423019462
+   ],
+   "on/q4_0_f16": [
+    446.033155522,
+    656.869734517
+   ],
+   "off/f16_f16": [
+    443.544205103,
+    655.423019462
+   ],
+   "off/q4_0_f16": [
+    447.397401368,
+    662.452309172
+   ]
+  },
+  "committed_T53_q4_0_f16_windows_0_1": [
+   446.033155522,
+   656.869734517
+  ],
+  "default_run_equals_committed_T53_file": true,
+  "f16_f16_identical_with_and_without_rotation": true
+ },
+ "post_hoc_sim_vs_engine_eurollm_laptop_cpu_rel_pct": {
+  "en": {
+   "engine_default_q4_0_f16": 0.258,
+   "sim_ggml_q4_0_f16_norm_no_rotation": 1.1152,
+   "sim_ggml_q4_0_f16_rot_S3_random_hadamard_no_norm": 0.2458
+  },
+  "uk": {
+   "engine_default_q4_0_f16": 0.4065,
+   "sim_ggml_q4_0_f16_norm_no_rotation": 1.5935,
+   "sim_ggml_q4_0_f16_rot_S3_random_hadamard_no_norm": 0.4362
+  }
+ },
+ "note": "the S3 rotation of the simulator is a randomized Hadamard (not the plain Hadamard of the engine) and was applied without the NORM permutation; the plain-Hadamard scheme is the amendment B-A3"
+}
