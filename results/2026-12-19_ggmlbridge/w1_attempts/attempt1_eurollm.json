@@ -1,0 +1,133 @@
+{
+ "note": "W1 attempt 1, EuroLLM-1.7B only (the Qwen2.5-1.5B kernel had not returned). Code at commit a552d6c (ggml_quant.py unchanged since ee98063 except the registration of cmp:uint4:f16:norm). Simulator: laptop CPU, legacy32, schemes with :norm; engine: committed T53 eurollm-1.7b.cpu.q8_0 (laptop CPU). Written 19.12 02:50 EET, before any change to the simulator.",
+ "eurollm-1.7b": {
+  "sets": {
+   "primary": {
+    "engine_set": "eurollm-1.7b.cpu.q8_0",
+    "complete": true,
+    "cells": [
+     {
+      "config": "q4_0/f16",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:f16:norm",
+      "rel_engine_pp": 0.2580241353006002,
+      "rel_sim_pp": 1.1152169184636072,
+      "delta": 0.008513524002712932,
+      "delta_ci": [
+       0.005396972519251775,
+       0.011345720799119448
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q4_0/f16",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:f16:norm",
+      "rel_engine_pp": 0.40645137880482374,
+      "rel_sim_pp": 1.5934568515488676,
+      "delta": 0.011752670048855524,
+      "delta_ci": [
+       0.008208090125838466,
+       0.015269823330435365
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": -0.044083462824323814,
+      "rel_sim_pp": 0.14446446451524414,
+      "delta": 0.001884533974373628,
+      "delta_ci": [
+       0.00047843295501931525,
+       0.0032104954380436273
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "f16/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:f16:q4_0",
+      "rel_engine_pp": -0.11276224522240197,
+      "rel_sim_pp": 0.1279411232207082,
+      "delta": 0.0024068521798359587,
+      "delta_ci": [
+       0.0008046796752655625,
+       0.0040442559900188855
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q4_0:q4_0:norm",
+      "rel_engine_pp": 0.25000974056062764,
+      "rel_sim_pp": 1.400076621321784,
+      "delta": 0.011406683441761042,
+      "delta_ci": [
+       0.00891072305524376,
+       0.013851132687831441
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q4_0/q4_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q4_0:q4_0:norm",
+      "rel_engine_pp": 0.30983783668780157,
+      "rel_sim_pp": 2.1199496619404736,
+      "delta": 0.01788432517020026,
+      "delta_ci": [
+       0.015072090865785964,
+       0.020604801091975704
+      ],
+      "tau": 0.005,
+      "within": false
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "en",
+      "sim_scheme": "ggml:q8_0:q8_0:norm",
+      "rel_engine_pp": 0.024743195970393626,
+      "rel_sim_pp": -0.003506037818552818,
+      "delta": -0.00028246234628008537,
+      "delta_ci": [
+       -0.000851533953994339,
+       0.0002853323627794755
+      ],
+      "tau": 0.005,
+      "within": true
+     },
+     {
+      "config": "q8_0/q8_0",
+      "lang": "uk",
+      "sim_scheme": "ggml:q8_0:q8_0:norm",
+      "rel_engine_pp": 0.06466916809415334,
+      "rel_sim_pp": -0.013526325476176593,
+      "delta": -0.0007817550696445619,
+      "delta_ci": [
+       -0.0012264433775215416,
+       -0.00035128770100978666
+      ],
+      "tau": 0.005,
+      "within": true
+     }
+    ],
+    "passes": false,
+    "max_abs_delta": 0.01788432517020026
+   }
+  },
+  "passes": false
+ },
+ "constants": {
+  "TAU_SMALL": 0.005,
+  "TAU_LARGE": 0.02,
+  "TAU_SWITCH": 0.1
+ }
+}
