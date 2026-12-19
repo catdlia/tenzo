@@ -287,3 +287,5 @@ their score files carry the same header and a passed V2 in their own files"); it
 Section 7 is unchanged except for one addition to `scripts/ggmlbridge_kstats.py`, written after the ablation table of B-A3 was seen (so after it was known that the engine's rotation does not remove the collapse of Qwen2.5-1.5B and
 Qwen2.5-0.5B): the same relative reconstruction errors (`q4_0`, `q8_0`; K and V) and the share of 32-blocks with `max/median > 8` are also computed **after the engine's rotation** (K: `n_rot_k`, in the cache channel order; V: `n_rot_v = 64`),
 as new keys `after_engine_rotation_B_A4` (the existing keys are unchanged). Run on the same three models, `legacy32`, CPU, EN windows 0-7, on the laptop (one process at a time). Descriptive; it is not a test and no rule uses it.
+
+*Correction to B-A4 (written 19.12 04:42 by the clock of the laptop, before the diagnostic was run):* the title says "04:50"; the commit `7235a37` was made at 04:41. The clock times in the titles of B-A3 and B-A4 were estimated by me, not read from the clock, and were wrong by 20 and 9 minutes; the order of the commits (`git log`) is authoritative.
