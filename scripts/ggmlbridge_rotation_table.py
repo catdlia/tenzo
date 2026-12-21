@@ -52,8 +52,9 @@ for m in ("gemma-2-9b-it", "mamaylm-gemma-2-9b-it-v0.1", "bggpt-gemma-2-9b-it-v1
         dict(corpus="flores11", langs=["en", "bg"], N=48, on=T53 / f"flores11/{m}.cuda.q8_0", off=BR / f"rotoff/scores/flores11/{m}.cuda.q8_0")]))
 SETS.append(entry("qwen2.5-7b", KAGGLE_T4, [dict(corpus="flores32", langs=["en", "uk"], N=32, on=T53 / "flores32/qwen2.5-7b.cuda.q8_0", off=BR / "rotoff/scores/flores32/qwen2.5-7b.cuda.q8_0")], label=Q7_LABEL))
 E13_CFGS = [("q8_0", "q8_0"), ("q8_0", "q4_0"), ("q4_0", "f16"), ("f16", "q4_0"), ("q4_0", "q4_0")]
-for m, dev in (("qwen2.5-0.5b", LAPTOP), ("qwen2.5-3b", "Kaggle T4 CUDA (kernel e13-qwen3b), llama.cpp 7b923e6, FA, Q8_0")):
-    b = BR / f"e13_s/{m}.{'cpu' if m.endswith('0.5b') else 'cuda'}.q8_0"
+for m, dev in (("qwen2.5-0.5b", "Kaggle T4 CUDA (kernel e13-qwen05, B-A7), llama.cpp 7b923e6, FA, Q8_0"),
+               ("qwen2.5-3b", "Kaggle T4 CUDA (kernel e13-qwen3b), llama.cpp 7b923e6, FA, Q8_0")):
+    b = BR / f"e13_s/{m}.cuda.q8_0"
     SETS.append(entry(m, dev, [
         dict(corpus="flores32x7", langs=["en", "de", "uk", "bg", "pl", "cs", "tr"], N=32, on=b / "on/main7", off=b / "off/main7", cfgs=E13_CFGS),
         dict(corpus="flores32-el(n_ctx1280)", langs=["en", "el"], N=32, on=b / "on/el", off=b / "off/el", cfgs=E13_CFGS, en_from=(b / "on/main7", b / "off/main7"))]))
