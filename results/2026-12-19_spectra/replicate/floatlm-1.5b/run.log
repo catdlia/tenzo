@@ -1,0 +1,24 @@
+[tenzo.kv] loading SpectraSuite/FloatLM_1.5B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:00<01:18,  2.78it/s]Loading weights:  15%|█▍        | 32/219 [00:00<00:02, 82.49it/s]Loading weights:  22%|██▏       | 49/219 [00:00<00:01, 93.66it/s]Loading weights:  29%|██▉       | 64/219 [00:00<00:01, 107.54it/s]Loading weights:  36%|███▌      | 78/219 [00:00<00:01, 99.07it/s] Loading weights:  43%|████▎     | 94/219 [00:01<00:01, 99.20it/s]Loading weights:  51%|█████     | 112/219 [00:01<00:01, 104.21it/s]Loading weights:  57%|█████▋    | 124/219 [00:01<00:00, 106.13it/s]Loading weights:  63%|██████▎   | 138/219 [00:01<00:00, 113.77it/s]Loading weights:  69%|██████▉   | 151/219 [00:01<00:00, 98.71it/s] Loading weights:  76%|███████▌  | 166/219 [00:01<00:00, 106.57it/s]Loading weights:  81%|████████▏ | 178/219 [00:01<00:00, 107.74it/s]Loading weights:  88%|████████▊ | 193/219 [00:01<00:00, 102.21it/s]Loading weights:  95%|█████████▍| 207/219 [00:02<00:00, 107.93it/s]Loading weights: 100%|██████████| 219/219 [00:02<00:00, 99.12it/s] 
+[tenzo.kv] checks {'fp': 0.0} 3.107423707326973e-05
+[run] floatlm-1.5b fp en: 32 windows (chunk=8)
+  floatlm-1.5b fp         en   8/32 t=2s
+  floatlm-1.5b fp         en  16/32 t=3s
+  floatlm-1.5b fp         en  24/32 t=5s
+  floatlm-1.5b fp         en  32/32 t=6s
+[run] floatlm-1.5b fp uk: 32 windows (chunk=8)
+  floatlm-1.5b fp         uk   8/32 t=10s
+  floatlm-1.5b fp         uk  16/32 t=14s
+  floatlm-1.5b fp         uk  24/32 t=19s
+  floatlm-1.5b fp         uk  32/32 t=23s
+[run] floatlm-1.5b S3+s4r32 en: 32 windows (chunk=8)
+  floatlm-1.5b S3+s4r32   en   8/32 t=25s
+  floatlm-1.5b S3+s4r32   en  16/32 t=26s
+  floatlm-1.5b S3+s4r32   en  24/32 t=28s
+  floatlm-1.5b S3+s4r32   en  32/32 t=30s
+[run] floatlm-1.5b S3+s4r32 uk: 32 windows (chunk=8)
+  floatlm-1.5b S3+s4r32   uk   8/32 t=35s
+  floatlm-1.5b S3+s4r32   uk  16/32 t=40s
+  floatlm-1.5b S3+s4r32   uk  24/32 t=46s
+  floatlm-1.5b S3+s4r32   uk  32/32 t=51s
+[tenzo.kv] done floatlm-1.5b in 67.7s

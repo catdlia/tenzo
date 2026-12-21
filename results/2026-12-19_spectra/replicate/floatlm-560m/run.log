@@ -1,0 +1,24 @@
+[tenzo.kv] loading SpectraSuite/FloatLM_560M regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:00<00:39,  5.47it/s]Loading weights:  27%|██▋       | 59/219 [00:00<00:00, 256.05it/s]Loading weights:  42%|████▏     | 93/219 [00:00<00:00, 286.81it/s]Loading weights:  58%|█████▊    | 127/219 [00:00<00:00, 290.77it/s]Loading weights:  73%|███████▎  | 160/219 [00:00<00:00, 288.34it/s]Loading weights:  87%|████████▋ | 191/219 [00:00<00:00, 286.08it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 273.27it/s]
+[tenzo.kv] checks {'fp': 0.0} 2.365364589707042e-05
+[run] floatlm-560m fp en: 32 windows (chunk=8)
+  floatlm-560m fp         en   8/32 t=1s
+  floatlm-560m fp         en  16/32 t=1s
+  floatlm-560m fp         en  24/32 t=2s
+  floatlm-560m fp         en  32/32 t=3s
+[run] floatlm-560m fp uk: 32 windows (chunk=8)
+  floatlm-560m fp         uk   8/32 t=4s
+  floatlm-560m fp         uk  16/32 t=6s
+  floatlm-560m fp         uk  24/32 t=8s
+  floatlm-560m fp         uk  32/32 t=10s
+[run] floatlm-560m S3+s4r32 en: 32 windows (chunk=8)
+  floatlm-560m S3+s4r32   en   8/32 t=11s
+  floatlm-560m S3+s4r32   en  16/32 t=11s
+  floatlm-560m S3+s4r32   en  24/32 t=12s
+  floatlm-560m S3+s4r32   en  32/32 t=13s
+[run] floatlm-560m S3+s4r32 uk: 32 windows (chunk=8)
+  floatlm-560m S3+s4r32   uk   8/32 t=15s
+  floatlm-560m S3+s4r32   uk  16/32 t=18s
+  floatlm-560m S3+s4r32   uk  24/32 t=20s
+  floatlm-560m S3+s4r32   uk  32/32 t=22s
+[tenzo.kv] done floatlm-560m in 35.4s

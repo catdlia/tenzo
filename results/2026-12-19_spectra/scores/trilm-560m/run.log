@@ -1,0 +1,45 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading SpectraSuite/TriLM_560M_Unpacked regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:00<01:15,  2.90it/s]Loading weights:  39%|███▉      | 85/219 [00:00<00:00, 246.80it/s]Loading weights:  61%|██████    | 134/219 [00:00<00:00, 278.68it/s]Loading weights:  80%|████████  | 176/219 [00:00<00:00, 296.80it/s]Loading weights:  98%|█████████▊| 215/219 [00:00<00:00, 307.55it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 261.49it/s]
+[tenzo.kv] checks {'fp': 0.0} 1.6517796131765294e-05
+[run] trilm-560m fp en: 32 windows (chunk=8)
+  trilm-560m fp         en   8/32 t=1s
+  trilm-560m fp         en  16/32 t=1s
+  trilm-560m fp         en  24/32 t=2s
+  trilm-560m fp         en  32/32 t=3s
+[run] trilm-560m fp uk: 32 windows (chunk=8)
+  trilm-560m fp         uk   8/32 t=4s
+  trilm-560m fp         uk  16/32 t=6s
+  trilm-560m fp         uk  24/32 t=8s
+  trilm-560m fp         uk  32/32 t=10s
+[run] trilm-560m tenzo_int8 en: 32 windows (chunk=8)
+  trilm-560m tenzo_int8 en   8/32 t=10s
+  trilm-560m tenzo_int8 en  16/32 t=11s
+  trilm-560m tenzo_int8 en  24/32 t=12s
+  trilm-560m tenzo_int8 en  32/32 t=12s
+[run] trilm-560m tenzo_int8 uk: 32 windows (chunk=8)
+  trilm-560m tenzo_int8 uk   8/32 t=14s
+  trilm-560m tenzo_int8 uk  16/32 t=16s
+  trilm-560m tenzo_int8 uk  24/32 t=18s
+  trilm-560m tenzo_int8 uk  32/32 t=20s
+[run] trilm-560m S3+s4r32 en: 32 windows (chunk=8)
+  trilm-560m S3+s4r32   en   8/32 t=20s
+  trilm-560m S3+s4r32   en  16/32 t=21s
+  trilm-560m S3+s4r32   en  24/32 t=22s
+  trilm-560m S3+s4r32   en  32/32 t=23s
+[run] trilm-560m S3+s4r32 uk: 32 windows (chunk=8)
+  trilm-560m S3+s4r32   uk   8/32 t=25s
+  trilm-560m S3+s4r32   uk  16/32 t=27s
+  trilm-560m S3+s4r32   uk  24/32 t=30s
+  trilm-560m S3+s4r32   uk  32/32 t=32s
+[run] trilm-560m S3V4+s4r32 en: 32 windows (chunk=8)
+  trilm-560m S3V4+s4r32 en   8/32 t=33s
+  trilm-560m S3V4+s4r32 en  16/32 t=34s
+  trilm-560m S3V4+s4r32 en  24/32 t=35s
+  trilm-560m S3V4+s4r32 en  32/32 t=35s
+[run] trilm-560m S3V4+s4r32 uk: 32 windows (chunk=8)
+  trilm-560m S3V4+s4r32 uk   8/32 t=38s
+  trilm-560m S3V4+s4r32 uk  16/32 t=40s
+  trilm-560m S3V4+s4r32 uk  24/32 t=42s
+  trilm-560m S3V4+s4r32 uk  32/32 t=45s
+[tenzo.kv] done trilm-560m in 68.3s

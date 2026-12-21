@@ -1,0 +1,24 @@
+[tenzo.kv] loading SpectraSuite/FloatLM_2.4B regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/273 [00:00<?, ?it/s]Loading weights:   0%|          | 1/273 [00:07<31:52,  7.03s/it]Loading weights:   9%|▉         | 24/273 [00:07<00:53,  4.70it/s]Loading weights:  13%|█▎        | 35/273 [00:08<00:40,  5.95it/s]Loading weights:  15%|█▌        | 42/273 [00:09<00:38,  5.98it/s]Loading weights:  17%|█▋        | 47/273 [00:09<00:31,  7.11it/s]Loading weights:  19%|█▊        | 51/273 [00:10<00:36,  6.01it/s]Loading weights:  21%|██        | 58/273 [00:11<00:33,  6.45it/s]Loading weights:  22%|██▏       | 60/273 [00:11<00:31,  6.87it/s]Loading weights:  24%|██▍       | 65/273 [00:11<00:23,  8.81it/s]Loading weights:  25%|██▍       | 67/273 [00:12<00:33,  6.10it/s]Loading weights:  27%|██▋       | 73/273 [00:13<00:21,  9.20it/s]Loading weights:  28%|██▊       | 76/273 [00:14<00:31,  6.20it/s]Loading weights:  30%|███       | 82/273 [00:14<00:22,  8.55it/s]Loading weights:  31%|███       | 85/273 [00:15<00:28,  6.64it/s]Loading weights:  32%|███▏      | 87/273 [00:15<00:27,  6.76it/s]Loading weights:  34%|███▍      | 94/273 [00:16<00:24,  7.21it/s]Loading weights:  35%|███▌      | 96/273 [00:16<00:23,  7.53it/s]Loading weights:  38%|███▊      | 103/273 [00:17<00:23,  7.12it/s]Loading weights:  40%|████      | 110/273 [00:17<00:17,  9.50it/s]Loading weights:  41%|████      | 112/273 [00:18<00:19,  8.38it/s]Loading weights:  44%|████▎     | 119/273 [00:18<00:12, 12.83it/s]Loading weights:  45%|████▍     | 122/273 [00:18<00:13, 11.29it/s]Loading weights:  47%|████▋     | 127/273 [00:18<00:09, 14.86it/s]Loading weights:  48%|████▊     | 130/273 [00:19<00:11, 12.11it/s]Loading weights:  49%|████▊     | 133/273 [00:19<00:10, 13.58it/s]Loading weights:  51%|█████     | 139/273 [00:20<00:10, 13.12it/s]Loading weights:  53%|█████▎    | 146/273 [00:20<00:06, 18.32it/s]Loading weights:  55%|█████▍    | 149/273 [00:20<00:08, 13.84it/s]Loading weights:  57%|█████▋    | 155/273 [00:20<00:06, 18.98it/s]Loading weights:  58%|█████▊    | 159/273 [00:20<00:06, 17.25it/s]Loading weights:  61%|██████    | 166/273 [00:21<00:05, 19.12it/s]Loading weights:  62%|██████▏   | 169/273 [00:21<00:05, 20.55it/s]Loading weights:  64%|██████▍   | 175/273 [00:21<00:03, 25.37it/s]Loading weights:  66%|██████▌   | 179/273 [00:21<00:03, 24.44it/s]Loading weights:  67%|██████▋   | 184/273 [00:21<00:04, 21.89it/s]Loading weights:  68%|██████▊   | 187/273 [00:22<00:03, 23.06it/s]Loading weights:  71%|███████   | 193/273 [00:22<00:04, 18.59it/s]Loading weights:  74%|███████▍  | 202/273 [00:23<00:03, 18.26it/s]Loading weights:  77%|███████▋  | 209/273 [00:23<00:02, 22.92it/s]Loading weights:  78%|███████▊  | 212/273 [00:23<00:04, 13.30it/s]Loading weights:  79%|███████▉  | 217/273 [00:24<00:03, 16.03it/s]Loading weights:  81%|████████  | 220/273 [00:24<00:05,  9.97it/s]Loading weights:  81%|████████▏ | 222/273 [00:24<00:05, 10.02it/s]Loading weights:  83%|████████▎ | 227/273 [00:25<00:03, 13.54it/s]Loading weights:  84%|████████▍ | 230/273 [00:25<00:05,  8.46it/s]Loading weights:  86%|████████▌ | 235/273 [00:26<00:03, 11.97it/s]Loading weights:  87%|████████▋ | 238/273 [00:26<00:04,  8.43it/s]Loading weights:  89%|████████▉ | 244/273 [00:26<00:02, 12.10it/s]Loading weights:  90%|█████████ | 247/273 [00:27<00:02, 11.19it/s]Loading weights:  91%|█████████ | 249/273 [00:27<00:02, 11.25it/s]Loading weights:  94%|█████████▍| 256/273 [00:27<00:01, 14.20it/s]Loading weights:  95%|█████████▍| 258/273 [00:27<00:01, 14.10it/s]Loading weights:  97%|█████████▋| 265/273 [00:28<00:00, 13.79it/s]Loading weights: 100%|██████████| 273/273 [00:28<00:00,  9.59it/s]
+[tenzo.kv] checks {'fp': 0.0} 2.3151453875769334e-05
+[run] floatlm-2.4b fp en: 32 windows (chunk=8)
+  floatlm-2.4b fp         en   8/32 t=2s
+  floatlm-2.4b fp         en  16/32 t=5s
+  floatlm-2.4b fp         en  24/32 t=8s
+  floatlm-2.4b fp         en  32/32 t=10s
+[run] floatlm-2.4b fp uk: 32 windows (chunk=8)
+  floatlm-2.4b fp         uk   8/32 t=17s
+  floatlm-2.4b fp         uk  16/32 t=24s
+  floatlm-2.4b fp         uk  24/32 t=31s
+  floatlm-2.4b fp         uk  32/32 t=38s
+[run] floatlm-2.4b S3+s4r32 en: 32 windows (chunk=8)
+  floatlm-2.4b S3+s4r32   en   8/32 t=41s
+  floatlm-2.4b S3+s4r32   en  16/32 t=44s
+  floatlm-2.4b S3+s4r32   en  24/32 t=47s
+  floatlm-2.4b S3+s4r32   en  32/32 t=50s
+[run] floatlm-2.4b S3+s4r32 uk: 32 windows (chunk=8)
+  floatlm-2.4b S3+s4r32   uk   8/32 t=58s
+  floatlm-2.4b S3+s4r32   uk  16/32 t=66s
+  floatlm-2.4b S3+s4r32   uk  24/32 t=75s
+  floatlm-2.4b S3+s4r32   uk  32/32 t=83s
+[tenzo.kv] done floatlm-2.4b in 128.8s

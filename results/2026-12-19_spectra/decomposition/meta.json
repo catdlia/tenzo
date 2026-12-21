@@ -1,0 +1,17 @@
+{
+ "script": "scripts/analyze_disparity_decomposition.py",
+ "boot": 10000,
+ "seed": 0,
+ "sets": [
+  [
+   "flores32_e8",
+   "results/2026-11-24_agent2/H3/scores",
+   "results/2026-11-24_agent2/H3/scores"
+  ],
+  [
+   "flores32_e8",
+   "results/2026-12-19_spectra/scores",
+   "results/2026-12-19_spectra/scores"
+  ]
+ ]
+}

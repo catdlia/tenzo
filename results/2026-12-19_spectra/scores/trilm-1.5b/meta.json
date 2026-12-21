@@ -1,0 +1,57 @@
+{
+ "name": "trilm-1.5b",
+ "schemes": [
+  "fp",
+  "tenzo_int8",
+  "S3+s4r32",
+  "S3V4+s4r32"
+ ],
+ "commit": "d4fa4f70ccf68315c19c67e1d0712ea0be5c4085",
+ "info": {
+  "model": "SpectraSuite/TriLM_1.5B_Unpacked",
+  "revision": "444d5b303d78ff34be544d5a7d0e7c7bd2545fbe",
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 64,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "bos": [
+  0
+ ],
+ "ids": {
+  "en": {
+   "file": "flores_spectra_en.ids",
+   "sha256": "c5f91b39ee4f55cb3cc16b068f530c69412db57aebd0057ea9b51b9113a90a1b",
+   "windows": 32,
+   "scored_tokens": 5833
+  },
+  "uk": {
+   "file": "flores_spectra_uk.ids",
+   "sha256": "29d8d02de03cb11288d337b0a5827a1ee6dc0698afd90e1f99b4c022984c8f3d",
+   "windows": 32,
+   "scored_tokens": 17447
+  }
+ },
+ "max_windows": 0,
+ "parity_max_abs_dlp": {
+  "fp": 0.0
+ },
+ "lm_head_vs_model_max_abs_dlp": 2.473236025934966e-05,
+ "elapsed_s": 158.2,
+ "peak_gpu_mem_gb": [
+  6.32
+ ]
+}

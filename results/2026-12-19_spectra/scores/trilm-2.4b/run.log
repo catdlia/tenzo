@@ -1,0 +1,45 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading SpectraSuite/TriLM_2.4B_Unpacked regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/273 [00:00<?, ?it/s]Loading weights:   0%|          | 1/273 [00:00<03:53,  1.17it/s]Loading weights:  11%|█▏        | 31/273 [00:01<00:06, 39.73it/s]Loading weights:  15%|█▌        | 42/273 [00:01<00:05, 40.04it/s]Loading weights:  18%|█▊        | 50/273 [00:01<00:05, 40.86it/s]Loading weights:  21%|██        | 58/273 [00:01<00:04, 46.30it/s]Loading weights:  24%|██▍       | 65/273 [00:01<00:04, 49.90it/s]Loading weights:  26%|██▋       | 72/273 [00:01<00:04, 43.83it/s]Loading weights:  29%|██▊       | 78/273 [00:02<00:05, 37.94it/s]Loading weights:  31%|███       | 85/273 [00:02<00:04, 40.72it/s]Loading weights:  34%|███▍      | 94/273 [00:02<00:04, 38.76it/s]Loading weights:  38%|███▊      | 103/273 [00:02<00:04, 36.92it/s]Loading weights:  41%|████      | 112/273 [00:03<00:04, 36.81it/s]Loading weights:  44%|████▍     | 121/273 [00:03<00:03, 38.55it/s]Loading weights:  48%|████▊     | 130/273 [00:03<00:03, 40.40it/s]Loading weights:  51%|█████     | 139/273 [00:03<00:03, 37.92it/s]Loading weights:  53%|█████▎    | 146/273 [00:03<00:03, 41.83it/s]Loading weights:  55%|█████▌    | 151/273 [00:04<00:06, 19.02it/s]Loading weights:  58%|█████▊    | 157/273 [00:05<00:08, 13.53it/s]Loading weights:  59%|█████▊    | 160/273 [00:05<00:08, 14.01it/s]Loading weights:  60%|█████▉    | 163/273 [00:05<00:07, 15.33it/s]Loading weights:  61%|██████    | 166/273 [00:06<00:12,  8.31it/s]Loading weights:  62%|██████▏   | 168/273 [00:06<00:12,  8.59it/s]Loading weights:  63%|██████▎   | 173/273 [00:07<00:08, 11.54it/s]Loading weights:  64%|██████▍   | 175/273 [00:07<00:12,  7.55it/s]Loading weights:  65%|██████▍   | 177/273 [00:08<00:12,  7.94it/s]Loading weights:  66%|██████▋   | 181/273 [00:08<00:08, 10.96it/s]Loading weights:  67%|██████▋   | 184/273 [00:08<00:12,  7.20it/s]Loading weights:  68%|██████▊   | 186/273 [00:09<00:12,  7.10it/s]Loading weights:  71%|███████   | 193/273 [00:10<00:11,  7.01it/s]Loading weights:  71%|███████▏  | 195/273 [00:10<00:09,  7.84it/s]Loading weights:  73%|███████▎  | 200/273 [00:10<00:06, 10.45it/s]Loading weights:  74%|███████▍  | 202/273 [00:11<00:11,  6.41it/s]Loading weights:  76%|███████▌  | 208/273 [00:11<00:06,  9.86it/s]Loading weights:  77%|███████▋  | 210/273 [00:11<00:06, 10.11it/s]Loading weights:  78%|███████▊  | 212/273 [00:12<00:09,  6.33it/s]Loading weights:  78%|███████▊  | 214/273 [00:12<00:08,  7.07it/s]Loading weights:  79%|███████▉  | 217/273 [00:12<00:06,  8.59it/s]Loading weights:  81%|████████  | 220/273 [00:13<00:08,  6.18it/s]Loading weights:  81%|████████▏ | 222/273 [00:14<00:08,  5.94it/s]Loading weights:  84%|████████▍ | 229/273 [00:14<00:06,  6.92it/s]Loading weights:  84%|████████▍ | 230/273 [00:15<00:06,  6.63it/s]Loading weights:  86%|████████▋ | 236/273 [00:15<00:03, 10.89it/s]Loading weights:  87%|████████▋ | 238/273 [00:16<00:05,  6.92it/s]Loading weights:  88%|████████▊ | 240/273 [00:16<00:04,  6.89it/s]Loading weights:  90%|█████████ | 247/273 [00:17<00:03,  7.04it/s]Loading weights:  91%|█████████ | 249/273 [00:17<00:03,  7.53it/s]Loading weights:  93%|█████████▎| 254/273 [00:17<00:01, 10.23it/s]Loading weights:  94%|█████████▍| 256/273 [00:18<00:02,  6.71it/s]Loading weights:  96%|█████████▌| 262/273 [00:18<00:01,  9.89it/s]Loading weights:  97%|█████████▋| 265/273 [00:19<00:01,  6.56it/s]Loading weights: 100%|██████████| 273/273 [00:19<00:00, 13.83it/s]
+[tenzo.kv] checks {'fp': 0.0} 1.80953146708962e-05
+[run] trilm-2.4b fp en: 32 windows (chunk=8)
+  trilm-2.4b fp         en   8/32 t=2s
+  trilm-2.4b fp         en  16/32 t=5s
+  trilm-2.4b fp         en  24/32 t=7s
+  trilm-2.4b fp         en  32/32 t=9s
+[run] trilm-2.4b fp uk: 32 windows (chunk=8)
+  trilm-2.4b fp         uk   8/32 t=16s
+  trilm-2.4b fp         uk  16/32 t=22s
+  trilm-2.4b fp         uk  24/32 t=29s
+  trilm-2.4b fp         uk  32/32 t=35s
+[run] trilm-2.4b tenzo_int8 en: 32 windows (chunk=8)
+  trilm-2.4b tenzo_int8 en   8/32 t=38s
+  trilm-2.4b tenzo_int8 en  16/32 t=40s
+  trilm-2.4b tenzo_int8 en  24/32 t=43s
+  trilm-2.4b tenzo_int8 en  32/32 t=45s
+[run] trilm-2.4b tenzo_int8 uk: 32 windows (chunk=8)
+  trilm-2.4b tenzo_int8 uk   8/32 t=52s
+  trilm-2.4b tenzo_int8 uk  16/32 t=59s
+  trilm-2.4b tenzo_int8 uk  24/32 t=67s
+  trilm-2.4b tenzo_int8 uk  32/32 t=74s
+[run] trilm-2.4b S3+s4r32 en: 32 windows (chunk=8)
+  trilm-2.4b S3+s4r32   en   8/32 t=77s
+  trilm-2.4b S3+s4r32   en  16/32 t=80s
+  trilm-2.4b S3+s4r32   en  24/32 t=83s
+  trilm-2.4b S3+s4r32   en  32/32 t=86s
+[run] trilm-2.4b S3+s4r32 uk: 32 windows (chunk=8)
+  trilm-2.4b S3+s4r32   uk   8/32 t=94s
+  trilm-2.4b S3+s4r32   uk  16/32 t=103s
+  trilm-2.4b S3+s4r32   uk  24/32 t=112s
+  trilm-2.4b S3+s4r32   uk  32/32 t=120s
+[run] trilm-2.4b S3V4+s4r32 en: 32 windows (chunk=8)
+  trilm-2.4b S3V4+s4r32 en   8/32 t=123s
+  trilm-2.4b S3V4+s4r32 en  16/32 t=126s
+  trilm-2.4b S3V4+s4r32 en  24/32 t=129s
+  trilm-2.4b S3V4+s4r32 en  32/32 t=132s
+[run] trilm-2.4b S3V4+s4r32 uk: 32 windows (chunk=8)
+  trilm-2.4b S3V4+s4r32 uk   8/32 t=140s
+  trilm-2.4b S3V4+s4r32 uk  16/32 t=148s
+  trilm-2.4b S3V4+s4r32 uk  24/32 t=157s
+  trilm-2.4b S3V4+s4r32 uk  32/32 t=165s
+[tenzo.kv] done trilm-2.4b in 261.7s

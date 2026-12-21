@@ -1,0 +1,45 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading SpectraSuite/FloatLM_560M regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:00<00:39,  5.57it/s]Loading weights:  39%|███▉      | 85/219 [00:00<00:00, 359.48it/s]Loading weights:  60%|█████▉    | 131/219 [00:00<00:00, 300.68it/s]Loading weights:  76%|███████▋  | 167/219 [00:00<00:00, 277.10it/s]Loading weights:  91%|█████████ | 199/219 [00:00<00:00, 275.25it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 271.51it/s]
+[tenzo.kv] checks {'fp': 0.0} 2.365364589707042e-05
+[run] floatlm-560m fp en: 32 windows (chunk=8)
+  floatlm-560m fp         en   8/32 t=1s
+  floatlm-560m fp         en  16/32 t=1s
+  floatlm-560m fp         en  24/32 t=2s
+  floatlm-560m fp         en  32/32 t=2s
+[run] floatlm-560m fp uk: 32 windows (chunk=8)
+  floatlm-560m fp         uk   8/32 t=4s
+  floatlm-560m fp         uk  16/32 t=6s
+  floatlm-560m fp         uk  24/32 t=8s
+  floatlm-560m fp         uk  32/32 t=9s
+[run] floatlm-560m tenzo_int8 en: 32 windows (chunk=8)
+  floatlm-560m tenzo_int8 en   8/32 t=10s
+  floatlm-560m tenzo_int8 en  16/32 t=11s
+  floatlm-560m tenzo_int8 en  24/32 t=11s
+  floatlm-560m tenzo_int8 en  32/32 t=12s
+[run] floatlm-560m tenzo_int8 uk: 32 windows (chunk=8)
+  floatlm-560m tenzo_int8 uk   8/32 t=14s
+  floatlm-560m tenzo_int8 uk  16/32 t=16s
+  floatlm-560m tenzo_int8 uk  24/32 t=17s
+  floatlm-560m tenzo_int8 uk  32/32 t=19s
+[run] floatlm-560m S3+s4r32 en: 32 windows (chunk=8)
+  floatlm-560m S3+s4r32   en   8/32 t=20s
+  floatlm-560m S3+s4r32   en  16/32 t=21s
+  floatlm-560m S3+s4r32   en  24/32 t=22s
+  floatlm-560m S3+s4r32   en  32/32 t=22s
+[run] floatlm-560m S3+s4r32 uk: 32 windows (chunk=8)
+  floatlm-560m S3+s4r32   uk   8/32 t=25s
+  floatlm-560m S3+s4r32   uk  16/32 t=27s
+  floatlm-560m S3+s4r32   uk  24/32 t=29s
+  floatlm-560m S3+s4r32   uk  32/32 t=31s
+[run] floatlm-560m S3V4+s4r32 en: 32 windows (chunk=8)
+  floatlm-560m S3V4+s4r32 en   8/32 t=32s
+  floatlm-560m S3V4+s4r32 en  16/32 t=33s
+  floatlm-560m S3V4+s4r32 en  24/32 t=34s
+  floatlm-560m S3V4+s4r32 en  32/32 t=34s
+[run] floatlm-560m S3V4+s4r32 uk: 32 windows (chunk=8)
+  floatlm-560m S3V4+s4r32 uk   8/32 t=37s
+  floatlm-560m S3V4+s4r32 uk  16/32 t=39s
+  floatlm-560m S3V4+s4r32 uk  24/32 t=41s
+  floatlm-560m S3V4+s4r32 uk  32/32 t=44s
+[tenzo.kv] done floatlm-560m in 66.3s

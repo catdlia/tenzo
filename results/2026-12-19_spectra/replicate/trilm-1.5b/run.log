@@ -1,0 +1,24 @@
+[tenzo.kv] loading SpectraSuite/TriLM_1.5B_Unpacked regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:00<01:33,  2.33it/s]Loading weights:  18%|█▊        | 40/219 [00:00<00:02, 85.91it/s]Loading weights:  26%|██▌       | 56/219 [00:00<00:01, 101.52it/s]Loading weights:  32%|███▏      | 71/219 [00:00<00:01, 102.38it/s]Loading weights:  39%|███▉      | 85/219 [00:00<00:01, 107.70it/s]Loading weights:  45%|████▍     | 98/219 [00:01<00:01, 107.82it/s]Loading weights:  51%|█████     | 112/219 [00:01<00:00, 111.58it/s]Loading weights:  57%|█████▋    | 125/219 [00:01<00:00, 112.33it/s]Loading weights:  63%|██████▎   | 139/219 [00:01<00:00, 111.61it/s]Loading weights:  70%|███████   | 154/219 [00:01<00:00, 120.06it/s]Loading weights:  76%|███████▋  | 167/219 [00:01<00:00, 103.55it/s]Loading weights:  84%|████████▍ | 184/219 [00:01<00:00, 109.48it/s]Loading weights:  89%|████████▉ | 196/219 [00:01<00:00, 110.85it/s]Loading weights:  96%|█████████▋| 211/219 [00:02<00:00, 108.14it/s]Loading weights: 100%|██████████| 219/219 [00:02<00:00, 104.21it/s]
+[tenzo.kv] checks {'fp': 0.0} 2.473236025934966e-05
+[run] trilm-1.5b fp en: 32 windows (chunk=8)
+  trilm-1.5b fp         en   8/32 t=2s
+  trilm-1.5b fp         en  16/32 t=3s
+  trilm-1.5b fp         en  24/32 t=5s
+  trilm-1.5b fp         en  32/32 t=6s
+[run] trilm-1.5b fp uk: 32 windows (chunk=8)
+  trilm-1.5b fp         uk   8/32 t=10s
+  trilm-1.5b fp         uk  16/32 t=15s
+  trilm-1.5b fp         uk  24/32 t=19s
+  trilm-1.5b fp         uk  32/32 t=24s
+[run] trilm-1.5b S3+s4r32 en: 32 windows (chunk=8)
+  trilm-1.5b S3+s4r32   en   8/32 t=25s
+  trilm-1.5b S3+s4r32   en  16/32 t=27s
+  trilm-1.5b S3+s4r32   en  24/32 t=29s
+  trilm-1.5b S3+s4r32   en  32/32 t=31s
+[run] trilm-1.5b S3+s4r32 uk: 32 windows (chunk=8)
+  trilm-1.5b S3+s4r32   uk   8/32 t=36s
+  trilm-1.5b S3+s4r32   uk  16/32 t=42s
+  trilm-1.5b S3+s4r32   uk  24/32 t=47s
+  trilm-1.5b S3+s4r32   uk  32/32 t=53s
+[tenzo.kv] done trilm-1.5b in 70.6s

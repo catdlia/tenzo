@@ -1,0 +1,24 @@
+[tenzo.kv] loading SpectraSuite/TriLM_2.4B_Unpacked regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/273 [00:00<?, ?it/s]Loading weights:   0%|          | 1/273 [00:06<31:12,  6.88s/it]Loading weights:   9%|▉         | 24/273 [00:06<00:51,  4.81it/s]Loading weights:  14%|█▎        | 37/273 [00:08<00:37,  6.25it/s]Loading weights:  16%|█▋        | 45/273 [00:09<00:34,  6.57it/s]Loading weights:  18%|█▊        | 50/273 [00:10<00:36,  6.07it/s]Loading weights:  20%|█▉        | 54/273 [00:10<00:32,  6.71it/s]Loading weights:  21%|██        | 58/273 [00:11<00:34,  6.23it/s]Loading weights:  22%|██▏       | 60/273 [00:11<00:32,  6.46it/s]Loading weights:  25%|██▍       | 67/273 [00:12<00:31,  6.44it/s]Loading weights:  27%|██▋       | 74/273 [00:13<00:23,  8.49it/s]Loading weights:  28%|██▊       | 76/273 [00:13<00:29,  6.73it/s]Loading weights:  30%|███       | 82/273 [00:14<00:22,  8.56it/s]Loading weights:  31%|███       | 85/273 [00:14<00:26,  7.22it/s]Loading weights:  32%|███▏      | 87/273 [00:15<00:28,  6.53it/s]Loading weights:  34%|███▍      | 94/273 [00:16<00:23,  7.61it/s]Loading weights:  35%|███▍      | 95/273 [00:16<00:24,  7.14it/s]Loading weights:  38%|███▊      | 103/273 [00:17<00:23,  7.30it/s]Loading weights:  40%|████      | 110/273 [00:17<00:16, 10.12it/s]Loading weights:  41%|████      | 112/273 [00:18<00:16,  9.58it/s]Loading weights:  42%|████▏     | 114/273 [00:18<00:16,  9.53it/s]Loading weights:  54%|█████▍    | 148/273 [00:18<00:03, 40.23it/s]Loading weights:  58%|█████▊    | 157/273 [00:18<00:02, 42.74it/s]Loading weights:  60%|██████    | 164/273 [00:18<00:02, 43.24it/s]Loading weights:  63%|██████▎   | 171/273 [00:19<00:03, 28.12it/s]Loading weights:  64%|██████▍   | 176/273 [00:19<00:05, 19.20it/s]Loading weights:  66%|██████▋   | 181/273 [00:20<00:04, 21.05it/s]Loading weights:  68%|██████▊   | 185/273 [00:20<00:05, 16.58it/s]Loading weights:  70%|██████▉   | 190/273 [00:20<00:04, 19.86it/s]Loading weights:  71%|███████   | 194/273 [00:20<00:04, 16.90it/s]Loading weights:  74%|███████▍  | 202/273 [00:21<00:03, 18.80it/s]Loading weights:  77%|███████▋  | 209/273 [00:21<00:02, 22.86it/s]Loading weights:  78%|███████▊  | 212/273 [00:21<00:03, 19.04it/s]Loading weights:  81%|████████  | 220/273 [00:22<00:02, 20.02it/s]Loading weights:  84%|████████▍ | 229/273 [00:22<00:02, 19.67it/s]Loading weights:  86%|████████▌ | 235/273 [00:22<00:01, 23.10it/s]Loading weights:  87%|████████▋ | 238/273 [00:23<00:01, 17.74it/s]Loading weights:  88%|████████▊ | 241/273 [00:23<00:01, 17.39it/s]Loading weights:  90%|█████████ | 247/273 [00:23<00:02, 13.00it/s]Loading weights:  91%|█████████ | 249/273 [00:24<00:02, 11.48it/s]Loading weights:  94%|█████████▍| 256/273 [00:25<00:01,  9.40it/s]Loading weights:  95%|█████████▍| 258/273 [00:25<00:01,  9.58it/s]Loading weights:  96%|█████████▋| 263/273 [00:25<00:00, 12.68it/s]Loading weights:  97%|█████████▋| 265/273 [00:26<00:01,  7.61it/s]Loading weights:  99%|█████████▉| 271/273 [00:26<00:00, 11.38it/s]Loading weights: 100%|██████████| 273/273 [00:26<00:00, 10.29it/s]
+[tenzo.kv] checks {'fp': 0.0} 1.80953146708962e-05
+[run] trilm-2.4b fp en: 32 windows (chunk=8)
+  trilm-2.4b fp         en   8/32 t=2s
+  trilm-2.4b fp         en  16/32 t=5s
+  trilm-2.4b fp         en  24/32 t=8s
+  trilm-2.4b fp         en  32/32 t=10s
+[run] trilm-2.4b fp uk: 32 windows (chunk=8)
+  trilm-2.4b fp         uk   8/32 t=17s
+  trilm-2.4b fp         uk  16/32 t=25s
+  trilm-2.4b fp         uk  24/32 t=32s
+  trilm-2.4b fp         uk  32/32 t=40s
+[run] trilm-2.4b S3+s4r32 en: 32 windows (chunk=8)
+  trilm-2.4b S3+s4r32   en   8/32 t=43s
+  trilm-2.4b S3+s4r32   en  16/32 t=46s
+  trilm-2.4b S3+s4r32   en  24/32 t=49s
+  trilm-2.4b S3+s4r32   en  32/32 t=52s
+[run] trilm-2.4b S3+s4r32 uk: 32 windows (chunk=8)
+  trilm-2.4b S3+s4r32   uk   8/32 t=60s
+  trilm-2.4b S3+s4r32   uk  16/32 t=69s
+  trilm-2.4b S3+s4r32   uk  24/32 t=78s
+  trilm-2.4b S3+s4r32   uk  32/32 t=86s
+[tenzo.kv] done trilm-2.4b in 130.0s

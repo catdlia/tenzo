@@ -1,0 +1,2 @@
+corpus,scheme,lang,variant,model_a,model_b,ratio_a,ratio_b,diff,diff_lo,diff_hi,p_le0
+flores32_e8,S3_s4r32,uk,lt4,bitnet,eurollm,7.489388795287149,1.603991753149257,5.8853970421378925,3.8591834504034574,9.446495242306128,0.0
