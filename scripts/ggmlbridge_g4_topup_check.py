@@ -29,9 +29,9 @@ import analyze_matched_difficulty as M  # noqa: E402
 
 BR = ROOT / "results" / "2026-12-19_ggmlbridge"
 MODELS = ("gemma-2-9b-it", "mamaylm-gemma-2-9b-it-v0.1", "bggpt-gemma-2-9b-it-v1.0")
-CFGS = ("q8_0_q4_0", "q4_0_q8_0", "q5_1_q5_1")
+CFGS = (("q8_0", "q4_0"), ("q4_0", "q8_0"), ("q5_1", "q5_1"))
 CORP = {"flores32": ("en", "uk"), "flores11": ("en", "bg")}
-CTRL_CFGS = ("q4_0_q4_0", "q4_0_f16")
+CTRL_CFGS = (("q4_0", "q4_0"), ("q4_0", "f16"))
 
 
 def compare(new, old):
@@ -74,22 +74,24 @@ def main() -> int:
             old_d = BR / "rotoff/scores" / corpus / f"{model}.cuda.q8_0"
             txt = (new_d / "run.log").read_text(errors="replace")
             cnt = log_counts(txt)
-            expected_cfgs = sorted(c.replace("_", "/", 1) for c in CFGS)
+            expected_cfgs = sorted(f"{k}/{v}" for k, v in CFGS)
             cnt["ok"] = bool(cnt["force_disabled"] == cnt["n_rot_k_lines"] == cnt["n_rot_v_lines"] >= cnt["configurations"]
                              and cnt["n_rot_k_values"] == [0] and cnt["n_rot_v_values"] == [0] and cnt["rotation_buffer"] == 0
                              and cnt["configs"] == expected_cfgs)
             g4[corpus] = cnt
             cmp_[corpus] = {}
-            for cfg in CFGS:
+            for k, v in CFGS:
+                cfg = f"{k}_{v}"
                 for lg in langs:
                     cmp_[corpus][f"{cfg} {lg}"] = compare(new_d / f"{cfg}_{lg}.txt", old_d / f"{cfg}_{lg}.txt")
         # control rotation on (first corpus only, as in the template)
         dctrl = K / "validation/ctrl_rot_on/flores32" / f"{model}.cuda.q8_0"
         cc = log_counts((dctrl / "run.log").read_text(errors="replace"))
         cc["ok"] = bool(any(v > 0 for v in cc["n_rot_k_values"]) and cc["rotation_buffer"] >= 1 and cc["force_disabled"] == 0
-                        and sorted(cc["configs"]) == sorted(c.replace("_", "/", 1) for c in CTRL_CFGS))
+                        and sorted(cc["configs"]) == sorted(f"{k}/{v}" for k, v in CTRL_CFGS))
         cctrl = {}
-        for cfg in CTRL_CFGS:
+        for k, v in CTRL_CFGS:
+            cfg = f"{k}_{v}"
             for lg in ("en", "uk"):
                 new = dctrl / f"{cfg}_{lg}.txt"
                 old = ROOT / "results/2026-12-19_realkv/scores/flores32" / f"{model}.cuda.q8_0" / f"{cfg}_{lg}.txt"
