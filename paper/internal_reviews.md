@@ -1,0 +1,67 @@
+# Internal reviews of the draft, 2026-12-21
+
+Two AI reviewers with empty context read a text export of the draft (no title, no abstract) and the two figures:
+**M** = strict methodologist, **S** = specialist in Slavic languages. Remarks are shortened. They are not peer reviews.
+Scores: M soundness 3/5, clarity 4/5; S relevance 3, soundness 3, clarity 3.
+
+Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis of committed scores), **owner** (decision or registry row needed), **declined**.
+
+## Methodologist
+
+| # | Remark | Status | What was done |
+|---|---|---|---|
+| M1 | Section 7 cites 3 of 14 damaged cells with a gap, but the printed grid with rotation off shows 5 of 5 | fixed, owner | Both counts are in the text, with the overlap of three cells. The 5 of 5 is computed by the asset script from the grid; **it has no row in claims_v2.md** |
+| M2 | The neutrality margin 0.2 pp is as large as the 4-bit gap called "slightly more" | fixed, owner | The text says the margin is our choice and that the median 4-bit gap is also small by it; counts within the band for the other types added (21/22, 12/21, 2/22). **These counts have no registry row** |
+| M3 | "Neutral would be the wrong word" for Qwen2.5-1.5B also applies to three of the 21 models | fixed | Sentence removed; three detectable but in-band gaps are stated |
+| M4 | Taking the smallest passing configuration out of many weakens the 95% bound | fixed, data | "Reduces false passes but does not remove them"; confirmation on other text is advised. No correction over configurations was computed |
+| M5 | The arg min is not unique | fixed, owner | A tie rule is stated in the text. **Check that the tool does exactly this** (not checked) |
+| M6 | The leading example passes the tool's own budget | fixed | Each of the three examples is read against 0.5% |
+| M7 | "No violations" does not mean that English is enough | fixed, owner | Text rewritten, row "unresolved" added to the table. **The E13 report has to supply this count** |
+| M8 | Text around pending results fails for some outcomes; the two conditions of the 4-bit rule overlap | fixed | Claims limited to the first 19 models, result slots in abstract, introduction, conclusion; the overlap is disclosed. If Qwen2.5-3B collapses, Section 5.1 and the model counts must be updated by hand |
+| M9 | Registered analyses without outcomes look like selective reporting | partly, owner | They are listed with a visible TODO. **They must be recomputed and printed before submission** |
+| M10 | The mean depends on a few models; 12 families | partly, data | Mean without Qwen3-8B added, "intervals are approximate" added. Leave-one-family-out and mean of family means not computed |
+| M11 | Excluding the healthy Qwen2.5 models is a choice after seeing data | fixed | Said so; mean and median with both included are printed (+0.23, +0.09, 21 models) |
+| M12 | The gap may depend on dividing by each language's own baseline | data | In Limitations. Nats per window or character can be computed from committed score files |
+| M13 | Negative losses are not discussed | fixed | Explained in the setup and in Section 5 (Gemma-3-12B-IT) |
+| m1 | Rotation harms English in Gemma-2-9B-IT | fixed | Numbers of both languages printed |
+| m2 | OLMo-2-1B neutrality was applied after the fact | fixed | Said in Section 4 |
+| m3 | Collapse threshold was fixed after the first case | fixed | Moved to the main text |
+| m4 | Correlation with families gives 3 of 4, shown only in the appendix | fixed | In Section 7 |
+| m5 | Speed columns come from different sessions | fixed | Among the four limits |
+| m6 | No chance expectation for the count of single intervals | fixed | "about one would by chance" (2.5% of 19 is 0.5 on the upper side) |
+| n1 | 158 and 73 cells against 94 and 67 in the tables | fixed | Composition explained: a q5_1 pair, repeated runs on a second device, Qwen3-8B with the start token |
+| n2 | Keys at 4 bits with values at 8 appear in no table | fixed | Column added to the four grid tables |
+| n3 | Process peak falls by twice the cache saving | fixed | Explained as a probable copy of the state, marked as not measured |
+| n4 | 2.50 does not follow from the rounded speeds; 4K range uses unshown types | fixed | Both noted |
+| n5 | Conclusion quotes +0.11 (keys only), introduction +0.08 | fixed | One number, +0.08, configuration named |
+| w | Slogans, "looks perfect", undefined "cell", "gap", "neutral" | fixed | Reworded and defined at first use |
+
+## Slavic-languages specialist
+
+| # | Remark | Status | What was done |
+|---|---|---|---|
+| S1 | The average mixes models that know Ukrainian with models that do not | partly, data | In Limitations. A baseline loss per character and a separate average need a new analysis |
+| S2 | The flagship example passes the tool's budget | fixed | See M6 |
+| S3 | Gemma-2-9B-IT contradicts the rotation text | fixed | See m1; confirmed in the number file |
+| S4 | Adapted models are not discussed; "matches the Ukrainian result" is wrong | fixed | Short paragraph added; the Bulgarian sentence corrected; the 9B MamayLM named as the second model whose gap widens |
+| S5 | Text around the TODOs | fixed | See M8 |
+| S6 | "Language-neutral" claims more than one pair can show | fixed | "neutral between English and Ukrainian" |
+| S7 | Relative metric hides token counts | data | See M12 |
+| S8 | A smaller cache is worth more to a language with more tokens | fixed | Added in Related Work |
+| S9 | The larger effect, weight quantization, is hidden in the appendix | fixed | Paragraph in Section 5 |
+| S10 | NTREX is also translated from English | fixed | Said in the tool section; original Ukrainian text needs data |
+| S11 | No results per Slavic language | owner | TODO in the appendix: these cells are not in the number file |
+| S12 | Tokenization, morphology and script are not separated | partly, data | Confounding stated; one sentence on the choice of languages. No analysis by tokens per word |
+| S13 | "Multilingual base", "size that people run locally", "Bulgarian only", "five languages" | fixed | Corrected |
+| S14 | Token ids can be decoded into text | fixed, owner | Sentence rewritten; **licences of FLORES-200 and NTREX-128 not checked** |
+| S15 | FLORES citation mixes the 2022 report with another DOI | fixed | DOI removed, the arXiv report is cited |
+| S16 | Windows may join articles; FLORES may be in training data; Belebele uses FLORES passages | fixed | All three stated |
+| S17 | Name Polish and Czech models | declined | No space, and no checked citation |
+| S18 | Give the exact command | fixed | In the conclusion |
+| S19 | Mark adapted models and note the missing OLMo-2-1B in the figures | declined | The table of models carries this |
+
+## Still open for the owner
+
+1. Registry rows for: 5 of 5 damaged cells, counts within the band, the budget reading of three examples, per-model rows of adapted models.
+2. Recompute the registered but unreported analyses (M9).
+3. Optional analyses on committed scores: gap in nats per window or character (M12, S7), leave-one-family-out (M10), average over models built for Ukrainian (S1), table per Slavic language (S11).

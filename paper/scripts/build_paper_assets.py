@@ -43,7 +43,7 @@ MODELS = [
     ("spectra-trilm-2.4b", "TriLM-2.4B", "Spectra-2.4B", "ternary", "T4"),
     ("spectra-floatlm-2.4b", "FloatLM-2.4B", "Spectra-2.4B", "base", "T4"),
 ]
-CFG = [("q8_0_q8_0", "\\Kqq"), ("q8_0_q4_0", "\\Kqv"), ("f16_q4_0", "\\Kfv"), ("q4_0_f16", "\\Kkf"), ("q4_0_q4_0", "\\Kkk")]
+CFG = [("q8_0_q8_0", "\\Kqq"), ("q8_0_q4_0", "\\Kqv"), ("f16_q4_0", "\\Kfv"), ("q4_0_f16", "\\Kkf"), ("q4_0_q8_0", "\\Kkq"), ("q4_0_q4_0", "\\Kkk")]
 DAG = str.maketrans("", "", "$^\\{}")
 
 
@@ -167,6 +167,26 @@ def macros():
         for k, s in (("R_on", "On"), ("R_off", "Off"), ("d_R", "Rot")):
             stat(f"bul{t}{s}", f"rot.bg.{m}.q4_0_f16.{k}")
             stat(f"bulF{t}{s}", f"rot.bg.{m}.q4_0_q4_0.{k}")
+    # Counts over the printed grid. They have no row of their own in the claims registry yet.
+    core = [m for m, *_ in MODELS if m != "qwen2.5-7b"]
+    for cfg, c in (("q8_0_q8_0", "Eight"), ("q8_0_q4_0", "Mix"), ("f16_q4_0", "Von"), ("q4_0_f16", "Kon"), ("q4_0_q4_0", "Four")):
+        r = [N[f"grid.on.{m}.{cfg}.R"] for m in core if f"grid.on.{m}.{cfg}.R" in N]
+        put(f"band{c}", sum(d["lo"] >= -.2 and d["hi"] <= .2 for d in r)); put(f"band{c}N", len(r))
+        put(f"half{c}", sum(d["lo"] >= -.1 and d["hi"] <= .1 for d in r))
+    assert M["bandEight"] == M["nNeutral"]
+    hard = [(m, c) for m in core if not m.startswith("qwen2.5") for c, _ in CFG if N.get(f"grid.off.{m}.{c}.rel_en", {"v": 0})["v"] >= 1]
+    put("offHard", len(hard)); put("offHardMod", len({m for m, _ in hard})); put("offHardAbove", sum(N[f"grid.off.{m}.{c}.R"]["lo"] > 0 for m, c in hard))
+    four = {m: N[f"grid.on.{m}.q4_0_q4_0.R"]["v"] for m in core if m != "qwen2.5-1.5b"}
+    mean = lambda v: sum(v) / len(v)
+    med = lambda v: sorted(v)[len(v) // 2]
+    put("allTwentyOneN", len(four)); put("allTwentyOneMean", num(mean(list(four.values())), 2)); put("allTwentyOneMed", num(med(list(four.values())), 2))
+    put("noQthreeMean", num(mean([v for m, v in four.items() if not m.startswith("qwen")]), 2))
+    for t, m in (("gemNine", "gemma-2-9b-it"), ("mamNine", "mamaylm-gemma-2-9b-it-v0.1"), ("gemTwelve", "gemma-3-12b-it"), ("mamTwelve", "mamaylm-gemma-3-12b-it-v1.0"), ("lapa", "lapa-12b-pt")):
+        stat(f"{t}EightUk", f"grid.on.{m}.q8_0_q8_0.rel_l")
+        for k, s in (("R", "R"), ("rel_en", "En"), ("rel_l", "Uk")):
+            stat(f"{t}Four{s}", f"grid.on.{m}.q4_0_q4_0.{k}")
+            stat(f"{t}Rot{s}", f"rot.{m}.q4_0_q4_0.d_{k}")
+    stat("mamNineKonRot", "rot.mamaylm-gemma-2-9b-it-v0.1.q4_0_f16.d_R")
     # C03 to C05
     for t, k in (("Euro", "eurollm1.7b"), ("Qwen", "qwen1.5b"), ("Olmo", "olmo2-1b")):
         put(f"wone{t}", f"{N[f'w1.{k}.armH.max_delta']['v']:.4f}")
