@@ -175,6 +175,25 @@ def make_hfref() -> None:
                           kernel_sources=[], config=dict(models=specs)))
 
 
+def make_eurollm_hfref() -> None:
+    sm = SM["models"]["eurollm-1.7b"]
+    h = dict(name="eurollm-1.7b", repo=sm["hf_repo"], revision=sm["hf_revision"], dtype="legacy32", schemes=["fp"],
+             max_windows=2, chunk=8, ids={"eng": v1_langs("eurollm-1.7b")["eng"], "ukr": v1_langs("eurollm-1.7b")["ukr"]},
+             local_model_dir="/kaggle/input/tenzo-e13-eurollm",
+             local_sha256={
+                 "config.json": "dd8454cff5627edbbae0fb010a876ee9e61af0093d1aa3fd076908ecbbedd006",
+                 "generation_config.json": "596b24533e30077af73e4115712ef57ecbbbe2c80c1f4af91a6692ddff67c52a",
+                 "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8",
+                 "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+                 "tokenizer_config.json": "51a9fb33d4a4352c1d127a62c3ffcd9db01f6fb1a8d0e4a8e739ada14978347a",
+                 "tokenizer.json": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+                 "tokenizer.model": "42957aec88804838805b335da1bbcce9d116024a20c6c4b56757648b9e348254",
+             })
+    write("survey_e13_hfref_eurollm.json", dict(
+        slug="tenzo-survey-e13-hfref-eurollm", timeout_s=7200, gpu=False, template="notebooks/kaggle_e13_hfref.py",
+        dataset_sources=[EUROLLM_DS], kernel_sources=[], config=dict(models=[h])))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--block", default="all", choices=["m1", "g_rest", "hfref", "s_main", "ext_g", "s_rest", "jpn", "all"])
@@ -185,6 +204,8 @@ def main() -> int:
     for k, fn in blocks.items():
         if a.block in ("all", k):
             fn()
+    if a.block in ("all", "hfref"):
+        make_eurollm_hfref()
     return 0
 
 

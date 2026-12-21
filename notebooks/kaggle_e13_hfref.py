@@ -3,6 +3,7 @@
 # mounted from a private Kaggle dataset. Do not edit CONFIG here: scripts/kaggle_push_survey.py fills it from a job file.
 CONFIG = None  # filled by scripts/kaggle_push.py
 
+import glob
 import hashlib
 import json
 import os
@@ -73,6 +74,13 @@ for m in CONFIG["models"]:
         rev = m.get("revision")
         if m.get("local_model_dir"):
             cand = m["local_model_dir"]
+            if not os.path.isdir(cand):
+                hits = sorted(glob.glob("/kaggle/input/**/pytorch_model.bin", recursive=True))
+                say("local model dir list:", sorted(glob.glob("/kaggle/input/*/*"))[:40], "| weight hits:", hits[:10])
+                if len(hits) == 1:
+                    cand = os.path.dirname(hits[0])
+                else:
+                    raise AssertionError(f"local model dir missing: {m['local_model_dir']}; hits={hits[:10]}")
             assert os.path.isdir(cand), f"local model dir missing: {cand}"
             for fn, exp in sorted(m.get("local_sha256", {}).items()):
                 got = file_sha256(os.path.join(cand, fn))
