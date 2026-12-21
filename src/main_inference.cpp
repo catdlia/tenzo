@@ -229,6 +229,7 @@ struct CliOptions {
     std::string score_out;
     std::string prefill_mode = "sequential";   // --prefill sequential|batched
     int prefill_chunk = 32;                    // --prefill-chunk
+    std::string kernels = "hand";              // --kernels hand|mlir|mlir:<target>
     int bench_pp = 0;            // prompt tokens for the fair e2e benchmark
     int bench_tg = 0;            // generated tokens for the fair e2e benchmark
 };
@@ -265,6 +266,7 @@ void print_help(const char* prog_name) {
     std::cout << "  --kv-alpha <path|auto>      Per-layer ternary_rot clip multiplier file or 'auto' (<model_dir>/kv_alpha_mix.txt)\n";
     std::cout << "  --prefill <sequential|batched>  prompt prefill: token by token (default) or in chunks (CPU + I2_S)\n";
     std::cout << "  --prefill-chunk <n>         chunk size for --prefill batched (default 32)\n";
+    std::cout << "  --kernels <hand|mlir|mlir:T>  ternary GEMV: hand-written (default) or built by tenzo-kernelc (T = avx2, avxvnni, neon, dotprod)\n";
     std::cout << "                              Modes: " << ANSI_GREEN << "tl1_fused" << ANSI_RESET << " (~14x smaller than fp32, calculated; large quality loss without retraining), " 
               << ANSI_GREEN << "int8_fused" << ANSI_RESET << " (4x comp, 309MB), " 
               << ANSI_GREEN << "fp32" << ANSI_RESET << " (1.2GB)\n";
@@ -325,6 +327,8 @@ int main(int argc, char** argv) {
         } else if (arg == "--prefill-chunk" && i + 1 < argc) {
             opt.prefill_chunk = std::atoi(argv[++i]);
             if (opt.prefill_chunk < 1) { std::cerr << "error: --prefill-chunk must be >= 1\n"; return 2; }
+        } else if (arg == "--kernels" && i + 1 < argc) {
+            opt.kernels = argv[++i];
         } else if (arg == "--kv-quant" && i + 1 < argc) {
             opt.kv_mode = argv[++i];
         } else if (arg == "--kv-alpha" && i + 1 < argc) {
@@ -365,6 +369,11 @@ int main(int argc, char** argv) {
         std::cerr << "error: unknown --kv-quant mode '" << opt.kv_mode
                   << "' (valid: fp32, int8_fused, tl1_fused, popcount_fused, paged_int8, ternary_rot). "
                      "Previously unknown modes silently ran the fp32 path.\n";
+        return 2;
+    }
+
+    if (opt.kernels != "hand" && opt.prefill_mode == "batched") {
+        std::cerr << "error: --kernels " << opt.kernels << " does not cover --prefill batched (its GEMM kernel is hand-written only)\n";
         return 2;
     }
 
@@ -509,6 +518,12 @@ int main(int argc, char** argv) {
     }
     tenzo::Engine& engine = *engine_ptr;
     std::cout << ANSI_GREEN << " [OK]\n" << ANSI_RESET;
+    if (!engine.set_kernels(opt.kernels)) return 2;   // the reason is already on stderr
+    // Printed on every exit path: which kernel really ran (the gates check this line).
+    struct KernelReport {
+        const tenzo::Engine& e; bool on;
+        ~KernelReport() { if (on) std::cout << "KERNELS,gemv_i2s=" << e.kernels() << ",blocks=" << e.kernel_calls() << std::endl; }
+    } kernel_report{engine, opt.kernels != "hand"};
 
     // Prompt prefill: --prefill batched processes the prompt in chunks (CPU + I2_S + non-paged KV), bit-identical to token by token.
     auto prefill_prompt = [&](const int* toks, int n) {

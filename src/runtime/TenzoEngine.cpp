@@ -4,6 +4,7 @@
  */
 
 #include "TenzoEngine.h"
+#include "GemvI2SHand.h"
 #include "VulkanRuntime.h"
 #include "CUDARuntime.h"
 #include "ROCmRuntime.h"
@@ -184,71 +185,6 @@ inline float quantize_act_i8(const float* __restrict__ act, int64_t K, int8_t* _
     }
     sum_q = s;
     return 1.0f / scale_act;
-}
-
-// Rows [row0, row0 + nrows) of an I2_S matrix with K inputs (K % 128 == 0); 4 rows share the activation loads.
-inline void gemv_i2s_rows(const uint8_t* __restrict__ w, int64_t row0, int64_t nrows, int64_t K,
-                          const int8_t* __restrict__ q, int32_t sum_q, float scale, float* __restrict__ out) {
-    if (nrows <= 0 || nrows > (1LL << 30) || K <= 0 || row0 < 0) return;
-    const size_t kb_n = static_cast<size_t>(K / 128);
-    const size_t row_bytes = static_cast<size_t>(K / 4);
-    const size_t n_rows = static_cast<size_t>(nrows);
-    const uint8_t* w_base = w + static_cast<size_t>(row0) * row_bytes;
-    const __m256i m3 = _mm256_set1_epi8(0x03);
-    const __m256i ones = _mm256_set1_epi16(1);
-    auto hsum = [](__m256i v) {
-        __m128i x = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
-        x = _mm_add_epi32(x, _mm_shuffle_epi32(x, 0x4E));
-        x = _mm_add_epi32(x, _mm_shuffle_epi32(x, 0xB1));
-        return _mm_cvtsi128_si32(x);
-    };
-    auto block = [&](const uint8_t* wr, size_t kb, __m256i q0, __m256i q1, __m256i q2, __m256i q3) {
-        __m256i b = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(wr + kb * 32));
-        __m256i u0 = _mm256_and_si256(b, m3);
-        __m256i u1 = _mm256_and_si256(_mm256_srli_epi16(b, 2), m3);
-        __m256i u2 = _mm256_and_si256(_mm256_srli_epi16(b, 4), m3);
-        __m256i u3 = _mm256_and_si256(_mm256_srli_epi16(b, 6), m3);
-        // |u*q| <= 254, pair sums <= 508, four of them <= 2032: no int16 saturation
-        __m256i p = _mm256_add_epi16(_mm256_add_epi16(_mm256_maddubs_epi16(u0, q0), _mm256_maddubs_epi16(u1, q1)),
-                                     _mm256_add_epi16(_mm256_maddubs_epi16(u2, q2), _mm256_maddubs_epi16(u3, q3)));
-        return _mm256_madd_epi16(p, ones);
-    };
-    size_t r = 0;
-    const size_t n4 = n_rows & ~size_t(3);
-    for (; r < n4; r += 4) {
-        const uint8_t* w0 = w_base + r * row_bytes;
-        const uint8_t* w1 = w0 + row_bytes;
-        const uint8_t* w2 = w1 + row_bytes;
-        const uint8_t* w3 = w2 + row_bytes;
-        __m256i a0 = _mm256_setzero_si256(), a1 = a0, a2 = a0, a3 = a0;
-        for (size_t kb = 0; kb < kb_n; ++kb) {
-            const int8_t* qb = q + kb * 128;
-            __m256i q0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb));
-            __m256i q1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 32));
-            __m256i q2 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 64));
-            __m256i q3 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 96));
-            a0 = _mm256_add_epi32(a0, block(w0, kb, q0, q1, q2, q3));
-            a1 = _mm256_add_epi32(a1, block(w1, kb, q0, q1, q2, q3));
-            a2 = _mm256_add_epi32(a2, block(w2, kb, q0, q1, q2, q3));
-            a3 = _mm256_add_epi32(a3, block(w3, kb, q0, q1, q2, q3));
-        }
-        out[r + 0] = static_cast<float>(hsum(a0) - sum_q) * scale;
-        out[r + 1] = static_cast<float>(hsum(a1) - sum_q) * scale;
-        out[r + 2] = static_cast<float>(hsum(a2) - sum_q) * scale;
-        out[r + 3] = static_cast<float>(hsum(a3) - sum_q) * scale;
-    }
-    for (size_t t = 0; t < 3 && r < n_rows; ++t, ++r) {
-        const uint8_t* wr = w_base + r * row_bytes;
-        __m256i a = _mm256_setzero_si256();
-        for (size_t kb = 0; kb < kb_n; ++kb) {
-            const int8_t* qb = q + kb * 128;
-            a = _mm256_add_epi32(a, block(wr, kb, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb)),
-                                          _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 32)),
-                                          _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 64)),
-                                          _mm256_loadu_si256(reinterpret_cast<const __m256i*>(qb + 96))));
-        }
-        out[r] = static_cast<float>(hsum(a) - sum_q) * scale;
-    }
 }
 
 // TL1-packed [N/64][K/2][32] -> I2_S rows (see LayerWeightsInternal). Exact re-encoding of the same ternary values.
@@ -1655,6 +1591,23 @@ void TenzoEngineImpl::reset() {
     }
 }
 
+bool TenzoEngineImpl::set_kernels(const std::string& spec) {
+    if (spec == "hand") { mlir_kernel = nullptr; return true; }
+    std::string want;
+    if (spec.rfind("mlir:", 0) == 0) want = spec.substr(5);
+    else if (spec != "mlir") { std::cerr << "error: kernels must be hand, mlir or mlir:<target> (got '" << spec << "')\n"; return false; }
+    const std::string dev = config.device ? config.device : "cpu";
+    if (!use_i2s || dev != "cpu") {
+        std::cerr << "error: compiler-built kernels need the CPU device and TENZO_GEMV=i2s\n";
+        return false;
+    }
+    std::string why;
+    const GemvI2SKernel* k = find_gemv_i2s_kernel(want, why);
+    if (!k) { std::cerr << "error: --kernels " << spec << ": " << why << "\n"; return false; }
+    mlir_kernel = k;
+    return true;
+}
+
 void TenzoEngineImpl::set_layer_weights(int layer_idx, const tenzo_layer_weights_t* w) {
     if (layer_idx < 0 || layer_idx >= config.num_layers || !w) return;
     auto& lw = layers[layer_idx];
@@ -2081,6 +2034,12 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
     const auto& lw = layers[layer_idx];
     const int h_dim = config.hidden_size;
     int8_t* qa = buf_act_q.data();
+    const GemvI2SFn mlir_gemv = mlir_kernel ? mlir_kernel->fn : nullptr;   // --kernels mlir
+    auto gemv = [mlir_gemv](const uint8_t* w, int64_t row0, int64_t nrows, int64_t K, const int8_t* q, int32_t sum_q, float scale,
+                            float* out) {
+        if (mlir_gemv) call_gemv_i2s(mlir_gemv, w + row0 * (K / 4), nrows, K, q, sum_q, scale, out);
+        else gemv_i2s_rows(w, row0, nrows, K, q, sum_q, scale, out);
+    };
 #define TENZO_DUMP(name, buf, n) do { if (dmp) dumper.dump(name, layer_idx, dpos, (buf).data(), (n)); } while (0)
     int32_t sq = 0;
     const float inv = quantize_act_i8(buf_norm_x.data(), h_dim, qa, sq);
@@ -2089,14 +2048,15 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
     #pragma omp parallel for schedule(dynamic, 4)
     for (int b = 0; b < total_qkv; ++b) {
         if (b < q_blocks)
-            gemv_i2s_rows(lw.q_i2.data(), int64_t(b) * 64, 64, h_dim, qa, sq, inv * lw.q_scale, buf_q.data() + b * 64);
+            gemv(lw.q_i2.data(), int64_t(b) * 64, 64, h_dim, qa, sq, inv * lw.q_scale, buf_q.data() + b * 64);
         else if (b < q_blocks + kv_blocks)
-            gemv_i2s_rows(lw.k_i2.data(), int64_t(b - q_blocks) * 64, 64, h_dim, qa, sq, inv * lw.k_scale,
+            gemv(lw.k_i2.data(), int64_t(b - q_blocks) * 64, 64, h_dim, qa, sq, inv * lw.k_scale,
                           buf_k.data() + (b - q_blocks) * 64);
         else
-            gemv_i2s_rows(lw.v_i2.data(), int64_t(b - q_blocks - kv_blocks) * 64, 64, h_dim, qa, sq, inv * lw.v_scale,
+            gemv(lw.v_i2.data(), int64_t(b - q_blocks - kv_blocks) * 64, 64, h_dim, qa, sq, inv * lw.v_scale,
                           buf_v.data() + (b - q_blocks - kv_blocks) * 64);
     }
+    if (mlir_kernel) mlir_gemv_calls += total_qkv;
     kprof.mark(KernelProf::GEMV_QKV);
     TENZO_DUMP("q", buf_q, q_dim);
     TENZO_DUMP("k", buf_k, kv_dim);
@@ -2120,7 +2080,8 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
     kprof.mark(KernelProf::ACT_QUANT);
     #pragma omp parallel for schedule(dynamic, 4)
     for (int b = 0; b < h_dim / 64; ++b)
-        gemv_i2s_rows(lw.out_i2.data(), int64_t(b) * 64, 64, q_dim, qa, sq, inv_o * lw.out_scale, buf_out.data() + b * 64);
+        gemv(lw.out_i2.data(), int64_t(b) * 64, 64, q_dim, qa, sq, inv_o * lw.out_scale, buf_out.data() + b * 64);
+    if (mlir_kernel) mlir_gemv_calls += h_dim / 64;
     kprof.mark(KernelProf::GEMV_OUT);
     TENZO_DUMP("o_proj", buf_out, h_dim);
 
@@ -2139,11 +2100,12 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
         #pragma omp parallel for schedule(dynamic, 8)
         for (int b = 0; b < 2 * ffn_blocks; ++b) {
             if (b < ffn_blocks)
-                gemv_i2s_rows(lw.gate_i2.data(), int64_t(b) * 64, 64, h_dim, qa, sq, inv_m * lw.gate_scale, buf_gate.data() + b * 64);
+                gemv(lw.gate_i2.data(), int64_t(b) * 64, 64, h_dim, qa, sq, inv_m * lw.gate_scale, buf_gate.data() + b * 64);
             else
-                gemv_i2s_rows(lw.up_i2.data(), int64_t(b - ffn_blocks) * 64, 64, h_dim, qa, sq, inv_m * lw.up_scale,
+                gemv(lw.up_i2.data(), int64_t(b - ffn_blocks) * 64, 64, h_dim, qa, sq, inv_m * lw.up_scale,
                               buf_up.data() + (b - ffn_blocks) * 64);
         }
+        if (mlir_kernel) mlir_gemv_calls += 2 * ffn_blocks;
         kprof.mark(KernelProf::GEMV_FFN);
         TENZO_DUMP("gate", buf_gate, ffn_dim);
         TENZO_DUMP("up", buf_up, ffn_dim);
@@ -2161,7 +2123,8 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
         kprof.mark(KernelProf::ACT_QUANT);
         #pragma omp parallel for schedule(dynamic, 4)
         for (int b = 0; b < h_dim / 64; ++b)
-            gemv_i2s_rows(lw.down_i2.data(), int64_t(b) * 64, 64, ffn_dim, qa, sq, inv_d * lw.down_scale, buf_down.data() + b * 64);
+            gemv(lw.down_i2.data(), int64_t(b) * 64, 64, ffn_dim, qa, sq, inv_d * lw.down_scale, buf_down.data() + b * 64);
+        if (mlir_kernel) mlir_gemv_calls += h_dim / 64;
         kprof.mark(KernelProf::GEMV_DOWN);
         TENZO_DUMP("down", buf_down, h_dim);
         #pragma omp simd
@@ -2177,6 +2140,7 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
 // ---- batched prefill (see results/2026-11-20_overnight/part2/design_batched_prefill.md) ----
 bool TenzoEngineImpl::prefill_tokens_batched(const int* tokens, int n, int chunk) {
     const std::string dev = config.device ? config.device : "cpu";
+    if (mlir_kernel) return false;   // batched prefill runs gemm_i2s_rows, which has no compiler-built version
     if (chunk <= 1 || !use_i2s || use_paged_kv || dev != "cpu" || n <= 0) return false;
     const int h = config.hidden_size, F = ffn_dim, QD = q_dim, KD = kv_dim;
     const int C = std::min(chunk, n);
@@ -3095,6 +3059,19 @@ tenzo_status_t tenzo_load_model(
 ) {
     if (!engine || !engine->impl || !weights_path || !mlir_path) return TENZO_ERROR_INVALID_ARGUMENT;
     return engine->impl->load_model_from_files(weights_path, mlir_path);
+}
+
+tenzo_status_t tenzo_set_kernels(tenzo_engine_t engine, const char* spec) {
+    if (!engine || !engine->impl || !spec) return TENZO_ERROR_INVALID_ARGUMENT;
+    return engine->impl->set_kernels(spec) ? TENZO_SUCCESS : TENZO_ERROR_UNSUPPORTED;
+}
+
+const char* tenzo_get_kernels(tenzo_engine_t engine) {
+    return (engine && engine->impl && engine->impl->mlir_kernel) ? engine->impl->mlir_kernel->symbol : "hand";
+}
+
+long long tenzo_get_kernel_calls(tenzo_engine_t engine) {
+    return (engine && engine->impl) ? engine->impl->mlir_gemv_calls : 0;
 }
 
 tenzo_status_t tenzo_prefill_tokens(tenzo_engine_t engine, const int* tokens, int n_tokens, int chunk) {

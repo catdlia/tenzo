@@ -536,3 +536,33 @@ def PackedAttentionOp : Tenzo_Op<"packed_attention", [Pure, AttrSizedOperandSegm
 
   let assemblyFormat = "$query `,` $key `,` $value (`seq_pos` `(` $seq_pos^ `)`)? (`scale` `(` $scale^ `)`)? attr-dict `:` functional-type(operands, results)";
 }
+
+// --- I2_S ternary GEMV on buffers: the kernel the runtime calls (src/kernels/gemv_i2s.mlir) ---
+def GemvI2SOp : Tenzo_Op<"gemv_i2s"> {
+  let summary = "Ternary matrix (I2_S, 2 bits/weight) times int8 vector, scaled to f32";
+  let description = [{
+    For every row r of `weights` [rows, K/4]:
+
+      out[r] = f32( sum_k u[r][k] * act[k]  -  act_sum ) * scale,      u = w + 1 in {0, 1, 2}
+
+    `act_sum` is sum_k act[k], so the bracket equals sum_k w[r][k] * act[k]. The integer sum is exact (mod 2^32).
+    Storage: inputs are grouped in blocks of `block_inputs` = 128, 32 bytes each; byte j of block kb holds u for inputs
+    128*kb + 32*s + j at bits [2s, 2s+1], s = 0..3. K must be a multiple of 128.
+
+    `act` holds any int8 value; |u * act| <= weight_max * act_abs_max is what a lowering may rely on to accumulate in
+    16 bits. The op says nothing about vector width, unrolling or instructions: those come from tenzo::KernelTarget.
+  }];
+
+  let arguments = (ins
+    Arg<MemRefRankOf<[I8], [2]>, "[rows, K/4]", [MemRead]>:$weights,
+    Arg<MemRefRankOf<[I8], [1]>, "[K]", [MemRead]>:$act,
+    I32:$act_sum,
+    F32:$scale,
+    Arg<MemRefRankOf<[F32], [1]>, "[rows]", [MemWrite]>:$out,
+    DefaultValuedAttr<I64Attr, "128">:$block_inputs,
+    DefaultValuedAttr<I64Attr, "2">:$weight_max,
+    DefaultValuedAttr<I64Attr, "128">:$act_abs_max
+  );
+
+  let assemblyFormat = "$weights `,` $act `,` $act_sum `,` $scale `,` $out attr-dict `:` type($weights) `,` type($act) `,` type($out)";
+}

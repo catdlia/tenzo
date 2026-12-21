@@ -1,5 +1,6 @@
 #pragma once
 #include "context/HardwareProfile.h"
+#include "context/KernelTarget.h"
 #include "mlir/Pass/PassManager.h"
 #include "mlir/Transforms/DialectConversion.h"
 #include <memory>
@@ -21,6 +22,9 @@ void addPackingPass(mlir::OpPassManager &pm,
                     const MicroKernelParams &params = {});
                     
 void addExplicitMicroKernelPass(mlir::OpPassManager &pm, const MicroKernelParams &params = {});
+
+// tenzo.gemv_i2s -> scf + vector + arith for one hardware profile (used by tenzo-kernelc)
+void addGemvI2SLoweringPass(mlir::OpPassManager &pm, const KernelTarget &target);
 
 // GotoBLAS-style Packing Kernels (Etap 3 - The Packing)
 std::unique_ptr<mlir::Pass> createGeneratePackingKernelsPass();

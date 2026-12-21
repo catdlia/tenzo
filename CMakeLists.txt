@@ -281,6 +281,8 @@ if(TENZO_HAS_MLIR_COMPILER)
             src/context/HardwareProfile.cpp
             src/context/X86HardwareProfile.cpp
             src/context/ARMHardwareProfile.cpp
+            src/context/KernelTarget.cpp
+            src/passes/GemvI2SLowering.cpp
             src/passes/LinalgLowering.cpp
             src/passes/Bufferization.cpp
             src/passes/LLVMLowering.cpp
@@ -305,6 +307,65 @@ if(TENZO_HAS_MLIR_COMPILER)
         -fno-lto
     )
     target_link_libraries(micro_bench PRIVATE m)
+endif()
+
+# ============================================================
+# Compiler-built kernels (src/kernels/*.mlir -> object files -> runtime)
+# ============================================================
+# With MLIR available the objects are built here by tenzo-kernelc. A standalone build (no LLVM) can link objects that were
+# built elsewhere, e.g. cross-compiled: -DTENZO_KERNEL_OBJ_DIR=<dir with gemv_i2s_<target>.o>. Without either, the runtime
+# builds as before and `--kernels mlir` reports an error.
+set(TENZO_KERNEL_OBJ_DIR "" CACHE PATH "Directory with prebuilt kernel objects (gemv_i2s_<target>.o)")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+    set(TENZO_KERNEL_TARGETS neon dotprod)
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    set(TENZO_KERNEL_TARGETS avx2 avxvnni)
+endif()
+set(TENZO_KERNEL_OBJS "")
+set(TENZO_KERNEL_DEFS "")
+set(TENZO_KERNEL_DIR ${CMAKE_CURRENT_BINARY_DIR}/kernels)
+if(TENZO_KERNEL_OBJ_DIR)
+    foreach(t ${TENZO_KERNEL_TARGETS})
+        if(EXISTS ${TENZO_KERNEL_OBJ_DIR}/gemv_i2s_${t}.o)
+            list(APPEND TENZO_KERNEL_OBJS ${TENZO_KERNEL_OBJ_DIR}/gemv_i2s_${t}.o)
+            string(TOUPPER ${t} T)
+            list(APPEND TENZO_KERNEL_DEFS TENZO_KERNEL_${T})
+        endif()
+    endforeach()
+    if(NOT TENZO_KERNEL_OBJS)
+        message(FATAL_ERROR "TENZO_KERNEL_OBJ_DIR=${TENZO_KERNEL_OBJ_DIR} has no gemv_i2s_<target>.o for this CPU")
+    endif()
+elseif(TENZO_HAS_MLIR_COMPILER)
+    # every profile is compiled on every host (the list matches src/context/KernelTarget.cpp); only native ones are linked
+    foreach(t avx2 avxvnni avx2_widen neon dotprod)
+        add_custom_command(
+            OUTPUT ${TENZO_KERNEL_DIR}/gemv_i2s_${t}.o
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${TENZO_KERNEL_DIR}
+            COMMAND tenzo-kernelc compile ${CMAKE_CURRENT_SOURCE_DIR}/src/kernels/gemv_i2s.mlir --target ${t} -o ${TENZO_KERNEL_DIR}/gemv_i2s_${t}.o
+            DEPENDS tenzo-kernelc ${CMAKE_CURRENT_SOURCE_DIR}/src/kernels/gemv_i2s.mlir
+            VERBATIM)
+        list(APPEND TENZO_ALL_KERNEL_OBJS ${TENZO_KERNEL_DIR}/gemv_i2s_${t}.o)
+    endforeach()
+    add_custom_target(tenzo-kernels DEPENDS ${TENZO_ALL_KERNEL_OBJS})
+    foreach(t ${TENZO_KERNEL_TARGETS})
+        list(APPEND TENZO_KERNEL_OBJS ${TENZO_KERNEL_DIR}/gemv_i2s_${t}.o)
+        string(TOUPPER ${t} T)
+        list(APPEND TENZO_KERNEL_DEFS TENZO_KERNEL_${T})
+    endforeach()
+endif()
+if(TENZO_KERNEL_OBJS)
+    set_source_files_properties(${TENZO_KERNEL_OBJS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+    message(STATUS "🚀 Compiler-built kernels: ${TENZO_KERNEL_DEFS}")
+endif()
+function(tenzo_add_kernels target)
+    target_sources(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/MlirKernels.cpp ${TENZO_KERNEL_OBJS})
+    target_compile_definitions(${target} PRIVATE ${TENZO_KERNEL_DEFS})
+    if(TARGET tenzo-kernels)
+        add_dependencies(${target} tenzo-kernels)
+    endif()
+endfunction()
+if(TENZO_HAS_MLIR_COMPILER)
+    tenzo_add_kernels(tenzo-cli)
 endif()
 
 # ============================================================
@@ -346,6 +407,7 @@ if(TENZO_HAS_VULKAN)
     endif()
 endif()
 set_target_properties(tenzo_runtime_static PROPERTIES OUTPUT_NAME "tenzo_runtime")
+tenzo_add_kernels(tenzo_runtime_static)
 
 # Shared runtime library
 add_library(tenzo_runtime_shared SHARED
@@ -381,6 +443,7 @@ if(TENZO_HAS_VULKAN)
     endif()
 endif()
 set_target_properties(tenzo_runtime_shared PROPERTIES OUTPUT_NAME "tenzo_runtime")
+tenzo_add_kernels(tenzo_runtime_shared)
 
 # Standalone C++ Inference Executable (Example)
 add_executable(tenzo_basic_inference
@@ -464,6 +527,19 @@ target_compile_options(SimdCompatTest PRIVATE
 target_link_libraries(SimdCompatTest PRIVATE
     m
 )
+
+# Compiler-built GEMV against the scalar definition and the hand-written kernel: `gemv_i2s_check test` / `bench`
+add_executable(gemv_i2s_check
+    src/tests/GemvI2SCheck.cpp
+)
+target_include_directories(gemv_i2s_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_options(gemv_i2s_check PRIVATE ${TENZO_RUNTIME_FLAGS})
+tenzo_add_kernels(gemv_i2s_check)
+if(TENZO_HAS_MLIR_COMPILER AND NOT TENZO_KERNEL_OBJ_DIR AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    set_source_files_properties(${TENZO_KERNEL_DIR}/gemv_i2s_avx2_widen.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+    target_sources(gemv_i2s_check PRIVATE ${TENZO_KERNEL_DIR}/gemv_i2s_avx2_widen.o)
+    target_compile_definitions(gemv_i2s_check PRIVATE TENZO_KERNEL_AVX2_WIDEN)
+endif()
 
 # ============================================================
 # 🐍 Python Bridge (pybind11 - optional)

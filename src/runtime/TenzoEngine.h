@@ -8,6 +8,7 @@
 
 #include "TensorDump.h"
 #include "KernelProf.h"
+#include "MlirKernels.h"
 #include "tenzo.h"
 #include "simd_arm_compat.h"
 #include <vector>
@@ -259,6 +260,9 @@ public:
     std::vector<int8_t> buf_act_q;  // int8 activations for the i2s GEMV
     bool use_i2s = true;            // TENZO_GEMV=i2s (default) | lut
     void build_i2s_layer(int layer_idx);
+    const GemvI2SKernel* mlir_kernel = nullptr;   // compiler-built GEMV (--kernels mlir); nullptr = hand-written
+    long long mlir_gemv_calls = 0;                // blocks computed through mlir_kernel (proof for the gates)
+    bool set_kernels(const std::string& spec);    // "hand" | "mlir" | "mlir:<target>"; false + message if unavailable
     std::vector<Vec256i> buf_x_expanded;
 
     __m256i* lut_ptr() { return reinterpret_cast<__m256i*>(lut_buf.data()); }

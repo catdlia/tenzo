@@ -125,6 +125,19 @@ TENZO_API void tenzo_reset(tenzo_engine_t engine);
 TENZO_API int tenzo_get_seq_len(tenzo_engine_t engine);
 
 /**
+ * @brief Selects who provides the ternary GEMV of the CPU decode path: "hand" (default, hand-written SIMD), "mlir" (best
+ *        compiler-built variant this CPU supports) or "mlir:<target>" (e.g. "mlir:avx2"). Never falls back silently.
+ * @return TENZO_ERROR_UNSUPPORTED if the build has no such kernel or the CPU cannot run it; the selection is then unchanged.
+ */
+TENZO_API tenzo_status_t tenzo_set_kernels(tenzo_engine_t engine, const char* spec);
+
+/** @brief Symbol of the compiler-built kernel in use, or "hand". */
+TENZO_API const char* tenzo_get_kernels(tenzo_engine_t engine);
+
+/** @brief Number of 64-row GEMV blocks computed by the compiler-built kernel since the engine was created. */
+TENZO_API long long tenzo_get_kernel_calls(tenzo_engine_t engine);
+
+/**
  * @brief Configures layer weights directly in memory.
  */
 TENZO_API tenzo_status_t tenzo_set_layer_weights(

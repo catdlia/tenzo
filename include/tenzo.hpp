@@ -58,6 +58,11 @@ public:
         tenzo_reset(engine_);
     }
 
+    // "hand" | "mlir" | "mlir:<target>"; false (with a message on stderr) if the build or the CPU has no such kernel.
+    bool set_kernels(const std::string& spec) { return tenzo_set_kernels(engine_, spec.c_str()) == TENZO_SUCCESS; }
+    std::string kernels() const { return tenzo_get_kernels(engine_); }
+    long long kernel_calls() const { return tenzo_get_kernel_calls(engine_); }
+
     int get_seq_len() const {
         return tenzo_get_seq_len(engine_);
     }
