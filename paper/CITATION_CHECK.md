@@ -34,6 +34,7 @@ Every entry cited in `latex/main.tex` was opened (arXiv, ACL Anthology, PMLR, pr
 - `petrov-etal-2023-tokenizers`: NeurIPS 2023 PDF and Crossref: match
 - `qwen-2025-qwen25`: arXiv page: title, first five and last author match; v1 is Dec 2024, latest version Jan 2025; full list not compared
 - `saxena-roy-2025-kvlinc`: page opened: match
+- `shah-kukkala-2026-local`: arXiv 2612.03029v1, abstract page opened: match; PDF read in full with appendices (66 pages) on 2026-12-22
 - `soualhi-2026-quanttax`: arXiv page: match; the page gives 21 Jun 2026 although the number starts with 2608
 - `su-etal-2025-accurate`: page opened: match
 - `thomas-2026-lcd`: page opened: match

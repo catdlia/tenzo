@@ -129,6 +129,13 @@ def macros():
     stat("seventyR", "grid.on.qwen2.5-7b.q4_0_f16.R", 1)
     r = N["range.on.q8_0_q4_0.all.rel_l"]["v"]
     put("mixUkMin", num(r[0], 2)); put("mixUkMax", num(r[1], 2)); put("nMix", N["range.on.q8_0_q4_0.all.rel_l"]["n"])
+    # C61-C66: checks of 22 December
+    q = "q4_0_q4_0"
+    stat("repMain", f"rep.f32.{q}.R"); stat("repOther", f"slav.mean.{q}.uk.R"); stat("repDiff", f"rep.diff.{q}.R"); stat("repBoth", f"rep.both.{q}.R")
+    put("repN", N[f"rep.f32.{q}.R"]["n"])
+    put("looMin", num(N["loo.on.family"]["min_mean"], 2)); put("looN", N["loo.on.family"]["n"]); put("looAbove", N["loo.on.family"]["n_above0"])
+    stat("natsChar", f"nats.mean.on.{q}.char", 1); stat("natsToken", f"nats.mean.on.{q}.token", 1)
+    stat("knowIn", "s1.on.declared.in.R"); stat("knowOut", "s1.on.declared.out.R"); put("knowInN", N["s1.on.declared.in.R"]["n"]); put("knowOutN", N["s1.on.declared.out.R"]["n"])
     # C20, C21, C22, C24, C39: averages
     for rot, t in (("on", "On"), ("off", "Off"), ("d", "Rot")):
         for cfg, c in (("q4_0_q4_0", "Four"), ("q4_0_f16", "Kon"), ("f16_q4_0", "Von"), ("q8_0_q8_0", "Eight")):
@@ -338,6 +345,17 @@ def csv_gap():
     return table_csv(["model", "name", "family", "config", "R_pp", "lo", "hi"], rows)
 
 
+def tab_slavic():
+    out = [WARN]
+    for l, name in (("uk", "Ukrainian"), ("bg", "Bulgarian"), ("pl", "Polish"), ("cs", "Czech"), ("de", "German")):
+        c = []
+        for cfg in ("q8_0_q4_0", "q4_0_q4_0"):
+            r = N[f"slav.mean.{cfg}.{l}.R"]
+            c += [one(N[f"slav.mean.{cfg}.{l}.rel_l"], 2), full(r, 2), f"{r['ci_above0']}/{r['ci_below0']}"]
+        out.append(f"{name} & " + " & ".join(c) + "\\\\\n")
+    return "".join(out)
+
+
 def csv_rot():
     rows = []
     for m, name, fam, *_ in MODELS:
@@ -350,7 +368,7 @@ def csv_rot():
 
 
 FILES = {
-    GEN / "numbers.tex": macros, GEN / "tab_summary.tex": tab_summary, GEN / "tab_models.tex": tab_models, GEN / "tab_langs.tex": tab_langs,
+    GEN / "numbers.tex": macros, GEN / "tab_summary.tex": tab_summary, GEN / "tab_models.tex": tab_models, GEN / "tab_langs.tex": tab_langs, GEN / "tab_slavic.tex": tab_slavic,
     GEN / "grid_on_R.tex": lambda: grid("on", "R"), GEN / "grid_on_rel.tex": lambda: grid("on", "rel"),
     GEN / "grid_off_R.tex": lambda: grid("off", "R"), GEN / "grid_off_rel.tex": lambda: grid("off", "rel"),
     DATA / "fig_gap.csv": csv_gap, DATA / "fig_rotation.csv": csv_rot,

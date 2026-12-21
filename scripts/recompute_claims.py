@@ -687,6 +687,160 @@ def block12_e11():
             cv(f"e11.s3.rotgroup.{tag}", rr, 4)
 
 
+LINE = {"qwen3-8b-base-nobos": "qwen3", "olmo-2-1b": "olmo-2", "olmo-2-1124-7b": "olmo-2", "eurollm-1.7b": "eurollm", "eurollm-9b-instruct": "eurollm", "gemma-2-9b": "gemma-2", "gemma-2-27b": "gemma-2",
+        "spectra-1.5b": "spectra", "spectra-2.4b": "spectra"}
+NAMED_UK = ["mamaylm-gemma-2-9b-it-v0.1", "mamaylm-gemma-3-12b-it-v1.0", "lapa-12b-pt", "eurollm-1.7b", "eurollm-9b-instruct", "qwen3-8b-base-nobos"]  # sources: AUDIT_PROTOCOL.md, S1
+BUILT_UK = NAMED_UK[:3]
+CFG5 = ("q8_0_q8_0", "q8_0_q4_0", "f16_q4_0", "q4_0_f16", "q4_0_q4_0")
+
+
+def fam_of(m):
+    return FAMILY.get(m, m)
+
+
+def line_of(m):
+    return LINE.get(fam_of(m), fam_of(m))
+
+
+def cluster_mean(cells, group=None, by_cluster=False):
+    """cells [(model, value, bootstrap)] -> mean, bootstrap of the mean (clusters of group() resampled, default_rng(1)), clusters; by_cluster: clusters, not models, have equal weight"""
+    g = group or (lambda m: m)
+    if by_cluster:
+        d = {}
+        for m, v, b in cells:
+            d.setdefault(g(m), []).append((v, b))
+        cells, g = [(u, float(np.mean([v for v, _ in x])), np.mean([b for _, b in x], 0)) for u, x in sorted(d.items())], lambda m: m
+    names = [g(m) for m, *_ in cells]
+    u = sorted(set(names))
+    v = float(np.mean([x for _, x, _ in cells]))
+    if len(u) < 5:
+        return v, None, len(u)
+    M = mult(np.random.default_rng(1).integers(0, len(u), size=(BOOT, len(u))), len(u))[:, [u.index(n) for n in names]]
+    return v, (M * np.stack([b for *_, b in cells], 1)).sum(1) / M.sum(1), len(u)
+
+
+def put_group(key, cells, unit, **kw):
+    v, b, k = cluster_mean(cells, fam_of)
+    _, bm, _ = cluster_mean(cells)
+    ivs = [ci(b_) for *_, b_ in cells]
+    put(key, v, b, unit=unit, n=len(cells), families=k, median=float(np.median([x for _, x, _ in cells])), models_ci=ci(bm) if bm is not None else None,
+        ci_above0=sum(lo > 0 for lo, _ in ivs), ci_below0=sum(hi < 0 for _, hi in ivs), positive=sum(x > 0 for _, x, _ in cells), negative=sum(x < 0 for _, x, _ in cells), **kw)
+
+
+def nats(c, n_en, n_l):
+    """extra loss in millinats per unit (characters, tokens) and in nats per window, L minus EN, with bootstrap"""
+    f = lambda D, n: (1000 * D.sum() / n.sum(), 1000 * bs(D) / bs(n))  # noqa: E731
+    (e, eb), (l, lb) = f(c["D_en"], n_en), f(c["D_l"], n_l)
+    return dict(en=(e, eb), l=(l, lb), G=(l - e, lb - eb))
+
+
+def block13_reviews():
+    """M10, M12, S1, S11 of paper/internal_reviews.md; rules fixed in AUDIT_PROTOCOL.md (addendum of 2026-12-22) before the numbers"""
+    out = [m for m in MODELS_ON if not m.startswith("qwen2.5")]
+    C = {rot: {cfg: {m: ec(find(m, rot), cfg) for m in out if find(m, rot)} for cfg in CFG5} for rot in ("on", "off")}
+    tri = lambda d, k: [(m, c[k], c[k + "_b"]) for m, c in d.items() if c]  # noqa: E731
+    # ---- M10
+    for rot in ("on", "off"):
+        cc = tri(C[rot]["q4_0_q4_0"], "R")
+        for gname, g in (("family", fam_of), ("line", line_of)):
+            rows = {}
+            for u in sorted({g(m) for m, *_ in cc}):
+                left = [t for t in cc if g(t[0]) != u]
+                v, b, k = cluster_mean(left, g)
+                rows[u] = (v, *ci(b), float(np.median([x for _, x, _ in left])))
+                put(f"loo.{rot}.{gname}.{u}", v, b, unit="pp", n=len(left), clusters=k, median=rows[u][3])
+            lo_u, hi_u = min(rows, key=lambda u: rows[u][0]), max(rows, key=lambda u: rows[u][0])
+            verdict = "holds" if all(r[1] > 0 for r in rows.values()) else "sign holds" if all(r[0] > 0 for r in rows.values()) else "depends on one family"
+            put(f"loo.{rot}.{gname}", verdict, n=len(rows), n_above0=sum(r[1] > 0 for r in rows.values()), includes0=[u for u, r in rows.items() if r[1] <= 0], min_mean=rows[lo_u][0], min_without=lo_u, max_mean=rows[hi_u][0], max_without=hi_u,
+                min_lo=min(r[1] for r in rows.values()), min_median=min(r[3] for r in rows.values()), max_median=max(r[3] for r in rows.values()))
+            v, b, k = cluster_mean(cc, g, by_cluster=True)
+            put(f"equal.{rot}.{gname}", v, b, unit="pp", clusters=k)
+    # ---- M12
+    w = json.loads(G.read("realkv", "results/2026-11-24_agent2/H3/flores_windows_meta.json"))["windows"]
+    ch = {lg: np.array([x[f"{lg}_chars"] for x in w], float) for lg in ("en", "uk")}
+    put("chars.flores32", int(ch["uk"].sum()), en=int(ch["en"].sum()), ratio=float(ch["uk"].sum() / ch["en"].sum()))
+    one_ = np.ones(len(w))
+    base = {}
+    for rot in ("on", "off"):
+        for cfg in CFG5:
+            acc = {k: [] for k in ("char", "window", "token")}
+            parts = {"en": [], "l": []}
+            for m in MODELS_ON:
+                s = find(m, rot)
+                c = ec(s, cfg) if s else None
+                if not c:
+                    continue
+                tk = {lg: score(s["src"], f"{s['d']}/f16_f16_{lg}.txt")["n"].astype(float) for lg in ("en", "uk")}
+                r = {"char": nats(c, ch["en"], ch["uk"]), "window": nats(c, one_, one_), "token": nats(c, tk["en"], tk["uk"])}
+                for u, x in r.items():
+                    sc = 1000 if u == "window" else 1
+                    put(f"nats.{rot}.{m}.{cfg}.{u}.G", x["G"][0] / sc, x["G"][1] / sc, unit="nats per window" if sc > 1 else f"mnat per {u}", en=float(x["en"][0] / sc), uk=float(x["l"][0] / sc))
+                    if m in out:
+                        acc[u].append((m, x["G"][0] / sc, x["G"][1] / sc))
+                if m in out:
+                    for lg in ("en", "l"):
+                        parts[lg].append((m, *r["char"][lg]))
+                base[rot, m] = (c["B_en"].sum() / ch["en"].sum(), c["B_l"].sum() / ch["uk"].sum())
+            for u, cells in acc.items():
+                put_group(f"nats.mean.{rot}.{cfg}.{u}", cells, "nats per window" if u == "window" else f"mnat per {u}")
+            for lg, t in (("en", "en"), ("l", "uk")):
+                put_group(f"nats.mean.{rot}.{cfg}.char.{t}", parts[lg], "mnat per char")
+            if cfg == "q4_0_q4_0":
+                lo, hi = NUM[f"nats.mean.{rot}.{cfg}.char"]["lo"], NUM[f"nats.mean.{rot}.{cfg}.char"]["hi"]
+                put(f"nats.verdict.{rot}", "the sign does not depend on the relative measure" if lo > 0 else "it reverses" if hi < 0 else "not established in nats",
+                    sign_differs=[m for m, g_, _ in acc["char"] if (g_ > 0) != (C[rot][cfg][m]["R"] > 0)])
+    for m in MODELS_ON:
+        put(f"base_char.{m}", base["on", m][1], en=float(base["on", m][0]), unit="nats per character, f16/f16, Ukrainian")
+    put("base_char.uk_above_en", sum(base["on", m][1] > base["on", m][0] for m in out), n=len(out), lower=[m for m in out if base["on", m][1] <= base["on", m][0]])
+    # ---- S1
+    med = float(np.median([base["on", m][1] for m in out]))
+    low = [m for m in out if base["on", m][1] <= med]
+    put("s1.split", med, lower_loss=low, unit="nats per character")
+    for rot in ("on", "off"):
+        D = C[rot]["q4_0_q4_0"]
+        for name, A in (("declared", NAMED_UK), ("measured", low)):
+            grp = {"in": {m: c for m, c in D.items() if m in A}, "out": {m: c for m, c in D.items() if m not in A}}
+            for side, d in grp.items():
+                for k, u in (("R", "pp"), ("rel_en", "%"), ("rel_l", "%")):
+                    put_group(f"s1.{rot}.{name}.{side}.{k}", tri(d, k), u, models=sorted(d))
+            x = NUM[f"s1.{rot}.{name}.in.R"]
+            put(f"s1.{rot}.{name}", "not established" if "lo" not in x else "present" if x["lo"] > 0 else "absent" if x["lo"] >= -.2 and x["hi"] <= .2 else "not established")
+            cc = tri(D, "R")
+            u = sorted({fam_of(m) for m, *_ in cc})
+            M = mult(np.random.default_rng(1).integers(0, len(u), size=(BOOT, len(u))), len(u))[:, [u.index(fam_of(m)) for m, *_ in cc]]
+            b, isin = np.stack([b_ for *_, b_ in cc], 1), np.array([m in A for m, *_ in cc])
+            with np.errstate(invalid="ignore"):
+                diff = (M * b)[:, isin].sum(1) / M[:, isin].sum(1) - (M * b)[:, ~isin].sum(1) / M[:, ~isin].sum(1)
+            put(f"s1.{rot}.{name}.diff", NUM[f"s1.{rot}.{name}.in.R"]["v"] - NUM[f"s1.{rot}.{name}.out.R"]["v"], diff, unit="pp", dropped=int((~np.isfinite(diff)).sum()))
+        for name, A in (("declared_no_qwen3", NAMED_UK[:-1]), ("built", BUILT_UK)):
+            put_group(f"s1.{rot}.{name}.R", tri({m: c for m, c in D.items() if m in A}, "R"), "pp")
+    # ---- S11
+    w = json.loads(G.read("survey", "results/2026-11-26_agent2/H2/flores11_meta.json"))["windows"]
+    ch = {lg: np.array([x["langs"][lg]["chars"] for x in w], float) for lg in ("en", "uk", "bg", "pl", "cs", "de")}
+    for cfg in ("q8_0_q8_0", "q8_0_q4_0", "q4_0_q4_0"):
+        X = {}
+        for lg in ("uk", "bg", "pl", "cs", "de"):
+            X[lg] = {m: cell("survey", f"{SV}/scores/flores11/{m}.cuda.q8_0", "f16_f16", cfg, lg) for m in SURVEY12}
+            for m, c in X[lg].items():
+                put_cell(f"slav.{m}.{cfg}.{lg}", c)
+            for k, u in (("R", "pp"), ("rel_l", "%")):
+                put_group(f"slav.mean.{cfg}.{lg}.{k}", tri(X[lg], k), u, phi=float(np.mean([c["phi"] for c in X[lg].values()])))
+            put_group(f"slav.mean.{cfg}.{lg}.char", [(m, *nats(c, ch["en"], ch[lg])["G"]) for m, c in X[lg].items()], "mnat per char")
+        put_group(f"slav.mean.{cfg}.en.rel_en", tri(X["uk"], "rel_en"), "%")
+        for lg in ("bg", "pl", "cs", "de"):
+            put_group(f"slav.diff.{cfg}.{lg}", [(m, X[lg][m]["R"] - X["uk"][m]["R"], X[lg][m]["R_b"] - X["uk"][m]["R_b"]) for m in SURVEY12], "pp, minus Ukrainian")
+        # NOT in the rules, added after S11 was seen: the same 12 models on the 32 windows of the main table, next to the 48 other windows (independent window draws, the same family draws)
+        F = {m: ec(find(m, "on"), cfg) for m in SURVEY12}
+        for k, u in (("R", "pp"), ("rel_en", "%"), ("rel_l", "%")):
+            put_group(f"rep.f32.{cfg}.{k}", tri(F, k), u)
+            put_group(f"rep.diff.{cfg}.{k}", [(m, X["uk"][m][k] - F[m][k], X["uk"][m][k + "_b"] - F[m][k + "_b"][np.random.default_rng(2).permutation(BOOT)]) for m in SURVEY12], u + ", 48 other windows minus 32 main windows",
+                      note="added after S11 was seen")
+            both = [(m, (X["uk"][m][k] * X["uk"][m]["N"] + F[m][k] * F[m]["N"]) / 80, (X["uk"][m][k + "_b"] * 48 + F[m][k + "_b"][np.random.default_rng(2).permutation(BOOT)] * 32) / 80) for m in SURVEY12]
+            put_group(f"rep.both.{cfg}.{k}", both, u + ", 80 windows, sets weighted by windows", note="added after S11 was seen")
+        for src, root, m in [("realkv", RK, x) for x in ("gemma-2-9b-it.cuda", "mamaylm-gemma-2-9b-it-v0.1.cuda", "bggpt-gemma-2-9b-it-v1.0.cuda")] + [("colab", CL, x) for x in ("gemma-2-27b-it.cuda-a100", "bggpt-gemma-2-27b-it-v1.0.cuda-a100")]:
+            put_cell(f"slav.{m.split('.cuda')[0]}.{cfg}.bg", cell(src, f"{root}/scores/flores11/{m}.q8_0", "f16_f16", cfg, "bg"))
+
+
 def block5_corr():
     noq = lambda rr: [r for r in rr if not r[0].startswith("qwen2.5")]  # noqa: E731
     # set A: the 103 rows of M3
@@ -1056,7 +1210,7 @@ def main():
         NUM.update(json.loads((OUT / "numbers_v2.json").read_text(encoding="utf-8"))["numbers"])
         (OUT / "claims_v2.md").write_text(render(), encoding="utf-8")
         return 0
-    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi, block9_langs, block10_extra, block11_registered, block12_e11]
+    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi, block9_langs, block10_extra, block11_registered, block12_e11, block13_reviews]
     files = {}
     with multiprocessing.get_context("fork").Pool(min(4, len(blocks))) as pool:  # the blocks share no state; each child opens its own git process
         for num, fail, seen in pool.imap(run_block, blocks, chunksize=1):

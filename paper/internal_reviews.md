@@ -21,9 +21,9 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 | M7 | "No violations" does not mean that English is enough | fixed, owner | Text rewritten, row "unresolved" added to the table. **The E13 report has to supply this count** |
 | M8 | Text around pending results fails for some outcomes; the two conditions of the 4-bit rule overlap | fixed | Claims limited to the first 19 models, result slots in abstract, introduction, conclusion; the overlap is disclosed. If Qwen2.5-3B collapses, Section 5.1 and the model counts must be updated by hand |
 | M9 | Registered analyses without outcomes look like selective reporting | partly, owner | They are listed with a visible TODO. **They must be recomputed and printed before submission** |
-| M10 | The mean depends on a few models; 12 families | partly, data | "Intervals are approximate" added, median printed next to the mean. Leave-one-family-out, mean of family means not computed |
+| M10 | The mean depends on a few models; 12 families | fixed | Computed (C61): no left-out family removes the gap. But the gap does not repeat on 48 other windows (C62); printed next to the claim |
 | M11 | Excluding the healthy Qwen2.5 models is a choice after seeing data | fixed | Said so; mean and median with both included are printed (+0.23, +0.09, 21 models) |
-| M12 | The gap may depend on dividing by each language's own baseline | data | In Limitations. Nats per window or character can be computed from committed score files |
+| M12 | The gap may depend on dividing by each language's own baseline | fixed | Computed (C63): the sign holds per character and per window; per token the interval includes 0. Not independent evidence, the Ukrainian baseline is higher in all 19 models |
 | M13 | Negative losses are not discussed | fixed | Explained in the setup and in Section 5 (Gemma-3-12B-IT) |
 | m1 | Rotation harms English in Gemma-2-9B-IT | fixed | Numbers of both languages printed |
 | m2 | OLMo-2-1B neutrality was applied after the fact | fixed | Said in Section 4 |
@@ -42,17 +42,17 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 
 | # | Remark | Status | What was done |
 |---|---|---|---|
-| S1 | The average mixes models that know Ukrainian with models that do not | partly, data | In Limitations. A baseline loss per character and a separate average need a new analysis |
+| S1 | The average mixes models that know Ukrainian with models that do not | fixed | Computed (C64, C65): no detectable difference between the groups; intervals are wide |
 | S2 | The flagship example passes the tool's budget | fixed | See M6 |
 | S3 | Gemma-2-9B-IT contradicts the rotation text | fixed | See m1; confirmed in the number file |
 | S4 | Adapted models are not discussed; "matches the Ukrainian result" is wrong | fixed, owner | Per-model numbers given without a conclusion, with a pointer to the unreported registered comparison and a visible mark; the Bulgarian sentence corrected; the 9B MamayLM named as the second model whose gap widens |
 | S5 | Text around the TODOs | fixed | See M8 |
 | S6 | "Language-neutral" claims more than one pair can show | fixed | "neutral between English and Ukrainian" |
-| S7 | Relative metric hides token counts | data | See M12 |
+| S7 | Relative metric hides token counts | fixed | See M12 |
 | S8 | A smaller cache is worth more to a language with more tokens | fixed | Added in Related Work |
 | S9 | The larger effect, weight quantization, is hidden in the appendix | fixed | The Q3_K_M range is now in Limitations, in the main text; a separate paragraph did not fit |
 | S10 | NTREX is also translated from English | fixed | Said in the tool section; original Ukrainian text needs data |
-| S11 | No results per Slavic language | owner | TODO in the appendix: these cells are not in the number file |
+| S11 | No results per Slavic language | fixed | Table in the appendix (C66, C67): no average gap at q4_0/q4_0 is detectable in any of the five languages |
 | S12 | Tokenization, morphology and script are not separated | partly, data | Confounding stated; scripts and families of the test languages named. No analysis by tokens per word |
 | S13 | "Multilingual base", "size that people run locally", "Bulgarian only", "five languages" | fixed | Corrected |
 | S14 | Token ids can be decoded into text | fixed, owner | Sentence rewritten; **licences of FLORES-200 and NTREX-128 not checked** |
@@ -65,4 +65,4 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 ## Still open for the owner
 
 1. The final text: `AUTHOR_GUIDE_UK.md`.
-2. Optional analyses on committed scores: gap in nats per window or character (M12, S7), leave-one-family-out (M10), average over models built for Ukrainian (S1), table per Slavic language (S11).
+2. (closed 2026-12-22) M10, M12, S1, S11 are computed, C61 to C67. **New problem found on the way, C62:** for the same 12 models the average gap is +0.24 pp on the 32 main windows and +0.02 pp on 48 other windows of FLORES. The statement "a 4-bit cache costs Ukrainian more" is not established for the average model.

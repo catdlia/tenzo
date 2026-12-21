@@ -49,7 +49,7 @@ Every claim sentence in `main.tex` ends with a `% Cxx` comment. Page counts are 
 | tenths of a percent; large numbers from one unusable family | §5 says so first; §8 explains why a check still pays; Limitations |
 | 32 windows, no correction, related models, mean picked afterwards | §3 statistics, Table 1 (median, families), §5 "exploratory", held-out models with rules Z1–Z4, Limitations |
 | downstream result is a ternary simulator at chance level; 1.5B inconclusive | Appendix D with both results; Limitations: no downstream evidence for llama.cpp types |
-| mechanism unknown; other Slavic languages descriptive | §5 "we do not know why"; Appendix F; Limitations; E13 languages |
+| mechanism unknown; other Slavic languages descriptive | §5: published explanation (arXiv:2612.03029), tested by T54, no result yet; Appendix F; Limitations; E13 languages |
 
 ## Text that must hold for any outcome
 
