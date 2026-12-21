@@ -43,7 +43,7 @@ def expected_configs(pairs):
     return out
 
 
-def check_csv(path, gates_json=None, kv_check=None, a1_meta=None, bytes_table=None):
+def check_csv(path, gates_json=None, kv_check=None, a1_meta=None, bytes_table=None, validation_json=None):
     p = pathlib.Path(path)
     raw = p.read_bytes()
     with p.open(newline="", encoding="utf-8") as f:
@@ -207,6 +207,23 @@ def check_csv(path, gates_json=None, kv_check=None, a1_meta=None, bytes_table=No
         if "v2lite" in g:
             summary["v2lite_status"] = g["v2lite"].get("status")
             summary["v2lite_all_checks_ok"] = all(v.get("ok") for v in g["v2lite"].get("checks", {}).values())
+        # survey gates_summary.json: {model: {v1: {lang: bool}, v2lite: "pass", v2_checks: {...}}}
+        if "v1" not in g and "v2lite" not in g and g and all(isinstance(v, dict) and ("v1" in v or "v2lite" in v) for v in g.values()):
+            per = {}
+            for model, v in g.items():
+                v1 = v.get("v1", {})
+                v2c = v.get("v2_checks", {})
+                per[model] = {
+                    "v1_all_langs_true": all(bool(x) for x in v1.values()) if isinstance(v1, dict) else bool(v1),
+                    "v1_n_languages": len(v1) if isinstance(v1, dict) else None,
+                    "v2lite_status": v.get("v2lite"),
+                    "v2_checks_all_ok": all(bool(x) for x in v2c.values()) if isinstance(v2c, dict) else None,
+                    "v2_checks": v2c,
+                }
+            summary["models"] = per
+            summary["v1_all_pass"] = all(x["v1_all_langs_true"] for x in per.values())
+            summary["v2lite_all_pass"] = all(x["v2lite_status"] == "pass" for x in per.values())
+            summary["v2lite_all_checks_ok"] = all(x["v2_checks_all_ok"] for x in per.values())
         for key in ("rotation_log_check", "base_f16_on_vs_off"):
             if key in g:
                 summary[f"{key}_all_ok"] = all(v.get("ok") for v in g[key].values())
@@ -227,6 +244,16 @@ def check_csv(path, gates_json=None, kv_check=None, a1_meta=None, bytes_table=No
         if "rows" in g:
             summary["rows"] = g["rows"]
         out["gates_json"] = summary
+    if validation_json:
+        vp = pathlib.Path(validation_json)
+        v = json.loads(vp.read_text(encoding="utf-8"))
+        checks = v.get("checks", {})
+        out["validation_json"] = {
+            "file": str(vp), "sha256": hashlib.sha256(vp.read_bytes()).hexdigest(),
+            "model": v.get("model"), "status": v.get("status"),
+            "checks": {k: (val.get("ok") if isinstance(val, dict) else val) for k, val in checks.items()},
+            "all_checks_ok": all(val.get("ok") for val in checks.values() if isinstance(val, dict)),
+        }
     return out
 
 
@@ -234,12 +261,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Check an E13 section-6 (+n_ctx) CSV; no verdicts")
     ap.add_argument("--csv", required=True)
     ap.add_argument("--gates-json", default=None)
+    ap.add_argument("--validation-json", default=None)
     ap.add_argument("--kv-bytes-check", default=str(ROOT / "results" / "2026-12-20_e13" / "kv_bytes_check.csv"))
     ap.add_argument("--bytes-table", default=str(ROOT / "results" / "2026-12-20_e13" / "kv_bytes_per_model.csv"))
     ap.add_argument("--a1-meta", default=str(core.DEFAULT_A1_META))
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    res = check_csv(a.csv, a.gates_json, a.kv_bytes_check, a.a1_meta, a.bytes_table)
+    res = check_csv(a.csv, a.gates_json, a.kv_bytes_check, a.a1_meta, a.bytes_table, a.validation_json)
     text = json.dumps(res, indent=1, ensure_ascii=False)
     if a.out:
         pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)

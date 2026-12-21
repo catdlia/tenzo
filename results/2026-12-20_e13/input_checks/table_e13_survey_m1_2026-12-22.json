@@ -1,0 +1,310 @@
+{
+ "file": "results/2026-12-20_e13_gpu/table_e13_survey.csv",
+ "sha256": "65a75b5f4fe78ae9ad791ee2265f702a52bf88853d84f6c569139f12240f81c7",
+ "n_rows": 248,
+ "n_columns": 29,
+ "header": [
+  "source",
+  "model",
+  "hf_repo",
+  "hf_revision",
+  "weights",
+  "device",
+  "engine_commit",
+  "rot",
+  "K",
+  "V",
+  "lang",
+  "n_windows",
+  "n_tokens",
+  "n_chars",
+  "nll_base",
+  "nll",
+  "rel",
+  "rel_lo",
+  "rel_hi",
+  "dnll_char",
+  "dnll_char_lo",
+  "dnll_char_hi",
+  "R",
+  "R_lo",
+  "R_hi",
+  "bytes_per_token",
+  "v1",
+  "v2lite",
+  "n_ctx"
+ ],
+ "format": {
+  "expected_columns": [
+   "source",
+   "model",
+   "hf_repo",
+   "hf_revision",
+   "weights",
+   "device",
+   "engine_commit",
+   "rot",
+   "K",
+   "V",
+   "lang",
+   "n_windows",
+   "n_tokens",
+   "n_chars",
+   "nll_base",
+   "nll",
+   "rel",
+   "rel_lo",
+   "rel_hi",
+   "dnll_char",
+   "dnll_char_lo",
+   "dnll_char_hi",
+   "R",
+   "R_lo",
+   "R_hi",
+   "bytes_per_token",
+   "v1",
+   "v2lite",
+   "n_ctx"
+  ],
+  "missing_columns": [],
+  "extra_columns": [],
+  "order_matches_section6_plus_n_ctx": true
+ },
+ "duplicates": 0,
+ "models": [
+  "qwen2.5-1.5b"
+ ],
+ "weights": [
+  "Q8_0"
+ ],
+ "devices": [
+  "cuda: CUDA0"
+ ],
+ "sources": [
+  "e13_survey"
+ ],
+ "languages": [
+  "bul",
+  "ces",
+  "deu",
+  "ell",
+  "eng",
+  "pol",
+  "tur",
+  "ukr"
+ ],
+ "n_configs": 31,
+ "gates": {
+  "v1_pass": 248,
+  "v1_fail": 0,
+  "v2lite_pass": 248,
+  "v2lite_pass_inherited": 0,
+  "v2lite_fail": 0,
+  "all_rows_pass_both": true
+ },
+ "nll_units": {
+  "median_nll_base_over_n_tokens": 2.647864370540413,
+  "detected": "pooled",
+  "expected_per_a3_3": "pooled"
+ },
+ "arithmetic": {
+  "rel_from_nll_mismatches": 0,
+  "dnll_char_from_nll_mismatches": 0,
+  "ci_order_violations": 0,
+  "R_mismatches": 0
+ },
+ "bytes_per_token": {
+  "formula_mismatches": 0,
+  "examples": []
+ },
+ "n_ctx_rule": {
+  "a1_meta": "results/2026-12-20_e13/ids_meta.json",
+  "checks": [],
+  "n_rejected": 0,
+  "rejected_reasons": [],
+  "n_accepted_missing_n_ctx_legacy": 0,
+  "unchecked_models": [],
+  "n_ctx_by_lang": {
+   "bul": [
+    512
+   ],
+   "ces": [
+    512
+   ],
+   "deu": [
+    512
+   ],
+   "ell": [
+    1280
+   ],
+   "eng": [
+    256
+   ],
+   "pol": [
+    512
+   ],
+   "tur": [
+    512
+   ],
+   "ukr": [
+    512
+   ]
+  },
+  "two_nctx_check_verified_via": "kernel_meta_m1.json results.qwen2.5-1.5b.nctx_check",
+  "note": "CSV n_ctx equals A1 exactly (eng 256, main6 512, ell 1280); n_ctx_rule checks list is empty because each language has a single n_ctx; the A3.1 f16/f16 EN 256-vs-1280 check is passed in kernel_meta_m1.json: pooled ratio 1.0, max window dNLL 0.0, passed=true"
+ },
+ "kv_bytes_check": {
+  "pairs_in_csv": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q4_0"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "f16",
+    "q8_0"
+   ],
+   [
+    "q4_0",
+    "f16"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q4_0",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q8_0"
+   ],
+   [
+    "q5_1",
+    "f16"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q5_1"
+   ],
+   [
+    "q5_1",
+    "q8_0"
+   ],
+   [
+    "q8_0",
+    "f16"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ],
+   [
+    "q8_0",
+    "q8_0"
+   ]
+  ],
+  "missing_match_true_pairs": [],
+  "all_pairs_covered": true
+ },
+ "coverage": {
+  "qwen2.5-1.5b": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 31,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [],
+   "n_expected_cells": 248,
+   "n_present_cells": 248,
+   "complete_for_registry_set": true,
+   "n_present_cells_outside_expected": 0
+  }
+ },
+ "gates_json": {
+  "file": "results/2026-12-20_e13_gpu/gates_summary.json",
+  "sha256": "2f215c75971fd13bac62297ce100d662193ecb1cd350c5227debc5baa1c470be",
+  "models": {
+   "qwen2.5-1.5b": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 16,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {
+     "a_ppl": true,
+     "b_determinism": true,
+     "c_logs": true,
+     "d_gguf": true,
+     "e_hf_ref": true
+    }
+   }
+  },
+  "v1_all_pass": true,
+  "v2lite_all_pass": true,
+  "v2lite_all_checks_ok": true
+ },
+ "validation_json": {
+  "file": "results/2026-12-20_e13_gpu/validation/v2lite_qwen2.5-1.5b.json",
+  "sha256": "87bd145956350e8c1a7ec6c978275357e824581ca6383d5e988399d8c802478b",
+  "model": "qwen2.5-1.5b",
+  "status": "pass",
+  "checks": {
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  },
+  "all_checks_ok": true
+ },
+ "input_branch": "agent2/2026-12-20-e13",
+ "input_commit": "0854ac36fefbee6ec8f331af6a74e73ce7cb14bc",
+ "input_branch_head_at_check": "0854ac36fefbee6ec8f331af6a74e73ce7cb14bc",
+ "checked_at": "2026-12-22 00:32 EET",
+ "verdicts": "none: data incomplete (set G 1 of 6 models on G_main complete; set S 3 of 17 models on grid C main complete); coverage and integrity checks only",
+ "kv_bytes_source": {
+  "file": "results/2026-12-20_e13_gpu/kv_bytes_check.csv",
+  "sha256": "94c3922283b883a955ac85e6e8de038860f9f0a9c02e36c04174923cd34adfa2",
+  "rows": 99,
+  "all_match": true
+ }
+}
