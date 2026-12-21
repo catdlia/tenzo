@@ -66,3 +66,11 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 
 1. The final text: `AUTHOR_GUIDE_UK.md`.
 2. (closed 2026-12-22) M10, M12, S1, S11 are computed, C61 to C67. **New problem found on the way, C62:** for the same 12 models the average gap is +0.24 pp on the 32 main windows and +0.02 pp on 48 other windows of FLORES. The statement "a 4-bit cache costs Ukrainian more" is not established for the average model.
+
+## Questions for the owner, 22 December (no answer needed to continue)
+
+1. "Equal Tokens, Unequal Losses" (openreview.net/forum?id=57mHZnnuEe): please open it signed in. Does it quantize the cache, or only drop tokens? Which languages?
+2. If the bits thesis is not confirmed: a 4-page short paper (recommended) or 8 pages?
+3. Should "confirmed" require sentences outside the first 32 windows? `paper/outline_v3.md` assumes yes.
+4. Which 14 models, windows and formula give 0.328 and 0.170 %? No group of 14 among our 21 models without a collapse gives both means.
+
