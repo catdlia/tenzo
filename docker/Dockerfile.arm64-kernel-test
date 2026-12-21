@@ -1,0 +1,16 @@
+# Runs the compiler-built aarch64 kernels under qemu. Base: docker/Dockerfile.arm64-bench (same toolchain as on the Pi).
+# Built by scripts/arm64_kernel_test.sh; the objects are cross-compiled on x86 by tenzo-kernelc from src/kernels/gemv_i2s.mlir.
+ARG BASE=tenzo-arm64-bench
+FROM ${BASE} AS test
+COPY src /k/src
+COPY kernels /k/kernels
+WORKDIR /k
+# The test binary itself is plain ARMv8.0 so that it can run on an emulated Cortex-A72.
+RUN clang++-21 -std=c++17 -O3 -ffast-math -mcpu=cortex-a72 -fopenmp -Isrc -DTENZO_KERNEL_NEON -DTENZO_KERNEL_DOTPROD \
+      src/tests/GemvI2SCheck.cpp src/runtime/MlirKernels.cpp kernels/gemv_i2s_neon.o kernels/gemv_i2s_dotprod.o -o gemv_i2s_check
+ARG CPU
+RUN mkdir /out && ( echo "== QEMU_CPU=${CPU}"; uname -m; \
+      QEMU_CPU=${CPU} grep -m1 Features /proc/cpuinfo; \
+      QEMU_CPU=${CPU} ./gemv_i2s_check test; echo "exit=$?" ) 2>&1 | tee /out/test_${CPU}.txt
+FROM scratch
+COPY --from=test /out /

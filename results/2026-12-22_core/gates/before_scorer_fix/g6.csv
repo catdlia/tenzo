@@ -1,0 +1,16 @@
+gate,kv,kernels,symbol,mlir_blocks,sha256_12,same_as_x86_reg,status
+g6,fp32,hand,hand,0,37b6e02003fd,yes,PASS
+g6,fp32,mlir:avx2,tenzo_gemv_i2s_avx2,309720,37b6e02003fd,yes,PASS
+g6,fp32,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,309720,37b6e02003fd,yes,PASS
+g6,int8_fused,hand,hand,0,2dfd79933b0e,yes,PASS
+g6,int8_fused,mlir:avx2,tenzo_gemv_i2s_avx2,309720,2dfd79933b0e,yes,PASS
+g6,int8_fused,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,309720,2dfd79933b0e,yes,PASS
+g6,tl1_fused,hand,hand,0,e9e7e2edf465,yes,PASS
+g6,tl1_fused,mlir:avx2,tenzo_gemv_i2s_avx2,309720,e9e7e2edf465,yes,PASS
+g6,tl1_fused,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,309720,e9e7e2edf465,yes,PASS
+g6,popcount_fused,hand,hand,0,dd40633550d9,yes,PASS
+g6,popcount_fused,mlir:avx2,tenzo_gemv_i2s_avx2,309720,dd40633550d9,yes,PASS
+g6,popcount_fused,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,309720,dd40633550d9,yes,PASS
+g6,ternary_rot,hand,hand,0,2dfd79933b0e,yes,PASS
+g6,ternary_rot,mlir:avx2,tenzo_gemv_i2s_avx2,309720,2dfd79933b0e,yes,PASS
+g6,ternary_rot,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,309720,2dfd79933b0e,yes,PASS

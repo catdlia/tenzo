@@ -1,0 +1,9 @@
+$ tenzo-inference --kernels mlir --prefill batched
+error: --kernels mlir does not cover --prefill batched (its GEMM kernel is hand-written only)
+exit=2
+$ tenzo-inference --kernels mlir:neon
+[0merror: --kernels mlir:neon: no kernel 'neon' (built: avxvnni, avx2)
+exit=2
+$ tenzo-inference --kernels foo
+[0merror: kernels must be hand, mlir or mlir:<target> (got 'foo')
+exit=2

@@ -1,0 +1,7 @@
+gate,kv,kernels,symbol,mlir_blocks,sha256_12,same_as_x86_reg,status
+ppl4,int8_fused,hand,hand,0,46489eb141d4,yes,PASS
+ppl4,int8_fused,mlir:avx2,tenzo_gemv_i2s_avx2,21829920,46489eb141d4,yes,PASS
+ppl4,int8_fused,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,21829920,46489eb141d4,yes,PASS
+ppl4,fp32,hand,hand,0,63f3ade8197c,yes,PASS
+ppl4,fp32,mlir:avx2,tenzo_gemv_i2s_avx2,21829920,63f3ade8197c,yes,PASS
+ppl4,fp32,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,21829920,63f3ade8197c,yes,PASS

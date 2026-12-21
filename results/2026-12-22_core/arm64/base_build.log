@@ -1,0 +1,50 @@
+#0 building with "modest_mccarthy" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.86kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:24.04
+#2 DONE 1.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#4 resolve docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 0.0s done
+#4 DONE 0.1s
+
+#4 [1/5] FROM docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 0B / 28.97MB 0.2s
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 3.15MB / 28.97MB 0.3s
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 9.44MB / 28.97MB 0.5s
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 17.83MB / 28.97MB 0.6s
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 25.17MB / 28.97MB 0.8s
+#4 sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 28.97MB / 28.97MB 0.9s done
+#4 extracting sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d
+#4 extracting sha256:db78941d81a270f80f15ffc644e865daabc6aad876ce406accb07346f1eebd5d 1.9s done
+#4 DONE 2.8s
+
+#5 [2/5] RUN apt-get update && apt-get install -y --no-install-recommends     build-essential     cmake     ninja-build     python3     git     ca-certificates     wget     gnupg     procps     util-linux     && rm -rf /var/lib/apt/lists/*
+#5 1.828 Get:1 http://ports.ubuntu.com/ubuntu-ports noble InRelease [256 kB]
+#5 2.548 Get:2 http://ports.ubuntu.com/ubuntu-ports noble-updates InRelease [126 kB]
+#5 2.658 Get:3 http://ports.ubuntu.com/ubuntu-ports noble-backports InRelease [126 kB]
+#5 2.831 Get:4 http://ports.ubuntu.com/ubuntu-ports noble-security InRelease [126 kB]
+#5 5.217 Get:5 http://ports.ubuntu.com/ubuntu-ports noble/restricted arm64 Packages [113 kB]
+#5 5.630 Get:6 http://ports.ubuntu.com/ubuntu-ports noble/multiverse arm64 Packages [274 kB]
+#5 5.735 Get:7 http://ports.ubuntu.com/ubuntu-ports noble/main arm64 Packages [1776 kB]
+#5 6.059 Get:8 http://ports.ubuntu.com/ubuntu-ports noble/universe arm64 Packages [19.0 MB]
+#5 7.956 Get:9 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe arm64 Packages [2312 kB]
+#5 8.282 Get:10 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted arm64 Packages [3768 kB]
+#5 8.482 Get:11 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 Packages [2000 kB]
+#5 8.645 Get:12 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse arm64 Packages [114 kB]
+#5 10.77 Get:13 http://ports.ubuntu.com/ubuntu-ports noble-backports/universe arm64 Packages [40.8 kB]
+#5 10.92 Get:14 http://ports.ubuntu.com/ubuntu-ports noble-backports/multiverse arm64 Packages [669 B]
+#5 10.92 Get:15 http://ports.ubuntu.com/ubuntu-ports noble-backports/main arm64 Packages [78.1 kB]
+#5 13.66 Get:16 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted arm64 Packages [3639 kB]
+#5 13.99 Get:17 http://ports.ubuntu.com/ubuntu-ports noble-security/multiverse arm64 Packages [122 kB]
+#5 14.11 Get:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages [1755 kB]
+#5 14.32 Get:19 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 Packages [1707 kB]
+#5 20.54 Fetched 37.4 MB in 19s (1951 kB/s)
+#5 20.54 Reading package lists...

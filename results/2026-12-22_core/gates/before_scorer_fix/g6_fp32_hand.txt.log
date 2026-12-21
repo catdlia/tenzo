@@ -1,0 +1,27 @@
+  _____ _____ _   _ _____ ____  
+ |_   _| ____| \ | |__  / __ \ 
+   | | |  _| |  \| | / / |  | |
+   | | | |___| |\  |/ /| |__| |
+   |_| |_____|_| \_/____\____/ 
+ ⚡ Tenzo Native LLM Inference Engine v1.1.0-beta (Release)
+ Heterogeneous MLIR runtime: CPU (AVX2/NEON/RVV), GPU (Vulkan/CUDA/ROCm)
+────────────────────────────────────────────────────────────────────────────
+
+📖 Loading vocabulary... [OK] (128256 tokens, BPE)
+⚙️  Initializing Execution Engine (Backend: cpu, KV-Cache: fp32, Max Context: 8192)... [OK]
+📦 Mapping weights & MLIR graph from /models/bitnet-1.58b-v2... [OK] (5443.4 ms)
+
+💬 Prompt: The capital of France is
+⚡ Output:  Paris. Paris is a city that is known for its rich history, culture, and architecture. It is also a major
+
+╔════════════════════════════════════════════════════════╗
+║             Tenzo Engine Inference Profile             ║
+╠════════════════════════════════════════════════════════╣
+║ Model Architecture:      BitNet-b1.58-2B-4T (30 Layers)║
+║ KV-Cache Quantization:   fp32 (1200 MB for 8K)         ║
+║ Prompt Context Length:   6 tokens                      ║
+║ Generated Tokens:        24 tokens                     ║
+║ Time To First Token:     128 ms                        ║
+║ Total Decode Time:       913 ms                        ║
+║ Decode Speed:            26.27 tok/sec          ║
+╚════════════════════════════════════════════════════════╝
