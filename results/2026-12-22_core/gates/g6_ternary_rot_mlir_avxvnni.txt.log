@@ -9,7 +9,7 @@
 
 📖 Loading vocabulary... [OK] (128256 tokens, BPE)
 ⚙️  Initializing Execution Engine (Backend: cpu, KV-Cache: ternary_rot, Max Context: 8192)... [OK]
-📦 Mapping weights & MLIR graph from /models/bitnet-1.58b-v2... [OK] (4292.4 ms)
+📦 Mapping weights & MLIR graph from /models/bitnet-1.58b-v2... [OK] (11372.8 ms)
 
 💬 Prompt: The capital of France is
 ⚡ Output:  Paris. Paris is a city that is known for its rich history, culture, and architecture. It is also a city
@@ -21,8 +21,8 @@
 ║ KV-Cache Quantization:   ternary_rot (112 MB for 8K)   ║
 ║ Prompt Context Length:   6 tokens                      ║
 ║ Generated Tokens:        24 tokens                     ║
-║ Time To First Token:     127 ms                        ║
-║ Total Decode Time:       989 ms                        ║
-║ Decode Speed:            24.25 tok/sec          ║
+║ Time To First Token:     390 ms                        ║
+║ Total Decode Time:       3048 ms                       ║
+║ Decode Speed:            7.872 tok/sec          ║
 ╚════════════════════════════════════════════════════════╝
-KERNELS,gemv_i2s=tenzo_gemv_i2s_avx2,blocks=309720
+KERNELS,gemv_i2s=tenzo_gemv_i2s_avxvnni,blocks=309720

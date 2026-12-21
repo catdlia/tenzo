@@ -8,21 +8,21 @@
 ────────────────────────────────────────────────────────────────────────────
 
 📖 Loading vocabulary... [OK] (128256 tokens, BPE)
-⚙️  Initializing Execution Engine (Backend: cpu, KV-Cache: ternary_rot, Max Context: 8192)... [OK]
-📦 Mapping weights & MLIR graph from /models/bitnet-1.58b-v2... [OK] (4106.2 ms)
+⚙️  Initializing Execution Engine (Backend: cpu, KV-Cache: popcount_fused, Max Context: 8192)... [OK]
+📦 Mapping weights & MLIR graph from /models/bitnet-1.58b-v2... [OK] (10242.0 ms)
 
 💬 Prompt: The capital of France is
-⚡ Output:  Paris. Paris is a city that is known for its rich history, culture, and architecture. It is also a city
+⚡ Output:  the most important city in the world the capital of the united states the capital of the united states of america the capital of
 
 ╔════════════════════════════════════════════════════════╗
 ║             Tenzo Engine Inference Profile             ║
 ╠════════════════════════════════════════════════════════╣
 ║ Model Architecture:      BitNet-b1.58-2B-4T (30 Layers)║
-║ KV-Cache Quantization:   ternary_rot (112 MB for 8K)   ║
+║ KV-Cache Quantization:   popcount_fused (75 MB for 8K) ║
 ║ Prompt Context Length:   6 tokens                      ║
 ║ Generated Tokens:        24 tokens                     ║
-║ Time To First Token:     126 ms                        ║
-║ Total Decode Time:       874 ms                        ║
-║ Decode Speed:            27.44 tok/sec          ║
+║ Time To First Token:     463 ms                        ║
+║ Total Decode Time:       2781 ms                       ║
+║ Decode Speed:            8.628 tok/sec          ║
 ╚════════════════════════════════════════════════════════╝
-KERNELS,gemv_i2s=tenzo_gemv_i2s_avxvnni,blocks=309720
+KERNELS,gemv_i2s=tenzo_gemv_i2s_avx2,blocks=309720

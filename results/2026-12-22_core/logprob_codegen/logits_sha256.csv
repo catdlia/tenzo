@@ -1,0 +1,9 @@
+window,prefix_tokens,variant,sha256_16
+1,174,base,51e100a5b8b47d88
+1,174,hand,51e100a5b8b47d88
+1,174,mlir:avx2,51e100a5b8b47d88
+1,174,mlir:avxvnni,51e100a5b8b47d88
+4,236,base,ca1f51b892f5bbf4
+4,236,hand,ca1f51b892f5bbf4
+4,236,mlir:avx2,ca1f51b892f5bbf4
+4,236,mlir:avxvnni,ca1f51b892f5bbf4
