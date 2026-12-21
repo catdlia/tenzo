@@ -1,0 +1,185 @@
+{
+ "slug": "tenzo-survey-e13-ext-g-3",
+ "timeout_s": 43200,
+ "gpu": true,
+ "template": "notebooks/kaggle_e13_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-e13-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "0",
+    "min_free_gb": 14,
+    "weights": [
+     "Q8_0"
+    ],
+    "tasks": [
+     {
+      "task": "C_ext7",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "fra",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_fra.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "kaz",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_kaz.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "fin",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_fin.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "kat",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_kat.ids",
+        "n_ctx": 1280
+       },
+       {
+        "lang": "arb",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_arb.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "hin",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_hin.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "zho",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_eurollm_zho.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_eurollm_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_eurollm_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_eurollm_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_eurollm_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_eurollm_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_eurollm_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_eurollm_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_eurollm_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_eurollm_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_eurollm_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_eurollm_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_eurollm_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_eurollm_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_eurollm_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_eurollm_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_eurollm_jpn.ids"
+    },
+    "expected_safetensors_sha256": {
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    },
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_sha256": {
+     "config.json": "dd8454cff5627edbbae0fb010a876ee9e61af0093d1aa3fd076908ecbbedd006",
+     "generation_config.json": "596b24533e30077af73e4115712ef57ecbbbe2c80c1f4af91a6692ddff67c52a",
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8",
+     "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+     "tokenizer_config.json": "51a9fb33d4a4352c1d127a62c3ffcd9db01f6fb1a8d0e4a8e739ada14978347a",
+     "tokenizer.json": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+     "tokenizer.model": "42957aec88804838805b335da1bbcce9d116024a20c6c4b56757648b9e348254"
+    }
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "1",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "tasks": [
+     {
+      "task": "C_ext7",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "fra",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_fra.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "kaz",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_kaz.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "fin",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_fin.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "kat",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_kat.ids",
+        "n_ctx": 2304
+       },
+       {
+        "lang": "arb",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_arb.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "hin",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_hin.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "zho",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_zho.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_llama3_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_llama3_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_llama3_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_llama3_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_llama3_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_llama3_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_llama3_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_llama3_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_llama3_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_llama3_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_llama3_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_llama3_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_llama3_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_llama3_jpn.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   }
+  ]
+ }
+}

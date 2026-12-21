@@ -1,0 +1,114 @@
+{
+ "slug": "tenzo-survey-e13-jpn-2",
+ "timeout_s": 14400,
+ "gpu": true,
+ "template": "notebooks/kaggle_e13_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-e13-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "llama-3.2-3b",
+    "repo": "unsloth/Llama-3.2-3B",
+    "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "0",
+    "min_free_gb": 22,
+    "weights": [
+     "Q8_0"
+    ],
+    "tasks": [
+     {
+      "task": "C_jpn",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "jpn",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_llama3_jpn.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_llama3_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_llama3_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_llama3_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_llama3_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_llama3_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_llama3_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_llama3_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_llama3_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_llama3_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_llama3_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_llama3_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_llama3_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_llama3_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_llama3_jpn.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model-00001-of-00002.safetensors": "584d8d3e3f82f7964955174dfe5e3b1cf117a9d859f022cfdf7fcb884856e002",
+     "model-00002-of-00002.safetensors": "4719a04514ec2f060240711b7c33ab21187cac730ecaba3040b7a0fd95a9cefb"
+    }
+   },
+   {
+    "name": "gemma-3-4b-pt",
+    "repo": "unsloth/gemma-3-4b-pt",
+    "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+    "bos": 2,
+    "vocab_rows": 262208,
+    "gpu": "1",
+    "min_free_gb": 30,
+    "weights": [
+     "Q8_0"
+    ],
+    "tasks": [
+     {
+      "task": "C_jpn",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "jpn",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_gemma3_jpn.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_gemma3_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_gemma3_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_gemma3_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_gemma3_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_gemma3_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_gemma3_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_gemma3_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_gemma3_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_gemma3_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_gemma3_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_gemma3_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_gemma3_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_gemma3_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_gemma3_jpn.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model-00001-of-00002.safetensors": "8f5b423a203c41b5655b2e1b4c58be262cb0e403048c8116e100bdac91318320",
+     "model-00002-of-00002.safetensors": "d3d22b1ab51a03678f95f7d5e60f703a50e6554e4c731c884fc0fbf05e6e3f47"
+    }
+   }
+  ]
+ }
+}
