@@ -1,0 +1,4 @@
+kernel,slug,date_eet,elapsed_s,gpu_session_hours,cumulative_gpu_hours,note
+build,catdlia/tenzo-e13-build,2026-12-21,2001.3,0.5559,0.5559,CUDA sm_75 build all 16 grid-G FA pairs (commit 49d5277)
+hfref_m1_g6,catdlia/tenzo-survey-e13-hfref-m1_g6,2026-12-21,718.4,0.0000,0.5559,CPU kernel 5/6 set-G HF references; EuroLLM dataset mount missed (fixed)
+hfref_eurollm,catdlia/tenzo-survey-e13-hfref-eurollm,2026-12-21,141.5,0.0000,0.5559,CPU kernel EuroLLM-1.7B HF reference (all 6 set-G references now complete)

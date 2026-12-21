@@ -46,6 +46,15 @@
  },
  "kernels": [
   {
+   "slug": "tenzo-e13-build",
+   "tag": "build",
+   "commit": "49d52771c3417fe4a72825884ac04027a16755ad",
+   "elapsed_s": 2001.3,
+   "gpu_session_hours": 0.5559,
+   "models": [],
+   "note": "CUDA sm_75 build with all 16 grid-G FA pairs"
+  },
+  {
    "slug": "tenzo-survey-e13-hfref-m1_g6",
    "tag": "hfref_m1_g6",
    "commit": "84e4ca73761b1b09ea965f124addce3eb61a3e69",
@@ -69,5 +78,6 @@
     "eurollm-1.7b"
    ]
   }
- ]
+ ],
+ "total_gpu_session_hours": 0.5559
 }
