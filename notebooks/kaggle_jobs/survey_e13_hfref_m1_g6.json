@@ -8,7 +8,6 @@
  ],
  "kernel_sources": [],
  "config": {
-  "transformers": "5.14.1",
   "models": [
    {
     "name": "qwen2.5-1.5b",
