@@ -1,0 +1,31 @@
+{
+ "slug": "tenzo-mechanism-block3",
+ "timeout_s": 10800,
+ "gpu": true,
+ "template": "notebooks/kaggle_mechanism_block3.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "llama-3.2-3b",
+    "repo": "unsloth/Llama-3.2-3B",
+    "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331"
+   },
+   {
+    "name": "olmo-2-1b",
+    "repo": "allenai/OLMo-2-0425-1B",
+    "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf"
+   },
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_model_sha256": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "slug": "tenzo-mechanism-profile",
+ "timeout_s": 3600,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_profile.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {}
+}

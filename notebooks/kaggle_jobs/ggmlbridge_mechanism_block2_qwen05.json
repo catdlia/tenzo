@@ -1,0 +1,20 @@
+{
+ "slug": "tenzo-mechanism-block2-qwen05",
+ "timeout_s": 14400,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block2.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "device": "cpu",
+  "dtype": "legacy32",
+  "models": [
+   {
+    "name": "qwen2.5-0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "threads": 4
+   }
+  ]
+ }
+}
