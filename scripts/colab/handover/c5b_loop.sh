@@ -1,6 +1,6 @@
 #!/bin/bash
 # C5-B: allocate an A100-SXM4-40GB (never another GPU), upload the job and the raw texts, setup, start the CUDA build and the download of the first model.
-cd "${REPO:-/home/illia/CLionProjects/tenzo-colab}" || exit 3
+cd "${REPO:-$PWD}" || exit 3
 S=c5b
 SP=${SP:-/tmp/tenzo-colab-scratch}; mkdir -p "$SP"; TEXTS=${TEXTS:-$HOME/tenzo-refs/datasets/flores200}
 OWN=$(git rev-parse HEAD)

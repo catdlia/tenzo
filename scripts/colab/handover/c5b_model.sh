@@ -2,7 +2,7 @@
 # usage: c5b_model.sh MODEL E13L(yes|no) NEXT(model|none)
 # One model on the running VM c5b: (download already done or started) -> C5-B grid (ROT=off, GGUF kept if E13-L follows) -> E13-L grid -> pack -> download -> sha256.
 # The download of NEXT is started at once so that it overlaps with the conversion / scoring of MODEL.
-cd "${REPO:-/home/illia/CLionProjects/tenzo-colab}" || exit 3
+cd "${REPO:-$PWD}" || exit 3
 M=$1; E13=$2; NEXT=$3; S=c5b; SP=${SP:-/tmp/tenzo-colab-scratch}; mkdir -p "$SP"; JOB=scripts/colab/job_realkv_large.py
 ts() { date -u +"%H:%M:%S"; }
 vmx() { timeout 170 colab exec -s $S --timeout 150 "$@" -f $JOB </dev/null 2>&1; }   # vmx --env STAGE=... --env ...

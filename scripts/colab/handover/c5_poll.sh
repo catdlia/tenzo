@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: c5_poll.sh TARGET_FINISHED_COUNT DEADLINE_MIN ; polls the VM every 5 min, exits when enough jobs finished, one failed, or the deadline passed
-cd "${REPO:-/home/illia/CLionProjects/tenzo-colab}" || exit 3
+cd "${REPO:-$PWD}" || exit 3
 TARGET=$1; END=$(( $(date +%s) + $2*60 ))
 while true; do
   echo "=== poll $(date -u +%T)"
