@@ -5,18 +5,23 @@ The input is the CSV format of section 6 of PLAN.md (results/2026-12-20_e13/PLAN
 section-6 columns), e.g. rows produced from the survey, T54 (ggmlbridge / B-A6) or Colab / E13-L branches. No model is run.
 
 Conventions:
-  * Rows are gated: only v1 and v2lite equal pass/passed/true/1/yes/ok enter a verdict (PLAN section 11); an inherited or
-    not-run V2-lite is not a pass.
+  * Rows are gated: only v1 and v2lite equal pass/passed/true/1/yes/ok or pass_inherited enter a verdict (PLAN section 11
+    and amendment A3 item 2; pass_inherited is equivalent to pass and is marked in the tables).
+  * A3 item 1 n_ctx rule: a row is accepted if n_ctx >= the A1 value for (model, language); if f16/f16 EN rows on the
+    same model/device at two different n_ctx give a pooled-NLL ratio outside [0.9999, 1.0001], rows of that
+    model/device with an n_ctx other than A1 are rejected until recomputed per A1.
   * One (model, weights, device) is the unit of a table; the default weights filter is Q8_0 (`--weights`). Rows of another
     device are never mixed in S1/S2/S4 cells; S3 reports the device of every model and never claims causality.
   * rel in percent, R in percentage points; S1 uses the 95% upper/lower bounds already stored in the CSV.
   * S3 Spearman uses log(pretrain_tokens / params) from covariates.csv (unknown tokens excluded) and 10 000 bootstrap
-    resamples over models, seed 0. One Q8_0 row per (model, rot) is selected by the declared source priority (own E13 /
-    T54 B-A6 > T53 > survey > C5, then deterministic device/source tie break); the chosen source/device is reported.
+    resamples over models, seed 0. One Q8_0 row per (model, rot) is selected by the approved A2 source priority
+    (own E13 including T54 B-A6 > T53 > survey > C5, then deterministic device/source tie break); the reported
+    source/device is printed.
+  * S1-V (amendment A4) checks S1 on held-out NTREX-128 windows for cells where FLORES S1 had a violation.
   * S4 computes kappa_L = base NLL per Unicode character at f16/f16 and fertility from the base row. nll_base/nll units
     are declared per input file (`--nll-units`, default pooled sums per T54 B-A6 item 5; the Colab E13-L table script
-    writes per-token means). The convention is detected from nll_base/n_tokens and a mismatch raises loudly; see
-    E13_REPORT (proposed E13L-A3 for the Colab script), never silently corrected.
+    writes per-token means). The convention is detected from nll_base/n_tokens and a mismatch raises loudly; never
+    silently corrected.
 """
 from __future__ import annotations
 
@@ -169,14 +174,16 @@ def load_rows(paths) -> list[dict]:
     return core.load_rows(paths)
 
 
-def build_groups(rows: list[dict], weights: str | None = "Q8_0", allow_na_v2lite: bool = False):
+def build_groups(rows: list[dict], weights: str | None = "Q8_0", allow_na_v2lite: bool = False, a1_meta=None):
     """Build one gated table per (model, weights, device) from section-6 rows.
 
-    Returns (groups, info): groups is a list of dicts {model, weights, device, tab, n_rows}; rows failing V1/V2-lite are
-    excluded by core.gated (reported in info). Malformed duplicates raise."""
+    Returns (groups, info): groups is a list of dicts {model, weights, device, tab, n_rows}; rows failing V1/V2-lite or
+    the A3 n_ctx rule are excluded by core.gated (reported in info). Malformed duplicates raise."""
     rows_all = list(rows)
     wfilter = [r for r in rows_all if weights is None or str(r.get("weights", "")).lower() == str(weights).lower()]
-    passed = core.gated(wfilter, allow_na_v2lite=allow_na_v2lite)
+    a1 = a1_meta if isinstance(a1_meta, dict) else core.load_a1_n_ctx(a1_meta)
+    n_ctx_report = {}
+    passed = core.gated(wfilter, allow_na_v2lite=allow_na_v2lite, a1=a1 or None, n_ctx_report=n_ctx_report)
     info = {
         "n_rows_input": len(rows_all),
         "n_rows_weights_match": len(wfilter),
@@ -185,6 +192,8 @@ def build_groups(rows: list[dict], weights: str | None = "Q8_0", allow_na_v2lite
         "failed_v1": sum(1 for r in wfilter if not core.is_pass(r.get("v1"))),
         "failed_v2lite": sum(1 for r in wfilter if core.is_pass(r.get("v1")) and not core.is_pass(r.get("v2lite"))
                              and not (allow_na_v2lite and str(r.get("v2lite", "")).strip().lower() == "na")),
+        "n_v2lite_inherited": sum(1 for r in passed if core.is_inherited_v2lite(r.get("v2lite"))),
+        "n_ctx_rule": n_ctx_report,
         "models_input": sorted({r["model"] for r in rows_all}),
     }
     keys = sorted({(r["model"], str(r.get("weights", "")).lower(), str(r.get("device", "")).lower()) for r in passed})
@@ -325,6 +334,152 @@ def evaluate_s1(groups, models, langs, xs=(0.5, 1.0, 2.0)):
     return summary, cells
 
 
+def _config_label(rot, K, V, bytes_per_token=None) -> dict:
+    c = Config(rot, K, V)
+    d = {"config": c.name, "K": c.K, "V": c.V, "rot": c.rot}
+    if bytes_per_token is not None and _finite(bytes_per_token):
+        d["bytes_per_token"] = float(bytes_per_token)
+    d.update(c.flags())
+    return d
+
+
+def s1v_configurations(flores_groups, models=None, langs=None, xs=(0.5, 1.0, 2.0)):
+    """A4: configurations for NTREX S1-V from FLORES grid G: f16/f16 plus every distinct c_EN and c_L."""
+    models = list(models or SET_G)
+    langs = [norm_lang(x) for x in (langs or ["eng", "deu", "ukr", "bul", "pol", "ces", "tur", "ell"])]
+    s1, cells = evaluate_s1(flores_groups, models, langs, xs)
+    by_model = {m: {"model": m, "configs": {}, "cells": []} for m in models}
+    by_model_group = {g["model"]: g for g in primary_groups(flores_groups)[0].values()}
+    for m in models:
+        tab = by_model_group.get(m, {}).get("tab", {})
+        base_cfg = Config("na", *BASE)
+        b = None
+        if base_cfg in tab:
+            first = next(iter(tab[base_cfg].values()))
+            b = _num(first.get("bytes_per_token"))
+        by_model[m]["configs"][(base_cfg.rot, base_cfg.K, base_cfg.V)] = _config_label(base_cfg.rot, base_cfg.K, base_cfg.V, b)
+    for c in cells:
+        m = c["model"]
+        if m not in by_model:
+            continue
+        rec = {k: c.get(k) for k in ("model", "weights", "device", "lang", "X", "c_en", "c_en_K", "c_en_V", "c_en_rot",
+                                     "c_en_bytes", "c_en_fallback", "c_l", "c_l_K", "c_l_V", "c_l_rot", "c_l_bytes",
+                                     "c_l_fallback", "rel_L_at_c_en_lo", "violation", "evaluated")}
+        by_model[m]["cells"].append(rec)
+        for suffix in ("en", "l"):
+            K, V, rot, b = c.get(f"c_{suffix}_K"), c.get(f"c_{suffix}_V"), c.get(f"c_{suffix}_rot"), c.get(f"c_{suffix}_bytes")
+            if K is not None and V is not None and rot is not None:
+                by_model[m]["configs"][(rot, K, V)] = _config_label(rot, K, V, b)
+    out_models = {}
+    for m in models:
+        cfg_list = sorted(by_model[m]["configs"].values(), key=lambda d: (d.get("bytes_per_token", float("inf")),
+                                                                           d["rot"], d["K"], d["V"]))
+        out_models[m] = {"model": m, "configs": cfg_list, "config_names": [d["config"] for d in cfg_list],
+                         "cells": by_model[m]["cells"],
+                         "violation_cells": [c for c in by_model[m]["cells"] if c["violation"]]}
+    return {
+        "amendment": "A4",
+        "description": "NTREX S1-V configurations per set-G model: f16/f16 and all distinct c_EN, c_L from FLORES grid G X=0.5,1,2 %",
+        "models": out_models,
+        "matrix_languages": langs,
+        "matrix_rule": "each configuration of the model list is run on all main languages of the matrix (superset of verdict and descriptive needs); device/weights must match the FLORES rows",
+        "verdict_rule_notes": [
+            "at least half of the FLORES violation cells: 2*n_reproduced >= n_cells (A4 does not spell out the odd-n case)",
+            "missing NTREX cells count in the denominator for 'reproduced' and block 'not reproduced' (requires all cells evaluated); otherwise indeterminate",
+            "if FLORES violations lie in only one family, 'reproduced' needs two families and is therefore unreachable by the letter of A4",
+            "V2-lite of NTREX rows is the model-level status from the FLORES phase (pass or pass_inherited per A3.2); the A3.2 f16/f16 EN/UK byte/ratio evidence belongs to the FLORES corpus, not to NTREX",
+        ],
+        "n_violation_cells": sum(len(v["violation_cells"]) for v in out_models.values()),
+        "flores_s1_verdict": s1.get("verdict"),
+        "flores_s1_complete": s1.get("complete"),
+        "flores_s1_missing_models": s1.get("missing_models"),
+        "flores_s1_missing_langs": s1.get("missing_langs"),
+    }
+
+
+def evaluate_s1v(flores_groups, ntrex_groups, models=None, langs=None, xs=(0.5, 1.0, 2.0)):
+    """S1-V (amendment A4): S1 held-out check on NTREX-128.
+
+    Cells are (model, L, X) where S1 on FLORES had a violation. Reproduced if on NTREX lower 95% CI
+    rel_L(c_EN) > X; reproduced verdict needs at least half of these cells and at least two model families;
+    not reproduced if none reproduced in any cell (all cells evaluated); otherwise indeterminate.
+    No FLORES violations -> no S1-V verdict. Descriptive: share of cells where on NTREX upper 95% CI
+    rel_L(c_L) <= X.
+    """
+    models = list(models or SET_G)
+    langs = [norm_lang(x) for x in (langs or ["eng", "deu", "ukr", "bul", "pol", "ces", "tur", "ell"])]
+    flores_s1, flores_cells = evaluate_s1(flores_groups, models, langs, xs)
+    vcells = [c for c in flores_cells if c.get("violation")]
+    ntrex_by_key = {(g["model"], str(g["weights"]).lower(), str(g["device"]).lower()): g for g in ntrex_groups}
+    cells = []
+    for fc in vcells:
+        key = (fc["model"], str(fc["weights"]).lower(), str(fc["device"]).lower())
+        g = ntrex_by_key.get(key)
+        tab = g["tab"] if g is not None else {}
+        cfg_en = Config(fc["c_en_rot"], fc["c_en_K"], fc["c_en_V"])
+        cfg_l = Config(fc["c_l_rot"], fc["c_l_K"], fc["c_l_V"])
+        L, x = fc["lang"], fc["X"]
+        row_en = tab.get(cfg_en, {}).get(L) if tab else None
+        row_l = tab.get(cfg_l, {}).get(L) if tab else None
+        en_lo = _num(row_en.get("rel_lo")) if row_en is not None else float("nan")
+        en_eval = row_en is not None and _finite(en_lo)
+        reproduced = bool(en_eval and en_lo > x)
+        cl_hi = _num(row_l.get("rel_hi")) if row_l is not None else float("nan")
+        cl_eval = row_l is not None and _finite(cl_hi)
+        cl_le = bool(cl_eval and cl_hi <= x)
+        cells.append({
+            "model": fc["model"], "weights": fc["weights"], "device": fc["device"], "lang": L, "X": x,
+            "c_en": cfg_en.name, "c_en_K": cfg_en.K, "c_en_V": cfg_en.V, "c_en_rot": cfg_en.rot,
+            "c_l": cfg_l.name, "c_l_K": cfg_l.K, "c_l_V": cfg_l.V, "c_l_rot": cfg_l.rot,
+            "flores_rel_L_at_c_en_lo": fc["rel_L_at_c_en_lo"],
+            "ntrex_group_missing": g is None,
+            "ntrex_en_evaluated": bool(en_eval),
+            "ntrex_rel_L_at_c_en_lo": en_lo if _finite(en_lo) else None,
+            "ntrex_reproduced": reproduced,
+            "ntrex_c_l_evaluated": bool(cl_eval),
+            "ntrex_rel_L_at_c_l_hi": cl_hi if _finite(cl_hi) else None,
+            "ntrex_c_l_upper_le_X": cl_le if cl_eval else None,
+        })
+    n = len(cells)
+    n_rep = sum(1 for c in cells if c["ntrex_reproduced"])
+    families_rep = sorted({family_of(c["model"]) for c in cells if c["ntrex_reproduced"]})
+    en_complete = all(c["ntrex_en_evaluated"] for c in cells) if n else False
+    if n == 0:
+        verdict = "немає порушень"
+        has_verdict = False
+    else:
+        has_verdict = True
+        if (2 * n_rep >= n) and len(families_rep) >= 2:
+            verdict = "відтворено"
+        elif en_complete and n_rep == 0:
+            verdict = "не відтворено"
+        else:
+            verdict = "невизначено"
+    cl_eval_cells = [c for c in cells if c["ntrex_c_l_evaluated"]]
+    cl_le_count = sum(1 for c in cl_eval_cells if c["ntrex_c_l_upper_le_X"])
+    summary = {
+        "verdict": verdict,
+        "has_verdict": has_verdict,
+        "n_flores_violation_cells": n,
+        "n_reproduced": n_rep,
+        "reproduced_share": (n_rep / n) if n else None,
+        "families_with_reproduction": families_rep,
+        "enough_for_reproduced": bool(n > 0 and 2 * n_rep >= n and len(families_rep) >= 2),
+        "ntrex_en_complete": bool(en_complete),
+        "n_ntrex_en_evaluated": sum(1 for c in cells if c["ntrex_en_evaluated"]),
+        "n_ntrex_c_l_evaluated": len(cl_eval_cells),
+        "descriptive_c_l_upper_le_X": {
+            "count": cl_le_count,
+            "share_of_violation_cells": (cl_le_count / n) if n else None,
+            "share_of_evaluated_c_l_cells": (cl_le_count / len(cl_eval_cells)) if cl_eval_cells else None,
+        },
+        "flores_s1_verdict": flores_s1.get("verdict"),
+        "flores_s1_complete": flores_s1.get("complete"),
+        "warnings": flores_s1.get("warnings", []),
+    }
+    return summary, cells
+
+
 def s2_class(mae: float) -> str:
     return "stable" if mae <= 0.25 else ("unstable" if mae > 0.5 else "middle")
 
@@ -361,10 +516,12 @@ def evaluate_s2(groups):
                 if not (_finite(en_lo) and _finite(en) and _finite(rl)):
                     continue
                 if en_lo > 0.5 and en != 0:
+                    inherited = core.is_inherited_v2lite(re_row.get("v2lite")) or core.is_inherited_v2lite(rl_row.get("v2lite"))
                     harm.append({"rot": c.rot, "K": c.K, "V": c.V, "config": c.name, "rel_en": en, "rel_l": rl,
-                                 "ratio": rl / en, "en_lo": en_lo})
+                                 "ratio": rl / en, "en_lo": en_lo, "v2lite_inherited": bool(inherited)})
             rec = {"model": model, "weights": g["weights"], "device": g["device"], "lang": L,
-                   "n_harmful_configs": len(harm)}
+                   "n_harmful_configs": len(harm),
+                   "v2lite_inherited_configs": [h["config"] for h in harm if h["v2lite_inherited"]]}
             if len(harm) >= 3:
                 ratios = np.array([h["ratio"] for h in harm], dtype=float)
                 m_l = float(np.median(ratios))
@@ -517,8 +674,11 @@ def evaluate_s3(groups, covariates, models=None, boot: int = 10000, seed: int = 
             R_uk = _num(uk.get("R")) if uk is not None else float("nan")
             if uk is not None and not _finite(R_uk) and _finite(uk.get("rel")):
                 R_uk = _num(uk["rel"]) - rel_en
+            v2vals = [str(r.get("v2lite", "")) for r in (en, uk) if r is not None]
             points.append({"model": m, "weights": g["weights"], "device": g["device"], "rot": rot,
                            "source": source, "source_rank": _source_rank(source),
+                           "v2lite": ",".join(sorted(set(v2vals))),
+                           "v2lite_inherited": any(core.is_inherited_v2lite(v) for v in v2vals),
                            "log_tokens_per_param": x, "pretrain_tokens": c["pretrain_tokens"],
                            "params": c["params"], "qk_norm": c.get("qk_norm", ""),
                            "tokens_scope": c.get("tokens_scope", ""),
@@ -671,6 +831,8 @@ def evaluate_s4(groups, nll_units="pooled", sentences: int = ENTENCE, plot_dir=N
                     "lang_code": lm["code"], "alphabet": lm["alphabet"], "language_family": lm["family"],
                     "one_off": lm["one_off"],
                     "rot": rot, "K": k, "V": v, "config": c.name,
+                    "v2lite": str(row.get("v2lite", "")),
+                    "v2lite_inherited": bool(core.is_inherited_v2lite(row.get("v2lite"))),
                     "rel": rel if _finite(rel) else None,
                     "rel_lo": _num(row.get("rel_lo")) if _finite(row.get("rel_lo")) else None,
                     "rel_hi": _num(row.get("rel_hi")) if _finite(row.get("rel_hi")) else None,
@@ -752,6 +914,7 @@ def _write_csv(path, rows, fields=None):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="E13 S1-S4 analysis of section-6 CSV rows (no model is run)")
     ap.add_argument("--csv", nargs="+", required=True)
+    ap.add_argument("--ntrex-csv", nargs="+", default=None, help="section-6 CSV with NTREX S1-V rows (separate from FLORES --csv)")
     ap.add_argument("--covariates", default=str(ROOT / "results" / "2026-12-20_e13" / "covariates.csv"))
     ap.add_argument("--out", default=str(ROOT / "results" / "2026-12-20_e13" / "analysis"))
     ap.add_argument("--weights", default="Q8_0")
@@ -762,6 +925,13 @@ def main(argv=None) -> int:
                     help="nll_base/nll convention: one value for all --csv files or one per --csv (default pooled, T54 B-A6)")
     ap.add_argument("--langs", nargs="+", default=None, help="main languages for S1 (default: registry main 8)")
     ap.add_argument("--kv-bytes-check", default=str(ROOT / "results" / "2026-12-20_e13" / "kv_bytes_check.csv"))
+    ap.add_argument("--a1-meta", default=str(core.DEFAULT_A1_META),
+                    help="ids_meta.json with A1 n_ctx per (model, language) for FLORES rows; empty disables the A3 n_ctx rule")
+    ap.add_argument("--s1v-meta", default=str(ROOT / "results" / "2026-12-20_e13" / "s1v" / "meta.json"),
+                    help="s1v/meta.json with A1-style n_ctx per (model, language) for NTREX rows (A4, no truncation)")
+    ap.add_argument("--print-s1v-configs", action="store_true",
+                    help="from FLORES --csv print the A4 NTREX S1-V configuration list (f16/f16 + distinct c_EN,c_L) and exit")
+    ap.add_argument("--s1v-configs-out", default=None, help="optional path to also write the S1-V configuration list JSON")
     ap.add_argument("--skip-figure", action="store_true")
     a = ap.parse_args(argv)
     rows = []
@@ -772,6 +942,19 @@ def main(argv=None) -> int:
         rows.extend(rr)
     if not rows:
         raise SystemExit("no rows in the input CSV")
+    a1 = core.load_a1_n_ctx(a.a1_meta) if a.a1_meta else {}
+    main_langs = [norm_lang(x) for x in (a.langs or (REG.MAIN_LANGS if REG is not None else
+                                                   ["eng", "deu", "ukr", "bul", "pol", "ces", "tur", "ell"]))]
+    if a.print_s1v_configs:
+        groups, _info = build_groups(rows, weights=a.weights, a1_meta=a1)
+        if not groups:
+            raise SystemExit("no FLORES rows survive the V1/V2-lite gates / weights filter / A3 n_ctx rule")
+        cfg = s1v_configurations(groups, models=SET_G, langs=main_langs, xs=a.x)
+        text = json.dumps(cfg, indent=1, ensure_ascii=False)
+        if a.s1v_configs_out:
+            pathlib.Path(a.s1v_configs_out).write_text(text + "\n", encoding="utf-8")
+        print(text)
+        return 0
     if a.nll_units is None:
         declared_units = "pooled"
     elif len(a.nll_units) == 1:
@@ -780,20 +963,18 @@ def main(argv=None) -> int:
         declared_units = dict(zip([str(p) for p in a.csv], a.nll_units))
     else:
         raise SystemExit("--nll-units needs one value or one per --csv file")
-    groups, info = build_groups(rows, weights=a.weights)
+    groups, info = build_groups(rows, weights=a.weights, a1_meta=a1)
     if not groups:
-        raise SystemExit("no rows survive the V1/V2-lite gates / weights filter")
+        raise SystemExit("no rows survive the V1/V2-lite gates / weights filter / A3 n_ctx rule")
     checked_pairs = check_kv_bytes_pairs(groups, a.kv_bytes_check)
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    main_langs = [norm_lang(x) for x in (a.langs or (REG.MAIN_LANGS if REG is not None else
-                                                   ["eng", "deu", "ukr", "bul", "pol", "ces", "tur", "ell"]))]
     result = {
-        "plan": "results/2026-12-20_e13/PLAN.md (commit 5763b84, amendment A1)",
+        "plan": "results/2026-12-20_e13/PLAN.md (commit 8842de2, amendments A1-A4)",
         "inputs": {str(p): hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in a.csv},
         "weights_filter": a.weights, "gate_info": info,
         "kv_bytes_pairs_checked": [list(x) for x in checked_pairs],
-        "warnings": ["no verdict is written without data; S1-S4 below use only rows that passed V1 and V2-lite"],
+        "warnings": ["no verdict is written without data; S1-S4 below use only rows that passed V1 and V2-lite (or pass_inherited) and the A3 n_ctx rule"],
     }
     g_models = list(SET_G)
     l_models = list(SET_L)
@@ -805,6 +986,26 @@ def main(argv=None) -> int:
         s1l, cells_l = evaluate_s1(groups, l_models, main_langs, a.x)
         result["S1_set_L"] = s1l
         _write_csv(out / "s1_cells_set_L.csv", cells_l)
+    if a.ntrex_csv:
+        nrows = []
+        for p in a.ntrex_csv:
+            rr = load_rows(p)
+            for r in rr:
+                r["_file"] = str(p)
+            nrows.extend(rr)
+        if not nrows:
+            raise SystemExit("no rows in the NTREX CSV")
+        s1v_a1 = core.load_a1_n_ctx(a.s1v_meta) if a.s1v_meta else {}
+        ngroups, ninfo = build_groups(nrows, weights=a.weights, a1_meta=s1v_a1)
+        if not ngroups:
+            raise SystemExit("no NTREX rows survive the V1/V2-lite gates / weights filter / A3 n_ctx rule")
+        ntrex_checked_pairs = check_kv_bytes_pairs(ngroups, a.kv_bytes_check)
+        s1v, vcells = evaluate_s1v(groups, ngroups, models=SET_G, langs=main_langs, xs=a.x)
+        result["S1V"] = s1v
+        result["ntrex_kv_bytes_pairs_checked"] = [list(x) for x in ntrex_checked_pairs]
+        result["ntrex_gate_info"] = ninfo
+        result["ntrex_inputs"] = {str(p): hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in a.ntrex_csv}
+        _write_csv(out / "s1v_cells.csv", vcells)
     s2, pairs = evaluate_s2(groups)
     result["S2"] = s2
     _write_csv(out / "s2_pairs.csv", pairs)

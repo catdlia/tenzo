@@ -15,11 +15,13 @@ T53 = ROOT / "results" / "2026-12-19_realkv" / "table_realkv.csv"
 
 
 def row(model="m", k="f16", v="f16", rot="on", lang="en", rel=0.0, lo=None, hi=None, R=0.0, R_hi=None, b=100.0, v1="pass", v2="pass",
-        weights="q8_0", device="cpu", source="syn", n_ctx=512):
+        weights="q8_0", device="cpu", source="syn", n_ctx=512, nll_base=3000.0, n_tokens=1000):
     lo = rel if lo is None else lo
     hi = rel if hi is None else hi
+    nll = nll_base * (1 + rel / 100.0)
     return dict(source=source, model=model, weights=weights, device=device, rot="na" if (k, v) == ("f16", "f16") else rot, K=k, V=v,
-                lang=lang, rel=rel, rel_lo=lo, rel_hi=hi, R=R, R_lo=R, R_hi=R if R_hi is None else R_hi, bytes_per_token=b, v1=v1, v2lite=v2,
+                lang=lang, n_tokens=n_tokens, nll_base=nll_base, nll=nll,
+                rel=rel, rel_lo=lo, rel_hi=hi, R=R, R_lo=R, R_hi=R if R_hi is None else R_hi, bytes_per_token=b, v1=v1, v2lite=v2,
                 n_ctx=n_ctx)
 
 
@@ -338,3 +340,38 @@ def test_cli_offline_runs(tmp_path):
     import json
     out = json.loads(r.stdout)
     assert out["choices"]["quality X=0.5%"]["K"] == "q8_0" and "-ctk q8_0" in out["choices"]["quality X=0.5%"]["command"]
+
+
+def test_pass_inherited_is_equivalent_to_pass_and_marked(tmp_path):
+    rows = synthetic()
+    for r in rows:
+        if (r["K"], r["V"], r["rot"]) == ("q8_0", "q8_0", "on"):
+            r["v2lite"] = "pass_inherited"
+    tab = tab_of(rows, tmp_path)
+    c = core.choose_quality(tab, ["en", "uk"], 0.5)
+    assert (c.config.K, c.config.V, c.config.rot) == ("q8_0", "q8_0", "on")
+    assert c.v2lite_inherited and c.as_dict()["v2lite_inherited"] is True
+    assert c.as_dict()["v2lite"] == ["pass_inherited"]
+
+
+def test_n_ctx_rule_a1_and_equivalence_check(tmp_path):
+    a1 = {"qwen2.5-1.5b": {"eng": 256, "ukr": 512}}
+    rows = [row(model="qwen2.5-1.5b", k="f16", v="f16", lang="eng", n_ctx=128),
+            row(model="qwen2.5-1.5b", k="f16", v="f16", lang="ukr", n_ctx=512)]
+    keep, rep = core.n_ctx_rule(core.load_rows(write(tmp_path, rows, "below.csv")), a1)
+    assert {r["lang"] for r in keep} == {"ukr"}
+    assert rep["rejected"][0]["reason"] == "n_ctx_below_a1"
+    # two n_ctx on f16/f16 EN with pooled NLL ratio outside [0.9999, 1.0001] -> other n_ctx rows rejected
+    rows = [row(model="qwen2.5-1.5b", k="f16", v="f16", lang="eng", n_ctx=256, nll_base=3000.0),
+            row(model="qwen2.5-1.5b", k="f16", v="f16", lang="eng", n_ctx=512, nll_base=3300.0),
+            row(model="qwen2.5-1.5b", k="q8_0", v="q8_0", rot="on", lang="ukr", n_ctx=512, b=60),
+            row(model="qwen2.5-1.5b", k="q8_0", v="q8_0", rot="on", lang="eng", n_ctx=256, b=60)]
+    loaded = core.load_rows(write(tmp_path, rows, "fail.csv"))
+    keep, rep = core.n_ctx_rule(loaded, a1)
+    assert rep["checks"][0]["status"] == "fail"
+    assert all(int(r["n_ctx"]) == 256 for r in keep if r["lang"] == "eng")
+    assert any(x["reason"] == "n_ctx_check_failed_recompute_per_a1" for x in rep["rejected"])
+    # passing ratio keeps all rows >= A1
+    rows[1]["nll_base"] = 3000.15
+    keep, rep = core.n_ctx_rule(core.load_rows(write(tmp_path, rows, "pass.csv")), a1)
+    assert rep["checks"][0]["status"] == "pass" and len(keep) == 4

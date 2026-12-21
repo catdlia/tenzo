@@ -10,11 +10,16 @@ v2lite = "na" through (a model that has no HF reference), and is off by default.
 from __future__ import annotations
 
 import csv
+import json
 import math
+import pathlib
 from dataclasses import dataclass
 
 PASS = {"pass", "passed", "true", "1", "yes", "ok"}
+# Amendment A3 item 2: inherited V2-lite is equivalent to pass for gates and is marked in tables.
+PASS_INHERITED = "pass_inherited"
 BASE = ("f16", "f16")
+DEFAULT_A1_META = pathlib.Path(__file__).resolve().parents[3] / "results" / "2026-12-20_e13" / "ids_meta.json"
 FIELDS = ["source", "model", "hf_repo", "hf_revision", "weights", "device", "engine_commit", "rot", "K", "V", "lang", "n_windows",
           "n_tokens", "n_chars", "nll_base", "nll", "rel", "rel_lo", "rel_hi", "dnll_char", "dnll_char_lo", "dnll_char_hi", "R",
           "R_lo", "R_hi", "bytes_per_token", "v1", "v2lite", "n_ctx"]
@@ -51,15 +56,143 @@ def load_rows(paths) -> list[dict]:
 
 
 def is_pass(v) -> bool:
-    return str(v).strip().lower() in PASS
+    s = str(v).strip().lower()
+    return s in PASS or s == PASS_INHERITED
 
 
-def gated(rows, allow_na_v2lite: bool = False):
+def is_inherited_v2lite(v) -> bool:
+    return str(v).strip().lower() == PASS_INHERITED
+
+
+def load_a1_n_ctx(path=None) -> dict[str, dict[str, int]]:
+    """A1 required n_ctx per (model, language): ids_meta.json models.<slug>.n_ctx[full_code] -> short code."""
+    p = pathlib.Path(path) if path is not None else DEFAULT_A1_META
+    if not p.exists():
+        return {}
+    meta = json.loads(p.read_text(encoding="utf-8"))
+    out = {}
+    for slug, m in (meta.get("models") or {}).items():
+        out[slug] = {norm_lang(code): int(v) for code, v in (m.get("n_ctx") or {}).items()}
+    return out
+
+
+def _finite_num(x):
+    try:
+        v = float(x)
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _is_legacy_source(source) -> bool:
+    s = str(source or "").lower()
+    return any(tag in s for tag in ("t53", "survey", "c5", "realkv", "legacy"))
+
+
+def n_ctx_rule(rows, a1: dict | None):
+    """A3 item 1 n_ctx rule.
+
+    A row is accepted if n_ctx >= the A1 value for that (model, language). On the same model and device
+    (and weights) f16/f16 EN rows at two different n_ctx must have a pooled-NLL ratio in [0.9999, 1.0001];
+    if that check fails, rows of that model/device with n_ctx other than the A1 value are rejected until
+    recomputed per A1. Legacy T53/survey/C5 rows carry no n_ctx column and are accepted as legacy (recorded).
+    """
+    rows = list(rows)
+    report = {"enabled": bool(a1), "checks": [], "rejected": [], "accepted_missing_n_ctx_legacy": 0,
+              "unchecked_models": []}
+    if not a1:
+        return rows, report
+
+    # Check f16/f16 EN pooled NLL at different n_ctx for every (model, weights, device).
+    by_key: dict[tuple, dict[int, dict]] = {}
+    for r in rows:
+        if norm_lang(str(r.get("lang", ""))) != "eng":
+            continue
+        if str(r.get("K", "")).lower() != "f16" or str(r.get("V", "")).lower() != "f16":
+            continue
+        nc = _finite_num(r.get("n_ctx"))
+        if nc is None or nc <= 0:
+            continue
+        key = (str(r.get("model", "")), str(r.get("weights", "")).lower(), str(r.get("device", "")).lower())
+        by_key.setdefault(key, {}).setdefault(int(round(nc)), r)
+    check_status = {}
+    for key, per_ctx in sorted(by_key.items()):
+        vals = sorted(per_ctx)
+        if len(vals) < 2:
+            check_status[key] = "not_applicable"
+            continue
+        pairs = []
+        ok = True
+        for i in range(len(vals)):
+            for j in range(i + 1, len(vals)):
+                a, b = per_ctx[vals[i]], per_ctx[vals[j]]
+                na = _finite_num(a.get("nll_base"))
+                nb = _finite_num(b.get("nll_base"))
+                if na is None or nb is None:
+                    na, nb = _finite_num(a.get("nll")), _finite_num(b.get("nll"))
+                if na is None or nb is None or nb == 0:
+                    pairs.append({"n_ctx_a": vals[i], "n_ctx_b": vals[j], "ratio": None, "ok": False})
+                    ok = False
+                    continue
+                ratio = na / nb
+                in_range = 0.9999 <= ratio <= 1.0001
+                ok = ok and in_range
+                pairs.append({"n_ctx_a": vals[i], "n_ctx_b": vals[j], "ratio": ratio, "ok": bool(in_range)})
+        check_status[key] = "pass" if ok else "fail"
+        report["checks"].append({"model": key[0], "weights": key[1], "device": key[2],
+                                 "n_ctx_values": vals, "pairs": pairs, "status": check_status[key],
+                                 "tolerance": [0.9999, 1.0001]})
+
+    keep = []
+    unchecked_models = set()
+    for r in rows:
+        model, lang = str(r.get("model", "")), norm_lang(str(r.get("lang", "")))
+        req = (a1.get(model) or {}).get(lang)
+        if req is None:
+            if model not in a1:
+                unchecked_models.add(model)
+            keep.append(r)
+            continue
+        nc = _finite_num(r.get("n_ctx"))
+        if nc is None or nc <= 0:
+            if _is_legacy_source(r.get("source")):
+                report["accepted_missing_n_ctx_legacy"] += 1
+                keep.append(r)
+            else:
+                report["rejected"].append({"model": model, "lang": lang, "weights": r.get("weights"),
+                                           "device": r.get("device"), "rot": r.get("rot"), "K": r.get("K"),
+                                           "V": r.get("V"), "n_ctx": r.get("n_ctx"), "required_a1": req,
+                                           "reason": "missing_n_ctx"})
+            continue
+        nc = int(round(nc))
+        if nc < req:
+            report["rejected"].append({"model": model, "lang": lang, "weights": r.get("weights"),
+                                       "device": r.get("device"), "rot": r.get("rot"), "K": r.get("K"),
+                                       "V": r.get("V"), "n_ctx": nc, "required_a1": req,
+                                       "reason": "n_ctx_below_a1"})
+            continue
+        key = (model, str(r.get("weights", "")).lower(), str(r.get("device", "")).lower())
+        if nc > req and check_status.get(key) == "fail":
+            report["rejected"].append({"model": model, "lang": lang, "weights": r.get("weights"),
+                                       "device": r.get("device"), "rot": r.get("rot"), "K": r.get("K"),
+                                       "V": r.get("V"), "n_ctx": nc, "required_a1": req,
+                                       "reason": "n_ctx_check_failed_recompute_per_a1"})
+            continue
+        keep.append(r)
+    report["unchecked_models"] = sorted(unchecked_models)
+    return keep, report
+
+
+def gated(rows, allow_na_v2lite: bool = False, a1: dict | None = None, n_ctx_report: dict | None = None):
     keep = []
     for r in rows:
         v2 = r.get("v2lite", "")
         if is_pass(r.get("v1")) and (is_pass(v2) or (allow_na_v2lite and str(v2).strip().lower() == "na")):
             keep.append(r)
+    if a1:
+        keep, report = n_ctx_rule(keep, a1)
+        if n_ctx_report is not None:
+            n_ctx_report.update(report)
     return keep
 
 
@@ -85,9 +218,10 @@ def _rot_pref(rot: str) -> int:
 
 
 def table_for(rows, model: str, weights: str | None = None, device: str | None = None, source: str | None = None,
-              allow_na_v2lite: bool = False):
+              allow_na_v2lite: bool = False, a1: dict | None = None, n_ctx_report: dict | None = None):
     """Rows of one (model, weights, device[, source]) after the gates -> {Config: {lang: row}}. Duplicate (config, lang) is an error."""
-    sel = [r for r in gated(rows, allow_na_v2lite) if r["model"] == model and (weights is None or r["weights"].lower() == weights.lower())
+    sel = [r for r in gated(rows, allow_na_v2lite, a1=a1, n_ctx_report=n_ctx_report)
+           if r["model"] == model and (weights is None or r["weights"].lower() == weights.lower())
            and (device is None or r["device"].lower() == device.lower()) and (source is None or r["source"] == source)]
     keys = {(r["weights"], r["device"]) for r in sel}
     if len(keys) > 1:
@@ -110,6 +244,8 @@ class Choice:
     violates_budget: bool = False
     note: str = ""
     n_ctx: dict | None = None
+    v2lite_inherited: bool = False
+    v2lite_values: tuple = ()
 
     def as_dict(self) -> dict:
         out = {"config": self.config.name, "K": self.config.K, "V": self.config.V, "rot": self.config.rot,
@@ -117,11 +253,24 @@ class Choice:
                "violates_budget": self.violates_budget, "note": self.note, **self.config.flags()}
         if self.n_ctx is not None:
             out["n_ctx_by_lang"] = self.n_ctx
+        if self.v2lite_values:
+            out["v2lite"] = list(self.v2lite_values)
+            out["v2lite_inherited"] = self.v2lite_inherited
         return out
 
 
 def _bytes(tab, c) -> float:
     return next(iter(tab[c].values()))["bytes_per_token"]
+
+
+def _v2lite_marks(tab, c, langs):
+    vals = []
+    for l in langs:
+        r = tab.get(c, {}).get(l)
+        if r is not None:
+            vals.append(str(r.get("v2lite", "")).strip().lower())
+    uniq = tuple(sorted(set(vals)))
+    return any(is_inherited_v2lite(v) for v in vals), uniq
 
 
 def _worst_hi(tab, c, langs) -> float:
@@ -156,7 +305,9 @@ def _fallback(tab, langs, why) -> Choice:
     c = Config("na", *BASE)
     if c not in tab:
         raise ValueError("no f16/f16 base row in the table")
-    return Choice(c, _bytes(tab, c), 0.0, fallback=True, note=why, n_ctx=_n_ctx_map(tab, c, langs))
+    inherited, values = _v2lite_marks(tab, c, langs)
+    return Choice(c, _bytes(tab, c), 0.0, fallback=True, note=why, n_ctx=_n_ctx_map(tab, c, langs),
+                  v2lite_inherited=inherited, v2lite_values=values)
 
 
 def choose_quality(tab, langs, x: float, gap_y: float | None = None) -> Choice:
@@ -178,7 +329,9 @@ def choose_quality(tab, langs, x: float, gap_y: float | None = None) -> Choice:
     if not ok:
         return _fallback(tab, langs, f"no quantized configuration with rel_hi <= {x}" + (f" and R_hi <= {gap_y}" if gap_y is not None else ""))
     best = min(ok, key=lambda c: (round(_bytes(tab, c), 9), _worst_hi(tab, c, langs), _rot_pref(c.rot), c.K, c.V))
-    return Choice(best, _bytes(tab, best), _worst_hi(tab, best, langs), n_ctx=_n_ctx_map(tab, best, langs))
+    inherited, values = _v2lite_marks(tab, best, langs)
+    return Choice(best, _bytes(tab, best), _worst_hi(tab, best, langs), n_ctx=_n_ctx_map(tab, best, langs),
+                  v2lite_inherited=inherited, v2lite_values=values)
 
 
 def choose_memory(tab, langs, budget_bytes: float) -> Choice:
@@ -192,7 +345,9 @@ def choose_memory(tab, langs, budget_bytes: float) -> Choice:
         ch.violates_budget = ch.bytes_per_token > budget_bytes
         return ch
     best = min(ok, key=lambda c: (_worst_hi(tab, c, langs), round(_bytes(tab, c), 9), _rot_pref(c.rot), c.K, c.V))
-    return Choice(best, _bytes(tab, best), _worst_hi(tab, best, langs), n_ctx=_n_ctx_map(tab, best, langs))
+    inherited, values = _v2lite_marks(tab, best, langs)
+    return Choice(best, _bytes(tab, best), _worst_hi(tab, best, langs), n_ctx=_n_ctx_map(tab, best, langs),
+                  v2lite_inherited=inherited, v2lite_values=values)
 
 
 def pareto(tab, langs):

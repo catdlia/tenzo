@@ -17,9 +17,14 @@ def _fmt(ch: core.Choice) -> str:
 
 def offline(a) -> int:
     rows = core.load_rows(a.csv)
-    tab = core.table_for(rows, a.model, a.weights, a.device, a.source, a.allow_na_v2lite)
+    a1 = core.load_a1_n_ctx(a.a1_meta) if a.a1_meta else None
+    n_ctx_report = {}
+    tab = core.table_for(rows, a.model, a.weights, a.device, a.source, a.allow_na_v2lite,
+                         a1=a1, n_ctx_report=n_ctx_report)
     langs = [x for x in a.langs.split(",") if x]
     out = {"model": a.model, "langs": langs, "pareto": core.pareto(tab, langs), "choices": {}}
+    if n_ctx_report:
+        out["n_ctx_rule"] = n_ctx_report
     for x in a.x:
         out["choices"][f"quality X={x}%"] = core.choose_quality(tab, langs, x).as_dict()
         if a.gap is not None:
@@ -65,6 +70,7 @@ def main(argv=None) -> int:
     o.add_argument("--budget", type=float, help="memory mode: bytes of KV per token")
     o.add_argument("--gap", type=float, help="gap mode: also R upper bound <= GAP percentage points")
     o.add_argument("--allow-na-v2lite", action="store_true")
+    o.add_argument("--a1-meta", default=str(core.DEFAULT_A1_META), help="ids_meta.json with A1 n_ctx per (model,language); empty disables the A3 n_ctx rule")
     o.add_argument("--json", action="store_true")
     o.set_defaults(f=offline)
     n = sp.add_parser("online")

@@ -232,6 +232,118 @@ def test_s4_table_kappa_fertility_and_one_off(tmp_path):
         A.evaluate_s4(groups2, nll_units="pooled", skip_figure=True)
 
 
+# ------------------------------------------------------------------------------------------------ A3 gates, A4 S1-V
+def test_pass_inherited_and_a3_n_ctx_in_analyze(tmp_path):
+    rows = base_rows("qwen2.5-1.5b", v2="pass_inherited")
+    for l, rel, lo, hi in (("eng_Latn", 0.1, 0.05, 0.2), ("ukr_Cyrl", 2.0, 1.5, 2.5)):
+        rows.append(row(model="qwen2.5-1.5b", rot="on", K="q4_0", V="q4_0", lang=l, rel=rel, lo=lo, hi=hi,
+                        b=10, v2="pass_inherited"))
+    p = write_rows(tmp_path, rows)
+    groups, info = A.build_groups(A.load_rows(p), weights="Q8_0")
+    assert len(groups) == 1 and info["n_v2lite_inherited"] == len(rows)
+    s4, recs = A.evaluate_s4(groups, nll_units="pooled", skip_figure=True)
+    assert any(r["v2lite_inherited"] for r in recs)
+    # n_ctx below A1 rejected (qwen2.5-1.5b eng A1 = 256)
+    rows2 = base_rows("qwen2.5-1.5b")
+    for r in rows2:
+        if r["lang"] == "eng_Latn":
+            r["n_ctx"] = 128
+    rows2.append(row(model="qwen2.5-1.5b", rot="on", K="q4_0", V="q4_0", lang="ukr_Cyrl", rel=0.2, lo=0.1, hi=0.3, b=10))
+    groups2, info2 = A.build_groups(A.load_rows(write_rows(tmp_path, rows2, "nctx.csv")), weights="Q8_0")
+    assert groups2 == [] or all("eng" not in {l for c in g["tab"].values() for l in c} for g in groups2)
+    assert any(r["reason"] == "n_ctx_below_a1" for r in info2["n_ctx_rule"]["rejected"])
+
+
+def _s1v_flores_rows(model, violation=True):
+    rows = base_rows(model)
+    if violation:
+        specs = [("q4_0", "q4_0", 10, 0.1, 0.05, 0.2, 2.0, 1.5, 2.5),
+                 ("q8_0", "q8_0", 60, 0.1, 0.05, 0.2, 0.2, 0.05, 0.3)]
+    else:
+        specs = [("q4_0", "q4_0", 10, 0.1, 0.05, 0.2, 0.1, 0.05, 0.2),
+                 ("q8_0", "q8_0", 60, 0.1, 0.05, 0.2, 0.1, 0.05, 0.2)]
+    for K, V, b, ren, renlo, renhi, rl, rllo, rlhi in specs:
+        rows.append(row(model=model, rot="on", K=K, V=V, lang="eng_Latn", rel=ren, lo=renlo, hi=renhi, R=0, b=b))
+        rows.append(row(model=model, rot="on", K=K, V=V, lang="ukr_Cyrl", rel=rl, lo=rllo, hi=rlhi, R=0, b=b))
+    return rows
+
+
+def _s1v_ntrex_rows(model, uk_lo):
+    rows = base_rows(model)
+    for K, V, b, en_rel, uk_rel, uk_lo_v, uk_hi in (
+            ("q4_0", "q4_0", 10, 0.1, uk_lo + 0.5, uk_lo, uk_lo + 1.0),
+            ("q8_0", "q8_0", 60, 0.1, 0.1, 0.05, 0.2)):
+        rows.append(row(model=model, rot="on", K=K, V=V, lang="eng_Latn", rel=en_rel, lo=0.05, hi=0.2, R=0, b=b))
+        rows.append(row(model=model, rot="on", K=K, V=V, lang="ukr_Cyrl", rel=uk_rel, lo=uk_lo_v, hi=uk_hi, R=0, b=b))
+    return rows
+
+
+def _s1v_groups(tmp_path, ntrex_lo_by_model, flores_violation=True):
+    frows = []
+    for m in ("qwen2.5-1.5b", "llama-3.2-3b"):
+        frows += _s1v_flores_rows(m, flores_violation)
+    fg, _ = table_groups(write_rows(tmp_path, frows, "s1v_flores.csv"))
+    nrows = []
+    for m in ("qwen2.5-1.5b", "llama-3.2-3b"):
+        nrows += _s1v_ntrex_rows(m, ntrex_lo_by_model.get(m, 0.1))
+    ng, _ = table_groups(write_rows(tmp_path, nrows, "s1v_ntrex.csv"))
+    return fg, ng
+
+
+def test_s1v_meta_has_its_own_n_ctx():
+    a1_flores = core.load_a1_n_ctx()
+    a1_s1v = core.load_a1_n_ctx(ROOT / "results" / "2026-12-20_e13" / "s1v" / "meta.json")
+    assert a1_flores["eurollm-1.7b"]["eng"] == 512 and a1_s1v["eurollm-1.7b"]["eng"] == 256
+    assert a1_flores["qwen2.5-1.5b"]["ukr"] == 512 and a1_s1v["qwen2.5-1.5b"]["ukr"] == 768
+
+
+def test_s1v_config_list_from_flores(tmp_path):
+    fg, _ = _s1v_groups(tmp_path, {})
+    cfg = A.s1v_configurations(fg, models=["qwen2.5-1.5b", "llama-3.2-3b"], langs=["ukr_Cyrl"], xs=[0.5, 1.0])
+    m = cfg["models"]["qwen2.5-1.5b"]
+    assert "f16/f16" in m["config_names"]
+    assert "q4_0/q4_0 rot-on" in m["config_names"] and "q8_0/q8_0 rot-on" in m["config_names"]
+    assert len(m["violation_cells"]) == 2
+    assert cfg["n_violation_cells"] == 4
+
+
+def test_s1v_verdicts_reproduced_not_reproduced_indeterminate_no_violations(tmp_path):
+    models = ["qwen2.5-1.5b", "llama-3.2-3b"]
+    fg, ng = _s1v_groups(tmp_path, {"qwen2.5-1.5b": 2.5, "llama-3.2-3b": 2.5})
+    s, cells = A.evaluate_s1v(fg, ng, models=models, langs=["ukr_Cyrl"], xs=[0.5, 1.0])
+    assert s["n_flores_violation_cells"] == 4 and s["n_reproduced"] == 4
+    assert s["verdict"] == "відтворено" and s["families_with_reproduction"] == ["llama", "qwen"]
+    assert s["descriptive_c_l_upper_le_X"]["share_of_violation_cells"] == pytest.approx(1.0)
+
+    fg2, ng0 = _s1v_groups(tmp_path, {"qwen2.5-1.5b": 0.1, "llama-3.2-3b": 0.1})
+    s0, cells0 = A.evaluate_s1v(fg2, ng0, models=models, langs=["ukr_Cyrl"], xs=[0.5, 1.0])
+    assert s0["n_reproduced"] == 0 and s0["verdict"] == "не відтворено" and s0["ntrex_en_complete"]
+
+    fg3, ngi = _s1v_groups(tmp_path, {"qwen2.5-1.5b": 2.5, "llama-3.2-3b": 0.1})
+    si, _ = A.evaluate_s1v(fg3, ngi, models=models, langs=["ukr_Cyrl"], xs=[0.5, 1.0])
+    assert si["n_reproduced"] == 2 and len(si["families_with_reproduction"]) == 1
+    assert si["verdict"] == "невизначено"
+
+    fgn, _ = _s1v_groups(tmp_path, {}, flores_violation=False)
+    sn, cellsn = A.evaluate_s1v(fgn, ng0, models=models, langs=["ukr_Cyrl"], xs=[0.5, 1.0])
+    assert sn["verdict"] == "немає порушень" and sn["has_verdict"] is False
+    assert sn["n_flores_violation_cells"] == 0 and cellsn == []
+
+
+def test_cli_print_s1v_configs(tmp_path):
+    import subprocess
+    frows = _s1v_flores_rows("qwen2.5-1.5b", True) + _s1v_flores_rows("llama-3.2-3b", True)
+    p = write_rows(tmp_path, frows, "cli_s1v.csv")
+    out = tmp_path / "cfg.json"
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "analyze_e13.py"), "--csv", str(p),
+                        "--langs", "ukr_Cyrl", "--x", "0.5", "1.0", "--print-s1v-configs",
+                        "--s1v-configs-out", str(out)], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    cfg = json.loads(r.stdout)
+    assert out.exists() and cfg["n_violation_cells"] == 4
+    assert "f16/f16" in cfg["models"]["qwen2.5-1.5b"]["config_names"]
+
+
 # ------------------------------------------------------------------------------------------------ T53 Qwen2.5-1.5B
 @pytest.fixture(scope="module")
 def t53_groups(tmp_path_factory):
