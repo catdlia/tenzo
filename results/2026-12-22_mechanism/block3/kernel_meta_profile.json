@@ -1,0 +1,13 @@
+{
+ "config": {
+  "commit": "dfbeb45e220b8ac9199830b95bfe0e9d0ca9e317",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false
+ },
+ "results": {
+  "rc": 0
+ },
+ "elapsed_s": 94.4
+}
