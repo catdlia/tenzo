@@ -1,0 +1,173 @@
+{
+ "slug": "tenzo-zoo-pair3",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "apertus-8b",
+    "repo": "swiss-ai/Apertus-8B-2509",
+    "revision": "3162c99675aa588097cecd4a24b9aa1f712af477",
+    "bos": 1,
+    "vocab_rows": 131072,
+    "gpu": "0",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "a7c21e1d777d7f5651191f50f3a873345c770fb49e384341d7e8584cd18f1402",
+     "model-00002-of-00004.safetensors": "79c2bd751b9c072de6cfeb97cc136d912b9d5cb2dcbbd9e30ed7b9cacb7f2b17",
+     "model-00003-of-00004.safetensors": "681c4e64ea0ea9171df8a9e1c283d88253d2a70b7d278ef2d99ab1cd6bcdaf18",
+     "model-00004-of-00004.safetensors": "0a1187bf39f8a7b2045be7e3c142b4a7bd2967668fcfad802800d82d976b9b6d"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ell.ids"
+    }
+   },
+   {
+    "name": "prelude-9b",
+    "repo": "openeurollm/prelude",
+    "revision": "39a614cf71b5a8e92d3ffb533d103739e8106124",
+    "bos": 1,
+    "vocab_rows": 262145,
+    "gpu": "1",
+    "min_free_gb": 40,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model.safetensors": "b96c999fd1ec4b314f6c383331fdb76751b90d6ca3702cb4dc609aaec6aeb1b1"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_prelude-9b_ell.ids"
+    }
+   }
+  ]
+ }
+}

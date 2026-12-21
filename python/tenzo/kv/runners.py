@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib.util
 import inspect
+import os
 import pathlib
 import sys
 
@@ -55,6 +56,8 @@ class HFRunner:
         disable_tf32()
 
         kw = dict(revision=revision, local_files_only=local_files_only)
+        if os.environ.get("TENZO_HF_TRUST_REMOTE_CODE") == "1":
+            kw["trust_remote_code"] = True
         self.config = AutoConfig.from_pretrained(self.model_id, **kw)
         load_dtype = torch.float32 if dtype == "fp32" else torch.bfloat16
         log(f"[tenzo.kv] loading {self.model_id} regime={dtype} device={device} device_map={device_map}")
@@ -69,7 +72,12 @@ class HFRunner:
             assert self.device.type != "cuda" or not offloaded, f"device_map put layers on {offloaded}: the model does not fit"
             self.device = self.model.get_input_embeddings().weight.device
         self.model.eval()
-        self.inner = self.model.get_decoder()
+        if hasattr(self.model, "transformer") and not hasattr(self.model, "model"):
+            self.inner = self.model.transformer
+        elif hasattr(self.model, "language_model"):
+            self.inner = self.model.language_model
+        else:
+            self.inner = self.model.get_decoder()
 
         self.state = KVState()
         attach(self.model, self.state)

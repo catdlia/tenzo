@@ -1,0 +1,176 @@
+{
+ "slug": "tenzo-zoo-pair1",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "falcon3-7b",
+    "repo": "tiiuae/Falcon3-7B-Base",
+    "revision": "bf3d7ed586cb22a921520e2d681a9d3d7642cde8",
+    "bos": -1,
+    "vocab_rows": 131072,
+    "gpu": "0",
+    "min_free_gb": 36,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "53d9c6da709ba945fc753a055e3735dc96778ed7c21fc5e18fda7e46a2ebe558",
+     "model-00002-of-00004.safetensors": "f1a991d77660a3415a6cdb23b4cbda1d5f94860902eb178768d19323bb96380c",
+     "model-00003-of-00004.safetensors": "64d3170c20cb059ff47b5c4ca8d4d9aa92877a07e2f4deb5d8c2aaf8179c1445",
+     "model-00004-of-00004.safetensors": "ee9ce0968e247936874716ae370e08f2239f8eb3f73d21f8664658a52763f360"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ukr.ids",
+        "n_ctx": 1024
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_bul.ids",
+        "n_ctx": 1024
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ell.ids",
+        "n_ctx": 1280
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_falcon3-7b_ell.ids"
+    }
+   },
+   {
+    "name": "granite-3.3-8b",
+    "repo": "ibm-granite/granite-3.3-8b-base",
+    "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
+    "bos": 0,
+    "vocab_rows": 49152,
+    "gpu": "1",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "aff0e1694b27512191400f7ac3edfae91d172e486d67f5cdd1f5894ffa6057fa",
+     "model-00002-of-00004.safetensors": "ffc98a2c6764ae439803155c8a599b79c7748cb268bb2767b77a4015ed015977",
+     "model-00003-of-00004.safetensors": "14e623cc9b28bce73dbd134d47042b39635af9b202ba87417deed55eeeec894d",
+     "model-00004-of-00004.safetensors": "6919e320e61a62f7548e0d3672cfa1cd3d1565403803d0f70caf2e90dfc47630"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_eng.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ukr.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_bul.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ell.ids",
+        "n_ctx": 1280
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ell.ids"
+    }
+   }
+  ]
+ }
+}

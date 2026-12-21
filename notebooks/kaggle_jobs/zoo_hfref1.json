@@ -1,0 +1,60 @@
+{
+ "slug": "tenzo-zoo-hfref1",
+ "timeout_s": 28800,
+ "gpu": false,
+ "template": "notebooks/kaggle_zoo_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "apertus-8b",
+    "repo": "swiss-ai/Apertus-8B-2509",
+    "revision": "3162c99675aa588097cecd4a24b9aa1f712af477",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_apertus-8b_ukr.ids"
+    }
+   },
+   {
+    "name": "gemma-4-12b",
+    "repo": "google/gemma-4-12B",
+    "revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ukr.ids"
+    }
+   },
+   {
+    "name": "granite-3.3-8b",
+    "repo": "ibm-granite/granite-3.3-8b-base",
+    "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ukr.ids"
+    }
+   }
+  ]
+ }
+}

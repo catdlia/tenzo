@@ -1,0 +1,178 @@
+{
+ "slug": "tenzo-zoo-pair2",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "salamandra-7b",
+    "repo": "BSC-LT/salamandra-7b",
+    "revision": "0f5fa8e72408190ff526e8917beda21b9da7764f",
+    "bos": 1,
+    "vocab_rows": 256000,
+    "gpu": "0",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "37605bf126644abb6e195034fae986f5248aed453b3579047e3a475aaf2387ab",
+     "model-00002-of-00004.safetensors": "de573b93500a81744174cbfdbcd54465ab5e1e5d76dccd32d53382ad54a3d337",
+     "model-00003-of-00004.safetensors": "f507941af2449c9f24c776ffa379ea78995b94c2d370202a786ac6d5642888d9",
+     "model-00004-of-00004.safetensors": "c4944914fb33caad0b42c1591478d6fe95dd07811a899ea7ac6b3bfcbd3c2052"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_eng.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_tur.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_salamandra-7b_ell.ids"
+    }
+   },
+   {
+    "name": "ministral-3-8b",
+    "repo": "mistralai/Ministral-3-8B-Base-2512",
+    "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+    "bos": 1,
+    "vocab_rows": 131072,
+    "gpu": "1",
+    "min_free_gb": 40,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "222a3c0637bbdbe038d63435b070afe9ccf7296bb8c1efba86a4cf8c32fbbc4a",
+     "model-00002-of-00004.safetensors": "ee052e4df7866df44364839386e3e12cf394d7c3c1eba0bd204b5f772bf2c700",
+     "model-00003-of-00004.safetensors": "da5253873e7031434b86f2883ee0591685c3ebf302cb3629d9b6882894ad142f",
+     "model-00004-of-00004.safetensors": "988e9b3ec707e6e5b25dda8a908cd052d996cfe3382a9127717b5726d2c5b2dd"
+    },
+    "ignore_patterns": [
+     "consolidated.safetensors"
+    ],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_ministral-3-8b_ell.ids"
+    }
+   }
+  ]
+ }
+}
