@@ -17,7 +17,7 @@ Modern quantized LLMs (1-bit, 3-bit, 4-bit) require specialized memory represent
 
 **Tenzo** works towards this with:
 1. **Quantization formats:** MLIR dialect operations and kernels for **BitNet 1.58b (TL1)**, **GGUF (Q4_0 / Q8_0)**, **AutoGPTQ**, **AutoAWQ**, **ExLlamaV2 (EXL2)**, **INT4**, and **INT3**. Only BitNet has been tested end to end; see the status table below.
-2. **Zero-Allocation Execution:** The entire autoregressive decode loop across all transformer layers runs in pure C++ with zero intermediate heap allocations.
+2. **Preallocated execution buffers:** The decode loop is pure C++ with preallocated buffers. It is not fully allocation-free: paged attention, for example, allocates a score vector.
 3. **Measured speed on two CPUs:** see [Measured speed](#measured-speed).
 4. **Several backends in the source tree:** x86_64 AVX2 and ARM64 NEON are measured (below). RISC-V, Vulkan, CUDA and ROCm code paths exist but have no verified end-to-end result.
 
@@ -26,7 +26,7 @@ Modern quantized LLMs (1-bit, 3-bit, 4-bit) require specialized memory represent
 <a id="measured-speed"></a>
 ## 📊 Measured speed
 
-BitNet-b1.58-2B-4T, 4 threads, prompt 128 tokens + 128 generated, INT8 KV cache, median of 5 runs.
+BitNet-b1.58-2B-4T, 4 threads, prompt 128 tokens + 128 generated, INT8 KV cache, median of 5 runs. Tenzo uses its I2_S ternary kernel; on the Raspberry Pi its older lookup-table kernel is faster (4.03 tok/s).
 
 **These numbers belong to the research branch [`agent2/2026-12-17-rpi4`](https://github.com/catdlia/tenzo/tree/agent2/2026-12-17-rpi4), not to `master`.** The engine in `master` lacks two fixes made there: the RoPE base (`master` uses 10000, the model needs 500000) and 8-bit activations (`master` quantizes to ±31 levels, the model needs ±127). Its output quality is therefore wrong, and its speed has not been measured under controlled conditions.
 
@@ -38,7 +38,7 @@ BitNet-b1.58-2B-4T, 4 threads, prompt 128 tokens + 128 generated, INT8 KV cache,
 | Raspberry Pi 4B (Cortex-A72) | bitnet.cpp (`i2_s`) | 14.5 | 3.22 | same |
 
 How to read the comparison:
-- The two engines do not read the same number of bytes. Tenzo stores the LM head in INT8, the released bitnet.cpp model in F16: 0.85 against 1.18 GB per token. That accounts for about 1.4× of the decode difference on the laptop.
+- The two engines do not read the same number of bytes. Tenzo stores the LM head in INT8, the released bitnet.cpp model in F16: 0.85 against 1.18 GB per token. By calculation this explains about 1.4× of the 1.65× decode ratio on the laptop. The remaining 1.2× is runtime or kernels; there is no equal-bytes measurement on the laptop.
 - With an INT8 embedding in bitnet.cpp as well, bitnet.cpp is **faster** on the Raspberry Pi: 4.14 against 3.51 tok/s ([equal-bytes control](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-12-17_rpi4/B2_q8_v2/b2_q8_summary.md)).
 - Prefill in this table is token by token in Tenzo and batched in bitnet.cpp. Batched prefill in the research branch reaches 54.2 tok/s on the laptop (same source).
 
@@ -50,7 +50,7 @@ How to read the comparison:
 
 | Format / Scheme | Bit Width | Description | Status |
 | :--- | :--- | :--- | :--- |
-| **BitNet TL1** | **1.58-bit** | Ternary weights $\{-1, 0, 1\}$ with dual-element 4-bit LUT packing | ⚠️ Runs end to end. Output of `master` is wrong (see [Measured speed](#measured-speed)); in the research branch perplexity is within 0.4% of an fp32 reference ([source](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-11-19_overnight/ppl_kv_v2.md)) |
+| **BitNet TL1** | **1.58-bit** | Ternary weights $\{-1, 0, 1\}$ with dual-element 4-bit LUT packing | ⚠️ Runs end to end. Output of `master` is wrong (see [Measured speed](#measured-speed)); in the research branch perplexity on 16 English WikiText-2 windows is within 0.4% of an fp32 reference (confidence interval up to 0.7%) ([source](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-11-19_overnight/ppl_kv_v2.md)) |
 | **GGUF (llama.cpp)** | **4-bit / 8-bit** | Block quantization (`Q4_0`, `Q8_0`) with FP16 scale factors | ⚠️ Unverified: no end-to-end test |
 | **AutoGPTQ** | **4-bit** | Groupwise symmetric/asymmetric quantization with `qzeros` | ⚠️ Unverified: no end-to-end test |
 | **AutoAWQ** | **4-bit** | Activation-aware column-interleaved salient channel packing | ⚠️ Unverified: no end-to-end test |
@@ -72,7 +72,7 @@ This is the compiler's design, not the path that `tenzo-inference` takes (see th
                                    │
                           Tenzo-to-Linalg Pass
                                    │
-                  Zero-Allocation Bufferization (MemRef)
+                  Bufferization (MemRef)                
                                    │
                     Vectorization (vector.contract)
                                    │
@@ -134,8 +134,8 @@ docker compose run --rm dev /app/cmake-build-debug/tenzo-diag /app/models/bitnet
 ## 📱 Mobile & Edge Devices (ARM / Android / Termux)
 
 The runtime can be built on Android with **Termux** or the NDK. There is no verified speed or quality result for a phone or tablet. Hardware the code targets:
-- **Snapdragon 778G / 8 Gen 3 (Adreno GPU + ARM NEON):** Native `sdot`/`udot` integer pipelines.
-- **MediaTek Dimensity 9400+ (Immortalis-G925 GPU + Cortex-X925):** ARM SVE2 & I8MM matrix instructions.
+- **Snapdragon 778G / 8 Gen 3 (Adreno GPU + ARM NEON):** NEON. `sdot`/`udot` support is detected, but no kernel uses it.
+- **MediaTek Dimensity 9400+ (Immortalis-G925 GPU + Cortex-X925):** NEON. SVE2 and I8MM are detected, but no kernel uses them.
 
 ### Quick Mobile Setup
 ```bash
@@ -157,7 +157,7 @@ Tenzo v1.1.0-beta introduces a multi-backend runtime HAL:
 | Backend | Detection | Fallback | Operators |
 |:--------|:----------|:---------|:----------|
 | **x86_64 AVX2** (measured) | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
-| **ARM NEON/DotProd** (measured on Cortex-A72 without DotProd) | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
+| **ARM NEON** (measured on Cortex-A72; DotProd, SVE2 and I8MM are detected but no kernel uses them) | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
 | **RISC-V RVV** (unverified) | `riscv_vector.h` | Scalar emulation | BitLinear TL1, GEMV, RMSNorm |
 | **Vulkan Compute** (unverified) | `libvulkan.so` | — | BitLinear TL1, GEMM FP32, RMSNorm |
 | **CUDA** (unverified) | `libcuda.so.1` | Vulkan Translation Layer | BitLinear TL1, GEMM FP32, RMSNorm |
