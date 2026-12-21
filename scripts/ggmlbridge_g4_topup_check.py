@@ -36,9 +36,9 @@ CTRL_CFGS = ("q4_0_q4_0", "q4_0_f16")
 
 def compare(new, old):
     a, b = M.read_scores(new), M.read_scores(old)
-    if sorted(a) != sorted(b):
+    if not set(a) <= set(b):
         return dict(ok=False, error=f"window sets differ: {sorted(a)} vs {sorted(b)}")
-    ws = sorted(a)
+    ws = sorted(a)  # the control run has windows 0-1 against the committed 32-window files: compare the scored windows
     ident = all(np.array_equal(a[w], b[w]) for w in ws)
     na = np.array([-a[w].sum() for w in ws])
     nb = np.array([-b[w].sum() for w in ws])
@@ -74,7 +74,7 @@ def main() -> int:
             old_d = BR / "rotoff/scores" / corpus / f"{model}.cuda.q8_0"
             txt = (new_d / "run.log").read_text(errors="replace")
             cnt = log_counts(txt)
-            expected_cfgs = sorted(c.replace("_", "/") for c in CFGS)
+            expected_cfgs = sorted(c.replace("_", "/", 1) for c in CFGS)
             cnt["ok"] = bool(cnt["force_disabled"] == cnt["n_rot_k_lines"] == cnt["n_rot_v_lines"] >= cnt["configurations"]
                              and cnt["n_rot_k_values"] == [0] and cnt["n_rot_v_values"] == [0] and cnt["rotation_buffer"] == 0
                              and cnt["configs"] == expected_cfgs)
@@ -87,7 +87,7 @@ def main() -> int:
         dctrl = K / "validation/ctrl_rot_on/flores32" / f"{model}.cuda.q8_0"
         cc = log_counts((dctrl / "run.log").read_text(errors="replace"))
         cc["ok"] = bool(any(v > 0 for v in cc["n_rot_k_values"]) and cc["rotation_buffer"] >= 1 and cc["force_disabled"] == 0
-                        and sorted(cc["configs"]) == sorted(c.replace("_", "/") for c in CTRL_CFGS))
+                        and sorted(cc["configs"]) == sorted(c.replace("_", "/", 1) for c in CTRL_CFGS))
         cctrl = {}
         for cfg in CTRL_CFGS:
             for lg in ("en", "uk"):
