@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/paper"
 SRC = {
     "realkv": "1f62af8daed4b266d350f15f5bd150d39b23dbdd",      # claude/2026-12-19-realkv (T53)
-    "ggml": "f9e6d95466737d485ce6d8fcf7cafb56b927d816",        # claude/2026-12-19-ggmlbridge (T54)
+    "ggml": "189cd54b49dff20e4a24568ef235c3d8eb8630d1",        # claude/2026-12-19-ggmlbridge (T54; Qwen2.5-0.5B and 3B in eight languages, OLMo-2-1B rotation off)
     "survey": "8982f6fe4a181db54bbdbd42b3534b699f2df3ae",      # agent2/2026-12-19-survey (E12)
     "colab": "de932f7bec9d8b9777e24987920c8a49f4eb78cf",       # claude/2026-12-19-colab (C5, H5/H4b/H6 with 7B)
     "a2": "0ae487c1ca04e55ad6b141b8e95612fad8e0a8f5",          # agent2/2026-12-17 (simulator, ternary cache)
@@ -224,6 +224,9 @@ FAMILY = {"gemma-2-9b-it": "gemma-2-9b", "mamaylm-gemma-2-9b-it-v0.1": "gemma-2-
           "spectra-trilm-1.5b": "spectra-1.5b", "spectra-floatlm-1.5b": "spectra-1.5b", "spectra-trilm-2.4b": "spectra-2.4b", "spectra-floatlm-2.4b": "spectra-2.4b"}
 
 
+E13S = ("qwen2.5-0.5b", "qwen2.5-3b")
+
+
 def engine_sets():
     """every committed llama.cpp set: (src, dir, corpus, model, device, weights, rotation)"""
     out = []
@@ -235,7 +238,11 @@ def engine_sets():
             out.append(dict(src=src, d=d, corpus=corpus, model=model, dev=dev.replace("-norot", ""), w=w, rot=r))
     for d in ("qwen2.5-1.5b.cpu.q8_0", "eurollm-1.7b.cpu.q8_0"):
         out.append(dict(src="ggml", d=f"{GB}/engine_norot/{d}.norot", corpus=F32, model=d.rsplit(".", 2)[0], dev="cpu", w="q8_0", rot="off"))
+    for m in E13S:
+        for rot in ("on", "off"):
+            out.append(dict(src="ggml", d=f"{GB}/e13_s/{m}.cuda.q8_0/{rot}/main7", corpus=F32, model=m, dev="cuda", w="q8_0", rot=rot))
     out.append(dict(src="ggml", d=f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0", corpus=F32, model="olmo-2-1b", dev="cpu", w="q8_0", rot="on"))
+    out.append(dict(src="ggml", d=f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0.norot", corpus=F32, model="olmo-2-1b", dev="cpu", w="q8_0", rot="off"))
     return out
 
 
@@ -292,6 +299,7 @@ def block2_bridge():
         "eurollm1.7b.armP": ("ggml", f"{GB}/engine_norot/eurollm-1.7b.cpu.q8_0.norot", "eurollm-1.7b.cpu.legacy32", "", "_norm"),
         "olmo2-1b.attempt1_scheme": ("ggml", f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0", "olmo-2-1b.cpu.fp32", "", ""),
         "olmo2-1b.armH": ("ggml", f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0", "olmo-2-1b.cpu.fp32", "_hada", ""),
+        "olmo2-1b.armP": ("ggml", f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0.norot", "olmo-2-1b.cpu.fp32", "", ""),
     }
     for name, (es, ed, sd, had, norm) in runs.items():
         cells, bad = [], 0
@@ -309,7 +317,7 @@ def block2_bridge():
         put(f"w1.{name}.max_delta", max(abs(c["delta"]) for c in cells), n_cells=len(cells), n_outside=int(bad), passed=bool(bad == 0 and len(cells) == 8), cells=cells, src=f"{SRC[es][:7]}:{ed} vs {SRC['ggml'][:7]}:{GB}/sim/{sd}")
 
 
-MODELS_ON = ["qwen2.5-1.5b", "qwen2.5-7b", "qwen2.5-14b", "qwen2.5-32b", "qwen3-8b-base-nobos", "llama-3.1-8b", "mistral-7b-v0.3", "olmo-2-1b", "olmo-2-1124-7b", "eurollm-1.7b", "eurollm-9b-instruct",
+MODELS_ON = ["qwen2.5-0.5b", "qwen2.5-1.5b", "qwen2.5-3b", "qwen2.5-7b", "qwen2.5-14b", "qwen2.5-32b", "qwen3-8b-base-nobos", "llama-3.1-8b", "mistral-7b-v0.3", "olmo-2-1b", "olmo-2-1124-7b", "eurollm-1.7b", "eurollm-9b-instruct",
              "gemma-2-9b-it", "mamaylm-gemma-2-9b-it-v0.1", "bggpt-gemma-2-9b-it-v1.0", "gemma-2-27b-it", "bggpt-gemma-2-27b-it-v1.0", "gemma-3-12b-it", "mamaylm-gemma-3-12b-it-v1.0", "lapa-12b-pt",
              "spectra-trilm-1.5b", "spectra-floatlm-1.5b", "spectra-trilm-2.4b", "spectra-floatlm-2.4b"]
 
@@ -429,6 +437,253 @@ def corr(key, rows, fam=False):
         put(key, spear(x, y), lo=lo, hi=hi, leave_one_model_out=[round(min(loo), 4), round(max(loo), 4)], **kw)
     else:
         put(key, spear(x, y), note="interval not estimable: fewer than 5 models", **kw)
+
+
+def block9_langs():
+    """Qwen2.5-0.5B and 3B, engine, eight languages (B-A6, B-A7); Greek has its own run with English at n_ctx 1280"""
+    worst, n = 0.0, 0
+    code = dict(eng_Latn="en", deu_Latn="de", ukr_Cyrl="uk", bul_Cyrl="bg", pol_Latn="pl", ces_Latn="cs", tur_Latn="tr", ell_Grek="el")
+    rows = {(r["model"], r["rot"], r["K"] + "_" + r["V"], code[r["lang"]]): r for r in csv.DictReader(io.StringIO(G.read("ggml", f"{GB}/e13_s/e13_rows.csv").decode()))}
+    for m in E13S:
+        for rot in ("on", "off"):
+            for cfg in ("q8_0_q8_0", "q8_0_q4_0", "f16_q4_0", "q4_0_f16", "q4_0_q4_0"):
+                res = {}
+                for lg in ("de", "uk", "bg", "pl", "cs", "tr", "el"):
+                    c = cell("ggml", f"{GB}/e13_s/{m}.cuda.q8_0/{rot}/{'el' if lg == 'el' else 'main7'}", "f16_f16", cfg, lg)
+                    put(f"lang.{rot}.{m}.{cfg}.{lg}.rel_l", c["rel_l"], c["rel_l_b"], unit="%", src=c["src"])
+                    put(f"lang.{rot}.{m}.{cfg}.{lg}.R", c["R"], c["R_b"], unit="pp", src=c["src"])
+                    res[lg] = ci(c["R_b"])
+                    r = rows[m, rot, cfg, lg]
+                    n += 1
+                    lo, hi = ci(c["rel_l_b"])
+                    worst = max(worst, *(abs(float(r[k]) - x) for k, x in (("rel", c["rel_l"]), ("rel_lo", lo), ("rel_hi", hi), ("R", c["R"]), ("R_lo", res[lg][0]), ("R_hi", res[lg][1]))))
+                put(f"lang.{rot}.{m}.{cfg}.R_above0", [k for k, x in res.items() if x[0] > 0], n=len(res), below0=[k for k, x in res.items() if x[1] < 0], outside_band=[k for k, x in res.items() if x[0] > .2 or x[1] < -.2])
+    put("cmp.e13s", worst, rows=n, unit="max abs difference, point and interval ends", src=f"{SRC['ggml'][:7]}:{GB}/e13_s/e13_rows.csv")
+
+
+def rule(lo, hi, a=0.0, b=0.0):
+    """confirmed if the interval is above a, refuted if it is below b"""
+    return "confirmed" if lo > a else "refuted" if hi < b else "inconclusive"
+
+
+def tally(key, verdicts, **kw):
+    put(key, {v: sorted(k for k, x in verdicts.items() if x == v) for v in sorted(set(verdicts.values()))}, n=len(verdicts), **{f"n_{v}": sum(x == v for x in verdicts.values()) for v in ("confirmed", "refuted", "inconclusive", "undefined")}, **kw)
+
+
+def sv(model, w="q8_0", dev="cuda"):
+    return f"{SV}/scores/{F32}/{model}.{dev}.{w}"
+
+
+SURVEY12 = ["qwen3-8b-base-nobos", "olmo-2-1124-7b", "gemma-3-12b-it", "mamaylm-gemma-3-12b-it-v1.0", "lapa-12b-pt", "llama-3.1-8b", "mistral-7b-v0.3", "eurollm-9b-instruct",
+            "spectra-trilm-1.5b", "spectra-floatlm-1.5b", "spectra-trilm-2.4b", "spectra-floatlm-2.4b"]
+
+
+def block10_extra():
+    """counts over the printed grid that the paper uses: added after the audit, post hoc"""
+    core = [m for m in MODELS_ON if m != "qwen2.5-7b"]
+    for rot in ("on", "off"):
+        for cfg in ("q8_0_q8_0", "q8_0_q4_0", "f16_q4_0", "q4_0_f16", "q4_0_q8_0", "q4_0_q4_0"):
+            iv = {m: ci(c["R_b"]) for m in core for c in [ec(find(m, rot), cfg)] if c}
+            inside = lambda b: [m for m, (lo, hi) in iv.items() if lo >= -b and hi <= b]  # noqa: E731, B023
+            put(f"band.{rot}.{cfg}", len(inside(.2)), n=len(iv), within_0_1=len(inside(.1)), outside_qwen25=sum(not m.startswith("qwen2.5") for m in inside(.2)), n_outside_qwen25=sum(not m.startswith("qwen2.5") for m in iv),
+                detectable_inside=[m for m in inside(.2) if iv[m][0] > 0 or iv[m][1] < 0], entirely_outside=[m for m, (lo, hi) in iv.items() if lo > .2 or hi < -.2])
+    ms = [m for m in core if not m.startswith("qwen2.5")] + ["qwen2.5-14b", "qwen2.5-32b"]
+    over_models("mean.on.q4_0_q4_0.R.with_14b_32b", [(m, c["R"], c["R_b"]) for m in ms for c in [ec(find(m, "on"), "q4_0_q4_0")]], "pp")
+    for rot in ("on", "off"):
+        q = [(m, cfg, c) for m in core if not m.startswith("qwen2.5") for cfg in KVS[:-1] for c in [ec(find(m, rot), cfg)] if c]
+        d = [t for t in q if t[2]["rel_en"] >= 1]
+        put(f"damaged.{rot}", len(d), n=len(q), models=len({t[0] for t in d}), R_above0=sum(ci(t[2]["R_b"])[0] > 0 for t in d), cells=[f"{m} {c}" for m, c, _ in d])
+    # reading single configurations against a budget X on the loss: over = lower bound above X, open = the interval contains X
+    for m in ("qwen2.5-0.5b", "qwen2.5-1.5b", "olmo-2-1b"):
+        for cfg in ("q8_0_q8_0", "q8_0_q4_0", "q4_0_q4_0"):
+            for X in (.5, 1, 2):
+                iv = {}
+                s = find(m, "on")
+                for lg in ("de", "uk", "bg", "pl", "cs", "tr", "el") if m in E13S else ("uk",):
+                    c = cell("ggml", s["d"].replace("main7", "el"), "f16_f16", cfg, lg) if lg == "el" else ec(s, cfg, lg)
+                    if c:
+                        iv[lg], iv["en"] = ci(c["rel_l_b"]), ci(ec(s, cfg)["rel_en_b"])
+                if iv:
+                    st = {lg: "over" if lo > X else "within" if hi <= X else "open" for lg, (lo, hi) in iv.items()}
+                    put(f"budget.{m}.{cfg}.{X}", st["en"], n=len(st) - 1, **{k: sorted(lg for lg, x in st.items() if x == k and lg != "en") for k in ("over", "open", "within")})
+
+
+def block11_registered():
+    """registered rules of the plans T53 (P), C5, E12 (P12) and T54 (M) that claims_v2 did not have; the words of the rules are in the plans at the pinned commits"""
+    # P5: adapted model against its base, matched difficulty, q4_0/q4_0
+    G9, C27 = "gemma-2-9b-it", "gemma-2-27b-it"
+    for key, src, root, a, b, corpus, lg, dev in (
+            ("uk.9b.on", "realkv", f"{RK}/scores", G9, "mamaylm-gemma-2-9b-it-v0.1", F32, "uk", "cuda"), ("bg.9b.on", "realkv", f"{RK}/scores", G9, "bggpt-gemma-2-9b-it-v1.0", "flores11", "bg", "cuda"),
+            ("bg.27b.on", "colab", f"{CL}/scores", C27, "bggpt-gemma-2-27b-it-v1.0", "flores11", "bg", "cuda-a100"),
+            ("uk.9b.off", "ggml", f"{GB}/rotoff/scores", G9, "mamaylm-gemma-2-9b-it-v0.1", F32, "uk", "cuda"), ("bg.9b.off", "ggml", f"{GB}/rotoff/scores", G9, "bggpt-gemma-2-9b-it-v1.0", "flores11", "bg", "cuda")):
+        da, db = (f"{root}/{corpus}/{m}.{dev}.q8_0" for m in (a, b))
+        ca, cb = cell(src, da, "f16_f16", "q4_0_q4_0", lg), cell(src, db, "f16_f16", "q4_0_q4_0", lg)
+        ra, rb = ratio_lt4(src, da, "f16_f16", "q4_0_q4_0", lg), ratio_lt4(src, db, "f16_f16", "q4_0_q4_0", lg)
+        dk = ca["kappa_b"] - cb["kappa_b"]
+        put(f"p5.{key}.dkappa", ca["kappa"] - cb["kappa"], dk)
+        if ci(dk)[0] <= 0 or ra is None or rb is None:
+            put(f"p5.{key}", None, verdict="manipulation_failed" if ci(dk)[0] <= 0 else "undefined", undefined_for=[m for m, x in ((a, ra), (b, rb)) if x is None])
+        else:
+            d = ra[1] - rb[1]
+            put(f"p5.{key}", ra[0] - rb[0], d, verdict=rule(*ci(d)), ratio_base=ra[0], ratio_adapted=rb[0], src=f"{SRC[src][:7]}:{da} and {db}")
+    # P1-P4 for Bulgarian on flores11 (second registered set of T53, primary set of C5 for 27B)
+    bg = [m for m in MODELS_ON if m.startswith(("gemma-2", "mamaylm-gemma-2", "bggpt"))]
+    for rot in ("on", "off"):
+        v = {k: {} for k in ("p1", "p2", "p3", "p4")}
+        for m in bg:
+            s = find(m, rot, corpus="flores11")
+            if s is None:
+                continue
+            b = {k: ec(s, k, "bg")["R_b"] for k in KVS[:-1]}
+            lo, hi = ci(b["q8_0_q8_0"])
+            v["p1"][m] = "confirmed" if lo >= -.2 and hi <= .2 else "refuted" if lo > .2 or hi < -.2 else "inconclusive"
+            v["p2"][m] = rule(*ci(b["q4_0_q4_0"]))
+            v["p3"][m] = rule(*ci(b["f16_q4_0"] - b["q4_0_f16"]))
+            v["p4"][m] = rule(*ci(b["q8_0_q4_0"] - b["q4_0_q8_0"]))
+        for k in v:
+            tally(f"bgset.{k}.{rot}", v[k])
+    # numerical replicate of T53: Qwen2.5-1.5B with F16 weights
+    q8, f16 = find("qwen2.5-1.5b", "on"), find("qwen2.5-1.5b", "on", "f16")
+    rep = {}
+    for tag, s in (("q8_0", q8), ("f16", f16)):
+        b = {k: ec(s, k)["R_b"] for k in KVS[:-1]}
+        rep[tag] = [rule(*ci(x)) for x in (b["q4_0_q4_0"], b["f16_q4_0"] - b["q4_0_f16"], b["q8_0_q4_0"] - b["q4_0_q8_0"])]
+    put("replicate.qwen2.5-1.5b", "stable" if rep["q8_0"] == rep["f16"] else "unstable", rules=["P2", "P3", "P4"], **rep)
+    # P12a, P12b: English loss below 5 % with q4_0 keys
+    for tag, ms in (("a", ["qwen3-8b-base-nobos", "olmo-2-1124-7b", "gemma-3-12b-it", "mamaylm-gemma-3-12b-it-v1.0", "lapa-12b-pt"]), ("b", ["llama-3.1-8b", "mistral-7b-v0.3", "eurollm-9b-instruct"])):
+        for rot, dev in (("on", "cuda"), ("off", "cuda-norot")):
+            v, up = {}, {}
+            for m in ms:
+                for cfg in ("q4_0_f16", "q4_0_q4_0"):
+                    lo, hi = ci(cell("survey", sv(m, dev=dev), "f16_f16", cfg)["rel_en_b"])
+                    v[f"{m} {cfg}"], up[f"{m} {cfg}"] = "confirmed" if hi < 5 else "refuted" if lo >= 5 else "inconclusive", hi
+            tally(f"p12{tag}.{rot}", v, models=len(ms), largest_upper_bound=max(up.values()), at=max(up, key=up.get))
+    # P12d: cells of FLORES-32 with at least 1 % English loss, one verdict per cell
+    for rot in ("on", "off"):
+        v = {f"{s['model']}.{s['w']} {k}": rule(*ci(c["R_b"])) for s in SETS if s["src"] == "survey" and s["corpus"] == F32 and s["rot"] == rot and s["dev"] == "cuda" and s["model"] != "qwen3-8b-base" for k in KVS for c in [ec(s, k)] if c and c["rel_en"] >= 1}
+        tally(f"p12d.{rot}", v)
+    # P12e: weights x cache
+    for tag, wq, wb in (("q4_k_m", "q4_k_m", "q8_0"), ("q3_k_m", "q3_k_m", "f16")):
+        v, per, inter = {}, {}, {}
+        for m in SURVEY12:
+            hi_, lo_ = cell("survey", sv(m, wq), "f16_f16", "q4_0_q4_0"), cell("survey", sv(m, wb), "f16_f16", "q4_0_q4_0")
+            if hi_ is None or lo_ is None:
+                continue
+            d = hi_["R_b"] - lo_["R_b"]
+            v[m] = "confirmed" if ci(d)[0] >= 0 else "refuted" if ci(d)[1] < 0 else "inconclusive"
+            per[m] = [hi_["R"] - lo_["R"], *ci(d)]
+            R = {}
+            for name, w, cfg in (("both", wq, "q4_0_q4_0"), ("weights", wq, "f16_f16"), ("cache", wb, "q4_0_q4_0")):
+                x = {}
+                for lg in ("en", "uk"):
+                    a, b = score("survey", f"{sv(m, wb)}/f16_f16_{lg}.txt")["nll"], score("survey", f"{sv(m, w)}/{cfg}_{lg}.txt")["nll"]
+                    x[lg] = (100 * (b - a).sum() / a.sum(), 100 * bs(b - a) / bs(a))
+                R[name] = [x["uk"][i] - x["en"][i] for i in (0, 1)]
+            i_b = R["both"][1] - R["weights"][1] - R["cache"][1]
+            inter[m] = [R["both"][0] - R["weights"][0] - R["cache"][0], *ci(i_b)]
+        tally(f"p12e.{tag}", v, per_model=per, base=wb, registered=tag == "q4_k_m")
+        put(f"p12e.{tag}.interaction", [min(x[0] for x in inter.values()), max(x[0] for x in inter.values())], n=len(inter), ci_above0=[m for m, x in inter.items() if x[1] > 0], ci_below0=[m for m, x in inter.items() if x[2] < 0], per_model=inter)
+    # P12f: ternary against full-precision Spectra weights, q4_0/q4_0
+    v, per, R = {}, {}, {}
+    for size in ("1.5b", "2.4b"):
+        for name, dev, w in (("cuda_q8", "cuda", "q8_0"), ("cpu_tq2", "cpu-avx2-kaggle", "tq2_0"), ("cpu_q8", "cpu-avx2-kaggle", "q8_0")):
+            dt, df = sv(f"spectra-trilm-{size}", w, dev), sv(f"spectra-floatlm-{size}", "q8_0", dev)
+            a, b = ratio_lt4("survey", dt, "f16_f16", "q4_0_q4_0"), ratio_lt4("survey", df, "f16_f16", "q4_0_q4_0")
+            k = f"{size}.{name}"
+            R[k] = [cell("survey", x, "f16_f16", "q4_0_q4_0")["R"] for x in (dt, df)]
+            if a is None or b is None:
+                v[k] = "undefined"
+                continue
+            d = a[1] - b[1]
+            v[k], per[k] = rule(*ci(d)), [a[0] - b[0], *ci(d)]
+    tally("p12f", v, per_pair=per, R_trilm_floatlm=R)
+    # M1, M1h: does the rotation remove the collapse (simulator)?  M2: is the collapse specific to models named Qwen (engine)?
+    broken = lambda c: ci(c["rel_en_b"])[0] > 10 and ci(c["rel_l_b"])[0] > 10  # noqa: E731
+    for m in ("qwen2.5-1.5b", "qwen2.5-0.5b"):
+        d = f"{GB}/sim/{m}.cpu.legacy32"
+        A = cell("ggml", d, "ggml_f16_f16", "ggml_q4_0_f16")
+        for tag, B in (("m1", cell("ggml", d, "ggml_f16_f16", "ggml_q4_0_f16_rot")), ("m1h", cell("ggml", d + ".hada", "ggml_f16_f16", "ggml_q4_0_f16_hada"))):
+            put(f"{tag}.{m}", "refuted" if broken(B) else "confirmed" if broken(A) else "inconclusive", rel_en_rotated=B["rel_en"], rel_en_plain=A["rel_en"])
+    rows = {f"{s['model']}.{s['dev']}.{s['w']}": broken(ec(s, "q4_0_f16")) for s in SETS if s["corpus"] == F32 and s["rot"] == "on" and ec(s, "q4_0_f16") and
+            ((s["src"] == "realkv" and s["w"] in ("q8_0", "f16") and s["model"] in MODELS_ON and s["model"] != "qwen2.5-7b") or (s["src"] == "survey" and s["w"] == "q8_0"))}
+    m2 = lambda q: "confirmed" if all(x == k.startswith("qwen") for k, x in q.items()) else "refuted"  # noqa: E731
+    put("m2", m2(rows), n=len(rows), without_survey=m2({k: x for k, x in rows.items() if k.startswith(("qwen2.5", "eurollm-1.7b", "gemma-2", "mamaylm-gemma-2", "bggpt"))}), qwen_named_without_collapse=[k for k, x in rows.items() if k.startswith("qwen") and not x], other_with_collapse=[k for k, x in rows.items() if x and not k.startswith("qwen")])
+
+
+def block12_e11():
+    """E11 rules S1, S2, S3. Set "as_run": the 33 cells of the project's e11_cells.csv, every number recomputed from the score files. Set "full": the same plus the engine cells committed later."""
+    rows, worst = [], 0.0
+    kv = {"flores32_h3": ("a2", "results/2026-11-24_agent2/H3/scores", {"qwen2.5-1.5b": "qwen"}), "flores32_h4": ("a2", "results/2026-12-17_agent2/H4/scores", {"smollm2-1.7b": "smollm2"}), "flores32_h5": ("colab", f"{KL}/h5/scores", {})}
+    for r in csv.DictReader(io.StringIO(G.read("survey", f"{SV}/e11_cells.csv").decode())):
+        if r["source"] == "t30_tenzo_cpp":
+            q = {(lg, k): score("survey", f"results/2026-11-19_overnight/ppl_kv_v2{sfx}/{k}.txt") for lg, sfx in (("en", ""), ("uk", "_uk")) for k in ("fp32", r["kv_config"])}
+            rel, B, n = {}, {}, {}
+            for lg in ("en", "uk"):
+                x, y = q[lg, "fp32"], q[lg, r["kv_config"]]
+                D = y["nll"] - x["nll"]
+                rel[lg] = (100 * D.sum() / x["nll"].sum(), 100 * D[idx(len(D))].sum(1) / x["nll"][idx(len(D))].sum(1))
+                B[lg], n[lg] = x["nll"].sum(), x["n"].sum()
+            c = dict(rel_en=rel["en"][0], rel_l=rel["uk"][0], R=rel["uk"][0] - rel["en"][0], R_b=rel["uk"][1] - rel["en"][1], kappa=(B["uk"] / n["uk"]) / (B["en"] / n["en"]), phi=1.0)
+        elif r["source"] == "repo_scores":
+            src, root, names = kv[r["corpus"]]
+            c = cell(src, f"{root}/{names.get(r['model'], r['model'])}", "fp", r["kv_config"], r["language"])
+        else:
+            src, root = ("survey", SV) if r["source"] == "table_survey.csv" else ("realkv", RK)
+            dev = ("cuda" if "cuda" in r["engine_backend"] else "cpu") + ("-norot" if "rot_off" in r["engine_backend"] else "")
+            c = cell(src, f"{root}/scores/{r['corpus']}/{r['model']}.{dev}.{r['wtype']}", "f16_f16", r["kv_config"].replace("/", "_"), r["language"])
+        lo, hi = ci(c["R_b"])
+        worst = max(worst, *(abs(float(r[k]) - x) for k, x in (("rel_en_pp", c["rel_en"]), ("rel_l_pp", c["rel_l"]), ("R_pp", c["R"]), ("R_pp_lo", lo), ("R_pp_hi", hi), ("kappa", c["kappa"]), ("phi", c["phi"]))))
+        rows.append((r["model"], r["engine_backend"], c, r["seen_prior"] != "True"))
+    put("e11.recount_max_diff", worst, rows=len(rows))
+    have = {id(c) for _, _, c, _ in rows}
+    more = []
+    for s in SETS:
+        if s["src"] in ("ggml", "colab") and s["model"] != "qwen2.5-7b":
+            for k in KVS:
+                for lg in ("uk",) if s["corpus"] == F32 and s["model"] not in E13S else ("bg",) if s["corpus"] != F32 else ("uk", "de", "bg", "pl", "cs", "tr", "el"):
+                    c = cell("ggml", s["d"].replace("main7", "el"), "f16_f16", k, lg) if lg == "el" else ec(s, k, lg)
+                    if c and c["rel_en"] >= 1 and id(c) not in have:
+                        more.append((s["model"], f"llama.cpp_{'cuda' if 'cuda' in s['dev'] else 'cpu'}_rot_{s['rot']}", c, False))
+
+    def ols(rr):
+        X = np.array([[1, math.log(c["kappa"]), math.log(c["phi"])] for _, _, c, _ in rr])
+        return X, np.array([math.log(c["rel_l"] / c["rel_en"]) for _, _, c, _ in rr])
+
+    def cv(key, rr, g):
+        res = {}
+        for x in sorted({r[g] for r in rr}):
+            tr, te = [r for r in rr if r[g] != x], [r for r in rr if r[g] == x]
+            X, y = ols(tr)
+            if len(tr) < 3 or np.linalg.matrix_rank(X) < 3:
+                continue
+            Z, z = ols(te)
+            a, b = np.abs(z - Z @ np.linalg.lstsq(X, y, rcond=None)[0]).mean(), np.abs(z - y.mean()).mean()
+            res[x] = [float(a), float(b)]
+        k = sum(a < b for a, b in res.values())
+        f = k / len(res)
+        put(key, "confirmed" if f >= 2 / 3 else "refuted" if f < .5 else "inconclusive", beats_null=k, n=len(res), mae_model_null=res)
+
+    for tag, rr in (("as_run", rows), ("as_run.unseen", [r for r in rows if r[3]]), ("full", rows + more)):
+        k = sum(r[2]["R"] > 0 and ci(r[2]["R_b"])[0] > 0 for r in rr)
+        put(f"e11.s1.{tag}", "confirmed" if k / len(rr) >= .8 else "refuted" if k / len(rr) < .5 else "inconclusive", k=k, n=len(rr), models=len({r[0] for r in rr}), qwen25=sum(r[0].startswith("qwen2.5") for r in rr))
+        rr = [r for r in rr if r[2]["rel_l"] > 0]
+        X, y = ols(rr)
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+        names = sorted({r[0] for r in rr})
+        pick = np.random.default_rng(0).integers(0, len(names), size=(BOOT, len(names)))
+        W = mult(pick, len(names))[:, [names.index(r[0]) for r in rr]]
+        _, pt = np.unique(X.round(9), axis=0, return_inverse=True)
+        few = ((W @ np.eye(pt.max() + 1)[pt.ravel()]) > 0).sum(1) < 3
+        XX = np.einsum("bi,ij,ik->bjk", W, X, X)
+        few |= np.linalg.svd(XX, compute_uv=False)[:, 2] < 1e-9 * np.linalg.svd(XX, compute_uv=False)[:, 0]  # collinear resample
+        draws = np.linalg.solve(XX[~few], np.einsum("bi,ij,i->bj", W[~few], X, y)[..., None])[..., 0]
+        lo, hi = ci(draws[:, 1])
+        lo2, hi2 = ci(draws[:, 2])
+        put(f"e11.s2.{tag}.kappa", beta[1], lo=lo, hi=hi, verdict=rule(lo, hi), valid_resamples=len(draws), n=len(rr), models=len(names))
+        put(f"e11.s2.{tag}.phi", beta[2], lo=lo2, hi=hi2)
+        cv(f"e11.s3.model.{tag}", rr, 0)
+        if tag != "as_run.unseen":
+            cv(f"e11.s3.engine.{tag}", rr, 1)
 
 
 def block5_corr():
@@ -610,6 +865,18 @@ def v2_status():
         a, b = score("ggml", f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0/f16_f16_{lg}.txt"), score("ggml", f"{GB}/sim/olmo-2-1b.cpu.fp32/ggml_f16_f16_{lg}.txt")
         q[lg] = float(a["nll"][:4].sum() / b["nll"][:4].sum())
     st["olmo-2-1b"] = {f"{'passed' if all(.99 <= x <= 1.01 for x in q.values()) else 'failed'} (V2-lite, computed here)"}
+    for m in E13S:  # B-A6 item 4(e): engine f16/f16 against Hugging Face fp32, windows 0-1, pooled ratio in [0.99, 1.01]
+        d, q2 = f"{GB}/e13_s/{m}.cuda.q8_0", {}
+        for lg in ("en", "uk"):
+            a, b = score("ggml", f"{d}/on/main7/f16_f16_{lg}.txt"), score("ggml", f"{d}/hfref_fp32/fp_{lg}.txt")
+            k = len(b["nll"])
+            if (a["n"][:k] != b["n"]).any():
+                FAIL.append(f"e13s {m} {lg}: token counts of the Hugging Face reference differ")
+            q2[lg] = float(a["nll"][:k].sum() / b["nll"].sum())
+        g = json.loads(G.read("ggml", f"{GB}/e13_s/gates_{m}.json"))["v2lite"]
+        ok = all(.99 <= x <= 1.01 for x in q2.values()) and g["status"] == "pass"
+        st[m] = {f"{'passed' if ok else 'failed'} (V2-lite, ratio computed here)"}
+        put(f"v2.{m}.hf_ratio", q2["en"], uk=q2["uk"], windows=k, tolerance=[.99, 1.01], src=f"{SRC['ggml'][:7]}:{d}")
     put("v2.status", {m: sorted(v) for m, v in st.items()}, n=len(st), olmo_ratio=q, not_passed=sorted(m for m, v in st.items() if not any(x.startswith("passed") for x in v)))
 
 
@@ -752,7 +1019,10 @@ def fmt(token):
         return format(d["median"], f"+.{spec[-1]}f").replace("-", "−")
     if not re.fullmatch(r"[pu]\dc?", spec):
         v = d[spec] if spec else d["v"]
-        return ", ".join(map(str, v)) if isinstance(v, list) else str(v)
+        if isinstance(v, dict):
+            return "; ".join(f"{k}: {', '.join(x)}" for k, x in v.items() if x)
+        s = lambda x: f"{x:.4g}".replace("-", "−") if isinstance(x, float) else str(x)  # noqa: E731
+        return (", ".join(map(s, v)) or "none") if isinstance(v, list) else s(v)
     f = f"{'+' if spec[0] == 'p' else ''}.{spec[1]}f"
     one_ = lambda x: format(x, f).replace("-", "−")  # noqa: E731
     if isinstance(d["v"], list):
@@ -785,7 +1055,7 @@ def main():
         NUM.update(json.loads((OUT / "numbers_v2.json").read_text(encoding="utf-8"))["numbers"])
         (OUT / "claims_v2.md").write_text(render(), encoding="utf-8")
         return 0
-    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi]
+    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi, block9_langs, block10_extra, block11_registered, block12_e11]
     files = {}
     with multiprocessing.get_context("fork").Pool(min(4, len(blocks))) as pool:  # the blocks share no state; each child opens its own git process
         for num, fail, seen in pool.imap(run_block, blocks, chunksize=1):
