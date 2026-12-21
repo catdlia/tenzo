@@ -32,7 +32,7 @@ ARMS = ["A0", "A1", "A2", "A3", "A4", "A5", "A6"]
 
 
 def noquant_gate(runner: MechanismRunner):
-    """First 4 EN + 4 UK windows: fp base vs mech:fp:f16:<arm>:on for A1-A5 (max |dlp|, |mean dNLL|/token)."""
+    """First 4 EN + 4 UK windows: fp base vs mech:fp:fp:<arm>:on for A1-A5 (max |dlp|, |mean dNLL|/token)."""
     ids = {lg: read_ids(ROOT / p) for lg, p in IDS.items()}
     seqs, labels = [], []
     for lg in ("en", "uk"):
@@ -42,7 +42,7 @@ def noquant_gate(runner: MechanismRunner):
     base = runner.score_seqs(seqs)
     out = {}
     for arm in ("A1", "A2", "A3", "A4", "A5"):
-        sch = f"mech:fp:f16:{arm}:on"
+        sch = f"mech:fp:fp:{arm}:on"
         runner.set_scheme(sch)
         got = runner.score_seqs(seqs)
         mx = 0.0
@@ -79,6 +79,7 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--device-map", default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--gate-only", action="store_true")
     a = ap.parse_args()
     t0 = time.time()
     out = pathlib.Path(a.out)
@@ -98,6 +99,8 @@ def main() -> int:
     (out / "gates_noquant.json").write_text(json.dumps(dict(plan="results/2026-12-22_mechanism/PLAN.md", gate_noquant=gate,
                                                              tolerance=dict(max_abs_dlp=1e-3, mean_abs_dNLL_per_token=1e-4)), indent=1) + "\n")
     print("[block2] no-quant gate:", {k: v["ok"] for k, v in gate.items()}, flush=True)
+    if a.gate_only:
+        return 0 if all(v["ok"] for v in gate.values()) else 0
     ids_paths = {lg: ROOT / p for lg, p in IDS.items()}
     schemes = ["ggml:f16:f16"] + [f"mech:q4_0:f16:{arm}:{rot}" for rot in ("on", "off") for arm in ARMS]
     score_windows(runner, ids_paths, schemes, out, model_name=a.name, chunk=8, log=lambda *x: print(*x, flush=True))

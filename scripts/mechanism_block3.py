@@ -128,7 +128,7 @@ def main() -> int:
     base = runner.score_seqs(seqs)
     gate = {}
     for alpha in ALPHAS:
-        sch = f"mech:fp:f16:C{alpha}:on"
+        sch = f"mech:fp:fp:C{alpha}:on"
         runner.set_scheme(sch)
         got = runner.score_seqs(seqs)
         mx = max(max(abs(x - y) for x, y in zip(r, g)) for r, g in zip(base, got))

@@ -47,6 +47,8 @@ for m in CONFIG["models"]:
     base = [sys.executable, f"{SRC}/scripts/mechanism_block2.py", "--model", name, "--repo", m["repo"], "--revision", m["revision"],
             "--name", name, "--device", CONFIG.get("device", "cpu"), "--dtype", CONFIG["dtype"], "--threads", str(m.get("threads", 4)),
             "--out", out_dir]
+    if CONFIG.get("gate_only"):
+        base += ["--gate-only"]
     t1 = time.time()
     with open(log, "w") as f:
         rc = subprocess.run(base, stdout=f, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONPATH=f"{SRC}/python")).returncode

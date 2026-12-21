@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-mechanism-block2-gates",
+ "timeout_s": 7200,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block2.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "device": "cpu",
+  "dtype": "legacy32",
+  "gate_only": true,
+  "models": [
+   {"name": "qwen2.5-0.5b", "repo": "Qwen/Qwen2.5-0.5B", "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987", "threads": 4},
+   {"name": "qwen2.5-1.5b", "repo": "Qwen/Qwen2.5-1.5B", "revision": "8faed761d45a263340a0528343f099c05c9a4323", "threads": 4}
+  ]
+ }
+}
