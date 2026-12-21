@@ -1,0 +1,230 @@
+{
+ "complete": false,
+ "coverage": {
+  "C_slots": [
+   "prelude-9b",
+   "apertus-8b",
+   "gemma-4-12b",
+   "glm-4-9b",
+   "granite-3.3-8b",
+   "phi-4-14b",
+   "smollm3-3b",
+   "falcon3-7b",
+   "ministral-3-8b",
+   "salamandra-7b",
+   "gemma-4-31b",
+   "muse-glimmer-1.5-30b",
+   "alia-40b",
+   "eurollm-22b",
+   "qwen2.5-72b",
+   "llama-3.3-70b",
+   "mistral-small-3.2-24b"
+  ],
+  "M_slots": [
+   "prelude-9b",
+   "apertus-8b",
+   "gemma-4-12b",
+   "glm-4-9b",
+   "granite-3.3-8b",
+   "phi-4-14b",
+   "smollm3-3b",
+   "falcon3-7b",
+   "ministral-3-8b",
+   "salamandra-7b",
+   "gemma-4-31b",
+   "muse-glimmer-1.5-30b",
+   "alia-40b",
+   "eurollm-22b",
+   "llama-3.3-70b",
+   "mistral-small-3.2-24b"
+  ],
+  "targeted": [
+   "qwen2-1.5b",
+   "qwen2-7b",
+   "bielik-1.5b-v3"
+  ],
+  "large_descriptive": [
+   "gemma-4-26b-a4b",
+   "qwen3.8-27b"
+  ],
+  "models_in_table": [
+   "smollm3-3b"
+  ],
+  "missing_C_slots": [
+   "prelude-9b",
+   "apertus-8b",
+   "gemma-4-12b",
+   "glm-4-9b",
+   "granite-3.3-8b",
+   "phi-4-14b",
+   "falcon3-7b",
+   "ministral-3-8b",
+   "salamandra-7b",
+   "gemma-4-31b",
+   "muse-glimmer-1.5-30b",
+   "alia-40b",
+   "eurollm-22b",
+   "qwen2.5-72b",
+   "llama-3.3-70b",
+   "mistral-small-3.2-24b"
+  ]
+ },
+ "summary": {
+  "Z1": {
+   "n": 1,
+   "inside": 1,
+   "outside": 0,
+   "fraction_inside": 1.0,
+   "families": [
+    "HuggingFace SmolLM"
+   ],
+   "sensitivity_ex_qwen": {
+    "n": 1,
+    "inside": 1,
+    "outside": 0,
+    "fraction_inside": 1.0
+   }
+  },
+  "Z2": {
+   "collapse": [],
+   "prediction": {
+    "qwen2_1.5b_measured": false,
+    "qwen2_1.5b_collapses": null,
+    "base_collapse_models": [],
+    "base_no_collapse": false
+   }
+  },
+  "Z3": {
+   "n": 1,
+   "negative": 1,
+   "fraction_negative": 1.0,
+   "mean": -0.6376081655894196,
+   "mean_ci": [
+    -0.6376081655894196,
+    -0.6376081655894196
+   ],
+   "n_families": 1,
+   "rot_incapable_excluded": [
+    "gemma-4-12b",
+    "gemma-4-31b"
+   ]
+  },
+  "Z4": {
+   "mean": 0.3316145043946056,
+   "mean_ci": [
+    0.3316145043946056,
+    0.3316145043946056
+   ],
+   "median": 0.3316145043946056,
+   "n": 1,
+   "n_families": 1
+  }
+ },
+ "verdicts": null,
+ "missing_C_slots": [
+  "prelude-9b",
+  "apertus-8b",
+  "gemma-4-12b",
+  "glm-4-9b",
+  "granite-3.3-8b",
+  "phi-4-14b",
+  "falcon3-7b",
+  "ministral-3-8b",
+  "salamandra-7b",
+  "gemma-4-31b",
+  "muse-glimmer-1.5-30b",
+  "alia-40b",
+  "eurollm-22b",
+  "qwen2.5-72b",
+  "llama-3.3-70b",
+  "mistral-small-3.2-24b"
+ ],
+ "large_csv": null,
+ "large_rows": 0,
+ "gates": {
+  "prelude-9b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "apertus-8b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "gemma-4-12b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "glm-4-9b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "granite-3.3-8b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "phi-4-14b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "smollm3-3b": {
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
+  },
+  "falcon3-7b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "ministral-3-8b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "salamandra-7b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "qwen2-1.5b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "qwen2-7b": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  },
+  "bielik-1.5b-v3": {
+   "v1": null,
+   "v2lite": "missing",
+   "present": false
+  }
+ },
+ "n_rows": 88
+}

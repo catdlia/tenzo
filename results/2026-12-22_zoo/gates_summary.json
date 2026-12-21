@@ -1,0 +1,85 @@
+{
+ "prelude-9b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "apertus-8b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "gemma-4-12b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "glm-4-9b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "granite-3.3-8b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "phi-4-14b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "smollm3-3b": {
+  "v1": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "v1_present": true,
+  "v2lite": "pass",
+  "v2_checks": {
+   "v1_en_uk": true,
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  },
+  "present": true
+ },
+ "falcon3-7b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "ministral-3-8b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "salamandra-7b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "qwen2-1.5b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "qwen2-7b": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ },
+ "bielik-1.5b-v3": {
+  "v1": null,
+  "v2lite": "missing",
+  "present": false
+ }
+}
