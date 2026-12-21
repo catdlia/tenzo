@@ -2,6 +2,7 @@
 """Independent recount of every number in results/paper/claims_v2.md from committed score files.
 
     python3 scripts/recompute_claims.py            # recompute -> numbers_v2.json, claims_v2.md
+    python3 scripts/recompute_claims.py --render   # only refill claims_v2.md from the existing numbers_v2.json
     python3 scripts/recompute_claims.py --check    # recompute, compare with the committed files, exit 1 on any difference
 
 Inputs are read with `git cat-file` at the pinned commits in SRC (no checkout, no branch names). Needs numpy only. No analyze_*.py of the project is imported.
@@ -476,6 +477,9 @@ def block5_corr():
         corr(f"corr.point.{rot}.noqwen25.family", noq(pts), fam=True)
         pts = [(m, ec(find(m, rot), "q4_0_f16")) for m in MODELS_ON if m != "qwen2.5-7b" and find(m, rot)]
         corr(f"corr.point.{rot}.Konly.noqwen25", noq(pts))
+    four = ["corr.B.engine_on.noqwen25", "corr.B.engine_off.noqwen25", "corr.point.on.noqwen25", "corr.point.off.noqwen25"]
+    above = [k for k in four if NUM[k]["lo"] > 0]
+    put("corr.criterion", "holds" if len(above) == 4 else "does not hold" if not above else "not established", above0=len(above), n=4, which=above)
     # simulator, GGML types (4 models with OLMo-2-1B)
     simB = [(m, c) for m in ("qwen2.5-0.5b", "qwen2.5-1.5b", "eurollm-1.7b", "olmo-2-1b") for d in sorted({p.rsplit("/", 1)[0] for p in G.ls("ggml", f"{GB}/sim/{m}.")})
             for p in G.ls("ggml", d + "/") if p.endswith("_en.txt") and not p.endswith(("/fp_en.txt", "ggml_f16_f16_en.txt")) for c in [cell("ggml", d, "ggml_f16_f16", p.rsplit("/", 1)[1][:-7])] if c]
@@ -549,6 +553,31 @@ def block6_rot():
             put(f"rot.bg.{m}.{cfg}.R_on", a["R"], a["R_b"], unit="pp", src=a["src"])
             put(f"rot.bg.{m}.{cfg}.R_off", b["R"], b["R_b"], unit="pp", src=b["src"])
             put(f"rot.bg.{m}.{cfg}.d_R", a["R"] - b["R"], a["R_b"] - b["R_b"], unit="pp (on - off)")
+
+
+def over_models(key, cells, unit, fam=False):
+    """mean over models; every bootstrap draw resamples the models (or families) and the windows, the same windows for all models. Added after the protocol: exploratory."""
+    names = [FAMILY.get(m, m) if fam else m for m, _, _ in cells]
+    u = sorted(set(names))
+    M = mult(np.random.default_rng(1).integers(0, len(u), size=(BOOT, len(u))), len(u))[:, [u.index(n) for n in names]]
+    b = np.stack([x for _, _, x in cells], 1)
+    v = np.array([x for _, x, _ in cells])
+    put(key, v.mean(), (M * b).sum(1) / M.sum(1), unit=unit, n=len(cells), clusters=len(u), positive=int((v > 0).sum()), negative=int((v < 0).sum()), ci_above0=sum(ci(x)[0] > 0 for *_, x in cells), ci_below0=sum(ci(x)[1] < 0 for *_, x in cells),
+        median=float(np.median(v)), note="exploratory, chosen after the protocol and after the per-model table was seen")
+
+
+def block6b_mean():
+    ms = [m for m in MODELS_ON if not m.startswith("qwen2.5")]
+    for cfg in ("q4_0_q4_0", "q4_0_f16", "f16_q4_0", "q8_0_q8_0"):
+        for rot in ("on", "off"):
+            for k in ("R", "rel_en", "rel_l"):
+                cc = [(m, c[k], c[k + "_b"]) for m in ms for c in [ec(find(m, rot), cfg)] if c]
+                over_models(f"mean.{rot}.{cfg}.{k}", cc, "pp" if k == "R" else "%")
+                over_models(f"mean.{rot}.{cfg}.{k}.family", cc, "pp" if k == "R" else "%", fam=True)
+        for k in ("R", "rel_en", "rel_l"):
+            cc = [(m, a[k] - b[k], a[k + "_b"] - b[k + "_b"]) for m in ms if find(m, "off") for a, b in [(ec(find(m, "on"), cfg), ec(find(m, "off"), cfg))]]
+            over_models(f"mean.d.{cfg}.{k}", cc, "pp (on - off)")
+            over_models(f"mean.d.{cfg}.{k}.family", cc, "pp (on - off)", fam=True)
 
 
 def block7_downstream():
@@ -673,6 +702,8 @@ def fmt(token):
     """{key|spec}: spec = p1/p2/p3 (value, signed), u1/u2/u3 (unsigned), optional 'c' = with interval; or a field name (n, rows, models, ...)"""
     key, _, spec = token.partition("|")
     d = NUM[key]
+    if re.fullmatch(r"median\d", spec):
+        return format(d["median"], f"+.{spec[-1]}f").replace("-", "−")
     if not re.fullmatch(r"[pu]\dc?", spec):
         v = d[spec] if spec else d["v"]
         return ", ".join(map(str, v)) if isinstance(v, list) else str(v)
@@ -702,8 +733,13 @@ def run_block(f):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--render", action="store_true", help="only refill claims_v2.md from the existing numbers_v2.json")
     a = ap.parse_args()
-    blocks = [block34_grid, block5_corr, block6_rot, block7_downstream, compare_tables, block2_bridge, block8_pi]
+    if a.render:
+        NUM.update(json.loads((OUT / "numbers_v2.json").read_text(encoding="utf-8"))["numbers"])
+        (OUT / "claims_v2.md").write_text(render(), encoding="utf-8")
+        return 0
+    blocks = [block34_grid, block5_corr, block6_rot, block6b_mean, block7_downstream, compare_tables, block2_bridge, block8_pi]
     files = {}
     with multiprocessing.get_context("fork").Pool(min(4, len(blocks))) as pool:  # the blocks share no state; each child opens its own git process
         for num, fail, seen in pool.imap(run_block, blocks, chunksize=1):
