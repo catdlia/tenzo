@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading zai-org/GLM-4-9B-0414 regime=legacy32 device=cpu device_map=None
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files:  25%|██▌       | 1/4 [01:41<05:05, 101.92s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:41<00:00, 25.48s/it] 
+
+[run] glm-4-9b fp eng: 2 windows (chunk=8)
+  glm-4-9b fp         eng   2/2 t=172s
+[run] glm-4-9b fp ukr: 2 windows (chunk=8)
+  glm-4-9b fp         ukr   2/2 t=294s
+[tenzo.kv] done glm-4-9b in 420.3s

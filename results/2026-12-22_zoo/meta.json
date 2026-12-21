@@ -1,0 +1,24 @@
+{
+ "models": {},
+ "hfref": {
+  "glm-4-9b": {
+   "dir": "results/2026-12-22_zoo/hfref/glm-4-9b",
+   "kernel": "tenzo-zoo-hfref-glm4",
+   "elapsed_s": 425.3,
+   "done": true,
+   "error": null
+  }
+ },
+ "kernels": [
+  {
+   "slug": "tenzo-zoo-hfref-glm4",
+   "tag": "hfref_glm4",
+   "commit": "3a5624633d201aff84ff529ce39a7e5ac3713c49",
+   "elapsed_s": 481.5,
+   "gpu_session_hours": 0.0,
+   "models": [
+    "glm-4-9b"
+   ]
+  }
+ ]
+}

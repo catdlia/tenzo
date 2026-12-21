@@ -84,11 +84,11 @@ say("MODE:", CONFIG.get("mode", "cuda"), "| GPUs:", smi, "| disk /tmp:", out("sh
     "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
 assert smi, "no GPU in cuda mode"
 LLAMA_URL = "https://github.com/ggml-org/llama.cpp"
-sh(["git", "init", "-q", LLAMA])
-sh(["git", "-C", LLAMA, "remote", "add", "origin", LLAMA_URL])
-sh(["git", "-C", LLAMA, "fetch", "-q", "--depth", "1", "origin", CONFIG["llama_commit"]])
-sh(["git", "-C", LLAMA, "checkout", "-q", "FETCH_HEAD"])
-_llama_head = out("git", "-C", LLAMA, "rev-parse", "HEAD")
+sh(["git", "init", "-q", LL])
+sh(["git", "-C", LL, "remote", "add", "origin", LLAMA_URL])
+sh(["git", "-C", LL, "fetch", "-q", "--depth", "1", "origin", CONFIG["llama_commit"]])
+sh(["git", "-C", LL, "checkout", "-q", "FETCH_HEAD"])
+_llama_head = out("git", "-C", LL, "rev-parse", "HEAD")
 say("llama.cpp HEAD", _llama_head, "want", CONFIG["llama_commit"])
 assert _llama_head == CONFIG["llama_commit"], f"llama.cpp is not the pinned commit: {_llama_head}"
 sh(["git", "clone", "-q", REPO, SRC])
@@ -114,7 +114,7 @@ for src_cpp, out_bin in (
 ):
     rc = subprocess.run(
         ["g++", "-O2", "-std=c++17", "-fopenmp", "-Wno-deprecated-declarations",
-         f'-DLLAMACPP_COMMIT="{CONFIG["llama_commit"]}"', f"-I{LLAMA}/include", f"-I{LLAMA}/ggml/include",
+         f'-DLLAMACPP_COMMIT="{CONFIG["llama_commit"]}"', f"-I{LL}/include", f"-I{LL}/ggml/include",
          src_cpp, f"-L{BIN}", "-lllama", "-lggml", "-lggml-base", f"-Wl,-rpath,{BIN}", "-o", out_bin],
         capture_output=True, text=True)
     assert rc.returncode == 0, f"compile {src_cpp} failed:\n" + rc.stderr[-2000:]
@@ -126,7 +126,7 @@ TEXTS_SHA = file_sha256(TEXTS)
 say("texts:", TEXTS, TEXTS_SHA[:12])
 os.makedirs(GG, exist_ok=True)
 os.makedirs(f"{OUT}/validation", exist_ok=True)
-sys.path.insert(0, f"{LLAMA}/gguf-py")
+sys.path.insert(0, f"{LL}/gguf-py")
 
 
 def audit_gguf(gguf):
@@ -217,7 +217,7 @@ def convert_and_quant(job, res):
         f16_gguf = f"{GG}/{name}-f16.gguf"
         say("convert f16", name, "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
         t_c = time.time()
-        sh([sys.executable, f"{LLAMA}/convert_hf_to_gguf.py", work_hf, "--outtype", "f16", "--outfile", f16_gguf],
+        sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", work_hf, "--outtype", "f16", "--outfile", f16_gguf],
            log=f"{OUT}/validation/convert_{name}.log")
         trim_log(f"{OUT}/validation/convert_{name}.log")
         res["convert_f16_s"] = round(time.time() - t_c, 1)
