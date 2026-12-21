@@ -5,7 +5,9 @@
 [![Build Status](https://img.shields.io/badge/Build-Hybrid_Remote_%2B_Local_Docker-brightgreen.svg)](#hybrid-build-environment)
 [![Target Arch](https://img.shields.io/badge/Targets-x86__64_AVX2_%7C_ARM_NEON_%7C_Vulkan_%7C_CUDA_%7C_ROCm_%7C_RISC--V_RVV-orange.svg)](#hardware-support)
 
-> **High-Performance Heterogeneous MLIR Compiler & Zero-Allocation Inference Engine for Sub-Byte and Quantized Large Language Models (BitNet 1.58-bit, GGUF, GPTQ, AWQ, EXL2).**
+> **Research project: an MLIR compiler and a separate C++ inference engine for low-bit language models. The model that runs end to end is BitNet b1.58 2B-4T.**
+
+> **The engine does not use the compiler yet.** The idea of Tenzo is one kernel description compiled for different hardware. Today `tenzo-inference` runs hand-written AVX2 kernels (on ARM, the same code through an intrinsics translation header) and reads `model.mlir` only for weight offsets and scales. The MLIR dialect and passes run through the JIT in tests and in the Python module. All speeds below are speeds of the hand-written kernels.
 
 ---
 
@@ -13,44 +15,34 @@
 
 Modern quantized LLMs (1-bit, 3-bit, 4-bit) require specialized memory representations and micro-kernels that standard general-purpose compilers (XLA, PyTorch Inductor) cannot efficiently represent or vectorize. Proprietary runtimes (TensorRT-LLM, CoreML, OpenVINO) lock developers into single-vendor ecosystems.
 
-**Tenzo** bridges this divide by providing:
-1. **Universal Quantization Matrix:** Native MLIR dialect operations and micro-kernels for **BitNet 1.58b (TL1)**, **GGUF (Q4_0 / Q8_0)**, **AutoGPTQ**, **AutoAWQ**, **ExLlamaV2 (EXL2)**, **INT4**, and **INT3**.
+**Tenzo** works towards this with:
+1. **Quantization formats:** MLIR dialect operations and kernels for **BitNet 1.58b (TL1)**, **GGUF (Q4_0 / Q8_0)**, **AutoGPTQ**, **AutoAWQ**, **ExLlamaV2 (EXL2)**, **INT4**, and **INT3**. Only BitNet has been tested end to end; see the status table below.
 2. **Zero-Allocation Execution:** The entire autoregressive decode loop across all transformer layers runs in pure C++ with zero intermediate heap allocations.
-3. **Official Reference Outperformance:** Tenzo delivers **20.32 tok/sec** on consumer CPUs (Intel Core i3-1215U, 15W TDP), **1.65x faster than Microsoft BitNet.cpp**.
-4. **Heterogeneous Multi-Backend Runtime:** Compiles and runs natively on x86_64 (AVX2/VNNI), ARM64 (NEON/DotProd/SVE2/I8MM), RISC-V (RVV), with GPU acceleration via Vulkan compute, CUDA, and ROCm translation layers.
+3. **Measured speed on two CPUs:** see [Measured speed](#measured-speed).
+4. **Several backends in the source tree:** x86_64 AVX2 and ARM64 NEON are measured (below). RISC-V, Vulkan, CUDA and ROCm code paths exist but have no verified end-to-end result.
 
 ---
 
-## 🏆 Benchmark: Tenzo Native Engine vs Microsoft BitNet.cpp
+<a id="measured-speed"></a>
+## 📊 Measured speed
 
-*Benchmarked on an ultra-low-power consumer CPU: **Intel Core i3-1215U** (2 P-Cores + 4 E-Cores, 15W TDP).*  
-*Model:* `BitNet-b1.58-2B-4T` *(30 Layers, Hidden Size 2560, Vocab Size 128,256).*
+BitNet-b1.58-2B-4T, 4 threads, prompt 128 tokens + 128 generated, INT8 KV cache, median of 5 runs.
 
-```
-══════════════════════════════════════════════════════════════════════════════
-📊 BENCHMARK COMPARISON: Microsoft BitNet.cpp vs Tenzo Native Engine
-══════════════════════════════════════════════════════════════════════════════
-Prompt: "In computer science, a compiler translates source code written in a high-level programming language into"
+**These numbers belong to the research branch [`agent2/2026-12-17-rpi4`](https://github.com/catdlia/tenzo/tree/agent2/2026-12-17-rpi4), not to `master`.** The engine in `master` lacks two fixes made there: the RoPE base (`master` uses 10000, the model needs 500000) and 8-bit activations (`master` quantizes to ±31 levels, the model needs ±127). Its output quality is therefore wrong, and its speed has not been measured under controlled conditions.
 
-Metric                         | Microsoft BitNet.cpp | Tenzo Native Engine (v1.1.0-beta)
--------------------------------------------------------------------------------
-Model Weights Format           | TL1 + INT8 LM        | TL1 + INT8 LM (328 MB)
-KV-Cache Architecture          | Standard FP32/FP16   | Fused INT8 (314 MB for 8k ctx)
-Generated Tokens               | 49                   | 50                  
-Time To First Token (TTFT)     | 367.77 ms            | 660.92 ms           
-Decode Speed (tok/sec)         | 12.31 tok/sec        | 20.32 tok/sec (🚀 1.65x FASTER)
-Per-Token Decode Latency       | 81.23 ms             | 49.21 ms            
-Effective Memory Bandwidth     | ~10.5 GB/s           | ~17.3 GB/s          
-═══════════════════════════════════════════════════════════════════════════════
-```
+| Machine | Engine | Prefill, tok/s | Decode, tok/s | Source |
+|:--|:--|--:|--:|:--|
+| Intel Core i3-1215U, CPUs 0–3 | Tenzo | 36.9 | 24.5 | [speed.md](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-11-26_agent2/B1/speed.md), [CSV](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-11-26_agent2/B1/speed_summary.csv) |
+| Intel Core i3-1215U, CPUs 0–3 | bitnet.cpp (`i2_s`) | 53.9 | 14.9 | same |
+| Raspberry Pi 4B (Cortex-A72) | Tenzo | 5.02 | 3.51 | [speed.md](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-12-17_rpi4/B1/speed.md), [CSV](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-12-17_rpi4/B1/speed_summary.csv) |
+| Raspberry Pi 4B (Cortex-A72) | bitnet.cpp (`i2_s`) | 14.5 | 3.22 | same |
 
-### Cross-Architecture Performance
+How to read the comparison:
+- The two engines do not read the same number of bytes. Tenzo stores the LM head in INT8, the released bitnet.cpp model in F16: 0.85 against 1.18 GB per token. That accounts for about 1.4× of the decode difference on the laptop.
+- With an INT8 embedding in bitnet.cpp as well, bitnet.cpp is **faster** on the Raspberry Pi: 4.14 against 3.51 tok/s ([equal-bytes control](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-12-17_rpi4/B2_q8_v2/b2_q8_summary.md)).
+- Prefill in this table is token by token in Tenzo and batched in bitnet.cpp. Batched prefill in the research branch reaches 54.2 tok/s on the laptop (same source).
 
-| Device | Architecture | SIMD | Decode Speed |
-|:-------|:-------------|:-----|:-------------|
-| Intel Core i3-1215U (Docker) | x86_64 | AVX2 / VNNI / FMA | 14.01 tok/sec |
-| Samsung Galaxy Tab S11 (Termux) | ARM64 / ARMv9.2 | NEON / DotProd | **23.83 tok/sec** |
-| Poco X5 Pro 5G (Termux) | ARM64 / ARMv8.2 | NEON / DotProd | *TBD* |
+**Withdrawn claims.** Earlier versions of this page reported 20.32 tok/s and "1.65× faster than BitNet.cpp". There are no raw logs for that run, and the bitnet.cpp build used in it was later found to compute a broken model. The 14.01 tok/s (Docker) and 23.83 tok/s (Galaxy Tab S11) figures have no logs either. Please do not cite any of them.
 
 ---
 
@@ -58,16 +50,18 @@ Effective Memory Bandwidth     | ~10.5 GB/s           | ~17.3 GB/s
 
 | Format / Scheme | Bit Width | Description | Status |
 | :--- | :--- | :--- | :--- |
-| **BitNet TL1** | **1.58-bit** | Ternary weights $\{-1, 0, 1\}$ with dual-element 4-bit LUT packing | ✅ Production |
-| **GGUF (llama.cpp)** | **4-bit / 8-bit** | Block quantization (`Q4_0`, `Q8_0`) with FP16 scale factors | ✅ Production |
-| **AutoGPTQ** | **4-bit** | Groupwise symmetric/asymmetric quantization with `qzeros` | ✅ Production |
-| **AutoAWQ** | **4-bit** | Activation-aware column-interleaved salient channel packing | ✅ Production |
-| **ExLlamaV2 (EXL2)**| **2.0–8.0 bpw**| Variable bitrate group dispatch with multi-rate masks | ✅ Production |
-| **INT4 / INT3** | **3-bit / 4-bit** | Dense symmetric integer packing for ultra-low memory footprints | ✅ Production |
+| **BitNet TL1** | **1.58-bit** | Ternary weights $\{-1, 0, 1\}$ with dual-element 4-bit LUT packing | ⚠️ Runs end to end. Output of `master` is wrong (see [Measured speed](#measured-speed)); in the research branch perplexity is within 0.4% of an fp32 reference ([source](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-11-19_overnight/ppl_kv_v2.md)) |
+| **GGUF (llama.cpp)** | **4-bit / 8-bit** | Block quantization (`Q4_0`, `Q8_0`) with FP16 scale factors | ⚠️ Unverified: no end-to-end test |
+| **AutoGPTQ** | **4-bit** | Groupwise symmetric/asymmetric quantization with `qzeros` | ⚠️ Unverified: no end-to-end test |
+| **AutoAWQ** | **4-bit** | Activation-aware column-interleaved salient channel packing | ⚠️ Unverified: no end-to-end test |
+| **ExLlamaV2 (EXL2)**| **2.0–8.0 bpw**| Variable bitrate group dispatch with multi-rate masks | ⚠️ Unverified: no end-to-end test |
+| **INT4 / INT3** | **3-bit / 4-bit** | Dense symmetric integer packing for ultra-low memory footprints | ⚠️ Unverified: no end-to-end test |
 
 ---
 
 ## 🏗️ Compiler Architecture
+
+This is the compiler's design, not the path that `tenzo-inference` takes (see the note at the top).
 
 ```text
                Hugging Face / GGUF / Safetensors Weights
@@ -139,7 +133,7 @@ docker compose run --rm dev /app/cmake-build-debug/tenzo-diag /app/models/bitnet
 
 ## 📱 Mobile & Edge Devices (ARM / Android / Termux)
 
-Tenzo runs seamlessly on mobile devices via **Termux** or Android NDK:
+The runtime can be built on Android with **Termux** or the NDK. There is no verified speed or quality result for a phone or tablet. Hardware the code targets:
 - **Snapdragon 778G / 8 Gen 3 (Adreno GPU + ARM NEON):** Native `sdot`/`udot` integer pipelines.
 - **MediaTek Dimensity 9400+ (Immortalis-G925 GPU + Cortex-X925):** ARM SVE2 & I8MM matrix instructions.
 
@@ -162,12 +156,12 @@ Tenzo v1.1.0-beta introduces a multi-backend runtime HAL:
 
 | Backend | Detection | Fallback | Operators |
 |:--------|:----------|:---------|:----------|
-| **x86_64 AVX2** | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
-| **ARM NEON/DotProd** | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
-| **RISC-V RVV** | `riscv_vector.h` | Scalar emulation | BitLinear TL1, GEMV, RMSNorm |
-| **Vulkan Compute** | `libvulkan.so` | — | BitLinear TL1, GEMM FP32, RMSNorm |
-| **CUDA** | `libcuda.so.1` | Vulkan Translation Layer | BitLinear TL1, GEMM FP32, RMSNorm |
-| **ROCm** | `libamdhip64.so` | Vulkan Translation Layer | BitLinear TL1, GEMM FP32, RMSNorm |
+| **x86_64 AVX2** (measured) | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
+| **ARM NEON/DotProd** (measured on Cortex-A72 without DotProd) | Native | — | BitLinear TL1, GEMM, RMSNorm, Attention |
+| **RISC-V RVV** (unverified) | `riscv_vector.h` | Scalar emulation | BitLinear TL1, GEMV, RMSNorm |
+| **Vulkan Compute** (unverified) | `libvulkan.so` | — | BitLinear TL1, GEMM FP32, RMSNorm |
+| **CUDA** (unverified) | `libcuda.so.1` | Vulkan Translation Layer | BitLinear TL1, GEMM FP32, RMSNorm |
+| **ROCm** (unverified) | `libamdhip64.so` | Vulkan Translation Layer | BitLinear TL1, GEMM FP32, RMSNorm |
 
 The `MicroarchProfiler` automatically detects all available backends and SIMD capabilities at startup.
 
