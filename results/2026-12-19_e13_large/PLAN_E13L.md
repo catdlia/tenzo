@@ -100,3 +100,65 @@ the same gates and the same 2x stop rule. The quadratic attention term on the lo
 el/ka/hi/kk; it is inside the +-40% uncertainty of section 4 and is replaced by the measured numbers after the first model. Downloads are unchanged
 (`KEEP_GGUF=1` from C5-B; a re-download remains the +8-unit contingency of section 4). Nothing else changes: models, order, tiers, cut order, reuse,
 statistics, and the "not claimed" list of section 6 (which no longer needs the cut caveat: no window is cut).
+
+
+# Amendment E13L-A3: pooled-sum CSV, inherited V2-lite and the n_ctx verification of the A100, per the coordinator's amendment A3 (written 21 Dec 2026; committed before any score of E13-L)
+
+**The amendment followed.** A3 of the E13 plan is on `origin/claude/2026-12-20-e13`: commit `8842de2` (the text of A2, A3, A4), sha256 of
+`results/2026-12-20_e13/PLAN.md` at that commit and at the tip of 21 Dec evening (`15b2854`) `3f8aea8b41b2939702abc57e1eb73649011730dac2e2286a39e124561ea325b4`
+(read in full before this file was written). Of the same commit, A2 (the S3 source priority of the coordinator's own verdicts) and A4 (S1-V on a held-out
+NTREX corpus, set G) change nothing in this table: both are the coordinator's. The coordinator's tools were updated for A3 by their commit `d05a710` (read
+before this amendment was finished): `tools/kvselect/kvselect/core.py` accepts the exact token `pass_inherited` in `is_pass` and marks inheritance in the
+tables; `scripts/analyze_e13.py` gates on it and reports `n_v2lite_inherited`; their `core.n_ctx_rule` implements the acceptance rule and the two-n_ctx
+check from CSV rows. Points 1-3 of A3 concern exactly the CSV this block writes.
+
+1. **Pooled sums (A3 point 3).** Only two columns change: `nll_base` and `nll` of `table_e13_large.csv` are from now on the **pooled sums of the NLL of the
+scored tokens of the 32 windows, in nats** — the convention of T54 B-A6 item 5, which the committed `scripts/analyze_e13.py` expects by default
+(`--nll-units pooled`) and enforces with a loud detection assert. Until this amendment the script wrote the per-token mean; `rel`, `dnll_char`, `R` and every
+interval are ratios of the same per-window sums, so **every other number of the table is byte-identical**. Smoke-tested again on a synthetic copy of the
+committed C5 scores (never committed): 33 rows, the synthetic `ka` rows reproduce the E13L-A2 smoke values of `rel` (+0.367% [0.160, 0.581]) and `R`
+(+0.585) exactly, `nll_base` = 24 244.6589 and `nll` = 24 333.6807 (the synthetic `ka` `q4_0/q4_0` row) equal the pooled sums recomputed from the score
+files to 1e-6, and the consumer's median-ratio detection classifies the file as `pooled`.
+
+2. **V2-lite inherited (A3 point 2).** This supersedes the V2-lite sentence of section 1 (which stays as written): V2 is still not run on the E13 windows.
+The `v2lite` column of every row of a model is from now on the **exact token `pass_inherited`** — A3: «для гейтів воно рівнозначне pass», and the
+coordinator's tools mark it (`is_inherited_v2lite`) — when **all** the conditions of A3 point 2 hold; nothing else ever enters the column. The conditions are
+checked by `scripts/e13_large_table.py` (`v2_inherited`, the outcome with the failed condition goes into `reuse_check.json` under `v2_inherited`):
+   (a) the C5 V2 `legacy` status of the model is `passed` (14B and 32B: flores32 EN/UK; Gemma-2-27B-IT: flores11 EN/BG — `validation/v2_status.json` of C5,
+       the base key; no other diagnostic is required);
+   (b) the Q8_0 GGUF of the C5-B and E13-L runs has the tensor signature of the C5 one, as the job records in both metas
+       (`steps.convert.tensor_signature_equal_c5` of C5-B, `tensor_signature_equal_c5` of E13-L) — the EN/UK cells of the table come from the C5-B run, so
+       both links of the chain C5 -> C5-B -> E13-L must close;
+   (c) the f16/f16 EN and UK of the C5-B run equal the committed C5 ones, re-checked here from the score files of both trees (not from the job's meta):
+       **bit-identical means the lp values agree exactly window by window (max |dlp| = 0), the `w` timings ignored**; if not bit-identical, the alternative
+       of A3 applies — the pooled-NLL ratio in **[0.999, 1.001]** (not the [0.9999, 1.0001] of the n_ctx check: a different thing). For the Gemma family the
+       condition is checked on both corpora: flores32 EN/UK (the corpus of the reused cells) and flores11 EN/BG (the corpus on which its V2 legacy actually
+       passed) — both are scored by C5-B and committed, the check is cheap and closes the letter of A3 for the inherited run.
+   The E13-L side of "this run = that run" is witnessed without rescoring EN/UK: the tensor signatures of (b) plus the n_ctx check of point 3 below (the
+   f16/f16 EN and UK of this very session at call `n_ctx` 1280 against the committed C5 at 512). If a condition fails — or a tree, meta or score file the
+   conditions need is missing at the time the table is built — the column carries `fail_inherited_conditions` (or `not_run` when C5's V2 legacy itself did
+   not pass): never a silent `pass`; `reuse_check.json` names the failed condition and the report carries it loudly, because the rows of the model then
+   leave the coordinator's S1-S4 through their gate (E13 plan section 4: a model whose V2-lite does not pass is excluded). The decision is the owner's.
+   No condition beyond (a)-(c) is added. **State at the time of writing:** the C5 V2 legacy status of all three models is `passed`; the C5-B `rotoff/` tree is
+   not in the repository yet (C5-B has not run) — its metas and identity files arrive with its collection, and the rule above is what the table script
+   enforces on them when it runs.
+
+3. **n_ctx (A3 point 1).** Rows keep being accepted with the call's `n_ctx` >= the A1 value of the (model, language) pair — the header check of E13L-A2
+   (`header n_ctx >= column`, recorded in `reuse_check.json`); the coordinator's `n_ctx_rule` accepts them against their own `ids_meta.json` (verified
+   against the values of E13L-A2 before this amendment). The verification of A3 point 1 for the **A100** — no run of it exists; the B-A6 check was on the
+   laptop CPU — is added to the job: on the first model only (`qwen2.5-14b`; the orchestrator passes `NCTX_CHECK=1`), after V1 and before the grid, one extra
+   `f16/f16` call with `[en, uk, el]` (el owns the call `n_ctx` 1280) scores the 32 EN and UK windows at `n_ctx` 1280, and their pooled-NLL ratios against
+   the committed C5 f16/f16 EN/UK of the same model (`n_ctx` 512) must lie in [0.9999, 1.0001]. The pair (512, 1280) is the largest n_ctx step this table
+   mixes on the A100 and exactly the pair of every `R` (EN/UK cells reused from C5/C5-B at 512, the Qwen tiers at 1280); one model per device is what A3
+   asks, and the B-A6 precedent (their Greek call carried EN) is repeated. **The evidence lives in `meta.json` (`nctx_check`) and in the report, never as
+   an extra CSV row**: the consumer's `table_for` breaks on a duplicate (configuration, language), and their paired-row check on this table is
+   `not_applicable` by construction (one EN f16/f16 row per model) — said here so nobody looks for the pair in the CSV. If the check fails, the stage
+   **stops before the grid** (a grid scored on a false premise would be waste): a disambiguation call `[en, uk]` (uk owns `n_ctx` 512) on the same VM
+   compares EN/UK at 512 with the committed C5 ones — identical there means a genuine n_ctx effect, and the rows of the device would be recomputed per A1
+   (a separate amendment, an owner decision); different means the session or the build does not reproduce C5, and the run stops and is reported. Both
+   outcomes reach the report; nothing is asserted silently. Bonus, free of charge: the call's el f16/f16 at 1280 repeats the main-tier el base at the same
+   call `n_ctx`; the job records `el_repeat_bit_identical`. The check adds about 34k tokens of f16/f16 scoring (well under a minute on the 14B) — no
+   material change of the estimate of E13L-A2.
+
+Nothing else changes: models, order, tiers, cell reuse, the bootstrap and its seed, `kv_bytes_check.csv`, the estimate and gates of E13L-A2, and the "not
+claimed" list of section 6. No row is added to or removed from the table by point 3.

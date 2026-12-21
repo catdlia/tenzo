@@ -17,6 +17,10 @@ Amendment E13L-A2 (following A1 of the E13 plan, `origin/claude/2026-12-20-e13` 
 fits the longest window (ids including BOS) of that language, from `ids/meta_e13l_<family>.json` — a property of the (model, language) windows, whatever
 the source tree of the row. The scorer chooses `n_ctx` per call as the longest window among the call's languages rounded up to 256; the score-file header
 therefore carries the maximum of the call and is checked to be >= the column (never smaller; equal when the language owns the longest window).
+Amendment E13L-A3 (following points 2 and 3 of A3 of the E13 plan, `origin/claude/2026-12-20-e13` 8842de2, before any score of E13-L): `nll_base` and
+`nll` are the **pooled sums of the NLL of the scored tokens of the 32 windows in nats** (the convention of T54 B-A6 item 5; `rel`, `dnll_char`, `R` and the
+intervals are ratios and do not change); `v2lite` is `pass_inherited` when the V2-lite is inherited from C5 per the conditions of A3 point 2
+(see `v2_inherited` below), and never a bare `pass`: V2 was not run on the E13 windows.
 Also writes `kv_bytes_check.csv` (formula against the `KV buffer size` of the llama.cpp log, with the call's `n_ctx` parsed from the log line
 `[llamacpp_score] ... n_ctx N`; 512 for the C5 / C5-B logs of the reused cells) and `reuse_check.json`.
 
@@ -87,6 +91,57 @@ def boot_sum(v, idx):
     return v[idx].sum(axis=1)
 
 
+def lp_pooled_nll(p: pathlib.Path) -> float:
+    """Pooled NLL (nats, positive) of every window of a score file."""
+    return -sum(lp.sum() for lp in read_scores(p).values())
+
+
+def v2_inherited(run, c5, model, v2s):
+    """Amendment E13L-A3 (A3 point 2 of the E13 plan): can the V2-lite of this model be inherited from the C5 run?
+    V2 is not run on the E13 windows (PLAN section 1); A3 lets the previous run of the same model (here: C5, whose V2
+    `legacy` passed - 14B/32B on flores32 EN/UK, Gemma-2-27B-IT on flores11 EN/BG) carry it when
+      (a) the C5 V2 legacy status of the model is `passed`;
+      (b) the Q8_0 GGUF of the C5-B / E13-L runs has the tensor signature of the C5 one - recorded by the job in both
+          metas (`steps.convert.tensor_signature_equal_c5` of C5-B, `tensor_signature_equal_c5` of E13-L);
+      (c) the f16/f16 EN and UK of C5-B equal the committed C5 ones - re-checked here from the score files of both
+          trees (bit-identical lp values, else the pooled-NLL ratio of A3 in [0.999, 1.001]); for the Gemma family
+          also EN/BG of flores11, the corpus on which its V2 legacy ran.
+    Returns dict(value=..., ok=..., conditions=...); the value goes into the `v2lite` column of every row of the model."""
+    st = v2s.get(f"{model}.cuda-a100.q8_0", {}).get("status", "not_run")
+    conds = dict(c5_v2_status=st)
+    ok = st == "passed"
+    mp = run / "meta" / f"{model}.json"
+    cbp = c5 / "rotoff" / "meta" / f"{model}.json"
+    if ok and mp.exists() and cbp.exists():
+        m, cb = json.loads(mp.read_text()), json.loads(cbp.read_text())
+        conds["tensor_signature_equal_c5_e13l"] = m.get("tensor_signature_equal_c5")
+        conds["tensor_signature_equal_c5_c5b"] = cb.get("steps", {}).get("convert", {}).get("tensor_signature_equal_c5")
+        ok = ok and conds["tensor_signature_equal_c5_e13l"] is True and conds["tensor_signature_equal_c5_c5b"] is True
+    elif ok:
+        ok, conds["metas"] = False, "missing"
+    pairs = [("flores32", "en"), ("flores32", "uk")]
+    if model.startswith("gemma"):
+        pairs += [("flores11", "en"), ("flores11", "bg")]
+    for corpus, lg in pairs:
+        a = c5 / "scores" / corpus / f"{model}.cuda-a100.q8_0" / f"f16_f16_{lg}.txt"
+        b = c5 / "rotoff" / "scores" / corpus / f"{model}.cuda-a100-rotoff.q8_0" / f"f16_f16_{lg}.txt"
+        if not ok:
+            break
+        if not (a.exists() and b.exists()):
+            ok, conds[f"f16_identity_{corpus}_{lg}"] = False, "missing score file"
+            continue
+        x, y = read_scores(a), read_scores(b)
+        bit = set(x) == set(y) and all(len(x[w]) == len(y[w]) and (x[w] == y[w]).all() for w in x)
+        if bit:
+            conds[f"f16_identity_{corpus}_{lg}"] = "bit_identical"
+        else:
+            ratio = lp_pooled_nll(b) / lp_pooled_nll(a)
+            conds[f"f16_identity_{corpus}_{lg}"] = round(ratio, 6)
+            ok = ok and 0.999 <= ratio <= 1.001
+    value = "pass_inherited" if ok else ("not_run" if st != "passed" else "fail_inherited_conditions")
+    return dict(value=value, ok=ok, conditions=conds)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=str(ROOT / "results/2026-12-19_e13_large"))
@@ -107,8 +162,9 @@ def main() -> int:
             continue
         v1p = run / "validation" / model / "v1_e13l.json"
         v1 = json.loads(v1p.read_text())["langs"] if v1p.exists() else {}
-        v2 = v2s.get(f"{model}.cuda-a100.q8_0", {}).get("status", "not_checked")
-        v2lite = f"inherited: C5 V2 legacy {v2}" + (" (flores11 EN/BG; not run on the E13 windows)" if fam == "gemma2" else " (flores32 EN/UK windows of T53)")
+        v2inh = v2_inherited(run, c5, model, v2s)   # Amendment E13L-A3: the CSV value is exactly pass_inherited / not_run /
+        v2lite = v2inh["value"]                     # fail_inherited_conditions; the conditions go into reuse_check.json
+        reuse.setdefault(model, {})["v2_inherited"] = v2inh
 
         def cell_file(lang, rot, k, v):
             """(path, source) of a score file; EN and UK come from C5 / C5-B."""
@@ -170,7 +226,7 @@ def main() -> int:
                 z = (rot, k, v) == ("na", "f16", "f16")
                 row = dict(source=src, model=model, hf_repo=sources[model]["repo"], hf_revision=sources[model]["revision"], weights="Q8_0", device=DEVICE,
                            engine_commit=COMMIT[:7], rot=rot, K=k, V=v, lang=code, n_windows=NW, n_tokens=int(cl.N.sum()), n_chars=int(cl.chars.sum()),
-                           nll_base=cl.B.sum() / cl.N.sum(), nll=(cl.B.sum() + cl.D.sum()) / cl.N.sum(),
+                           nll_base=cl.B.sum(), nll=cl.B.sum() + cl.D.sum(),   # pooled sums in nats (E13L-A3, A3 point 3; T54 B-A6 item 5)
                            rel=0.0 if z else rel, rel_lo=0.0 if z else ci(rb)[0], rel_hi=0.0 if z else ci(rb)[1],
                            dnll_char=0.0 if z else dn, dnll_char_lo=0.0 if z else ci(db)[0], dnll_char_hi=0.0 if z else ci(db)[1],
                            R=0.0 if z else R, R_lo=0.0 if z else ci(Rb)[0], R_hi=0.0 if z else ci(Rb)[1],

@@ -31,10 +31,19 @@ echo "[$(ts)] C5-B proc $M done"
 vmx --env STAGE=poll | tail -4 | cut -c1-200
 if [ "$E13" = yes ]; then
   echo "[$(ts)] start E13-L $M"
-  vmx --env STAGE=e13l --env MODEL=$M | tail -1
-  wait_tag e13l_$M 120 || exit 1
-  echo "[$(ts)] E13-L $M done"
-  vmx --env STAGE=pack --env MODEL=$M --env E13L=1 | tail -2 | tee $SP/c5b_pack_${M}_e13l.txt
+  NC=""; [ "$M" = qwen2.5-14b ] && NC="--env NCTX_CHECK=1"   # E13L-A3: the n_ctx check of A3 point 1 runs on the first model only
+  vmx --env STAGE=e13l --env MODEL=$M $NC | tail -1
+  E13RC=0
+  if wait_tag e13l_$M 120; then
+    echo "[$(ts)] E13-L $M done"
+    vmx --env STAGE=pack --env MODEL=$M --env E13L=1 | tail -2 | tee $SP/c5b_pack_${M}_e13l.txt
+  else
+    # the E13-L stage failed (e.g. the NCTX CHECK of E13L-A3): pack whatever exists as evidence, still pack+download the
+    # C5-B rotoff data of this model, then exit non-zero - the agent stops and reports; nothing is collected blindly
+    echo "[$(ts)] E13-L $M FAILED - packing evidence and the C5-B data before exiting"
+    vmx --env STAGE=pack --env MODEL=$M --env E13L=1 | tail -2 | tee $SP/c5b_pack_${M}_e13l.txt
+    E13RC=1
+  fi
 fi
 vmx --env STAGE=pack --env MODEL=$M --env ROT=off | tail -2 | tee $SP/c5b_pack_${M}_rotoff.txt
 mkdir -p $SP/c5b_dl
@@ -46,3 +55,5 @@ for z in rotoff e13l; do
   [ "$sh" = "$loc" ] && echo "[$(ts)] $M-$z sha256 OK $loc" || echo "[$(ts)] $M-$z sha256 MISMATCH vm=$sh local=$loc"
 done
 echo "[$(ts)] === model $M finished"
+[ "${E13RC:-0}" != 0 ] && { echo "[$(ts)] === model $M: E13-L FAILED, stopping the chain here"; exit 1; }
+exit 0

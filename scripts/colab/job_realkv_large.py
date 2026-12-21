@@ -333,6 +333,17 @@ def lp_lines(path):
     return res
 
 
+def cmp_lp_files(a, b):
+    """Two score files of the same windows: same shape, max |dlp|, pooled-NLL ratio (new/old, positive nats) and bit identity.
+    The `w` timings are ignored (lp_lines); `bit_identical` means the lp values agree exactly, window by window."""
+    x, y = lp_lines(a), lp_lines(b)
+    same = set(x) == set(y) and all(len(x[w]) == len(y[w]) for w in x)
+    mx = max((abs(p - q) for w in x for p, q in zip(x[w], y.get(w, []))), default=None) if same else None
+    ratio = (sum(-t for w in y for t in y[w]) / sum(-t for w in x for t in x[w])) if same else None
+    return dict(same_shape=same, max_abs_dlp=mx, pooled_ratio=round(ratio, 8) if ratio is not None else None,
+                bit_identical=bool(same and mx == 0.0))
+
+
 def identity_f16(name, c, gd):
     """Amendment C5-A1: f16/f16 is not touched by the rotation (only a quantized cache is rotated), so the rot-off f16/f16 scores must equal
     the committed C5 (rot-on) f16/f16 scores of the same model and corpus; the max abs difference of the log-probs is recorded."""
@@ -567,9 +578,55 @@ def run_e13l(key):
         rc = sh(cmd, log=f"{d}/validation/v1_e13l.log", env=dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}"), check=False)
         done("v1", rc=rc)
         assert rc == 0, "V1 failed on the E13-L windows: the model is not scored (PLAN_E13L.md)"
+        if os.environ.get("NCTX_CHECK") == "1":
+            # Amendment E13L-A3 (A3 point 1 of the E13 plan): one model per device proves that `n_ctx` alone does not move
+            # the base - f16/f16 EN and UK of this model scored in a call whose n_ctx is 1280 (`en`+`uk`+`el`: el owns 1280)
+            # against the committed C5 EN/UK of the same model (n_ctx 512), pooled-NLL ratio in [0.9999, 1.0001]. Evidence
+            # goes into meta.json (never an extra CSV row: the consumer's table would break on the duplicate). On failure
+            # the stage STOPS before the grid (the grid would rest on a false premise) after a disambiguation call: EN+UK
+            # alone at n_ctx 512 against the same committed C5 files - identical there means a genuine n_ctx effect (A3: the
+            # rows of the device would be recomputed per A1, an owner decision, a separate amendment); different means the
+            # session/build itself does not reproduce C5 (stop, report). The check call is f16/f16 only: no rotation
+            # applies, no rot assert is made.
+            step("nctx_check")
+            nd = f"{d}/validation/nctx_check"
+            os.makedirs(nd, exist_ok=True)
+            ids_dir = f"{OWN}/results/2026-12-19_e13_large/ids"
+            envg = dict(LD_LIBRARY_PATH=f"{BIN}:{os.environ.get('LD_LIBRARY_PATH', '')}")
+            sh(e13l_score_cmd(BIN, ids_dir, gguf, name, BACKEND, nd, family, ["en", "uk", "el"], "f16/f16", 999, 4),
+               log=f"{nd}/raw.log", env=envg)
+            trim_log_lean(f"{nd}/raw.log")
+            ref = f"{OWN}/results/2026-12-19_realkv_large/scores/flores32/{name}.{BACKEND}.q8_0"
+            res = {lg: cmp_lp_files(f"{ref}/f16_f16_{lg}.txt", f"{nd}/f16_f16_{lg}.txt") for lg in ("en", "uk")}
+            ok = all(r["same_shape"] and r["pooled_ratio"] is not None and 0.9999 <= r["pooled_ratio"] <= 1.0001 for r in res.values())
+            meta["nctx_check"] = dict(langs=["en", "uk", "el"], kv="f16/f16", call_n_ctx=1280,
+                                      reference=f"committed C5 {name} f16/f16 EN/UK (n_ctx 512)", per_lang=res, ok=ok, rot=rot_report(f"{nd}/raw.log"))
+            say("NCTX CHECK", "PASS" if ok else "FAILED", {lg: r["pooled_ratio"] for lg, r in res.items()})
+            if not ok:
+                dd = f"{d}/validation/nctx_check_at512"
+                os.makedirs(dd, exist_ok=True)
+                sh(e13l_score_cmd(BIN, ids_dir, gguf, name, BACKEND, dd, family, ["en", "uk"], "f16/f16", 999, 4),
+                   log=f"{dd}/raw.log", env=envg)
+                trim_log_lean(f"{dd}/raw.log")
+                meta["nctx_check"]["disambiguation_at_512"] = {lg: cmp_lp_files(f"{ref}/f16_f16_{lg}.txt", f"{dd}/f16_f16_{lg}.txt")
+                                                               for lg in ("en", "uk")}
+                save()
+                raise RuntimeError(f"nctx check FAILED (A3 point 1, Amendment E13L-A3): {meta['nctx_check']} - the E13-L grid of "
+                                   f"{name} is not started; see nctx_check.disambiguation_at_512 in meta.json")
+            done("nctx_check", ok=ok)
         step("grid")
         run_e13l_calls(key, d, gguf, meta, save)
         done("grid")
+        if "nctx_check" in meta:
+            # bonus, free of charge: the el f16/f16 of the check call repeats the main-tier el base at the same call n_ctx
+            tier_el = f"{d}/scores/e13l/{name}.{BACKEND}.q8_0/f16_f16_el.txt"
+            chk_el = f"{d}/validation/nctx_check/f16_f16_el.txt"
+            if os.path.exists(tier_el) and os.path.exists(chk_el):
+                a, b = lp_lines(tier_el), lp_lines(chk_el)
+                same = set(a) == set(b) and all(len(a[w]) == len(b[w]) for w in a)
+                mx = max((abs(p - q) for w in a for p, q in zip(a[w], b.get(w, []))), default=None) if same else None
+                meta["nctx_check"]["el_repeat_bit_identical"] = bool(same and mx == 0.0)
+                save()
         meta["finished"] = True
     except Exception:  # noqa: BLE001
         meta["error"] = traceback.format_exc()[-3000:]
@@ -612,7 +669,8 @@ def stage_pack():
 STAGES = dict(setup=stage_setup, own=stage_own, build=lambda: background("build", "bg_build"), poll=stage_poll, pack=stage_pack,
               dl=lambda: background(f"dl_{os.environ['MODEL']}", "bg_dl", MODEL=os.environ["MODEL"]),
               proc=lambda: background(f"proc_{os.environ['MODEL']}", "bg_proc", MODEL=os.environ["MODEL"]),
-              e13l=lambda: background(f"e13l_{os.environ['MODEL']}", "bg_e13l", MODEL=os.environ["MODEL"]), bg_e13l=lambda: run_e13l(os.environ["MODEL"]),
+              e13l=lambda: background(f"e13l_{os.environ['MODEL']}", "bg_e13l", MODEL=os.environ["MODEL"],
+                                       NCTX_CHECK=os.environ.get("NCTX_CHECK", "")), bg_e13l=lambda: run_e13l(os.environ["MODEL"]),
               bg_build=run_build, bg_dl=lambda: run_dl(os.environ["MODEL"]), bg_proc=lambda: run_proc(os.environ["MODEL"]))
 
 if __name__ == "__main__":
