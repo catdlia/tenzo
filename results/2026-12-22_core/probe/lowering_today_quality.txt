@@ -1,0 +1,6 @@
+bitlinear_elut x86 packed_fp=0 scalar_fp=9 gather_or_insert=0 malloc=1
+bitlinear_elut a72 packed_fp=0 scalar_fp=7 gather_or_insert=1 malloc=1
+matmul_q8 x86 packed_fp=0 scalar_fp=11 gather_or_insert=0 malloc=1
+matmul_q8 a72 packed_fp=8 scalar_fp=37 gather_or_insert=0 malloc=1
+rmsnorm x86 packed_fp=8 scalar_fp=25 gather_or_insert=0 malloc=3
+rmsnorm a72 packed_fp=4 scalar_fp=7 gather_or_insert=0 malloc=3

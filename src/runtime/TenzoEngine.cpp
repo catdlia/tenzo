@@ -1647,6 +1647,7 @@ TenzoEngineImpl::TenzoEngineImpl(const tenzo_config_t& cfg)
 }
 
 void TenzoEngineImpl::reset() {
+    kprof.reset();
     if (use_paged_kv) {
         paged_kv_cache.reset();
     } else {
@@ -1956,8 +1957,10 @@ void TenzoEngineImpl::forward_layer_raw(int layer_idx) {
     const bool dmp = dumper.enabled() && dumper.want(dpos, layer_idx);
 #define TENZO_DUMP(name, buf, n) do { if (dmp) dumper.dump(name, layer_idx, dpos, (buf).data(), (n)); } while (0)
 
+    kprof.start();
     // 1. Pre-RMSNorm
     rms_norm_raw(buf_x.data(), lw.in_norm_ptr, buf_norm_x.data(), h_dim);
+    kprof.mark(KernelProf::RMSNORM);
     TENZO_DUMP("input_norm", buf_norm_x, h_dim);
 
     if (use_i2s) {
@@ -2081,6 +2084,7 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
 #define TENZO_DUMP(name, buf, n) do { if (dmp) dumper.dump(name, layer_idx, dpos, (buf).data(), (n)); } while (0)
     int32_t sq = 0;
     const float inv = quantize_act_i8(buf_norm_x.data(), h_dim, qa, sq);
+    kprof.mark(KernelProf::ACT_QUANT);
     const int q_blocks = q_dim / 64, kv_blocks = kv_dim / 64, total_qkv = q_blocks + 2 * kv_blocks;
     #pragma omp parallel for schedule(dynamic, 4)
     for (int b = 0; b < total_qkv; ++b) {
@@ -2093,6 +2097,7 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
             gemv_i2s_rows(lw.v_i2.data(), int64_t(b - q_blocks - kv_blocks) * 64, 64, h_dim, qa, sq, inv * lw.v_scale,
                           buf_v.data() + (b - q_blocks - kv_blocks) * 64);
     }
+    kprof.mark(KernelProf::GEMV_QKV);
     TENZO_DUMP("q", buf_q, q_dim);
     TENZO_DUMP("k", buf_k, kv_dim);
     TENZO_DUMP("v", buf_v, kv_dim);
@@ -2102,27 +2107,34 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
     } else {
         kv_cache.forward_attention_raw(layer_idx, buf_q.data(), buf_k.data(), buf_v.data(), buf_attn_out.data());
     }
+    kprof.mark(KernelProf::ATTENTION);
     TENZO_DUMP("q_rope", buf_q, q_dim);
     TENZO_DUMP("k_rope", buf_k, kv_dim);
     TENZO_DUMP("attn_out", buf_attn_out, q_dim);
 
     rms_norm_raw(buf_attn_out.data(), lw.attn_sub_norm_ptr, buf_attn_sub.data(), q_dim);
+    kprof.mark(KernelProf::RMSNORM);
     TENZO_DUMP("attn_sub_norm", buf_attn_sub, q_dim);
 
     const float inv_o = quantize_act_i8(buf_attn_sub.data(), q_dim, qa, sq);
+    kprof.mark(KernelProf::ACT_QUANT);
     #pragma omp parallel for schedule(dynamic, 4)
     for (int b = 0; b < h_dim / 64; ++b)
         gemv_i2s_rows(lw.out_i2.data(), int64_t(b) * 64, 64, q_dim, qa, sq, inv_o * lw.out_scale, buf_out.data() + b * 64);
+    kprof.mark(KernelProf::GEMV_OUT);
     TENZO_DUMP("o_proj", buf_out, h_dim);
 
     #pragma omp simd
     for (int i = 0; i < h_dim; ++i) buf_h1[i] = buf_x[i] + buf_out[i];
+    kprof.mark(KernelProf::ELEMENTWISE);
     TENZO_DUMP("resid_attn", buf_h1, h_dim);
 
     if (!lw.gate_i2.empty() && !lw.up_i2.empty() && !lw.down_i2.empty()) {
         rms_norm_raw(buf_h1.data(), lw.post_norm_ptr, buf_post_norm.data(), h_dim);
+        kprof.mark(KernelProf::RMSNORM);
         TENZO_DUMP("post_attn_norm", buf_post_norm, h_dim);
         const float inv_m = quantize_act_i8(buf_post_norm.data(), h_dim, qa, sq);
+        kprof.mark(KernelProf::ACT_QUANT);
         const int ffn_blocks = ffn_dim / 64;
         #pragma omp parallel for schedule(dynamic, 8)
         for (int b = 0; b < 2 * ffn_blocks; ++b) {
@@ -2132,6 +2144,7 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
                 gemv_i2s_rows(lw.up_i2.data(), int64_t(b - ffn_blocks) * 64, 64, h_dim, qa, sq, inv_m * lw.up_scale,
                               buf_up.data() + (b - ffn_blocks) * 64);
         }
+        kprof.mark(KernelProf::GEMV_FFN);
         TENZO_DUMP("gate", buf_gate, ffn_dim);
         TENZO_DUMP("up", buf_up, ffn_dim);
         #pragma omp simd
@@ -2139,16 +2152,21 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
             float r = std::max(0.0f, buf_gate[i]);
             buf_act[i] = (r * r) * buf_up[i];
         }
+        kprof.mark(KernelProf::ELEMENTWISE);
         TENZO_DUMP("act", buf_act, ffn_dim);
         rms_norm_raw(buf_act.data(), lw.ffn_sub_norm_ptr, buf_ffn_norm.data(), ffn_dim);
+        kprof.mark(KernelProf::RMSNORM);
         TENZO_DUMP("ffn_sub_norm", buf_ffn_norm, ffn_dim);
         const float inv_d = quantize_act_i8(buf_ffn_norm.data(), ffn_dim, qa, sq);
+        kprof.mark(KernelProf::ACT_QUANT);
         #pragma omp parallel for schedule(dynamic, 4)
         for (int b = 0; b < h_dim / 64; ++b)
             gemv_i2s_rows(lw.down_i2.data(), int64_t(b) * 64, 64, ffn_dim, qa, sq, inv_d * lw.down_scale, buf_down.data() + b * 64);
+        kprof.mark(KernelProf::GEMV_DOWN);
         TENZO_DUMP("down", buf_down, h_dim);
         #pragma omp simd
         for (int i = 0; i < h_dim; ++i) buf_x[i] = buf_h1[i] + buf_down[i];
+        kprof.mark(KernelProf::ELEMENTWISE);
     } else {
         std::memcpy(buf_x.data(), buf_h1.data(), h_dim * sizeof(float));
     }
@@ -2471,15 +2489,23 @@ int TenzoEngineImpl::generate_step(
     const int* past_tokens,
     int past_tokens_len
 ) {
+    kprof.phase(1);
+    kprof.start();
     embedding_lookup(cur_token);
+    kprof.mark(KernelProf::EMBED);
     forward_layers_hetero();
     if (use_paged_kv) {
         paged_kv_cache.increment_seq_len(1);
     } else {
         kv_cache.increment_seq_len(1);
     }
+    kprof.start();
     compute_logits();
-    return sample_top_k_top_p(params, past_tokens, past_tokens_len);
+    kprof.mark(KernelProf::LM_HEAD);
+    const int next = sample_top_k_top_p(params, past_tokens, past_tokens_len);
+    kprof.mark(KernelProf::SAMPLER);
+    kprof.phase(0);
+    return next;
 }
 
 void TenzoEngineImpl::forward_logits(int token_id, float* out_logits) {

@@ -272,6 +272,30 @@ if(TENZO_HAS_MLIR_COMPILER)
     target_compile_options(tenzo-cli PRIVATE ${TENZO_RUNTIME_FLAGS} -UNDEBUG)
     set_source_files_properties(src/tests/AuditJITTest.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only;-fno-fast-math")
 
+    # Ahead-of-time kernel compiler (build-time tool, links the LLVM/MLIR dylibs; nothing of it goes into the runtime).
+    add_executable(tenzo-kernelc
+            src/tools/tenzo_kernelc.cpp
+            src/tools/LoweringProbe.cpp
+            src/dialect/TenzoDialect.cpp
+            src/context/TenzoContext.cpp
+            src/context/HardwareProfile.cpp
+            src/context/X86HardwareProfile.cpp
+            src/context/ARMHardwareProfile.cpp
+            src/passes/LinalgLowering.cpp
+            src/passes/Bufferization.cpp
+            src/passes/LLVMLowering.cpp
+            src/passes/ExplicitMicroKernelPass.cpp
+            src/passes/PackingPass.cpp
+            src/passes/MacroKernelPass.cpp
+    )
+    add_dependencies(tenzo-kernelc TenzoOpsIncGen)
+    target_link_libraries(tenzo-kernelc PRIVATE MLIR LLVM)
+    # not a runtime target: cheap flags keep the build under ~1.5 GB per compiler process
+    target_compile_options(tenzo-kernelc PRIVATE -O1 -g0 -fno-fast-math)
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+        target_compile_options(tenzo-kernelc PRIVATE -mavx2 -mfma) # ExplicitMicroKernelPass.cpp includes <immintrin.h>
+    endif()
+
     add_executable(micro_bench
         src/tests/IsolatedMicroKernel.cpp
     )

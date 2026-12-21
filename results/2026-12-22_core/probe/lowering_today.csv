@@ -1,0 +1,21 @@
+file,pipeline,triple,cpu,stage_reached,detail
+add.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+add.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+attention.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+attention.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+bitlinear_elut.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+bitlinear_elut.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+bitlinear_tl1.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+bitlinear_tl1.mlir,linalg,aarch64-linux-gnu,cortex-a72,codegen,IR calls foreign intrinsic llvm.x86.avx2.pshuf.b
+matmul_q8.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+matmul_q8.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+mul.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+mul.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+quantize_int8.mlir,linalg,x86_64-linux-gnu,haswell,tenzo-pass,'arith.addf' op operand #0 must be floating-point-like  but got 'i8'
+quantize_int8.mlir,linalg,aarch64-linux-gnu,cortex-a72,tenzo-pass,'arith.addf' op operand #0 must be floating-point-like  but got 'i8'
+relu2.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+relu2.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+rmsnorm.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+rmsnorm.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
+rope.mlir,linalg,x86_64-linux-gnu,haswell,asm,
+rope.mlir,linalg,aarch64-linux-gnu,cortex-a72,asm,
