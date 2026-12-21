@@ -5,7 +5,7 @@
     python3 scripts/recompute_claims.py --render   # only refill claims_v2.md from the existing numbers_v2.json
     python3 scripts/recompute_claims.py --check    # recompute, compare with the committed files, exit 1 on any difference
 
-Inputs are read with `git cat-file` at the pinned commits in SRC (no checkout, no branch names). Needs numpy only. No analyze_*.py of the project is imported.
+Inputs are read with `git cat-file` at the pinned commits in SRC (no checkout, no branch names). Needs numpy only. In a fresh clone run `git fetch origin` first. No analyze_*.py of the project is imported.
 Definitions and the choices made before the stratified numbers existed: results/paper/AUDIT_PROTOCOL.md.
 """
 from __future__ import annotations
@@ -578,6 +578,44 @@ def block6b_mean():
             cc = [(m, a[k] - b[k], a[k + "_b"] - b[k + "_b"]) for m in ms if find(m, "off") for a, b in [(ec(find(m, "on"), cfg), ec(find(m, "off"), cfg))]]
             over_models(f"mean.d.{cfg}.{k}", cc, "pp (on - off)")
             over_models(f"mean.d.{cfg}.{k}.family", cc, "pp (on - off)", fam=True)
+    # registered P3 and P4: R(V quantized harder) - R(K quantized harder) > 0; confirmed if the interval is above 0, refuted if below
+    for rule, v, k_ in (("p3", "f16_q4_0", "q4_0_f16"), ("p4", "q8_0_q4_0", "q4_0_q8_0")):
+        for rot in ("on", "off"):
+            verdict, cc = {}, []
+            for m in MODELS_ON:
+                a, b = ec(find(m, rot), v), ec(find(m, rot), k_)
+                if a is None or b is None:
+                    continue
+                d = a["R_b"] - b["R_b"]
+                lo, hi = ci(d)
+                put(f"{rule}.{rot}.{m}", a["R"] - b["R"], d, unit="pp, V minus K")
+                if m != "qwen2.5-7b":
+                    verdict[m] = "confirmed" if lo > 0 else "refuted" if hi < 0 else "inconclusive"
+                    if not m.startswith("qwen2.5"):
+                        cc.append((m, a["R"] - b["R"], d))
+            put(f"{rule}.{rot}", {x: [m for m, y in verdict.items() if y == x] for x in ("confirmed", "inconclusive", "refuted")}, n=len(verdict), **{f"n_{x}": sum(y == x for y in verdict.values()) for x in ("confirmed", "inconclusive", "refuted")})
+            over_models(f"mean.{rule}.{rot}", cc, "pp, V minus K")
+            over_models(f"mean.{rule}.{rot}.family", cc, "pp, V minus K", fam=True)
+
+
+def v2_status():
+    """status of the reference check of every counted model, as recorded by the project; OLMo-2-1B: the registered V2-lite rule, computed here"""
+    st = {}
+    for src, path in (("realkv", f"{RK}/table_realkv.csv"), ("survey", f"{SV}/table_survey.csv"), ("colab", f"{CL}/table_realkv.csv")):
+        for r in csv.DictReader(io.StringIO(G.read(src, path).decode())):
+            if r["wtype"] == "q8_0" and (r["model"] in MODELS_ON):
+                st.setdefault(r["model"], set()).add(f"{r['v2_status']} ({r['backend']})")
+    q = {}
+    for lg in ("en", "uk"):
+        a, b = score("ggml", f"{GB}/engine_olmo2/olmo-2-1b.cpu.q8_0/f16_f16_{lg}.txt"), score("ggml", f"{GB}/sim/olmo-2-1b.cpu.fp32/ggml_f16_f16_{lg}.txt")
+        q[lg] = float(a["nll"][:4].sum() / b["nll"][:4].sum())
+    st["olmo-2-1b"] = {f"{'passed' if all(.99 <= x <= 1.01 for x in q.values()) else 'failed'} (V2-lite, computed here)"}
+    put("v2.status", {m: sorted(v) for m, v in st.items()}, n=len(st), olmo_ratio=q, not_passed=sorted(m for m, v in st.items() if not any(x.startswith("passed") for x in v)))
+
+
+def block6c():
+    block6b_mean()
+    v2_status()
 
 
 def block7_downstream():
@@ -642,6 +680,14 @@ def block7_downstream():
     for m, base in (("bitnet", "fp32"), ("eurollm", "fp")):
         c = {lg: cell("a2", f"{H2}/{m}", base, "S3_s4r32", lg) for lg in "uk bg pl cs de fr es hu el fi".split()}
         put(f"tern.legacy.{CLUSTER[m]}.flores11.R", [round(min(x["R"] for x in c.values()), 4), round(max(x["R"] for x in c.values()), 4)], n=len(c), ci_above0=sum(ci(x["R_b"])[0] > 0 for x in c.values()), per_lang={k: [round(x["R"], 3), *[round(q, 3) for q in ci(x["R_b"])]] for k, x in c.items()})
+    # BitNet, flores11: one English window carries most of rel_EN; the ten R again without it
+    c = {lg: cell("a2", f"{H2}/bitnet", "fp32", "S3_s4r32", lg) for lg in "uk bg pl cs de fr es hu el fi".split()}
+    w = int(np.argmax(np.abs(c["uk"]["D_en"])))
+    keep = np.arange(c["uk"]["N"]) != w
+    rel = lambda D, B: (100 * D[keep].sum() / B[keep].sum(), 100 * bs(D[keep]) / bs(B[keep]))  # noqa: E731
+    en = rel(c["uk"]["D_en"], c["uk"]["B_en"])
+    res = {lg: (lambda q: [q[0] - en[0], *ci(q[1] - en[1])])(rel(x["D_l"], x["B_l"])) for lg, x in c.items()}
+    put("tern.legacy.bitnet-2b.flores11.without_window", [min(r[0] for r in res.values()), max(r[0] for r in res.values())], n=len(res), window=w, d_nll=float(c["uk"]["D_en"][w]), rel_en_all=c["uk"]["rel_en"], rel_en_without=en[0], ci_above0=sum(r[1] > 0 for r in res.values()), per_lang=res)
     N4 = "results/2026-11-24-b_agent2/H4/scores"
     for m, base in (("bitnet", "fp32"), ("eurollm", "fp")):
         put_cell(f"tern.legacy.{CLUSTER[m]}.ntrex.S3_s4r32", cell("a2", f"{N4}/{m}", base, "S3_s4r32"))
@@ -739,7 +785,7 @@ def main():
         NUM.update(json.loads((OUT / "numbers_v2.json").read_text(encoding="utf-8"))["numbers"])
         (OUT / "claims_v2.md").write_text(render(), encoding="utf-8")
         return 0
-    blocks = [block34_grid, block5_corr, block6_rot, block6b_mean, block7_downstream, compare_tables, block2_bridge, block8_pi]
+    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi]
     files = {}
     with multiprocessing.get_context("fork").Pool(min(4, len(blocks))) as pool:  # the blocks share no state; each child opens its own git process
         for num, fail, seen in pool.imap(run_block, blocks, chunksize=1):
