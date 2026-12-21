@@ -1,0 +1,18 @@
+{
+ "model": "qwen2.5-0.5b",
+ "hf_repo": "Qwen/Qwen2.5-0.5B",
+ "hf_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+ "gguf_sha256": "f8b7dbeb3fe4bb8b181125edfcd2218840212d22f4030a216ae66aa3fa100d65",
+ "sha256": "f8b7dbeb3fe4bb8b181125edfcd2218840212d22f4030a216ae66aa3fa100d65",
+ "gguf_bytes": 531067680,
+ "n_tensors": 290,
+ "types": {
+  "Q8_0": 169,
+  "F32": 121
+ },
+ "tensor_signature_sha256": "c9429ca69e0736247a030e1f229b67b084c93c887af5e0a4ef7b6834d8c0546d",
+ "source_kernel_meta": "results/2026-12-19_ggmlbridge/e13_s/kernel_meta_e13_qwen05.json",
+ "files": {
+  "model.safetensors": 988097824
+ }
+}

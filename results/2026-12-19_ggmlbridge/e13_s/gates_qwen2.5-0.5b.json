@@ -1,0 +1,535 @@
+{
+ "plan_commit": "142bf18d18b323d0229a8af8cd1a6d3db34c7b92",
+ "v1": {
+  "en": "pass",
+  "de": "pass",
+  "uk": "pass",
+  "bg": "pass",
+  "pl": "pass",
+  "cs": "pass",
+  "tr": "pass",
+  "el": "pass"
+ },
+ "v2lite": {
+  "model": "qwen2.5-0.5b",
+  "checks": {
+   "a_ppl_en": {
+    "value": 24.45674952750078,
+    "bounds": [
+     3,
+     150
+    ],
+    "ok": true
+   },
+   "a_ppl_uk": {
+    "value": 15.772389200576537,
+    "bounds": [
+     2,
+     500
+    ],
+    "ok": true
+   },
+   "b_determinism": {
+    "per_lang": {
+     "en": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "ok": true
+     },
+     "uk": {
+      "byte_identical": true,
+      "pooled_ratio": 1.0,
+      "max_window_abs_dnll": 0.0,
+      "ok": true
+     }
+    },
+    "ok": true
+   },
+   "c_logs": {
+    "files": 24,
+    "fa_on": true,
+    "kvdev_ok": true,
+    "graph_splits_constant_within_invocation": true,
+    "ok": true
+   },
+   "d_gguf_audit": {
+    "ok": true,
+    "sha256": "f8b7dbeb3fe4bb8b181125edfcd2218840212d22f4030a216ae66aa3fa100d65",
+    "types": {
+     "Q8_0": 169,
+     "F32": 121
+    }
+   },
+   "e_hf_base": {
+    "per_lang": {
+     "en": {
+      "pooled_ratio_engine_over_hf": 1.0012489361140977,
+      "ok": true
+     },
+     "uk": {
+      "pooled_ratio_engine_over_hf": 1.0023293674052431,
+      "ok": true
+     }
+    },
+    "ok": true
+   }
+  },
+  "status": "pass"
+ },
+ "rotation_log_check": {
+  "on/main7": {
+   "ok": true,
+   "configs": 6,
+   "n_rot_k": [
+    0,
+    64
+   ],
+   "n_rot_v": [
+    0,
+    64
+   ],
+   "force_disabled_lines": 0,
+   "rotation_buffer_lines": 5
+  },
+  "on/el": {
+   "ok": true,
+   "configs": 6,
+   "n_rot_k": [
+    0,
+    64
+   ],
+   "n_rot_v": [
+    0,
+    64
+   ],
+   "force_disabled_lines": 0,
+   "rotation_buffer_lines": 5
+  },
+  "off/main7": {
+   "ok": true,
+   "configs": 6,
+   "n_rot_k": [
+    0
+   ],
+   "n_rot_v": [
+    0
+   ],
+   "force_disabled_lines": 6,
+   "rotation_buffer_lines": 0
+  },
+  "off/el": {
+   "ok": true,
+   "configs": 6,
+   "n_rot_k": [
+    0
+   ],
+   "n_rot_v": [
+    0
+   ],
+   "force_disabled_lines": 6,
+   "rotation_buffer_lines": 0
+  }
+ },
+ "base_f16_on_vs_off": {
+  "main7/en": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/de": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/uk": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/bg": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/pl": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/cs": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "main7/tr": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "el/en": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  },
+  "el/el": {
+   "byte_identical": true,
+   "pooled_ratio": 1.0,
+   "max_window_abs_dnll": 0.0,
+   "ok": true
+  }
+ },
+ "n_ctx_check": {
+  "on": {
+   "windows_0_7": {
+    "pooled_ratio_512_over_1280": 1.0,
+    "max_window_abs_dnll": 0.0,
+    "ok": true
+   },
+   "windows_all_32": {
+    "pooled_ratio_512_over_1280": 1.0,
+    "max_window_abs_dnll": 0.0,
+    "ok": true
+   }
+  },
+  "off": {
+   "windows_0_7": {
+    "pooled_ratio_512_over_1280": 1.0,
+    "max_window_abs_dnll": 0.0,
+    "ok": true
+   },
+   "windows_all_32": {
+    "pooled_ratio_512_over_1280": 1.0,
+    "max_window_abs_dnll": 0.0,
+    "ok": true
+   }
+  }
+ },
+ "kv_bytes": {
+  "rows": [
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "f16/f16",
+    "buffer_MiB": 6.0,
+    "formula_bytes_per_token": 12288.0,
+    "formula_buffer_MiB": 6.0,
+    "expected_buffer_MiB": 6.0,
+    "abs_diff_MiB": 0.0,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q8_0/q8_0",
+    "buffer_MiB": 3.21,
+    "formula_bytes_per_token": 6528.0,
+    "formula_buffer_MiB": 3.1875,
+    "expected_buffer_MiB": 3.2109375,
+    "abs_diff_MiB": 0.0009375000000000355,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q8_0/q4_0",
+    "buffer_MiB": 2.46,
+    "formula_bytes_per_token": 4992.0,
+    "formula_buffer_MiB": 2.4375,
+    "expected_buffer_MiB": 2.455078125,
+    "abs_diff_MiB": 0.0049218749999999645,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q4_0/f16",
+    "buffer_MiB": 3.85,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 3.84375,
+    "expected_buffer_MiB": 3.849609375,
+    "abs_diff_MiB": 0.0003906250000000888,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "f16/q4_0",
+    "buffer_MiB": 3.85,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 3.84375,
+    "expected_buffer_MiB": 3.849609375,
+    "abs_diff_MiB": 0.0003906250000000888,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q4_0/q4_0",
+    "buffer_MiB": 1.7,
+    "formula_bytes_per_token": 3456.0,
+    "formula_buffer_MiB": 1.6875,
+    "expected_buffer_MiB": 1.69921875,
+    "abs_diff_MiB": 0.0007812499999999556,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "f16/f16",
+    "buffer_MiB": 15.0,
+    "formula_bytes_per_token": 12288.0,
+    "formula_buffer_MiB": 15.0,
+    "expected_buffer_MiB": 15.0,
+    "abs_diff_MiB": 0.0,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q8_0/q8_0",
+    "buffer_MiB": 7.99,
+    "formula_bytes_per_token": 6528.0,
+    "formula_buffer_MiB": 7.96875,
+    "expected_buffer_MiB": 7.9921875,
+    "abs_diff_MiB": 0.002187499999999787,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q8_0/q4_0",
+    "buffer_MiB": 6.11,
+    "formula_bytes_per_token": 4992.0,
+    "formula_buffer_MiB": 6.09375,
+    "expected_buffer_MiB": 6.111328125,
+    "abs_diff_MiB": 0.0013281249999996803,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q4_0/f16",
+    "buffer_MiB": 9.62,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 9.609375,
+    "expected_buffer_MiB": 9.615234375,
+    "abs_diff_MiB": 0.004765624999999218,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "f16/q4_0",
+    "buffer_MiB": 9.62,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 9.609375,
+    "expected_buffer_MiB": 9.615234375,
+    "abs_diff_MiB": 0.004765624999999218,
+    "ok": true
+   },
+   {
+    "rot": "on",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q4_0/q4_0",
+    "buffer_MiB": 4.23,
+    "formula_bytes_per_token": 3456.0,
+    "formula_buffer_MiB": 4.21875,
+    "expected_buffer_MiB": 4.23046875,
+    "abs_diff_MiB": 0.0004687499999995737,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "f16/f16",
+    "buffer_MiB": 6.0,
+    "formula_bytes_per_token": 12288.0,
+    "formula_buffer_MiB": 6.0,
+    "expected_buffer_MiB": 6.0,
+    "abs_diff_MiB": 0.0,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q8_0/q8_0",
+    "buffer_MiB": 3.21,
+    "formula_bytes_per_token": 6528.0,
+    "formula_buffer_MiB": 3.1875,
+    "expected_buffer_MiB": 3.2109375,
+    "abs_diff_MiB": 0.0009375000000000355,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q8_0/q4_0",
+    "buffer_MiB": 2.46,
+    "formula_bytes_per_token": 4992.0,
+    "formula_buffer_MiB": 2.4375,
+    "expected_buffer_MiB": 2.455078125,
+    "abs_diff_MiB": 0.0049218749999999645,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q4_0/f16",
+    "buffer_MiB": 3.85,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 3.84375,
+    "expected_buffer_MiB": 3.849609375,
+    "abs_diff_MiB": 0.0003906250000000888,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "f16/q4_0",
+    "buffer_MiB": 3.85,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 3.84375,
+    "expected_buffer_MiB": 3.849609375,
+    "abs_diff_MiB": 0.0003906250000000888,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "main7",
+    "file": "run.log",
+    "n_ctx": 512,
+    "config": "q4_0/q4_0",
+    "buffer_MiB": 1.7,
+    "formula_bytes_per_token": 3456.0,
+    "formula_buffer_MiB": 1.6875,
+    "expected_buffer_MiB": 1.69921875,
+    "abs_diff_MiB": 0.0007812499999999556,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "f16/f16",
+    "buffer_MiB": 15.0,
+    "formula_bytes_per_token": 12288.0,
+    "formula_buffer_MiB": 15.0,
+    "expected_buffer_MiB": 15.0,
+    "abs_diff_MiB": 0.0,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q8_0/q8_0",
+    "buffer_MiB": 7.99,
+    "formula_bytes_per_token": 6528.0,
+    "formula_buffer_MiB": 7.96875,
+    "expected_buffer_MiB": 7.9921875,
+    "abs_diff_MiB": 0.002187499999999787,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q8_0/q4_0",
+    "buffer_MiB": 6.11,
+    "formula_bytes_per_token": 4992.0,
+    "formula_buffer_MiB": 6.09375,
+    "expected_buffer_MiB": 6.111328125,
+    "abs_diff_MiB": 0.0013281249999996803,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q4_0/f16",
+    "buffer_MiB": 9.62,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 9.609375,
+    "expected_buffer_MiB": 9.615234375,
+    "abs_diff_MiB": 0.004765624999999218,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "f16/q4_0",
+    "buffer_MiB": 9.62,
+    "formula_bytes_per_token": 7872.0,
+    "formula_buffer_MiB": 9.609375,
+    "expected_buffer_MiB": 9.615234375,
+    "abs_diff_MiB": 0.004765624999999218,
+    "ok": true
+   },
+   {
+    "rot": "off",
+    "group": "el",
+    "file": "run.log",
+    "n_ctx": 1280,
+    "config": "q4_0/q4_0",
+    "buffer_MiB": 4.23,
+    "formula_bytes_per_token": 3456.0,
+    "formula_buffer_MiB": 4.21875,
+    "expected_buffer_MiB": 4.23046875,
+    "abs_diff_MiB": 0.0004687499999995737,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ "absent_rows": [],
+ "rows": 88
+}
