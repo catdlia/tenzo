@@ -34,9 +34,12 @@ PLAN_COMMIT = "142bf18d18b323d0229a8af8cd1a6d3db34c7b92"
 COLS = ["source", "model", "hf_repo", "hf_revision", "weights", "device", "engine_commit", "rot", "K", "V", "lang", "n_windows", "n_tokens", "n_chars", "nll_base", "nll", "rel", "rel_lo",
         "rel_hi", "dnll_char", "dnll_char_lo", "dnll_char_hi", "R", "R_lo", "R_hi", "bytes_per_token", "v1", "v2lite", "n_ctx"]
 MODELS = {
-    "qwen2.5-0.5b": dict(repo="Qwen/Qwen2.5-0.5B", rev="060db6499f32faf8b98477b0a26969ef7d8b9987", backend="cpu", n_layer=24, n_kv=2, head_dim=64, ppl_en=(3, 150), ppl_uk=(2, 500)),
-    "qwen2.5-3b": dict(repo="Qwen/Qwen2.5-3B", rev="3aab1f1954e9cc14eb9509a215f9e5ca08227a9b", backend="cuda", n_layer=36, n_kv=2, head_dim=128, ppl_en=(3, 150), ppl_uk=(2, 500)),
+    "qwen2.5-0.5b": dict(repo="Qwen/Qwen2.5-0.5B", rev="060db6499f32faf8b98477b0a26969ef7d8b9987", backend="cuda", n_layer=24, n_kv=2, head_dim=64, ppl_en=(3, 150), ppl_uk=(2, 500),
+                         gpu="Tesla T4", kernel_meta="e13_s/kernel_meta_e13_qwen05.json"),
+    "qwen2.5-3b": dict(repo="Qwen/Qwen2.5-3B", rev="3aab1f1954e9cc14eb9509a215f9e5ca08227a9b", backend="cuda", n_layer=36, n_kv=2, head_dim=128, ppl_en=(3, 150), ppl_uk=(2, 500),
+                       gpu="Tesla T4", kernel_meta="e13_s/kernel_meta_e13_qwen3b.json"),
 }
+BLOCK_BYTES = {"q8_0": 34, "q5_1": 24, "q4_0": 18}  # ggml block of 32 elements; f16 is 2 bytes per element
 
 
 def cfg_name(c):
@@ -78,17 +81,111 @@ def read_logs(d: pathlib.Path) -> str:
     return "\n".join(p.read_text(errors="replace") for p in sorted(d.glob("run*.log")))
 
 
-def kv_bytes_check(m, base, rot):
-    """bytes per token of the formula against the KV buffer lines of the logs of one invocation (config order of the --kv list)"""
+def gpu_name(model):
+    """GPU model of the kernel session: from kernel_meta.json (written by nvidia-smi at kernel start), fallback of the model table"""
+    p = BR / MODELS[model]["kernel_meta"]
+    if p.exists():
+        g = json.loads(p.read_text()).get("gpus", [])
+        if g:
+            return g[0].split(",")[0].strip()
+    return MODELS[model].get("gpu")
+
+
+def dev_name(model, h):
+    if h.get("backend") == "cuda":
+        return f"cuda: {h.get('kvdev')} ({gpu_name(model)})"
+    cpu = (h.get("cpu") or "").split(" [")[0].strip()
+    return f"cpu: {cpu}" if cpu else f"{h.get('backend')}: {h.get('kvdev')}"
+
+
+def _row_size(t, ne):
+    return ne * 2 if t == "f16" else (ne // 32) * BLOCK_BYTES[t]
+
+
+def _cuda_tensor_bytes(ne0, kv_size, t):
+    """allocated size of one KV tensor on CUDA (ggml-cuda.cu:1430-1445: MATRIX_ROW_PADDING 512, 128-byte alignment)"""
+    size = _row_size(t, ne0) * kv_size
+    if t != "f16" and ne0 % 512 != 0:
+        size += _row_size(t, 512 - ne0 % 512)
+    return (size + 127) // 128 * 128
+
+
+def kv_bytes_check(model):
+    """B-A6 item 2: bytes per token (formula) against every KV buffer size line of the logs; CUDA padding of the pinned backend included"""
+    m, base = MODELS[model], BR / "e13_s" / f"{model}.{MODELS[model]['backend']}.q8_0"
+    ne0 = m["n_kv"] * m["head_dim"]
     out = []
-    for grp, kvlist in (("main7", None), ("el", None)):
-        txt = read_logs(base / rot / grp)
-        if not txt:
+    for rot in ("on", "off"):
+        for grp in ("main7", "el"):
+            d = base / rot / grp
+            if not d.exists():
+                continue
+            for p in sorted(d.glob("run*.log")):
+                txt = p.read_text(errors="replace")
+                mc = re.search(r"longest window \d+ ids, n_ctx (\d+)", txt) or re.search(r"n_ctx\s*=\s*(\d+)", txt)
+                if not mc:
+                    out.append(dict(file=str(p.relative_to(BR)), error="no n_ctx in log"))
+                    continue
+                nctx = int(mc.group(1))
+                buf, cfg = None, None
+                for line in txt.splitlines():
+                    mb = re.search(r"KV buffer size =\s+([\d.]+) MiB", line)
+                    if mb:
+                        buf = float(mb.group(1))
+                    mc2 = re.search(r"\[llamacpp_score\] (\S+/\S+) graph_splits", line)
+                    if mc2 and buf is not None:
+                        cfg = mc2.group(1)
+                        k, v = cfg.split("/")
+                        formula = m["n_layer"] * ne0 * (BITS[k] + BITS[v]) / 8
+                        padded = m["n_layer"] * (_cuda_tensor_bytes(ne0, nctx, k) + _cuda_tensor_bytes(ne0, nctx, v))
+                        exp_pad_mib = padded / 1048576 if m["backend"] == "cuda" else formula * nctx / 1048576
+                        out.append(dict(rot=rot, group=grp, file=p.name, n_ctx=nctx, config=cfg, buffer_MiB=buf,
+                                        formula_bytes_per_token=formula, formula_buffer_MiB=formula * nctx / 1048576,
+                                        expected_buffer_MiB=exp_pad_mib, abs_diff_MiB=abs(buf - exp_pad_mib), ok=bool(abs(buf - exp_pad_mib) <= 0.006)))
+                        buf = None
+    return out
+
+
+def n_ctx_check(model):
+    """B-A6 item 3 / E13 A3 item 1: EN f16/f16 at n_ctx 512 against 1280 (windows 0-7, and all 32 reported)"""
+    m, base = MODELS[model], BR / "e13_s" / f"{model}.{MODELS[model]['backend']}.q8_0"
+    out = {}
+    for rot in ("on", "off"):
+        a = base / rot / "main7" / "f16_f16_en.txt"
+        b = base / rot / "el" / "f16_f16_en.txt"
+        if not (a.exists() and b.exists()):
+            out[rot] = None
             continue
-        n_ctx = int(re.search(r"n_ctx (\d+)", txt).group(1)) if re.search(r"n_ctx (\d+)", txt) else None
-        bufs = [float(x) for x in re.findall(r"KV buffer size =\s+([\d.]+) MiB", txt)]
-        kinds = re.findall(r"type_k=(\w+) type_v=(\w+)", txt)
-        out.append(dict(group=grp, n_ctx=n_ctx, kv_buffer_MiB=bufs[: len(bufs)], note="compared in `kv_bytes_report` when the order of the configurations is known"))
+        sa, sb = M.read_scores(a), M.read_scores(b)
+        def ratio(k):
+            na = sum(-sa[w].sum() for w in range(k))
+            nb = sum(-sb[w].sum() for w in range(k))
+            return na / nb, max(abs(-sa[w].sum() + sb[w].sum()) for w in range(k))
+        r7, d7 = ratio(8)
+        r32, d32 = ratio(N)
+        out[rot] = dict(windows_0_7=dict(pooled_ratio_512_over_1280=r7, max_window_abs_dnll=d7, ok=bool(0.9999 <= r7 <= 1.0001)),
+                        windows_all_32=dict(pooled_ratio_512_over_1280=r32, max_window_abs_dnll=d32, ok=bool(0.9999 <= r32 <= 1.0001)))
+    return out
+
+
+def base_on_off_check(model):
+    """B-A5 G2 analogue for the two modes of the same kernel: f16/f16 on against off, all languages"""
+    m, base = MODELS[model], BR / "e13_s" / f"{model}.{MODELS[model]['backend']}.q8_0"
+    out = {}
+    for grp, langs in (("main7", MAIN7), ("el", ["en", "el"])):
+        for lg in langs:
+            a, b = base / "on" / grp / f"f16_f16_{lg}.txt", base / "off" / grp / f"f16_f16_{lg}.txt"
+            if not (a.exists() and b.exists()):
+                out[f"{grp}/{lg}"] = None
+                continue
+            sa, sb = M.read_scores(a), M.read_scores(b)
+            ident = all(np.array_equal(sa[w], sb[w]) for w in range(N))
+            na = np.array([-sa[w].sum() for w in range(N)])
+            nb = np.array([-sb[w].sum() for w in range(N)])
+            r = float(na.sum() / nb.sum())
+            mx = float(np.abs(na - nb).max())
+            out[f"{grp}/{lg}"] = dict(byte_identical=bool(ident), pooled_ratio=r, max_window_abs_dnll=mx,
+                                      ok=bool(ident or (0.999 <= r <= 1.001 and mx <= 0.01)))
     return out
 
 
@@ -164,7 +261,7 @@ def v2lite(model):
 
 
 def rotation_log_check(model):
-    """G4 of B-A5: the logs of every invocation show the rotation as it should be"""
+    """G4 of B-A5 / B-A7: the logs of every invocation show the rotation as it should be"""
     base = BR / "e13_s" / f"{model}.{MODELS[model]['backend']}.q8_0"
     out = {}
     for rot in ("on", "off"):
@@ -177,11 +274,12 @@ def rotation_log_check(model):
             nv = [int(x) for x in re.findall(r"n_rot_v = (\d+)", t)]
             dis = len(re.findall(r"attention rotation force disabled \(LLAMA_ATTN_ROT_DISABLE\)", t))
             buf = len(re.findall(r"rotation buffer", t))
+            nconf = len(re.findall(r"\[llamacpp_score\] \S+/\S+ graph_splits", t))
             if rot == "off":
-                ok = bool(nk) and all(x == 0 for x in nk) and all(x == 0 for x in nv) and dis >= 1 and buf == 0
+                ok = bool(nk) and len(nk) == len(nv) == dis == nconf and all(x == 0 for x in nk + nv) and buf == 0
             else:
-                ok = bool(nk) and any(x > 0 for x in nk) and dis == 0
-            out[f"{rot}/{grp}"] = dict(ok=ok, n_rot_k=sorted(set(nk)), n_rot_v=sorted(set(nv)), force_disabled_lines=dis, rotation_buffer_lines=buf)
+                ok = bool(nk) and len(nk) == len(nv) == nconf and any(x > 0 for x in nk) and dis == 0 and buf >= 1
+            out[f"{rot}/{grp}"] = dict(ok=bool(ok), configs=nconf, n_rot_k=sorted(set(nk)), n_rot_v=sorted(set(nv)), force_disabled_lines=dis, rotation_buffer_lines=buf)
     return out
 
 
@@ -207,7 +305,7 @@ def rows_for(model):
                     absent.append(f"{rot} {cfg_name(cfg)} {lang}")
                     continue
                 h = header(d / f"{cfg_name(cfg)}_{lang}.txt")
-                dev = f"{h.get('backend')}: " + (h.get("kvdev") if h.get("backend") == "cuda" else "") + (f" host {h.get('cpu', '').split(' [')[0]}" if h.get("cpu") else "")
+                dev = dev_name(model, h)
                 D, B = a["C"] - a["B"], a["B"]
                 rel_p, rel_b = 100 * D.sum() / B.sum(), 100 * D[idx].sum(1) / B[idx].sum(1)
                 De, Be = ae["C"] - ae["B"], ae["B"]
@@ -233,8 +331,21 @@ def main() -> int:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(rows)
-    (out / f"gates_{a.model}.json").write_text(json.dumps(dict(plan_commit=PLAN_COMMIT, v1=v1_status(a.model), v2lite=v2, rotation_log_check=rotation_log_check(a.model), absent_rows=absent, rows=len(rows)), indent=1) + "\n")
-    print(f"{a.model}: {len(rows)} rows, absent {len(absent)}, V2-lite {v2['status']}")
+    kvb = kv_bytes_check(a.model)
+    gates = dict(plan_commit=PLAN_COMMIT, v1=v1_status(a.model), v2lite=v2, rotation_log_check=rotation_log_check(a.model),
+                 base_f16_on_vs_off=base_on_off_check(a.model), n_ctx_check=n_ctx_check(a.model),
+                 kv_bytes=dict(rows=kvb, all_ok=all(x.get("ok") for x in kvb if "ok" in x)), absent_rows=absent, rows=len(rows))
+    (out / f"gates_{a.model}.json").write_text(json.dumps(gates, indent=1) + "\n")
+    # B-A6 item 5: the single file e13_s/e13_rows.csv, once both models have their per-model files
+    parts = [out / f"e13_rows_{m}.csv" for m in MODELS]
+    if all(p.exists() for p in parts):
+        with open(out / "e13_rows.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLS)
+            w.writeheader()
+            for p in parts:
+                with open(p, newline="", encoding="utf-8") as g:
+                    w.writerows(csv.DictReader(g))
+    print(f"{a.model}: {len(rows)} rows, absent {len(absent)}, V2-lite {v2['status']}, kv_bytes {gates['kv_bytes']['all_ok']}")
     return 0
 
 
