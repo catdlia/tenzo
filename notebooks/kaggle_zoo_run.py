@@ -83,8 +83,14 @@ smi = out("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"
 say("MODE:", CONFIG.get("mode", "cuda"), "| GPUs:", smi, "| disk /tmp:", out("sh", "-c", "df -h /tmp | tail -1"),
     "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
 assert smi, "no GPU in cuda mode"
-sh(["git", "clone", "-q", "--depth", "1", "--branch", CONFIG["llama_tag"], LLAMA, LL])
-assert out("git", "-C", LLAMA, "rev-parse", "HEAD") == CONFIG["llama_commit"], "llama.cpp is not the pinned commit"
+LLAMA_URL = "https://github.com/ggml-org/llama.cpp"
+sh(["git", "init", "-q", LLAMA])
+sh(["git", "-C", LLAMA, "remote", "add", "origin", LLAMA_URL])
+sh(["git", "-C", LLAMA, "fetch", "-q", "--depth", "1", "origin", CONFIG["llama_commit"]])
+sh(["git", "-C", LLAMA, "checkout", "-q", "FETCH_HEAD"])
+_llama_head = out("git", "-C", LLAMA, "rev-parse", "HEAD")
+say("llama.cpp HEAD", _llama_head, "want", CONFIG["llama_commit"])
+assert _llama_head == CONFIG["llama_commit"], f"llama.cpp is not the pinned commit: {_llama_head}"
 sh(["git", "clone", "-q", REPO, SRC])
 sh(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]])
 

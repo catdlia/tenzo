@@ -89,9 +89,8 @@ def main() -> int:
     out = pathlib.Path(a.out)
     reg = json.loads(REG.read_text(encoding="utf-8"))
     roles = set(a.roles.split(","))
-    slugs = [s for s, r in reg["models"].items() if r["role"] in roles and r.get("active", True) or (r["role"] == "large" and "large" in roles)]
+    slugs = [s for s, r in reg["models"].items() if r["role"] in roles]
     # keep the registry order
-    slugs = [s for s, r in reg["models"].items() if s in set(slugs)]
 
     meta53 = json.loads(T53_META.read_text(encoding="utf-8"))
     ranges = [(int(w["sent_start"]), int(w["sent_end"])) for w in meta53["windows"]]
