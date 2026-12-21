@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-bits-prec",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model olmo-2-1b --device cpu --threads 4 --regime legacy32 --stage flores --langs eng,ukr --max-windows 4 ",
+    "--model qwen3-0.6b --device cpu --threads 4 --regime legacy32 --stage flores --langs eng,ukr --max-windows 4 ",
+    "--model qwen3-0.6b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 4 "
+   ]
+  ]
+ }
+}

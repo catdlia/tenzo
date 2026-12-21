@@ -1,0 +1,18 @@
+{
+ "slug": "tenzo-bits-arch",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model gemma-2-2b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 2 --levels 4,16,64,256 ",
+    "--model gemma-3-1b-pt --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 2 --levels 4,16,64,256 ",
+    "--model smollm3-3b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 2 --levels 4,16,64,256 ",
+    "--model llama-3.2-3b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 2 --levels 4,16,64,256 "
+   ]
+  ]
+ }
+}

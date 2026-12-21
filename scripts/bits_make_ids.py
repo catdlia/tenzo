@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Token ids of the bits study: FLORES-32 (E13 A1 windows) and NTREX S1-V windows, 8 languages, every tokenizer group.
+
+    python -I scripts/bits_make_ids.py --tok GROUP_OR_CHECK=tokenizer.json ... --refs ~/tenzo-refs/datasets
+
+Windows are not chosen here: FLORES ranges come from T53 flores_windows_meta.json, NTREX texts from the S1-V text dump, whose per-window sha256 are checked against
+the committed s1v/meta.json. Existing committed ids (branch e13 / zoo) must be reproduced byte for byte; new groups use the same code. Raw text is never written.
+Gates (V1): decode(encode(x)) == x on every window; reproduction of the committed files; `check:` tokenizers give the ids of their group.
+"""
+import argparse
+import hashlib
+import json
+import pathlib
+import subprocess
+
+from tokenizers import Tokenizer
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "results/2026-12-22_bits/ids"
+E13 = "origin/claude/2026-12-20-e13:results/2026-12-20_e13"
+ZOO = "origin/agent2/2026-12-22-zoo:results/2026-12-22_zoo"
+CODES = dict(eng="eng_Latn", ukr="ukr_Cyrl", deu="deu_Latn", pol="pol_Latn", ces="ces_Latn", bul="bul_Cyrl", tur="tur_Latn", ell="ell_Grek")
+# group: (bos, committed FLORES stem, committed NTREX stem or None)
+GROUPS = {
+    "olmo2": (100257, f"{E13}/ids/flores32e13_olmo2", None),
+    "eurollm": (1, f"{E13}/ids/flores32e13_eurollm", f"{E13}/s1v/ids/ntrex_s1v_eurollm"),
+    "eurollm9": (1, None, None),  # the Instruct tokenizer has no prepended space: the first token of a window differs from the 1.7B group
+    "qwen": (151643, f"{E13}/ids/flores32e13_qwen", f"{E13}/s1v/ids/ntrex_s1v_qwen"),
+    "qwen_nobos": (None, f"{E13}/ids/flores32e13_qwen_nobos", f"{E13}/s1v/ids/ntrex_s1v_qwen_nobos"),
+    "llama3": (128000, f"{E13}/ids/flores32e13_llama3", f"{E13}/s1v/ids/ntrex_s1v_llama3"),
+    "gemma3": (2, f"{E13}/ids/flores32e13_gemma3", f"{E13}/s1v/ids/ntrex_s1v_gemma3"),
+    "gemma2": (2, f"{E13}/ids/flores32e13_gemma2", None),
+    "smollm3": (None, f"{ZOO}/ids/flores32zoo_smollm3-3b", None),
+}
+
+
+def git_show(spec):
+    return subprocess.run(["git", "-C", str(ROOT), "show", spec], check=True, capture_output=True).stdout
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def build(tok, bos, texts):
+    rows, ok = [], 0
+    for t in texts:
+        e = tok.encode(t, add_special_tokens=False).ids
+        ok += tok.decode(e, skip_special_tokens=False) == t
+        rows.append(" ".join(map(str, ([bos] if bos is not None else []) + list(e))))
+    return ("\n".join(rows) + "\n").encode(), ok
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tok", nargs="+", required=True, help="GROUP=path, or check:GROUP:NAME=path")
+    ap.add_argument("--refs", required=True)
+    a = ap.parse_args()
+    refs = pathlib.Path(a.refs)
+
+    m53 = json.loads((ROOT / "results/2026-11-24_agent2/H3/flores_windows_meta.json").read_text())
+    texts = {"flores": {}, "ntrex": {}}
+    for s, code in CODES.items():
+        lines = (refs / "flores200" / f"{code}.devtest")
+        texts["flores"][s] = lines.read_text(encoding="utf-8").splitlines() if lines.exists() else None
+    missing = [s for s, v in texts["flores"].items() if v is None]
+    if missing:
+        import tarfile
+        with tarfile.open(refs / "flores200" / "flores200_dataset.tar.gz") as tf:
+            for m in tf.getmembers():
+                for s in missing:
+                    if m.name.endswith(f"/devtest/{CODES[s]}.devtest"):
+                        texts["flores"][s] = tf.extractfile(m).read().decode("utf-8").splitlines()
+    for s in CODES:
+        ls = texts["flores"][s]
+        assert len(ls) == 1012, s
+        texts["flores"][s] = [" ".join(x.strip() for x in ls[w["sent_start"]:w["sent_end"]]) for w in m53["windows"]]
+    for i, w in enumerate(m53["windows"]):
+        assert sha(texts["flores"]["eng"][i].encode())[:16] == w["en_sha256_16"] and sha(texts["flores"]["ukr"][i].encode())[:16] == w["uk_sha256_16"], i
+    dump = json.loads((refs / "ntrex128" / "ntrex_s1v_windows_texts.json").read_text(encoding="utf-8"))
+    s1v = json.loads(git_show(f"{E13}/s1v/meta.json"))
+    for s in CODES:
+        texts["ntrex"][s] = [w["texts"][s] for w in dump["windows"]]
+        for t, w in zip(texts["ntrex"][s], s1v["windows"], strict=True):
+            assert sha(t.encode()) == w["langs"][s]["sha256"], (s, w["wid"])
+
+    meta = dict(source=dict(e13=E13, zoo=ZOO), words={c: {s: [len(t.split()) for t in ts] for s, ts in d.items()} for c, d in texts.items()}, groups={}, checks={})
+    OUT.mkdir(parents=True, exist_ok=True)
+    toks = dict(x.split("=", 1) for x in a.tok)
+    assert {k for k in toks if not k.startswith("check:")} == set(GROUPS), "every group needs a tokenizer"
+    bodies = {}
+    for g, (bos, fstem, nstem) in GROUPS.items():
+        raw = pathlib.Path(toks[g]).read_bytes()
+        tok = Tokenizer.from_str(raw.decode("utf-8"))
+        gm = meta["groups"][g] = dict(tokenizer_json_sha256=sha(raw), bos=bos, files={})
+        for corpus, stem in (("flores", fstem), ("ntrex", nstem)):
+            for s in CODES:
+                body, ok = build(tok, bos, texts[corpus][s])
+                assert ok == 32, f"decode not exact: {g} {corpus} {s} {ok}/32"
+                if stem:
+                    assert body == git_show(f"{stem}_{s}.ids"), f"committed ids not reproduced: {g} {corpus} {s}"
+                name = f"{corpus}_{g}_{s}.ids"
+                (OUT / name).write_bytes(body)
+                bodies[g, corpus, s] = body
+                n = [len(r.split()) for r in body.decode().splitlines()]
+                gm["files"][name] = dict(sha256=sha(body), tokens=sum(n), max_tokens=max(n), committed_before=bool(stem))
+    for k, p in toks.items():
+        if k.startswith("check:"):
+            _, g, name = k.split(":")
+            raw = pathlib.Path(p).read_bytes()
+            tok = Tokenizer.from_str(raw.decode("utf-8"))
+            for corpus in texts:
+                for s in CODES:
+                    assert build(tok, GROUPS[g][0], texts[corpus][s])[0] == bodies[g, corpus, s], (name, corpus, s)
+            meta["checks"][name] = dict(group=g, tokenizer_json_sha256=sha(raw), same_ids_all_files=True)
+    (OUT.parent / "ids_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    for g, gm in meta["groups"].items():
+        print(g, {k.split("_")[0] + "_" + k.rsplit("_", 1)[1][:3]: v["tokens"] for k, v in gm["files"].items()})
+    print("checks", list(meta["checks"]))
+
+
+if __name__ == "__main__":
+    main()

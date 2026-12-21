@@ -1,0 +1,1503 @@
+{
+ "source": {
+  "e13": "origin/claude/2026-12-20-e13:results/2026-12-20_e13",
+  "zoo": "origin/agent2/2026-12-22-zoo:results/2026-12-22_zoo"
+ },
+ "words": {
+  "flores": {
+   "eng": [
+    129,
+    124,
+    147,
+    132,
+    123,
+    137,
+    150,
+    162,
+    127,
+    144,
+    168,
+    147,
+    148,
+    136,
+    172,
+    138,
+    147,
+    152,
+    148,
+    160,
+    148,
+    153,
+    148,
+    164,
+    123,
+    135,
+    149,
+    154,
+    125,
+    158,
+    108,
+    139
+   ],
+   "ukr": [
+    120,
+    121,
+    128,
+    132,
+    113,
+    128,
+    127,
+    151,
+    114,
+    134,
+    144,
+    128,
+    132,
+    122,
+    139,
+    126,
+    120,
+    132,
+    139,
+    146,
+    122,
+    131,
+    127,
+    136,
+    116,
+    125,
+    131,
+    139,
+    118,
+    140,
+    108,
+    130
+   ],
+   "deu": [
+    135,
+    136,
+    150,
+    148,
+    133,
+    152,
+    154,
+    157,
+    127,
+    146,
+    174,
+    149,
+    146,
+    141,
+    175,
+    132,
+    139,
+    142,
+    153,
+    168,
+    153,
+    138,
+    155,
+    139,
+    130,
+    134,
+    147,
+    152,
+    122,
+    166,
+    118,
+    150
+   ],
+   "pol": [
+    123,
+    144,
+    135,
+    141,
+    119,
+    124,
+    130,
+    143,
+    120,
+    134,
+    142,
+    145,
+    129,
+    135,
+    140,
+    127,
+    119,
+    130,
+    117,
+    142,
+    127,
+    130,
+    131,
+    139,
+    119,
+    139,
+    139,
+    153,
+    106,
+    135,
+    107,
+    141
+   ],
+   "ces": [
+    118,
+    120,
+    136,
+    138,
+    115,
+    122,
+    127,
+    138,
+    105,
+    133,
+    148,
+    135,
+    126,
+    123,
+    145,
+    122,
+    126,
+    132,
+    137,
+    137,
+    121,
+    120,
+    133,
+    133,
+    118,
+    128,
+    136,
+    134,
+    109,
+    146,
+    99,
+    130
+   ],
+   "bul": [
+    141,
+    138,
+    157,
+    153,
+    127,
+    140,
+    138,
+    162,
+    125,
+    147,
+    171,
+    142,
+    146,
+    132,
+    156,
+    136,
+    136,
+    147,
+    154,
+    163,
+    141,
+    148,
+    139,
+    152,
+    118,
+    146,
+    146,
+    151,
+    117,
+    164,
+    114,
+    156
+   ],
+   "tur": [
+    98,
+    112,
+    125,
+    115,
+    116,
+    128,
+    120,
+    126,
+    89,
+    132,
+    137,
+    128,
+    121,
+    122,
+    129,
+    110,
+    106,
+    117,
+    118,
+    136,
+    113,
+    115,
+    117,
+    118,
+    100,
+    120,
+    124,
+    116,
+    98,
+    126,
+    90,
+    114
+   ],
+   "ell": [
+    137,
+    147,
+    168,
+    178,
+    142,
+    148,
+    166,
+    169,
+    137,
+    180,
+    173,
+    164,
+    170,
+    169,
+    174,
+    158,
+    152,
+    154,
+    158,
+    181,
+    155,
+    154,
+    151,
+    167,
+    140,
+    155,
+    165,
+    166,
+    156,
+    180,
+    125,
+    158
+   ]
+  },
+  "ntrex": {
+   "eng": [
+    179,
+    169,
+    170,
+    150,
+    144,
+    164,
+    160,
+    150,
+    158,
+    139,
+    147,
+    143,
+    145,
+    152,
+    135,
+    152,
+    170,
+    144,
+    152,
+    147,
+    167,
+    152,
+    155,
+    141,
+    145,
+    164,
+    174,
+    147,
+    146,
+    157,
+    160,
+    149
+   ],
+   "ukr": [
+    147,
+    146,
+    172,
+    138,
+    124,
+    151,
+    131,
+    126,
+    121,
+    134,
+    143,
+    146,
+    125,
+    141,
+    123,
+    133,
+    161,
+    128,
+    134,
+    122,
+    153,
+    129,
+    123,
+    134,
+    124,
+    160,
+    146,
+    140,
+    131,
+    152,
+    153,
+    149
+   ],
+   "deu": [
+    183,
+    180,
+    175,
+    151,
+    138,
+    164,
+    156,
+    151,
+    159,
+    153,
+    157,
+    158,
+    156,
+    148,
+    149,
+    155,
+    184,
+    142,
+    161,
+    140,
+    158,
+    159,
+    173,
+    150,
+    145,
+    177,
+    182,
+    142,
+    131,
+    156,
+    152,
+    152
+   ],
+   "pol": [
+    191,
+    163,
+    175,
+    138,
+    148,
+    149,
+    131,
+    139,
+    130,
+    134,
+    149,
+    162,
+    135,
+    135,
+    140,
+    140,
+    158,
+    126,
+    143,
+    127,
+    140,
+    118,
+    148,
+    136,
+    130,
+    199,
+    164,
+    149,
+    123,
+    148,
+    140,
+    141
+   ],
+   "ces": [
+    169,
+    154,
+    163,
+    134,
+    136,
+    130,
+    138,
+    133,
+    131,
+    126,
+    139,
+    139,
+    134,
+    136,
+    133,
+    125,
+    153,
+    122,
+    132,
+    113,
+    137,
+    131,
+    131,
+    131,
+    122,
+    163,
+    160,
+    135,
+    127,
+    142,
+    139,
+    137
+   ],
+   "bul": [
+    202,
+    168,
+    190,
+    162,
+    159,
+    150,
+    172,
+    152,
+    146,
+    154,
+    172,
+    173,
+    148,
+    172,
+    146,
+    148,
+    169,
+    140,
+    145,
+    148,
+    168,
+    160,
+    165,
+    168,
+    148,
+    186,
+    184,
+    170,
+    139,
+    166,
+    163,
+    163
+   ],
+   "tur": [
+    150,
+    132,
+    135,
+    120,
+    112,
+    106,
+    138,
+    124,
+    128,
+    121,
+    138,
+    127,
+    120,
+    120,
+    118,
+    121,
+    143,
+    110,
+    115,
+    115,
+    112,
+    103,
+    129,
+    115,
+    140,
+    163,
+    151,
+    128,
+    123,
+    134,
+    123,
+    138
+   ],
+   "ell": [
+    215,
+    176,
+    197,
+    171,
+    159,
+    162,
+    176,
+    161,
+    158,
+    174,
+    188,
+    183,
+    167,
+    160,
+    170,
+    166,
+    167,
+    157,
+    169,
+    153,
+    166,
+    152,
+    172,
+    177,
+    161,
+    207,
+    188,
+    173,
+    142,
+    184,
+    183,
+    150
+   ]
+  }
+ },
+ "groups": {
+  "olmo2": {
+   "tokenizer_json_sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+   "bos": 100257,
+   "files": {
+    "flores_olmo2_eng.ids": {
+     "sha256": "fac3064025d7b018e0b8190d002b938056dc4cec50362abd3371f99763888f8e",
+     "tokens": 5847,
+     "max_tokens": 229,
+     "committed_before": true
+    },
+    "flores_olmo2_ukr.ids": {
+     "sha256": "429eb80a865186d03f86f2e7084337edef336efd43e0376d0a6977117981d42a",
+     "tokens": 17546,
+     "max_tokens": 608,
+     "committed_before": true
+    },
+    "flores_olmo2_deu.ids": {
+     "sha256": "d0f7a4167b2fed97b7353cc8d34cd19f1070a33bc0d5aa8fdd95c94ec73ef2c9",
+     "tokens": 9309,
+     "max_tokens": 335,
+     "committed_before": true
+    },
+    "flores_olmo2_pol.ids": {
+     "sha256": "5a7234fba194a6af01e23e72738c3e0f352194673922588cf67f2aa0ec7493b8",
+     "tokens": 11230,
+     "max_tokens": 402,
+     "committed_before": true
+    },
+    "flores_olmo2_ces.ids": {
+     "sha256": "679bc144a6493c3648ea53cbe2c645c0f1f2652c04af19f15a2e6b253f1d9900",
+     "tokens": 11927,
+     "max_tokens": 429,
+     "committed_before": true
+    },
+    "flores_olmo2_bul.ids": {
+     "sha256": "95e51db35d6d4551f7e5ab4002167e558154bd70d3c1bf182e11cf027ae90af3",
+     "tokens": 15579,
+     "max_tokens": 568,
+     "committed_before": true
+    },
+    "flores_olmo2_tur.ids": {
+     "sha256": "5571a8da237e3d5d91103fa79d446300c8c4ba796f2e12e32b515f24dbd16c4a",
+     "tokens": 11121,
+     "max_tokens": 408,
+     "committed_before": true
+    },
+    "flores_olmo2_ell.ids": {
+     "sha256": "6b5bdb8fba18eb302065a1cb7ee6bd2f763645305aab821e36f0416444fe3251",
+     "tokens": 29778,
+     "max_tokens": 1059,
+     "committed_before": true
+    },
+    "ntrex_olmo2_eng.ids": {
+     "sha256": "17d57c721d3a97b17808dc4320857dc594c69136598cca3215e7057cf6d29a78",
+     "tokens": 6230,
+     "max_tokens": 224,
+     "committed_before": false
+    },
+    "ntrex_olmo2_ukr.ids": {
+     "sha256": "eb88e4ad174d4ff0ab74e7b381d0617be8a9e09417ef1f02ad408f394e40752b",
+     "tokens": 18596,
+     "max_tokens": 716,
+     "committed_before": false
+    },
+    "ntrex_olmo2_deu.ids": {
+     "sha256": "4d507d3a96c7149f093a19b9a6efd75b8a35b350084fff6fd407569fd24036fa",
+     "tokens": 9672,
+     "max_tokens": 409,
+     "committed_before": false
+    },
+    "ntrex_olmo2_pol.ids": {
+     "sha256": "3bfd32e2c9b8bd2e19e4fb3d41a1f6fa54778a2e23d834785efb26b433d2b0db",
+     "tokens": 13059,
+     "max_tokens": 566,
+     "committed_before": false
+    },
+    "ntrex_olmo2_ces.ids": {
+     "sha256": "5b168b6f8e7d9846ebdde80a463a4543764205e7eb4c1a529775eaecbd898bff",
+     "tokens": 12733,
+     "max_tokens": 511,
+     "committed_before": false
+    },
+    "ntrex_olmo2_bul.ids": {
+     "sha256": "1ff7a95764499332fd82217b6b2b4daf23e8007bad1a5ee129ad526490b907e1",
+     "tokens": 17255,
+     "max_tokens": 657,
+     "committed_before": false
+    },
+    "ntrex_olmo2_tur.ids": {
+     "sha256": "a1d913bb0b81f18cd3c4837023d56c072e7849bfec43429729134f2809648862",
+     "tokens": 11784,
+     "max_tokens": 449,
+     "committed_before": false
+    },
+    "ntrex_olmo2_ell.ids": {
+     "sha256": "d2c041fa81a302a4060fa83bc4f0e3b25a992a6c425a4938b571773a12d61925",
+     "tokens": 31308,
+     "max_tokens": 1234,
+     "committed_before": false
+    }
+   }
+  },
+  "eurollm": {
+   "tokenizer_json_sha256": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+   "bos": 1,
+   "files": {
+    "flores_eurollm_eng.ids": {
+     "sha256": "de7a14ea0e683f86e68238c558a2d29201f5036929ee17567cc031cd7c78d998",
+     "tokens": 6331,
+     "max_tokens": 261,
+     "committed_before": true
+    },
+    "flores_eurollm_ukr.ids": {
+     "sha256": "2c6f9e46d50a7fab69f0c77494023452784f4de91b4d7d1fa520788a444f3359",
+     "tokens": 9329,
+     "max_tokens": 344,
+     "committed_before": true
+    },
+    "flores_eurollm_deu.ids": {
+     "sha256": "638b6fe2865425460975f2ff2965d2116ad6296eb07ba9b055066f7dd1066bb0",
+     "tokens": 7817,
+     "max_tokens": 297,
+     "committed_before": true
+    },
+    "flores_eurollm_pol.ids": {
+     "sha256": "3b109f67a655e5ef6aefbf81c711927bd39df978739897c4c7b3dca59ba112b9",
+     "tokens": 7834,
+     "max_tokens": 308,
+     "committed_before": true
+    },
+    "flores_eurollm_ces.ids": {
+     "sha256": "7b75b7f1d317cd37d87ccb2a5687b53b292c92306d41e47182ee238183a5fe64",
+     "tokens": 8405,
+     "max_tokens": 312,
+     "committed_before": true
+    },
+    "flores_eurollm_bul.ids": {
+     "sha256": "2b3a5c7b81ae361b59dad816287d10f7aeec56e0c00f260c148d779fe5d9a423",
+     "tokens": 8974,
+     "max_tokens": 339,
+     "committed_before": true
+    },
+    "flores_eurollm_tur.ids": {
+     "sha256": "ca6f497d6987104ca2a05e195e85f4043e513f5e1c34e5ee549822d5a7367df1",
+     "tokens": 8099,
+     "max_tokens": 321,
+     "committed_before": true
+    },
+    "flores_eurollm_ell.ids": {
+     "sha256": "73339adb25dc7feed993f8a5d08d225aea06cc66e99730adda0ac92409ac7ca1",
+     "tokens": 11206,
+     "max_tokens": 413,
+     "committed_before": true
+    },
+    "ntrex_eurollm_eng.ids": {
+     "sha256": "91b17b3f4381aca08816d12afae7d43fbb82413580dcdf2569fc4ff8f9f10c12",
+     "tokens": 6793,
+     "max_tokens": 249,
+     "committed_before": true
+    },
+    "ntrex_eurollm_ukr.ids": {
+     "sha256": "0e5fac44d1d7e95616fc8f0b999bb5834b5b82554d70b357975063d31e7908e2",
+     "tokens": 10366,
+     "max_tokens": 406,
+     "committed_before": true
+    },
+    "ntrex_eurollm_deu.ids": {
+     "sha256": "ecc6c1a7f689eae034e9c88cef753346d0524c9aee2bf8cfbd819508dbb39b6d",
+     "tokens": 8243,
+     "max_tokens": 329,
+     "committed_before": true
+    },
+    "ntrex_eurollm_pol.ids": {
+     "sha256": "46773f1775d23daaaf147945835325942c2728f1864272d838aec20db1123ca4",
+     "tokens": 10328,
+     "max_tokens": 444,
+     "committed_before": true
+    },
+    "ntrex_eurollm_ces.ids": {
+     "sha256": "fe1f4833cec3e2b65d5acfd7f03a5cf194d6ce54dd62617f54f3e66d97989219",
+     "tokens": 9643,
+     "max_tokens": 374,
+     "committed_before": true
+    },
+    "ntrex_eurollm_bul.ids": {
+     "sha256": "fd3b578fd9390b1a2555e34a1d27f12e547ade66d6291d6b4500a3512bd82ab4",
+     "tokens": 10128,
+     "max_tokens": 381,
+     "committed_before": true
+    },
+    "ntrex_eurollm_tur.ids": {
+     "sha256": "8b5122d24dacb7e3818747ceaa2a010f47ceacda0b8696380c94005f32231406",
+     "tokens": 8876,
+     "max_tokens": 331,
+     "committed_before": true
+    },
+    "ntrex_eurollm_ell.ids": {
+     "sha256": "d81251d1e12c22c0a0925a2d21e40663cf5058083de7531f481b67e8f6598134",
+     "tokens": 12013,
+     "max_tokens": 456,
+     "committed_before": true
+    }
+   }
+  },
+  "eurollm9": {
+   "tokenizer_json_sha256": "923e2c68bc44c2886322dadc77c3ad14b7f803d5dace5917c3aa5d321a4202b4",
+   "bos": 1,
+   "files": {
+    "flores_eurollm9_eng.ids": {
+     "sha256": "f2aafddee8d5e391b1ef51b3ecffef1ac325a4ab0d8fe1e0fefebc55db9a7201",
+     "tokens": 6340,
+     "max_tokens": 261,
+     "committed_before": false
+    },
+    "flores_eurollm9_ukr.ids": {
+     "sha256": "62b31b6797a4a4a7cde50a93104eec9ed56fade1ed412bea08e428d84852f2c8",
+     "tokens": 9344,
+     "max_tokens": 345,
+     "committed_before": false
+    },
+    "flores_eurollm9_deu.ids": {
+     "sha256": "84f5bad8edbf46e86c16b87416fb5ff6407565ae161117b6c204f8a001251af7",
+     "tokens": 7834,
+     "max_tokens": 297,
+     "committed_before": false
+    },
+    "flores_eurollm9_pol.ids": {
+     "sha256": "0dedce8bdaabbcfda568003d730dcb084eaed2a760f411b4dc49df97b8c485ab",
+     "tokens": 7851,
+     "max_tokens": 309,
+     "committed_before": false
+    },
+    "flores_eurollm9_ces.ids": {
+     "sha256": "5559a4be25b1c60a6a1189647f8c14c18d67307b9f69c8329c8dee37e5497889",
+     "tokens": 8416,
+     "max_tokens": 313,
+     "committed_before": false
+    },
+    "flores_eurollm9_bul.ids": {
+     "sha256": "285531a5d53556e3e26b00799fbf7289ed16619f372f137b253f411906d69037",
+     "tokens": 8990,
+     "max_tokens": 340,
+     "committed_before": false
+    },
+    "flores_eurollm9_tur.ids": {
+     "sha256": "a2bb7ee37a0ffeb285e8afc55770cb2c0a847d66a95a604d8fa8a8a9d0620266",
+     "tokens": 8115,
+     "max_tokens": 322,
+     "committed_before": false
+    },
+    "flores_eurollm9_ell.ids": {
+     "sha256": "3d62e273164e4bf421c42ccc8ba2094fa9e87f1f0e4944ef5393d94198d0c0a0",
+     "tokens": 11222,
+     "max_tokens": 414,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_eng.ids": {
+     "sha256": "075fbf0b372f72169915d0dea007858e9b0d180b1d194a9250aa4fbcf6b92ac6",
+     "tokens": 6815,
+     "max_tokens": 250,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_ukr.ids": {
+     "sha256": "97823cd61c8d045882f69ab6121659decd85e0b8c71e5a3a7de54c2a825d129d",
+     "tokens": 10377,
+     "max_tokens": 406,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_deu.ids": {
+     "sha256": "21dcb6a8a3beac53e7e984d0201e057796ee3805ca229260cbb78dbbef9f30c2",
+     "tokens": 8260,
+     "max_tokens": 330,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_pol.ids": {
+     "sha256": "e0406842e548fd3a021c464b8b73f4bf700ed5f57031c6e5a4eae6d205fe6c76",
+     "tokens": 10348,
+     "max_tokens": 445,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_ces.ids": {
+     "sha256": "2e36cf6c1c9bbc97460794ab1005b5ca58947f1c74d274535d754dbee2a68934",
+     "tokens": 9663,
+     "max_tokens": 374,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_bul.ids": {
+     "sha256": "34cbe20ca989b479f2ddeafb69ee99240213673b5049e7cce10bd890047e06d4",
+     "tokens": 10138,
+     "max_tokens": 381,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_tur.ids": {
+     "sha256": "3d07f4cae94f1816a52df7a3f1be5513d1c9e964616f72b5ac5c2084327552b8",
+     "tokens": 8897,
+     "max_tokens": 331,
+     "committed_before": false
+    },
+    "ntrex_eurollm9_ell.ids": {
+     "sha256": "8c2ac18ebb6b769d3150ab3321a9e679c15217e9e39558a3d3288ef2373e7ef3",
+     "tokens": 12021,
+     "max_tokens": 457,
+     "committed_before": false
+    }
+   }
+  },
+  "qwen": {
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "bos": 151643,
+   "files": {
+    "flores_qwen_eng.ids": {
+     "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+     "tokens": 5986,
+     "max_tokens": 250,
+     "committed_before": true
+    },
+    "flores_qwen_ukr.ids": {
+     "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+     "tokens": 15121,
+     "max_tokens": 512,
+     "committed_before": true
+    },
+    "flores_qwen_deu.ids": {
+     "sha256": "33c14b605c74df83dc798325f27cb6a9a89dfb26cd681dca85a2f4082b2d1146",
+     "tokens": 9336,
+     "max_tokens": 338,
+     "committed_before": true
+    },
+    "flores_qwen_pol.ids": {
+     "sha256": "0fc9ece7ac9e9a16c1497753cfa5483d858016ce9d1d045811f8a9e56a56bb1b",
+     "tokens": 10630,
+     "max_tokens": 393,
+     "committed_before": true
+    },
+    "flores_qwen_ces.ids": {
+     "sha256": "30d1a750ba5d5cab9886ac345b524154ed59174754a7afe3a75979626c94d0c9",
+     "tokens": 11981,
+     "max_tokens": 432,
+     "committed_before": true
+    },
+    "flores_qwen_bul.ids": {
+     "sha256": "99101d2010c24f8f261ef1c539551db637e0c332ecce6d002936b28ef51d6232",
+     "tokens": 13290,
+     "max_tokens": 480,
+     "committed_before": true
+    },
+    "flores_qwen_tur.ids": {
+     "sha256": "0c1412f6b452da75c532120e37046fb38601658e674ed7cb480e3ee2ddc2a4c7",
+     "tokens": 9522,
+     "max_tokens": 350,
+     "committed_before": true
+    },
+    "flores_qwen_ell.ids": {
+     "sha256": "7d59f0333c008478549782bc2525d98f1233b0dc0ddb1ca77bfd2b658e87f706",
+     "tokens": 29174,
+     "max_tokens": 1040,
+     "committed_before": true
+    },
+    "ntrex_qwen_eng.ids": {
+     "sha256": "1adae1c717d8b8ae7f537aa8159dbf4f52a5665d1dc0751a11e56001d204a336",
+     "tokens": 6302,
+     "max_tokens": 227,
+     "committed_before": true
+    },
+    "ntrex_qwen_ukr.ids": {
+     "sha256": "9f42833bc6ac53b50f7e0bf9c89f16489fc54153dccb7a822770e6220cbe0bfb",
+     "tokens": 15963,
+     "max_tokens": 605,
+     "committed_before": true
+    },
+    "ntrex_qwen_deu.ids": {
+     "sha256": "ab58ec2eb3768f63fffaa81b551305c3d96ce1df5bd04b0101778fda920da945",
+     "tokens": 9627,
+     "max_tokens": 404,
+     "committed_before": true
+    },
+    "ntrex_qwen_pol.ids": {
+     "sha256": "ed5d2fc38c4eb4fa7e17e4cef769ec77ddcba6745a77415e35443197155e8555",
+     "tokens": 12478,
+     "max_tokens": 538,
+     "committed_before": true
+    },
+    "ntrex_qwen_ces.ids": {
+     "sha256": "ceb9f1a1cf7c1b48383ab276be3718ef791db39ea71ceff6fde547e9960285f5",
+     "tokens": 12698,
+     "max_tokens": 510,
+     "committed_before": true
+    },
+    "ntrex_qwen_bul.ids": {
+     "sha256": "7ab0c70b64c6622d377829b5945271a7444b4dd29340adfb19e11a83324b7ad4",
+     "tokens": 14822,
+     "max_tokens": 575,
+     "committed_before": true
+    },
+    "ntrex_qwen_tur.ids": {
+     "sha256": "5c7ed5f95005d30dc2dcd7a72f7320819716a1367dca71a63be6e5dc8eb2d0e9",
+     "tokens": 10183,
+     "max_tokens": 391,
+     "committed_before": true
+    },
+    "ntrex_qwen_ell.ids": {
+     "sha256": "0bb5bb9028ca4422746e6034f1d5d248243e1fe69409752fd6df174fa97b3d21",
+     "tokens": 30527,
+     "max_tokens": 1181,
+     "committed_before": true
+    }
+   }
+  },
+  "qwen_nobos": {
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "bos": null,
+   "files": {
+    "flores_qwen_nobos_eng.ids": {
+     "sha256": "2944367c3ef12a3feed8ccffa6e95d9ba28f5643e7ccbe2704c603d97d398a84",
+     "tokens": 5954,
+     "max_tokens": 249,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_ukr.ids": {
+     "sha256": "3d1e6cdd2e8247cfdd9815446241ba5e44b28aa8c2f29f02ff0ea5f6e993970d",
+     "tokens": 15089,
+     "max_tokens": 511,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_deu.ids": {
+     "sha256": "d5697525e29f7c865f54850156b7503a3f4aca2d1b57f56a52a00e2206635c9e",
+     "tokens": 9304,
+     "max_tokens": 337,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_pol.ids": {
+     "sha256": "828e2db7c36021d777a4732812b9fc5e5e0de10703608247aa02bb16277ec176",
+     "tokens": 10598,
+     "max_tokens": 392,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_ces.ids": {
+     "sha256": "ed35404fa712d4c429dddbb6128231ed4ea730564c5c43054e42e314404cb8b4",
+     "tokens": 11949,
+     "max_tokens": 431,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_bul.ids": {
+     "sha256": "48b87e9394352f8904e987b20c50063a810d522618e4d98e098d9c67bdacdd16",
+     "tokens": 13258,
+     "max_tokens": 479,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_tur.ids": {
+     "sha256": "c5068f5f6fd119e78d46341369b4d377da82557b2fa3df3f21ec07a2eb61488b",
+     "tokens": 9490,
+     "max_tokens": 349,
+     "committed_before": true
+    },
+    "flores_qwen_nobos_ell.ids": {
+     "sha256": "b778851c83466459a3d352c3af4bd1ccfe0c8980f532545f1bddfbffc944bd78",
+     "tokens": 29142,
+     "max_tokens": 1039,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_eng.ids": {
+     "sha256": "3bcab11111522414df03d26ecc1de5e5b46ea8bed5e4593853d208a4511a0017",
+     "tokens": 6270,
+     "max_tokens": 226,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_ukr.ids": {
+     "sha256": "74fe8925a1ae6f69f49c5a28c947bb5a33fe615b429955aca113eff8b3a933d3",
+     "tokens": 15931,
+     "max_tokens": 604,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_deu.ids": {
+     "sha256": "dc14e897834e576a81086bdaa269492893a9c76ab8f2983a684424c873453f29",
+     "tokens": 9595,
+     "max_tokens": 403,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_pol.ids": {
+     "sha256": "56bd4133a6cc8923ea3a8995077909e7876cfc7589644acafb8a61e3ee95d520",
+     "tokens": 12446,
+     "max_tokens": 537,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_ces.ids": {
+     "sha256": "704b28d9d02bfc8bc6588cd78cdd247213a661cab9631aa0757c2ad8e5975cc6",
+     "tokens": 12666,
+     "max_tokens": 509,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_bul.ids": {
+     "sha256": "81a57e3d23038300c9c57b71ad2f1a6e7c9233239bddf8b132082d8d155d0e37",
+     "tokens": 14790,
+     "max_tokens": 574,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_tur.ids": {
+     "sha256": "d357e13488601f7d43509da368bd3c5c5cfde73977a214f9e67f94fdd2ce637d",
+     "tokens": 10151,
+     "max_tokens": 390,
+     "committed_before": true
+    },
+    "ntrex_qwen_nobos_ell.ids": {
+     "sha256": "eef0a2d5a7636fa38240af25040618e2fd346ec76f53cd1dde0b7fbb8d50aaab",
+     "tokens": 30495,
+     "max_tokens": 1180,
+     "committed_before": true
+    }
+   }
+  },
+  "llama3": {
+   "tokenizer_json_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b",
+   "bos": 128000,
+   "files": {
+    "flores_llama3_eng.ids": {
+     "sha256": "9579a8c76e1d24b6880f8f6c5a4feac239b87fbb9d62a2de0958ccbcc5df0303",
+     "tokens": 5842,
+     "max_tokens": 229,
+     "committed_before": true
+    },
+    "flores_llama3_ukr.ids": {
+     "sha256": "caca8cfe866755b09e3f27c5b4e7669d87a1e198187cbdbadc9b13f340e9ede4",
+     "tokens": 9845,
+     "max_tokens": 350,
+     "committed_before": true
+    },
+    "flores_llama3_deu.ids": {
+     "sha256": "1b90810dc4389c86fe7b0e2187816cd3fc98172dc7b2cb5cd6b599c6c747af71",
+     "tokens": 9273,
+     "max_tokens": 334,
+     "committed_before": true
+    },
+    "flores_llama3_pol.ids": {
+     "sha256": "19835400f66a4ea0502d10c9ef4939cf9e8d7ed9fd4742268452c40a6a1b00a2",
+     "tokens": 11088,
+     "max_tokens": 396,
+     "committed_before": true
+    },
+    "flores_llama3_ces.ids": {
+     "sha256": "c59e88b6e5478a8d7d98f8ae5bf1e66f232620e6135d48479eecd2e2bd466f3b",
+     "tokens": 8700,
+     "max_tokens": 307,
+     "committed_before": true
+    },
+    "flores_llama3_bul.ids": {
+     "sha256": "e0e3783517d0be80f95bf122e3e93a7d5230b2ea328a923eed37b23d22f9621f",
+     "tokens": 12079,
+     "max_tokens": 433,
+     "committed_before": true
+    },
+    "flores_llama3_tur.ids": {
+     "sha256": "1e6ddf41f282908f75467a606248972e4ea657941dd0e913c91b2c70fa76a772",
+     "tokens": 8131,
+     "max_tokens": 299,
+     "committed_before": true
+    },
+    "flores_llama3_ell.ids": {
+     "sha256": "b181ca7856ce82e14c446eb6dad1ed3484346a6d9e389cd0eb492699856ea3ea",
+     "tokens": 13190,
+     "max_tokens": 481,
+     "committed_before": true
+    },
+    "ntrex_llama3_eng.ids": {
+     "sha256": "a24d7014403330cb2f3a872ff91aa50f2b9756585be81772c7ceabdd62f82347",
+     "tokens": 6229,
+     "max_tokens": 224,
+     "committed_before": true
+    },
+    "ntrex_llama3_ukr.ids": {
+     "sha256": "94e8238e143a7d25eb565cd5376285046a72bd7afad9e0ec67ed900a64936c9a",
+     "tokens": 10932,
+     "max_tokens": 414,
+     "committed_before": true
+    },
+    "ntrex_llama3_deu.ids": {
+     "sha256": "71dcb351f5c3200482f5c2eea120096a2895beaa8b8a1e765147748fb76de7bc",
+     "tokens": 9637,
+     "max_tokens": 409,
+     "committed_before": true
+    },
+    "ntrex_llama3_pol.ids": {
+     "sha256": "90caf0ca11e0a19ae5ed9d9a84bf66d3bae72e90055be3f07e101865e161398c",
+     "tokens": 12725,
+     "max_tokens": 552,
+     "committed_before": true
+    },
+    "ntrex_llama3_ces.ids": {
+     "sha256": "6ae984c69da93e081093d957ccffc2b4c0ecf90feb76d30a3851d87fc813c4c1",
+     "tokens": 9556,
+     "max_tokens": 370,
+     "committed_before": true
+    },
+    "ntrex_llama3_bul.ids": {
+     "sha256": "cc71c38628e7018fd99c47af1d742eec703cb78ae15c5fd1aeeb42f13a72fc41",
+     "tokens": 13534,
+     "max_tokens": 519,
+     "committed_before": true
+    },
+    "ntrex_llama3_tur.ids": {
+     "sha256": "7554e3114fe06fae87cae849b7a3816ca617ad33925c31952cbcb908d6554976",
+     "tokens": 8787,
+     "max_tokens": 339,
+     "committed_before": true
+    },
+    "ntrex_llama3_ell.ids": {
+     "sha256": "2550c0eeec7d217b2995482a1aea817d094c60cbb9d7f992091a73ebb6c1116f",
+     "tokens": 14042,
+     "max_tokens": 527,
+     "committed_before": true
+    }
+   }
+  },
+  "gemma3": {
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "bos": 2,
+   "files": {
+    "flores_gemma3_eng.ids": {
+     "sha256": "a6e001cfdf0970de8260cd5f1d6cdc2d0535c61ef24ecb14ead01a3e9d223f6f",
+     "tokens": 5923,
+     "max_tokens": 252,
+     "committed_before": true
+    },
+    "flores_gemma3_ukr.ids": {
+     "sha256": "24be1bd3062462806be7eb564c249ebffa375d5b3f0ae7e2270924928860dac8",
+     "tokens": 9697,
+     "max_tokens": 353,
+     "committed_before": true
+    },
+    "flores_gemma3_deu.ids": {
+     "sha256": "56376752032f14df94166e2cbe5f5b498235b17993c1297925ccdf01b0533e51",
+     "tokens": 7910,
+     "max_tokens": 295,
+     "committed_before": true
+    },
+    "flores_gemma3_pol.ids": {
+     "sha256": "4eecb24fa5aaacdf00d4aa51c11a6d149ffa93b64b9fb5c5a435f25c83c0e87c",
+     "tokens": 8963,
+     "max_tokens": 336,
+     "committed_before": true
+    },
+    "flores_gemma3_ces.ids": {
+     "sha256": "0cef9756db3c52a83744a46deab61a4bcf95a0e060be5bfad262ba8de4dc3f32",
+     "tokens": 8858,
+     "max_tokens": 328,
+     "committed_before": true
+    },
+    "flores_gemma3_bul.ids": {
+     "sha256": "c0cf5d352151824783fe8e4d646d9da326973612482ca3beea294317ddbbdb61",
+     "tokens": 9610,
+     "max_tokens": 353,
+     "committed_before": true
+    },
+    "flores_gemma3_tur.ids": {
+     "sha256": "77b5281a4aaa59a1ea78f2d23480addd2d12134c2f8e7081b707acb8fb19a20d",
+     "tokens": 7980,
+     "max_tokens": 314,
+     "committed_before": true
+    },
+    "flores_gemma3_ell.ids": {
+     "sha256": "739306cf666fb0180d1de4b3cf4b8338b985354e0639780896379f0ad1240ff6",
+     "tokens": 13075,
+     "max_tokens": 476,
+     "committed_before": true
+    },
+    "ntrex_gemma3_eng.ids": {
+     "sha256": "5e53697025bfdffdc73a86ff436ac0d6152b024c334a14b87dac54482e30f822",
+     "tokens": 6267,
+     "max_tokens": 226,
+     "committed_before": true
+    },
+    "ntrex_gemma3_ukr.ids": {
+     "sha256": "dd17cf6a4266ae6c27b2996ca27dd589c014c03c0b980fafe1c04e4c372b9fad",
+     "tokens": 10698,
+     "max_tokens": 413,
+     "committed_before": true
+    },
+    "ntrex_gemma3_deu.ids": {
+     "sha256": "bb4ba7a3a2b7ab0e62590a1a59369b673d91d63a12c5af96b1eccedee8e8c172",
+     "tokens": 8245,
+     "max_tokens": 343,
+     "committed_before": true
+    },
+    "ntrex_gemma3_pol.ids": {
+     "sha256": "07af8c6074d0a85301ac364b3eb97c522d694d91da3078fe0674b9875cc11f31",
+     "tokens": 11366,
+     "max_tokens": 501,
+     "committed_before": true
+    },
+    "ntrex_gemma3_ces.ids": {
+     "sha256": "c8bfa98b6c6fa264c53d5eda5045065e5884e47eb41373fdbc22170393449fb1",
+     "tokens": 10002,
+     "max_tokens": 385,
+     "committed_before": true
+    },
+    "ntrex_gemma3_bul.ids": {
+     "sha256": "9fda4696f668bf97572dee507bc139e1e8217ef4c14174b9b7bc4d21b16b3a7b",
+     "tokens": 10809,
+     "max_tokens": 409,
+     "committed_before": true
+    },
+    "ntrex_gemma3_tur.ids": {
+     "sha256": "b366113329b359f7c629660dd2a40b183029486a2c07acb4efd28857e3093f4b",
+     "tokens": 8648,
+     "max_tokens": 329,
+     "committed_before": true
+    },
+    "ntrex_gemma3_ell.ids": {
+     "sha256": "25fe496a3a34090075cf4cf08a6cdcd8c8b57137f3e2ad606328054ddd36fe61",
+     "tokens": 13908,
+     "max_tokens": 529,
+     "committed_before": true
+    }
+   }
+  },
+  "gemma2": {
+   "tokenizer_json_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+   "bos": 2,
+   "files": {
+    "flores_gemma2_eng.ids": {
+     "sha256": "42d34000518c2f3d272fc9200d31d3ec8c36b21921bb3724c06c920e3ad9e43f",
+     "tokens": 5894,
+     "max_tokens": 250,
+     "committed_before": true
+    },
+    "flores_gemma2_ukr.ids": {
+     "sha256": "2676434c26ac7ba144709020a9aa63ece6f45d188f071493c6f4093707400696",
+     "tokens": 9983,
+     "max_tokens": 363,
+     "committed_before": true
+    },
+    "flores_gemma2_deu.ids": {
+     "sha256": "8fc150ae53b40694c61696f7c95acb850b93badbcb58f0006b49165b679a71f5",
+     "tokens": 7488,
+     "max_tokens": 287,
+     "committed_before": true
+    },
+    "flores_gemma2_pol.ids": {
+     "sha256": "0148f7140fb2905b26ed5a17fb7e67627afad4c072fdd6fba72c9866ef3e8d0d",
+     "tokens": 8759,
+     "max_tokens": 330,
+     "committed_before": true
+    },
+    "flores_gemma2_ces.ids": {
+     "sha256": "73190124723729dd9a1af9cd299c83978a26286985aee56e3ebedcd71393bf9c",
+     "tokens": 8745,
+     "max_tokens": 316,
+     "committed_before": true
+    },
+    "flores_gemma2_bul.ids": {
+     "sha256": "0a6c7b927230283639ea34e1ab168afc2725b8fc75101c7eba61dbd6c254437d",
+     "tokens": 9666,
+     "max_tokens": 359,
+     "committed_before": true
+    },
+    "flores_gemma2_tur.ids": {
+     "sha256": "7a7594d753f8543460bc10b164e965709fd859b04522af10d370326cccecbd9d",
+     "tokens": 8237,
+     "max_tokens": 325,
+     "committed_before": true
+    },
+    "flores_gemma2_ell.ids": {
+     "sha256": "008a6d70a99091a6fe2c8f9aa826f96817d680d5990383e1e17d66896c9d6db4",
+     "tokens": 13653,
+     "max_tokens": 495,
+     "committed_before": true
+    },
+    "ntrex_gemma2_eng.ids": {
+     "sha256": "94b65ecf5096e86b884ec794463170d74f71d770321648eb9997a12e76bb4399",
+     "tokens": 6240,
+     "max_tokens": 226,
+     "committed_before": false
+    },
+    "ntrex_gemma2_ukr.ids": {
+     "sha256": "fa8bd85485e0418df4ee2715d714386eb4d89535e0b85786bfa505c37fcf6d9c",
+     "tokens": 10875,
+     "max_tokens": 407,
+     "committed_before": false
+    },
+    "ntrex_gemma2_deu.ids": {
+     "sha256": "721af380875f2e51e7227576b9f866c343f4d439c74f7d2e9058dfadb683fd65",
+     "tokens": 7797,
+     "max_tokens": 310,
+     "committed_before": false
+    },
+    "ntrex_gemma2_pol.ids": {
+     "sha256": "e03ba3a083ec8437006264ac43b3f54f76034369c768e74fe1991537250344c7",
+     "tokens": 10451,
+     "max_tokens": 455,
+     "committed_before": false
+    },
+    "ntrex_gemma2_ces.ids": {
+     "sha256": "8f68726a387f7a3c3e40da166d08f632eff01cc80d03cd41219a2621dc5fb981",
+     "tokens": 9489,
+     "max_tokens": 375,
+     "committed_before": false
+    },
+    "ntrex_gemma2_bul.ids": {
+     "sha256": "7382b0f66e543611b19eb87a3b314fb23ae96f4e4477628296e54201507a2371",
+     "tokens": 10858,
+     "max_tokens": 409,
+     "committed_before": false
+    },
+    "ntrex_gemma2_tur.ids": {
+     "sha256": "9b9f8aaa5a7d41878d40af71d8e610857228588457303ce05e9ae802be0e05e3",
+     "tokens": 8828,
+     "max_tokens": 336,
+     "committed_before": false
+    },
+    "ntrex_gemma2_ell.ids": {
+     "sha256": "285a310800c5dd99a7a8bf787aa31f0197ee3f1359ccf5e1594bc6652b340ce3",
+     "tokens": 14515,
+     "max_tokens": 551,
+     "committed_before": false
+    }
+   }
+  },
+  "smollm3": {
+   "tokenizer_json_sha256": "ab4da6b2aa68247e9c0fa9b97fc7fcc796505038d01f7e144522a65ce0dbd2e5",
+   "bos": null,
+   "files": {
+    "flores_smollm3_eng.ids": {
+     "sha256": "ce0d6d319e376eb15624ca93d15d4058afc67fd4708729a9420f82dafd5fe632",
+     "tokens": 5810,
+     "max_tokens": 228,
+     "committed_before": true
+    },
+    "flores_smollm3_ukr.ids": {
+     "sha256": "a846a46f543ed3401baec647da569e7e633ea42c099f75a92ac795a6598ed0cb",
+     "tokens": 9813,
+     "max_tokens": 349,
+     "committed_before": true
+    },
+    "flores_smollm3_deu.ids": {
+     "sha256": "827d5c5660e49b40c37491d13c894d5ac970f908764ebd6e6b7689719d639ae5",
+     "tokens": 9241,
+     "max_tokens": 333,
+     "committed_before": true
+    },
+    "flores_smollm3_pol.ids": {
+     "sha256": "53df9176dc505589bdfc163d9321cb9dd675ee4dc420657185cbc6e8b20856d4",
+     "tokens": 11056,
+     "max_tokens": 395,
+     "committed_before": true
+    },
+    "flores_smollm3_ces.ids": {
+     "sha256": "3c0f4fe7d5a6af3cea191aefc9d735636712add56bc00026d6bfb3d36b9ba895",
+     "tokens": 8668,
+     "max_tokens": 306,
+     "committed_before": true
+    },
+    "flores_smollm3_bul.ids": {
+     "sha256": "a244d78dfc9da661803206878d9c2ccb9dba4dfde5f58b12b80a4be3f1d7e43f",
+     "tokens": 12047,
+     "max_tokens": 432,
+     "committed_before": true
+    },
+    "flores_smollm3_tur.ids": {
+     "sha256": "99dc110476e091b6f42e3a4c3ca962bbe47db8e2fd1a1cc211b3b75b749bc8cd",
+     "tokens": 8099,
+     "max_tokens": 298,
+     "committed_before": true
+    },
+    "flores_smollm3_ell.ids": {
+     "sha256": "ef903cf2baca3babcf6ed5a46555eead2b269e19b87c8cade2aebfbae7398058",
+     "tokens": 13158,
+     "max_tokens": 480,
+     "committed_before": true
+    },
+    "ntrex_smollm3_eng.ids": {
+     "sha256": "701cae4801871017252e8d489504d2dc5a742ab41f2fea6d80280a5aeaf97005",
+     "tokens": 6197,
+     "max_tokens": 223,
+     "committed_before": false
+    },
+    "ntrex_smollm3_ukr.ids": {
+     "sha256": "ec7a5016599a92eeb1a0f460a29d398d472ceb61e75b495f94c0a8c4a82c1fc4",
+     "tokens": 10900,
+     "max_tokens": 413,
+     "committed_before": false
+    },
+    "ntrex_smollm3_deu.ids": {
+     "sha256": "8aa5514cfeb8b0d97ebcfe10d2f812592d0c753a76fddcc17f6131947677e3e6",
+     "tokens": 9605,
+     "max_tokens": 408,
+     "committed_before": false
+    },
+    "ntrex_smollm3_pol.ids": {
+     "sha256": "1da54d5bfcc9230dabfdf2a42b202f3a15d37d73ee1c75119a43244e6a7dba16",
+     "tokens": 12693,
+     "max_tokens": 551,
+     "committed_before": false
+    },
+    "ntrex_smollm3_ces.ids": {
+     "sha256": "a8b2087f7a8b6c7da029376cab85e2f832fd1c96f9964cc485bcd59ba8c1d4dc",
+     "tokens": 9524,
+     "max_tokens": 369,
+     "committed_before": false
+    },
+    "ntrex_smollm3_bul.ids": {
+     "sha256": "ee174afaf776829e0bd3d56d092740f0212278caa65e1f877dbec9f9b4b8038f",
+     "tokens": 13502,
+     "max_tokens": 518,
+     "committed_before": false
+    },
+    "ntrex_smollm3_tur.ids": {
+     "sha256": "9c639ceddac30735a290d062296b37867888c743a72174f62b7bebe700773969",
+     "tokens": 8755,
+     "max_tokens": 338,
+     "committed_before": false
+    },
+    "ntrex_smollm3_ell.ids": {
+     "sha256": "5767c74e4644f969235ae99079153c40862144f4af89766160e9c7a2b4dc81de",
+     "tokens": 14010,
+     "max_tokens": 526,
+     "committed_before": false
+    }
+   }
+  }
+ },
+ "checks": {
+  "mamaylm": {
+   "group": "gemma2",
+   "tokenizer_json_sha256": "5f7eee611703c5ce5d1eee32d9cdcfe465647b8aff0c1dfb3bed7ad7dbb05060",
+   "same_ids_all_files": true
+  },
+  "bggpt": {
+   "group": "gemma2",
+   "tokenizer_json_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+   "same_ids_all_files": true
+  },
+  "qwen3-14b": {
+   "group": "qwen_nobos",
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "same_ids_all_files": true
+  },
+  "qwen3-8b": {
+   "group": "qwen_nobos",
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "same_ids_all_files": true
+  },
+  "gemma-3-12b": {
+   "group": "gemma3",
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "same_ids_all_files": true
+  }
+ }
+}

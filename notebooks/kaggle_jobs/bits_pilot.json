@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-pilot",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model olmo-2-1b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr,deu --extra f16,noq,q4_0,q8_0,kivi2,kivi4"
+   ]
+  ]
+ }
+}
