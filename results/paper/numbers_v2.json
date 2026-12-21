@@ -20142,6 +20142,64 @@
     1.5604
    ]
   },
+  "power.diff.all12": {
+   "hi": -0.0845376461,
+   "lo": -0.354596136,
+   "note": "added after C62 was seen",
+   "unit": "pp, 48 windows minus 32, fixed models, windows resampled",
+   "v": -0.217386086
+  },
+  "power.diff.no_qwen3": {
+   "hi": -0.0132106789,
+   "lo": -0.187484358,
+   "note": "added after C62 was seen",
+   "unit": "pp, 48 windows minus 32, fixed models, windows resampled",
+   "v": -0.101347641
+  },
+  "power.f32.all12": {
+   "hi": 0.339325485,
+   "lo": 0.135028612,
+   "n": 12,
+   "note": "windows for 80 % power at 5 %, two-sided, normal approximation, these models only; added after C62 was seen",
+   "se": 0.0521591292,
+   "unit": "pp, mean R of these fixed models, windows resampled jointly",
+   "v": 0.23726084,
+   "windows_for_01": 69,
+   "windows_for_02": 18
+  },
+  "power.f32.no_qwen3": {
+   "hi": 0.223217879,
+   "lo": 0.0809026996,
+   "n": 11,
+   "note": "windows for 80 % power at 5 %, two-sided, normal approximation, these models only; added after C62 was seen",
+   "se": 0.0363308019,
+   "unit": "pp, mean R of these fixed models, windows resampled jointly",
+   "v": 0.152459384,
+   "windows_for_01": 34,
+   "windows_for_02": 9
+  },
+  "power.f48.all12": {
+   "hi": 0.104385701,
+   "lo": -0.0753714085,
+   "n": 12,
+   "note": "windows for 80 % power at 5 %, two-sided, normal approximation, these models only; added after C62 was seen",
+   "se": 0.0459790941,
+   "unit": "pp, mean R of these fixed models, windows resampled jointly",
+   "v": 0.0198747543,
+   "windows_for_01": 80,
+   "windows_for_02": 20
+  },
+  "power.f48.no_qwen3": {
+   "hi": 0.103456214,
+   "lo": -0.00142602635,
+   "n": 11,
+   "note": "windows for 80 % power at 5 %, two-sided, normal approximation, these models only; added after C62 was seen",
+   "se": 0.0267679624,
+   "unit": "pp, mean R of these fixed models, windows resampled jointly",
+   "v": 0.051111743,
+   "windows_for_01": 27,
+   "windows_for_02": 7
+  },
   "range.off.f16_q4_0.all.R": {
    "at": [
     "eurollm-1.7b",

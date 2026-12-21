@@ -866,6 +866,20 @@ def block14_length():
         put_group(f"part.{name}.R", [(m, x["uk"][0] - x["en"][0], x["uk"][1] - x["en"][1]) for m, x in X.items()], "pp", share=[float(lo), float(hi)], note="added after C62 was seen")
         for lg in ("en", "uk"):
             put_group(f"part.{name}.rel_{lg}", [(m, *x[lg]) for m, x in X.items()], "%")
+    # how many windows the average needs: the 12 models share the windows, so window noise does not average out over models
+    fixed = {}
+    for w, n in (("f32", 32), ("f48", 48)):
+        x = {m: part(w, m, 0, 1) for m in SURVEY12}
+        for name, S in (("all12", SURVEY12), ("no_qwen3", [m for m in SURVEY12 if not m.startswith("qwen3")])):
+            v = float(np.mean([x[m]["uk"][0] - x[m]["en"][0] for m in S]))
+            b_ = np.mean([x[m]["uk"][1] - x[m]["en"][1] for m in S], 0)
+            se = float(b_.std())
+            fixed[w, name] = v, b_
+            put(f"power.{w}.{name}", v, b_, unit="pp, mean R of these fixed models, windows resampled jointly", n=len(S), se=se, windows_for_01=int(np.ceil(n * (2.8 * se / .1) ** 2)), windows_for_02=int(np.ceil(n * (2.8 * se / .2) ** 2)),
+                note="windows for 80 % power at 5 %, two-sided, normal approximation, these models only; added after C62 was seen")
+    for name in ("all12", "no_qwen3"):
+        (v3, b3), (v4, b4) = fixed["f32", name], fixed["f48", name]
+        put(f"power.diff.{name}", v4 - v3, b4 - b3[np.random.default_rng(2).permutation(BOOT)], unit="pp, 48 windows minus 32, fixed models, windows resampled", note="added after C62 was seen")
     healthy = [m for m in MODELS_ON if m not in ("qwen2.5-0.5b", "qwen2.5-1.5b", "qwen2.5-3b", "qwen2.5-7b")]
     t = {m: ec(find(m, "on"), q)["phi"] for m in healthy}
     put("tokens.uk_en", float(np.median(list(t.values()))), n=len(t), min=float(min(t.values())), max=float(max(t.values())), min_model=min(t, key=t.get), max_model=max(t, key=t.get), unit="Ukrainian tokens per English token, same text, median of models without a collapse")
