@@ -24,8 +24,8 @@
   },
   "granite-3.3-8b": {
    "dir": "results/2026-12-22_zoo/hfref/granite-3.3-8b",
-   "kernel": "tenzo-zoo-hfref1",
-   "elapsed_s": 393.2,
+   "kernel": "tenzo-zoo-hfref-granite",
+   "elapsed_s": 377.2,
    "done": true,
    "error": null
   },
@@ -76,6 +76,16 @@
    "models": [
     "phi-4-14b",
     "smollm3-3b"
+   ]
+  },
+  {
+   "slug": "tenzo-zoo-hfref-granite",
+   "tag": "hfref_granite",
+   "commit": "272549bc77863997b48b034b935017da66a72b02",
+   "elapsed_s": 434.0,
+   "gpu_session_hours": 0.0,
+   "models": [
+    "granite-3.3-8b"
    ]
   }
  ]

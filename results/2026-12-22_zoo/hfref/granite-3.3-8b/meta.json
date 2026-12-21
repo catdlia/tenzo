@@ -3,7 +3,7 @@
  "schemes": [
   "fp"
  ],
- "commit": "355c2a0fca2da8e75e33adb6926f638e657776af",
+ "commit": "272549bc77863997b48b034b935017da66a72b02",
  "info": {
   "model": "ibm-granite/granite-3.3-8b-base",
   "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
@@ -39,5 +39,5 @@
   }
  },
  "max_windows": 2,
- "elapsed_s": 387.8
+ "elapsed_s": 373.1
 }

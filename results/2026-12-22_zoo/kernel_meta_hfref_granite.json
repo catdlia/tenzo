@@ -1,0 +1,36 @@
+{
+ "config": {
+  "commit": "272549bc77863997b48b034b935017da66a72b02",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "granite-3.3-8b",
+    "repo": "ibm-granite/granite-3.3-8b-base",
+    "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_granite-3.3-8b_ukr.ids"
+    }
+   }
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "granite-3.3-8b": {
+   "done": true,
+   "seconds": 377.2
+  }
+ },
+ "elapsed_s": 434.0
+}
