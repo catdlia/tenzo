@@ -94,7 +94,8 @@ def gates():
         nconf = len(re.findall(r"\[llamacpp_score\] \S+/\S+ graph_splits", t))
         g4[name] = dict(configs_scored=nconf, n_rot_k=sorted(set(nk)), n_rot_v=sorted(set(nv)), force_disabled_lines=dis, count_k=len(nk), count_v=len(nv),
                         ok=(bool(nk) and all(x == 0 for x in nk + nv) and dis == nconf) if off else (any(x > 0 for x in nk) and dis == 0)) if nk else dict(ok=None, note="no n_rot lines")
-    g["G4_logs"] = g4
+    g["G4_logs"] = dict(g4)
+    g["G4_logs"]["ok"] = bool(g4["on"].get("ok") and g4["off"].get("ok")) if all(k in g4 for k in ("on", "off")) else None
     return g
 
 
