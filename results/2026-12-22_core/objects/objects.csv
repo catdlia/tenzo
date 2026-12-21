@@ -1,0 +1,6 @@
+target,format,text_bytes,instructions,vec_mul_8bit_smull,smlal_family,sdot_udot,sve_regs,maddubs,vpdpbusd,vec_stack_store,vec_stack_load,undefined_symbols
+avx2,elf64-x86-64,1847,416,0,0,0,0,20,0,4,2,0
+avxvnni,elf64-x86-64,1571,352,0,0,0,0,0,28,1,2,0
+avx2_widen,elf64-x86-64,2714,575,0,0,0,0,0,0,17,6,0
+neon,elf64-littleaarch64,1436,359,0,80,0,0,0,0,0,0,0
+dotprod,elf64-littleaarch64,1024,256,0,0,40,0,0,0,0,0,0

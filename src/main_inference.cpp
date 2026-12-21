@@ -74,7 +74,9 @@ static int argmax_f(const std::vector<float>& v) {
 }
 
 // log P(target) under softmax(logits), accumulated in double precision.
-static double log_prob_of(const std::vector<float>& logits, int target) {
+// noinline + hot: inlined into main() (cold, large) GCC may or may not vectorize the sum, and with -ffast-math that changes the
+// last printed digit. On its own the function always compiles the same way, so PPL files stay comparable between builds.
+__attribute__((noinline, hot)) static double log_prob_of(const std::vector<float>& logits, int target) {
     float mx = *std::max_element(logits.begin(), logits.end());
     double sum = 0.0;
     for (float l : logits) sum += std::exp((double)l - (double)mx);

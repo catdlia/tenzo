@@ -8,7 +8,7 @@ BIN=${TENZO_BIN:-/app/cmake-build-debug/tenzo-inference}; MODEL=${MODEL_DIR:-/mo
 REF=/app/results/2026-12-17_rpi4/x86_reg
 mkdir -p "$OUT"; CSV="$OUT/$WHAT.csv"; rc=0
 [ -f "$CSV" ] || echo "gate,kv,kernels,symbol,mlir_blocks,sha256_12,same_as_x86_reg,status" > "$CSV"
-for kv in $([ "$WHAT" = g6 ] && echo fp32 int8_fused tl1_fused popcount_fused ternary_rot || echo int8_fused fp32); do
+for kv in $([ "$WHAT" = g6 ] && echo ${KVS:-fp32 int8_fused tl1_fused popcount_fused ternary_rot} || echo ${KVS:-int8_fused fp32}); do
   for k in "${KERNELS[@]}"; do
     f="$OUT/${WHAT}_${kv}_${k/:/_}.txt"; log="$f.log"
     if [ "$WHAT" = g6 ]; then

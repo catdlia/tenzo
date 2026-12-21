@@ -1,0 +1,3 @@
+ppl4,int8_fused,hand,hand,0,87da723f8a1a,no,FAIL
+ppl4,int8_fused,mlir:avx2,tenzo_gemv_i2s_avx2,21829920,87da723f8a1a,no,FAIL
+ppl4,int8_fused,mlir:avxvnni,tenzo_gemv_i2s_avxvnni,21829920,87da723f8a1a,no,FAIL
