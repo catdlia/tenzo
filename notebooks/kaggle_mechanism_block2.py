@@ -26,11 +26,12 @@ def sh(cmd):
         raise RuntimeError(f"exit {r.returncode}: {cmd}")
 
 
-smi = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip().splitlines()
+smi = []
+if CONFIG.get("device") == "cuda":
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip().splitlines()
+    assert smi and all("T4" in g for g in smi), f"expected T4, got {smi}"
 say("GPUs:", smi, "| RAM:", subprocess.run("free -g | sed -n 2p", shell=True, capture_output=True, text=True).stdout.strip(),
     "| disk /tmp:", subprocess.run("df -h /tmp | tail -1", shell=True, capture_output=True, text=True).stdout.strip())
-if CONFIG.get("device") == "cuda":
-    assert smi and all("T4" in g for g in smi), f"expected T4, got {smi}"
 sh(["git", "clone", "-q", REPO, SRC])
 sh(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]])
 sh([sys.executable, "-m", "pip", "install", "-q", f"transformers=={CONFIG['transformers']}"])
