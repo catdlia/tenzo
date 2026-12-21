@@ -1,0 +1,13 @@
+{
+ "slug": "tenzo-mechanism-block1",
+ "timeout_s": 10800,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block1.py",
+ "dataset_sources": [
+  "catdlia/tenzo-ggmlbridge-texts"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "models": ["qwen2.5-0.5b", "qwen2.5-1.5b", "qwen2.5-3b", "qwen2.5-7b", "qwen2.5-14b", "qwen2.5-32b", "qwen2.5-72b", "qwen2-1.5b"]
+ }
+}
