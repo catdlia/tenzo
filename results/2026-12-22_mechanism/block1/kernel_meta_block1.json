@@ -1,0 +1,25 @@
+{
+ "config": {
+  "commit": "da8897f9312d239b12d223c1d1a2ac91fca856ea",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   "qwen2.5-0.5b",
+   "qwen2.5-1.5b",
+   "qwen2.5-3b",
+   "qwen2.5-7b",
+   "qwen2.5-14b",
+   "qwen2.5-32b",
+   "qwen2.5-72b",
+   "qwen2-1.5b"
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\n",
+ "results": {
+  "rc": 0,
+  "texts": "/kaggle/input/datasets/catdlia/tenzo-ggmlbridge-texts/ggmlbridge_flores8_texts.json"
+ },
+ "elapsed_s": 981.3
+}

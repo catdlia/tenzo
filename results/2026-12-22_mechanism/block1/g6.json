@@ -1,0 +1,80 @@
+{
+ "rule": "G6: min_collapse R_att(layer0, rot on) > max_healthy R_att for every language EN/UK/EL; Qwen2-1.5B and Qwen2.5-72B reported separately",
+ "groups": {
+  "collapse": [
+   "qwen2.5-0.5b",
+   "qwen2.5-1.5b",
+   "qwen2.5-3b",
+   "qwen2.5-7b"
+  ],
+  "healthy": [
+   "qwen2.5-14b",
+   "qwen2.5-32b"
+  ],
+  "extra": [
+   "qwen2-1.5b",
+   "qwen2.5-72b"
+  ]
+ },
+ "per_lang": {
+  "en": {
+   "ok": true,
+   "min_collapse": 0.7734336694999617,
+   "max_healthy": 0.17338389612613644,
+   "collapse": {
+    "qwen2.5-0.5b": 3.222969181560697,
+    "qwen2.5-1.5b": 1.6424400064373594,
+    "qwen2.5-3b": 0.7734336694999617,
+    "qwen2.5-7b": 1.6038078499131012
+   },
+   "healthy": {
+    "qwen2.5-14b": 0.17338389612613644,
+    "qwen2.5-32b": 0.16842484980289263
+   },
+   "extra": {
+    "qwen2-1.5b": 1.9430395353977066,
+    "qwen2.5-72b": 0.21559652420934308
+   }
+  },
+  "uk": {
+   "ok": true,
+   "min_collapse": 0.7195876084799462,
+   "max_healthy": 0.17608225687702408,
+   "collapse": {
+    "qwen2.5-0.5b": 2.8884892927593837,
+    "qwen2.5-1.5b": 1.8319203987733597,
+    "qwen2.5-3b": 0.7195876084799462,
+    "qwen2.5-7b": 1.4352062803940528
+   },
+   "healthy": {
+    "qwen2.5-14b": 0.17608225687702408,
+    "qwen2.5-32b": 0.16837591534795907
+   },
+   "extra": {
+    "qwen2-1.5b": 1.9374121174025696,
+    "qwen2.5-72b": 0.19903116902523005
+   }
+  },
+  "el": {
+   "ok": true,
+   "min_collapse": 0.6981077486916822,
+   "max_healthy": 0.16847634650855248,
+   "collapse": {
+    "qwen2.5-0.5b": 2.759231095672047,
+    "qwen2.5-1.5b": 1.7253880642388801,
+    "qwen2.5-3b": 0.6981077486916822,
+    "qwen2.5-7b": 1.4611024856688435
+   },
+   "healthy": {
+    "qwen2.5-14b": 0.16847634650855248,
+    "qwen2.5-32b": 0.16143570897297335
+   },
+   "extra": {
+    "qwen2-1.5b": 1.7191682963715527,
+    "qwen2.5-72b": 0.19240472141927184
+   }
+  }
+ },
+ "verdict": "confirmed",
+ "note": "R_att = sqrt(sum centered(q.(khat-k)/sqrt(D))^2 / sum centered(q.k/sqrt(D))^2) over queries t>=2, visible keys j<=t, windows, query heads (mapped to kv heads), engine FWHT rot on. Descriptive; no causal claim."
+}
