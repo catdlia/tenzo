@@ -282,7 +282,7 @@ def verify_rot_log(txt, rot, expected_pairs, log_path):
     """Check every KV-cache creation block of the raw process log: flash_attn, CUDA KV buffer, constant graph_splits,
     per-configuration rotation (off: force disabled + n_rot_k = n_rot_v = 0; on: n_rot_k > 0 iff K quantized,
     n_rot_v > 0 iff V quantized; na f16/f16: no rotation)."""
-    parts = re.split(r"(?m)^(?=llama_context: n_ctx)", txt)
+    parts = re.split(r"(?m)^(?=llama_context: n_ctx\s+=)", txt)
     blocks = []
     pat = re.compile(r"\[llamacpp_score\] (\w+)/(\w+) graph_splits=(-?\d+) kv_buffer=(\S+) n_rot_k=(-?\d+) n_rot_v=(-?\d+) rot_disabled=(\d+)")
     for part in parts:
