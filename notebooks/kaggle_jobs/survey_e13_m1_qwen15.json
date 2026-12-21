@@ -22,6 +22,7 @@
     "bos": 151643,
     "vocab_rows": 151936,
     "gpu": "0",
+    "min_free_gb": 12,
     "weights": [
      "Q8_0"
     ],
@@ -73,8 +74,30 @@
       ]
      }
     ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_qwen_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_qwen_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_qwen_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_qwen_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_qwen_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_qwen_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_qwen_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_qwen_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_qwen_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_qwen_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_qwen_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_qwen_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_qwen_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_qwen_jpn.ids"
+    },
     "expected_safetensors_sha256": {
      "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+    },
+    "nctx_check": {
+     "base_lang": "eng",
+     "other_lang": "ell"
     }
    }
   ]

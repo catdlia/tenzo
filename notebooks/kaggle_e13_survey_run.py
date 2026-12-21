@@ -371,7 +371,7 @@ def score_call(gguf, name, wtype, backend, outdir, ids_map, kv_list, ngl, thread
     if max_windows:
         cmd += ["--max-windows", str(max_windows)]
     say("+", " ".join(cmd))
-    with open(log_path, "a", encoding="utf-8") as f:
+    with open(log_path, "w", encoding="utf-8") as f:
         r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env)
     raw = open(log_path, "rb").read()
     raw_sha = hashlib.sha256(raw).hexdigest()
@@ -405,6 +405,9 @@ def run_job(job):
         save_meta()
         if not any(v1_pass.values()):
             res["stopped"] = "V1 failed for all languages"
+            return
+        if not v1_pass.get("eng", False):
+            res["stopped"] = "V1 failed for EN; no R possible"
             return
         base_env = dict(ENVLIB, CUDA_VISIBLE_DEVICES=gpu_spec)
         base_env.pop("LLAMA_ATTN_ROT_DISABLE", None)

@@ -122,6 +122,60 @@ def iter_log_lines(logdir: pathlib.Path, suffix: str = "*.log"):
         yield p, p.read_text(errors="replace")
 
 
+def inherited_v2lite(run: pathlib.Path, model: str, mi: dict, base_dir: pathlib.Path):
+    """A3.2: V2-lite may be inherited from T53 / survey / C5 when the GGUF tensor signature matches and the E13
+    f16/f16 EN and UK pooled NLL agree with that run (byte-identical or ratio in [0.999, 1.001])."""
+    info = {"checked": False, "ok": False, "reason": None}
+    if not (mi.get("audit") or {}).get("tensor_signature_sha256"):
+        info["reason"] = "no tensor signature of the new GGUF"
+        return info
+    new_sig = mi["audit"]["tensor_signature_sha256"]
+    survey_meta_p = ROOT / "results" / "2026-12-19_survey" / "meta.json"
+    if survey_meta_p.exists():
+        smeta = json.loads(survey_meta_p.read_text(encoding="utf-8"))
+        sm = smeta.get("models", {}).get(model)
+        if sm:
+            info["checked"] = True
+            old_sig = ((sm.get("weights") or {}).get("Q8_0") or {}).get("audit", {}).get("tensor_signature_sha256")
+            if old_sig != new_sig:
+                info["reason"] = f"tensor signature differs from survey: {old_sig} vs {new_sig}"
+                return info
+            v2p = ROOT / "results" / "2026-12-19_survey" / "validation" / f"v2lite_{model}_cuda_q8_0.json"
+            if not v2p.exists():
+                info["reason"] = "survey v2lite json missing"
+                return info
+            v2s = json.loads(v2p.read_text(encoding="utf-8"))
+            if not v2s.get("passed", False):
+                info["reason"] = "survey V2-lite did not pass"
+                return info
+            sdir = ROOT / "results" / "2026-12-19_survey" / "scores" / "flores32" / f"{model}.cuda.q8_0"
+            ratios = {}
+            for e13_short, s_short in (("eng", "en"), ("ukr", "uk")):
+                new_p = base_dir / "na" / f"f16_f16_{e13_short}.txt"
+                old_p = sdir / f"f16_f16_{s_short}.txt"
+                if not (new_p.exists() and old_p.exists()):
+                    info["reason"] = f"missing score file for {e13_short} ({new_p.exists()}, {old_p.exists()})"
+                    return info
+                hn, ho = header(new_p), header(old_p)
+                if hn.get("ids_sha256") != ho.get("ids_sha256"):
+                    info["reason"] = f"ids_sha256 differs {e13_short}: {hn.get('ids_sha256')} vs {ho.get('ids_sha256')}"
+                    return info
+                a, b = read_scores(new_p), read_scores(old_p)
+                na = sum(-a[w][1] for w in range(NW))
+                nb = sum(-b[w][1] for w in range(NW))
+                ratio = na / nb
+                ratios[e13_short] = dict(pooled_ratio=ratio, ids_sha256=hn.get("ids_sha256"))
+                if not (0.999 <= ratio <= 1.001):
+                    info["reason"] = f"f16/f16 {e13_short} ratio {ratio} outside [0.999, 1.001]"
+                    info["ratios"] = ratios
+                    return info
+            info.update(ok=True, source=f"survey results/2026-12-19_survey ({model}, cuda q8_0)",
+                        tensor_signature_sha256=new_sig, f16_ratios=ratios, status="pass_inherited")
+            return info
+    info["reason"] = info["reason"] or f"{model} not found in survey meta"
+    return info
+
+
 def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dict) -> dict:
     """V2-lite (a)-(e): PPL bounds, determinism f16/f16 windows 0-1, logs/rot gate, GGUF audit, HF base ref."""
     base_dir = run / "scores" / f"{model}.cuda.q8_0"
@@ -170,10 +224,13 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
         headers, splits_by_log, rot_logs, kvbuf_pairs = [], {}, {}, set()
         fa_ok = dev_ok = True
         model_nctx = {v: int(ids_meta["ids_high_nctx"][model][v]) for v in ids_meta["ids_high_nctx"][model]}
-        files = sorted(base_dir.glob("*/*_*.txt"))
+        files = []
+        for rdir in ("na", "on", "off"):
+            for p in sorted((base_dir / rdir).glob("*_*.txt")):
+                if rdir == "off" and p.name.startswith("f16_f16_"):
+                    continue  # f16/f16 repeat in the rot-off call: used for the on==off gate, not a separate row
+                files.append(p)
         for p in files:
-            if p.parent.name == "det":
-                continue
             h = header(p)
             headers.append(p)
             fa_ok = fa_ok and h.get("fa") == "1"
@@ -185,15 +242,27 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
             if int(h.get("n_ctx", 0)) != int(model_nctx[full]):
                 raise ValueError(f"n_ctx mismatch {p}: header {h.get('n_ctx')} vs A1 {model_nctx[full]}")
             rdir = p.parent.name
+            kk, vv = h.get("type_k"), h.get("type_v")
             if rdir == "na":
                 if h.get("rot") != "na":
                     raise ValueError(f"expected rot=na in {p}: {h}")
             elif rdir == "on":
                 if h.get("rot") != "on" or h.get("rot_disabled") != "0":
                     raise ValueError(f"expected rot=on/rot_disabled=0 in {p}: {h}")
+                if (kk != "f16" and int(h.get("n_rot_k", 0)) <= 0) or (vv != "f16" and int(h.get("n_rot_v", 0)) <= 0):
+                    raise ValueError(f"expected rotation > 0 for quantized types in {p}: {h}")
             elif rdir == "off":
                 if h.get("rot") != "off" or h.get("rot_disabled") != "1" or h.get("n_rot_k") != "0" or h.get("n_rot_v") != "0":
                     raise ValueError(f"expected rot=off with n_rot_k/v=0 in {p}: {h}")
+        ident = {}
+        for p in sorted((base_dir / "na").glob("f16_f16_*.txt")):
+            q = base_dir / "off" / p.name
+            if not q.exists():
+                raise ValueError(f"missing f16/f16 off copy of {p.name}")
+            a_lines = [l for l in open(p, encoding="utf-8") if l.startswith(("w ", "lp "))]
+            b_lines = [l for l in open(q, encoding="utf-8") if l.startswith(("w ", "lp "))]
+            ident[p.stem.replace("f16_f16_", "")] = bool(a_lines == b_lines)
+        identity_ok = bool(ident) and all(ident.values())
         for p, txt in iter_log_lines(base_dir / "logs"):
             gs = [int(x) for x in re.findall(r"graph_splits=(\d+)", txt)]
             if not gs:
@@ -220,11 +289,12 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
         rot_ok = all(v["ok"] for v in rot_logs.values()) if rot_logs else False
         need_pairs = GRID_G_PAIRS if model in SET_G else GRID_C_PAIRS
         kv_cov_ok = need_pairs.issubset(kvbuf_pairs)
-        good = bool(files and fa_ok and dev_ok and splits_const and rot_ok and kv_cov_ok)
+        good = bool(files and fa_ok and dev_ok and splits_const and rot_ok and kv_cov_ok and identity_ok)
         add("c_logs", good, dict(n_files=len(files), fa_on=fa_ok, kvdev_cuda=dev_ok,
                                  splits=sorted(set(splits_by_log.values())), splits_constant=splits_const,
                                  rot_ok=rot_ok, rot_logs=rot_logs, kv_buffer_pairs=sorted(kvbuf_pairs),
-                                 kv_buffer_pairs_expected=sorted(need_pairs), kv_buffer_pairs_complete=kv_cov_ok))
+                                 kv_buffer_pairs_expected=sorted(need_pairs), kv_buffer_pairs_complete=kv_cov_ok,
+                                 f16_on_equals_off=identity_ok, f16_identity=ident))
     except Exception as e:  # noqa: BLE001
         add("c_logs", False, {"error": repr(e)})
 
@@ -237,9 +307,19 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
     except Exception as e:  # noqa: BLE001
         add("d_gguf", False, {"error": repr(e)})
 
-    # (e) base f16/f16 against HF reference, windows 0-1 eng/ukr, pooled ratio in [0.99, 1.01]
+    # (e) base f16/f16 against HF reference, windows 0-1 eng/ukr, pooled ratio in [0.99, 1.01];
+    # A3.2 inherited V2-lite is used only if the direct HF reference is absent.
+    hfdir = run / "hfref" / model
+    direct_present = (hfdir / "fp_eng.txt").exists() and (hfdir / "fp_ukr.txt").exists()
+    inh = {"checked": False, "ok": False, "reason": "direct HF reference present"}
+    if not direct_present:
+        inh = inherited_v2lite(run, model, mi, base_dir)
+        if inh.get("ok"):
+            add("e_hf_ref", True, {"inherited": True, **{k: v for k, v in inh.items() if k != "ok"}})
+            out["status"] = "pass_inherited"
+            out["inherited_v2lite"] = inh
+            return out
     try:
-        hfdir = run / "hfref" / model
         res, ok = {}, True
         for short in ("eng", "ukr"):
             a = read_scores(base_dir / "na" / f"f16_f16_{short}.txt")
@@ -251,9 +331,9 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
             good = bool(0.99 <= ratio <= 1.01)
             res[short] = dict(pooled_ratio_engine_over_hf=ratio, ok=good)
             ok = ok and good
-        add("e_hf_ref", ok, res)
+        add("e_hf_ref", ok, dict(res, inheritance_attempt=inh))
     except Exception as e:  # noqa: BLE001
-        add("e_hf_ref", False, {"error": repr(e)})
+        add("e_hf_ref", False, {"error": repr(e), "inheritance_attempt": inh})
 
     status = "pass" if all(c.get("ok") for c in out["checks"].values()) else "fail"
     out["status"] = status
@@ -262,7 +342,7 @@ def v2lite_gate(run: pathlib.Path, model: str, mi: dict, ids_meta: dict, v1: dic
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", default=str(ROOT / "results" / "2026-12-20_e13" / "survey"))
+    ap.add_argument("--run", default=str(ROOT / "results" / "2026-12-20_e13_gpu"))
     a = ap.parse_args()
     run = pathlib.Path(a.run)
     ids_meta_raw = json.loads((ROOT / "results" / "2026-12-20_e13" / "ids_meta.json").read_text(encoding="utf-8"))
@@ -294,9 +374,10 @@ def main() -> int:
         per_lang = ids_meta_raw["groups"][group]["variants"][var]["per_lang"]
         v1 = v1_gate(run, model, short_to_full)
         v2 = v2lite_gate(run, model, mi, ids_meta, v1)
+        (run / "validation").mkdir(parents=True, exist_ok=True)
         (run / "validation" / f"v2lite_{model}.json").write_text(json.dumps(v2, indent=1) + "\n", encoding="utf-8")
         gates[model] = dict(v1=v1, v2lite=v2["status"], v2_checks={k: v.get("ok") for k, v in v2["checks"].items()})
-        if v2["status"] != "pass":
+        if v2["status"] not in ("pass", "pass_inherited"):
             continue
         if not v1.get("eng", False):
             gates[model]["skipped"] = "EN failed V1; no R possible"
@@ -367,7 +448,7 @@ def main() -> int:
                     n_windows=NW, n_tokens=n_tokens, n_chars=n_chars, nll_base=nll_base, nll=nll,
                     rel=rel_pt, rel_lo=rel_lo, rel_hi=rel_hi, dnll_char=dc_pt, dnll_char_lo=dc_lo,
                     dnll_char_hi=dc_hi, R=R_pt, R_lo=R_lo, R_hi=R_hi, bytes_per_token=bpt,
-                    v1="pass", v2lite="pass", n_ctx=n_ctx,
+                    v1="pass", v2lite=v2["status"], n_ctx=n_ctx,
                 ))
 
     # de-duplicate (defensive) and sort

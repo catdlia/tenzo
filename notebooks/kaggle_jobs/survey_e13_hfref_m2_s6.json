@@ -1,6 +1,6 @@
 {
  "slug": "tenzo-survey-e13-hfref-m2_s6",
- "timeout_s": 18000,
+ "timeout_s": 21600,
  "gpu": false,
  "template": "notebooks/kaggle_e13_hfref.py",
  "dataset_sources": [],

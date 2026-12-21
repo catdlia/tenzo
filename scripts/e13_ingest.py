@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Ingest downloaded Kaggle outputs of E13 survey kernels into results/2026-12-20_e13/survey.
+"""Ingest downloaded Kaggle outputs of E13 survey kernels into results/2026-12-20_e13_gpu.
 
     python scripts/e13_ingest.py survey --tag m1 --out /tmp/kaggle_out/e13_m1 --slug tenzo-survey-e13-m1
     python scripts/e13_ingest.py hfref --tag m1 --out /tmp/kaggle_out/e13_hfref_m1 --slug tenzo-survey-e13-hfref-m1_g6
 
 Copies score files, validation JSONs, trimmed logs, kernel_meta_<tag>.json and merges a models/hfref + kernels ledger
-into results/2026-12-20_e13/survey/meta.json.
+into results/2026-12-20_e13_gpu/meta.json.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import pathlib
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-RUN = ROOT / "results" / "2026-12-20_e13" / "survey"
+RUN = ROOT / "results" / "2026-12-20_e13_gpu"
 
 
 def load_meta() -> dict:
@@ -54,8 +54,9 @@ def main() -> int:
     meta = load_meta()
     km = json.loads((out / "kernel_meta.json").read_text(encoding="utf-8"))
     if a.kind == "survey":
-        n_scores = copy_tree_merge(out / "survey" / "scores", RUN / "scores")
-        vdir = out / "survey" / "validation"
+        sdir = out / "scores" if (out / "scores").exists() else out / "survey" / "scores"
+        n_scores = copy_tree_merge(sdir, RUN / "scores")
+        vdir = out / "validation" if (out / "validation").exists() else out / "survey" / "validation"
         n_val = 0
         if vdir.exists():
             for p in sorted(vdir.glob("v1_*.json")):
@@ -63,17 +64,24 @@ def main() -> int:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, dst)
                 n_val += 1
+            for p in sorted(vdir.glob("*_*.log")):
+                dst = RUN / "validation" / p.name
+                shutil.copy2(p, dst)
         shutil.copy2(out / "kernel_meta.json", RUN / f"kernel_meta_{a.tag}.json")
         for name, r in km.get("results", {}).items():
             w = r.get("weights", {}).get("Q8_0", {})
+            prev = meta["models"].get(name, {})
+            merged_tasks = dict(prev.get("tasks") or {})
+            merged_tasks.update(r.get("tasks") or {})
             meta["models"][name] = dict(
                 hf_repo=r.get("hf_repo"), hf_revision=r.get("hf_revision"), source=r.get("source"),
                 hf_shards=r.get("hf_shards"), local_model_dir=r.get("local_model_dir"),
                 tokenizer_json_sha256=r.get("tokenizer_json_sha256"),
                 convert_f16_s=r.get("convert_f16_s"), f16_gguf_bytes=r.get("f16_gguf_bytes"),
                 weights={"Q8_0": {k: w.get(k) for k in ("gguf_bytes", "gguf_sha256", "audit", "done")}},
-                v1=r.get("v1"), tasks=r.get("tasks"), det=r.get("det"), elapsed_s=r.get("elapsed_s"),
-                stopped=r.get("stopped"), error=r.get("error"),
+                v1=r.get("v1") or prev.get("v1"), tasks=merged_tasks, det=r.get("det") or prev.get("det"),
+                nctx_check=r.get("nctx_check") or prev.get("nctx_check"),
+                elapsed_s=r.get("elapsed_s"), stopped=r.get("stopped"), error=r.get("error"),
             )
         kernel = dict(slug=a.slug, tag=a.tag, commit=(km.get("config") or {}).get("commit"),
                       elapsed_s=km.get("elapsed_s"),
@@ -84,12 +92,17 @@ def main() -> int:
               f"{kernel['gpu_session_hours']} GPU-h")
     else:
         n = 0
-        simdir = out / "sim"
-        for d in sorted(p for p in simdir.iterdir() if p.is_dir()):
+        hfdir = out / "hfref" if (out / "hfref").exists() else out / "sim"
+        for d in sorted(p for p in hfdir.iterdir() if p.is_dir()):
             name = d.name.split(".cpu.")[0]
-            dtype = d.name.split(".cpu.")[-1]
+            dtype = d.name.split(".cpu.")[-1] if ".cpu." in d.name else None
             dst = RUN / "hfref" / name
             dst.mkdir(parents=True, exist_ok=True)
+            if dtype is None:
+                try:
+                    dtype = json.loads((d / "meta.json").read_text(encoding="utf-8")).get("info", {}).get("regime")
+                except Exception:  # noqa: BLE001
+                    dtype = None
             for fn in ("fp_eng.txt", "fp_ukr.txt", "meta.json", "run.log"):
                 p = d / fn
                 if p.exists():

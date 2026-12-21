@@ -65,7 +65,7 @@ say("versions", RES["versions"])
 for m in CONFIG["models"]:
     name = m["name"]
     dtype = m.get("dtype", "legacy32")
-    out_dir = f"{OUT}/sim/{name}.cpu.{dtype}"
+    out_dir = f"{OUT}/hfref/{name}"
     os.makedirs(out_dir, exist_ok=True)
     t1 = time.time()
     try:
@@ -112,6 +112,7 @@ for m in CONFIG["models"]:
         log = f"{out_dir}/run.log"
         if os.path.exists(log):
             lines = open(log, errors="replace").read().splitlines()
-            open(log, "w").write("\n".join(l[-300:] for l in lines[-80:]) + "\n")
+            lines = [l for l in lines if "Loading weights:" not in l and "\r" not in l]
+            open(log, "w").write("\n".join(lines) + ("\n" if lines else ""))
         save()
 sys.exit(0 if all(v.get("done") for k, v in RES.items() if k != "versions") else 1)
