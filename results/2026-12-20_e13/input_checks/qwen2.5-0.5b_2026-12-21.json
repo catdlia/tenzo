@@ -1,0 +1,273 @@
+{
+ "file": "results/2026-12-19_ggmlbridge/e13_s/e13_rows_qwen2.5-0.5b.csv",
+ "sha256": "2509e2b643c25962ca125225f2b5721ddbeb28b3de66a5fb399bd52fab7e503f",
+ "n_rows": 88,
+ "n_columns": 29,
+ "header": [
+  "source",
+  "model",
+  "hf_repo",
+  "hf_revision",
+  "weights",
+  "device",
+  "engine_commit",
+  "rot",
+  "K",
+  "V",
+  "lang",
+  "n_windows",
+  "n_tokens",
+  "n_chars",
+  "nll_base",
+  "nll",
+  "rel",
+  "rel_lo",
+  "rel_hi",
+  "dnll_char",
+  "dnll_char_lo",
+  "dnll_char_hi",
+  "R",
+  "R_lo",
+  "R_hi",
+  "bytes_per_token",
+  "v1",
+  "v2lite",
+  "n_ctx"
+ ],
+ "format": {
+  "expected_columns": [
+   "source",
+   "model",
+   "hf_repo",
+   "hf_revision",
+   "weights",
+   "device",
+   "engine_commit",
+   "rot",
+   "K",
+   "V",
+   "lang",
+   "n_windows",
+   "n_tokens",
+   "n_chars",
+   "nll_base",
+   "nll",
+   "rel",
+   "rel_lo",
+   "rel_hi",
+   "dnll_char",
+   "dnll_char_lo",
+   "dnll_char_hi",
+   "R",
+   "R_lo",
+   "R_hi",
+   "bytes_per_token",
+   "v1",
+   "v2lite",
+   "n_ctx"
+  ],
+  "missing_columns": [],
+  "extra_columns": [],
+  "order_matches_section6_plus_n_ctx": true
+ },
+ "duplicates": 0,
+ "models": [
+  "qwen2.5-0.5b"
+ ],
+ "weights": [
+  "Q8_0"
+ ],
+ "devices": [
+  "cuda: CUDA0 (Tesla T4)"
+ ],
+ "sources": [
+  "ggmlbridge B-A6"
+ ],
+ "languages": [
+  "bul",
+  "ces",
+  "deu",
+  "ell",
+  "eng",
+  "pol",
+  "tur",
+  "ukr"
+ ],
+ "n_configs": 11,
+ "gates": {
+  "v1_pass": 88,
+  "v1_fail": 0,
+  "v2lite_pass": 88,
+  "v2lite_pass_inherited": 0,
+  "v2lite_fail": 0,
+  "all_rows_pass_both": true
+ },
+ "nll_units": {
+  "median_nll_base_over_n_tokens": 3.1581975422594657,
+  "detected": "pooled",
+  "expected_per_a3_3": "pooled"
+ },
+ "arithmetic": {
+  "rel_from_nll_mismatches": 0,
+  "dnll_char_from_nll_mismatches": 0,
+  "ci_order_violations": 0,
+  "R_mismatches": 0
+ },
+ "bytes_per_token": {
+  "formula_mismatches": 0,
+  "examples": []
+ },
+ "n_ctx_rule": {
+  "a1_meta": "results/2026-12-20_e13/ids_meta.json",
+  "checks": [],
+  "n_rejected": 0,
+  "rejected_reasons": [],
+  "n_accepted_missing_n_ctx_legacy": 0,
+  "unchecked_models": [],
+  "n_ctx_by_lang": {
+   "bul": [
+    512
+   ],
+   "ces": [
+    512
+   ],
+   "deu": [
+    512
+   ],
+   "ell": [
+    1280
+   ],
+   "eng": [
+    512
+   ],
+   "pol": [
+    512
+   ],
+   "tur": [
+    512
+   ],
+   "ukr": [
+    512
+   ]
+  },
+  "two_nctx_check_verified_via": "gates_json",
+  "note": "CSV n_ctx_rule checks are per-CSV (a single EN n_ctx bucket can make them not_applicable); the f16/f16 EN two-n_ctx check is reported as ok in gates_json"
+ },
+ "kv_bytes_check": {
+  "pairs_in_csv": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q4_0"
+   ],
+   [
+    "q4_0",
+    "f16"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q8_0"
+   ]
+  ],
+  "missing_match_true_pairs": [],
+  "all_pairs_covered": true
+ },
+ "coverage": {
+  "qwen2.5-0.5b": {
+   "sets": [
+    "S"
+   ],
+   "expected_grid": "C",
+   "expected_n_configs": 11,
+   "n_configs": 11,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [],
+   "n_expected_cells": 88,
+   "n_present_cells": 88,
+   "complete_for_registry_set": true,
+   "n_present_cells_outside_expected": 0
+  }
+ },
+ "gates_json": {
+  "file": "results/2026-12-19_ggmlbridge/e13_s/gates_qwen2.5-0.5b.json",
+  "sha256": "70e1e75c43658085840c3d3ec5e22416cd1b16bcd226192fca17c39c4a290e3d",
+  "v1_all_pass": true,
+  "v2lite_status": "pass",
+  "v2lite_all_checks_ok": true,
+  "rotation_log_check_all_ok": true,
+  "base_f16_on_vs_off_all_ok": true,
+  "n_ctx_check_all_ok": true,
+  "n_ctx_check": {
+   "on": {
+    "windows_0_7": {
+     "pooled_ratio_512_over_1280": 1.0,
+     "max_window_abs_dnll": 0.0,
+     "ok": true
+    },
+    "windows_all_32": {
+     "pooled_ratio_512_over_1280": 1.0,
+     "max_window_abs_dnll": 0.0,
+     "ok": true
+    }
+   },
+   "off": {
+    "windows_0_7": {
+     "pooled_ratio_512_over_1280": 1.0,
+     "max_window_abs_dnll": 0.0,
+     "ok": true
+    },
+    "windows_all_32": {
+     "pooled_ratio_512_over_1280": 1.0,
+     "max_window_abs_dnll": 0.0,
+     "ok": true
+    }
+   }
+  },
+  "kv_bytes_all_ok": true,
+  "kv_bytes_rows": 24,
+  "absent_rows": [],
+  "rows": 88
+ },
+ "combined_file": {
+  "file": "results/2026-12-19_ggmlbridge/e13_s/e13_rows.csv",
+  "sha256": "a1b30760ea35537269804b1d2f1497ccb45c070495b041a0abd4eeb5ba2f83ad",
+  "rows": 176,
+  "equals_concatenation_of_model_csvs": "qwen2.5-0.5b then qwen2.5-3b, header once"
+ },
+ "input_branch": "claude/2026-12-19-ggmlbridge",
+ "input_commit": "1eae5f026f74b32441a370950c1623ac2950754b",
+ "input_branch_head_at_check": "189cd54b49dff20e4a24568ef235c3d8eb8630d1",
+ "checked_at": "2026-12-21 22:54 EET",
+ "verdicts": "none: data incomplete (set G missing; set S incomplete: 2 of 17 models on grid C main); coverage and integrity checks only"
+}
