@@ -8,6 +8,7 @@ Every entry cited in `latex/main.tex` was opened (arXiv, ACL Anthology, PMLR, pr
 - `andreiace-2026-llamacpp21297`: GitHub discussion opened: title, handle andrei-ace, 2 Apr 2026
 - `ashkboos-etal-2024-quarot`: NeurIPS 2024 PDF first page read; **page numbers and DOI not checked** (Crossref did not answer)
 - `bandarkar-etal-2024-belebele`: added; page opened: match
+- `barrault-etal-2019-findings`: added (the NTREX README asks for it); BibTeX taken from the ACL Anthology record W19-5301; PDF not opened
 - `ben-allal-etal-2025-smollm2`: Crossref (COLM 2025, 3316-3346): match; the arXiv version has a slightly different subtitle
 - `borgersen-goodwin-2025-kquant`: arXiv page and Crossref (AI XLII, 106-115): match
 - `chen-etal-2026-kvcore`: page opened: match

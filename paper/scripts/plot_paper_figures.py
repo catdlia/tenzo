@@ -48,7 +48,7 @@ def fig_gap():
     R = rows("fig_gap.csv")
     names = list(dict.fromkeys(r["name"] for r in R)); fams = {r["name"]: r["family"] for r in R}
     y = positions(names, fams)
-    fig, axes = plt.subplots(1, 2, figsize=(3.03, 4.05), sharey=True, gridspec_kw=dict(width_ratios=[1, 1.55], wspace=.06, left=.335, right=.985, top=.94, bottom=.085))
+    fig, axes = plt.subplots(1, 2, figsize=(3.03, 4.3), sharey=True, gridspec_kw=dict(width_ratios=[1, 1.55], wspace=.06, left=.335, right=.985, top=.94, bottom=.085))
     lim = {"q8_0_q8_0": (-.5, .5), "q4_0_q4_0": (-.75, 2.05)}
     for ax, c, t in zip(axes, lim, ("q8_0 / q8_0", "q4_0 / q4_0")):
         ax.axvline(0, color=INK, lw=.6, zorder=1)
@@ -56,9 +56,13 @@ def fig_gap():
             ax.axvspan(-.2, .2, color="#ececec", lw=0, zorder=0)
         for r in (r for r in R if r["config"] == c):
             x, lo, hi, yy = float(r["R_pp"]), float(r["lo"]), float(r["hi"]), y[r["name"]]
-            if lo > lim[c][1]:
-                ax.annotate("", (lim[c][1], yy), (lim[c][1] - .35, yy), arrowprops=dict(arrowstyle="-|>", color=INK, lw=.8, mutation_scale=6), zorder=3)
-                ax.text(lim[c][1] - .42, yy, f"+{x:.1f} [{lo:.1f}, {hi:.1f}]", ha="right", va="center", fontsize=5.8, bbox=dict(fc="white", ec="none", pad=.6), zorder=4)
+            if hi < 0 and x < lim[c][0]:
+                ax.annotate("", (lim[c][0], yy), (lim[c][0] + .17, yy), arrowprops=dict(arrowstyle="-|>", color=INK, lw=.8, mutation_scale=6), zorder=3)
+                ax.text(lim[c][0] + .2, yy, f"\u2212{-x:.1f} [\u2212{-lo:.1f}, \u2212{-hi:.1f}]", ha="left", va="center", fontsize=5, bbox=dict(fc="white", ec="none", pad=.6), zorder=4)
+            elif lo > lim[c][1]:
+                w = lim[c][1] - lim[c][0]
+                ax.annotate("", (lim[c][1], yy), (lim[c][1] - (.125 if w > 2 else .17) * w, yy), arrowprops=dict(arrowstyle="-|>", color=INK, lw=.8, mutation_scale=6), zorder=3)
+                ax.text(lim[c][1] - (.15 if w > 2 else .2) * w, yy, f"+{x:.1f} [{lo:.1f}, {hi:.1f}]", ha="right", va="center", fontsize=5.8 if w > 2 else 5, bbox=dict(fc="white", ec="none", pad=.6), zorder=4)
             else:
                 dot(ax, x, lo, hi, yy, "o", lo > 0 or hi < 0)
         ax.set_xlim(lim[c]); ax.set_title(t, fontsize=7, pad=3); ax.grid(axis="x", color=GRID, lw=.4); ax.set_axisbelow(True)

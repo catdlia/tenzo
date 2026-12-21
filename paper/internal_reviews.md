@@ -4,6 +4,8 @@ Two AI reviewers with empty context read a text export of the draft (no title, n
 **M** = strict methodologist, **S** = specialist in Slavic languages. Remarks are shortened. They are not peer reviews.
 Scores: M soundness 3/5, clarity 4/5; S relevance 3, soundness 3, clarity 3.
 
+**Update, 21 December, second pass:** M1, M2, M9, M11, S4 and S14 are closed: the missing registry rows are C40-C60, all registered rules are printed in the appendix, the licences are in `DATA_LICENSES.md`. Counts quoted below are those of the first pass; Qwen2.5-0.5B and 3B and OLMo-2-1B without rotation were added later (neutral: 21 of 24; damaged cells: 5 of 6).
+
 Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis of committed scores), **owner** (decision or registry row needed), **declined**.
 
 ## Methodologist
@@ -62,6 +64,5 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 
 ## Still open for the owner
 
-1. Registry rows for: 5 of 5 damaged cells, counts within the band, the budget reading of three examples, per-model rows of adapted models.
-2. Recompute the registered but unreported analyses (M9).
-3. Optional analyses on committed scores: gap in nats per window or character (M12, S7), leave-one-family-out (M10), average over models built for Ukrainian (S1), table per Slavic language (S11).
+1. The final text: `AUTHOR_GUIDE_UK.md`.
+2. Optional analyses on committed scores: gap in nats per window or character (M12, S7), leave-one-family-out (M10), average over models built for Ukrainian (S1), table per Slavic language (S11).
