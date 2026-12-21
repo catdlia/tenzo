@@ -383,7 +383,9 @@ def main() -> int:
             gates[model]["skipped"] = "EN failed V1; no R possible"
             continue
 
-        # EN relative-loss cache per (rot, K, V)
+        # EN relative-loss cache per (rot, K, V), always relative to the na f16/f16 EN base
+        en_base_sc = read_scores(base_dir / "na" / "f16_f16_eng.txt")
+        B_e = np.array([en_base_sc[w][1] for w in range(NW)], dtype=float)
         en_boot = {}
         for rot in ("na", "on", "off"):
             pairs = [("f16", "f16")] if rot == "na" else GRID_G_QUANT
@@ -392,9 +394,7 @@ def main() -> int:
                 if not ep.exists():
                     continue
                 sc = read_scores(ep)
-                B_e = np.array([sc[w][1] for w in range(NW)], dtype=float)
-                C_e = B_e if (k, v) == ("f16", "f16") else np.array(
-                    [read_scores(base_dir / rot / f"{cfg_name(k, v)}_eng.txt")[w][1] for w in range(NW)], dtype=float)
+                C_e = B_e if (k, v) == ("f16", "f16") else np.array([sc[w][1] for w in range(NW)], dtype=float)
                 D_e = C_e - B_e
                 en_boot[(rot, k, v)] = (100.0 * D_e.sum() / B_e.sum(), 100.0 * D_e[idx].sum(axis=1) / B_e[idx].sum(axis=1))
 

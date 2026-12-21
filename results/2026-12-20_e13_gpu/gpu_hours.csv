@@ -1,4 +1,7 @@
 kernel,slug,date_eet,elapsed_s,gpu_session_hours,cumulative_gpu_hours,note
 build,catdlia/tenzo-e13-build,2026-12-21,2001.3,0.5559,0.5559,CUDA sm_75 build all 16 grid-G FA pairs (commit 49d5277)
 hfref_m1_g6,catdlia/tenzo-survey-e13-hfref-m1_g6,2026-12-21,718.4,0.0000,0.5559,CPU kernel 5/6 set-G HF references; EuroLLM dataset mount missed (fixed)
-hfref_eurollm,catdlia/tenzo-survey-e13-hfref-eurollm,2026-12-21,141.5,0.0000,0.5559,CPU kernel EuroLLM-1.7B HF reference (all 6 set-G references now complete)
+hfref_eurollm,catdlia/tenzo-survey-e13-hfref-eurollm,2026-12-21,141.5,0.0000,0.5559,CPU kernel EuroLLM-1.7B HF reference (all 6 set-G references complete)
+m1_attempt1,catdlia/tenzo-survey-e13-m1,2026-12-21,13.8,0.0038,0.5597,failed at setup before data: template used URL instead of LL in rev-parse
+m1_attempt2,catdlia/tenzo-survey-e13-m1,2026-12-21,204.3,0.0568,0.6165,failed after V1/1st f16 score before grid: raw-log block split on n_ctx_seq; no rel rows saved
+m1,catdlia/tenzo-survey-e13-m1,2026-12-22,3871.6,1.0754,1.6919,Qwen2.5-1.5B G_main 8 langs x 31 configs complete; all gates pass

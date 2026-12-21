@@ -2,45 +2,55 @@
 
 ## Що готово / що далі (коротко)
 
-- Гілка `agent2/2026-12-20-e13` опублікована на origin; план координатора (`origin/claude/2026-12-20-e13@8842de2`, sha256 `3f8aea8b…`) не дублюється — посилання в `results/2026-12-20_e13/PLAN_REF.md`; поправка S-A1 — у `results/2026-12-20_e13/SURVEY_AMENDMENT.md` (до даних: хеш плану, ревізії/дзеркала, гейти, порядок, попередня оцінка).
-- Збірка `catdlia/tenzo-e13-build` (CUDA sm_75, `GGML_CUDA_FA_QUANTS` = усі 16 пар `{f16,q8_0,q5_1,q4_0}²`) **завершена**: 2001.3 с = **0.5559 GPU-год**; `kernel_meta_build.json`.
-- V2-lite HF-еталони (CPU, 0 GPU-год) для всіх 6 моделей набору G зібрано й закомічено в `results/2026-12-20_e13_gpu/hfref/` (m1_g6 дав 5 моделей; EuroLLM-1.7B окремим ядром після виправлення шляху до приватного датасету).
-- Перше вимірювальне ядро `catdlia/tenzo-survey-e13-m1` (Qwen2.5-1.5B, G_main: 8 мов × сітка G = 31 конфігурація, rot on/off, A3.1 n_ctx check, V1 на 16 мовах) **запущено** 21.12 ~22:59 EET; чекаємо завершення.
-- Далі: після m1 — виміряна оцінка GPU-год (S-A2), ingest/гейти/таблиця/коміт; потім решта G_main, S EN+UK, розширені G, решта S, японська.
+- Гілка `agent2/2026-12-20-e13` опублікована; план координатора (`origin/claude/2026-12-20-e13@8842de2`, sha256 `3f8aea8b…`) не дублюється (`results/2026-12-20_e13/PLAN_REF.md`); поправки до даних S-A1 і S-A2 — у `results/2026-12-20_e13/SURVEY_AMENDMENT.md` (S-A2: виміряно 1.0754 GPU-год на m1, оцінка 20–27 GPU-год).
+- Збірка `catdlia/tenzo-e13-build` (CUDA sm_75, усі 16 пар FA) — **0.5559 GPU-год**; V2-lite HF-еталони для всіх 6 моделей G (CPU, 0 GPU-год) зібрані.
+- **Перше ядро m1 завершено** (`catdlia/tenzo-survey-e13-m1`, Qwen2.5-1.5B, G_main 8 мов × 31 конфігурація): 3871.6 с = **1.0754 GPU-год**; усі гейти (V1 16/16, V2-lite, rot on/off, `f16/f16` on=off, A3.1 n_ctx, 16/16 KV-пар) пройдено; 248 рядків у `table_e13_survey.csv`.
+- Попередні два запуски m1 впали до даних (баги шаблону, не rel-дані): ≈0.0606 GPU-год; разом із ними витрачено **1.6919 GPU-год** із бюджету E13 ≤ 60.
+- Далі: m2 (Qwen3-1.7B + Llama-3.2-3B на 2×T4 в одному ядрі) після звільнення GPU-слота (зараз чуже `tenzo-zoo-pair1`); потім m3 (Gemma-3-4B + EuroLLM-1.7B), m4 (Llama-3.1-8B), далі S EN+UK, розширені G, решта S, японська.
+- Вердикти S1–S4 не рахуються (це координатор); у звіті лише гейти, витрати й описові порівняння.
 
 ## Витрати GPU (оновлюється після кожного ядра)
 
-| Ядро | Дата | Секунди | GPU-год | Разом | Примітка |
+| Ядро | Дата (EET) | Секунди | GPU-год | Разом | Примітка |
 |---|---:|---:|---:|---:|---|
-| `tenzo-e13-build` | 21.12 | 2001.3 | 0.5559 | 0.5559 | CUDA збірка, 16 пар FA |
+| `tenzo-e13-build` | 21.12 | 2001.3 | 0.5559 | 0.5559 | CUDA, 16 пар FA |
 | `tenzo-survey-e13-hfref-m1_g6` | 21.12 | 718.4 | 0.0000 | 0.5559 | CPU, 5/6 HF-еталонів |
-| `tenzo-survey-e13-hfref-eurollm` | 21.12 | 141.5 | 0.0000 | 0.5559 | CPU, EuroLLM-1.7B, шлях виправлено |
-| `tenzo-survey-e13-m1` | 21.12 | — | — | — | запущено 22:59 EET |
+| `tenzo-survey-e13-hfref-eurollm` | 21.12 | 141.5 | 0.0000 | 0.5559 | CPU, EuroLLM-1.7B |
+| `tenzo-survey-e13-m1` (спроба 1) | 21.12 | 13.8 | 0.0038 | 0.5597 | помилка шаблону до даних |
+| `tenzo-survey-e13-m1` (спроба 2) | 21.12 | 204.3 | 0.0568 | 0.6165 | помилка лог-гейта до сітки |
+| `tenzo-survey-e13-m1` | 22.12 | 3871.6 | 1.0754 | 1.6919 | Qwen2.5-1.5B, G_main, 248 рядків |
 
-Тижнева квота акаунта (45 год, оновлення 26.12): за `kaggle quota` на 22:58 EET використано 10.75 год, лишилось 34.25 год; бюджет E13 ≤ 60 GPU-год (A3.4).
+Тижнева квота акаунта (45 год, оновлення 26.12): за `kaggle quota` на 00:21 EET використано 12.88 год, лишилось 32.12 год; бюджет E13 ≤ 60 GPU-год (A3.4), оцінка решти — у S-A2 (разом ≈20–27 GPU-год).
 
 ## 1. Реєстр, ids, amendment
 
 - ids/ids_meta/`e13_registry.py`/`e13_make_ids.py` — дослівні копії `origin/claude/2026-12-20-e13@d153fad` (усі 128 файлів ids перевірено за хешами; EN/UK контролі T53/survey/realkv).
-- `results/2026-12-20_e13/survey_models.json` — репозиторії, `hf_revision`, sha256 шардів, BOS, `vocab_rows`, архітектура, PPL-межі для 12 моделей; gated-дзеркала `unsloth/*` звірено з офіційними репо за LFS sha256 (Llama-3.2-3B, Gemma-3-4B-PT, Llama-3.1-8B, Llama-3.2-1B, Gemma-3-1B-PT).
-- EuroLLM-1.7B (gated) — приватний Kaggle dataset `catdlia/tenzo-e13-eurollm` з локальної копії T53 (sha256 усіх файлів перевіряється в ядрі); шлях монтування в Kaggle виявився `/kaggle/input/datasets/catdlia/tenzo-e13-eurollm` (шаблон тепер шукає його fallback-ом).
-- Сирий текст вікон — приватний Kaggle dataset `catdlia/tenzo-e13-texts` (`e13_flores16_texts.json`), звірено з `ids_meta.json` (той самий архів FLORES `b8b0b767…`); у git лише ids/хеші.
+- `results/2026-12-20_e13/survey_models.json` — репозиторії, `hf_revision`, sha256 шардів, BOS, `vocab_rows`, архітектура, PPL-межі для 12 моделей; gated-дзеркала `unsloth/*` звірено з офіційними репо за LFS sha256.
+- EuroLLM-1.7B (gated) — приватний Kaggle dataset `catdlia/tenzo-e13-eurollm` з локальної копії T53; у Kaggle монтується як `/kaggle/input/datasets/catdlia/tenzo-e13-eurollm` (шаблон має fallback), sha256 усіх 7 файлів перевіряється в ядрі.
+- Сирий текст вікон — приватний Kaggle dataset `catdlia/tenzo-e13-texts` (`e13_flores16_texts.json`), архів FLORES `b8b0b767…`; у git лише ids/хеші.
 
 ## 2. Гейти (записані до даних)
 
-- V1: `ids_file_equals_hf_encode=32/32`, `detok_raw` = HF decode (±1 провідний пробіл), `n_vocab=vocab_rows`; заувага про Qwen `arb`/`hin`: `hf_decode_exact` 29/32 і 18/32 через Unicode-нормалізацію в `ids_meta.json`, за правилом «як у T53/survey» це не провал V1 (деталі в S-A1).
+- V1: `ids_file_equals_hf_encode=32/32`, `detok_raw` = HF decode (±1 провідний пробіл), `n_vocab=vocab_rows`; заувага про Qwen `arb`/`hin`: `hf_decode_exact` 29/32 і 18/32 через Unicode-нормалізацію в `ids_meta.json`, за правилом «як у T53/survey» це не провал V1 (деталі в S-A1); на m1 `detok_raw_exact=32/32` для обох.
 - V2-lite: PPL-межі, детермінізм `f16/f16` на вікнах 0–1, `fa=1`, KV на CUDA, сталий `graph_splits`, rot-гейт у сирому лозі, повне покриття 16 (G) / 6 (C) пар KV-буферів, GGUF audit+sha256, HF-еталон на 2 вікнах (ratio ∈ [0.99,1.01]).
-- rot-off: у сирому лозі кожного виклику `attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)`, `n_rot_k = n_rot_v = 0`; rot-on: iff-матриця за типами K/V (`n_rot_k > 0 ⇔ K квантований`); `f16/f16` on = off: off-виклик містить `f16/f16`, `w`/`lp` побайтово рівні для всіх мов кошика; журнали не обрізаються за кількістю рядків (лише фільтр per-layer шуму; хеш і кількість рядків сирого логу в `kernel_meta`).
-- A3.1 `n_ctx`: кожна пара (модель, мова) має header `n_ctx` = значенню A1; на m1 додатково `nctx_check` (EN при 256 і 1280, ratio ∈ [0.9999,1.0001]).
+- rot-off: у сирому лозі кожного виклику `attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)`, `n_rot_k = n_rot_v = 0`; rot-on: iff-матриця за типами K/V; `f16/f16` on = off: off-виклик містить `f16/f16`, `w`/`lp` побайтово рівні для всіх мов кошика; журнали не обрізаються за кількістю рядків (лише фільтр per-layer шуму; хеш і кількість рядків сирого логу в `kernel_meta`).
+- A3.1 `n_ctx`: кожна пара (модель, мова) має header `n_ctx` = A1; на m1 `nctx_check` EN при 256 і 1280: pooled ratio 1.0, max |ΔNLL| 0.0.
 
-## 3. Стан ядер і результати
+## 3. m1 — Qwen2.5-1.5B, G_main (8 мов × сітка G)
 
-- `tenzo-e13-build`: COMPLETE, 0.5559 GPU-год, усі 16 пар FA у прапорцях збірки, `libggml-cuda.so` 92 MB, `llamacpp_score`/`llamacpp_tok`.
-- `tenzo-survey-e13-hfref-m1_g6`: ERROR (але 5/6 моделей готові: qwen2.5-1.5b, qwen3-1.7b-base, llama-3.2-3b, gemma-3-4b-pt, llama-3.1-8b; EuroLLM упав на шляху до локального датасету); результати закомічено.
-- `tenzo-survey-e13-hfref-eurollm`: COMPLETE, 141.5 с (CPU), EuroLLM-1.7B HF-еталон; 6/6 еталонів G готові.
-- `tenzo-survey-e13-m1`: у черзі/виконується (Qwen2.5-1.5B, G_main).
-- Реальних E13 rel-рядків ще не прочитано; вердикти S1–S4 не рахуються (це координатор).
+- **Гейти:** V1 16/16 мов pass (усі `ids=HF encode`, `detok_raw_exact=32/32`; `arb` 29/32 і `hin` 18/32 лише щодо сирого тексту); V2-lite `pass`: EN PPL 18.9485, UK 9.1363; детермінізм ratio 1.0, max|ΔNLL| 0.0; `f16/f16` on=off побайтово для всіх 8 мов; rot-off 3 кошики × (force disabled, `n_rot_k=n_rot_v=0`); rot-on 3 кошики × 15 пар (iff-матриця); `graph_splits=2` усюди; `fa=1`, `kvdev=CUDA0`; GGUF Q8_0 sha256 `a34f8c1a…`, 338 тензорів `{F32:141, Q8_0:197}`; HF-еталон engine/HF EN 0.999333, UK 1.000730.
+- **KV bytes:** 99 блоків у 12 логах (усі 16 пар × 3 `n_ctx` 256/512/1280), усі 99 match=True до формули (допуск 0.011·4 MiB = 0.044 MiB); файл `kv_bytes_check.csv`.
+- **Таблиця:** `table_e13_survey.csv`, 248 рядків (8 мов × 31 конфігурація), колонки розділу 6 + `n_ctx`, `nll_base`/`nll` — пулові суми, `rot=na` лише один рядок `f16/f16` на мову; `source=e13_survey`, `v1=pass`, `v2lite=pass`.
+- **Описово (не вердикт):** `q4_0/q4_0` on: EN rel +139.245%, UK +178.784% (R_UK = +39.540 п.п., CI [29.350, 49.204]); off: EN +165.133%, UK +174.845% (R_UK = +9.712 п.п., CI [0.062, 18.733]).
+- **Порівняння з наявним T53 CPU Q8_0 (n_ctx 512), не змішуючи в таблиці:** `f16/f16` T4/CPU EN 0.999797 (−0.020%), UK 0.999825 (−0.017%); `q4_0/q4_0` on T4/CPU EN 1.001045 (+0.104%), UK 1.000735 (+0.074%); тобто різниця пристрою ~0.02–0.1% на пуловому NLL і ~0.25–0.3 п.п. на rel, узгоджується з допуском різних пристроїв; рядки T4 і CPU не змішуються.
 
-## 4. Що не заявляється
+## 4. Стан ядер
+
+- `tenzo-e13-build`: COMPLETE, 0.5559 GPU-год.
+- `tenzo-survey-e13-hfref-m1_g6` + `hfref-eurollm`: 6/6 HF-еталонів G у `results/2026-12-20_e13_gpu/hfref/` (legacy32 для Qwen/Llama/Gemma/EuroLLM, fp32 для OLMo-2 у S-партії).
+- `tenzo-survey-e13-m1`: COMPLETE (1.0754 GPU-год), 248 рядків.
+- Далі за S-A2: m2, m3, m4; потім S EN+UK, розширені G, решта S, японська.
+
+## 5. Що не заявляється
 
 Нічого про вердикти S1–S4, про моделі поза виміряними клітинками, про причинність, про інші пристрої; жодних висновків до проходження гейтів і появи повного блоку.
