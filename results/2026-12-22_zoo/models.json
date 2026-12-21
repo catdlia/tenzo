@@ -1,0 +1,3452 @@
+{
+ "plan": "results/2026-12-22_zoo/PLAN_ZOO.md",
+ "created": "2026-12-21",
+ "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+ "registry_method": "Public HF API ?blobs=true for revision/shards/license/gated; config.json and tensor names for layers/KV heads/head_dim/QKV bias/QK-norm; TEXT_MODEL_MAP + conversion registry + llama-arch.cpp for architecture support in the pin; gated repos only through mirrors whose every safetensors shard SHA-256 equals the official LFS digest.",
+ "rotation_rule": "llama.cpp 7b923e6 llama-kv-cache.cpp enables rotation only when n_embd_head_k_all > 0 (uniform across KV layers) and head dim is a multiple of 64; mixed head dims across layers => n_embd_head_k_all=-1, rotation never enabled (n_rot_k=n_rot_v=0).",
+ "families": [
+  "01.AI Yi",
+  "Apertus",
+  "BSC ALIA",
+  "BSC Salamandra",
+  "Cohere Aya",
+  "EuroLLM",
+  "GLM",
+  "Gemma",
+  "HuggingFace SmolLM",
+  "IBM Granite",
+  "InternLM",
+  "Llama",
+  "Meta Muse",
+  "Microsoft Phi",
+  "Mistral",
+  "OpenEuroLLM",
+  "Qwen",
+  "TII Falcon",
+  "openGPT-X Teuken"
+ ],
+ "owner_items": [
+  {
+   "model": "EuroLLM-22B (2512 release)",
+   "repo": "utter-project/EuroLLM-22B-2512",
+   "revision": "6487bf54882da6e05acfae85d9c81a125333b36d",
+   "gated": "auto",
+   "reason": "gated=auto; no ungated safetensors mirror found; registry uses ungated official utter-project/EuroLLM-22B-Preview for the large slot"
+  }
+ ],
+ "models": {
+  "prelude-9b": {
+   "slug": "prelude-9b",
+   "plan_name": "Prelude 9B (OpenEuroLLM)",
+   "role": "base",
+   "plan_order": null,
+   "family": "OpenEuroLLM",
+   "hf_repo": "openeurollm/prelude",
+   "hf_revision": "39a614cf71b5a8e92d3ffb533d103739e8106124",
+   "official_hf_repo": "openeurollm/prelude",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<bos>' id 1 (add_bos_token=false, T53 convention bos_token_id)",
+   "note": null,
+   "shards": {
+    "model.safetensors": {
+     "bytes": 18187181536,
+     "sha256": "b96c999fd1ec4b314f6c383331fdb76751b90d6ca3702cb4dc609aaec6aeb1b1",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model.safetensors": "b96c999fd1ec4b314f6c383331fdb76751b90d6ca3702cb4dc609aaec6aeb1b1"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 9093567488,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "qwen3",
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "n_layer": 36,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 36,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 36864,
+   "kv_bytes_per_token_f16": 147456,
+   "vocab_size": 262145,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "8034c19d0d08ea68d6baae9d40601bca07f742f0c31d1082fcfd722aeaae24f5",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "hf_architecture": "Qwen3ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "qwen3",
+   "conversion_group": "qwen",
+   "converter_class": "Qwen3Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "a45dd45311e38d5e7a91c11e94a3807606b63c8db25ab3f3a47f80b6464b2aaf",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.layers.0.self_attn.k_norm.weight",
+     "model.layers.0.self_attn.q_norm.weight",
+     "model.layers.1.self_attn.k_norm.weight",
+     "model.layers.1.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  },
+  "apertus-8b": {
+   "slug": "apertus-8b",
+   "plan_name": "Apertus 8B",
+   "role": "base",
+   "plan_order": null,
+   "family": "Apertus",
+   "hf_repo": "swiss-ai/Apertus-8B-2509",
+   "hf_revision": "3162c99675aa588097cecd4a24b9aa1f712af477",
+   "official_hf_repo": "swiss-ai/Apertus-8B-2509",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1 (add_bos_token=true)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4999776656,
+     "sha256": "a7c21e1d777d7f5651191f50f3a873345c770fb49e384341d7e8584cd18f1402",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4882374192,
+     "sha256": "79c2bd751b9c072de6cfeb97cc136d912b9d5cb2dcbbd9e30ed7b9cacb7f2b17",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4974647808,
+     "sha256": "681c4e64ea0ea9171df8a9e1c283d88253d2a70b7d278ef2d99ab1cd6bcdaf18",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1249928160,
+     "sha256": "0a1187bf39f8a7b2045be7e3c142b4a7bd2967668fcfad802800d82d976b9b6d",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "a7c21e1d777d7f5651191f50f3a873345c770fb49e384341d7e8584cd18f1402",
+    "model-00002-of-00004.safetensors": "79c2bd751b9c072de6cfeb97cc136d912b9d5cb2dcbbd9e30ed7b9cacb7f2b17",
+    "model-00003-of-00004.safetensors": "681c4e64ea0ea9171df8a9e1c283d88253d2a70b7d278ef2d99ab1cd6bcdaf18",
+    "model-00004-of-00004.safetensors": "0a1187bf39f8a7b2045be7e3c142b4a7bd2967668fcfad802800d82d976b9b6d"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 8053338176,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "apertus",
+   "architectures": [
+    "ApertusForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 131072,
+   "max_position_embeddings": 65536,
+   "attention_bias_config": false,
+   "qk_norm_config": true,
+   "config_sha256": "f79459e890a07d6880e3d54c047da7c079f472ec427c30fefeb98f2b9601c563",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "ApertusForCausalLM"
+   ],
+   "hf_architecture": "ApertusForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "apertus",
+   "conversion_group": "apertus",
+   "converter_class": "ApertusModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "8c0f5649784e6cc6450a45f10d449bb7b223d3813a862536643f8add2002891d",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.layers.0.self_attn.k_norm.weight",
+     "model.layers.0.self_attn.q_norm.weight",
+     "model.layers.1.self_attn.k_norm.weight",
+     "model.layers.1.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  },
+  "gemma-4-12b": {
+   "slug": "gemma-4-12b",
+   "plan_name": "Gemma 4 12B",
+   "role": "base",
+   "plan_order": null,
+   "family": "Gemma",
+   "hf_repo": "google/gemma-4-12B",
+   "hf_revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a",
+   "official_hf_repo": "google/gemma-4-12B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 2,
+   "bos_source": "text_config bos_token_id=2; tokenizer '<bos>' id 2 (same convention as survey gemma3)",
+   "note": null,
+   "shards": {
+    "model.safetensors": {
+     "bytes": 23919549408,
+     "sha256": "fe054ae05ff7f44318fd8ae90d58992531455c7ed31356704088f0f2d8c8009a",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model.safetensors": "fe054ae05ff7f44318fd8ae90d58992531455c7ed31356704088f0f2d8c8009a"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 11959730224,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "gemma4_unified_text",
+   "architectures": [
+    "Gemma4UnifiedForConditionalGeneration"
+   ],
+   "n_layer": 48,
+   "n_kv_head": 8,
+   "head_dim": 256,
+   "head_dim_global": 512,
+   "n_kv_head_global": 1,
+   "n_layer_with_kv": 48,
+   "head_dims": [
+    256,
+    512
+   ],
+   "kv_heads_by_type": {
+    "swa_or_other": 8,
+    "full": 1
+   },
+   "kv_elems_per_token": 86016,
+   "kv_bytes_per_token_f16": 344064,
+   "vocab_size": 262144,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "14f38c5492ffc9cbcdf808647ca0c025bb5b9b4eb737526347134d500ace6098",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": false,
+   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "hf_architectures": [
+    "Gemma4UnifiedForConditionalGeneration"
+   ],
+   "hf_architecture": "Gemma4UnifiedForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "gemma4",
+   "conversion_group": "gemma",
+   "converter_class": "Gemma4UnifiedModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "d7398f4ee708077ffd4016a4f364f06a881e6ba961f3c7b6623a14cdea3fff66",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.language_model.layers.0.self_attn.k_norm.weight",
+     "model.language_model.layers.0.self_attn.q_norm.weight",
+     "model.language_model.layers.1.self_attn.k_norm.weight",
+     "model.language_model.layers.1.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  },
+  "glm-4-9b": {
+   "slug": "glm-4-9b",
+   "plan_name": "GLM-4 9B",
+   "role": "base",
+   "plan_order": null,
+   "family": "GLM",
+   "hf_repo": "zai-org/glm-4-9b",
+   "hf_revision": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
+   "official_hf_repo": "zai-org/glm-4-9b",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:other"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": null,
+   "bos_source": "config has no bos_token_id and tokenizer_config bos_token=null; no BOS (V1 --bos -1)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00010.safetensors": {
+     "bytes": 1945161760,
+     "sha256": "7f546f3719e2b3db3243dc2efe2962b06415271b8e54bc1b32e6c01c70ee6005",
+     "format": "safetensors"
+    },
+    "model-00002-of-00010.safetensors": {
+     "bytes": 1815217640,
+     "sha256": "70c890a1210e47e291b6ae99e76032c9848c5bcbd566c29e788e41ea89cf550a",
+     "format": "safetensors"
+    },
+    "model-00003-of-00010.safetensors": {
+     "bytes": 1968291912,
+     "sha256": "24f8f9dc017b1a03a4ef6aeec68fa857065ea036ee4e534c5040d1835ac07a66",
+     "format": "safetensors"
+    },
+    "model-00004-of-00010.safetensors": {
+     "bytes": 1927406992,
+     "sha256": "fb538847b54eef09793b376342dafa17de437524a33ab99b8f0b9eeb5147dfdd",
+     "format": "safetensors"
+    },
+    "model-00005-of-00010.safetensors": {
+     "bytes": 1815217672,
+     "sha256": "b09464aa91cbb9bbf2cfd38c21538999e9c5fafc6a64a526621b619a6cf3122b",
+     "format": "safetensors"
+    },
+    "model-00006-of-00010.safetensors": {
+     "bytes": 1968291952,
+     "sha256": "3b8fb6a9786f4a6ac557ebcd9c7244d9e5865ef796c4d158b669bc91a63c450d",
+     "format": "safetensors"
+    },
+    "model-00007-of-00010.safetensors": {
+     "bytes": 1927406992,
+     "sha256": "25c66dee95a67aa4e8ae6bee424431947718920e24f1760fe364615590634634",
+     "format": "safetensors"
+    },
+    "model-00008-of-00010.safetensors": {
+     "bytes": 1815217672,
+     "sha256": "7e49c65fd473d8ec9a92882d182a05caaff852ddb52a81037b0d441528565ba4",
+     "format": "safetensors"
+    },
+    "model-00009-of-00010.safetensors": {
+     "bytes": 1968291952,
+     "sha256": "d37f19bd367ab6243c5a77c8b1944597b5d53805598e833201d34d6ba4fca558",
+     "format": "safetensors"
+    },
+    "model-00010-of-00010.safetensors": {
+     "bytes": 1649436712,
+     "sha256": "71f9de8ae7a4df6c37f5d8fa8cb9209b3e8973c1bc662898f90b0b95d2338a64",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00010.safetensors": "7f546f3719e2b3db3243dc2efe2962b06415271b8e54bc1b32e6c01c70ee6005",
+    "model-00002-of-00010.safetensors": "70c890a1210e47e291b6ae99e76032c9848c5bcbd566c29e788e41ea89cf550a",
+    "model-00003-of-00010.safetensors": "24f8f9dc017b1a03a4ef6aeec68fa857065ea036ee4e534c5040d1835ac07a66",
+    "model-00004-of-00010.safetensors": "fb538847b54eef09793b376342dafa17de437524a33ab99b8f0b9eeb5147dfdd",
+    "model-00005-of-00010.safetensors": "b09464aa91cbb9bbf2cfd38c21538999e9c5fafc6a64a526621b619a6cf3122b",
+    "model-00006-of-00010.safetensors": "3b8fb6a9786f4a6ac557ebcd9c7244d9e5865ef796c4d158b669bc91a63c450d",
+    "model-00007-of-00010.safetensors": "25c66dee95a67aa4e8ae6bee424431947718920e24f1760fe364615590634634",
+    "model-00008-of-00010.safetensors": "7e49c65fd473d8ec9a92882d182a05caaff852ddb52a81037b0d441528565ba4",
+    "model-00009-of-00010.safetensors": "d37f19bd367ab6243c5a77c8b1944597b5d53805598e833201d34d6ba4fca558",
+    "model-00010-of-00010.safetensors": "71f9de8ae7a4df6c37f5d8fa8cb9209b3e8973c1bc662898f90b0b95d2338a64"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 9399951392,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "chatglm",
+   "architectures": [
+    "ChatGLMModel"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 10240,
+   "kv_bytes_per_token_f16": 40960,
+   "vocab_size": null,
+   "max_position_embeddings": null,
+   "attention_bias_config": true,
+   "qk_norm_config": null,
+   "config_sha256": "7286156f4dac3fe67c8fbbfe7e69611a6f79c6c84ad27da3a64f91113577e027",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "ChatGLMModel"
+   ],
+   "hf_architecture": "ChatGLMModel",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "chatglm",
+   "conversion_group": "chatglm",
+   "converter_class": "ChatGLMModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "7e4ab15bf25eb173e80188e9e163c1517a95dc1500f33bfadb3ef9a3838d9838",
+   "tensor_evidence": {
+    "qkv_bias_examples": [
+     "transformer.encoder.layers.0.self_attention.query_key_value.bias",
+     "transformer.encoder.layers.1.self_attention.query_key_value.bias",
+     "transformer.encoder.layers.10.self_attention.query_key_value.bias",
+     "transformer.encoder.layers.11.self_attention.query_key_value.bias"
+    ],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": true,
+   "qk_norm": false
+  },
+  "granite-3.3-8b": {
+   "slug": "granite-3.3-8b",
+   "plan_name": "Granite 3.3 8B",
+   "role": "base",
+   "plan_order": null,
+   "family": "IBM Granite",
+   "hf_repo": "ibm-granite/granite-3.3-8b-base",
+   "hf_revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
+   "official_hf_repo": "ibm-granite/granite-3.3-8b-base",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 0,
+   "bos_source": "config bos_token_id=0; tokenizer '<|endoftext|>' id 0",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4974636944,
+     "sha256": "aff0e1694b27512191400f7ac3edfae91d172e486d67f5cdd1f5894ffa6057fa",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4991447808,
+     "sha256": "ffc98a2c6764ae439803155c8a599b79c7748cb268bb2767b77a4015ed015977",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4970460032,
+     "sha256": "14e623cc9b28bce73dbd134d47042b39635af9b202ba87417deed55eeeec894d",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1405169256,
+     "sha256": "6919e320e61a62f7548e0d3672cfa1cd3d1565403803d0f70caf2e90dfc47630",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "aff0e1694b27512191400f7ac3edfae91d172e486d67f5cdd1f5894ffa6057fa",
+    "model-00002-of-00004.safetensors": "ffc98a2c6764ae439803155c8a599b79c7748cb268bb2767b77a4015ed015977",
+    "model-00003-of-00004.safetensors": "14e623cc9b28bce73dbd134d47042b39635af9b202ba87417deed55eeeec894d",
+    "model-00004-of-00004.safetensors": "6919e320e61a62f7548e0d3672cfa1cd3d1565403803d0f70caf2e90dfc47630"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 8170835968,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "granite",
+   "architectures": [
+    "GraniteForCausalLM"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 40960,
+   "kv_bytes_per_token_f16": 163840,
+   "vocab_size": 49152,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "cc89459d265a9703c36085177ccaa645e4d0cdcd27407fc01a0543a8da311df3",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "GraniteForCausalLM"
+   ],
+   "hf_architecture": "GraniteForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "granite",
+   "conversion_group": "granite",
+   "converter_class": "GraniteModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "f1acb6bb7d8e29489ec9446e8190e838775ad9ee8d4ddcfc6ca51128c8ed66cd",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "phi-4-14b": {
+   "slug": "phi-4-14b",
+   "plan_name": "Phi-4 14B",
+   "role": "base",
+   "plan_order": null,
+   "family": "Microsoft Phi",
+   "hf_repo": "microsoft/phi-4",
+   "hf_revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+   "official_hf_repo": "microsoft/phi-4",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:mit"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "instruct/chat (only public release)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 100257,
+   "bos_source": "config bos_token_id=100257; tokenizer '<|endoftext|>' id 100257",
+   "note": "No separate base weights published; microsoft/phi-4 is the available fine-tuned release.",
+   "shards": {
+    "model-00001-of-00006.safetensors": {
+     "bytes": 4933656472,
+     "sha256": "cafbe72210c39b19270cbfce27996afc4383c8a487087bcb91a6290d5ceb8f18",
+     "format": "safetensors"
+    },
+    "model-00002-of-00006.safetensors": {
+     "bytes": 4954690712,
+     "sha256": "9f87a5897162ed988cfb0fac13879634b4bab3da5a756b4f9dd2437ef8145e20",
+     "format": "safetensors"
+    },
+    "model-00003-of-00006.safetensors": {
+     "bytes": 4902241352,
+     "sha256": "19537df78a263aa0c0b2dc12dbce5908021e30a25e528699b08642c3999eeb05",
+     "format": "safetensors"
+    },
+    "model-00004-of-00006.safetensors": {
+     "bytes": 4771169120,
+     "sha256": "d4f17100a39c19d352f2e8108eef6fb975afb86808e50d78a075e162f1edfc93",
+     "format": "safetensors"
+    },
+    "model-00005-of-00006.safetensors": {
+     "bytes": 4771169120,
+     "sha256": "a72666b6001d76e7a9dc3ebe0d05a2c3316f546a8c6779c87343f296bdf82e50",
+     "format": "safetensors"
+    },
+    "model-00006-of-00006.safetensors": {
+     "bytes": 4986116216,
+     "sha256": "a9bfeeea354e31503d09a864e6cd5bd0f1230664065b6a2988b05e22b3228d77",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00006.safetensors": "cafbe72210c39b19270cbfce27996afc4383c8a487087bcb91a6290d5ceb8f18",
+    "model-00002-of-00006.safetensors": "9f87a5897162ed988cfb0fac13879634b4bab3da5a756b4f9dd2437ef8145e20",
+    "model-00003-of-00006.safetensors": "19537df78a263aa0c0b2dc12dbce5908021e30a25e528699b08642c3999eeb05",
+    "model-00004-of-00006.safetensors": "d4f17100a39c19d352f2e8108eef6fb975afb86808e50d78a075e162f1edfc93",
+    "model-00005-of-00006.safetensors": "a72666b6001d76e7a9dc3ebe0d05a2c3316f546a8c6779c87343f296bdf82e50",
+    "model-00006-of-00006.safetensors": "a9bfeeea354e31503d09a864e6cd5bd0f1230664065b6a2988b05e22b3228d77"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 14659507200,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "phi3",
+   "architectures": [
+    "Phi3ForCausalLM"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 10,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 10
+   },
+   "kv_elems_per_token": 51200,
+   "kv_bytes_per_token_f16": 204800,
+   "vocab_size": 100352,
+   "max_position_embeddings": 16384,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "07eedad2c48798b6e3728e4a1b75e0e092019a375ba725a40e40c78d13664045",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Phi3ForCausalLM"
+   ],
+   "hf_architecture": "Phi3ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "phi3",
+   "conversion_group": "phi",
+   "converter_class": "Phi3MiniModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "0d3fe82555d44fa92ca2c997457bf592fe14623037f649fc620eeb78657d01c4",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "smollm3-3b": {
+   "slug": "smollm3-3b",
+   "plan_name": "SmolLM3 3B",
+   "role": "base",
+   "plan_order": null,
+   "family": "HuggingFace SmolLM",
+   "hf_repo": "HuggingFaceTB/SmolLM3-3B-Base",
+   "hf_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "official_hf_repo": "HuggingFaceTB/SmolLM3-3B-Base",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": null,
+   "bos_source": "tokenizer_config bos_token=null and config bos_token_id=null; no BOS (V1 --bos -1)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 4966315264,
+     "sha256": "7e270ac568ee1880ddbadad66ccdcd9906d52415e8904e2f300c75250b9c7d49",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 1183919744,
+     "sha256": "c6a6e7690a66dcc386a6a9b456686e7c308d45cba884d116c928dafa7fa987ae",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "7e270ac568ee1880ddbadad66ccdcd9906d52415e8904e2f300c75250b9c7d49",
+    "model-00002-of-00002.safetensors": "c6a6e7690a66dcc386a6a9b456686e7c308d45cba884d116c928dafa7fa987ae"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 3075098624,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "smollm3",
+   "architectures": [
+    "SmolLM3ForCausalLM"
+   ],
+   "n_layer": 36,
+   "n_kv_head": 4,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 36,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 4
+   },
+   "kv_elems_per_token": 18432,
+   "kv_bytes_per_token_f16": 73728,
+   "vocab_size": 128256,
+   "max_position_embeddings": 65536,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "e8336e843aecb733691a043ad4209168e1730158b5e03c2672591cc946036a47",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "SmolLM3ForCausalLM"
+   ],
+   "hf_architecture": "SmolLM3ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "smollm3",
+   "conversion_group": "llama",
+   "converter_class": "SmolLM3Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "5c69183cc4b5b88eb1b835125a46bb19468d00ec24a232e5b49503ac104741b2",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "falcon3-7b": {
+   "slug": "falcon3-7b",
+   "plan_name": "Falcon3 7B",
+   "role": "base",
+   "plan_order": null,
+   "family": "TII Falcon",
+   "hf_repo": "tiiuae/Falcon3-7B-Base",
+   "hf_revision": "bf3d7ed586cb22a921520e2d681a9d3d7642cde8",
+   "official_hf_repo": "tiiuae/Falcon3-7B-Base",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:other"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": null,
+   "bos_source": "tokenizer_config bos_token=null and config has no bos_token_id; no BOS (V1 --bos -1)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4938900432,
+     "sha256": "53d9c6da709ba945fc753a055e3735dc96778ed7c21fc5e18fda7e46a2ebe558",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4942085160,
+     "sha256": "f1a991d77660a3415a6cdb23b4cbda1d5f94860902eb178768d19323bb96380c",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4224838512,
+     "sha256": "64d3170c20cb059ff47b5c4ca8d4d9aa92877a07e2f4deb5d8c2aaf8179c1445",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 805306496,
+     "sha256": "ee9ce0968e247936874716ae370e08f2239f8eb3f73d21f8664658a52763f360",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "53d9c6da709ba945fc753a055e3735dc96778ed7c21fc5e18fda7e46a2ebe558",
+    "model-00002-of-00004.safetensors": "f1a991d77660a3415a6cdb23b4cbda1d5f94860902eb178768d19323bb96380c",
+    "model-00003-of-00004.safetensors": "64d3170c20cb059ff47b5c4ca8d4d9aa92877a07e2f4deb5d8c2aaf8179c1445",
+    "model-00004-of-00004.safetensors": "ee9ce0968e247936874716ae370e08f2239f8eb3f73d21f8664658a52763f360"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7455550464,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 28,
+   "n_kv_head": 4,
+   "head_dim": 256,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 28,
+   "head_dims": [
+    256
+   ],
+   "kv_heads_by_type": {
+    "all": 4
+   },
+   "kv_elems_per_token": 28672,
+   "kv_bytes_per_token_f16": 114688,
+   "vocab_size": 131072,
+   "max_position_embeddings": 32768,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "5e9612ae5bb5938e906c84825e247b96ab11c8998fb51e7ae44622c898e43e79",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "93e313cf45a92f6425c5ff29f0cdf43b1fc55434df1722ab4bd9dc1177e4a682",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "ministral-3-8b": {
+   "slug": "ministral-3-8b",
+   "plan_name": "Ministral 3 8B",
+   "role": "base",
+   "plan_order": null,
+   "family": "Mistral",
+   "hf_repo": "mistralai/Ministral-3-8B-Base-2512",
+   "hf_revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+   "official_hf_repo": "mistralai/Ministral-3-8B-Base-2512",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 1,
+   "bos_source": "tokenizer '<s>' id 1 (add_bos_token=true); text_config has no bos_token_id",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4984292952,
+     "sha256": "222a3c0637bbdbe038d63435b070afe9ccf7296bb8c1efba86a4cf8c32fbbc4a",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4999804256,
+     "sha256": "ee052e4df7866df44364839386e3e12cf394d7c3c1eba0bd204b5f772bf2c700",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4915917680,
+     "sha256": "da5253873e7031434b86f2883ee0591685c3ebf302cb3629d9b6882894ad142f",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 2936108304,
+     "sha256": "988e9b3ec707e6e5b25dda8a908cd052d996cfe3382a9127717b5726d2c5b2dd",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "222a3c0637bbdbe038d63435b070afe9ccf7296bb8c1efba86a4cf8c32fbbc4a",
+    "model-00002-of-00004.safetensors": "ee052e4df7866df44364839386e3e12cf394d7c3c1eba0bd204b5f772bf2c700",
+    "model-00003-of-00004.safetensors": "da5253873e7031434b86f2883ee0591685c3ebf302cb3629d9b6882894ad142f",
+    "model-00004-of-00004.safetensors": "988e9b3ec707e6e5b25dda8a908cd052d996cfe3382a9127717b5726d2c5b2dd"
+   },
+   "ignored_duplicate_files": [
+    "consolidated.safetensors"
+   ],
+   "safetensors_params": 8918026240,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "ministral3",
+   "architectures": [
+    "Mistral3ForConditionalGeneration"
+   ],
+   "n_layer": 34,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 34,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 34816,
+   "kv_bytes_per_token_f16": 139264,
+   "vocab_size": 131072,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "5aae04beb9f2a9949eb1df870cf47ba292012a066bdcdcb115a9ac43425f8086",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Mistral3ForConditionalGeneration"
+   ],
+   "hf_architecture": "Mistral3ForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "mistral3",
+   "conversion_group": "mistral3",
+   "converter_class": "Mistral3Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "ecbf74516d7cd9a6b6638bb9fae03e0f5233fe735beb09ea5546e0bb5ac33559",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "salamandra-7b": {
+   "slug": "salamandra-7b",
+   "plan_name": "Salamandra 7B",
+   "role": "base",
+   "plan_order": null,
+   "family": "BSC Salamandra",
+   "hf_repo": "BSC-LT/salamandra-7b",
+   "hf_revision": "0f5fa8e72408190ff526e8917beda21b9da7764f",
+   "official_hf_repo": "BSC-LT/salamandra-7b",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4982973048,
+     "sha256": "37605bf126644abb6e195034fae986f5248aed453b3579047e3a475aaf2387ab",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4995660232,
+     "sha256": "de573b93500a81744174cbfdbcd54465ab5e1e5d76dccd32d53382ad54a3d337",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 3460482936,
+     "sha256": "f507941af2449c9f24c776ffa379ea78995b94c2d370202a786ac6d5642888d9",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 2097152128,
+     "sha256": "c4944914fb33caad0b42c1591478d6fe95dd07811a899ea7ac6b3bfcbd3c2052",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "37605bf126644abb6e195034fae986f5248aed453b3579047e3a475aaf2387ab",
+    "model-00002-of-00004.safetensors": "de573b93500a81744174cbfdbcd54465ab5e1e5d76dccd32d53382ad54a3d337",
+    "model-00003-of-00004.safetensors": "f507941af2449c9f24c776ffa379ea78995b94c2d370202a786ac6d5642888d9",
+    "model-00004-of-00004.safetensors": "c4944914fb33caad0b42c1591478d6fe95dd07811a899ea7ac6b3bfcbd3c2052"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7768117248,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 256000,
+   "max_position_embeddings": 8192,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "d171dc5e316f6fe60791cab199a72739d9321df369759ce9866bd2dbb7519926",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "6e9f83772aeb05443bbdaba7064a289066f122fc76e46fa130fb6489ae4f7d36",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "qwen2-1.5b": {
+   "slug": "qwen2-1.5b",
+   "plan_name": "Qwen2-1.5B",
+   "role": "targeted",
+   "plan_order": null,
+   "family": "Qwen",
+   "hf_repo": "Qwen/Qwen2-1.5B",
+   "hf_revision": "8a16abf2848eda07cc5253dec660bf1ce007ad7a",
+   "official_hf_repo": "Qwen/Qwen2-1.5B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 151643,
+   "bos_source": "config bos_token_id=151643; tokenizer bos_token=null (same policy as E13 qwen group)",
+   "note": null,
+   "shards": {
+    "model.safetensors": {
+     "bytes": 3087467144,
+     "sha256": "6f3a62caedc5c5278275bf5eed428806eeac8df927a3d333c3c850402c24cdeb",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model.safetensors": "6f3a62caedc5c5278275bf5eed428806eeac8df927a3d333c3c850402c24cdeb"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 1543714304,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "n_layer": 28,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 28,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 7168,
+   "kv_bytes_per_token_f16": 28672,
+   "vocab_size": 151936,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "f8c6c681f7c28386e333775bb78de28f9de3ce6a676059dc35792022adcb7e36",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "hf_architecture": "Qwen2ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "qwen2",
+   "conversion_group": "qwen",
+   "converter_class": "Qwen2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "42cf1457ea4f843db205322b4a4af73067cabcb97205dbae2d8eeaaf70569a92",
+   "tensor_evidence": {
+    "qkv_bias_examples": [
+     "model.layers.0.self_attn.k_proj.bias",
+     "model.layers.0.self_attn.q_proj.bias",
+     "model.layers.0.self_attn.v_proj.bias",
+     "model.layers.1.self_attn.k_proj.bias"
+    ],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": true,
+   "qk_norm": false
+  },
+  "qwen2-7b": {
+   "slug": "qwen2-7b",
+   "plan_name": "Qwen2-7B",
+   "role": "targeted",
+   "plan_order": null,
+   "family": "Qwen",
+   "hf_repo": "Qwen/Qwen2-7B",
+   "hf_revision": "453ed1575b739b5b03ce3758b23befdb0967f40e",
+   "official_hf_repo": "Qwen/Qwen2-7B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 151643,
+   "bos_source": "config bos_token_id=151643; tokenizer bos_token=null (same policy as E13 qwen group)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 3945426872,
+     "sha256": "bef59d573b8d426d38e8d364975368c6441070e8759f7a3b9e1345f6de37182a",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 3864726352,
+     "sha256": "d0b7498efcf5bf27cca76cdc86bbecf8b1a7483ba5911611bad9a89dc1209fd3",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 3864726408,
+     "sha256": "d860d93a1ea84fc38ce1a28f7ff20d91a813c1f9a3237cf60ed02707570b4c55",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 3556392240,
+     "sha256": "215200d554110010c771fd5707bbb2e404bc362242f67b004647c698bf0fabec",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "bef59d573b8d426d38e8d364975368c6441070e8759f7a3b9e1345f6de37182a",
+    "model-00002-of-00004.safetensors": "d0b7498efcf5bf27cca76cdc86bbecf8b1a7483ba5911611bad9a89dc1209fd3",
+    "model-00003-of-00004.safetensors": "d860d93a1ea84fc38ce1a28f7ff20d91a813c1f9a3237cf60ed02707570b4c55",
+    "model-00004-of-00004.safetensors": "215200d554110010c771fd5707bbb2e404bc362242f67b004647c698bf0fabec"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7615616512,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "n_layer": 28,
+   "n_kv_head": 4,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 28,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 4
+   },
+   "kv_elems_per_token": 14336,
+   "kv_bytes_per_token_f16": 57344,
+   "vocab_size": 152064,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "d318b49c4a29771e259d93053084eb752f5bfe69c20c4f2e041bd1017884f810",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "hf_architecture": "Qwen2ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "qwen2",
+   "conversion_group": "qwen",
+   "converter_class": "Qwen2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "c271edfa86bb156880af8eb51f4d5e41c5844b17aae873b70f12a6a48e31a5ea",
+   "tensor_evidence": {
+    "qkv_bias_examples": [
+     "model.layers.0.self_attn.k_proj.bias",
+     "model.layers.0.self_attn.q_proj.bias",
+     "model.layers.0.self_attn.v_proj.bias",
+     "model.layers.1.self_attn.k_proj.bias"
+    ],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": true,
+   "qk_norm": false
+  },
+  "bielik-1.5b-v3": {
+   "slug": "bielik-1.5b-v3",
+   "plan_name": "Bielik-1.5B-v3",
+   "role": "targeted",
+   "plan_order": null,
+   "family": "Qwen",
+   "hf_repo": "cpral/Bielik-1.5B-v3-ungated",
+   "hf_revision": "adc2227fd66b7d35f56e2bb9d9b63ffcc7626858",
+   "official_hf_repo": "speakleash/Bielik-1.5B-v3",
+   "official_gated": true,
+   "selected_gated": false,
+   "mirror_used": true,
+   "mirror_alt": [
+    "safestack/Bielik-1.5B-v3"
+   ],
+   "mirror_verified": true,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": true,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1",
+   "note": "Official speakleash/Bielik-1.5B-v3 is gated=auto; ungated mirror used after shard SHA-256 check. Weights derive from Qwen2.5-1.5B (Polish adaptation) -> family Qwen.",
+   "shards": {
+    "model.safetensors": {
+     "bytes": 3193073112,
+     "sha256": "691558032d8d1fd264d27c32c914d11691cc06a7f43170176e5a7030f92aa658",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model.safetensors": "691558032d8d1fd264d27c32c914d11691cc06a7f43170176e5a7030f92aa658"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 1596507648,
+   "weight_format": [
+    "safetensors"
+   ],
+   "official_hf_revision": "4b25049621bf3952a1fc9314c89773102eda0333",
+   "official_shards": {
+    "model.safetensors": {
+     "bytes": 3193073112,
+     "sha256": "691558032d8d1fd264d27c32c914d11691cc06a7f43170176e5a7030f92aa658",
+     "format": "safetensors"
+    }
+   },
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 8192,
+   "kv_bytes_per_token_f16": 32768,
+   "vocab_size": 32000,
+   "max_position_embeddings": 8192,
+   "attention_bias_config": true,
+   "qk_norm_config": null,
+   "config_sha256": "f6d75aa64cf810b751583e2b375c430d550ce8e5b508b3c1a937d8c8df56c407",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "c15245c09224f9775173005102a0409cf66df98ace17bdc8b6bc209d3a227745",
+   "tensor_evidence": {
+    "qkv_bias_examples": [
+     "model.layers.0.self_attn.k_proj.bias",
+     "model.layers.0.self_attn.q_proj.bias",
+     "model.layers.0.self_attn.v_proj.bias",
+     "model.layers.1.self_attn.k_proj.bias"
+    ],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": true,
+   "qk_norm": false
+  },
+  "yi-1.5-9b": {
+   "slug": "yi-1.5-9b",
+   "plan_name": "Yi-1.5-9B",
+   "role": "reserve",
+   "plan_order": 1,
+   "family": "01.AI Yi",
+   "hf_repo": "01-ai/Yi-1.5-9B",
+   "hf_revision": "80d5471b1eae28beae33e06eadbd4b48e74d4ce1",
+   "official_hf_repo": "01-ai/Yi-1.5-9B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<|startoftext|>' id 1 (add_bos_token=false)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4932711424,
+     "sha256": "8142d6e6728358adf47c090e095b410f42e867480a9e350791fa6b55056e057d",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4976802816,
+     "sha256": "b184be136177ee7840212c1b27e5ac7ecb72399e73205b83a60145f3bebb906f",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4968397360,
+     "sha256": "e52d1d178b3a3f49496d65fde9e928743993b9a2d8159bb0ab3f1beff57c5d97",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 2780953384,
+     "sha256": "573d3bfc42fff692ad131234a32db15266f33a78b5b7db0a101425628a37c1ec",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "8142d6e6728358adf47c090e095b410f42e867480a9e350791fa6b55056e057d",
+    "model-00002-of-00004.safetensors": "b184be136177ee7840212c1b27e5ac7ecb72399e73205b83a60145f3bebb906f",
+    "model-00003-of-00004.safetensors": "e52d1d178b3a3f49496d65fde9e928743993b9a2d8159bb0ab3f1beff57c5d97",
+    "model-00004-of-00004.safetensors": "573d3bfc42fff692ad131234a32db15266f33a78b5b7db0a101425628a37c1ec"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 8829407232,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 48,
+   "n_kv_head": 4,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 48,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 4
+   },
+   "kv_elems_per_token": 24576,
+   "kv_bytes_per_token_f16": 98304,
+   "vocab_size": 64000,
+   "max_position_embeddings": 4096,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "d8b2e3bf56d638dc6932c1ba810c9ecf465d30611e0ca7a607e8a527bda720af",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "3ba4134e1c6e96649e91efc37785dc11de284c6c1f8a15ff9bbae763c7ac45fd",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "internlm2.5-7b": {
+   "slug": "internlm2.5-7b",
+   "plan_name": "InternLM2.5-7B",
+   "role": "reserve",
+   "plan_order": 2,
+   "family": "InternLM",
+   "hf_repo": "internlm/internlm2_5-7b",
+   "hf_revision": "0481d88c24f938d97226eb8556cf1de89ba60772",
+   "official_hf_repo": "internlm/internlm2_5-7b",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "not_declared_in_hf_tags"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1 (add_bos_token=true)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 9969173040,
+     "sha256": "f9f5ee02d95d307e5e0ae413870631c6334211e9478fac4e47bf724b9b7517e2",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 5506269856,
+     "sha256": "e6cd2699c3310be161c61c34a469e8a290bb91d95dfa6fcdacd3cff0e53e7638",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "f9f5ee02d95d307e5e0ae413870631c6334211e9478fac4e47bf724b9b7517e2",
+    "model-00002-of-00002.safetensors": "e6cd2699c3310be161c61c34a469e8a290bb91d95dfa6fcdacd3cff0e53e7638"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7737708544,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "internlm2",
+   "architectures": [
+    "InternLM2ForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 92544,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "00bd04b0a7a67bffa0d811f63b724647703e9046c800c6e874c0c6664c42ffad",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "InternLM2ForCausalLM"
+   ],
+   "hf_architecture": "InternLM2ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "internlm2",
+   "conversion_group": "internlm",
+   "converter_class": "InternLM2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "d2d11e80ea6c9cfeb5ed22bfe0cdbc2e83858fe92c7acfe30a4c921179b72461",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "teuken-7b": {
+   "slug": "teuken-7b",
+   "plan_name": "Teuken-7B",
+   "role": "reserve",
+   "plan_order": 3,
+   "family": "openGPT-X Teuken",
+   "hf_repo": "openGPT-X/Teuken-7B-base-v0.6",
+   "hf_revision": "d1c92bd5fcb00cfe1f87ba3354908a801fe2b291",
+   "official_hf_repo": "openGPT-X/Teuken-7B-base-v0.6",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:cc-by-nc-4.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer SPTokenizer (tokenizer.model); verified by V1",
+   "note": null,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 3953218696,
+     "sha256": "e49b3b02d07a560022267d3204c54ffe83271c0ee9ad86a19740b8fbf2208517",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4016220352,
+     "sha256": "2e0ab4079962da2f6fccaf6401956fc7c49837a827c05dffbb89ef4600fd5937",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4016220408,
+     "sha256": "5cf2b55d6bc809517880b12b1fc82188cfe4ced449deec2ad0d8746c68e0afc2",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 2921463160,
+     "sha256": "511bd92d4ef9ec45a793689711e1b45a043b10520d8ea226fdbb3e56657c1aae",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "e49b3b02d07a560022267d3204c54ffe83271c0ee9ad86a19740b8fbf2208517",
+    "model-00002-of-00004.safetensors": "2e0ab4079962da2f6fccaf6401956fc7c49837a827c05dffbb89ef4600fd5937",
+    "model-00003-of-00004.safetensors": "5cf2b55d6bc809517880b12b1fc82188cfe4ced449deec2ad0d8746c68e0afc2",
+    "model-00004-of-00004.safetensors": "511bd92d4ef9ec45a793689711e1b45a043b10520d8ea226fdbb3e56657c1aae"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7453544448,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 8192,
+   "kv_bytes_per_token_f16": 32768,
+   "vocab_size": 250880,
+   "max_position_embeddings": 4096,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "02306c0dfcac930f33abafaa47fee7055b71b55d590d6f6b2b392c81f2eb5ad7",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "6e9f83772aeb05443bbdaba7064a289066f122fc76e46fa130fb6489ae4f7d36",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "aya-expanse-8b": {
+   "slug": "aya-expanse-8b",
+   "plan_name": "Aya-Expanse-8B",
+   "role": "reserve",
+   "plan_order": 4,
+   "family": "Cohere Aya",
+   "hf_repo": "adamo1139/aya-expanse-8b-ungated",
+   "hf_revision": "871465ab4030a036a24433b5d100d640f5142999",
+   "official_hf_repo": "CohereLabs/aya-expanse-8b",
+   "official_gated": true,
+   "selected_gated": false,
+   "mirror_used": true,
+   "mirror_alt": [],
+   "mirror_verified": true,
+   "license": [
+    "license:cc-by-nc-4.0"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "post-trained/chat release (only public weights)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 5,
+   "bos_source": "config bos_token_id=5; tokenizer '<BOS_TOKEN>' id 5 (add_bos_token=true)",
+   "note": "Official CohereLabs/aya-expanse-8b is gated=auto; ungated mirror matches all 4 shards.",
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4915779640,
+     "sha256": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4915824616,
+     "sha256": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999719496,
+     "sha256": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1224771920,
+     "sha256": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+    "model-00002-of-00004.safetensors": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+    "model-00003-of-00004.safetensors": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+    "model-00004-of-00004.safetensors": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 8028033024,
+   "weight_format": [
+    "safetensors"
+   ],
+   "official_hf_revision": "5062468bf9bc0c6035fd64e06274333ec127d980",
+   "official_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4915779640,
+     "sha256": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4915824616,
+     "sha256": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999719496,
+     "sha256": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1224771920,
+     "sha256": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3",
+     "format": "safetensors"
+    }
+   },
+   "model_type": "cohere",
+   "architectures": [
+    "CohereForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 256000,
+   "max_position_embeddings": 8192,
+   "attention_bias_config": false,
+   "qk_norm_config": false,
+   "config_sha256": "5ae7d71adf97c6f853edb8d82fef9adb3615782ef658709744380e0b49abc6e2",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "CohereForCausalLM"
+   ],
+   "hf_architecture": "CohereForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "command-r",
+   "conversion_group": "command_r",
+   "converter_class": "CommandR2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "fda8ea62a2abd0afc36df80b4bb4e94f612350ef8f90ec93f7645561cce4c443",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "gemma-4-31b": {
+   "slug": "gemma-4-31b",
+   "plan_name": "Gemma 4 31B",
+   "role": "large",
+   "plan_order": null,
+   "family": "Gemma",
+   "hf_repo": "google/gemma-4-31B",
+   "hf_revision": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+   "official_hf_repo": "google/gemma-4-31B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 2,
+   "bos_source": "text_config bos_token_id=2; tokenizer '<bos>' id 2",
+   "note": null,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 49784788364,
+     "sha256": "186fa361e76abbb5f48ffb3d9965181a5da33522e39c25eb75d7241da1637aac",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 12761549884,
+     "sha256": "b78ae8294981a6d674c47f2261d34240b7539bbeafb4f7d0525f6167946e6da0",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "186fa361e76abbb5f48ffb3d9965181a5da33522e39c25eb75d7241da1637aac",
+    "model-00002-of-00002.safetensors": "b78ae8294981a6d674c47f2261d34240b7539bbeafb4f7d0525f6167946e6da0"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 31273088876,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "gemma4_text",
+   "architectures": [
+    "Gemma4ForConditionalGeneration"
+   ],
+   "n_layer": 60,
+   "n_kv_head": 16,
+   "head_dim": 256,
+   "head_dim_global": 512,
+   "n_kv_head_global": 4,
+   "n_layer_with_kv": 60,
+   "head_dims": [
+    256,
+    512
+   ],
+   "kv_heads_by_type": {
+    "swa_or_other": 16,
+    "full": 4
+   },
+   "kv_elems_per_token": 225280,
+   "kv_bytes_per_token_f16": 901120,
+   "vocab_size": 262144,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "6a81841cad2b6ba06841e23c6afb5f0a27827bc12c64328ffa6338831a21267e",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": false,
+   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "hf_architectures": [
+    "Gemma4ForConditionalGeneration"
+   ],
+   "hf_architecture": "Gemma4ForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "gemma4",
+   "conversion_group": "gemma",
+   "converter_class": "Gemma4Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "37e63d7225cd66951900626e5df006f4e446e540f9df9214f6bf8676384c12d4",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.language_model.layers.0.self_attn.k_norm.weight",
+     "model.language_model.layers.0.self_attn.q_norm.weight",
+     "model.language_model.layers.1.self_attn.k_norm.weight",
+     "model.language_model.layers.1.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  },
+  "muse-glimmer-1.5-30b": {
+   "slug": "muse-glimmer-1.5-30b",
+   "plan_name": "Muse Glimmer 1.5 30B",
+   "role": "large",
+   "plan_order": null,
+   "family": "Meta Muse",
+   "hf_repo": "meta-models/Muse-Glimmer-1.5-30B",
+   "hf_revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+   "official_hf_repo": "meta-models/Muse-Glimmer-1.5-30B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "single release (no separate base repo found)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 200000,
+   "bos_source": "text_config bos_token_id=200000; tokenizer '<|begin_of_text|>' id 200000",
+   "note": "Single public release; model card describes an agentic/coding model.",
+   "shards": {
+    "model-00001-of-00012.safetensors": {
+     "bytes": 2689663104,
+     "sha256": "92cbecd24438599fc8600ded73eb185ed89abc1dc4fb92d8613cbc9ae98bdcb9",
+     "format": "safetensors"
+    },
+    "model-00002-of-00012.safetensors": {
+     "bytes": 5157085800,
+     "sha256": "ad167f48c44a5a82a9e4202f9ec31aa5f6f8a98c8a786f660bfc99e717a2b044",
+     "format": "safetensors"
+    },
+    "model-00003-of-00012.safetensors": {
+     "bytes": 5275714584,
+     "sha256": "5adc0fc5668e126c84e222d1b317d7a1a4000bc1c25a2b5d70a96d51574a5cdf",
+     "format": "safetensors"
+    },
+    "model-00004-of-00012.safetensors": {
+     "bytes": 5105266576,
+     "sha256": "eacf17a529b17c5ebfd9b5c7b9811970406bb9b7aace5cc0527de08dbca06223",
+     "format": "safetensors"
+    },
+    "model-00005-of-00012.safetensors": {
+     "bytes": 5105266600,
+     "sha256": "d8b455f4ab64a11e553226bdfd093a595c17c7c882a02e2de98601aa6d152e39",
+     "format": "safetensors"
+    },
+    "model-00006-of-00012.safetensors": {
+     "bytes": 5275714656,
+     "sha256": "c3e1a6c1c05831d0a19ecf19bac071d87937295b3c6cd0cdb46a283ca809d5e8",
+     "format": "safetensors"
+    },
+    "model-00007-of-00012.safetensors": {
+     "bytes": 5105266600,
+     "sha256": "cb1b66d828c1e299b1726532997c6b18efcb9aeeb449c58ad6e1560559a48ee8",
+     "format": "safetensors"
+    },
+    "model-00008-of-00012.safetensors": {
+     "bytes": 5105266600,
+     "sha256": "6439f7f1a08e990aeecea3b52ae5e90d6ee3e3d55a97d46f0a10272dfa904fdf",
+     "format": "safetensors"
+    },
+    "model-00009-of-00012.safetensors": {
+     "bytes": 5275714656,
+     "sha256": "33a78917ab1bc81f583bf663fb4f2c70f05b0159f75134b27c43bf3dd75bbdd7",
+     "format": "safetensors"
+    },
+    "model-00010-of-00012.safetensors": {
+     "bytes": 5105266600,
+     "sha256": "e894e20ca66d8c5af47f05e52884ce558fae2b165b73d3b7734a72794e78af34",
+     "format": "safetensors"
+    },
+    "model-00011-of-00012.safetensors": {
+     "bytes": 5105266600,
+     "sha256": "97d7399778057b6d313c45b1603c43e6ca27cdc3259c0496c136d56f56557105",
+     "format": "safetensors"
+    },
+    "model-00012-of-00012.safetensors": {
+     "bytes": 5247940376,
+     "sha256": "afabe749552c201b438c6a9a8d2fddfb5a7cddee03195f4907df1b6ed2eeb43a",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00012.safetensors": "92cbecd24438599fc8600ded73eb185ed89abc1dc4fb92d8613cbc9ae98bdcb9",
+    "model-00002-of-00012.safetensors": "ad167f48c44a5a82a9e4202f9ec31aa5f6f8a98c8a786f660bfc99e717a2b044",
+    "model-00003-of-00012.safetensors": "5adc0fc5668e126c84e222d1b317d7a1a4000bc1c25a2b5d70a96d51574a5cdf",
+    "model-00004-of-00012.safetensors": "eacf17a529b17c5ebfd9b5c7b9811970406bb9b7aace5cc0527de08dbca06223",
+    "model-00005-of-00012.safetensors": "d8b455f4ab64a11e553226bdfd093a595c17c7c882a02e2de98601aa6d152e39",
+    "model-00006-of-00012.safetensors": "c3e1a6c1c05831d0a19ecf19bac071d87937295b3c6cd0cdb46a283ca809d5e8",
+    "model-00007-of-00012.safetensors": "cb1b66d828c1e299b1726532997c6b18efcb9aeeb449c58ad6e1560559a48ee8",
+    "model-00008-of-00012.safetensors": "6439f7f1a08e990aeecea3b52ae5e90d6ee3e3d55a97d46f0a10272dfa904fdf",
+    "model-00009-of-00012.safetensors": "33a78917ab1bc81f583bf663fb4f2c70f05b0159f75134b27c43bf3dd75bbdd7",
+    "model-00010-of-00012.safetensors": "e894e20ca66d8c5af47f05e52884ce558fae2b165b73d3b7734a72794e78af34",
+    "model-00011-of-00012.safetensors": "97d7399778057b6d313c45b1603c43e6ca27cdc3259c0496c136d56f56557105",
+    "model-00012-of-00012.safetensors": "afabe749552c201b438c6a9a8d2fddfb5a7cddee03195f4907df1b6ed2eeb43a"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 29776626688,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "muse_glimmer_text",
+   "architectures": [
+    "MuseGlimmerForConditionalGeneration"
+   ],
+   "n_layer": 52,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 52,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 13312,
+   "kv_bytes_per_token_f16": 53248,
+   "vocab_size": 202048,
+   "max_position_embeddings": 1048576,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "31b40c168a3f00c9ad4c4c480733b3329a11223fdd50b95d286350b3098cb30e",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "MuseGlimmerForConditionalGeneration"
+   ],
+   "hf_architecture": "MuseGlimmerForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "muse-glimmer",
+   "conversion_group": "muse_glimmer",
+   "converter_class": "MuseGlimmerModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "6c9fadd9899a834a13f5c77f2c3b67f75562df79d3b63f7b6483852aa5dbf5a4",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "alia-40b": {
+   "slug": "alia-40b",
+   "plan_name": "ALIA-40b",
+   "role": "large",
+   "plan_order": null,
+   "family": "BSC ALIA",
+   "hf_repo": "BSC-LT/ALIA-40b",
+   "hf_revision": "27c274f8e88f00275adedb1a60e53039b0f99324",
+   "official_hf_repo": "BSC-LT/ALIA-40b",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1",
+   "note": null,
+   "shards": {
+    "model-00001-of-00017.safetensors": {
+     "bytes": 4898947792,
+     "sha256": "86eea25bb9c816c55fbe801a79689dfeb2b9444c9868ebcbe40fa1c7759a78de",
+     "format": "safetensors"
+    },
+    "model-00002-of-00017.safetensors": {
+     "bytes": 4932603064,
+     "sha256": "bab17a5d55a0ea3b1f6e7c49fca860488b5d4ca723bfc1c0c660db758cf7acee",
+     "format": "safetensors"
+    },
+    "model-00003-of-00017.safetensors": {
+     "bytes": 4932636064,
+     "sha256": "4f51af4a82d6a6ce07157d81688cee43f9d016ed6148e15daafefef5da41c97e",
+     "format": "safetensors"
+    },
+    "model-00004-of-00017.safetensors": {
+     "bytes": 4831940128,
+     "sha256": "7d0f30ce33bc6731ea6d58ed7d337e446dfe4abe6a50469abbe1bdb40da97523",
+     "format": "safetensors"
+    },
+    "model-00005-of-00017.safetensors": {
+     "bytes": 4932603096,
+     "sha256": "c383044bd870e52b5d556b0312a7593dda826ea6fd40cc88d57f7ca054fa8a0e",
+     "format": "safetensors"
+    },
+    "model-00006-of-00017.safetensors": {
+     "bytes": 4932603088,
+     "sha256": "30a71fb6ae629d637aa5e6dbc1482f31b8402099ea7dd6a7f5897bae75901909",
+     "format": "safetensors"
+    },
+    "model-00007-of-00017.safetensors": {
+     "bytes": 4932636096,
+     "sha256": "58b5d28b6bf820608f4c7590611e91291037756a209c957b659cf5cdc306c093",
+     "format": "safetensors"
+    },
+    "model-00008-of-00017.safetensors": {
+     "bytes": 4831940160,
+     "sha256": "ff854c6b09431715b07ad1685fc4e902d68326d2343425f1fff6781cc86cc66b",
+     "format": "safetensors"
+    },
+    "model-00009-of-00017.safetensors": {
+     "bytes": 4932603096,
+     "sha256": "5f0579b928cc75e1d628d4d8d67d0f414a8550c18fe9063f39023498a601cc8e",
+     "format": "safetensors"
+    },
+    "model-00010-of-00017.safetensors": {
+     "bytes": 4932603088,
+     "sha256": "adc5fbe7645d6ab910a3314b23eb42bf793b751d7940fcb73d4d938c42c3047d",
+     "format": "safetensors"
+    },
+    "model-00011-of-00017.safetensors": {
+     "bytes": 4932636096,
+     "sha256": "2c814623773121f9be5579ed775ae49835e16f1e43ea16f39198798c5d9a2a32",
+     "format": "safetensors"
+    },
+    "model-00012-of-00017.safetensors": {
+     "bytes": 4831940160,
+     "sha256": "91fe722802a3dcac49de528f280a2dbef7c7a0cc9e403aecdaeeb836b13fa375",
+     "format": "safetensors"
+    },
+    "model-00013-of-00017.safetensors": {
+     "bytes": 4932603096,
+     "sha256": "1b7e784fae5452f080f3cbe4779388843fb0b92f02250f799e3035c119b1c8e5",
+     "format": "safetensors"
+    },
+    "model-00014-of-00017.safetensors": {
+     "bytes": 4932603088,
+     "sha256": "8e20dc5e90c2a64710cbd50728b5228d916082d883f274977af599e2b3f3bbb0",
+     "format": "safetensors"
+    },
+    "model-00015-of-00017.safetensors": {
+     "bytes": 4932636096,
+     "sha256": "9f32f39b3ae508d99be07600a6a96bc37c96be9dc10ab5ee774aaca4d5ddd1e3",
+     "format": "safetensors"
+    },
+    "model-00016-of-00017.safetensors": {
+     "bytes": 3019983016,
+     "sha256": "c95947ba9f96a43078f1984c4b74f58a9ad52cb5c4f83243b52ddc5fb29396d3",
+     "format": "safetensors"
+    },
+    "model-00017-of-00017.safetensors": {
+     "bytes": 4194304128,
+     "sha256": "60f09ac53921db320447f39598c5b63ceec67e63daad6dff8ad2e19389fddea5",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00017.safetensors": "86eea25bb9c816c55fbe801a79689dfeb2b9444c9868ebcbe40fa1c7759a78de",
+    "model-00002-of-00017.safetensors": "bab17a5d55a0ea3b1f6e7c49fca860488b5d4ca723bfc1c0c660db758cf7acee",
+    "model-00003-of-00017.safetensors": "4f51af4a82d6a6ce07157d81688cee43f9d016ed6148e15daafefef5da41c97e",
+    "model-00004-of-00017.safetensors": "7d0f30ce33bc6731ea6d58ed7d337e446dfe4abe6a50469abbe1bdb40da97523",
+    "model-00005-of-00017.safetensors": "c383044bd870e52b5d556b0312a7593dda826ea6fd40cc88d57f7ca054fa8a0e",
+    "model-00006-of-00017.safetensors": "30a71fb6ae629d637aa5e6dbc1482f31b8402099ea7dd6a7f5897bae75901909",
+    "model-00007-of-00017.safetensors": "58b5d28b6bf820608f4c7590611e91291037756a209c957b659cf5cdc306c093",
+    "model-00008-of-00017.safetensors": "ff854c6b09431715b07ad1685fc4e902d68326d2343425f1fff6781cc86cc66b",
+    "model-00009-of-00017.safetensors": "5f0579b928cc75e1d628d4d8d67d0f414a8550c18fe9063f39023498a601cc8e",
+    "model-00010-of-00017.safetensors": "adc5fbe7645d6ab910a3314b23eb42bf793b751d7940fcb73d4d938c42c3047d",
+    "model-00011-of-00017.safetensors": "2c814623773121f9be5579ed775ae49835e16f1e43ea16f39198798c5d9a2a32",
+    "model-00012-of-00017.safetensors": "91fe722802a3dcac49de528f280a2dbef7c7a0cc9e403aecdaeeb836b13fa375",
+    "model-00013-of-00017.safetensors": "1b7e784fae5452f080f3cbe4779388843fb0b92f02250f799e3035c119b1c8e5",
+    "model-00014-of-00017.safetensors": "8e20dc5e90c2a64710cbd50728b5228d916082d883f274977af599e2b3f3bbb0",
+    "model-00015-of-00017.safetensors": "9f32f39b3ae508d99be07600a6a96bc37c96be9dc10ab5ee774aaca4d5ddd1e3",
+    "model-00016-of-00017.safetensors": "c95947ba9f96a43078f1984c4b74f58a9ad52cb5c4f83243b52ddc5fb29396d3",
+    "model-00017-of-00017.safetensors": "60f09ac53921db320447f39598c5b63ceec67e63daad6dff8ad2e19389fddea5"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 40433885184,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 48,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 48,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 49152,
+   "kv_bytes_per_token_f16": 196608,
+   "vocab_size": 256000,
+   "max_position_embeddings": 32768,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "b00e0de03a6e54def24500c7fa344fead385b049853b2b459cf492de6d95a98c",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "3ba4134e1c6e96649e91efc37785dc11de284c6c1f8a15ff9bbae763c7ac45fd",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "eurollm-22b": {
+   "slug": "eurollm-22b",
+   "plan_name": "EuroLLM-22B",
+   "role": "large",
+   "plan_order": null,
+   "family": "EuroLLM",
+   "hf_repo": "utter-project/EuroLLM-22B-Preview",
+   "hf_revision": "da2984ecd55e7ad786b90fbab99c9f2c7a5a677f",
+   "official_hf_repo": "utter-project/EuroLLM-22B-Preview",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "not_declared_in_hf_tags"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1",
+   "note": "Latest utter-project/EuroLLM-22B-2512 is gated=auto with no matching ungated mirror (owner line); the ungated official base Preview release (single pytorch_model.bin) is the available base weights.",
+   "shards": {
+    "pytorch_model.bin": {
+     "bytes": 45274820926,
+     "sha256": "f39c12a90fc5cfb2857b6cbbc17765d0db717945ec4b3cf8970757e56ec8c1de",
+     "format": "pytorch_bin"
+    }
+   },
+   "expected_safetensors_sha256": {},
+   "ignored_duplicate_files": [],
+   "safetensors_params": null,
+   "weight_format": [
+    "pytorch_bin"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 54,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 54,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 55296,
+   "kv_bytes_per_token_f16": 221184,
+   "vocab_size": 128000,
+   "max_position_embeddings": 4096,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "a33e7867b19ab445b497499ae8a5018bb24b9c16d82bc45f41945f2bbbc9a514",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": null,
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "tensor_note": "no safetensors tensors (pytorch_model.bin); bias/QK-norm inferred from config/architecture"
+  },
+  "qwen2.5-72b": {
+   "slug": "qwen2.5-72b",
+   "plan_name": "Qwen2.5-72B",
+   "role": "large",
+   "plan_order": null,
+   "family": "Qwen",
+   "hf_repo": "Qwen/Qwen2.5-72B",
+   "hf_revision": "efba10c8e54e91e0d9570ab5f7b51a958474d4cb",
+   "official_hf_repo": "Qwen/Qwen2.5-72B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:other"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 151643,
+   "bos_source": "config bos_token_id=151643; tokenizer bos_token=null (same policy as E13 qwen group)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00037.safetensors": {
+     "bytes": 3762312336,
+     "sha256": "f4ee40f3b260372082ee0cb2aff1dcdbbe310322651a6ad36327536cdcdf3f40",
+     "format": "safetensors"
+    },
+    "model-00002-of-00037.safetensors": {
+     "bytes": 3995216928,
+     "sha256": "f597885404ed877706e6b78aa14147002169549c6e6a2e344ca4132365464be0",
+     "format": "safetensors"
+    },
+    "model-00003-of-00037.safetensors": {
+     "bytes": 3812752872,
+     "sha256": "482d4ff5fca9e5be7bc4285d806fcb31582798f20881be23b02270baa37b1d6d",
+     "format": "safetensors"
+    },
+    "model-00004-of-00037.safetensors": {
+     "bytes": 3995183936,
+     "sha256": "896add67b07b2770692df6ff84eee73ec36599c460cf77069e25c860dad18397",
+     "format": "safetensors"
+    },
+    "model-00005-of-00037.safetensors": {
+     "bytes": 3995183928,
+     "sha256": "b21a29eba64b550a11276653eee792bead634d6d35dd9e42fc8c985b53fd501c",
+     "format": "safetensors"
+    },
+    "model-00006-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "0df2ac6d33f6d84676f7e9262b560ca000bf09d747210d99db210a15bc6d0d71",
+     "format": "safetensors"
+    },
+    "model-00007-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "fb10a0836ea707feb6d8d601e31736b660a8afb5124778f6166788ef05e13294",
+     "format": "safetensors"
+    },
+    "model-00008-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "f0bc0fb24967c5a76bbb01062ab7332cab52d9318a991e7df4b56bab7c5698a8",
+     "format": "safetensors"
+    },
+    "model-00009-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "245557ee717eae14d3518846a57f0e6c08f35afbf24431af781a06bc6aae1979",
+     "format": "safetensors"
+    },
+    "model-00010-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "71e36dac4ee9b4bac0d84667f0e145c807e4afd4475df6ec637b50306d6275fa",
+     "format": "safetensors"
+    },
+    "model-00011-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "813f3e3da9cc8c4fd3082bc97d6637fe20ef3eccb22b3ab02c69bf3657a0099d",
+     "format": "safetensors"
+    },
+    "model-00012-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "74b9936573bb7224a84f7918e7f5cb8f06181724adab3ab6096e6d41183566c5",
+     "format": "safetensors"
+    },
+    "model-00013-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "3e045dd4d74312cdad07f0b6362a136409d6c6f5f899c94fe549bf9c7c0f02e6",
+     "format": "safetensors"
+    },
+    "model-00014-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "91ab9e87b6714ac200878194b3b3f35de3ffb8a06634dfc1e2e3eca1365434bf",
+     "format": "safetensors"
+    },
+    "model-00015-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "032881313cc59138dd2ba989e745949b40b8f051b632228125623a631c1d9091",
+     "format": "safetensors"
+    },
+    "model-00016-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "c630e1138bcbd24068f04f560e0228338f3176d7408a4bde94b95944d040c983",
+     "format": "safetensors"
+    },
+    "model-00017-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "e490539af1e466088190e308345208f6cbb669cfcab858854ab5d43d04d4ee6e",
+     "format": "safetensors"
+    },
+    "model-00018-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "d0fb2f86f6f1d353d68a555fcc3535ba900ace5c5604637f046dd881495371fb",
+     "format": "safetensors"
+    },
+    "model-00019-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "17b3b45a50485a0a787adda848b5b156ea4a23ffaced4258c3245d2871a9b54c",
+     "format": "safetensors"
+    },
+    "model-00020-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "2743bb77d5b3d4ec5b08a5f253384f8afffc570535fe12909cc844ca2d6097e8",
+     "format": "safetensors"
+    },
+    "model-00021-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "f0e75ef93d84e4e0b7032fea2319fd72ec8002bb7daff604a44e970aafc8223a",
+     "format": "safetensors"
+    },
+    "model-00022-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "2be65792b4208d152ec6f4e61807c91a2b626780f78623707ab250cd983d9a3c",
+     "format": "safetensors"
+    },
+    "model-00023-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "c3a2e473aee1112543eba956e4e372d6334f20ce68d5555bccd1d3f2135b9f65",
+     "format": "safetensors"
+    },
+    "model-00024-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "a84572e48baa363d59ae3ddc2ddccaaf8ca8cc74dbd82b6d762532458d9ca234",
+     "format": "safetensors"
+    },
+    "model-00025-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "4c1a2db87437177942090860b1864551bf0b2d0d30f877592b22f989062d77a9",
+     "format": "safetensors"
+    },
+    "model-00026-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "75a735c4229be855e5c63e51761c8f48496f956c810b714c5ca65715f288f642",
+     "format": "safetensors"
+    },
+    "model-00027-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "56fef97bb825522b7cdc6625f47b95e43d92567b983e9715cc22aff92988d304",
+     "format": "safetensors"
+    },
+    "model-00028-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "67f03396528c9bc6dcb84ab423fc031fc752aaa1bb6490113d0b455ce9bf7765",
+     "format": "safetensors"
+    },
+    "model-00029-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "9a97920c7ec14a8b39169f32a8a198a10ec8d7086a785fcc5cf66ec4d03c3277",
+     "format": "safetensors"
+    },
+    "model-00030-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "7633fd6cfa5510eb21f04bd351e1f49c4ffd1c65ed0e44e17422503ddd53efeb",
+     "format": "safetensors"
+    },
+    "model-00031-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "a09c1f86e2b9e000c4f52d4f93deb065fc3e79eca358093e7192aaf3546b7792",
+     "format": "safetensors"
+    },
+    "model-00032-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "49d05d776bcfb42c99f82b1f317cc6484c0a5f882f51e7e9f812fa203e4e602d",
+     "format": "safetensors"
+    },
+    "model-00033-of-00037.safetensors": {
+     "bytes": 3995183952,
+     "sha256": "cc4be04c3535822c512a78729b3114295eec14a077c06990a4f5542cea55fe76",
+     "format": "safetensors"
+    },
+    "model-00034-of-00037.safetensors": {
+     "bytes": 3995216960,
+     "sha256": "f1c32adf9174a26ec992e920157fa0a21660a008cf6ae696c6da643d78258cce",
+     "format": "safetensors"
+    },
+    "model-00035-of-00037.safetensors": {
+     "bytes": 3812752904,
+     "sha256": "306cb2ac381648e28d6765184689c09cad40881b982a7f73efdf6f6f51627584",
+     "format": "safetensors"
+    },
+    "model-00036-of-00037.safetensors": {
+     "bytes": 3995183960,
+     "sha256": "5a527ff24c567883670d86290e7d08a722980b235f32da39a5500830164273b6",
+     "format": "safetensors"
+    },
+    "model-00037-of-00037.safetensors": {
+     "bytes": 3460350632,
+     "sha256": "4c35eacb26ab65a8bd09f705e10248605ffee3efe9ccc7c20fba0d9773f6150f",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00037.safetensors": "f4ee40f3b260372082ee0cb2aff1dcdbbe310322651a6ad36327536cdcdf3f40",
+    "model-00002-of-00037.safetensors": "f597885404ed877706e6b78aa14147002169549c6e6a2e344ca4132365464be0",
+    "model-00003-of-00037.safetensors": "482d4ff5fca9e5be7bc4285d806fcb31582798f20881be23b02270baa37b1d6d",
+    "model-00004-of-00037.safetensors": "896add67b07b2770692df6ff84eee73ec36599c460cf77069e25c860dad18397",
+    "model-00005-of-00037.safetensors": "b21a29eba64b550a11276653eee792bead634d6d35dd9e42fc8c985b53fd501c",
+    "model-00006-of-00037.safetensors": "0df2ac6d33f6d84676f7e9262b560ca000bf09d747210d99db210a15bc6d0d71",
+    "model-00007-of-00037.safetensors": "fb10a0836ea707feb6d8d601e31736b660a8afb5124778f6166788ef05e13294",
+    "model-00008-of-00037.safetensors": "f0bc0fb24967c5a76bbb01062ab7332cab52d9318a991e7df4b56bab7c5698a8",
+    "model-00009-of-00037.safetensors": "245557ee717eae14d3518846a57f0e6c08f35afbf24431af781a06bc6aae1979",
+    "model-00010-of-00037.safetensors": "71e36dac4ee9b4bac0d84667f0e145c807e4afd4475df6ec637b50306d6275fa",
+    "model-00011-of-00037.safetensors": "813f3e3da9cc8c4fd3082bc97d6637fe20ef3eccb22b3ab02c69bf3657a0099d",
+    "model-00012-of-00037.safetensors": "74b9936573bb7224a84f7918e7f5cb8f06181724adab3ab6096e6d41183566c5",
+    "model-00013-of-00037.safetensors": "3e045dd4d74312cdad07f0b6362a136409d6c6f5f899c94fe549bf9c7c0f02e6",
+    "model-00014-of-00037.safetensors": "91ab9e87b6714ac200878194b3b3f35de3ffb8a06634dfc1e2e3eca1365434bf",
+    "model-00015-of-00037.safetensors": "032881313cc59138dd2ba989e745949b40b8f051b632228125623a631c1d9091",
+    "model-00016-of-00037.safetensors": "c630e1138bcbd24068f04f560e0228338f3176d7408a4bde94b95944d040c983",
+    "model-00017-of-00037.safetensors": "e490539af1e466088190e308345208f6cbb669cfcab858854ab5d43d04d4ee6e",
+    "model-00018-of-00037.safetensors": "d0fb2f86f6f1d353d68a555fcc3535ba900ace5c5604637f046dd881495371fb",
+    "model-00019-of-00037.safetensors": "17b3b45a50485a0a787adda848b5b156ea4a23ffaced4258c3245d2871a9b54c",
+    "model-00020-of-00037.safetensors": "2743bb77d5b3d4ec5b08a5f253384f8afffc570535fe12909cc844ca2d6097e8",
+    "model-00021-of-00037.safetensors": "f0e75ef93d84e4e0b7032fea2319fd72ec8002bb7daff604a44e970aafc8223a",
+    "model-00022-of-00037.safetensors": "2be65792b4208d152ec6f4e61807c91a2b626780f78623707ab250cd983d9a3c",
+    "model-00023-of-00037.safetensors": "c3a2e473aee1112543eba956e4e372d6334f20ce68d5555bccd1d3f2135b9f65",
+    "model-00024-of-00037.safetensors": "a84572e48baa363d59ae3ddc2ddccaaf8ca8cc74dbd82b6d762532458d9ca234",
+    "model-00025-of-00037.safetensors": "4c1a2db87437177942090860b1864551bf0b2d0d30f877592b22f989062d77a9",
+    "model-00026-of-00037.safetensors": "75a735c4229be855e5c63e51761c8f48496f956c810b714c5ca65715f288f642",
+    "model-00027-of-00037.safetensors": "56fef97bb825522b7cdc6625f47b95e43d92567b983e9715cc22aff92988d304",
+    "model-00028-of-00037.safetensors": "67f03396528c9bc6dcb84ab423fc031fc752aaa1bb6490113d0b455ce9bf7765",
+    "model-00029-of-00037.safetensors": "9a97920c7ec14a8b39169f32a8a198a10ec8d7086a785fcc5cf66ec4d03c3277",
+    "model-00030-of-00037.safetensors": "7633fd6cfa5510eb21f04bd351e1f49c4ffd1c65ed0e44e17422503ddd53efeb",
+    "model-00031-of-00037.safetensors": "a09c1f86e2b9e000c4f52d4f93deb065fc3e79eca358093e7192aaf3546b7792",
+    "model-00032-of-00037.safetensors": "49d05d776bcfb42c99f82b1f317cc6484c0a5f882f51e7e9f812fa203e4e602d",
+    "model-00033-of-00037.safetensors": "cc4be04c3535822c512a78729b3114295eec14a077c06990a4f5542cea55fe76",
+    "model-00034-of-00037.safetensors": "f1c32adf9174a26ec992e920157fa0a21660a008cf6ae696c6da643d78258cce",
+    "model-00035-of-00037.safetensors": "306cb2ac381648e28d6765184689c09cad40881b982a7f73efdf6f6f51627584",
+    "model-00036-of-00037.safetensors": "5a527ff24c567883670d86290e7d08a722980b235f32da39a5500830164273b6",
+    "model-00037-of-00037.safetensors": "4c35eacb26ab65a8bd09f705e10248605ffee3efe9ccc7c20fba0d9773f6150f"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 72706203648,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "n_layer": 80,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 80,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 81920,
+   "kv_bytes_per_token_f16": 327680,
+   "vocab_size": 152064,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "d9113a671ad92740c49aa786fb4e4850c454d2cceba5c75aad97023ac2ec9c7a",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "hf_architecture": "Qwen2ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "qwen2",
+   "conversion_group": "qwen",
+   "converter_class": "Qwen2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "bc784958aa4c6f5619120c0ecd5ff8117ec99436767cc76d88b1f5379cb35b78",
+   "tensor_evidence": {
+    "qkv_bias_examples": [
+     "model.layers.0.self_attn.k_proj.bias",
+     "model.layers.0.self_attn.q_proj.bias",
+     "model.layers.0.self_attn.v_proj.bias",
+     "model.layers.1.self_attn.k_proj.bias"
+    ],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": true,
+   "qk_norm": false
+  },
+  "llama-3.3-70b": {
+   "slug": "llama-3.3-70b",
+   "plan_name": "Llama-3.3-70B",
+   "role": "large",
+   "plan_order": null,
+   "family": "Llama",
+   "hf_repo": "unsloth/Llama-3.3-70B-Instruct",
+   "hf_revision": "99cd0d2c829e92a67c844f9144c2509632e5c87f",
+   "official_hf_repo": "meta-llama/Llama-3.3-70B-Instruct",
+   "official_gated": true,
+   "selected_gated": false,
+   "mirror_used": true,
+   "mirror_alt": [],
+   "mirror_verified": true,
+   "license": [
+    "license:llama3.3"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "instruct (no base 3.3-70B release found)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 128000,
+   "bos_source": "config bos_token_id=128000; tokenizer '<|begin_of_text|>' id 128000",
+   "note": "Official meta-llama/Llama-3.3-70B-Instruct is gated=manual; ungated unsloth mirror matches all 30 shards.",
+   "shards": {
+    "model-00001-of-00030.safetensors": {
+     "bytes": 4584408808,
+     "sha256": "16db48c449e7222c42f21920712dcdd74e645f73361d64e6cf36a082fa9a3e0d",
+     "format": "safetensors"
+    },
+    "model-00002-of-00030.safetensors": {
+     "bytes": 4664167376,
+     "sha256": "fcd250bf27cc5c51c2661eeb98f4d2de5525c6d466a0ee690bc80e29a917bcd4",
+     "format": "safetensors"
+    },
+    "model-00003-of-00030.safetensors": {
+     "bytes": 4999711704,
+     "sha256": "b43b1d955e5fb186784b2a32e9932f3e3ed3d8a66f76631f509882a39e0bb189",
+     "format": "safetensors"
+    },
+    "model-00004-of-00030.safetensors": {
+     "bytes": 4966157032,
+     "sha256": "eca986f7836c97d9ec1bb7061a62ea72183ade641ca1edc69d9280341e85b50b",
+     "format": "safetensors"
+    },
+    "model-00005-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "56e1ceef3622bef0a91b554a8dba1074b93f4f0eb1d28c38df112672fd31cb3f",
+     "format": "safetensors"
+    },
+    "model-00006-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "7662172fb0dd22f764869236f0a42c6f79fb385e5bced923936292cb8d94bb56",
+     "format": "safetensors"
+    },
+    "model-00007-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "c0c90f7ff73f765286f51799f512a8c1cfeb4f0a46c4f2831fc855dd7ee0a8b1",
+     "format": "safetensors"
+    },
+    "model-00008-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "2e0c370dc76174e1b06aba9cf64afd0fcc9ea656f0ba1b39a4e6713fa52e9925",
+     "format": "safetensors"
+    },
+    "model-00009-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "226c345b2e8865b54697351c95aea8f222834564edbe97ee98b1a4f4bfb204d8",
+     "format": "safetensors"
+    },
+    "model-00010-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "12feacb2244360eade29c7f12f96a4be67fc6469a1e4b25e9480ee7ada79dc7d",
+     "format": "safetensors"
+    },
+    "model-00011-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "458aeafc39b1c137d7d11df3de45f2d9db3175363230e9290ec08d6531fcdd26",
+     "format": "safetensors"
+    },
+    "model-00012-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "962683d58eb1aa7b7efa35451fbf21d605ab8eb718d854766db0cfb6bfca1f5a",
+     "format": "safetensors"
+    },
+    "model-00013-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "21af5233ab83c168bf7378792639585ae0ec835ff4c8c63067034b95d93dc57d",
+     "format": "safetensors"
+    },
+    "model-00014-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "ca1a1f9815ff050ba0cdc5f00558eb465ed73e9a2ac4c50cc02ae46ccdb7fc22",
+     "format": "safetensors"
+    },
+    "model-00015-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "6622c84f6c07c1ca73dabbbc63c7e7842d98ba1a92bbe18d9f485718b12bf757",
+     "format": "safetensors"
+    },
+    "model-00016-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "87dd8ffa1c6fbefefac8bfd02e7c3001f1c6b31e2afe9859038e912b6712f884",
+     "format": "safetensors"
+    },
+    "model-00017-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "302f92d01ba80999d73b93f4e4d90911b260e7e78c8e61605f43a775a77cadf8",
+     "format": "safetensors"
+    },
+    "model-00018-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "1b7e0a8431ed096f104f52d9846f43a2bc1f0f214a9bfd0895fb31790ec7c10d",
+     "format": "safetensors"
+    },
+    "model-00019-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "08d25041abea5092ee632f3bb366d81f22d06cb221d73f885e3375430c921ce7",
+     "format": "safetensors"
+    },
+    "model-00020-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "dbdd73757aefe1af2834c42a179a428da7933aa8f54bc6e3f43f112162c4436e",
+     "format": "safetensors"
+    },
+    "model-00021-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "21097441bb201b3094daf3601a6fc9d98e3b62b9cd76182ff00d39de5c16bf93",
+     "format": "safetensors"
+    },
+    "model-00022-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "9f2e5a40d0f563164874ceacb7f785481a908fc8fb46321217f39a6b9d2bad3f",
+     "format": "safetensors"
+    },
+    "model-00023-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "ca22357192a3f7e467ce6091b4f0f94f4813ebcb3673c6ca4f5692cdd4d01abd",
+     "format": "safetensors"
+    },
+    "model-00024-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "0a2ff389c99b5b33ae5f3c0a5a434bc2fb48419bf23f15879163b0263a14cf57",
+     "format": "safetensors"
+    },
+    "model-00025-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "5f29060d57ff98da42faeabc1bc82b298ffd7fbde46ed56fe65cb505b0bf7fc9",
+     "format": "safetensors"
+    },
+    "model-00026-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "32497c4d25bb9ce9839e1f774cb4c9a81177eba0636ec1c2aaeebae0e17e139e",
+     "format": "safetensors"
+    },
+    "model-00027-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "ddff9ad869a4dd4df1d361cdd0f382937877908ded87da41b8bdf89f17ce64f3",
+     "format": "safetensors"
+    },
+    "model-00028-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "ac5526f9491bcd6eee15aa42654bd1d996c81f59613f11f8580f499a6c867df7",
+     "format": "safetensors"
+    },
+    "model-00029-of-00030.safetensors": {
+     "bytes": 4966173536,
+     "sha256": "06808f08abaa5cc898962f8dd0fbdfacb3bc9d3f6721f27cc23cd1fd6d3744ff",
+     "format": "safetensors"
+    },
+    "model-00030-of-00030.safetensors": {
+     "bytes": 2101346432,
+     "sha256": "b0436c98c9b4f78e61f6769e588e0853179b970e2a084ae2886e2daebf1ce13d",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00030.safetensors": "16db48c449e7222c42f21920712dcdd74e645f73361d64e6cf36a082fa9a3e0d",
+    "model-00002-of-00030.safetensors": "fcd250bf27cc5c51c2661eeb98f4d2de5525c6d466a0ee690bc80e29a917bcd4",
+    "model-00003-of-00030.safetensors": "b43b1d955e5fb186784b2a32e9932f3e3ed3d8a66f76631f509882a39e0bb189",
+    "model-00004-of-00030.safetensors": "eca986f7836c97d9ec1bb7061a62ea72183ade641ca1edc69d9280341e85b50b",
+    "model-00005-of-00030.safetensors": "56e1ceef3622bef0a91b554a8dba1074b93f4f0eb1d28c38df112672fd31cb3f",
+    "model-00006-of-00030.safetensors": "7662172fb0dd22f764869236f0a42c6f79fb385e5bced923936292cb8d94bb56",
+    "model-00007-of-00030.safetensors": "c0c90f7ff73f765286f51799f512a8c1cfeb4f0a46c4f2831fc855dd7ee0a8b1",
+    "model-00008-of-00030.safetensors": "2e0c370dc76174e1b06aba9cf64afd0fcc9ea656f0ba1b39a4e6713fa52e9925",
+    "model-00009-of-00030.safetensors": "226c345b2e8865b54697351c95aea8f222834564edbe97ee98b1a4f4bfb204d8",
+    "model-00010-of-00030.safetensors": "12feacb2244360eade29c7f12f96a4be67fc6469a1e4b25e9480ee7ada79dc7d",
+    "model-00011-of-00030.safetensors": "458aeafc39b1c137d7d11df3de45f2d9db3175363230e9290ec08d6531fcdd26",
+    "model-00012-of-00030.safetensors": "962683d58eb1aa7b7efa35451fbf21d605ab8eb718d854766db0cfb6bfca1f5a",
+    "model-00013-of-00030.safetensors": "21af5233ab83c168bf7378792639585ae0ec835ff4c8c63067034b95d93dc57d",
+    "model-00014-of-00030.safetensors": "ca1a1f9815ff050ba0cdc5f00558eb465ed73e9a2ac4c50cc02ae46ccdb7fc22",
+    "model-00015-of-00030.safetensors": "6622c84f6c07c1ca73dabbbc63c7e7842d98ba1a92bbe18d9f485718b12bf757",
+    "model-00016-of-00030.safetensors": "87dd8ffa1c6fbefefac8bfd02e7c3001f1c6b31e2afe9859038e912b6712f884",
+    "model-00017-of-00030.safetensors": "302f92d01ba80999d73b93f4e4d90911b260e7e78c8e61605f43a775a77cadf8",
+    "model-00018-of-00030.safetensors": "1b7e0a8431ed096f104f52d9846f43a2bc1f0f214a9bfd0895fb31790ec7c10d",
+    "model-00019-of-00030.safetensors": "08d25041abea5092ee632f3bb366d81f22d06cb221d73f885e3375430c921ce7",
+    "model-00020-of-00030.safetensors": "dbdd73757aefe1af2834c42a179a428da7933aa8f54bc6e3f43f112162c4436e",
+    "model-00021-of-00030.safetensors": "21097441bb201b3094daf3601a6fc9d98e3b62b9cd76182ff00d39de5c16bf93",
+    "model-00022-of-00030.safetensors": "9f2e5a40d0f563164874ceacb7f785481a908fc8fb46321217f39a6b9d2bad3f",
+    "model-00023-of-00030.safetensors": "ca22357192a3f7e467ce6091b4f0f94f4813ebcb3673c6ca4f5692cdd4d01abd",
+    "model-00024-of-00030.safetensors": "0a2ff389c99b5b33ae5f3c0a5a434bc2fb48419bf23f15879163b0263a14cf57",
+    "model-00025-of-00030.safetensors": "5f29060d57ff98da42faeabc1bc82b298ffd7fbde46ed56fe65cb505b0bf7fc9",
+    "model-00026-of-00030.safetensors": "32497c4d25bb9ce9839e1f774cb4c9a81177eba0636ec1c2aaeebae0e17e139e",
+    "model-00027-of-00030.safetensors": "ddff9ad869a4dd4df1d361cdd0f382937877908ded87da41b8bdf89f17ce64f3",
+    "model-00028-of-00030.safetensors": "ac5526f9491bcd6eee15aa42654bd1d996c81f59613f11f8580f499a6c867df7",
+    "model-00029-of-00030.safetensors": "06808f08abaa5cc898962f8dd0fbdfacb3bc9d3f6721f27cc23cd1fd6d3744ff",
+    "model-00030-of-00030.safetensors": "b0436c98c9b4f78e61f6769e588e0853179b970e2a084ae2886e2daebf1ce13d"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 70553706496,
+   "weight_format": [
+    "safetensors"
+   ],
+   "official_hf_revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b",
+   "official_shards": {
+    "model-00001-of-00030.safetensors": {
+     "bytes": 4584408808,
+     "sha256": "16db48c449e7222c42f21920712dcdd74e645f73361d64e6cf36a082fa9a3e0d",
+     "format": "safetensors"
+    },
+    "model-00002-of-00030.safetensors": {
+     "bytes": 4664167376,
+     "sha256": "fcd250bf27cc5c51c2661eeb98f4d2de5525c6d466a0ee690bc80e29a917bcd4",
+     "format": "safetensors"
+    },
+    "model-00003-of-00030.safetensors": {
+     "bytes": 4999711704,
+     "sha256": "b43b1d955e5fb186784b2a32e9932f3e3ed3d8a66f76631f509882a39e0bb189",
+     "format": "safetensors"
+    },
+    "model-00004-of-00030.safetensors": {
+     "bytes": 4966157032,
+     "sha256": "eca986f7836c97d9ec1bb7061a62ea72183ade641ca1edc69d9280341e85b50b",
+     "format": "safetensors"
+    },
+    "model-00005-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "56e1ceef3622bef0a91b554a8dba1074b93f4f0eb1d28c38df112672fd31cb3f",
+     "format": "safetensors"
+    },
+    "model-00006-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "7662172fb0dd22f764869236f0a42c6f79fb385e5bced923936292cb8d94bb56",
+     "format": "safetensors"
+    },
+    "model-00007-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "c0c90f7ff73f765286f51799f512a8c1cfeb4f0a46c4f2831fc855dd7ee0a8b1",
+     "format": "safetensors"
+    },
+    "model-00008-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "2e0c370dc76174e1b06aba9cf64afd0fcc9ea656f0ba1b39a4e6713fa52e9925",
+     "format": "safetensors"
+    },
+    "model-00009-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "226c345b2e8865b54697351c95aea8f222834564edbe97ee98b1a4f4bfb204d8",
+     "format": "safetensors"
+    },
+    "model-00010-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "12feacb2244360eade29c7f12f96a4be67fc6469a1e4b25e9480ee7ada79dc7d",
+     "format": "safetensors"
+    },
+    "model-00011-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "458aeafc39b1c137d7d11df3de45f2d9db3175363230e9290ec08d6531fcdd26",
+     "format": "safetensors"
+    },
+    "model-00012-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "962683d58eb1aa7b7efa35451fbf21d605ab8eb718d854766db0cfb6bfca1f5a",
+     "format": "safetensors"
+    },
+    "model-00013-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "21af5233ab83c168bf7378792639585ae0ec835ff4c8c63067034b95d93dc57d",
+     "format": "safetensors"
+    },
+    "model-00014-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "ca1a1f9815ff050ba0cdc5f00558eb465ed73e9a2ac4c50cc02ae46ccdb7fc22",
+     "format": "safetensors"
+    },
+    "model-00015-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "6622c84f6c07c1ca73dabbbc63c7e7842d98ba1a92bbe18d9f485718b12bf757",
+     "format": "safetensors"
+    },
+    "model-00016-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "87dd8ffa1c6fbefefac8bfd02e7c3001f1c6b31e2afe9859038e912b6712f884",
+     "format": "safetensors"
+    },
+    "model-00017-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "302f92d01ba80999d73b93f4e4d90911b260e7e78c8e61605f43a775a77cadf8",
+     "format": "safetensors"
+    },
+    "model-00018-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "1b7e0a8431ed096f104f52d9846f43a2bc1f0f214a9bfd0895fb31790ec7c10d",
+     "format": "safetensors"
+    },
+    "model-00019-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "08d25041abea5092ee632f3bb366d81f22d06cb221d73f885e3375430c921ce7",
+     "format": "safetensors"
+    },
+    "model-00020-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "dbdd73757aefe1af2834c42a179a428da7933aa8f54bc6e3f43f112162c4436e",
+     "format": "safetensors"
+    },
+    "model-00021-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "21097441bb201b3094daf3601a6fc9d98e3b62b9cd76182ff00d39de5c16bf93",
+     "format": "safetensors"
+    },
+    "model-00022-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "9f2e5a40d0f563164874ceacb7f785481a908fc8fb46321217f39a6b9d2bad3f",
+     "format": "safetensors"
+    },
+    "model-00023-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "ca22357192a3f7e467ce6091b4f0f94f4813ebcb3673c6ca4f5692cdd4d01abd",
+     "format": "safetensors"
+    },
+    "model-00024-of-00030.safetensors": {
+     "bytes": 4966157056,
+     "sha256": "0a2ff389c99b5b33ae5f3c0a5a434bc2fb48419bf23f15879163b0263a14cf57",
+     "format": "safetensors"
+    },
+    "model-00025-of-00030.safetensors": {
+     "bytes": 4664134408,
+     "sha256": "5f29060d57ff98da42faeabc1bc82b298ffd7fbde46ed56fe65cb505b0bf7fc9",
+     "format": "safetensors"
+    },
+    "model-00026-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "32497c4d25bb9ce9839e1f774cb4c9a81177eba0636ec1c2aaeebae0e17e139e",
+     "format": "safetensors"
+    },
+    "model-00027-of-00030.safetensors": {
+     "bytes": 4664167408,
+     "sha256": "ddff9ad869a4dd4df1d361cdd0f382937877908ded87da41b8bdf89f17ce64f3",
+     "format": "safetensors"
+    },
+    "model-00028-of-00030.safetensors": {
+     "bytes": 4999711728,
+     "sha256": "ac5526f9491bcd6eee15aa42654bd1d996c81f59613f11f8580f499a6c867df7",
+     "format": "safetensors"
+    },
+    "model-00029-of-00030.safetensors": {
+     "bytes": 4966173536,
+     "sha256": "06808f08abaa5cc898962f8dd0fbdfacb3bc9d3f6721f27cc23cd1fd6d3744ff",
+     "format": "safetensors"
+    },
+    "model-00030-of-00030.safetensors": {
+     "bytes": 2101346432,
+     "sha256": "b0436c98c9b4f78e61f6769e588e0853179b970e2a084ae2886e2daebf1ce13d",
+     "format": "safetensors"
+    }
+   },
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 80,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 80,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 81920,
+   "kv_bytes_per_token_f16": 327680,
+   "vocab_size": 128256,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "2427aebfcced3177803fc7cd5571cc8e4833b9560791ada65df86d8ed855efce",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "65cfe7d56c623b11bf4291979a25c55d8f3c747f9218bcf89e4033f15d40e316",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "mistral-small-3.2-24b": {
+   "slug": "mistral-small-3.2-24b",
+   "plan_name": "Mistral Small 3.2 24B",
+   "role": "large",
+   "plan_order": null,
+   "family": "Mistral",
+   "hf_repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "hf_revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+   "official_hf_repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "instruct (no 3.2 base release)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "colab",
+   "active": false,
+   "bos": 1,
+   "bos_source": "tekken.json special token '<s>' rank 1; tokenizer_config.json absent",
+   "note": "No tokenizer_config.json/tokenizer.json in the repo; tekken.json is the tokenizer file.",
+   "shards": {
+    "model-00001-of-00010.safetensors": {
+     "bytes": 4883550696,
+     "sha256": "91831c2ce219df0ce63bc33c6249e5cb01db8d93816bcebf975f1c406286520e",
+     "format": "safetensors"
+    },
+    "model-00002-of-00010.safetensors": {
+     "bytes": 4781593336,
+     "sha256": "8ffe80706a66b2f5ef1fb058806ccf09f124ec4ad38af7a377e44ab1ee2fd664",
+     "format": "safetensors"
+    },
+    "model-00003-of-00010.safetensors": {
+     "bytes": 4886472224,
+     "sha256": "99ec66e891f9563f568734eadfc5b7701e04620e8e163d4d5755277a3b50cf2f",
+     "format": "safetensors"
+    },
+    "model-00004-of-00010.safetensors": {
+     "bytes": 4781593376,
+     "sha256": "e1df1527b12b1eb5cbd9a50914f9e6eb24e885ec830a3c16b5eed6ad0b53a396",
+     "format": "safetensors"
+    },
+    "model-00005-of-00010.safetensors": {
+     "bytes": 4781593368,
+     "sha256": "3556ac03f47c24eb8ad27c237e25baad639c651d9596fd72cb1523137bf56163",
+     "format": "safetensors"
+    },
+    "model-00006-of-00010.safetensors": {
+     "bytes": 4886472248,
+     "sha256": "2c41e6f80f2b5ca384ce703eac048a13daf2aff689c3acca66a8943f45338aae",
+     "format": "safetensors"
+    },
+    "model-00007-of-00010.safetensors": {
+     "bytes": 4781593376,
+     "sha256": "62a725f154f6ba942a36b5cc450db2b2df32f434e3224558c789bc04fa05fd36",
+     "format": "safetensors"
+    },
+    "model-00008-of-00010.safetensors": {
+     "bytes": 4781593368,
+     "sha256": "3a1a6ac77e6434418bb7273b68a7b3534fed5217c990061c92a8f990dd6ab20e",
+     "format": "safetensors"
+    },
+    "model-00009-of-00010.safetensors": {
+     "bytes": 4886472248,
+     "sha256": "e1fffc9bb2b77d4d2382c1bd9053e9d017741d67ca00cc6f77034a294f2f5cfd",
+     "format": "safetensors"
+    },
+    "model-00010-of-00010.safetensors": {
+     "bytes": 4571866320,
+     "sha256": "116ef7ae6fa0fd46b478324e4aa6a49f448afed900ca9f71d4fbd3d02289bbd4",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00010.safetensors": "91831c2ce219df0ce63bc33c6249e5cb01db8d93816bcebf975f1c406286520e",
+    "model-00002-of-00010.safetensors": "8ffe80706a66b2f5ef1fb058806ccf09f124ec4ad38af7a377e44ab1ee2fd664",
+    "model-00003-of-00010.safetensors": "99ec66e891f9563f568734eadfc5b7701e04620e8e163d4d5755277a3b50cf2f",
+    "model-00004-of-00010.safetensors": "e1df1527b12b1eb5cbd9a50914f9e6eb24e885ec830a3c16b5eed6ad0b53a396",
+    "model-00005-of-00010.safetensors": "3556ac03f47c24eb8ad27c237e25baad639c651d9596fd72cb1523137bf56163",
+    "model-00006-of-00010.safetensors": "2c41e6f80f2b5ca384ce703eac048a13daf2aff689c3acca66a8943f45338aae",
+    "model-00007-of-00010.safetensors": "62a725f154f6ba942a36b5cc450db2b2df32f434e3224558c789bc04fa05fd36",
+    "model-00008-of-00010.safetensors": "3a1a6ac77e6434418bb7273b68a7b3534fed5217c990061c92a8f990dd6ab20e",
+    "model-00009-of-00010.safetensors": "e1fffc9bb2b77d4d2382c1bd9053e9d017741d67ca00cc6f77034a294f2f5cfd",
+    "model-00010-of-00010.safetensors": "116ef7ae6fa0fd46b478324e4aa6a49f448afed900ca9f71d4fbd3d02289bbd4"
+   },
+   "ignored_duplicate_files": [
+    "consolidated.safetensors"
+   ],
+   "safetensors_params": 24011361280,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "mistral",
+   "architectures": [
+    "Mistral3ForConditionalGeneration"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 40960,
+   "kv_bytes_per_token_f16": 163840,
+   "vocab_size": 131072,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "01ab910a5dda7995709cc355d094eabb8094b78d49240cd167188606c3ff5edb",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64",
+   "hf_architectures": [
+    "Mistral3ForConditionalGeneration"
+   ],
+   "hf_architecture": "Mistral3ForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "mistral3",
+   "conversion_group": "mistral3",
+   "converter_class": "Mistral3Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "84e58ab88eb5d23b44af89e99ae6eed7d0b33611226b4f8c630765b79e40c486",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false
+  },
+  "gemma-4-26b-a4b": {
+   "slug": "gemma-4-26b-a4b",
+   "plan_name": "Gemma 4 26B-A4B (MoE)",
+   "role": "large_descriptive",
+   "plan_order": null,
+   "family": "Gemma",
+   "hf_repo": "google/gemma-4-26B-A4B",
+   "hf_revision": "24548b62aa021d562695c04aaf7758a1ea47990b",
+   "official_hf_repo": "google/gemma-4-26B-A4B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": true,
+   "run_on": "colab",
+   "active": false,
+   "bos": 2,
+   "bos_source": "text_config bos_token_id=2; tokenizer '<bos>' id 2",
+   "note": "MoE (128 experts, top-8), descriptive only.",
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 49907246508,
+     "sha256": "a0e671c5e81ce9a8fd151e60676e7b3a7f2e9ec685a1e8b6b504de2082453f96",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 1704763408,
+     "sha256": "dda6797de622b19c46320bb31073323d06a3444a149d4e0e028a3dbd682e0364",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "a0e671c5e81ce9a8fd151e60676e7b3a7f2e9ec685a1e8b6b504de2082453f96",
+    "model-00002-of-00002.safetensors": "dda6797de622b19c46320bb31073323d06a3444a149d4e0e028a3dbd682e0364"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 25805936206,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "gemma4_text",
+   "architectures": [
+    "Gemma4ForConditionalGeneration"
+   ],
+   "n_layer": 30,
+   "n_kv_head": 8,
+   "head_dim": 256,
+   "head_dim_global": 512,
+   "n_kv_head_global": 2,
+   "n_layer_with_kv": 30,
+   "head_dims": [
+    256,
+    512
+   ],
+   "kv_heads_by_type": {
+    "swa_or_other": 8,
+    "full": 2
+   },
+   "kv_elems_per_token": 56320,
+   "kv_bytes_per_token_f16": 225280,
+   "vocab_size": 262144,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "0364256c5de7863a22b5dd666043d542d42b681c02fd83eb67dc7b483d859e96",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": false,
+   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "hf_architectures": [
+    "Gemma4ForConditionalGeneration"
+   ],
+   "hf_architecture": "Gemma4ForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "gemma4",
+   "conversion_group": "gemma",
+   "converter_class": "Gemma4Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "58f43bfcb6c785e4cb405572ba70c3109f836434574a5dbecd6c744013d41dcd",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.language_model.layers.0.self_attn.k_norm.weight",
+     "model.language_model.layers.0.self_attn.q_norm.weight",
+     "model.language_model.layers.1.self_attn.k_norm.weight",
+     "model.language_model.layers.1.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  },
+  "qwen3.8-27b": {
+   "slug": "qwen3.8-27b",
+   "plan_name": "Qwen3.8-27B (hybrid attention)",
+   "role": "large_descriptive",
+   "plan_order": null,
+   "family": "Qwen",
+   "hf_repo": "Qwen/Qwen3.8-27B",
+   "hf_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+   "official_hf_repo": "Qwen/Qwen3.8-27B",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "post-trained release (only public weights)",
+   "fallback_to_instruct": true,
+   "descriptive_only": true,
+   "run_on": "colab",
+   "active": false,
+   "bos": null,
+   "bos_source": "tokenizer_config bos_token=null; Qwen3 policy no BOS (V1 --bos -1)",
+   "note": "Hybrid attention: 48 linear-attention layers + 16 full-attention layers (full every 4th); descriptive only. Post-trained/multimodal release.",
+   "shards": {
+    "model-00001-of-00018.safetensors": {
+     "bytes": 3966730552,
+     "sha256": "ba0ce20aae489ad196733da5064bcdf159a1fe84f53336648196e1ebb7751b1c",
+     "format": "safetensors"
+    },
+    "model-00002-of-00018.safetensors": {
+     "bytes": 3043080328,
+     "sha256": "06a148c01bfbe3faa14a5f184a7ff29a706f7ae1c8b2705d2058e26d17a001fb",
+     "format": "safetensors"
+    },
+    "model-00003-of-00018.safetensors": {
+     "bytes": 2542796952,
+     "sha256": "2e1bf62cbcd406eaa64b60d10353e1f0ef4039d0976e56f05cabe953454f9968",
+     "format": "safetensors"
+    },
+    "model-00004-of-00018.safetensors": {
+     "bytes": 3988973152,
+     "sha256": "511e34063187882659753c4d93f3859f93c019fd438d8813071921c81d9a3f1a",
+     "format": "safetensors"
+    },
+    "model-00005-of-00018.safetensors": {
+     "bytes": 2099339864,
+     "sha256": "635cb53446dc74f219740fc59e18b774f877b803b9722e289ca62575a6efa701",
+     "format": "safetensors"
+    },
+    "model-00006-of-00018.safetensors": {
+     "bytes": 3979553696,
+     "sha256": "0bc5214fac607f0e6cc92eec3789d4b8559410ef9fce66621ba8158e8410dae0",
+     "format": "safetensors"
+    },
+    "model-00007-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "80b0c49033e9a0d5762562aa12f4acdb7f54da586f3d0110f28c48d91cf07892",
+     "format": "safetensors"
+    },
+    "model-00008-of-00018.safetensors": {
+     "bytes": 3979553696,
+     "sha256": "7192c5b66185d3592927daabee1cc19e6f6e0ce75988ee20e824b624765fda79",
+     "format": "safetensors"
+    },
+    "model-00009-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "af3c48cc37af44f3db6ae0579baf019180d48d9c527caa0a1f03ff85813a56d8",
+     "format": "safetensors"
+    },
+    "model-00010-of-00018.safetensors": {
+     "bytes": 3979553696,
+     "sha256": "163490a76f3bea3a40855b7efc04ce6d27afaf1a34f0bbde495b9491f76457c9",
+     "format": "safetensors"
+    },
+    "model-00011-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "5f3ae1b948aeee39da77aec558e8236cd65fe4d7cb7686a76bb007acc563c6d8",
+     "format": "safetensors"
+    },
+    "model-00012-of-00018.safetensors": {
+     "bytes": 3979553696,
+     "sha256": "a3de1c7114677a8f5ac5c4892c90e8238ea5c1e2038c80e757dfc87c3902ca55",
+     "format": "safetensors"
+    },
+    "model-00013-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "06ab79a41f74c9c5cb734816feb0c7fc364104b227165ee7391231e1155aa02a",
+     "format": "safetensors"
+    },
+    "model-00014-of-00018.safetensors": {
+     "bytes": 3979553696,
+     "sha256": "4138ed94603065ba884bbcadedb04d7718bb40117e85e6f5c6fc5b9c05b7a85b",
+     "format": "safetensors"
+    },
+    "model-00015-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "69224e27b9de4e7dbf6fc936c6eaae08447bda3b80a6c31a871ab451173afd22",
+     "format": "safetensors"
+    },
+    "model-00016-of-00018.safetensors": {
+     "bytes": 3979564040,
+     "sha256": "73cb9a1089fb6155cb648609478d6633be8a5c7d9ca5a05bc8925ce8a553cefe",
+     "format": "safetensors"
+    },
+    "model-00017-of-00018.safetensors": {
+     "bytes": 2108759344,
+     "sha256": "beb51f01056142ac4984bd800507b0dd0fd18de57f8e9ef6ea41d1a3598983a8",
+     "format": "safetensors"
+    },
+    "model-00018-of-00018.safetensors": {
+     "bytes": 3392197344,
+     "sha256": "1d3479509e21494658f9b64d317f5ea8e55c4025d28c702d6c4d0b356ce8ea06",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00018.safetensors": "ba0ce20aae489ad196733da5064bcdf159a1fe84f53336648196e1ebb7751b1c",
+    "model-00002-of-00018.safetensors": "06a148c01bfbe3faa14a5f184a7ff29a706f7ae1c8b2705d2058e26d17a001fb",
+    "model-00003-of-00018.safetensors": "2e1bf62cbcd406eaa64b60d10353e1f0ef4039d0976e56f05cabe953454f9968",
+    "model-00004-of-00018.safetensors": "511e34063187882659753c4d93f3859f93c019fd438d8813071921c81d9a3f1a",
+    "model-00005-of-00018.safetensors": "635cb53446dc74f219740fc59e18b774f877b803b9722e289ca62575a6efa701",
+    "model-00006-of-00018.safetensors": "0bc5214fac607f0e6cc92eec3789d4b8559410ef9fce66621ba8158e8410dae0",
+    "model-00007-of-00018.safetensors": "80b0c49033e9a0d5762562aa12f4acdb7f54da586f3d0110f28c48d91cf07892",
+    "model-00008-of-00018.safetensors": "7192c5b66185d3592927daabee1cc19e6f6e0ce75988ee20e824b624765fda79",
+    "model-00009-of-00018.safetensors": "af3c48cc37af44f3db6ae0579baf019180d48d9c527caa0a1f03ff85813a56d8",
+    "model-00010-of-00018.safetensors": "163490a76f3bea3a40855b7efc04ce6d27afaf1a34f0bbde495b9491f76457c9",
+    "model-00011-of-00018.safetensors": "5f3ae1b948aeee39da77aec558e8236cd65fe4d7cb7686a76bb007acc563c6d8",
+    "model-00012-of-00018.safetensors": "a3de1c7114677a8f5ac5c4892c90e8238ea5c1e2038c80e757dfc87c3902ca55",
+    "model-00013-of-00018.safetensors": "06ab79a41f74c9c5cb734816feb0c7fc364104b227165ee7391231e1155aa02a",
+    "model-00014-of-00018.safetensors": "4138ed94603065ba884bbcadedb04d7718bb40117e85e6f5c6fc5b9c05b7a85b",
+    "model-00015-of-00018.safetensors": "69224e27b9de4e7dbf6fc936c6eaae08447bda3b80a6c31a871ab451173afd22",
+    "model-00016-of-00018.safetensors": "73cb9a1089fb6155cb648609478d6633be8a5c7d9ca5a05bc8925ce8a553cefe",
+    "model-00017-of-00018.safetensors": "beb51f01056142ac4984bd800507b0dd0fd18de57f8e9ef6ea41d1a3598983a8",
+    "model-00018-of-00018.safetensors": "1d3479509e21494658f9b64d317f5ea8e55c4025d28c702d6c4d0b356ce8ea06"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 27781427952,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "qwen3_5_text",
+   "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "n_layer": 64,
+   "n_kv_head": 4,
+   "head_dim": 256,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 16,
+   "head_dims": [
+    256
+   ],
+   "kv_heads_by_type": {
+    "full": 4,
+    "linear_attention": 0
+   },
+   "kv_elems_per_token": 16384,
+   "kv_bytes_per_token_f16": 65536,
+   "vocab_size": 248320,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "uniform head_dim multiple of 64 (linear-attention layers have no KV cache)",
+   "hf_architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "hf_architecture": "Qwen3_5ForConditionalGeneration",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "qwen35",
+   "conversion_group": "qwen",
+   "converter_class": "Qwen3_5TextModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "395341d1764969dfd3c0a632780f614956b87533ccba239859b6b67b2cd58e09",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": [
+     "model.language_model.layers.11.self_attn.k_norm.weight",
+     "model.language_model.layers.11.self_attn.q_norm.weight",
+     "model.language_model.layers.15.self_attn.k_norm.weight",
+     "model.language_model.layers.15.self_attn.q_norm.weight"
+    ]
+   },
+   "qkv_bias": false,
+   "qk_norm": true
+  }
+ }
+}
