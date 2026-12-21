@@ -56,6 +56,8 @@ def save():
 
 say("CPU:", out("lscpu | grep -E 'Model name|^CPU\\(s\\)'"), "| RAM:", out("free -g | sed -n 2p"),
     "| disk:", out("df -h /tmp | tail -1"))
+if os.path.isdir("/kaggle/input"):
+    say("INPUT", sorted(os.listdir("/kaggle/input")))
 subprocess.run(["git", "clone", "-q", REPO, SRC], check=True)
 subprocess.run(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]], check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"transformers=={CONFIG['transformers']}"], check=True)

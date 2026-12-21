@@ -145,7 +145,12 @@ def convert_and_quant(job, res):
         local_root = None
         if job.get("local_model_dir"):
             cand = job["local_model_dir"]
-            assert os.path.isdir(cand), f"local model dir missing: {cand}"
+            if not os.path.isdir(cand):
+                hits = [d for d in glob.glob("/kaggle/input/**/config.json", recursive=True)
+                        if os.path.exists(os.path.join(os.path.dirname(d), "pytorch_model.bin"))]
+                say("local fallback candidates", cand, hits)
+                assert len(hits) == 1, f"local model dir missing: {cand}, candidates {hits}"
+                cand = os.path.dirname(hits[0])
             local_root = cand
             res["source"] = "local T53 copy (private Kaggle dataset)"
             res["hf_repo"] = job["repo"]
