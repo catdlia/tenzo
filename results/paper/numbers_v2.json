@@ -1427,6 +1427,52 @@
    "n": 10,
    "v": "inconclusive"
   },
+  "e11.s3.rotgroup.as_run": {
+   "beats_null": 2,
+   "mae_model_null": {
+    "llama.cpp_rot_off": [
+     0.331003644,
+     0.0975470966
+    ],
+    "llama.cpp_rot_on": [
+     0.345141622,
+     0.590674736
+    ],
+    "tenzo.kv_sim": [
+     0.610398526,
+     0.749134661
+    ],
+    "tenzo_cpp": [
+     0.501866126,
+     0.474295136
+    ]
+   },
+   "n": 4,
+   "v": "inconclusive"
+  },
+  "e11.s3.rotgroup.full": {
+   "beats_null": 3,
+   "mae_model_null": {
+    "llama.cpp_rot_off": [
+     0.525919948,
+     0.454687686
+    ],
+    "llama.cpp_rot_on": [
+     0.377525842,
+     0.424433151
+    ],
+    "tenzo.kv_sim": [
+     0.462896884,
+     0.572379105
+    ],
+    "tenzo_cpp": [
+     0.40802871,
+     0.511821805
+    ]
+   },
+   "n": 4,
+   "v": "confirmed"
+  },
   "flores11.q4_0_q4_0.R_range": {
    "ci_above0": 21,
    "ci_below0": 3,

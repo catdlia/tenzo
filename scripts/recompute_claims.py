@@ -633,9 +633,9 @@ def block12_e11():
             c = cell(src, f"{root}/scores/{r['corpus']}/{r['model']}.{dev}.{r['wtype']}", "f16_f16", r["kv_config"].replace("/", "_"), r["language"])
         lo, hi = ci(c["R_b"])
         worst = max(worst, *(abs(float(r[k]) - x) for k, x in (("rel_en_pp", c["rel_en"]), ("rel_l_pp", c["rel_l"]), ("R_pp", c["R"]), ("R_pp_lo", lo), ("R_pp_hi", hi), ("kappa", c["kappa"]), ("phi", c["phi"]))))
-        rows.append((r["model"], r["engine_backend"], c, r["seen_prior"] != "True"))
+        rows.append((r["model"], r["engine_backend"], c, r["seen_prior"] != "True", r["engine_rot_group"]))
     put("e11.recount_max_diff", worst, rows=len(rows))
-    have = {id(c) for _, _, c, _ in rows}
+    have = {id(c) for _, _, c, *_ in rows}
     more = []
     for s in SETS:
         if s["src"] in ("ggml", "colab") and s["model"] != "qwen2.5-7b":
@@ -643,11 +643,11 @@ def block12_e11():
                 for lg in ("uk",) if s["corpus"] == F32 and s["model"] not in E13S else ("bg",) if s["corpus"] != F32 else ("uk", "de", "bg", "pl", "cs", "tr", "el"):
                     c = cell("ggml", s["d"].replace("main7", "el"), "f16_f16", k, lg) if lg == "el" else ec(s, k, lg)
                     if c and c["rel_en"] >= 1 and id(c) not in have:
-                        more.append((s["model"], f"llama.cpp_{'cuda' if 'cuda' in s['dev'] else 'cpu'}_rot_{s['rot']}", c, False))
+                        more.append((s["model"], f"llama.cpp_{'cuda' if 'cuda' in s['dev'] else 'cpu'}_rot_{s['rot']}", c, False, f"llama.cpp_rot_{s['rot']}"))
 
     def ols(rr):
-        X = np.array([[1, math.log(c["kappa"]), math.log(c["phi"])] for _, _, c, _ in rr])
-        return X, np.array([math.log(c["rel_l"] / c["rel_en"]) for _, _, c, _ in rr])
+        X = np.array([[1, math.log(c["kappa"]), math.log(c["phi"])] for _, _, c, *_ in rr])
+        return X, np.array([math.log(c["rel_l"] / c["rel_en"]) for _, _, c, *_ in rr])
 
     def cv(key, rr, g):
         res = {}
@@ -684,6 +684,7 @@ def block12_e11():
         cv(f"e11.s3.model.{tag}", rr, 0)
         if tag != "as_run.unseen":
             cv(f"e11.s3.engine.{tag}", rr, 1)
+            cv(f"e11.s3.rotgroup.{tag}", rr, 4)
 
 
 def block5_corr():

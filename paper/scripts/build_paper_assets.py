@@ -241,8 +241,12 @@ def macros():
     for s, t in (("as_run", ""), ("full", "Full")):
         d = N[f"e11.s1.{s}"]; put(f"sOne{t}K", d["k"]); put(f"sOne{t}N", d["n"]); put(f"sOne{t}Qw", d["qwen25"])
         stat(f"sTwo{t}", f"e11.s2.{s}.kappa", 2, False); put(f"sTwo{t}Mod", N[f"e11.s2.{s}.kappa"]["models"])
-        for g, G in (("model", "M"), ("engine", "E")):
+        for g, G in (("model", "M"), ("engine", "E"), ("rotgroup", "G")):
             d = N[f"e11.s3.{g}.{s}"]; put(f"sThree{t}{G}K", d["beats_null"]); put(f"sThree{t}{G}N", d["n"])
+    stat("sTwoNew", "e11.s2.as_run.unseen.kappa", 2, False); put("sTwoNewMod", N["e11.s2.as_run.unseen.kappa"]["models"])
+    d = N["e11.s3.model.as_run.unseen"]; put("sThreeNewK", d["beats_null"]); put("sThreeNewN", d["n"])
+    d = N["bgset.p4.off"]; put("bgFourOffConf", d["n_confirmed"]); put("bgFourOffN", d["n"])
+    assert N["e11.s3.rotgroup.as_run"]["v"] == "inconclusive" and N["e11.s3.model.as_run.unseen"]["v"] == "confirmed" and N["e11.s2.as_run.unseen.kappa"]["verdict"] == "confirmed"
     assert [N[k]["v"] for k in ("e11.s1.as_run", "e11.s3.model.as_run", "e11.s3.engine.as_run", "m1.qwen2.5-1.5b", "m1h.qwen2.5-1.5b", "m1.qwen2.5-0.5b", "m1h.qwen2.5-0.5b", "m2", "replicate.qwen2.5-1.5b")] == ["inconclusive", "inconclusive", "refuted", *["refuted"] * 5, "stable"]
     # C34 to C36
     for c, t in (("f16_f16", "Ff"), ("q8_0_q8_0", "Ee"), ("q8_0_q4_0", "Ef"), ("q4_0_q4_0", "Qq")):
