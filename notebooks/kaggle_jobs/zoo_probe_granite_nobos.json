@@ -1,0 +1,28 @@
+{
+ "slug": "tenzo-zoo-probe-granite-nobos",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_zoo_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "granite-nobos",
+    "repo": "ibm-granite/granite-3.3-8b-base",
+    "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/probes/granite_nobos_eng.ids",
+     "ukr": "results/2026-12-22_zoo/probes/granite_nobos_ukr.ids"
+    }
+   }
+  ]
+ }
+}
