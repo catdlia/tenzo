@@ -841,6 +841,42 @@ def block13_reviews():
             put_cell(f"slav.{m.split('.cuda')[0]}.{cfg}.bg", cell(src, f"{root}/scores/flores11/{m}.q8_0", "f16_f16", cfg, "bg"))
 
 
+def block14_length():
+    """NOT in the rules, added after C62 was seen: the 48 windows are longer than the 32, does length explain the lost gap? Token counts and the size of the bits effect one could expect"""
+    q = "q4_0_q4_0"
+    a = json.loads(G.read("realkv", "results/2026-11-24_agent2/H3/flores_windows_meta.json"))["windows"]
+    b = json.loads(G.read("survey", "results/2026-11-26_agent2/H2/flores11_meta.json"))["windows"]
+    n32, n48 = (np.mean([x["en_chars"] for x in a]), np.mean([x["langs"]["en"]["chars"] for x in b]))
+    put("len.f32", float(n32), sentences=[a[0]["sent_start"], a[-1]["sent_end"]], per_window=float(np.mean([x["n_sents"] for x in a])), unit="English characters per window")
+    put("len.f48", float(n48), sentences=[b[0]["sent_start"], b[-1]["sent_end"]], per_window=float(np.mean([x["n_sents"] for x in b])), unit="English characters per window")
+
+    def part(where, m, lo, hi):
+        s = find(m, "on")
+        src, d = ("survey", f"{SV}/scores/flores11/{m}.cuda.q8_0") if where == "f48" else (s["src"], s["d"])
+        r = {}
+        for lg in ("en", "uk"):
+            x, y = one(src, d, "f16_f16", q, lg)
+            cut = lambda z: np.array([-w[int(lo * len(w)):int(hi * len(w))].sum() for w in z["lp"]])  # noqa: E731
+            B, C = cut(x), cut(y)
+            r[lg] = 100 * (C - B).sum() / B.sum(), 100 * bs(C - B) / bs(B)
+        return r
+    f = n32 / n48
+    for name, where, lo, hi in [("f48.start", "f48", 0, f), ("f48.end", "f48", f, 1)] + [(f"{w}.quarter{i + 1}", w, i / 4, (i + 1) / 4) for w in ("f32", "f48") for i in range(4)]:
+        X = {m: part(where, m, lo, hi) for m in SURVEY12}
+        put_group(f"part.{name}.R", [(m, x["uk"][0] - x["en"][0], x["uk"][1] - x["en"][1]) for m, x in X.items()], "pp", share=[float(lo), float(hi)], note="added after C62 was seen")
+        for lg in ("en", "uk"):
+            put_group(f"part.{name}.rel_{lg}", [(m, *x[lg]) for m, x in X.items()], "%")
+    healthy = [m for m in MODELS_ON if m not in ("qwen2.5-0.5b", "qwen2.5-1.5b", "qwen2.5-3b", "qwen2.5-7b")]
+    t = {m: ec(find(m, "on"), q)["phi"] for m in healthy}
+    put("tokens.uk_en", float(np.median(list(t.values()))), n=len(t), min=float(min(t.values())), max=float(max(t.values())), min_model=min(t, key=t.get), max_model=max(t, key=t.get), unit="Ukrainian tokens per English token, same text, median of models without a collapse")
+    for name in ("f32", "f48"):
+        x = [part(name, m, 0, 1) for m in SURVEY12]
+        d = 0.5 * math.log2(np.mean([y["uk"][0] for y in x]) / np.mean([y["en"][0] for y in x]))
+        put(f"dbits.{name}", d, share=100 * d / 4.5, unit="bits, IF loss is proportional to 4^-bits; not a measurement; share = % of the 4.5 bits per element of q4_0")
+    neg = [m for m in healthy if min(ec(find(m, "on"), q)["rel_en"], ec(find(m, "on"), q)["rel_l"]) <= 0]
+    put("dbits.nonpositive", len(neg), n=len(healthy), models=neg, unit="models whose English or Ukrainian loss at q4_0/q4_0 is not positive, so bits at equal loss are undefined")
+
+
 def block5_corr():
     noq = lambda rr: [r for r in rr if not r[0].startswith("qwen2.5")]  # noqa: E731
     # set A: the 103 rows of M3
@@ -1210,7 +1246,7 @@ def main():
         NUM.update(json.loads((OUT / "numbers_v2.json").read_text(encoding="utf-8"))["numbers"])
         (OUT / "claims_v2.md").write_text(render(), encoding="utf-8")
         return 0
-    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi, block9_langs, block10_extra, block11_registered, block12_e11, block13_reviews]
+    blocks = [block34_grid, block5_corr, block6_rot, block6c, block7_downstream, compare_tables, block2_bridge, block8_pi, block9_langs, block10_extra, block11_registered, block12_e11, block13_reviews, block14_length]
     files = {}
     with multiprocessing.get_context("fork").Pool(min(4, len(blocks))) as pool:  # the blocks share no state; each child opens its own git process
         for num, fail, seen in pool.imap(run_block, blocks, chunksize=1):

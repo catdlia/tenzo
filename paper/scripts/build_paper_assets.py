@@ -132,7 +132,7 @@ def macros():
     # C61-C66: checks of 22 December
     q = "q4_0_q4_0"
     stat("repMain", f"rep.f32.{q}.R"); stat("repOther", f"slav.mean.{q}.uk.R"); stat("repDiff", f"rep.diff.{q}.R"); stat("repBoth", f"rep.both.{q}.R")
-    put("repN", N[f"rep.f32.{q}.R"]["n"])
+    put("repN", N[f"rep.f32.{q}.R"]["n"]); stat("lenCut", "part.f48.start.R")
     put("looMin", num(N["loo.on.family"]["min_mean"], 2)); put("looN", N["loo.on.family"]["n"]); put("looAbove", N["loo.on.family"]["n_above0"])
     stat("natsChar", f"nats.mean.on.{q}.char", 1); stat("natsToken", f"nats.mean.on.{q}.token", 1)
     stat("knowIn", "s1.on.declared.in.R"); stat("knowOut", "s1.on.declared.out.R"); put("knowInN", N["s1.on.declared.in.R"]["n"]); put("knowOutN", N["s1.on.declared.out.R"]["n"])
