@@ -180,7 +180,12 @@ def macros():
     mean = lambda v: sum(v) / len(v)
     med = lambda v: sorted(v)[len(v) // 2]
     put("allTwentyOneN", len(four)); put("allTwentyOneMean", num(mean(list(four.values())), 2)); put("allTwentyOneMed", num(med(list(four.values())), 2))
-    put("noQthreeMean", num(mean([v for m, v in four.items() if not m.startswith("qwen")]), 2))
+    r = [N[f"grid.on.{m}.q8_0_q8_0.R"] for m in core]
+    put("eightDetect", sum((d["lo"] > 0 or d["hi"] < 0) and d["lo"] >= -.2 and d["hi"] <= .2 for d in r))
+    put("corCritFamK", sum(N[f"corr.{k}.noqwen25.family"]["lo"] > 0 for k in ("B.engine_on", "B.engine_off", "point.on", "point.off")))
+    # all rotation-off cells of the 14 are positive (checked against the score files), so the rest have rotation on
+    s = N["s1.unseen"]; off = sum(x.endswith("rot off") for x in s["positive"])
+    put("svOffN", off); put("svOnN", s["n"] - off); put("svOnK", s["v"] - off)
     for t, m in (("gemNine", "gemma-2-9b-it"), ("mamNine", "mamaylm-gemma-2-9b-it-v0.1"), ("gemTwelve", "gemma-3-12b-it"), ("mamTwelve", "mamaylm-gemma-3-12b-it-v1.0"), ("lapa", "lapa-12b-pt")):
         stat(f"{t}EightUk", f"grid.on.{m}.q8_0_q8_0.rel_l")
         for k, s in (("R", "R"), ("rel_en", "En"), ("rel_l", "Uk")):
