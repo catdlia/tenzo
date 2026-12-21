@@ -85,7 +85,7 @@ say("MODE:", CONFIG.get("mode", "cuda"), "| GPUs:", smi, "| disk /tmp:", out("sh
     "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
 assert smi, "no GPU in cuda mode"
 sh(["git", "clone", "-q", "--depth", "1", "--branch", CONFIG["llama_tag"], LLAMA, LL])
-assert out("git", "-C", LLAMA, "rev-parse", "HEAD") == CONFIG["llama_commit"], "llama.cpp is not the pinned commit"
+assert out("git", "-C", LL, "rev-parse", "HEAD") == CONFIG["llama_commit"], "llama.cpp is not the pinned commit"
 sh(["git", "clone", "-q", REPO, SRC])
 sh(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]])
 
@@ -109,7 +109,7 @@ for src_cpp, out_bin in (
 ):
     rc = subprocess.run(
         ["g++", "-O2", "-std=c++17", "-fopenmp", "-Wno-deprecated-declarations",
-         f'-DLLAMACPP_COMMIT="{CONFIG["llama_commit"]}"', f"-I{LLAMA}/include", f"-I{LLAMA}/ggml/include",
+         f'-DLLAMACPP_COMMIT="{CONFIG["llama_commit"]}"', f"-I{LL}/include", f"-I{LL}/ggml/include",
          src_cpp, f"-L{BIN}", "-lllama", "-lggml", "-lggml-base", f"-Wl,-rpath,{BIN}", "-o", out_bin],
         capture_output=True, text=True)
     assert rc.returncode == 0, f"compile {src_cpp} failed:\n" + rc.stderr[-2000:]
@@ -121,7 +121,7 @@ TEXTS_SHA = file_sha256(TEXTS)
 say("texts:", TEXTS, TEXTS_SHA[:12])
 os.makedirs(GG, exist_ok=True)
 os.makedirs(f"{OUT}/validation", exist_ok=True)
-sys.path.insert(0, f"{LLAMA}/gguf-py")
+sys.path.insert(0, f"{LL}/gguf-py")
 
 
 def audit_gguf(gguf):
@@ -205,7 +205,7 @@ def convert_and_quant(job, res):
         f16_gguf = f"{GG}/{name}-f16.gguf"
         say("convert f16", name, "| RAM:", out("sh", "-c", "free -g | sed -n 2p"))
         t_c = time.time()
-        sh([sys.executable, f"{LLAMA}/convert_hf_to_gguf.py", work_hf, "--outtype", "f16", "--outfile", f16_gguf],
+        sh([sys.executable, f"{LL}/convert_hf_to_gguf.py", work_hf, "--outtype", "f16", "--outfile", f16_gguf],
            log=f"{OUT}/validation/convert_{name}.log")
         trim_log(f"{OUT}/validation/convert_{name}.log")
         res["convert_f16_s"] = round(time.time() - t_c, 1)
