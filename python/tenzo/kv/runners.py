@@ -93,6 +93,7 @@ class HFRunner:
         bias = getattr(head, "bias", None)
         self.lm_b = bias
         self.logit_softcap = getattr(self.config.get_text_config(), "final_logit_softcapping", None)
+        self.logit_scale = getattr(self.config.get_text_config(), "logits_scaling", None)
         self.layer_major = dtype in ("legacy", "legacy32") and self.config.model_type in LAYER_MAJOR_TYPES
 
     # ------------------------------------------------------------ setup
@@ -166,6 +167,8 @@ class HFRunner:
                 wc = self.lm_w[v0:v0 + 16384].to(hc.device).float()
                 bc = None if self.lm_b is None else self.lm_b[v0:v0 + 16384].to(hc.device).float()
                 lg[:, v0:v0 + 16384] = F.linear(hc, wc, bc)
+            if self.logit_scale is not None and float(self.logit_scale) != 1.0:
+                lg = lg / float(self.logit_scale)
             if self.logit_softcap is not None:
                 lg = torch.tanh(lg / self.logit_softcap) * self.logit_softcap
             if self.regime == "fp32":
