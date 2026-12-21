@@ -1,0 +1,50 @@
+#0 building with "modest_mccarthy" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile.arm64-kernel-test
+#1 transferring dockerfile: 1.02kB done
+#1 DONE 0.1s
+
+#2 [context tenzo-arm64-bench] load metadata for docker.io/library/tenzo-arm64-bench@sha256:ff781051ba6790a8d6c232089b2bd123846cbba6be53bce9144aae04dc8a7554
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [context tenzo-arm64-bench] OCI load from client
+#4 resolve docker.io/library/tenzo-arm64-bench@sha256:ff781051ba6790a8d6c232089b2bd123846cbba6be53bce9144aae04dc8a7554 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 1.51MB 0.1s done
+#5 DONE 0.2s
+
+#6 [test 1/6] COPY src /k/src
+#6 DONE 0.4s
+
+#7 [test 2/6] COPY kernels /k/kernels
+#7 DONE 0.1s
+
+#8 [test 3/6] WORKDIR /k
+#8 DONE 0.1s
+
+#9 [test 4/6] RUN clang++-21 -std=c++17 -O3 -ffast-math -mcpu=cortex-a72 -fopenmp -Isrc -DTENZO_KERNEL_NEON -DTENZO_KERNEL_DOTPROD       src/tests/GemvI2SCheck.cpp src/runtime/MlirKernels.cpp kernels/gemv_i2s_neon.o kernels/gemv_i2s_dotprod.o -o gemv_i2s_check
+#9 DONE 87.5s
+
+#10 [test 5/6] RUN mkdir /out && ( echo "== QEMU_CPU=cortex-a72"; uname -m;       QEMU_CPU=cortex-a72 grep -m1 Features /proc/cpuinfo;       QEMU_CPU=cortex-a72 ./gemv_i2s_check test; echo "exit=$?" ) 2>&1 | tee /out/test_cortex-a72.txt
+#10 0.455 == QEMU_CPU=cortex-a72
+#10 0.457 aarch64
+#10 0.581 Features	: fp asimd aes pmull sha1 sha2 crc32 cpuid
+#10 1.564 SKIP tenzo_gemv_i2s_dotprod: not supported by this CPU
+#10 1.564 PASS tenzo_gemv_i2s_neon: 480 cases, 5232 row sums, 0 failures (vs scalar definition and hand kernel, 0 ULP)
+#10 1.564 PASS: 1 kernels, 480 cases, 0 failures
+#10 1.569 exit=0
+#10 DONE 1.7s
+
+#11 [stage-1 1/1] COPY --from=test /out /
+#11 DONE 0.0s
+
+#12 exporting to client directory
+#12 copying files 364B 0.0s done
+#12 DONE 0.0s

@@ -1,0 +1,7 @@
+== QEMU_CPU=cortex-a72
+aarch64
+Features	: fp asimd aes pmull sha1 sha2 crc32 cpuid
+SKIP tenzo_gemv_i2s_dotprod: not supported by this CPU
+PASS tenzo_gemv_i2s_neon: 480 cases, 5232 row sums, 0 failures (vs scalar definition and hand kernel, 0 ULP)
+PASS: 1 kernels, 480 cases, 0 failures
+exit=0

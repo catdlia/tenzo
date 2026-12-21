@@ -1,0 +1,4 @@
+PASS tenzo_gemv_i2s_avxvnni: 480 cases, 5232 row sums, 0 failures (vs scalar definition and hand kernel, 0 ULP)
+PASS tenzo_gemv_i2s_avx2: 480 cases, 5232 row sums, 0 failures (vs scalar definition and hand kernel, 0 ULP)
+PASS tenzo_gemv_i2s_avx2_widen: 480 cases, 5232 row sums, 0 failures (vs scalar definition and hand kernel, 0 ULP)
+PASS: 3 kernels, 1440 cases, 0 failures
