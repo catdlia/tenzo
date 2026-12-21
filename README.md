@@ -42,7 +42,7 @@ How to read the comparison:
 - With an INT8 embedding in bitnet.cpp as well, bitnet.cpp is **faster** on the Raspberry Pi: 4.14 against 3.51 tok/s ([equal-bytes control](https://github.com/catdlia/tenzo/blob/agent2/2026-12-17-rpi4/results/2026-12-17_rpi4/B2_q8_v2/b2_q8_summary.md)).
 - Prefill in this table is token by token in Tenzo and batched in bitnet.cpp. Batched prefill in the research branch reaches 54.2 tok/s on the laptop (same source).
 
-**Withdrawn claims.** Earlier versions of this page reported 20.32 tok/s and "1.65× faster than BitNet.cpp". There are no raw logs for that run, and the bitnet.cpp build used in it was later found to compute a broken model. The 14.01 tok/s (Docker) and 23.83 tok/s (Galaxy Tab S11) figures have no logs either. Please do not cite any of them.
+**Withdrawn claims.** Earlier versions of this page reported 20.32 tok/s and "1.65× faster than BitNet.cpp". There are no raw logs for that run, and the bitnet.cpp build used in it was later found to compute a broken model. The 14.01 tok/s (Docker) and 23.83 tok/s (Galaxy Tab S11) figures have no logs either. Please do not cite any of them. The 1.65× ratio in the table above is a new measurement against a working bitnet.cpp build; the match with the old figure is a coincidence, and bytes per token explain most of it.
 
 ---
 
