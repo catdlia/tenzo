@@ -8,23 +8,6 @@
  "config": {
   "models": [
    {
-    "name": "glm-4-9b",
-    "repo": "zai-org/glm-4-9b",
-    "revision": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
-    "dtype": "legacy32",
-    "schemes": [
-     "fp"
-    ],
-    "max_windows": 2,
-    "chunk": 8,
-    "threads": 4,
-    "ids": {
-     "eng": "results/2026-12-22_zoo/ids/flores32zoo_glm-4-9b_eng.ids",
-     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_glm-4-9b_ukr.ids"
-    },
-    "trust_remote_code": true
-   },
-   {
     "name": "phi-4-14b",
     "repo": "microsoft/phi-4",
     "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",

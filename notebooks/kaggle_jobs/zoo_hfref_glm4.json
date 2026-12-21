@@ -1,0 +1,28 @@
+{
+ "slug": "tenzo-zoo-hfref-glm4",
+ "timeout_s": 28800,
+ "gpu": false,
+ "template": "notebooks/kaggle_zoo_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "glm-4-9b",
+    "repo": "zai-org/GLM-4-9B-0414",
+    "revision": "645b8482494e31b6b752272bf7f7f273ef0f3caf",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_glm-4-9b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_glm-4-9b_ukr.ids"
+    }
+   }
+  ]
+ }
+}

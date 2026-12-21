@@ -3019,15 +3019,15 @@
    }
   },
   "glm-4-9b": {
-   "hf_repo": "zai-org/glm-4-9b",
-   "hf_revision": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
+   "hf_repo": "zai-org/GLM-4-9B-0414",
+   "hf_revision": "645b8482494e31b6b752272bf7f7f273ef0f3caf",
    "family": "GLM",
    "role": "base",
    "bos": null,
    "bos_source": "config has no bos_token_id and tokenizer_config bos_token=null; no BOS (V1 --bos -1)",
-   "tokenizer_file": "tokenizer.model",
-   "tokenizer_kind": "ChatGLM4Tokenizer",
-   "tokenizer_sha256": "5a493598071550244b2ee7f26118f3edec2150b9dfa967929a99052ac83fe716",
+   "tokenizer_file": "tokenizer.json",
+   "tokenizer_kind": "tokenizers.Tokenizer",
+   "tokenizer_sha256": "76ebeac0d8bd7879ead7b43c16b44981f277e47225de2bd7de9ae1a6cc664a8c",
    "per_lang": {
     "eng_Latn": {
      "code": "eng_Latn",

@@ -37,7 +37,7 @@ SPECS = [
          repo="google/gemma-4-12B", bos=2,
          bos_source="text_config bos_token_id=2; tokenizer '<bos>' id 2 (same convention as survey gemma3)"),
     dict(slug="glm-4-9b", plan_name="GLM-4 9B", role="base", family="GLM",
-         repo="zai-org/glm-4-9b", bos=None,
+         repo="zai-org/GLM-4-9B-0414", bos=None,
          bos_source="config has no bos_token_id and tokenizer_config bos_token=null; no BOS (V1 --bos -1)"),
     dict(slug="granite-3.3-8b", plan_name="Granite 3.3 8B", role="base", family="IBM Granite",
          repo="ibm-granite/granite-3.3-8b-base", bos=0,

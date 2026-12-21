@@ -334,16 +334,16 @@
    "role": "base",
    "plan_order": null,
    "family": "GLM",
-   "hf_repo": "zai-org/glm-4-9b",
-   "hf_revision": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
-   "official_hf_repo": "zai-org/glm-4-9b",
+   "hf_repo": "zai-org/GLM-4-9B-0414",
+   "hf_revision": "645b8482494e31b6b752272bf7f7f273ef0f3caf",
+   "official_hf_repo": "zai-org/GLM-4-9B-0414",
    "official_gated": false,
    "selected_gated": false,
    "mirror_used": false,
    "mirror_alt": [],
    "mirror_verified": null,
    "license": [
-    "license:other"
+    "license:mit"
    ],
    "base_weights_available": true,
    "weights_variant": "base",
@@ -355,77 +355,41 @@
    "bos_source": "config has no bos_token_id and tokenizer_config bos_token=null; no BOS (V1 --bos -1)",
    "note": null,
    "shards": {
-    "model-00001-of-00010.safetensors": {
-     "bytes": 1945161760,
-     "sha256": "7f546f3719e2b3db3243dc2efe2962b06415271b8e54bc1b32e6c01c70ee6005",
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4984283160,
+     "sha256": "f428f8621a3b09c8dc85640d35b147fd52515c4de3eeed71a0bd24fe28a475e8",
      "format": "safetensors"
     },
-    "model-00002-of-00010.safetensors": {
-     "bytes": 1815217640,
-     "sha256": "70c890a1210e47e291b6ae99e76032c9848c5bcbd566c29e788e41ea89cf550a",
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4895274600,
+     "sha256": "5fe3a4f6c126a8f831df97dcd3436660b5e744f7307b84e8512d4847c369b359",
      "format": "safetensors"
     },
-    "model-00003-of-00010.safetensors": {
-     "bytes": 1968291912,
-     "sha256": "24f8f9dc017b1a03a4ef6aeec68fa857065ea036ee4e534c5040d1835ac07a66",
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4895274616,
+     "sha256": "9716302a052d79c2750e3c98d34f4c4048871092831fc158cd89286513df83d9",
      "format": "safetensors"
     },
-    "model-00004-of-00010.safetensors": {
-     "bytes": 1927406992,
-     "sha256": "fb538847b54eef09793b376342dafa17de437524a33ab99b8f0b9eeb5147dfdd",
-     "format": "safetensors"
-    },
-    "model-00005-of-00010.safetensors": {
-     "bytes": 1815217672,
-     "sha256": "b09464aa91cbb9bbf2cfd38c21538999e9c5fafc6a64a526621b619a6cf3122b",
-     "format": "safetensors"
-    },
-    "model-00006-of-00010.safetensors": {
-     "bytes": 1968291952,
-     "sha256": "3b8fb6a9786f4a6ac557ebcd9c7244d9e5865ef796c4d158b669bc91a63c450d",
-     "format": "safetensors"
-    },
-    "model-00007-of-00010.safetensors": {
-     "bytes": 1927406992,
-     "sha256": "25c66dee95a67aa4e8ae6bee424431947718920e24f1760fe364615590634634",
-     "format": "safetensors"
-    },
-    "model-00008-of-00010.safetensors": {
-     "bytes": 1815217672,
-     "sha256": "7e49c65fd473d8ec9a92882d182a05caaff852ddb52a81037b0d441528565ba4",
-     "format": "safetensors"
-    },
-    "model-00009-of-00010.safetensors": {
-     "bytes": 1968291952,
-     "sha256": "d37f19bd367ab6243c5a77c8b1944597b5d53805598e833201d34d6ba4fca558",
-     "format": "safetensors"
-    },
-    "model-00010-of-00010.safetensors": {
-     "bytes": 1649436712,
-     "sha256": "71f9de8ae7a4df6c37f5d8fa8cb9209b3e8973c1bc662898f90b0b95d2338a64",
+    "model-00004-of-00004.safetensors": {
+     "bytes": 4025786080,
+     "sha256": "d81b5e2c294f5f2aecd6c82ae522f86a4ce25c00d24bab19bb41386ab6874de4",
      "format": "safetensors"
     }
    },
    "expected_safetensors_sha256": {
-    "model-00001-of-00010.safetensors": "7f546f3719e2b3db3243dc2efe2962b06415271b8e54bc1b32e6c01c70ee6005",
-    "model-00002-of-00010.safetensors": "70c890a1210e47e291b6ae99e76032c9848c5bcbd566c29e788e41ea89cf550a",
-    "model-00003-of-00010.safetensors": "24f8f9dc017b1a03a4ef6aeec68fa857065ea036ee4e534c5040d1835ac07a66",
-    "model-00004-of-00010.safetensors": "fb538847b54eef09793b376342dafa17de437524a33ab99b8f0b9eeb5147dfdd",
-    "model-00005-of-00010.safetensors": "b09464aa91cbb9bbf2cfd38c21538999e9c5fafc6a64a526621b619a6cf3122b",
-    "model-00006-of-00010.safetensors": "3b8fb6a9786f4a6ac557ebcd9c7244d9e5865ef796c4d158b669bc91a63c450d",
-    "model-00007-of-00010.safetensors": "25c66dee95a67aa4e8ae6bee424431947718920e24f1760fe364615590634634",
-    "model-00008-of-00010.safetensors": "7e49c65fd473d8ec9a92882d182a05caaff852ddb52a81037b0d441528565ba4",
-    "model-00009-of-00010.safetensors": "d37f19bd367ab6243c5a77c8b1944597b5d53805598e833201d34d6ba4fca558",
-    "model-00010-of-00010.safetensors": "71f9de8ae7a4df6c37f5d8fa8cb9209b3e8973c1bc662898f90b0b95d2338a64"
+    "model-00001-of-00004.safetensors": "f428f8621a3b09c8dc85640d35b147fd52515c4de3eeed71a0bd24fe28a475e8",
+    "model-00002-of-00004.safetensors": "5fe3a4f6c126a8f831df97dcd3436660b5e744f7307b84e8512d4847c369b359",
+    "model-00003-of-00004.safetensors": "9716302a052d79c2750e3c98d34f4c4048871092831fc158cd89286513df83d9",
+    "model-00004-of-00004.safetensors": "d81b5e2c294f5f2aecd6c82ae522f86a4ce25c00d24bab19bb41386ab6874de4"
    },
    "ignored_duplicate_files": [],
-   "safetensors_params": 9399951392,
+   "safetensors_params": 9400279040,
    "weight_format": [
     "safetensors"
    ],
-   "model_type": "chatglm",
+   "model_type": "glm4",
    "architectures": [
-    "ChatGLMModel"
+    "Glm4ForCausalLM"
    ],
    "n_layer": 40,
    "n_kv_head": 2,
@@ -441,30 +405,30 @@
    },
    "kv_elems_per_token": 10240,
    "kv_bytes_per_token_f16": 40960,
-   "vocab_size": null,
-   "max_position_embeddings": null,
+   "vocab_size": 151552,
+   "max_position_embeddings": 32768,
    "attention_bias_config": true,
    "qk_norm_config": null,
-   "config_sha256": "7286156f4dac3fe67c8fbbfe7e69611a6f79c6c84ad27da3a64f91113577e027",
+   "config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
    "rotation_note": "uniform head_dim multiple of 64",
    "hf_architectures": [
-    "ChatGLMModel"
+    "Glm4ForCausalLM"
    ],
-   "hf_architecture": "ChatGLMModel",
+   "hf_architecture": "Glm4ForCausalLM",
    "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
-   "llama_arch": "chatglm",
-   "conversion_group": "chatglm",
-   "converter_class": "ChatGLMModel",
+   "llama_arch": "glm4",
+   "conversion_group": "glm",
+   "converter_class": "Glm4Model",
    "supported_in_pin": true,
-   "tensor_names_sha256": "7e4ab15bf25eb173e80188e9e163c1517a95dc1500f33bfadb3ef9a3838d9838",
+   "tensor_names_sha256": "c9ea45e1ad4b6b6b920c4ed41bf928775e3d8917ab606ecab835c5f3232fa429",
    "tensor_evidence": {
     "qkv_bias_examples": [
-     "transformer.encoder.layers.0.self_attention.query_key_value.bias",
-     "transformer.encoder.layers.1.self_attention.query_key_value.bias",
-     "transformer.encoder.layers.10.self_attention.query_key_value.bias",
-     "transformer.encoder.layers.11.self_attention.query_key_value.bias"
+     "model.layers.0.self_attn.k_proj.bias",
+     "model.layers.0.self_attn.q_proj.bias",
+     "model.layers.0.self_attn.v_proj.bias",
+     "model.layers.1.self_attn.k_proj.bias"
     ],
     "qk_norm_examples": []
    },

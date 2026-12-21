@@ -17,8 +17,8 @@
   "models": [
    {
     "name": "glm-4-9b",
-    "repo": "zai-org/glm-4-9b",
-    "revision": "8cd2b585357ba9e702647ac4e6fa4fafe5cc7bee",
+    "repo": "zai-org/GLM-4-9B-0414",
+    "revision": "645b8482494e31b6b752272bf7f7f273ef0f3caf",
     "bos": -1,
     "vocab_rows": 151552,
     "gpu": "0",
@@ -27,16 +27,10 @@
      "Q8_0"
     ],
     "expected_safetensors_sha256": {
-     "model-00001-of-00010.safetensors": "7f546f3719e2b3db3243dc2efe2962b06415271b8e54bc1b32e6c01c70ee6005",
-     "model-00002-of-00010.safetensors": "70c890a1210e47e291b6ae99e76032c9848c5bcbd566c29e788e41ea89cf550a",
-     "model-00003-of-00010.safetensors": "24f8f9dc017b1a03a4ef6aeec68fa857065ea036ee4e534c5040d1835ac07a66",
-     "model-00004-of-00010.safetensors": "fb538847b54eef09793b376342dafa17de437524a33ab99b8f0b9eeb5147dfdd",
-     "model-00005-of-00010.safetensors": "b09464aa91cbb9bbf2cfd38c21538999e9c5fafc6a64a526621b619a6cf3122b",
-     "model-00006-of-00010.safetensors": "3b8fb6a9786f4a6ac557ebcd9c7244d9e5865ef796c4d158b669bc91a63c450d",
-     "model-00007-of-00010.safetensors": "25c66dee95a67aa4e8ae6bee424431947718920e24f1760fe364615590634634",
-     "model-00008-of-00010.safetensors": "7e49c65fd473d8ec9a92882d182a05caaff852ddb52a81037b0d441528565ba4",
-     "model-00009-of-00010.safetensors": "d37f19bd367ab6243c5a77c8b1944597b5d53805598e833201d34d6ba4fca558",
-     "model-00010-of-00010.safetensors": "71f9de8ae7a4df6c37f5d8fa8cb9209b3e8973c1bc662898f90b0b95d2338a64"
+     "model-00001-of-00004.safetensors": "f428f8621a3b09c8dc85640d35b147fd52515c4de3eeed71a0bd24fe28a475e8",
+     "model-00002-of-00004.safetensors": "5fe3a4f6c126a8f831df97dcd3436660b5e744f7307b84e8512d4847c369b359",
+     "model-00003-of-00004.safetensors": "9716302a052d79c2750e3c98d34f4c4048871092831fc158cd89286513df83d9",
+     "model-00004-of-00004.safetensors": "d81b5e2c294f5f2aecd6c82ae522f86a4ce25c00d24bab19bb41386ab6874de4"
     },
     "ignore_patterns": [],
     "rotation_supported": true,
