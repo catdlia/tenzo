@@ -25,6 +25,8 @@ void addExplicitMicroKernelPass(mlir::OpPassManager &pm, const MicroKernelParams
 
 // tenzo.gemv_i2s -> scf + vector + arith for one hardware profile (used by tenzo-kernelc)
 void addGemvI2SLoweringPass(mlir::OpPassManager &pm, const KernelTarget &target);
+// tenzo.gemv_i8 (LM head), same scheme
+void addGemvI8LoweringPass(mlir::OpPassManager &pm, const KernelTarget &target);
 
 // GotoBLAS-style Packing Kernels (Etap 3 - The Packing)
 std::unique_ptr<mlir::Pass> createGeneratePackingKernelsPass();

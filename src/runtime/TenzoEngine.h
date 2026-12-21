@@ -260,7 +260,9 @@ public:
     std::vector<int8_t> buf_act_q;  // int8 activations for the i2s GEMV
     bool use_i2s = true;            // TENZO_GEMV=i2s (default) | lut
     void build_i2s_layer(int layer_idx);
-    const GemvI2SKernel* mlir_kernel = nullptr;   // compiler-built GEMV (--kernels mlir); nullptr = hand-written
+    const MlirKernelSet* mlir_kernel = nullptr;   // compiler-built GEMV and LM head (--kernels mlir); nullptr = hand-written
+    long long mlir_lm_head_rows = 0;              // LM head rows computed through mlir_kernel
+    bool lm_head_mlir_ok = true;                  // the int8 LM head has no -128 (precondition of tenzo.gemv_i8)
     long long mlir_gemv_calls = 0;                // blocks computed through mlir_kernel (proof for the gates)
     bool set_kernels(const std::string& spec);    // "hand" | "mlir" | "mlir:<target>"; false + message if unavailable
     std::vector<Vec256i> buf_x_expanded;

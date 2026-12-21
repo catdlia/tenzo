@@ -566,3 +566,29 @@ def GemvI2SOp : Tenzo_Op<"gemv_i2s"> {
 
   let assemblyFormat = "$weights `,` $act `,` $act_sum `,` $scale `,` $out attr-dict `:` type($weights) `,` type($act) `,` type($out)";
 }
+
+// --- int8 GEMV with one scale per row on buffers: the LM head of the runtime (src/kernels/gemv_i8.mlir) ---
+def GemvI8Op : Tenzo_Op<"gemv_i8"> {
+  let summary = "int8 matrix times int8 vector, scaled per row to f32";
+  let description = [{
+    For every row r of `weights` [rows, K]:
+
+      out[r] = f32( sum_k weights[r][k] * act[k] ) * (act_scale * row_scale[r])
+
+    The integer sum is exact (mod 2^32); the conversion rounds to nearest, and the two scales are multiplied first.
+    K must be a multiple of 32. |weights| <= weight_abs_max and |act| <= act_abs_max are preconditions a lowering may use
+    to add products in 16 bits: with the defaults (127, 128) a weight of -128 is not allowed.
+  }];
+
+  let arguments = (ins
+    Arg<MemRefRankOf<[I8], [2]>, "[rows, K]", [MemRead]>:$weights,
+    Arg<MemRefRankOf<[I8], [1]>, "[K]", [MemRead]>:$act,
+    F32:$act_scale,
+    Arg<MemRefRankOf<[F32], [1]>, "[rows]", [MemRead]>:$row_scale,
+    Arg<MemRefRankOf<[F32], [1]>, "[rows]", [MemWrite]>:$out,
+    DefaultValuedAttr<I64Attr, "127">:$weight_abs_max,
+    DefaultValuedAttr<I64Attr, "128">:$act_abs_max
+  );
+
+  let assemblyFormat = "$weights `,` $act `,` $act_scale `,` $row_scale `,` $out attr-dict `:` type($weights) `,` type($act) `,` type($row_scale) `,` type($out)";
+}

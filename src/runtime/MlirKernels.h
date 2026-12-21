@@ -19,20 +19,36 @@ using GemvI2SFn = void (*)(const uint8_t*, const uint8_t*, int64_t, int64_t, int
                            int32_t, float,                                                               // act_sum, scale
                            float*, float*, int64_t, int64_t, int64_t);                                   // out [rows]
 
-struct GemvI2SKernel {
+// func.func @tenzo_gemv_i8 (LM head).
+using GemvI8Fn = void (*)(const int8_t*, const int8_t*, int64_t, int64_t, int64_t, int64_t, int64_t,       // weights [rows, K]
+                          const int8_t*, const int8_t*, int64_t, int64_t, int64_t,                         // act [K]
+                          float,                                                                           // act_scale
+                          const float*, const float*, int64_t, int64_t, int64_t,                           // row_scale [rows]
+                          float*, float*, int64_t, int64_t, int64_t);                                      // out [rows]
+
+/// The kernels of one target.
+struct MlirKernelSet {
     const char* target;
-    const char* symbol;
-    GemvI2SFn fn;
+    const char* gemv_i2s_symbol;
+    GemvI2SFn gemv_i2s;
+    const char* gemv_i8_symbol;
+    GemvI8Fn gemv_i8;
     bool (*supported)();
 };
 
-/// Variants linked into this binary, best first.
-const std::vector<GemvI2SKernel>& gemv_i2s_kernels();
+/// Targets linked into this binary, best first.
+const std::vector<MlirKernelSet>& mlir_kernels();
 /// target == "" picks the best supported variant. Returns nullptr and fills `why` if there is none.
-const GemvI2SKernel* find_gemv_i2s_kernel(const std::string& target, std::string& why);
+const MlirKernelSet* find_mlir_kernels(const std::string& target, std::string& why);
 
 inline void call_gemv_i2s(GemvI2SFn fn, const uint8_t* w, int64_t rows, int64_t K, const int8_t* q, int32_t sum_q, float scale, float* out) {
     fn(w, w, 0, rows, K / 4, K / 4, 1, q, q, 0, K, 1, sum_q, scale, out, out, 0, rows, 1);
+}
+
+// K must be a multiple of 32, weights must not contain -128 (see tenzo.gemv_i8).
+inline void call_gemv_i8(GemvI8Fn fn, const int8_t* w, int64_t rows, int64_t K, const int8_t* q, float act_scale, const float* row_scale,
+                         float* out) {
+    fn(w, w, 0, rows, K, K, 1, q, q, 0, K, 1, act_scale, row_scale, row_scale, 0, rows, 1, out, out, 0, rows, 1);
 }
 
 } // namespace tenzo

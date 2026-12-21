@@ -63,12 +63,12 @@ Problem make(int64_t rows, int64_t K, Fill f, uint32_t seed) {
 
 int run_test() {
     int tested = 0, bad = 0, cases = 0;
-    std::vector<const GemvI2SKernel*> ks;
-    for (const auto& k : gemv_i2s_kernels()) {
+    std::vector<const MlirKernelSet*> ks;
+    for (const auto& k : mlir_kernels()) {
         if (k.supported()) ks.push_back(&k);
-        else std::printf("SKIP %s: not supported by this CPU\n", k.symbol);
+        else std::printf("SKIP %s: not supported by this CPU\n", k.gemv_i2s_symbol);
     }
-    for (const GemvI2SKernel* k : ks) {
+    for (const MlirKernelSet* k : ks) {
         int k_bad = 0, k_cases = 0;
         long long ints = 0;
         for (int64_t K : {128, 256, 2048, 2176, 2560, 6912})
@@ -81,18 +81,18 @@ int run_test() {
                         std::vector<float> ref(rows), got(rows + 2, canary), hand(rows), gi(rows);
                         gemv_scalar(p.w.get(), rows, K, p.q.get(), p.sum_q, p.scale, si.data(), ref.data());
                         gemv_i2s_rows(p.w.get(), 0, rows, K, p.q.get(), p.sum_q, p.scale, hand.data());
-                        call_gemv_i2s(k->fn, p.w.get(), rows, K, p.q.get(), p.sum_q, p.scale, got.data() + 1);
+                        call_gemv_i2s(k->gemv_i2s, p.w.get(), rows, K, p.q.get(), p.sum_q, p.scale, got.data() + 1);
                         // scale 1: every sum is below 2^24, so the float output is the integer sum itself
-                        call_gemv_i2s(k->fn, p.w.get(), rows, K, p.q.get(), p.sum_q, 1.0f, gi.data());
+                        call_gemv_i2s(k->gemv_i2s, p.w.get(), rows, K, p.q.get(), p.sum_q, 1.0f, gi.data());
                         bool ok = got[0] == canary && got[rows + 1] == canary;
                         for (int64_t r = 0; r < rows; ++r) ok &= static_cast<int32_t>(gi[r]) == si[r];
                         ok &= !std::memcmp(got.data() + 1, ref.data(), rows * sizeof(float));    // 0 ULP
                         ok &= !std::memcmp(got.data() + 1, hand.data(), rows * sizeof(float));
                         ++k_cases; ints += rows;
-                        if (!ok && k_bad++ < 5) std::printf("FAIL %s K=%lld rows=%lld %s seed=%u\n", k->symbol, (long long)K, (long long)rows, fill_name[f], seed);
+                        if (!ok && k_bad++ < 5) std::printf("FAIL %s K=%lld rows=%lld %s seed=%u\n", k->gemv_i2s_symbol, (long long)K, (long long)rows, fill_name[f], seed);
                     }
         std::printf("%s %s: %d cases, %lld row sums, %d failures (vs scalar definition and hand kernel, 0 ULP)\n", k_bad ? "FAIL" : "PASS",
-                    k->symbol, k_cases, ints, k_bad);
+                    k->gemv_i2s_symbol, k_cases, ints, k_bad);
         ++tested; bad += k_bad; cases += k_cases;
     }
     if (!tested) { std::printf("FAIL: no compiler-built kernel in this binary\n"); return 1; }
@@ -117,9 +117,9 @@ int run_bench(const char* path, int n) {
             for (int i = 0; i < reps; ++i) { fn(); asm volatile("" : : "r"(out.data()) : "memory"); }
             return std::chrono::duration<double, std::nano>(clk::now() - t0).count() / reps;
         };
-        for (const auto& k : gemv_i2s_kernels()) {
+        for (const auto& k : mlir_kernels()) {
             if (!k.supported()) continue;
-            auto mlir = [&] { call_gemv_i2s(k.fn, p.w.get(), sh.rows, sh.K, p.q.get(), p.sum_q, p.scale, out.data()); };
+            auto mlir = [&] { call_gemv_i2s(k.gemv_i2s, p.w.get(), sh.rows, sh.K, p.q.get(), p.sum_q, p.scale, out.data()); };
             for (int i = 0; i < 20; ++i) { time(hand); time(mlir); }   // warm-up: caches, frequency
             std::vector<double> ratio;
             for (int i = 0; i < n; ++i) {   // ABBA: linear drift inside a sample cancels

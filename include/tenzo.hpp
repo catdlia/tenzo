@@ -62,6 +62,8 @@ public:
     bool set_kernels(const std::string& spec) { return tenzo_set_kernels(engine_, spec.c_str()) == TENZO_SUCCESS; }
     std::string kernels() const { return tenzo_get_kernels(engine_); }
     long long kernel_calls() const { return tenzo_get_kernel_calls(engine_); }
+    std::string lm_head_kernel() const { return tenzo_get_lm_head_kernel(engine_); }
+    long long lm_head_rows() const { return tenzo_get_lm_head_rows(engine_); }
 
     int get_seq_len() const {
         return tenzo_get_seq_len(engine_);

@@ -49,6 +49,7 @@ static int compile(mlir::MLIRContext &ctx, const std::string &in, const tenzo::K
 
     mlir::PassManager pm(&ctx);
     tenzo::addGemvI2SLoweringPass(pm, target);
+    tenzo::addGemvI8LoweringPass(pm, target);
     pm.addPass(mlir::createCanonicalizerPass());
     pm.addPass(mlir::createCSEPass());
     pm.addPass(mlir::createLoopInvariantCodeMotionPass());

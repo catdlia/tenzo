@@ -268,7 +268,7 @@ void print_help(const char* prog_name) {
     std::cout << "  --kv-alpha <path|auto>      Per-layer ternary_rot clip multiplier file or 'auto' (<model_dir>/kv_alpha_mix.txt)\n";
     std::cout << "  --prefill <sequential|batched>  prompt prefill: token by token (default) or in chunks (CPU + I2_S)\n";
     std::cout << "  --prefill-chunk <n>         chunk size for --prefill batched (default 32)\n";
-    std::cout << "  --kernels <hand|mlir|mlir:T>  ternary GEMV: hand-written (default) or built by tenzo-kernelc (T = avx2, avxvnni, neon, dotprod)\n";
+    std::cout << "  --kernels <hand|mlir|mlir:T>  ternary GEMV and int8 LM head: hand-written (default) or built by tenzo-kernelc (T = avx2, avxvnni, neon, dotprod)\n";
     std::cout << "                              Modes: " << ANSI_GREEN << "tl1_fused" << ANSI_RESET << " (~14x smaller than fp32, calculated; large quality loss without retraining), " 
               << ANSI_GREEN << "int8_fused" << ANSI_RESET << " (4x comp, 309MB), " 
               << ANSI_GREEN << "fp32" << ANSI_RESET << " (1.2GB)\n";
@@ -524,7 +524,8 @@ int main(int argc, char** argv) {
     // Printed on every exit path: which kernel really ran (the gates check this line).
     struct KernelReport {
         const tenzo::Engine& e; bool on;
-        ~KernelReport() { if (on) std::cout << "KERNELS,gemv_i2s=" << e.kernels() << ",blocks=" << e.kernel_calls() << std::endl; }
+        ~KernelReport() { if (on) std::cout << "KERNELS,gemv_i2s=" << e.kernels() << ",blocks=" << e.kernel_calls()
+                                         << ",lm_head=" << e.lm_head_kernel() << ",rows=" << e.lm_head_rows() << std::endl; }
     } kernel_report{engine, opt.kernels != "hand"};
 
     // Prompt prefill: --prefill batched processes the prompt in chunks (CPU + I2_S + non-paged KV), bit-identical to token by token.

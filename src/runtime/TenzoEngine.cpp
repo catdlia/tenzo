@@ -5,6 +5,7 @@
 
 #include "TenzoEngine.h"
 #include "GemvI2SHand.h"
+#include "GemvI8Hand.h"
 #include "VulkanRuntime.h"
 #include "CUDARuntime.h"
 #include "ROCmRuntime.h"
@@ -1602,8 +1603,12 @@ bool TenzoEngineImpl::set_kernels(const std::string& spec) {
         return false;
     }
     std::string why;
-    const GemvI2SKernel* k = find_gemv_i2s_kernel(want, why);
+    const MlirKernelSet* k = find_mlir_kernels(want, why);
     if (!k) { std::cerr << "error: --kernels " << spec << ": " << why << "\n"; return false; }
+    if (is_lm_i8 && (!lm_head_mlir_ok || config.hidden_size % 32 != 0)) {
+        std::cerr << "error: --kernels " << spec << ": the int8 LM head has a weight of -128 or a hidden size that is not a multiple of 32\n";
+        return false;
+    }
     mlir_kernel = k;
     return true;
 }
@@ -1657,6 +1662,11 @@ void TenzoEngineImpl::set_lm_head_i8(const int8_t* embed_w, const float* scales,
     is_lm_i8 = true;
     embed_w_i8.assign(embed_w, embed_w + static_cast<size_t>(vocab_size) * hidden_size);
     embed_scales.assign(scales, scales + vocab_size);
+    lm_head_mlir_ok = std::find(embed_w_i8.begin(), embed_w_i8.end(), int8_t(-128)) == embed_w_i8.end();
+    if (mlir_kernel && (!lm_head_mlir_ok || hidden_size % 32 != 0)) {
+        std::cerr << "warning: this int8 LM head does not fit the compiler-built kernel; all kernels are back to hand\n";
+        mlir_kernel = nullptr;
+    }
 }
 
 void TenzoEngineImpl::embedding_lookup(int token_id) {
@@ -2034,7 +2044,7 @@ void TenzoEngineImpl::forward_layer_i2s(int layer_idx, int dpos, bool dmp) {
     const auto& lw = layers[layer_idx];
     const int h_dim = config.hidden_size;
     int8_t* qa = buf_act_q.data();
-    const GemvI2SFn mlir_gemv = mlir_kernel ? mlir_kernel->fn : nullptr;   // --kernels mlir
+    const GemvI2SFn mlir_gemv = mlir_kernel ? mlir_kernel->gemv_i2s : nullptr;   // --kernels mlir
     auto gemv = [mlir_gemv](const uint8_t* w, int64_t row0, int64_t nrows, int64_t K, const int8_t* q, int32_t sum_q, float scale,
                             float* out) {
         if (mlir_gemv) call_gemv_i2s(mlir_gemv, w + row0 * (K / 4), nrows, K, q, sum_q, scale, out);
@@ -2265,37 +2275,18 @@ void TenzoEngineImpl::compute_logits() {
         }
         const __m256i* x_exp_ptr = reinterpret_cast<const __m256i*>(x_exp_arr);
 
-        #pragma omp parallel for schedule(dynamic, 1024)
-        for (int v = 0; v < vocab_size; ++v) {
-            const int8_t* row = w_ptr + v * h_dim;
-            __m256i acc0 = _mm256_setzero_si256();
-            __m256i acc1 = _mm256_setzero_si256();
-            __m256i acc2 = _mm256_setzero_si256();
-            __m256i acc3 = _mm256_setzero_si256();
-
-            int j = 0;
-            for (; j + 4 <= num_vecs; j += 4) {
-                __m128i b0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row + j * 16));
-                __m128i b1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row + (j + 1) * 16));
-                __m128i b2 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row + (j + 2) * 16));
-                __m128i b3 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row + (j + 3) * 16));
-
-                acc0 = _mm256_add_epi32(acc0, _mm256_madd_epi16(x_exp_ptr[j], _mm256_cvtepi8_epi16(b0)));
-                acc1 = _mm256_add_epi32(acc1, _mm256_madd_epi16(x_exp_ptr[j + 1], _mm256_cvtepi8_epi16(b1)));
-                acc2 = _mm256_add_epi32(acc2, _mm256_madd_epi16(x_exp_ptr[j + 2], _mm256_cvtepi8_epi16(b2)));
-                acc3 = _mm256_add_epi32(acc3, _mm256_madd_epi16(x_exp_ptr[j + 3], _mm256_cvtepi8_epi16(b3)));
-            }
-
-            __m256i total_acc = _mm256_add_epi32(_mm256_add_epi32(acc0, acc1), _mm256_add_epi32(acc2, acc3));
-            alignas(32) int32_t tmp[8];
-            _mm256_store_si256(reinterpret_cast<__m256i*>(tmp), total_acc);
-            int32_t sum = tmp[0] + tmp[1] + tmp[2] + tmp[3] + tmp[4] + tmp[5] + tmp[6] + tmp[7];
-
-            for (int rem = j * 16; rem < h_dim; ++rem) {
-                sum += static_cast<int32_t>(x_i8_ptr[rem]) * static_cast<int32_t>(row[rem]);
-            }
-            logits_scratch[v] = static_cast<float>(sum) * (s_x * scales_ptr[v]);
+        const GemvI8Fn mlir_fn = mlir_kernel ? mlir_kernel->gemv_i8 : nullptr;   // --kernels mlir
+        constexpr int kRows = 1024;
+        #pragma omp parallel for schedule(dynamic, 1)
+        for (int b = 0; b < (vocab_size + kRows - 1) / kRows; ++b) {
+            const int v0 = b * kRows, v1 = std::min(vocab_size, v0 + kRows);
+            if (mlir_fn)
+                call_gemv_i8(mlir_fn, w_ptr + static_cast<size_t>(v0) * h_dim, v1 - v0, h_dim, x_i8_ptr, s_x, scales_ptr + v0,
+                             logits_scratch.data() + v0);
+            else
+                gemv_i8_rows(w_ptr, v0, v1, h_dim, x_i8_ptr, x_exp_ptr, s_x, scales_ptr, logits_scratch.data());
         }
+        if (mlir_fn) mlir_lm_head_rows += vocab_size;
     }
     if (dumper.enabled()) dumper.dump("logits", -1, get_seq_len() - 1, logits_scratch.data(), vocab_size);
 }
@@ -3067,11 +3058,20 @@ tenzo_status_t tenzo_set_kernels(tenzo_engine_t engine, const char* spec) {
 }
 
 const char* tenzo_get_kernels(tenzo_engine_t engine) {
-    return (engine && engine->impl && engine->impl->mlir_kernel) ? engine->impl->mlir_kernel->symbol : "hand";
+    return (engine && engine->impl && engine->impl->mlir_kernel) ? engine->impl->mlir_kernel->gemv_i2s_symbol : "hand";
 }
 
 long long tenzo_get_kernel_calls(tenzo_engine_t engine) {
     return (engine && engine->impl) ? engine->impl->mlir_gemv_calls : 0;
+}
+
+const char* tenzo_get_lm_head_kernel(tenzo_engine_t engine) {
+    if (!engine || !engine->impl || !engine->impl->mlir_kernel) return "hand";
+    return engine->impl->is_lm_i8 ? engine->impl->mlir_kernel->gemv_i8_symbol : "hand(fp32)";
+}
+
+long long tenzo_get_lm_head_rows(tenzo_engine_t engine) {
+    return (engine && engine->impl) ? engine->impl->mlir_lm_head_rows : 0;
 }
 
 tenzo_status_t tenzo_prefill_tokens(tenzo_engine_t engine, const int* tokens, int n_tokens, int chunk) {

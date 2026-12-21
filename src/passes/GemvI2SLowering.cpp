@@ -11,17 +11,13 @@
 // The chunk length is derived from the value ranges on the op so that 16-bit lanes cannot overflow.
 //
 // Target-specific knowledge is confined to emitDot(): which instruction multiplies and adds. Everything else is generic.
-#include "context/KernelTarget.h"
 #include "dialect/TenzoDialect.h"
+#include "passes/KernelEmitter.h"
 #include "passes/Passes.h"
 
-#include "mlir/Dialect/Arith/IR/Arith.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
-#include "mlir/Dialect/LLVMIR/LLVMDialect.h"
 #include "mlir/Dialect/MemRef/IR/MemRef.h"
 #include "mlir/Dialect/SCF/IR/SCF.h"
-#include "mlir/Dialect/Vector/IR/VectorOps.h"
-#include "mlir/IR/Builders.h"
 #include "mlir/Pass/Pass.h"
 
 using namespace mlir;
@@ -30,9 +26,9 @@ namespace {
 
 constexpr int64_t kPlanes = 4; // 2-bit fields per byte
 
-class GemvI2SEmitter {
+class GemvI2SEmitter : tenzo::KernelEmitter {
 public:
-    GemvI2SEmitter(tenzo::GemvI2SOp op, const tenzo::KernelTarget &target) : op(op), t(target), b(op) {}
+    GemvI2SEmitter(tenzo::GemvI2SOp op, const tenzo::KernelTarget &target) : KernelEmitter(op, target), op(op) {}
 
     LogicalResult run() {
         vb = t.vectorBits / 8;
@@ -68,26 +64,9 @@ public:
 
 private:
     tenzo::GemvI2SOp op;
-    const tenzo::KernelTarget &t;
-    OpBuilder b;
     int64_t vb = 0, blockBytes = 0, parts = 0, accPerRow = 0, chunkBlocks = 0;
     VectorType i8v, i16v, i32v;
     Value c0, c1, nBlocks;
-
-    Value idx(int64_t v) { return b.create<arith::ConstantIndexOp>(op.getLoc(), v); }
-    Value splat(VectorType ty, int64_t v) {
-        return b.create<arith::ConstantOp>(op.getLoc(), ty, DenseElementsAttr::get(ty, b.getIntegerAttr(ty.getElementType(), v)));
-    }
-    Value add(Value x, Value y) { return b.create<arith::AddIOp>(op.getLoc(), x, y); }
-    Value half(Value v, bool high) { // low/high half of a vector as its own vector
-        auto ty = cast<VectorType>(v.getType());
-        const int64_t n = ty.getNumElements() / 2;
-        return b.create<vector::ExtractStridedSliceOp>(op.getLoc(), v, ArrayRef<int64_t>{high ? n : 0}, ArrayRef<int64_t>{n},
-                                                       ArrayRef<int64_t>{1});
-    }
-    Value intrinsic(StringRef name, Type res, ValueRange args) {
-        return b.create<LLVM::CallIntrinsicOp>(op.getLoc(), res, b.getStringAttr(name), args).getResult(0);
-    }
 
     void rowLoop(Value lo, Value hi, Value step, int64_t nr) {
         Location loc = op.getLoc();
