@@ -1,0 +1,43 @@
+{
+ "name": "eurollm-1.7b",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "bf31810e6180f4e947462c75b0c3069093858701",
+ "info": {
+  "model": "/tmp/e13_local_eurollm-1.7b",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "bos": [
+  1
+ ],
+ "ids": {
+  "eng": {
+   "file": "flores32e13_eurollm_eng.ids",
+   "sha256": "de7a14ea0e683f86e68238c558a2d29201f5036929ee17567cc031cd7c78d998",
+   "windows": 32,
+   "scored_tokens": 6299
+  },
+  "ukr": {
+   "file": "flores32e13_eurollm_ukr.ids",
+   "sha256": "2c6f9e46d50a7fab69f0c77494023452784f4de91b4d7d1fa520788a444f3359",
+   "windows": 32,
+   "scored_tokens": 9297
+  }
+ },
+ "max_windows": 2,
+ "elapsed_s": 45.0
+}

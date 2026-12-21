@@ -112,9 +112,13 @@ def main() -> int:
                                       kernel=a.slug, elapsed_s=km.get("results", {}).get(name, {}).get("seconds"),
                                       done=km.get("results", {}).get(name, {}).get("done"))
         shutil.copy2(out / "kernel_meta.json", RUN / f"kernel_meta_hfref_{a.tag}.json")
+        meta["hfref"][name] = dict(dtype=dtype, dir=str(dst.relative_to(ROOT)),
+                                  kernel=a.slug, elapsed_s=km.get("results", {}).get(name, {}).get("seconds"),
+                                  done=km.get("results", {}).get(name, {}).get("done"))
+        km_models = sorted(k for k, v in km.get("results", {}).items() if isinstance(v, dict) and v.get("done"))
         meta["kernels"].append(dict(slug=a.slug, tag=f"hfref_{a.tag}", commit=(km.get("config") or {}).get("commit"),
                                     elapsed_s=km.get("elapsed_s"), gpu_session_hours=0.0,
-                                    models=sorted(meta["hfref"])))
+                                    models=km_models))
         print(f"ingested hfref {a.tag}: {n} files, {len(meta['hfref'])} models total")
     save_meta(meta)
     return 0

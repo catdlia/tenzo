@@ -1,0 +1,7 @@
+[tenzo.kv] loading /tmp/e13_local_eurollm-1.7b regime=legacy32 device=cpu device_map=None
+
+[run] eurollm-1.7b fp eng: 2 windows (chunk=8)
+  eurollm-1.7b fp         eng   2/2 t=12s
+[run] eurollm-1.7b fp ukr: 2 windows (chunk=8)
+  eurollm-1.7b fp         ukr   2/2 t=27s
+[tenzo.kv] done eurollm-1.7b in 45.0s

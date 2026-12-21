@@ -1,0 +1,43 @@
+{
+ "name": "gemma-3-4b-pt",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "84e4ca73761b1b09ea965f124addce3eb61a3e69",
+ "info": {
+  "model": "unsloth/gemma-3-4b-pt",
+  "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+  "model_type": "gemma3",
+  "layers": 34,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "bos": [
+  2
+ ],
+ "ids": {
+  "eng": {
+   "file": "flores32e13_gemma3_eng.ids",
+   "sha256": "a6e001cfdf0970de8260cd5f1d6cdc2d0535c61ef24ecb14ead01a3e9d223f6f",
+   "windows": 32,
+   "scored_tokens": 5891
+  },
+  "ukr": {
+   "file": "flores32e13_gemma3_ukr.ids",
+   "sha256": "24be1bd3062462806be7eb564c249ebffa375d5b3f0ae7e2270924928860dac8",
+   "windows": 32,
+   "scored_tokens": 9665
+  }
+ },
+ "max_windows": 2,
+ "elapsed_s": 135.0
+}

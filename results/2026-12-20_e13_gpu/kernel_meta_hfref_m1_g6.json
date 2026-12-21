@@ -1,0 +1,134 @@
+{
+ "config": {
+  "commit": "84e4ca73761b1b09ea965f124addce3eb61a3e69",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "qwen2.5-1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_ukr.ids"
+    }
+   },
+   {
+    "name": "qwen3-1.7b-base",
+    "repo": "Qwen/Qwen3-1.7B-Base",
+    "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_ukr.ids"
+    }
+   },
+   {
+    "name": "llama-3.2-3b",
+    "repo": "unsloth/Llama-3.2-3B",
+    "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids"
+    }
+   },
+   {
+    "name": "gemma-3-4b-pt",
+    "repo": "unsloth/gemma-3-4b-pt",
+    "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids"
+    }
+   },
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_eurollm_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_eurollm_ukr.ids"
+    },
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_sha256": {
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    }
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids"
+    }
+   }
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "qwen2.5-1.5b": {
+   "done": true,
+   "seconds": 72.6
+  },
+  "qwen3-1.7b-base": {
+   "done": true,
+   "seconds": 91.1
+  },
+  "llama-3.2-3b": {
+   "done": true,
+   "seconds": 108.4
+  },
+  "gemma-3-4b-pt": {
+   "done": true,
+   "seconds": 138.6
+  },
+  "eurollm-1.7b": {
+   "error": "Traceback (most recent call last):\n  File \"/kaggle/src/script.py\", line 76, in <module>\n    assert os.path.isdir(cand), f\"local model dir missing: {cand}\"\n           ~~~~~~~~~~~~~^^^^^^\nAssertionError: local model dir missing: /kaggle/input/tenzo-e13-eurollm\n",
+   "seconds": 0.0
+  },
+  "llama-3.1-8b": {
+   "done": true,
+   "seconds": 249.8
+  }
+ },
+ "elapsed_s": 718.4
+}

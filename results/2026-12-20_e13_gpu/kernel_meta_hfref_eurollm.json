@@ -1,0 +1,43 @@
+{
+ "config": {
+  "commit": "bf31810e6180f4e947462c75b0c3069093858701",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_eurollm_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_eurollm_ukr.ids"
+    },
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_sha256": {
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    }
+   }
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic m",
+ "results": {
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "eurollm-1.7b": {
+   "local_model_dir": "/kaggle/input/datasets/catdlia/tenzo-e13-eurollm",
+   "local_sha256": {
+    "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+   },
+   "done": true,
+   "seconds": 80.2
+  }
+ },
+ "elapsed_s": 141.5
+}
