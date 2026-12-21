@@ -1,0 +1,47 @@
+model,name,family,config,R_pp,lo,hi
+qwen2.5-1.5b,Qwen2.5-1.5B,Qwen2.5,q8_0_q8_0,0.236626,0.064483,0.410566
+qwen2.5-1.5b,Qwen2.5-1.5B,Qwen2.5,q4_0_q4_0,39.584224,29.255202,49.346272
+qwen2.5-7b,Qwen2.5-7B,Qwen2.5,q8_0_q8_0,0.000689,-0.093508,0.095407
+qwen2.5-7b,Qwen2.5-7B,Qwen2.5,q4_0_q4_0,89.696399,74.947201,103.629226
+qwen2.5-14b,Qwen2.5-14B,Qwen2.5,q8_0_q8_0,0.071923,0.006783,0.138470
+qwen2.5-14b,Qwen2.5-14B,Qwen2.5,q4_0_q4_0,0.585172,0.210819,0.950846
+qwen2.5-32b,Qwen2.5-32B,Qwen2.5,q8_0_q8_0,0.004784,-0.042919,0.051779
+qwen2.5-32b,Qwen2.5-32B,Qwen2.5,q4_0_q4_0,0.376729,0.119844,0.656295
+qwen3-8b-base-nobos,Qwen3-8B,Qwen3,q8_0_q8_0,-0.047833,-0.184059,0.058294
+qwen3-8b-base-nobos,Qwen3-8B,Qwen3,q4_0_q4_0,1.170077,0.460865,1.921169
+llama-3.1-8b,Llama-3.1-8B,Llama-3.1,q8_0_q8_0,-0.068948,-0.145220,-0.004643
+llama-3.1-8b,Llama-3.1-8B,Llama-3.1,q4_0_q4_0,0.199540,-0.064617,0.455512
+mistral-7b-v0.3,Mistral-7B-v0.3,Mistral,q8_0_q8_0,0.036140,-0.006243,0.076974
+mistral-7b-v0.3,Mistral-7B-v0.3,Mistral,q4_0_q4_0,0.049284,-0.209155,0.295650
+olmo-2-1b,OLMo-2-1B,OLMo-2-1B,q8_0_q8_0,0.043740,-0.054543,0.142090
+olmo-2-1b,OLMo-2-1B,OLMo-2-1B,q4_0_q4_0,0.664717,0.366240,0.984504
+olmo-2-1124-7b,OLMo-2-7B,OLMo-2-7B,q8_0_q8_0,0.003165,-0.038604,0.047181
+olmo-2-1124-7b,OLMo-2-7B,OLMo-2-7B,q4_0_q4_0,0.100819,-0.120424,0.311032
+eurollm-1.7b,EuroLLM-1.7B,EuroLLM-1.7B,q8_0_q8_0,0.039926,-0.031505,0.111191
+eurollm-1.7b,EuroLLM-1.7B,EuroLLM-1.7B,q4_0_q4_0,0.059828,-0.130481,0.253689
+eurollm-9b-instruct,EuroLLM-9B-IT,EuroLLM-9B,q8_0_q8_0,-0.040506,-0.077720,-0.004713
+eurollm-9b-instruct,EuroLLM-9B-IT,EuroLLM-9B,q4_0_q4_0,0.054140,-0.143588,0.239024
+gemma-2-9b-it,Gemma-2-9B-IT,Gemma-2-9B,q8_0_q8_0,-0.023867,-0.069610,0.022675
+gemma-2-9b-it,Gemma-2-9B-IT,Gemma-2-9B,q4_0_q4_0,-0.000802,-0.144695,0.147647
+mamaylm-gemma-2-9b-it-v0.1,MamayLM-9B (uk),Gemma-2-9B,q8_0_q8_0,0.045446,-0.002574,0.092319
+mamaylm-gemma-2-9b-it-v0.1,MamayLM-9B (uk),Gemma-2-9B,q4_0_q4_0,0.050669,-0.076916,0.190718
+bggpt-gemma-2-9b-it-v1.0,BgGPT-9B (bg),Gemma-2-9B,q8_0_q8_0,0.002628,-0.054708,0.057429
+bggpt-gemma-2-9b-it-v1.0,BgGPT-9B (bg),Gemma-2-9B,q4_0_q4_0,0.189044,0.004554,0.379324
+gemma-2-27b-it,Gemma-2-27B-IT,Gemma-2-27B,q8_0_q8_0,0.014131,-0.029927,0.056982
+gemma-2-27b-it,Gemma-2-27B-IT,Gemma-2-27B,q4_0_q4_0,-0.035644,-0.231570,0.143836
+bggpt-gemma-2-27b-it-v1.0,BgGPT-27B (bg),Gemma-2-27B,q8_0_q8_0,-0.047618,-0.120550,0.029847
+bggpt-gemma-2-27b-it-v1.0,BgGPT-27B (bg),Gemma-2-27B,q4_0_q4_0,0.007296,-0.240657,0.256277
+gemma-3-12b-it,Gemma-3-12B-IT,Gemma-3-12B,q8_0_q8_0,0.034430,-0.067859,0.131030
+gemma-3-12b-it,Gemma-3-12B-IT,Gemma-3-12B,q4_0_q4_0,-0.243462,-0.665648,0.228219
+mamaylm-gemma-3-12b-it-v1.0,MamayLM-12B (uk),Gemma-3-12B,q8_0_q8_0,-0.030206,-0.080532,0.021705
+mamaylm-gemma-3-12b-it-v1.0,MamayLM-12B (uk),Gemma-3-12B,q4_0_q4_0,0.391443,0.137186,0.656632
+lapa-12b-pt,Lapa-12B (uk),Gemma-3-12B,q8_0_q8_0,0.013622,-0.023598,0.050409
+lapa-12b-pt,Lapa-12B (uk),Gemma-3-12B,q4_0_q4_0,0.066958,-0.098968,0.234977
+spectra-trilm-1.5b,TriLM-1.5B,Spectra-1.5B,q8_0_q8_0,0.027037,-0.003675,0.057438
+spectra-trilm-1.5b,TriLM-1.5B,Spectra-1.5B,q4_0_q4_0,0.077578,-0.055739,0.209282
+spectra-floatlm-1.5b,FloatLM-1.5B,Spectra-1.5B,q8_0_q8_0,-0.009640,-0.048012,0.030727
+spectra-floatlm-1.5b,FloatLM-1.5B,Spectra-1.5B,q4_0_q4_0,0.501220,0.287448,0.716073
+spectra-trilm-2.4b,TriLM-2.4B,Spectra-2.4B,q8_0_q8_0,0.017417,-0.015380,0.050333
+spectra-trilm-2.4b,TriLM-2.4B,Spectra-2.4B,q4_0_q4_0,0.089034,-0.041842,0.224741
+spectra-floatlm-2.4b,FloatLM-2.4B,Spectra-2.4B,q8_0_q8_0,-0.023020,-0.076608,0.032934
+spectra-floatlm-2.4b,FloatLM-2.4B,Spectra-2.4B,q4_0_q4_0,0.390497,0.210902,0.571589

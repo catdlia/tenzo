@@ -1,0 +1,21 @@
+% Results that do not exist yet. Hand-edited: replace a macro body only with a number that has a row in
+% results/paper/claims_v2.md. Every use prints a visible mark in the PDF.
+\newcommand{\pendingmark}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\eXIII}[1]{\pendingmark{TODO E13: #1}}
+\newcommand{\ownertodo}[1]{\pendingmark{TODO author: #1}}
+% Held-out models, rules Z1--Z4 (plan committed before the data).
+\newcommand{\zoo}[1]{\pendingmark{TODO new models: #1}}
+\newcommand{\zooN}{\zoo{n}}            % models in the averages
+\newcommand{\zooF}{\zoo{f}}            % families
+\newcommand{\zooEn}{\zoo{EN}}
+\newcommand{\zooUk}{\zoo{UK}}
+\newcommand{\zooR}{\zoo{R}}
+\newcommand{\zooFam}{\zoo{CI}}
+\newcommand{\zooMed}{\zoo{med}}
+\newcommand{\zooAb}{\zoo{k}}
+\newcommand{\zooVerdictGap}{\zoo{Z4 verdict: confirmed / refuted / inconclusive}}
+\newcommand{\zooVerdictEight}{\zoo{Z1 verdict, k of n}}
+\newcommand{\zooVerdictRot}{\zoo{Z3 verdict, k of n}}
+\newcommand{\zooCollapse}{\zoo{Z2 list of collapsed models}}
+% Qwen2.5-3B in the engine: wait for the gates and for a row in the claims registry.
+\newcommand{\qwenThreeB}{\pendingmark{TODO Qwen2.5-3B: engine result after its gates and a registry row}}

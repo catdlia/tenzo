@@ -1,0 +1,33 @@
+model,name,family,lang,on_minus_off_pp,lo,hi
+qwen3-8b-base-nobos,Qwen3-8B,Qwen3,uk,-0.543299,-1.143251,0.077655
+qwen3-8b-base-nobos,Qwen3-8B,Qwen3,en,-0.734047,-1.467478,0.044681
+llama-3.1-8b,Llama-3.1-8B,Llama-3.1,uk,-0.438444,-0.851682,-0.040075
+llama-3.1-8b,Llama-3.1-8B,Llama-3.1,en,0.035225,-0.280778,0.392483
+mistral-7b-v0.3,Mistral-7B-v0.3,Mistral,uk,-0.244462,-0.447768,-0.036816
+mistral-7b-v0.3,Mistral-7B-v0.3,Mistral,en,-0.072285,-0.262299,0.111170
+olmo-2-1124-7b,OLMo-2-7B,OLMo-2-7B,uk,-0.230962,-0.413632,-0.052410
+olmo-2-1124-7b,OLMo-2-7B,OLMo-2-7B,en,-0.223914,-0.480159,0.025472
+eurollm-1.7b,EuroLLM-1.7B,EuroLLM-1.7B,uk,-1.691335,-1.995199,-1.372882
+eurollm-1.7b,EuroLLM-1.7B,EuroLLM-1.7B,en,-1.298402,-1.558631,-1.045104
+eurollm-9b-instruct,EuroLLM-9B-IT,EuroLLM-9B,uk,-0.176252,-0.404013,0.033620
+eurollm-9b-instruct,EuroLLM-9B-IT,EuroLLM-9B,en,-0.376268,-0.703252,-0.069142
+gemma-2-9b-it,Gemma-2-9B-IT,Gemma-2-9B,uk,-0.222291,-0.387537,-0.064144
+gemma-2-9b-it,Gemma-2-9B-IT,Gemma-2-9B,en,0.153616,0.039062,0.271138
+mamaylm-gemma-2-9b-it-v0.1,MamayLM-9B (uk),Gemma-2-9B,uk,-0.178160,-0.360562,-0.005980
+mamaylm-gemma-2-9b-it-v0.1,MamayLM-9B (uk),Gemma-2-9B,en,-0.192429,-0.317902,-0.065438
+bggpt-gemma-2-9b-it-v1.0,BgGPT-9B (bg),Gemma-2-9B,uk,-0.381528,-0.590030,-0.178819
+bggpt-gemma-2-9b-it-v1.0,BgGPT-9B (bg),Gemma-2-9B,en,-0.000895,-0.143316,0.144869
+gemma-3-12b-it,Gemma-3-12B-IT,Gemma-3-12B,uk,-0.151035,-0.571469,0.273731
+gemma-3-12b-it,Gemma-3-12B-IT,Gemma-3-12B,en,0.312863,-0.132522,0.752862
+mamaylm-gemma-3-12b-it-v1.0,MamayLM-12B (uk),Gemma-3-12B,uk,-0.060990,-0.409022,0.310826
+mamaylm-gemma-3-12b-it-v1.0,MamayLM-12B (uk),Gemma-3-12B,en,-0.361008,-0.653512,-0.045219
+lapa-12b-pt,Lapa-12B (uk),Gemma-3-12B,uk,-0.241943,-0.441805,-0.029564
+lapa-12b-pt,Lapa-12B (uk),Gemma-3-12B,en,-0.148491,-0.363454,0.077374
+spectra-trilm-1.5b,TriLM-1.5B,Spectra-1.5B,uk,-0.104344,-0.231245,0.026350
+spectra-trilm-1.5b,TriLM-1.5B,Spectra-1.5B,en,-0.060227,-0.177461,0.057510
+spectra-floatlm-1.5b,FloatLM-1.5B,Spectra-1.5B,uk,-0.996213,-1.299419,-0.693103
+spectra-floatlm-1.5b,FloatLM-1.5B,Spectra-1.5B,en,-0.771007,-1.038502,-0.496432
+spectra-trilm-2.4b,TriLM-2.4B,Spectra-2.4B,uk,-0.013610,-0.116955,0.094579
+spectra-trilm-2.4b,TriLM-2.4B,Spectra-2.4B,en,-0.047433,-0.147944,0.057158
+spectra-floatlm-2.4b,FloatLM-2.4B,Spectra-2.4B,uk,-0.697775,-0.967859,-0.406302
+spectra-floatlm-2.4b,FloatLM-2.4B,Spectra-2.4B,en,-0.513777,-0.746198,-0.283164

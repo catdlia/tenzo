@@ -1,16 +1,10 @@
 \documentclass[11pt]{article}
 
-% SlavicNLP 2027 @ EACL 2027 submission skeleton.
-% Official *ACL style: https://github.com/acl-org/acl-style-files (commit d5adc823ff0f80f98c80405ca0ab66c68e684409)
-% Page limits (paper/SUBMISSION_REQUIREMENTS.md, verified 2026-12-18):
-%   - Long paper: up to 8 pages main content at review (9 camera-ready), A4 two-column
-%   - References: maximum 2 pages per SlavicNLP CFP
-%   - Limitations: mandatory, unlimited pages; Ethics: optional, unlimited pages
-%   - Appendices: unlimited pages, placed after References
-% Change [review] to [preprint] for non-anonymous arXiv or [final] for camera-ready.
+% SlavicNLP 2027 @ EACL 2027, long paper, double-blind review version.
+% Limits (paper/SUBMISSION_REQUIREMENTS.md): 8 pages of content, 2 pages of references; Limitations, Ethics and appendix do not count.
+% Numbers: generated/numbers.tex (python3 paper/scripts/build_paper_assets.py). Do not type a result here.
+% "% Cxx" after a sentence = row of results/paper/claims_v2.md that supports it.
 \usepackage[review]{acl}
-
-% Standard *ACL packages (matching upstream acl_latex.tex)
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
@@ -18,137 +12,473 @@
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{graphicx}
-
-% Required by manuscript math and results/paper/tables.tex
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
 
-\title{KV-Cache Quantization Is Not Language-Neutral: Evidence from Parallel Corpora}
+\input{generated/numbers}
+\input{pending}
 
-% Double-blind review submission (see paper/SUBMISSION_REQUIREMENTS.md).
+% cache types, always written keys/values
+\newcommand{\qe}{\texttt{q8\_0}}
+\newcommand{\qf}{\texttt{q4\_0}}
+\newcommand{\fs}{\texttt{f16}}
+\newcommand{\Kff}{\fs/\fs}
+\newcommand{\Kqq}{\qe/\qe}
+\newcommand{\Kqv}{\qe/\qf}
+\newcommand{\Kfv}{\fs/\qf}
+\newcommand{\Kkf}{\qf/\fs}
+\newcommand{\Kkk}{\qf/\qf}
+\newcommand{\rel}{\mathrm{rel}}
+
+\title{Is a Quantized KV Cache Language-Neutral?\\ Key Precision, Rotation and Ukrainian in llama.cpp}
 \author{Anonymous ACL submission}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent\textit{TODO: Summarize motivation, parallel-corpus protocol (FLORES-200, NTREX-128), evaluated models (BitNet b1.58 2B4T, EuroLLM-1.7B, Qwen2.5-1.5B, plus SmolLM2-1.7B control), main disparity findings, value/recent-window ablation, fertility vs.\ competence decomposition, and artifact release.}
+Local inference engines let the user store the key-value (KV) cache in 8 or 4 bits. The usual evidence that this is harmless is English. We measure the loss on parallel English and Ukrainian text in \texttt{llama.cpp} for \nModels{} models. An 8-bit cache is language-neutral in \nNeutral{} of \nModels{} models: the interval of the Ukrainian--English gap lies within $\pm0.2$ percentage points (pp). % C10
+Four-bit keys destroy Qwen2.5-1.5B in both languages. % C06
+Outside the Qwen2.5 family a 4-bit cache costs little, and costs Ukrainian slightly more: the mean gap is \mOnFourRV{} pp and the median \mOnFourRMed{} pp. % C20
+The rotation that \texttt{llama.cpp} applies by default lowers the Ukrainian loss in all \mRotFourUkN{} models outside Qwen2.5 that we could compare, but has no single effect on the gap. % C22 C23 C24
+We do not establish that the gap grows with the size of the loss. % C16
+Because the exceptions are not always visible in English numbers, we describe a tool that picks the smallest cache whose loss stays within a budget for every target language, and test it on eight languages: \eXIII{S1 verdict and, if there is one, S1-V verdict, one clause}.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-\noindent\textit{TODO: Context on edge KV-cache quantization and English-only validation (\citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,zhang-etal-2024-cq,saxena-roy-2025-kvlinc}) on English benchmarks (\citep{merity-etal-2016-wikitext,raffel-etal-2020-t5,bai-etal-2024-longbench}); multilingual weight-quantization and tokenization background (\citep{marchisio-etal-2024-quantization,thomas-2026-lcd,borgersen-goodwin-2025-kquant,petrov-etal-2023-tokenizers,arnett-etal-2024-bit}); paired parallel-corpus protocol; summary of main findings (including TODO H2/H4 thesis framing) and four contributions.}
+A language model that generates text keeps the keys and values of all previous tokens. On a small device with a long context this KV cache competes for memory and has to be read for every new token. Engines therefore offer to store it in fewer bits. In \texttt{llama.cpp} this takes two command-line options, one for keys and one for values.
+
+Is this safe for a Ukrainian user? KV-cache quantization methods are evaluated mostly on English \citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,saxena-roy-2025-kvlinc}. For \emph{weights}, several studies report that quantization hurts some languages more than English \citep{marchisio-etal-2024-quantization,marie-fujita-2025-uneven}. We are not aware of a study that asks the same question about the KV cache on parallel text.
+
+This paper is a report on which cache settings of one widely used engine are safe for English and Ukrainian alike, and which are not. We compare the two languages on the same content, use the engine's own cache types, and show every model we tested. The findings are these.
+
+\begin{itemize}
+\item \textbf{The 8-bit cache is language-neutral in \nNeutral{} of \nModels{} models} (Section~\ref{sec:eight}). % C10
+On a Raspberry Pi 4 with 16K tokens in the cache it makes generation \piXLEe{} times faster. % C34
+The gain needs a long context, and the speed was measured on the instruction-tuned checkpoint of the one model that is the exception, Qwen2.5-1.5B. % C35 C37
+\item \textbf{Four-bit keys are the risk} (Section~\ref{sec:four}). They destroy Qwen2.5-1.5B in both languages. % C06
+In \mOnFourRN{} models outside Qwen2.5 the 4-bit cache costs a few tenths of a percent of the loss, and Ukrainian pays slightly more than English. % C20
+We had predicted that 4-bit \emph{values} would be the problem. That prediction failed. % C39
+\item \textbf{The default rotation helps Ukrainian, not equality} (Section~\ref{sec:rotation}). It lowers the Ukrainian loss in \mRotFourUkNeg{} of \mRotFourUkN{} models, while the gap narrows in some models and does not change detectably in most. % C22 C24
+\item \textbf{A larger loss does not reliably mean a larger gap} (Section~\ref{sec:harm}). We looked for this relation and do not establish it. % C16
+\end{itemize}
+
+Most models are safe, so why test? Because the exceptions exist, they are large when they occur, and the English number does not always show them. Section~\ref{sec:tool} gives a check for this: the smallest cache for which the upper bound of the loss stays within a budget for \emph{every} target language.
 
 \section{Related Work}
 \label{sec:related}
 
-\noindent\textit{TODO: Organize prose covering:
-(1) KV-cache quantization and eviction (\citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,zhang-etal-2024-cq,saxena-roy-2025-kvlinc,ashkboos-etal-2024-quarot,wang-etal-2024-bitneta48,chen-etal-2026-kvcore,chen-etal-2026-pitfalls,su-etal-2025-accurate,tao-etal-2025-asymkv,li-etal-2025-kvtuner,zandieh-etal-2026-turboquant,shutova-etal-2025-aquakv,li-etal-2025-antkv,kim-etal-2026-gsrq,nedelkoski-etal-2026-e8kv,zhou-etal-2025-dynamickv,zhang-etal-2026-mixkvq,muller-etal-2026-kvarn,song-yoo-2026-pnmix,cheong-etal-2026-tasq,zhang-2026-hopper4bit,andreiace-2026-llamacpp21297,dentity007-2026-llamacpp20969}); see NOVELTY\_CHECK.md regarding openreview:57mHZnnuEe once manually verified.
-(2) Multilingual quantization effects (\citep{marchisio-etal-2024-quantization,marie-fujita-2025-uneven,thomas-2026-lcd,chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality,soualhi-2026-quanttax,borgersen-goodwin-2025-kquant}).
-(3) Tokenization disparity and cost audits (\citep{petrov-etal-2023-tokenizers,arnett-etal-2024-bit,roy-etal-2026-tokenization,ruf-detyniecki-2026-energy,ovcharov-2026-ukrainian,kim-etal-2025-oneruler}).
-(4) Ternary-native LLMs, Slavic adaptations, and CPU runtimes (\citep{ma-etal-2024-bitnet158,ma-etal-2025-bitnet2b4t,kaushal-etal-2025-spectra,wang-etal-2025-bitnetcpp,duan-etal-2026-lutkv,haltiuk-smywinski-pohl-2025-kobza,paniv-etal-2026-ukrainian,alexandrov-etal-2024-bggpt,alexandrov-etal-2024-mitigating,alexandrov-etal-2025-mamaylm,gemma-team-2024-gemma2}).}
+\paragraph{KV-cache quantization.} Methods quantize keys and values with different granularity \citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant}, code channels jointly \citep{zhang-etal-2024-cq}, treat outlier tokens separately \citep{su-etal-2025-accurate}, or choose the precision per layer \citep{li-etal-2025-kvtuner}. A random or Hadamard rotation before quantization spreads outliers over all coordinates \citep{ashkboos-etal-2024-quarot,saxena-roy-2025-kvlinc,zandieh-etal-2026-turboquant}. We propose no new quantizer. We test the types that a widely used engine ships. Users of that engine have already reported that 4-bit keys break Qwen2.5 on English text \citep{andreiace-2026-llamacpp21297}; we confirm this and add the second language, the values and the rotation.
 
-\section{Method and Experimental Setup}
-\label{sec:method}
+\paragraph{Quantization and languages.} \citet{marchisio-etal-2024-quantization} find that weight quantization harms languages unevenly. \citet{marie-fujita-2025-uneven} find the same for translation into 55 languages, mostly for low-resource languages and at 2 bits. Further work measures the effect in small models \citep{thomas-2026-lcd,soualhi-2026-quanttax} and shows that the calibration language matters \citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}. \citet{borgersen-goodwin-2025-kquant} find no disproportionate harm in a 70B model, so the effect is not universal. All of these concern weights. For the KV cache, \citet{chen-etal-2026-kvcore} measure how compressible the cache is across sixteen languages, but by low-rank approximation rather than by quantization.
 
-\subsection{Models}
-\label{sec:models}
-\noindent\textit{TODO: Describe BitNet b1.58 2B4T (\citep{ma-etal-2025-bitnet2b4t}) and its fp32 golden reference (check T28 agreement numbers), plus full-precision comparison models EuroLLM-1.7B (\citep{martins-etal-2025-eurollm}), Qwen2.5-1.5B (\citep{qwen-2025-qwen25}), and SmolLM2-1.7B (\citep{ben-allal-etal-2025-smollm2}) via patched eager attention.}
+\paragraph{Losing tokens or losing precision.} The same content takes more tokens in some languages than in others \citep{petrov-etal-2023-tokenizers}. A cache policy that \emph{evicts} tokens to meet a fixed token budget therefore keeps less of the content in a language with more tokens. \ownertodo{cite ``Equal Tokens, Unequal Losses: Fixed KV-Cache Budgets Penalize High-Fertility Languages'' (openreview.net/forum?id=57mHZnnuEe) after opening it by hand; the page was not accessible to us and no bibliography entry was made} Eviction can also remove individual instructions from a prompt \citep{chen-etal-2026-pitfalls}. Quantization is a different operation. It keeps every token and stores each one less exactly, so no language loses content because of its token count. A gap under quantization needs its own measurement, and results on eviction do not predict it.
 
-\subsection{KV-Cache Quantization}
-\label{sec:kv-quant}
-\noindent\textit{TODO: Define INT8 absmax, S3 rotated ternary with TWN threshold (\citep{li-etal-2022-twn}), sink+recent policies S3+s4r32 vs.\ character-defined S3+s4cC, comparators S13 / S3V2--V4 / K-only / V-only, effective bits accounting, and Tenzo C++ engine verification (Table~1, Table~7).}
+\paragraph{Ukrainian and other Slavic models.} Several models adapt a multilingual base to one Slavic language: MamayLM and Lapa for Ukrainian \citep{alexandrov-etal-2025-mamaylm,paniv-etal-2026-ukrainian}, BgGPT for Bulgarian \citep{alexandrov-etal-2024-bggpt}. They are of a size that people run locally. We include five of them next to their base models.
 
-\subsection{Optional Clip Calibration}
-\label{sec:calib}
-\noindent\textit{TODO: Describe per-layer/head/group static clip calibration table on mixed EN+UK data and OOD evaluation.}
+\section{Setup}
+\label{sec:setup}
 
-\subsection{Parallel Evaluation Data}
-\label{sec:data}
-\noindent\textit{TODO: Document FLORES-200 (\citep{nllb-team-2022-flores200}; 32 EN/UK and 48 11-language windows), NTREX-128 (\citep{federmann-etal-2022-ntrex}; 24 EN/UK articles), and n-gram leakage control.}
+\paragraph{Engine and cache types.} We use \texttt{llama.cpp} v1.2.0 (commit \texttt{7b923e6}). Its types \qe{} and \qf{} store blocks of 32 elements with one 16-bit scale, which gives 8.5 and 4.5 bits per element. We write configurations as keys/values, so \Kqv{} means 8-bit keys and 4-bit values. The reference is always \Kff{} in the same engine, on the same device and with the same weights. Flash attention is on everywhere, because quantized values require it. Weights are \qe{} unless we say otherwise.
 
-\subsection{Metrics}
-\label{sec:metrics}
-\noindent\textit{TODO: Define $B_w$, $\Delta_w$, pooled $D$, $\mathrm{rel}_L$, $R$, $\mathrm{excess}_L$, descriptors ($\varphi_L$, $\kappa_L$), matched-difficulty binning, iso-loss budget, and paired window bootstrap statistics.}
+\paragraph{Rotation.} This version multiplies quantized keys and values by a Hadamard matrix before storing them, if the head dimension is a multiple of 64. % C01
+An unquantized tensor is not rotated. The feature was added and switched on by default on 1 April 2026 (pull request \#21038, build b8624). % C02
+Older \texttt{llama.cpp} results for a quantized cache were therefore obtained without it. We test both modes with the variable \texttt{LLAMA\_ATTN\_ROT\_DISABLE}. ``Rotation on'' is the default and applies unless stated.
 
-\subsection{Scope}
-\label{sec:scope}
-\noindent\textit{TODO: Clarify NLL-only evaluation (note OneRuler \citep{kim-etal-2025-oneruler} not run), post-training focus, model scales, and 11-language coverage.}
+\paragraph{Data.} The main corpus is 32 windows of consecutive sentences from the FLORES-200 devtest \citep{nllb-team-2022-flores200}. Each window has the same content in English and Ukrainian. It has 144 to 268 scored tokens in English and 153 to 607 in Ukrainian, depending on the tokenizer, and is never truncated. % token counts: score-file headers of the pinned commits (22 local/T4 sets); not in numbers_v2.json
+Windows are fed as token ids, one window per empty cache.
 
-\section{Results}
-\label{sec:results}
+\paragraph{Metrics.} Let $\ell_w^L(c)$ be the negative log-likelihood of window $w$ in language $L$ with cache $c$. The relative loss is
+\begin{equation*}
+\rel_L(c)=100\cdot\frac{\sum_w \ell_w^L(c)-\sum_w \ell_w^L(\Kff)}{\sum_w \ell_w^L(\Kff)}\ \%,
+\end{equation*}
+and the gap is $R(c)=\rel_{\mathrm{UK}}(c)-\rel_{\mathrm{EN}}(c)$ in percentage points (pp). A positive $R$ means that Ukrainian pays more. To read the scale: if a model has perplexity 10, a relative loss of 0.35\% raises it to 10.08, and a relative loss of 138\% raises it to 240. % arithmetic: 10^(1.0035), 10^(2.38)
 
-\subsection{The Gap Exists on Content-Matched Text}
-\label{sec:res-gap}
-\noindent\textit{TODO: Present Table~2--6 results for INT8 neutrality (except Qwen), S3+s4r32 EN vs.\ UK disparity on FLORES-32 and NTREX-24, and 11-language ordering (de, pl, uk, bg, fr, cs, hu, el, es, fi).}
+\paragraph{Models.} We tested \nTested{} dense models from 1.5B to 32B parameters (Appendix~\ref{app:models}): Qwen2.5 \citep{qwen-2025-qwen25}, Qwen3 \citep{yang-etal-2025-qwen3}, Llama 3.1 \citep{grattafiori-etal-2024-llama3}, Mistral \citep{jiang-etal-2023-mistral}, OLMo 2 \citep{olmo-team-2024-olmo2}, EuroLLM \citep{martins-etal-2025-eurollm,martins-etal-2025-eurollm9b}, Gemma 2 and 3 \citep{gemma-team-2024-gemma2,gemma-team-2025-gemma3} with their Ukrainian and Bulgarian adaptations, and four Spectra models, two of them with ternary weights \citep{kaushal-etal-2025-spectra}. One model, Qwen2.5-7B, failed our registered comparison with its Hugging Face reference. We show it but leave it out of every headline count, which gives \nModels{} models. % C07
+Averages use the \mOnFourRN{} models outside the Qwen2.5 family. With rotation off we have \nModelsOff{} models, \mRotFourUkN{} of them outside Qwen2.5.
 
-\subsection{Values and the Recent Window Carry the Gap}
-\label{sec:res-mechanism}
-\noindent\textit{TODO: Present Figure~1 mechanism ablations (V 90\% vs.\ K 39\%, layer thirds, r=128/256 suppression, and ruled-out L2 error / attention mass hypotheses).}
+\paragraph{Statistics.} Intervals are 95\% percentile intervals from 10{,}000 paired resamples of the windows. The same resampled windows serve both languages and all configurations. For averages over models we also resample models, or \emph{families}: models that share pretrained weights (for example Gemma-2-9B, MamayLM and BgGPT) or a training suite and size count as one. We apply no correction for multiple comparisons, and say how many intervals would exclude zero by chance where we count them.
 
-\subsection{A Window Defined in Tokens Is Not Language-Neutral}
-\label{sec:res-window}
-\noindent\textit{TODO: Present Figures~2--4 and Tables~5--6 comparing S3+s4cC across 5 languages and iso-loss slot ratios.}
+\paragraph{What was fixed in advance.} The grid and the decision rules for single models were committed to our version history before the scores they concern. We call these rules \emph{registered}; this was not a public registry. Averages over models and all correlations were chosen later, and we call them \emph{exploratory}. Appendix~\ref{app:rules} lists the rules, their outcomes and our amendments. All reported numbers were recomputed from \nFiles{} score files by a second script that does not use our analysis code.
 
-\subsection{Fertility or Fragility?}
-\label{sec:res-fertility}
-\noindent\textit{TODO: Present Figures~5--7, 3-way decomposition, matched-difficulty ratios ($b<4$), 11-language OLS separating $\varphi$ vs.\ $\kappa$ ($\mathrm{ratio}_{<4}$, $\mathrm{excess}$, $R$), and SmolLM2-1.7B control.}
+\paragraph{Why we moved to a real engine.} This work started in a simulator with a ternary cache, where Ukrainian lost more than English in several models (Appendix~\ref{app:ternary}). Such a cache is not what people run. The simulator without rotation also disagreed with the default engine. After we added the rotation, it matched the engine for three models in all eight compared cells each (Appendix~\ref{app:sim}). % C03 C04
+The results below come from the engine unless we name the simulator.
 
-\subsection{Context Length: Concatenation, Not Language}
-\label{sec:res-context}
-\noindent\textit{TODO: Present Figure~8 showing single-document vs.\ concatenated multi-document positional curves at ctx=2048.}
+\section{The 8-Bit Cache}
+\label{sec:eight}
 
-\subsection{Practice}
-\label{sec:res-practice}
-\noindent\textit{TODO: Present Figure~9 (V-bits Pareto S3V2--V4 vs.\ S13 vs.\ char-C), mixed calibration transfer, TenzoEngine parity, x86-64 i3-1215U and Raspberry Pi 4B B1/B2/B2-q8/T06 speed/RSS (Tables~8--10 + A1 llama.cpp KV-type speed/RSS results).}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_gap}
+\caption{Gap between Ukrainian and English loss, all \nTested{} models, rotation on. Points are pooled over 32 windows, bars are 95\% intervals. Filled points: the interval excludes zero. Grey band: the registered $\pm0.2$ pp criterion of neutrality. The panels have different scales; two Qwen2.5 models are far outside the right one and are given as numbers. $\dagger$ failed the reference check and is not counted.}
+\label{fig:gap}
+\end{figure}
 
-\section{Discussion}
-\label{sec:discussion}
+\paragraph{Quality.} Our registered rule calls a configuration neutral if the whole interval of $R$ lies within $\pm0.2$ pp. With \Kqq{} this holds in \nNeutral{} of \nModels{} models (Figure~\ref{fig:gap}, left). % C10
+Two Gemma-2-27B models were checked against their reference only on another FLORES sample; without them the count is \nNeutralGated{} of \nModelsGated{}. % C10
+Outside Qwen2.5 the point estimates of $R$ run from \eightRmin{} to \eightRmax{} pp. % C10
 
-\subsection{What the Disparity Is}
-\label{sec:disc-disparity}
-\noindent\textit{TODO: Synthesize token count vs.\ per-token fragility and metric normalization insights ($D$, $\mathrm{ratio}_{<4}$, $R$, $\mathrm{excess}$).}
+The exception is Qwen2.5-1.5B. English loses \qwEightEn\%, Ukrainian \qwEightUk\%, and the gap is \qwEightR{} pp. % C10
+Under our rule this is inconclusive, because the interval crosses the bound of 0.2. It also excludes zero, so ``neutral'' would be the wrong word for this model. With rotation off, \Kqq{} is neutral in \nNeutralOff{} of \nModelsOff{} models, and Qwen2.5-1.5B and Qwen3-8B are inconclusive. % C11
 
-\subsection{Why Would a Less Competent Model Be More Fragile?}
-\label{sec:disc-margins}
-\noindent\textit{TODO: Discuss unverified logit-margin hypothesis, high-surprise bin sign flip, V-concentration, and potential direct test.}
+If 8-bit keys are kept and only the values go to 4 bits (\Kqv), no model collapses. Over \nMix{} models the Ukrainian loss lies between \mixUkMin\% and \mixUkMax\%. % C13
+The largest value is again Qwen2.5-1.5B, where English loses \qwMixEnV\% and the gap is \qwMixR{} pp. % C13
+We registered no safety rule for this configuration and do not call it neutral.
 
-\subsection{Is It the Ternary Weights?}
-\label{sec:disc-ternary}
-\noindent\textit{TODO: Discuss BitNet vs.\ EuroLLM vs.\ Qwen vs.\ SmolLM2 uninformative control ($\kappa_{\mathrm{UK}} < 2.5$) and open full-precision weak-competence control.}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \Kff & \Kqq & \Kqv & \Kkk$^*$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Generation, tokens per second}}\\
+empty cache & \piZFf & \piZEe & \piZEf & \piZQq \\
+4K tokens & \piMFf & \piMEe & \piMEf & \piMQq \\
+16K tokens & \piLFf & \piLEe & \piLEf & \piLQq \\
+speed-up at 16K & 1 & \piXLEe & \piXLEf & \piXLQq \\
+\midrule
+\multicolumn{5}{l}{\textit{Memory at 16K, MiB}}\\
+cache & \piKvFf & \piKvEe & \piKvEf & \piKvQq \\
+process peak & \piRssFf & \piRssEe & \piRssEf & \piRssQq \\
+\bottomrule
+\end{tabular}
+\caption{Raspberry Pi 4, four threads, Qwen2.5-1.5B-\emph{Instruct}. Medians of three runs, or at 16K of two runs with two samples each. At 16K the \qe{}-key columns were measured in a later session than the other two. $^*$Fastest, but unusable for this model (Section~\ref{sec:four}). Losses in this paper are for the \emph{base} checkpoint.}
+\label{tab:pi}
+\end{table}
 
-\subsection{Practical Guidance}
-\label{sec:disc-guidance}
-\noindent\textit{TODO: Summarize five actionable recommendations for evaluation, character-defined windows, V-precision allocation, mixed calibration, and single-doc RAG contexts.}
+\paragraph{Speed.} On a Raspberry Pi 4 with 16K tokens in the cache, generation runs at \piLFf{} tokens per second with \Kff{} and at \piLEe{} with \Kqq{}, which is \piXLEe{} times faster (Table~\ref{tab:pi}). % C34
+Four limits belong next to this number. First, the gain comes with context: with an empty cache the speed is the same, and at 4K tokens the gain is \piMmin{} to \piMmax{} times over \piMn{} quantized configurations. Prompt processing changes little even at 16K. % C35
+Second, the speed was measured on Qwen2.5-1.5B-Instruct and the losses on the base model. % C37
+Third, this is the very model for which 8-bit neutrality is inconclusive. Fourth, the speed-up appears at 16K tokens, while our quality windows are a few hundred tokens long. We have two runs per configuration at 16K, so we give no interval; between the slowest and the fastest pairing of runs the ratio changes only in the third digit. % C34: 2.4959 to 2.5044
 
-\subsection{Runtime}
-\label{sec:disc-runtime}
-\noindent\textit{TODO: Summarize simulator-to-C++ parity, i3-1215U LM-head attribution (\citep{wang-etal-2025-bitnetcpp}), RPi4 bandwidth-vs-compute analysis, and llama.cpp -ctk/-ctv speed/memory trade-offs.}
+\section{Four-Bit Keys}
+\label{sec:four}
 
-% NOTE on Limitations placement (see paper/SUBMISSION_REQUIREMENTS.md):
-% ACLPUB and ARR require unnumbered \section*{Limitations} after Discussion/Conclusion and BEFORE \bibliography,
-% whereas the SlavicNLP 2027 CFP website phrases it as "can be added after the references".
-% Keep ACLPUB placement here unless workshop chairs confirm after-references placement.
+\subsection{Qwen2.5: a collapse in both languages}
+
+Storing only the \emph{keys} of Qwen2.5-1.5B in 4 bits raises the loss by \qwKonEnZ\% on English and \qwKonUkZ\% on Ukrainian. Storing only the \emph{values} in 4 bits changes it by \qwVonEnV\% and \qwVonUkV\%. % C06
+The model is unusable in both languages, so the gap of \qwKonRZ{} pp between them is not a fairness result. It compares two broken outputs. % C06
+
+We define a collapse as an English loss whose lower bound is above 10\%. Among the \nTested{} models it occurs in Qwen2.5-1.5B and in Qwen2.5-7B, the model that failed our reference check. The other \nNotCollapsed{}, including Qwen2.5-14B and Qwen2.5-32B, stay below 0.6\% on English with \qf{} keys. % C07
+So this is not a property of all Qwen2.5 models. \qwenThreeB{} We do not know why these models break. Rotation does not prevent it: without rotation English loses \qwOffEnZ\% and Ukrainian \qwOffUkZ\%. % C09
+
+The collapse needs no Ukrainian test. Anyone who measures English with \qf{} keys will see it.
+
+\subsection{Other models: a small loss, slightly larger for Ukrainian}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrcrc@{}}
+\toprule
+ & \multicolumn{2}{c}{mean loss, \%} & \multicolumn{4}{c}{gap $R$, pp}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+keys/values & EN & UK & mean & 95\% interval & med. & $+/-$ \\
+\midrule
+\input{generated/tab_summary}\midrule
+\multicolumn{7}{l}{\textit{Held-out models, rotation on: \zooN{} models, \zooF{} families}}\\
+\Kkk & \zooEn & \zooUk & \zooR & \zooFam & \zooMed & \zooAb\\
+\bottomrule
+\end{tabular}
+\caption{Averages over models outside the Qwen2.5 family. Intervals resample model families and windows. ``$+/-$'': number of models whose own interval of $R$ lies above/below zero. The averages were chosen after we had seen the table of single models; the last row is the test on models that were not used for this choice.}
+\label{tab:mean}
+\end{table}
+
+Outside Qwen2.5 the 4-bit cache does not break anything. With \Kkk{} the average loss is \mOnFourUkV\% on Ukrainian and \mOnFourEnV\% on English (Table~\ref{tab:mean}). The mean gap is \mOnFourR{} pp when models are resampled and has the interval \mOnFourRFam{} when families are. % C20
+
+This mean overstates the typical case. The median gap is \mOnFourRMed{} pp. % C20
+The point estimate is positive in \mOnFourRPos{} of \mOnFourRN{} models, but the interval of a single model excludes zero in only \mOnFourRAbove{} (none below zero). Most of the average comes from four models: Qwen3-8B (\qthreeFourRV{} pp), OLMo-2-1B (\olmoFourRV), FloatLM-1.5B (\floatFourRV) and the 12B MamayLM. % C20
+Figure~\ref{fig:gap} (right) shows all of them. We excluded Qwen2.5 as a family. Its two larger members do not collapse and would raise the average: their gaps are \fourteenFourRV{} pp (14B) and \thirtytwoFourRV{} pp (32B). % grid rows behind C20/P2
+
+Two cautions apply. We chose to average over models after seeing the table of single models, so this result is exploratory. And a few tenths of a percent of the loss is not a demonstrated harm to a user. We measured no task with these cache types.
+
+\paragraph{Test on new models.} To check the average on models that played no part in choosing it, we fixed a list of further dense models from other families, and four rules, before scoring any of them. The gap counts as confirmed if the family interval of the mean of $R$ at \Kkk{} lies above zero, as refuted if its upper bound is below 0.05 pp, and as inconclusive otherwise. The outcome is \zooVerdictGap{} (Table~\ref{tab:mean}, last row). The other rules ask whether \Kqq{} is neutral in at least 80\% of the new models (\zooVerdictEight) and which models collapse with \qf{} keys (\zooCollapse). Whatever the outcome, the estimate from the new models is the one to quote, because the first one was selected.
+
+\subsection{Keys or values? A failed prediction}
+
+From the ternary simulator we expected the gap to sit in the values. We registered the prediction that 4-bit values widen the gap more than 4-bit keys, and tested it as $R(\Kfv)-R(\Kkf)$ in each model. It is confirmed in \pthreeOnConf{} of \pthreeOnN{} models, refuted in \pthreeOnRef{} and inconclusive in \pthreeOnInc{}. % C39
+With the other tensor at 8 bits instead of 16 the picture is the same: \pfourOnConf{} confirmed, \pfourOnRef{} of \pfourOnN{} refuted. % C39
+
+The averages point the other way from our prediction. With 4-bit keys only, the mean gap is \mOnKonR{} pp. With 4-bit values only, it is \mOnVonR{} pp. % C21
+Values are not free in every model: in OLMo-2-1B they alone open a gap of \olmoVonR{} pp. % C21
+The practical reading is modest. If one of the two tensors has to stay at 8 bits, our data favour the keys.
+
+\section{The Default Rotation}
+\label{sec:rotation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_rotation}
+\caption{Effect of the default rotation on the loss with \Kkk, \mRotFourUkN{} models outside Qwen2.5. Left of zero: rotation lowers the loss. Bars are 95\% intervals over windows.}
+\label{fig:rotation}
+\end{figure}
+
+\paragraph{It lowers the Ukrainian loss.} With \Kkk{} the Ukrainian loss is lower with rotation than without it in \mRotFourUkNeg{} of \mRotFourUkN{} models outside Qwen2.5, and the interval excludes zero in \mRotFourUkBelow{} (Figure~\ref{fig:rotation}). The mean change is \mRotFourUk{} pp on Ukrainian and \mRotFourEn{} pp on English, where the point estimate rises in \mRotFourEnPos{} models. % C22
+Rotation does not remove the loss: with it, Ukrainian still loses \mOnFourUkV\% on average. % C20
+
+\paragraph{It does not have one effect on the gap.} With \Kkk{} the gap narrows detectably in \rotFourNarrow{} of \rotFourN{} models and widens in \rotFourWiden{}. The mean change outside Qwen2.5 is \mRotFourR{} pp, which includes zero. % C24
+Two of the \rotFourNarrow{} models share the Gemma-2-9B base. % C24
+With 4-bit keys only, \rotKonNarrow{} models narrow, \rotKonWiden{} widen and \rotKonNone{} show no detectable change; \rotKonChance{} changes are expected by chance. % C23
+
+The model in which the gap widens in both cases is Qwen2.5-1.5B. With \qf{} keys rotation changes the English loss from \qwOffEnV\% to \qwOnEnV\% and the Ukrainian loss from \qwOffUkV\% to \qwOnUkV\%, so $R$ goes from \qwOffRV{} to \qwOnRV{} pp. % C09 C23
+One could say that here rotation helps one language and hurts the other. But both languages are already broken in this model, with and without rotation, and we do not extend the statement to any other model.
+
+\paragraph{New models.} For the held-out models the registered question is whether rotation lowers the Ukrainian loss in at least 80\% of them, with a mean change below zero: \zooVerdictRot.
+
+\section{Does the Gap Grow with the Loss?}
+\label{sec:harm}
+
+It would be convenient if the language gap were a by-product of overall damage. A user could then ignore it whenever English is fine. Pooled over \corAllRows{} heterogeneous configurations, the correlation between the English loss and $R$ looks strong (Spearman \corAllV). But \corQwenRows{} of these rows come from Qwen2.5. Without them it is \corAllNo{}. % C15
+
+We fixed a criterion before computing any stratified number: four correlations over engine data without Qwen2.5 must all have intervals above zero when models are resampled. Only \corCritK{} of \corCritN{} does, so \textbf{we do not establish that the gap grows with the loss} (Appendix~\ref{app:corr}). % C16
+We do not refute it either. With rotation on, \corOnHarm{} of \corOnRows{} cells outside Qwen2.5 lose even 1\% on English, so the range needed to see such a relation is missing. % C16
+A registered rule on the survey models points the same way. Among \svN{} cells that lose at least 1\% on English, the gap is above zero in \svK{}, and the rule required half. These cells come from only \svMod{} base models. % C17
+
+\section{A Check for Every Target Language}
+\label{sec:tool}
+
+\paragraph{Why test when most models are safe?} The Qwen2.5 collapse is visible in English. Other exceptions are not. With \Kqq, Qwen2.5-1.5B shows an English loss of \qwEightEn\%, which looks perfect, while Ukrainian loses \qwEightUk\%. % C10
+With \Kqv{} the same model loses \qwMixEn\% on English and \qwMixUk\% on Ukrainian. % C13
+In the simulator, Qwen2.5-0.5B with \Kqq{} loses \qhEightEnV\% on English and \qhEightUkV\% on Ukrainian. % C12
+With \Kkk{} the pattern appears outside Qwen2.5: OLMo-2-1B loses \olmoFourEn\% on English, which passes a budget of 0.5\%, and \olmoFourUk\% on Ukrainian, which does not. % C20 per-model row
+\ownertodo{the last sentence reads one model of C20 against a budget after the fact; it needs its own registry row}
+These are small losses in few models. The point is that an English test cannot tell which models they are.
+
+\paragraph{The rule.} The input is a model, a set $T$ of target languages and a budget $X$, for example 0.5\%. For every cache configuration $c$ we score parallel windows in each language of $T$. The tool returns
+\begin{equation*}
+c^*=\operatorname*{arg\,min}_{c}\ \mathrm{bytes}(c)\quad\text{s.t.}\quad \max_{L\in T}\,\overline{\rel}_L(c)\le X,
+\end{equation*}
+where $\overline{\rel}_L$ is the upper bound of the 95\% interval. If nothing qualifies it returns \Kff{}. Using the upper bound means that a noisy measurement leads to a larger cache, not to a false pass. The output is a set of \texttt{llama.cpp} options.
+
+\paragraph{Evaluation.} The plan was committed before the data. It covers six models from four families, eight languages (English, German, Ukrainian, Bulgarian, Polish, Czech, Turkish, Greek), four cache types for keys and four for values, both rotation modes, and $X\in\{0.5,1,2\}$\%. It asks three questions.
+
+\textit{Does a cache chosen on English break the budget for another language?} A violation is a language whose \emph{lower} bound exceeds $X$ for the configuration chosen on English. The answer is ``yes'' if violations occur in at least two families for one $X$, ``no'' if there are none, and open otherwise. Result: \eXIII{S1 verdict; k of n cells, models, languages}.
+
+\textit{Can the loss in a language be predicted from the English loss by one factor per model?} The factor is called stable if the median relative error of leave-one-out predictions is at most 0.25 in two thirds of the model--language pairs, and unstable if it exceeds 0.5 in half of them. Result: \eXIII{S2 verdict; median error; share of pairs}.
+
+\textit{Does this hold on other text?} Choosing and testing on the same windows is circular. Each violation is therefore scored again on 32 windows from NTREX-128 \citep{federmann-etal-2022-ntrex}. Result: \eXIII{S1-V verdict, or ``no violations, hence no verdict''}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{3}{c}{budget $X$}\\
+\cmidrule(l){2-4}
+ & 0.5\% & 1\% & 2\% \\
+\midrule
+cells with a violation & \eXIII{k/n} & \eXIII{k/n} & \eXIII{k/n} \\
+bytes$(c^*_T)$ / bytes$(c^*_{\mathrm{EN}})$ & \eXIII{x} & \eXIII{x} & \eXIII{x} \\
+repeated on NTREX & \eXIII{k/n} & \eXIII{k/n} & \eXIII{k/n} \\
+\bottomrule
+\end{tabular}
+\caption{Cache chosen on English ($c^*_{\mathrm{EN}}$) against cache chosen on all target languages ($c^*_T$), six models and seven languages other than English.}
+\label{tab:tool}
+\end{table}
+
+\paragraph{How to read the result.} Table~\ref{tab:tool} gives the numbers per budget. The tool does not depend on the verdict. If violations are common, choosing on English is unsafe and the second row is the memory price of choosing for all languages. If there are none, English was a sufficient proxy \emph{for these six models}, and the check costs a few minutes of scoring to confirm that for a new one. \eXIII{scoring time per model, or delete ``a few minutes''} In both cases the examples at the start of this section remain: they were measured, and English did not show them.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+For English and Ukrainian, an 8-bit KV cache in \texttt{llama.cpp} is language-neutral in \nNeutral{} of the \nModels{} models we tested, and at long context it is much faster on a small board. % C10 C34
+The risk is in 4-bit keys. They destroy Qwen2.5-1.5B in both languages, and elsewhere they cost Ukrainian slightly more than English, with a median gap of \mOnKonRMed{} pp. % C06 C21
+The rotation that is on by default lowers the Ukrainian loss but does not reliably close the gap. % C22 C24
+We do not know in advance which model will be an exception, and English does not always tell. Our advice is therefore short: keep the rotation on, keep the keys at 8 bits, and before using 4 bits, measure the languages you serve.
+
 \section*{Limitations}
-\noindent\textit{TODO: Cover model scales (1.5--2B, one ternary-native model), European language scope (11 languages), sample counts, NLL-only metrics, post-training scope, hardware/governor coverage, and clearly label exploratory post-hoc analyses.}
+
+\textbf{Size of the effect.} Outside Qwen2.5 the gap is a few tenths of a percent of the loss. The large numbers come from one family, where the output is unusable in both languages. We have not shown that a user would notice the small gap.
+
+\textbf{No task results for these cache types.} We measure next-token loss. Our only downstream test uses a ternary cache in a simulator. There one model shows a gap in accuracy, but its Ukrainian accuracy falls to chance level, and a second model is inconclusive (Appendix~\ref{app:ternary}).
+
+\textbf{Small and short sample.} The main results rest on 32 windows of one parallel corpus, which is translated from English. The windows are at most a few hundred tokens long. We have no quality measurement at long context, although that is where a smaller cache pays off. \eXIII{replace ``one parallel corpus'' if the NTREX check is complete}
+
+\textbf{Many comparisons, related models.} We make many comparisons without correction. The models are not a random sample, and several share a base. We show all models, the median and family intervals, but the choice to average was made after seeing the data. Many rules on single models end as inconclusive, which is not evidence of no effect.
+
+\textbf{No mechanism.} We do not explain why two Qwen2.5 models collapse with 4-bit keys and two larger ones do not, nor why the gap differs between models.
+
+\textbf{Languages.} Conclusions about a gap concern Ukrainian. Results for Bulgarian, Polish, Czech and German are descriptive (Appendix~\ref{app:slavic}). We tested no South Slavic language other than Bulgarian and no low-resource Slavic language.
+
+\textbf{One engine, dense models, 8-bit weights.} We tested one version of one engine, two block formats and dense models of up to 32B parameters. Mixture-of-experts models are not covered. The main grid uses \qe{} weights. Quantizing weights more strongly opens gaps of its own that can be larger than those of the cache (Appendix~\ref{app:slavic}).
+
+\textbf{Hardware.} Speed was measured on one board with one model and few repetitions, and part of the runs came from a later session. The cost of the rotation itself on that board is not measured.
 
 \section*{Ethical Considerations}
-\noindent\textit{TODO: Optional section covering computational fairness for lower-resource Slavic/non-English languages and artifact/data licensing (FLORES-200 CC-BY-SA 4.0, NTREX-128, non-redistribution of raw corpora).}
 
-% Note: acl.sty already issues \bibliographystyle{acl_natbib}; do NOT repeat \bibliographystyle here.
-% SlavicNLP 2027 CFP enforces <= 2 pages for References.
+All text comes from public evaluation corpora. We do not redistribute it; we release token ids, scores and scripts. The paper reports small differences between languages. They should not be read as a ranking of languages, and an average over models does not describe any single model.
+
+% ---------------------------------------------------------------------------------------------------------------------
+% USE OF GENERATIVE AI: the authors must write this themselves, truthfully, before submission. Full quotations, links and
+% the open question about its place in an anonymous paper: paper/AI_DISCLOSURE_TODO.md
+% ---------------------------------------------------------------------------------------------------------------------
+\section*{Use of Generative AI}
+\ownertodo{Required by the ACL Policy on Publication Ethics, ``Guidelines for Generative Assistance in Authorship'': ``any use of generative AI tools and technologies to create content, whether to support research or in review rebuttals, should be appropriate and should be fully disclosed in the Acknowledgements section''. See aclweb.org/adminwiki/index.php/ACL\_Policy\_on\_Publication\_Ethics. State which tools were used for text, code, analysis and literature search, and for which sections. The workshop call says of the Acknowledgments section ``Do not include this section in the review version'', so ask the chairs where the statement goes at review time.}
+
 \bibliography{references}
 
 \appendix
 
-\section{Summary Tables}
-\label{sec:appendix-tables}
-% NOTE: results/paper/tables.tex defines 10 table environments (Tables 1--10) using booktabs.
-% It currently has no \label{} tags and contains wide multi-column tables that will need
-% \resizebox{\columnwidth}{!}{...} or table* wrapping and selective placement into main sections
-% during prose drafting (keep results/paper/tables.tex unedited here).
-\input{../../results/paper/tables.tex}
+\section{Models}
+\label{app:models}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lllccc}
+\toprule
+model & family (for resampling) & weights before conversion & device & \Kqv & rotation off \\
+\midrule
+\input{generated/tab_models}\bottomrule
+\end{tabular}
+\caption{The \nTested{} models. All were scored with rotation on in \Kqq, \Kkf, \Kfv{} and \Kkk; the last two columns show where the other data exist. ``uk'' and ``bg'' mark adaptations to Ukrainian and Bulgarian. $\dagger$ Failed the registered comparison with Hugging Face; passes only a criterion we added afterwards; never counted. $\ddagger$ The comparison was run on another FLORES sample, not on the 32 windows. A100 and T4 are GPUs.}
+\label{tab:models}
+\end{table*}
+
+Table~\ref{tab:models} explains the different denominators in the paper. There are \nTested{} models with rotation on. Without Qwen2.5-7B there are \nModels{}, and \nMix{} of these have \Kqv{} (OLMo-2-1B does not). Without the Qwen2.5 family there are \mOnFourRN{} models from \mOnFourRF{} families. With rotation off there are \nModelsOff{} models without Qwen2.5-7B, and \mRotFourUkN{} from \mRotFourUkF{} families without all of Qwen2.5.
+
+Qwen3-8B was first scored with an end-of-text token at the start of each window, as registered. The model's own tokenizer does not add this token. We therefore report the run without it, which we added before its data existed. For Lapa we report the pretrained checkpoint, because the instruction-tuned one failed the plausibility check on plain prose.
+
+\section{Full Grid}
+\label{app:grid}
+
+Tables~\ref{tab:gridR}--\ref{tab:gridoffrel} give the gap and the loss for every model and configuration.
+
+\begin{table*}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \Kqq & \Kqv & \Kfv & \Kkf & \Kkk \\
+\midrule
+\input{generated/grid_on_R}\bottomrule
+\end{tabular}
+\caption{Gap $R$ in pp with 95\% intervals, rotation on.}
+\label{tab:gridR}
+\end{table*}
+
+\begin{table*}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\Kqq} & \multicolumn{2}{c}{\Kqv} & \multicolumn{2}{c}{\Kfv} & \multicolumn{2}{c}{\Kkf} & \multicolumn{2}{c}{\Kkk} \\
+ & EN & UK & EN & UK & EN & UK & EN & UK & EN & UK \\
+\midrule
+\input{generated/grid_on_rel}\bottomrule
+\end{tabular}
+\caption{Relative loss in \%, rotation on.}
+\label{tab:gridrel}
+\end{table*}
+
+\begin{table*}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \Kqq & \Kqv & \Kfv & \Kkf & \Kkk \\
+\midrule
+\input{generated/grid_off_R}\bottomrule
+\end{tabular}
+\caption{Gap $R$ in pp with 95\% intervals, rotation off. For the three 9B Gemma-2 models the engine log does not confirm the disabled rotation in the \Kqv{} column.}
+\label{tab:gridoff}
+\end{table*}
+
+\begin{table*}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\Kqq} & \multicolumn{2}{c}{\Kqv} & \multicolumn{2}{c}{\Kfv} & \multicolumn{2}{c}{\Kkf} & \multicolumn{2}{c}{\Kkk} \\
+ & EN & UK & EN & UK & EN & UK & EN & UK & EN & UK \\
+\midrule
+\input{generated/grid_off_rel}\bottomrule
+\end{tabular}
+\caption{Relative loss in \%, rotation off.}
+\label{tab:gridoffrel}
+\end{table*}
+
+\section{Simulator and Engine}
+\label{app:sim}
+
+The simulator applies the same block formats to keys and values in PyTorch. We compared it with the engine in four configurations and two languages. The tolerance on the loss ratio, fixed in advance, was 0.005 where the engine loss is below 10\% and 0.02 elsewhere.
+
+At first the simulator had no rotation. It then disagreed with the default engine in \woneFailEuro{} of 8 cells for EuroLLM-1.7B, \woneFailQwen{} for Qwen2.5-1.5B and \woneFailOlmo{} for OLMo-2-1B. % C04
+We found the rotation in the source code and added it by an amendment. After that all 8 cells agree for each model. The largest differences are \woneEuro{}, \woneQwen{} and \woneOlmo{}. % C03
+With the rotation switched off in the engine, the plain simulator matches it for EuroLLM-1.7B and Qwen2.5-1.5B (\woneOffEuro{} and \woneOffQwen). % C05
+Only for OLMo-2-1B were the plan, the simulator scores and the engine scores committed in this order, so it is the only test of the rotated simulator that was made in advance. % C03
+What agrees is the pooled loss, not the value of each token.
+
+\section{Background: a Ternary Cache}
+\label{app:ternary}
+
+The question of this paper came from an earlier experiment. In a simulator we stored the cache in ternary codes after a Hadamard rotation, and kept the first four and the last 32 tokens in 8 bits. The models were BitNet b1.58 2B4T \citep{ma-etal-2025-bitnet2b4t}, EuroLLM-1.7B, SmolLM2-1.7B \citep{ben-allal-etal-2025-smollm2}, OLMo-2 and Qwen2.5. No engine cache type corresponds to this scheme.
+
+\paragraph{Loss.} On the 32 FLORES windows the gap was \terBit{} pp for BitNet, \terEur{} for EuroLLM and \terSmol{} for SmolLM2. With a simulated 8-bit cache it was \terIntBit{}, \terIntEur{} and \terIntSmol{} pp. % C32
+Qwen2.5-1.5B is again different: its 8-bit gap was \terIntQw{} pp in one numerical setting and \terIntQwB{} in another. % C32
+On 24 news articles from NTREX-128 the ternary gap was \terNtBit{} pp for BitNet and \terNtEur{} for EuroLLM. % C33
+
+\paragraph{Difficulty.} When Ukrainian and English tokens of equal base loss are compared, the damage per Ukrainian token is \ratHalf{} times the English one in Qwen2.5-0.5B, \ratOne{} in 1.5B, \ratThree{} in 3B and \ratSeven{} in 7B. % C30
+This does not mean that larger models are safer: the Ukrainian loss itself was \absHalf, \absOne, \absThree{} and \absSeven\%. % C30
+A full-precision model can show a high ratio as well, \terOlmoRatio{} in OLMo-2-1B, but the English loss in the denominator is close to zero there and the interval is very wide. % C31
+
+\paragraph{Accuracy.} On Belebele \citep{bandarkar-etal-2024-belebele} the ternary cache lowers the accuracy of Qwen2.5-7B from \belSevenBaseUk{} to \belSevenQUk\% on Ukrainian and from \belSevenBaseEn{} to \belSevenQEn\% on English. The difference of the two drops is \belSevenG{} points. % C28
+Chance level is 25\%, and the interval of the Ukrainian result, \belSevenQCIUk, includes it, so this difference is limited from below. The same test on Qwen2.5-1.5B gives \belSmallG{} points, which is inconclusive. % C29
+Neither result says anything about \qe{} or \qf.
+
+\section{Correlation between Loss and Gap}
+\label{app:corr}
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+ & rows & $\rho$ & models & families \\
+\midrule
+on, all cells & \corOnRows & \corOnV & [\corOnLoHi] & [\corOnFamLoHi] \\
+off, all cells & \corOffRows & \corOffV & [\corOffLoHi] & [\corOffFamLoHi] \\
+on, \Kkk{} only & \corPtOnRows & \corPtOnV & [\corPtOnLoHi] & [\corPtOnFamLoHi] \\
+off, \Kkk{} only & \corPtOffRows & \corPtOffV & [\corPtOffLoHi] & [\corPtOffFamLoHi] \\
+\bottomrule
+\end{tabular}
+\caption{Spearman correlation between the English loss and $R$, engine data without Qwen2.5. The last two columns are 95\% intervals from resampling models and families.}
+\label{tab:corr}
+\end{table}
+
+Table~\ref{tab:corr} gives the four correlations of our criterion. % C16
+The criterion used the model intervals. With family intervals three of four exclude zero, one of them barely. % C16, AUDIT item 2
+$R$ contains the English loss with a minus sign, so the two variables are not independent measurements.
+
+\section{Other Languages and Weight Quantization}
+\label{app:slavic}
+
+\paragraph{Five languages.} For \flMod{} models we also scored 48 other FLORES windows in English, Ukrainian, Bulgarian, Polish, Czech and German with \Kkk{} and rotation on. The \flN{} gaps to English range from \flMin{} to \flMax{} pp. The interval is above zero in \flAbove{} and below zero in \flBelow{}; about three would exclude zero by chance. % C26
+The languages share one English run per model, so we do not rank them.
+
+\paragraph{Bulgarian.} In the three 9B Gemma-2 models with \qf{} keys, rotation changes the Bulgarian gap by \bulGemRot{} pp in Gemma-2-9B-IT, by \bulBggRot{} in BgGPT, the model adapted to Bulgarian, and by \bulMamRot{} in MamayLM. % C38
+There is no common direction. This matches the Ukrainian result of Section~\ref{sec:rotation}.
+
+\paragraph{Weights.} Quantizing the \emph{weights} from \qe{} to Q3\_K\_M opens a Ukrainian gap of \wThreeMin{} to \wThreeMax{} pp over \wThreeN{} models with the cache left at \Kff; the interval is above zero in \wThreeAbove. With Q4\_K\_M the range is \wFourMin{} to \wFourMax{} pp and \wFourAbove{} of \wFourN. % C27
+The reference here is \qe{} weights, not the original ones. For these models the choice of weight format can matter more for Ukrainian than the choice of cache.
+
+\section{Registered Rules, Outcomes and Amendments}
+\label{app:rules}
+
+Every rule was applied to each model separately, with rotation on unless stated.
+
+\begin{itemize}
+\item \textbf{Neutrality of \Kqq}: interval of $R$ within $\pm0.2$ pp. Holds in \nNeutral{} of \nModels{} models, \nNeutralOff{} of \nModelsOff{} with rotation off. % C10 C11
+\item \textbf{Gap at \Kkk}: interval of $R$ above zero. Holds in \ptwoOnConf{} of \ptwoOnN{} models (\ptwoOffConf{} of \ptwoOffN{} with rotation off); below zero in \ptwoOnRef. % rule P2
+\item \textbf{Values worse than keys}: predicted, confirmed in \pthreeOnConf, refuted in \pthreeOnRef{} of \pthreeOnN. With rotation off: \pthreeOffConf{} and \pthreeOffRef{} of \pthreeOffN. % C39
+\item \textbf{Gap in cells with at least 1\% English loss}: required in half of the cells, found in \svK{} of \svN. Refuted. % C17
+\end{itemize}
+
+\textbf{Amendments and later choices.} (1) The rotated simulator was added after the first comparison had failed. (2) The more lenient reference check that Qwen2.5-7B passes was written after it had failed the registered one. (3) The definition of a collapse was fixed after the first collapsed rows were known. (4) Averages over models, counts of rotation effects and all correlations are later additions. (5) The rule for \Kqq{} was applied to OLMo-2-1B after the fact.
+
+\textbf{Not reported.} We also registered comparisons between base and adapted models at matched difficulty, an interaction of weight and cache quantization, and a comparison of ternary with full-precision Spectra weights. They were not part of the recomputation described in Section~\ref{sec:setup}, so we give no result for them here.
 
 \end{document}

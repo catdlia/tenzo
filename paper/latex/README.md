@@ -5,16 +5,23 @@
   - `acl.sty` — *ACL style package (`\usepackage[review]{acl}` invokes `\bibliographystyle{acl_natbib}` internally).
   - `acl_natbib.bst` — ACL BibTeX style preserving original LPPL (LaTeX Project Public License) copyright headers inside the file.
   - `UPSTREAM_ACL_README.md` — verbatim upstream `README.md` (the upstream repository has no separate `LICENSE` file; `README.md` forbids modifying `acl.sty`/`acl_natbib.bst`).
-- **Bibliography symlink:** `references.bib` -> `../references.bib` (`57` primary-source-verified entries; see [`../../results/2026-12-19_pi_llamacpp/CITATION_AUDIT.md`](../../results/2026-12-19_pi_llamacpp/CITATION_AUDIT.md)).
-- **Tables import:** `\input{../../results/paper/tables.tex}` in Appendix §A (note: `tables.tex` currently holds 10 wide `tabular` environments without `\label{}` tags; during prose drafting, selected tables should be split or wrapped in `table*` / `\resizebox`).
-- **Limitations placement note:** Placed right before `\bibliography{references}` per ACLPUB/ARR specification; confirm with SlavicNLP chairs whether CFP's *"after the references"* wording is also accepted.
+- **Bibliography symlink:** `references.bib` -> `../references.bib`; check of every cited entry: [`../CITATION_CHECK.md`](../CITATION_CHECK.md).
 
-## Compilation Status (2026-12-18)
+## Files
 
-- **Not compiled locally:** TeX toolchain (`latexmk`, `pdflatex`, `xelatex`, `bibtex`) is **not installed** on this host machine (`command -v` returned empty). Per project instructions, TeX was intentionally **not installed** here.
-- **Expected build command (on a TeX-equipped host):**
-  ```bash
-  cd paper/latex
-  nice -n 19 latexmk -pdf main.tex
-  ```
-- Static syntax, balanced braces/environments, package imports, symlink resolution, and absence of committed `.pdf` files were verified via Python script (see [`../../results/2026-12-19_pi_llamacpp/REPORT.md`](../../results/2026-12-19_pi_llamacpp/REPORT.md)).
+- `main.tex`: the paper. `pending.tex`: results that do not exist yet (E13, new models), printed in red.
+- `generated/`: macros and tables, `python3 paper/scripts/build_paper_assets.py` (`--check` compares). Source: `results/paper/numbers_v2.json`.
+- `figures/`: `python3 paper/scripts/plot_paper_figures.py` from `paper/data/*.csv`.
+- `python3 paper/scripts/lint_paper.py`: undefined macros, labels, citations, braces, table columns, identity strings.
+
+## Build
+
+TeX is not installed on the authoring machine, so **the PDF has not been built and the page count is not checked**.
+On a machine with TeX Live (packages: latex-extra, fonts-extra for `inconsolata`):
+
+```bash
+cd paper/latex && latexmk -pdf main.tex
+pdfinfo main.pdf | grep Pages && grep -c Overfull main.log
+```
+
+Or upload `paper/latex/` to Overleaf with `references.bib` as a real file instead of the symlink.
