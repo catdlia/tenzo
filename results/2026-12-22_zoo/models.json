@@ -122,7 +122,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 262145,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "apertus-8b": {
    "slug": "apertus-8b",
@@ -229,7 +231,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 131072,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "gemma-4-12b": {
    "slug": "gemma-4-12b",
@@ -309,7 +313,7 @@
    "conversion_group": "gemma",
    "converter_class": "Gemma4UnifiedModel",
    "supported_in_pin": true,
-   "tensor_names_sha256": "d7398f4ee708077ffd4016a4f364f06a881e6ba961f3c7b6623a14cdea3fff66",
+   "tensor_names_sha256": "673b8d41968fd5c6d558248e9aedf96dcc62ab7f31e20289d17e544d2de77f41",
    "tensor_evidence": {
     "qkv_bias_examples": [],
     "qk_norm_examples": [
@@ -320,7 +324,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 262144,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "glm-4-9b": {
    "slug": "glm-4-9b",
@@ -463,7 +469,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": true,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 151552,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "granite-3.3-8b": {
    "slug": "granite-3.3-8b",
@@ -565,7 +573,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 49152,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "phi-4-14b": {
    "slug": "phi-4-14b",
@@ -679,7 +689,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 100352,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "smollm3-3b": {
    "slug": "smollm3-3b",
@@ -769,7 +781,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 128256,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "falcon3-7b": {
    "slug": "falcon3-7b",
@@ -871,7 +885,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 131072,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "ministral-3-8b": {
    "slug": "ministral-3-8b",
@@ -975,7 +991,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 131072,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "salamandra-7b": {
    "slug": "salamandra-7b",
@@ -1077,7 +1095,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 256000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "qwen2-1.5b": {
    "slug": "qwen2-1.5b",
@@ -1155,7 +1175,7 @@
    "conversion_group": "qwen",
    "converter_class": "Qwen2Model",
    "supported_in_pin": true,
-   "tensor_names_sha256": "42cf1457ea4f843db205322b4a4af73067cabcb97205dbae2d8eeaaf70569a92",
+   "tensor_names_sha256": "109f9456435354858a5a4eb9c0dfc15fb5a42e58129b537a30dd4611a1f66042",
    "tensor_evidence": {
     "qkv_bias_examples": [
      "model.layers.0.self_attn.k_proj.bias",
@@ -1166,7 +1186,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": true,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 151936,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "qwen2-7b": {
    "slug": "qwen2-7b",
@@ -1273,7 +1295,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": true,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 152064,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "bielik-1.5b-v3": {
    "slug": "bielik-1.5b-v3",
@@ -1361,7 +1385,7 @@
    "conversion_group": "llama",
    "converter_class": "LlamaModel",
    "supported_in_pin": true,
-   "tensor_names_sha256": "c15245c09224f9775173005102a0409cf66df98ace17bdc8b6bc209d3a227745",
+   "tensor_names_sha256": "1234ad04082dec346c4531de1efd3873713a303b4fa042f1c46e9e4a95ff0b41",
    "tensor_evidence": {
     "qkv_bias_examples": [
      "model.layers.0.self_attn.k_proj.bias",
@@ -1372,7 +1396,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": true,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 32000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "yi-1.5-9b": {
    "slug": "yi-1.5-9b",
@@ -1474,7 +1500,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 64000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "internlm2.5-7b": {
    "slug": "internlm2.5-7b",
@@ -1564,7 +1592,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 92544,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "teuken-7b": {
    "slug": "teuken-7b",
@@ -1666,7 +1696,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 250880,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "aya-expanse-8b": {
    "slug": "aya-expanse-8b",
@@ -1791,7 +1823,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 256000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "gemma-4-31b": {
    "slug": "gemma-4-31b",
@@ -1888,7 +1922,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 262144,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "muse-glimmer-1.5-30b": {
    "slug": "muse-glimmer-1.5-30b",
@@ -2038,7 +2074,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 202048,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "alia-40b": {
    "slug": "alia-40b",
@@ -2218,7 +2256,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 256000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "eurollm-22b": {
    "slug": "eurollm-22b",
@@ -2301,6 +2341,8 @@
    },
    "qkv_bias": false,
    "qk_norm": false,
+   "vocab_rows": 128000,
+   "vocab_rows_source": "config vocab_size",
    "tensor_note": "no safetensors tensors (pytorch_model.bin); bias/QK-norm inferred from config/architecture"
   },
   "qwen2.5-72b": {
@@ -2606,7 +2648,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": true,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 152064,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "llama-3.3-70b": {
    "slug": "llama-3.3-70b",
@@ -3017,7 +3061,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 128256,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "mistral-small-3.2-24b": {
    "slug": "mistral-small-3.2-24b",
@@ -3157,7 +3203,9 @@
     "qk_norm_examples": []
    },
    "qkv_bias": false,
-   "qk_norm": false
+   "qk_norm": false,
+   "vocab_rows": 131072,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "gemma-4-26b-a4b": {
    "slug": "gemma-4-26b-a4b",
@@ -3254,7 +3302,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 262144,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   },
   "qwen3.8-27b": {
    "slug": "qwen3.8-27b",
@@ -3446,7 +3496,9 @@
     ]
    },
    "qkv_bias": false,
-   "qk_norm": true
+   "qk_norm": true,
+   "vocab_rows": 248320,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
   }
  }
 }

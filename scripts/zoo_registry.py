@@ -166,6 +166,16 @@ def shard_map(j: dict, ignore: list[str]) -> dict[str, dict]:
     return out
 
 
+def safetensors_header(repo: str, rev: str, fn: str) -> dict:
+    u = f"https://huggingface.co/{repo}/resolve/{rev}/{urllib.parse.quote(fn)}"
+    h = requests.get(u, headers={"Range": "bytes=0-7"}, timeout=60)
+    h.raise_for_status()
+    n = struct.unpack("<Q", h.content)[0]
+    hdr = requests.get(u, headers={"Range": f"bytes=8-{8 + n - 1}"}, timeout=120)
+    hdr.raise_for_status()
+    return json.loads(hdr.content)
+
+
 def tensor_names(repo: str, rev: str, shards: dict[str, dict]) -> list[str]:
     st = sorted(k for k, v in shards.items() if v["format"] == "safetensors")
     if not st:
@@ -177,13 +187,43 @@ def tensor_names(repo: str, rev: str, shards: dict[str, dict]) -> list[str]:
         if wm:
             return sorted(wm)
     fn = next((x for x in st if x == "model.safetensors"), st[0])
-    u = f"https://huggingface.co/{repo}/resolve/{rev}/{urllib.parse.quote(fn)}"
-    h = requests.get(u, headers={"Range": "bytes=0-7"}, timeout=60)
-    h.raise_for_status()
-    n = struct.unpack("<Q", h.content)[0]
-    hdr = requests.get(u, headers={"Range": f"bytes=8-{8 + n - 1}"}, timeout=120)
-    hdr.raise_for_status()
-    return sorted(json.loads(hdr.content).keys())
+    return sorted(k for k in safetensors_header(repo, rev, fn) if k != "__metadata__")
+
+
+def lm_head_rows(repo: str, rev: str, shards: dict[str, dict]) -> int | None:
+    st = sorted(k for k, v in shards.items() if v["format"] == "safetensors")
+    if not st:
+        return None
+    idx = raw_file(repo, rev, "model.safetensors.index.json")
+    priority = ["lm_head.weight", "output.weight", "model.embed_tokens.weight",
+                "model.language_model.embed_tokens.weight", "transformer.output_layer.weight",
+                "language_model.lm_head.weight", "transformer.embedding.word_embeddings.weight"]
+    if idx:
+        wm = json.loads(idx).get("weight_map", {})
+        target = None
+        for k in priority:
+            if k in wm:
+                target = (wm[k], k)
+                break
+        if target is None:
+            for k in sorted(wm):
+                if any(x in k for x in ("lm_head", "output_layer", "embed_tokens", "word_embeddings")):
+                    target = (wm[k], k)
+                    break
+        if target is None:
+            return None
+        hdr = safetensors_header(repo, rev, target[0])
+        sh = hdr.get(target[1], {}).get("shape")
+        return int(sh[0]) if sh else None
+    for fn in st:
+        hdr = safetensors_header(repo, rev, fn)
+        for k in priority:
+            if k in hdr and k != "__metadata__":
+                return int(hdr[k]["shape"][0])
+        for k, v in hdr.items():
+            if k != "__metadata__" and any(x in k for x in ("lm_head", "output_layer", "embed_tokens", "word_embeddings")):
+                return int(v["shape"][0])
+    return None
 
 
 def llama_support(llama_dir: pathlib.Path, hf_arch: str) -> dict:
@@ -391,6 +431,9 @@ def main() -> int:
         rec["tensor_evidence"] = dict(qkv_bias_examples=bias_hits[:4], qk_norm_examples=qk_hits[:4])
         rec["qkv_bias"] = bool(bias_hits) if names else bool(cs.get("attention_bias_config") or False)
         rec["qk_norm"] = bool(qk_hits) if names else bool(cs.get("qk_norm_config") or False)
+        rows = lm_head_rows(repo, rev, shards)
+        rec["vocab_rows"] = rows if rows is not None else cs.get("vocab_size")
+        rec["vocab_rows_source"] = "output/lm_head/embedding tensor shape" if rows is not None else "config vocab_size"
         if not names:
             rec["tensor_note"] = "no safetensors tensors (pytorch_model.bin); bias/QK-norm inferred from config/architecture"
         out_models[sp["slug"]] = rec
