@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading google/gemma-4-12B regime=legacy32 device=cpu device_map=None
+
+[transformers] We set the attention implementation for the sub-config `vision_config` to `tenzo_kv` without finding the associated sub-model. For this reason we could not check if the model supports it. You may encounter undefined behavior.
+[transformers] We set the attention implementation for the sub-config `audio_config` to `tenzo_kv` without finding the associated sub-model. For this reason we could not check if the model supports it. You may encounter undefined behavior.
+[run] gemma-4-12b fp eng: 2 windows (chunk=8)
+  gemma-4-12b fp         eng   2/2 t=213s
+[run] gemma-4-12b fp ukr: 2 windows (chunk=8)
+  gemma-4-12b fp         ukr   2/2 t=465s
+[tenzo.kv] done gemma-4-12b in 623.7s

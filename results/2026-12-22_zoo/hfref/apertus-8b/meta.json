@@ -1,0 +1,43 @@
+{
+ "name": "apertus-8b",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "355c2a0fca2da8e75e33adb6926f638e657776af",
+ "info": {
+  "model": "swiss-ai/Apertus-8B-2509",
+  "revision": "3162c99675aa588097cecd4a24b9aa1f712af477",
+  "model_type": "apertus",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "bos": [
+  1
+ ],
+ "ids": {
+  "eng": {
+   "file": "flores32zoo_apertus-8b_eng.ids",
+   "sha256": "9d4c475d8f9e88c9935aeb9cd12e78871e262014eb4b587985a1f00b239e484e",
+   "windows": 32,
+   "scored_tokens": 6005
+  },
+  "ukr": {
+   "file": "flores32zoo_apertus-8b_ukr.ids",
+   "sha256": "5cbdd7d06d4e48c0eebb4da3948fcf57ec8e2120d767c11a3cfd5b5bd01ef5e9",
+   "windows": 32,
+   "scored_tokens": 10578
+  }
+ },
+ "max_windows": 2,
+ "elapsed_s": 277.2
+}

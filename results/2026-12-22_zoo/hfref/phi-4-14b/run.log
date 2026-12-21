@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading microsoft/phi-4 regime=legacy32 device=cpu device_map=None
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files:  17%|█▋        | 1/6 [02:03<10:18, 123.79s/it]
+Fetching 6 files:  33%|███▎      | 2/6 [02:15<03:50, 57.66s/it] 
+Fetching 6 files: 100%|██████████| 6/6 [02:15<00:00, 22.53s/it]
+
+[run] phi-4-14b fp eng: 2 windows (chunk=8)
+  phi-4-14b fp         eng   2/2 t=289s
+[run] phi-4-14b fp ukr: 2 windows (chunk=8)
+  phi-4-14b fp         ukr   2/2 t=781s
+[tenzo.kv] done phi-4-14b in 937.0s

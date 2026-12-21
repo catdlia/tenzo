@@ -87,6 +87,8 @@ def main() -> int:
         n = 0
         hfdir = out / "hfref" if (out / "hfref").exists() else out / "sim"
         for d in sorted(p for p in hfdir.iterdir() if p.is_dir()):
+            if not ((d / "fp_eng.txt").exists() or (d / "fp_en.txt").exists()):
+                continue
             name = d.name
             dst = RUN / "hfref" / name
             dst.mkdir(parents=True, exist_ok=True)

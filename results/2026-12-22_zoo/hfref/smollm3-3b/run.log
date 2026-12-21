@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading HuggingFaceTB/SmolLM3-3B-Base regime=legacy32 device=cpu device_map=None
+
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]
+Fetching 2 files:  50%|█████     | 1/2 [00:12<00:12, 12.26s/it]
+Fetching 2 files: 100%|██████████| 2/2 [00:35<00:00, 18.65s/it]
+Fetching 2 files: 100%|██████████| 2/2 [00:35<00:00, 17.69s/it]
+
+[run] smollm3-3b fp eng: 2 windows (chunk=8)
+  smollm3-3b fp         eng   2/2 t=30s
+[run] smollm3-3b fp ukr: 2 windows (chunk=8)
+  smollm3-3b fp         ukr   2/2 t=71s
+[tenzo.kv] done smollm3-3b in 127.4s

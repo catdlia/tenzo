@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading swiss-ai/Apertus-8B-2509 regime=legacy32 device=cpu device_map=None
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files:  25%|██▌       | 1/4 [01:17<03:52, 77.35s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:17<00:00, 19.34s/it]
+[transformers] CUDA-fused xIELU not available (No module named 'xielu') – falling back to a Python version.
+For CUDA xIELU (experimental), `pip install git+https://github.com/nickjbrowning/XIELU`
+
+[run] apertus-8b fp eng: 2 windows (chunk=8)
+  apertus-8b fp         eng   2/2 t=83s
+[run] apertus-8b fp ukr: 2 windows (chunk=8)
+  apertus-8b fp         ukr   2/2 t=181s
+[tenzo.kv] done apertus-8b in 277.2s

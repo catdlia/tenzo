@@ -7,6 +7,41 @@
    "elapsed_s": 425.3,
    "done": true,
    "error": null
+  },
+  "apertus-8b": {
+   "dir": "results/2026-12-22_zoo/hfref/apertus-8b",
+   "kernel": "tenzo-zoo-hfref1",
+   "elapsed_s": 280.7,
+   "done": true,
+   "error": null
+  },
+  "gemma-4-12b": {
+   "dir": "results/2026-12-22_zoo/hfref/gemma-4-12b",
+   "kernel": "tenzo-zoo-hfref1",
+   "elapsed_s": 628.0,
+   "done": true,
+   "error": null
+  },
+  "granite-3.3-8b": {
+   "dir": "results/2026-12-22_zoo/hfref/granite-3.3-8b",
+   "kernel": "tenzo-zoo-hfref1",
+   "elapsed_s": 393.2,
+   "done": true,
+   "error": null
+  },
+  "phi-4-14b": {
+   "dir": "results/2026-12-22_zoo/hfref/phi-4-14b",
+   "kernel": "tenzo-zoo-hfref2",
+   "elapsed_s": 941.4,
+   "done": true,
+   "error": null
+  },
+  "smollm3-3b": {
+   "dir": "results/2026-12-22_zoo/hfref/smollm3-3b",
+   "kernel": "tenzo-zoo-hfref2",
+   "elapsed_s": 132.2,
+   "done": true,
+   "error": null
   }
  },
  "kernels": [
@@ -18,6 +53,29 @@
    "gpu_session_hours": 0.0,
    "models": [
     "glm-4-9b"
+   ]
+  },
+  {
+   "slug": "tenzo-zoo-hfref1",
+   "tag": "hfref_hfref1",
+   "commit": "355c2a0fca2da8e75e33adb6926f638e657776af",
+   "elapsed_s": 1353.0,
+   "gpu_session_hours": 0.0,
+   "models": [
+    "apertus-8b",
+    "gemma-4-12b",
+    "granite-3.3-8b"
+   ]
+  },
+  {
+   "slug": "tenzo-zoo-hfref2",
+   "tag": "hfref_hfref2",
+   "commit": "355c2a0fca2da8e75e33adb6926f638e657776af",
+   "elapsed_s": 1229.8,
+   "gpu_session_hours": 0.0,
+   "models": [
+    "phi-4-14b",
+    "smollm3-3b"
    ]
   }
  ]
