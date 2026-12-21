@@ -97,7 +97,7 @@
     "name": "granite-3.3-8b",
     "repo": "ibm-granite/granite-3.3-8b-base",
     "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
-    "bos": 0,
+    "bos": -1,
     "vocab_rows": 49152,
     "gpu": "1",
     "min_free_gb": 38,

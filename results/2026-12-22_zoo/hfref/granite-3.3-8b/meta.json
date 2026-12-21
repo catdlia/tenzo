@@ -1,9 +1,9 @@
 {
- "name": "granite-3.3-8b",
+ "name": "granite-nobos",
  "schemes": [
   "fp"
  ],
- "commit": "272549bc77863997b48b034b935017da66a72b02",
+ "commit": "7c1cf351bd4631c8a2cf3fb41dea75e5ae81b7c2",
  "info": {
   "model": "ibm-granite/granite-3.3-8b-base",
   "revision": "cfb7adb44a974653cbb2ff883653971c54dba578",
@@ -22,22 +22,64 @@
   "tf32": false
  },
  "bos": [
-  0
+  20,
+  55,
+  57,
+  66,
+  71,
+  157,
+  383,
+  828,
+  1011,
+  1318,
+  1331,
+  1465,
+  2272,
+  3472,
+  3582,
+  3966,
+  5125,
+  6067,
+  9757,
+  11275,
+  13164,
+  13273,
+  13759,
+  14251,
+  14849,
+  15197,
+  15320,
+  16176,
+  17046,
+  18454,
+  20205,
+  25387,
+  26291,
+  26555,
+  27832,
+  28225,
+  28611,
+  32713,
+  35904,
+  37505,
+  39616,
+  40382,
+  42624
  ],
  "ids": {
   "eng": {
-   "file": "flores32zoo_granite-3.3-8b_eng.ids",
-   "sha256": "a384699612022d6ebd4ddbde7f7d6547433582df74d39d704c491b54068cf570",
+   "file": "granite_nobos_eng.ids",
+   "sha256": "4d7c2947963af6fb05168d1dbfa833234b0b7fd95f3f940af5eb976609489fa3",
    "windows": 32,
-   "scored_tokens": 7272
+   "scored_tokens": 7240
   },
   "ukr": {
-   "file": "flores32zoo_granite-3.3-8b_ukr.ids",
-   "sha256": "12da9e50038bb09dd3f09c4296bab2547dbe44c9513f50f22b2147c7740b059c",
+   "file": "granite_nobos_ukr.ids",
+   "sha256": "ca40371cea128f17f6ad805459e205373c6b74c8aeeb433eca348660597b8df4",
    "windows": 32,
-   "scored_tokens": 17783
+   "scored_tokens": 17751
   }
  },
  "max_windows": 2,
- "elapsed_s": 373.1
+ "elapsed_s": 294.8
 }

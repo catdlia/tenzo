@@ -2,12 +2,14 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [tenzo.kv] loading ibm-granite/granite-3.3-8b-base regime=legacy32 device=cpu device_map=None
 
 Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
-Fetching 4 files:  25%|██▌       | 1/4 [00:39<01:57, 39.25s/it]
-Fetching 4 files:  50%|█████     | 2/4 [01:21<01:22, 41.26s/it]
-Fetching 4 files: 100%|██████████| 4/4 [01:21<00:00, 20.48s/it]
+Fetching 4 files:  25%|██▌       | 1/4 [00:39<01:58, 39.36s/it]
+Fetching 4 files:  50%|█████     | 2/4 [01:19<01:19, 39.88s/it]
+Fetching 4 files:  75%|███████▌  | 3/4 [01:19<00:21, 21.75s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:19<00:00, 13.24s/it]
+Fetching 4 files: 100%|██████████| 4/4 [01:19<00:00, 19.99s/it]
 
-[run] granite-3.3-8b fp eng: 2 windows (chunk=8)
-  granite-3.3-8b fp         eng   2/2 t=92s
-[run] granite-3.3-8b fp ukr: 2 windows (chunk=8)
-  granite-3.3-8b fp         ukr   2/2 t=272s
-[tenzo.kv] done granite-3.3-8b in 373.1s
+[run] granite-nobos fp eng: 2 windows (chunk=8)
+  granite-nobos fp         eng   2/2 t=74s
+[run] granite-nobos fp ukr: 2 windows (chunk=8)
+  granite-nobos fp         ukr   2/2 t=199s
+[tenzo.kv] done granite-nobos in 294.8s
