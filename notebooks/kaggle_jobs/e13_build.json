@@ -1,0 +1,12 @@
+{
+ "slug": "tenzo-e13-build",
+ "timeout_s": 10800,
+ "gpu": true,
+ "template": "notebooks/kaggle_e13_build.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf"
+ }
+}

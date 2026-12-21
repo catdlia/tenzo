@@ -1,0 +1,835 @@
+{
+ "plan_commit": "142bf18d18b323d0229a8af8cd1a6d3db34c7b92",
+ "a1_commit": "5763b847d2aeb3d90033a8feb567ebaeaec4ead2",
+ "ids_commit": "d153fadba870b996e3ff08e11126c1ef699c4ef1",
+ "models": {
+  "qwen2.5-1.5b": {
+   "slug": "qwen2.5-1.5b",
+   "hf_repo": "Qwen/Qwen2.5-1.5B",
+   "sets": "GS",
+   "tokenizer_group": "qwen",
+   "bos": 151643,
+   "bos_variant": "151643",
+   "vocab_rows": 151936,
+   "n_layer": 28,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "params": 1543714304,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_qwen_eng.ids",
+    "deu_Latn": "flores32e13_qwen_deu.ids",
+    "ukr_Cyrl": "flores32e13_qwen_ukr.ids",
+    "bul_Cyrl": "flores32e13_qwen_bul.ids",
+    "pol_Latn": "flores32e13_qwen_pol.ids",
+    "ces_Latn": "flores32e13_qwen_ces.ids",
+    "tur_Latn": "flores32e13_qwen_tur.ids",
+    "ell_Grek": "flores32e13_qwen_ell.ids",
+    "fra_Latn": "flores32e13_qwen_fra.ids",
+    "kaz_Cyrl": "flores32e13_qwen_kaz.ids",
+    "fin_Latn": "flores32e13_qwen_fin.ids",
+    "kat_Geor": "flores32e13_qwen_kat.ids",
+    "arb_Arab": "flores32e13_qwen_arb.ids",
+    "hin_Deva": "flores32e13_qwen_hin.ids",
+    "zho_Hans": "flores32e13_qwen_zho.ids",
+    "jpn_Jpan": "flores32e13_qwen_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 1280,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 1280,
+    "arb_Arab": 512,
+    "hin_Deva": 1024,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 3087467144,
+     "sha256": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "qwen3-1.7b-base": {
+   "slug": "qwen3-1.7b-base",
+   "hf_repo": "Qwen/Qwen3-1.7B-Base",
+   "sets": "GS",
+   "tokenizer_group": "qwen",
+   "bos": null,
+   "bos_variant": "nobos",
+   "vocab_rows": 151936,
+   "n_layer": 28,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 1720574976,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_qwen_nobos_eng.ids",
+    "deu_Latn": "flores32e13_qwen_nobos_deu.ids",
+    "ukr_Cyrl": "flores32e13_qwen_nobos_ukr.ids",
+    "bul_Cyrl": "flores32e13_qwen_nobos_bul.ids",
+    "pol_Latn": "flores32e13_qwen_nobos_pol.ids",
+    "ces_Latn": "flores32e13_qwen_nobos_ces.ids",
+    "tur_Latn": "flores32e13_qwen_nobos_tur.ids",
+    "ell_Grek": "flores32e13_qwen_nobos_ell.ids",
+    "fra_Latn": "flores32e13_qwen_nobos_fra.ids",
+    "kaz_Cyrl": "flores32e13_qwen_nobos_kaz.ids",
+    "fin_Latn": "flores32e13_qwen_nobos_fin.ids",
+    "kat_Geor": "flores32e13_qwen_nobos_kat.ids",
+    "arb_Arab": "flores32e13_qwen_nobos_arb.ids",
+    "hin_Deva": "flores32e13_qwen_nobos_hin.ids",
+    "zho_Hans": "flores32e13_qwen_nobos_zho.ids",
+    "jpn_Jpan": "flores32e13_qwen_nobos_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 1280,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 1280,
+    "arb_Arab": 512,
+    "hin_Deva": 1024,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 3441185608,
+     "sha256": "6df85b39330e5a425ee36253d0f894e4387e4f0a15b9c53cb467d668e6b3a841"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "llama-3.2-3b": {
+   "slug": "llama-3.2-3b",
+   "hf_repo": "unsloth/Llama-3.2-3B",
+   "sets": "GS",
+   "tokenizer_group": "llama3",
+   "bos": 128000,
+   "bos_variant": "128000",
+   "vocab_rows": 128256,
+   "n_layer": 28,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 3212749824,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_llama3_eng.ids",
+    "deu_Latn": "flores32e13_llama3_deu.ids",
+    "ukr_Cyrl": "flores32e13_llama3_ukr.ids",
+    "bul_Cyrl": "flores32e13_llama3_bul.ids",
+    "pol_Latn": "flores32e13_llama3_pol.ids",
+    "ces_Latn": "flores32e13_llama3_ces.ids",
+    "tur_Latn": "flores32e13_llama3_tur.ids",
+    "ell_Grek": "flores32e13_llama3_ell.ids",
+    "fra_Latn": "flores32e13_llama3_fra.ids",
+    "kaz_Cyrl": "flores32e13_llama3_kaz.ids",
+    "fin_Latn": "flores32e13_llama3_fin.ids",
+    "kat_Geor": "flores32e13_llama3_kat.ids",
+    "arb_Arab": "flores32e13_llama3_arb.ids",
+    "hin_Deva": "flores32e13_llama3_hin.ids",
+    "zho_Hans": "flores32e13_llama3_zho.ids",
+    "jpn_Jpan": "flores32e13_llama3_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 2304,
+    "arb_Arab": 512,
+    "hin_Deva": 768,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+   "gated": false,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "size": 4965799096,
+     "sha256": "584d8d3e3f82f7964955174dfe5e3b1cf117a9d859f022cfdf7fcb884856e002"
+    },
+    "model-00002-of-00002.safetensors": {
+     "size": 1459729952,
+     "sha256": "4719a04514ec2f060240711b7c33ab21187cac730ecaba3040b7a0fd95a9cefb"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "gemma-3-4b-pt": {
+   "slug": "gemma-3-4b-pt",
+   "hf_repo": "unsloth/gemma-3-4b-pt",
+   "sets": "GS",
+   "tokenizer_group": "gemma3",
+   "bos": 2,
+   "bos_variant": "2",
+   "vocab_rows": 262208,
+   "n_layer": 34,
+   "n_kv_head": 4,
+   "head_dim": 256,
+   "params": 3880263168,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_gemma3_eng.ids",
+    "deu_Latn": "flores32e13_gemma3_deu.ids",
+    "ukr_Cyrl": "flores32e13_gemma3_ukr.ids",
+    "bul_Cyrl": "flores32e13_gemma3_bul.ids",
+    "pol_Latn": "flores32e13_gemma3_pol.ids",
+    "ces_Latn": "flores32e13_gemma3_ces.ids",
+    "tur_Latn": "flores32e13_gemma3_tur.ids",
+    "ell_Grek": "flores32e13_gemma3_ell.ids",
+    "fra_Latn": "flores32e13_gemma3_fra.ids",
+    "kaz_Cyrl": "flores32e13_gemma3_kaz.ids",
+    "fin_Latn": "flores32e13_gemma3_fin.ids",
+    "kat_Geor": "flores32e13_gemma3_kat.ids",
+    "arb_Arab": "flores32e13_gemma3_arb.ids",
+    "hin_Deva": "flores32e13_gemma3_hin.ids",
+    "zho_Hans": "flores32e13_gemma3_zho.ids",
+    "jpn_Jpan": "flores32e13_gemma3_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 512,
+    "fin_Latn": 512,
+    "kat_Geor": 512,
+    "arb_Arab": 512,
+    "hin_Deva": 512,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+   "gated": false,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "size": 4961251752,
+     "sha256": "8f5b423a203c41b5655b2e1b4c58be262cb0e403048c8116e100bdac91318320"
+    },
+    "model-00002-of-00002.safetensors": {
+     "size": 3639026128,
+     "sha256": "d3d22b1ab51a03678f95f7d5e60f703a50e6554e4c731c884fc0fbf05e6e3f47"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "eurollm-1.7b": {
+   "slug": "eurollm-1.7b",
+   "hf_repo": "utter-project/EuroLLM-1.7B",
+   "sets": "GS",
+   "tokenizer_group": "eurollm",
+   "bos": 1,
+   "bos_variant": "1",
+   "vocab_rows": 128000,
+   "n_layer": 24,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 1656850432,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_eurollm_eng.ids",
+    "deu_Latn": "flores32e13_eurollm_deu.ids",
+    "ukr_Cyrl": "flores32e13_eurollm_ukr.ids",
+    "bul_Cyrl": "flores32e13_eurollm_bul.ids",
+    "pol_Latn": "flores32e13_eurollm_pol.ids",
+    "ces_Latn": "flores32e13_eurollm_ces.ids",
+    "tur_Latn": "flores32e13_eurollm_tur.ids",
+    "ell_Grek": "flores32e13_eurollm_ell.ids",
+    "fra_Latn": "flores32e13_eurollm_fra.ids",
+    "kaz_Cyrl": "flores32e13_eurollm_kaz.ids",
+    "fin_Latn": "flores32e13_eurollm_fin.ids",
+    "kat_Geor": "flores32e13_eurollm_kat.ids",
+    "arb_Arab": "flores32e13_eurollm_arb.ids",
+    "hin_Deva": "flores32e13_eurollm_hin.ids",
+    "zho_Hans": "flores32e13_eurollm_zho.ids",
+    "jpn_Jpan": "flores32e13_eurollm_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 512,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 1280,
+    "arb_Arab": 512,
+    "hin_Deva": 512,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+   "gated": "auto",
+   "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+   "local_sha256": {
+    "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+   },
+   "shards": {
+    "pytorch_model.bin": {
+     "size": 3313771830,
+     "sha256": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    }
+   },
+   "source": "local T53 copy (private Kaggle dataset), sha256 matches HF API LFS hash"
+  },
+  "llama-3.1-8b": {
+   "slug": "llama-3.1-8b",
+   "hf_repo": "unsloth/Meta-Llama-3.1-8B",
+   "sets": "GS",
+   "tokenizer_group": "llama3",
+   "bos": 128000,
+   "bos_variant": "128000",
+   "vocab_rows": 128256,
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 8030261248,
+   "ppl_en_bounds": [
+    2.0,
+    50.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_llama3_eng.ids",
+    "deu_Latn": "flores32e13_llama3_deu.ids",
+    "ukr_Cyrl": "flores32e13_llama3_ukr.ids",
+    "bul_Cyrl": "flores32e13_llama3_bul.ids",
+    "pol_Latn": "flores32e13_llama3_pol.ids",
+    "ces_Latn": "flores32e13_llama3_ces.ids",
+    "tur_Latn": "flores32e13_llama3_tur.ids",
+    "ell_Grek": "flores32e13_llama3_ell.ids",
+    "fra_Latn": "flores32e13_llama3_fra.ids",
+    "kaz_Cyrl": "flores32e13_llama3_kaz.ids",
+    "fin_Latn": "flores32e13_llama3_fin.ids",
+    "kat_Geor": "flores32e13_llama3_kat.ids",
+    "arb_Arab": "flores32e13_llama3_arb.ids",
+    "hin_Deva": "flores32e13_llama3_hin.ids",
+    "zho_Hans": "flores32e13_llama3_zho.ids",
+    "jpn_Jpan": "flores32e13_llama3_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 2304,
+    "arb_Arab": 512,
+    "hin_Deva": 768,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+   "gated": false,
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "size": 4976698672,
+     "sha256": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "size": 4999802720,
+     "sha256": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0"
+    },
+    "model-00003-of-00004.safetensors": {
+     "size": 4915916176,
+     "sha256": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383"
+    },
+    "model-00004-of-00004.safetensors": {
+     "size": 1168138808,
+     "sha256": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "qwen3-0.6b-base": {
+   "slug": "qwen3-0.6b-base",
+   "hf_repo": "Qwen/Qwen3-0.6B-Base",
+   "sets": "S",
+   "tokenizer_group": "qwen",
+   "bos": null,
+   "bos_variant": "nobos",
+   "vocab_rows": 151936,
+   "n_layer": 28,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 596049920,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_qwen_nobos_eng.ids",
+    "deu_Latn": "flores32e13_qwen_nobos_deu.ids",
+    "ukr_Cyrl": "flores32e13_qwen_nobos_ukr.ids",
+    "bul_Cyrl": "flores32e13_qwen_nobos_bul.ids",
+    "pol_Latn": "flores32e13_qwen_nobos_pol.ids",
+    "ces_Latn": "flores32e13_qwen_nobos_ces.ids",
+    "tur_Latn": "flores32e13_qwen_nobos_tur.ids",
+    "ell_Grek": "flores32e13_qwen_nobos_ell.ids",
+    "fra_Latn": "flores32e13_qwen_nobos_fra.ids",
+    "kaz_Cyrl": "flores32e13_qwen_nobos_kaz.ids",
+    "fin_Latn": "flores32e13_qwen_nobos_fin.ids",
+    "kat_Geor": "flores32e13_qwen_nobos_kat.ids",
+    "arb_Arab": "flores32e13_qwen_nobos_arb.ids",
+    "hin_Deva": "flores32e13_qwen_nobos_hin.ids",
+    "zho_Hans": "flores32e13_qwen_nobos_zho.ids",
+    "jpn_Jpan": "flores32e13_qwen_nobos_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 1280,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 1280,
+    "arb_Arab": 512,
+    "hin_Deva": 1024,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 1192135096,
+     "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "qwen3-4b-base": {
+   "slug": "qwen3-4b-base",
+   "hf_repo": "Qwen/Qwen3-4B-Base",
+   "sets": "S",
+   "tokenizer_group": "qwen",
+   "bos": null,
+   "bos_variant": "nobos",
+   "vocab_rows": 151936,
+   "n_layer": 36,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "params": 4022468096,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_qwen_nobos_eng.ids",
+    "deu_Latn": "flores32e13_qwen_nobos_deu.ids",
+    "ukr_Cyrl": "flores32e13_qwen_nobos_ukr.ids",
+    "bul_Cyrl": "flores32e13_qwen_nobos_bul.ids",
+    "pol_Latn": "flores32e13_qwen_nobos_pol.ids",
+    "ces_Latn": "flores32e13_qwen_nobos_ces.ids",
+    "tur_Latn": "flores32e13_qwen_nobos_tur.ids",
+    "ell_Grek": "flores32e13_qwen_nobos_ell.ids",
+    "fra_Latn": "flores32e13_qwen_nobos_fra.ids",
+    "kaz_Cyrl": "flores32e13_qwen_nobos_kaz.ids",
+    "fin_Latn": "flores32e13_qwen_nobos_fin.ids",
+    "kat_Geor": "flores32e13_qwen_nobos_kat.ids",
+    "arb_Arab": "flores32e13_qwen_nobos_arb.ids",
+    "hin_Deva": "flores32e13_qwen_nobos_hin.ids",
+    "zho_Hans": "flores32e13_qwen_nobos_zho.ids",
+    "jpn_Jpan": "flores32e13_qwen_nobos_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 1280,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 1280,
+    "arb_Arab": 512,
+    "hin_Deva": 1024,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+   "gated": false,
+   "shards": {
+    "model-00001-of-00003.safetensors": {
+     "size": 3957900840,
+     "sha256": "4c807e2503d68ae373d508689d00a41f4b33f33c2536da97ab81a20caddc1241"
+    },
+    "model-00002-of-00003.safetensors": {
+     "size": 3987450520,
+     "sha256": "f4707585548b2fc75a6b1d732e8465c62040a8699903c32850781beeb9b27826"
+    },
+    "model-00003-of-00003.safetensors": {
+     "size": 99630640,
+     "sha256": "c7b1aa8fb672de2e00423c99876926022e50b18d4f0d140670788510a27f9965"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "llama-3.2-1b": {
+   "slug": "llama-3.2-1b",
+   "hf_repo": "unsloth/Llama-3.2-1B",
+   "sets": "S",
+   "tokenizer_group": "llama3",
+   "bos": 128000,
+   "bos_variant": "128000",
+   "vocab_rows": 128256,
+   "n_layer": 16,
+   "n_kv_head": 8,
+   "head_dim": 64,
+   "params": 1235814400,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_llama3_eng.ids",
+    "deu_Latn": "flores32e13_llama3_deu.ids",
+    "ukr_Cyrl": "flores32e13_llama3_ukr.ids",
+    "bul_Cyrl": "flores32e13_llama3_bul.ids",
+    "pol_Latn": "flores32e13_llama3_pol.ids",
+    "ces_Latn": "flores32e13_llama3_ces.ids",
+    "tur_Latn": "flores32e13_llama3_tur.ids",
+    "ell_Grek": "flores32e13_llama3_ell.ids",
+    "fra_Latn": "flores32e13_llama3_fra.ids",
+    "kaz_Cyrl": "flores32e13_llama3_kaz.ids",
+    "fin_Latn": "flores32e13_llama3_fin.ids",
+    "kat_Geor": "flores32e13_llama3_kat.ids",
+    "arb_Arab": "flores32e13_llama3_arb.ids",
+    "hin_Deva": "flores32e13_llama3_hin.ids",
+    "zho_Hans": "flores32e13_llama3_zho.ids",
+    "jpn_Jpan": "flores32e13_llama3_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 768,
+    "fin_Latn": 512,
+    "kat_Geor": 2304,
+    "arb_Arab": 512,
+    "hin_Deva": 768,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "9535bd9b1d1dea6acafbdc4813b728796aeb28da",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 2471645608,
+     "sha256": "68a2e4be76fa709455a60272fba8e512c02d81c46e6c671cc9449e374fd6809a"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "gemma-3-1b-pt": {
+   "slug": "gemma-3-1b-pt",
+   "hf_repo": "unsloth/gemma-3-1b-pt",
+   "sets": "S",
+   "tokenizer_group": "gemma3",
+   "bos": 2,
+   "bos_variant": "2",
+   "vocab_rows": 262144,
+   "n_layer": 26,
+   "n_kv_head": 1,
+   "head_dim": 256,
+   "params": 999885952,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_gemma3_eng.ids",
+    "deu_Latn": "flores32e13_gemma3_deu.ids",
+    "ukr_Cyrl": "flores32e13_gemma3_ukr.ids",
+    "bul_Cyrl": "flores32e13_gemma3_bul.ids",
+    "pol_Latn": "flores32e13_gemma3_pol.ids",
+    "ces_Latn": "flores32e13_gemma3_ces.ids",
+    "tur_Latn": "flores32e13_gemma3_tur.ids",
+    "ell_Grek": "flores32e13_gemma3_ell.ids",
+    "fra_Latn": "flores32e13_gemma3_fra.ids",
+    "kaz_Cyrl": "flores32e13_gemma3_kaz.ids",
+    "fin_Latn": "flores32e13_gemma3_fin.ids",
+    "kat_Geor": "flores32e13_gemma3_kat.ids",
+    "arb_Arab": "flores32e13_gemma3_arb.ids",
+    "hin_Deva": "flores32e13_gemma3_hin.ids",
+    "zho_Hans": "flores32e13_gemma3_zho.ids",
+    "jpn_Jpan": "flores32e13_gemma3_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 512,
+    "bul_Cyrl": 512,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 512,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 512,
+    "fin_Latn": 512,
+    "kat_Geor": 512,
+    "arb_Arab": 512,
+    "hin_Deva": 512,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "34a98bf3eaecc08c699516f625eb5e56e4c5d99d",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 1999811208,
+     "sha256": "ee5250f6eb1aa7cfb729dfd4dc8d9964fd772324776c6d00bf2bc674c069cb27"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "olmo-2-0425-1b": {
+   "slug": "olmo-2-0425-1b",
+   "hf_repo": "allenai/OLMo-2-0425-1B",
+   "sets": "S",
+   "tokenizer_group": "olmo2",
+   "bos": 100257,
+   "bos_variant": "100257",
+   "vocab_rows": 100352,
+   "n_layer": 16,
+   "n_kv_head": 16,
+   "head_dim": 128,
+   "params": 1484916736,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_olmo2_eng.ids",
+    "deu_Latn": "flores32e13_olmo2_deu.ids",
+    "ukr_Cyrl": "flores32e13_olmo2_ukr.ids",
+    "bul_Cyrl": "flores32e13_olmo2_bul.ids",
+    "pol_Latn": "flores32e13_olmo2_pol.ids",
+    "ces_Latn": "flores32e13_olmo2_ces.ids",
+    "tur_Latn": "flores32e13_olmo2_tur.ids",
+    "ell_Grek": "flores32e13_olmo2_ell.ids",
+    "fra_Latn": "flores32e13_olmo2_fra.ids",
+    "kaz_Cyrl": "flores32e13_olmo2_kaz.ids",
+    "fin_Latn": "flores32e13_olmo2_fin.ids",
+    "kat_Geor": "flores32e13_olmo2_kat.ids",
+    "arb_Arab": "flores32e13_olmo2_arb.ids",
+    "hin_Deva": "flores32e13_olmo2_hin.ids",
+    "zho_Hans": "flores32e13_olmo2_zho.ids",
+    "jpn_Jpan": "flores32e13_olmo2_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 768,
+    "bul_Cyrl": 768,
+    "pol_Latn": 512,
+    "ces_Latn": 512,
+    "tur_Latn": 512,
+    "ell_Grek": 1280,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 1024,
+    "fin_Latn": 512,
+    "kat_Geor": 2304,
+    "arb_Arab": 768,
+    "hin_Deva": 1024,
+    "zho_Hans": 512,
+    "jpn_Jpan": 512
+   },
+   "hf_revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+   "gated": false,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "size": 4983360992,
+     "sha256": "c52e4ac8bf4867e698d908f9e8c2b84aa891b91dff066d46bf2a7cf453ad77fb"
+    },
+    "model-00002-of-00002.safetensors": {
+     "size": 956326560,
+     "sha256": "5f80762572fe28aca49b01b98895d96ca529b9792fc10925a977a161ad768d30"
+    }
+   },
+   "source": "HF Hub"
+  },
+  "smollm2-1.7b": {
+   "slug": "smollm2-1.7b",
+   "hf_repo": "HuggingFaceTB/SmolLM2-1.7B",
+   "sets": "S",
+   "tokenizer_group": "smollm2",
+   "bos": 0,
+   "bos_variant": "0",
+   "vocab_rows": 49152,
+   "n_layer": 24,
+   "n_kv_head": 32,
+   "head_dim": 64,
+   "params": 1711376384,
+   "ppl_en_bounds": [
+    3.0,
+    150.0
+   ],
+   "ppl_uk_bounds": [
+    2.0,
+    500.0
+   ],
+   "ids_files": {
+    "eng_Latn": "flores32e13_smollm2_eng.ids",
+    "deu_Latn": "flores32e13_smollm2_deu.ids",
+    "ukr_Cyrl": "flores32e13_smollm2_ukr.ids",
+    "bul_Cyrl": "flores32e13_smollm2_bul.ids",
+    "pol_Latn": "flores32e13_smollm2_pol.ids",
+    "ces_Latn": "flores32e13_smollm2_ces.ids",
+    "tur_Latn": "flores32e13_smollm2_tur.ids",
+    "ell_Grek": "flores32e13_smollm2_ell.ids",
+    "fra_Latn": "flores32e13_smollm2_fra.ids",
+    "kaz_Cyrl": "flores32e13_smollm2_kaz.ids",
+    "fin_Latn": "flores32e13_smollm2_fin.ids",
+    "kat_Geor": "flores32e13_smollm2_kat.ids",
+    "arb_Arab": "flores32e13_smollm2_arb.ids",
+    "hin_Deva": "flores32e13_smollm2_hin.ids",
+    "zho_Hans": "flores32e13_smollm2_zho.ids",
+    "jpn_Jpan": "flores32e13_smollm2_jpn.ids"
+   },
+   "n_ctx": {
+    "eng_Latn": 256,
+    "deu_Latn": 512,
+    "ukr_Cyrl": 1024,
+    "bul_Cyrl": 1024,
+    "pol_Latn": 768,
+    "ces_Latn": 768,
+    "tur_Latn": 768,
+    "ell_Grek": 1024,
+    "fra_Latn": 512,
+    "kaz_Cyrl": 1024,
+    "fin_Latn": 512,
+    "kat_Geor": 2304,
+    "arb_Arab": 1024,
+    "hin_Deva": 1280,
+    "zho_Hans": 768,
+    "jpn_Jpan": 1024
+   },
+   "hf_revision": "effd688a12921b4cc83e3312b6feb579f70f9c71",
+   "gated": false,
+   "shards": {
+    "model.safetensors": {
+     "size": 3422777952,
+     "sha256": "1193528982f4ac0c0b707ce36fd7dc03a0ef6f3e1a432deb886dce2e90c300c0"
+    }
+   },
+   "source": "HF Hub"
+  }
+ }
+}

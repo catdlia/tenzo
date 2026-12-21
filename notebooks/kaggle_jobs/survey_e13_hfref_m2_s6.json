@@ -1,0 +1,103 @@
+{
+ "slug": "tenzo-survey-e13-hfref-m2_s6",
+ "timeout_s": 18000,
+ "gpu": false,
+ "template": "notebooks/kaggle_e13_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "transformers": "5.14.1",
+  "models": [
+   {
+    "name": "qwen3-0.6b-base",
+    "repo": "Qwen/Qwen3-0.6B-Base",
+    "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_ukr.ids"
+    }
+   },
+   {
+    "name": "qwen3-4b-base",
+    "repo": "Qwen/Qwen3-4B-Base",
+    "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_ukr.ids"
+    }
+   },
+   {
+    "name": "llama-3.2-1b",
+    "repo": "unsloth/Llama-3.2-1B",
+    "revision": "9535bd9b1d1dea6acafbdc4813b728796aeb28da",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids"
+    }
+   },
+   {
+    "name": "gemma-3-1b-pt",
+    "repo": "unsloth/gemma-3-1b-pt",
+    "revision": "34a98bf3eaecc08c699516f625eb5e56e4c5d99d",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids"
+    }
+   },
+   {
+    "name": "olmo-2-0425-1b",
+    "repo": "allenai/OLMo-2-0425-1B",
+    "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+    "dtype": "fp32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_olmo2_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_olmo2_ukr.ids"
+    }
+   },
+   {
+    "name": "smollm2-1.7b",
+    "repo": "HuggingFaceTB/SmolLM2-1.7B",
+    "revision": "effd688a12921b4cc83e3312b6feb579f70f9c71",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_smollm2_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_smollm2_ukr.ids"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "slug": "tenzo-survey-e13-hfref-m1_g6",
+ "timeout_s": 18000,
+ "gpu": false,
+ "template": "notebooks/kaggle_e13_hfref.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "transformers": "5.14.1",
+  "models": [
+   {
+    "name": "qwen2.5-1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_ukr.ids"
+    }
+   },
+   {
+    "name": "qwen3-1.7b-base",
+    "repo": "Qwen/Qwen3-1.7B-Base",
+    "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_qwen_nobos_ukr.ids"
+    }
+   },
+   {
+    "name": "llama-3.2-3b",
+    "repo": "unsloth/Llama-3.2-3B",
+    "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids"
+    }
+   },
+   {
+    "name": "gemma-3-4b-pt",
+    "repo": "unsloth/gemma-3-4b-pt",
+    "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids"
+    }
+   },
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_eurollm_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_eurollm_ukr.ids"
+    },
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_sha256": {
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    }
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "ids": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_llama3_eng.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_llama3_ukr.ids"
+    }
+   }
+  ]
+ }
+}
