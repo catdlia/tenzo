@@ -1,6 +1,6 @@
 wq granite-3.3-2b
 wq phi-4-mini
-fix 4d2ca4e5fabed54910891ffc856f4795cf0deb37 qwen3-1.7b 18000
+fix 26ed020dec53080e115be5ab3ad073204ced16d0 qwen3-1.7b 18000
 wq gemma-2-2b-it
 wq falcon3-3b
 wq salamandra-2b

@@ -1,7 +1,7 @@
 nvidia-smi --query-gpu=name --format=csv,noheader | grep -qE 'L4|T4' || compat
 trio mistral-7b
 trio bielik-7b
-fix 4d2ca4e5fabed54910891ffc856f4795cf0deb37 qwen3-1.7b 12600
+fix 26ed020dec53080e115be5ab3ad073204ced16d0 qwen3-1.7b 12600
 wq granite-3.3-2b
 wq phi-4-mini
 trio leolm-7b
