@@ -115,9 +115,27 @@
   "present": true
  },
  "phi-4-14b": {
-  "v1": null,
-  "v2lite": "missing",
-  "present": false
+  "v1": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "v1_present": true,
+  "v2lite": "fail",
+  "v2_checks": {
+   "v1_en_uk": true,
+   "a_ppl": false,
+   "b_determinism": false,
+   "c_logs": false,
+   "d_gguf": true,
+   "e_hf_ref": false
+  },
+  "present": true
  },
  "smollm3-3b": {
   "v1": {
@@ -212,9 +230,27 @@
   "present": true
  },
  "qwen2-1.5b": {
-  "v1": null,
-  "v2lite": "missing",
-  "present": false
+  "v1": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "v1_present": true,
+  "v2lite": "pass",
+  "v2_checks": {
+   "v1_en_uk": true,
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  },
+  "present": true
  },
  "qwen2-7b": {
   "v1": null,

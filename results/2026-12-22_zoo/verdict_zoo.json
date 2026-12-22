@@ -55,6 +55,7 @@
    "granite-3.3-8b",
    "ministral-3-8b",
    "prelude-9b",
+   "qwen2-1.5b",
    "salamandra-7b",
    "smollm3-3b"
   ],
@@ -102,11 +103,19 @@
      "rel_EN": 20.24597104579382,
      "rel_EN_lo": 18.36575384633024,
      "rel_EN_hi": 22.236160323744087
+    },
+    {
+     "model": "qwen2-1.5b",
+     "family": "Qwen",
+     "role": "targeted",
+     "rel_EN": 167.59611951526435,
+     "rel_EN_lo": 156.74076641599444,
+     "rel_EN_hi": 178.4446706613258
     }
    ],
    "prediction": {
-    "qwen2_1.5b_measured": false,
-    "qwen2_1.5b_collapses": null,
+    "qwen2_1.5b_measured": true,
+    "qwen2_1.5b_collapses": true,
     "base_collapse_models": [
      "apertus-8b"
     ],
@@ -266,9 +275,27 @@
    "present": true
   },
   "phi-4-14b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "fail",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": false,
+    "b_determinism": false,
+    "c_logs": false,
+    "d_gguf": true,
+    "e_hf_ref": false
+   },
+   "present": true
   },
   "smollm3-3b": {
    "v1": {
@@ -363,9 +390,27 @@
    "present": true
   },
   "qwen2-1.5b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   },
   "qwen2-7b": {
    "v1": null,
@@ -378,5 +423,5 @@
    "present": false
   }
  },
- "n_rows": 792
+ "n_rows": 880
 }

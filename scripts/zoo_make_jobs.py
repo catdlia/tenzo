@@ -87,6 +87,10 @@ def main() -> int:
     # Gemma 4 12B re-run alone after fixing the multi-cache rotation log gate in pair4
     write("zoo_gemma4.json", job("tenzo-zoo-gemma4", [model_entry("gemma-4-12b", "0")],
                                  timeout_s=28800, parallel=False))
+    # Phi-4 14B re-run alone over both T4s (split_mode=layer): n_ctx 768 OOMs on one T4
+    phi = model_entry("phi-4-14b", "0,1")
+    phi["split_mode"] = "layer"
+    write("zoo_phi4.json", job("tenzo-zoo-phi4", [phi], timeout_s=28800, parallel=False))
     return 0
 
 

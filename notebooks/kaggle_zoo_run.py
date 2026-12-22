@@ -447,6 +447,7 @@ def run_job(job):
             res["stopped"] = "V1 failed for EN; no R possible"
             return
         rot_supported = bool(job.get("rotation_supported", True))
+        split_mode = str(job.get("split_mode", "none"))
         base_env = dict(ENVLIB, CUDA_VISIBLE_DEVICES=gpu_spec)
         base_env.pop("LLAMA_ATTN_ROT_DISABLE", None)
         root = f"{OUT}/scores/{name}.cuda.{wl}"
@@ -472,13 +473,13 @@ def run_job(job):
                 ids_abs = {lg["lang"]: f"{SRC}/{lg['ids']}" for lg in bl}
                 # f16/f16 base (rotation not applicable; env without rot disable)
                 t1 = time.time()
-                gate_na = score_call(gguf, name, wtype, "cuda", f"{root}/na", ids_abs, ["f16/f16"], 999, 2, "none",
+                gate_na = score_call(gguf, name, wtype, "cuda", f"{root}/na", ids_abs, ["f16/f16"], 999, 2, split_mode,
                                      base_env, f"{logs}/{tname}_na_{nc}.log", rot="na", rot_supported=rot_supported)
                 res["tasks"][tname]["calls"][f"na_{nc}"] = gate_na
                 res["tasks"][tname]["invocations"][f"na_{nc}"] = round(time.time() - t1, 1)
                 # rotation on, quantized grid
                 t1 = time.time()
-                gate_on = score_call(gguf, name, wtype, "cuda", f"{root}/on", ids_abs, quant_kv, 999, 2, "none",
+                gate_on = score_call(gguf, name, wtype, "cuda", f"{root}/on", ids_abs, quant_kv, 999, 2, split_mode,
                                      base_env, f"{logs}/{tname}_on_{nc}.log", rot="on", rot_supported=rot_supported)
                 res["tasks"][tname]["calls"][f"on_{nc}"] = gate_on
                 res["tasks"][tname]["invocations"][f"on_{nc}"] = round(time.time() - t1, 1)
@@ -486,7 +487,7 @@ def run_job(job):
                 t1 = time.time()
                 env_off = dict(base_env, LLAMA_ATTN_ROT_DISABLE="1")
                 gate_off = score_call(gguf, name, wtype, "cuda", f"{root}/off", ids_abs, quant_kv + ["f16/f16"], 999, 2,
-                                      "none", env_off, f"{logs}/{tname}_off_{nc}.log", rot="off", rot_supported=rot_supported)
+                                      split_mode, env_off, f"{logs}/{tname}_off_{nc}.log", rot="off", rot_supported=rot_supported)
                 res["tasks"][tname]["calls"][f"off_{nc}"] = gate_off
                 res["tasks"][tname]["invocations"][f"off_{nc}"] = round(time.time() - t1, 1)
                 ident = compare_base_identity(f"{root}/na", f"{root}/off", sorted(ids_abs))
@@ -504,7 +505,7 @@ def run_job(job):
                 continue
             lg = found[0]
             t1 = time.time()
-            gate_det = score_call(gguf, name, wtype, "cuda", f"{root}/det", {lang_code: f"{SRC}/{lg['ids']}"}, ["f16/f16"], 999, 2, "none",
+            gate_det = score_call(gguf, name, wtype, "cuda", f"{root}/det", {lang_code: f"{SRC}/{lg['ids']}"}, ["f16/f16"], 999, 2, split_mode,
                                   base_env, f"{logs}/det_{lang_code}.log", max_windows=2, rot="na", rot_supported=rot_supported)
             det_entries[lang_code] = {"n_ctx": int(lg["n_ctx"]), "elapsed_s": round(time.time() - t1, 1), "gate": gate_det}
         res["det"] = det_entries
@@ -517,7 +518,7 @@ def run_job(job):
             t1 = time.time()
             gate_nc = score_call(gguf, name, wtype, "cuda", f"{root}/nctx_check",
                                  {ncc["base_lang"]: f"{SRC}/{base_lg['ids']}", ncc["other_lang"]: f"{SRC}/{other_lg['ids']}"},
-                                 ["f16/f16"], 999, 2, "none", base_env, f"{logs}/nctx_check.log", rot="na", rot_supported=rot_supported)
+                                 ["f16/f16"], 999, 2, split_mode, base_env, f"{logs}/nctx_check.log", rot="na", rot_supported=rot_supported)
             a_p = f"{root}/na/f16_f16_{ncc['base_lang']}.txt"
             b_p = f"{root}/nctx_check/f16_f16_{ncc['base_lang']}.txt"
             ra, rb = _pooled_nll(a_p), _pooled_nll(b_p)

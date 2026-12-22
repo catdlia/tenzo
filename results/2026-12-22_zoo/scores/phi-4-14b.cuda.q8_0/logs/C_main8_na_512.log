@@ -1,0 +1,28 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14911 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_score] 4 languages, longest window 429 ids, n_ctx 512, split_mode=none
+print_info: arch                  = phi3
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 40
+print_info: n_head_kv             = 10
+print_info: n_swa                 = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_k_gqa          = 1280
+print_info: vocab type            = BPE
+print_info: n_vocab               = 100352
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (16384) -- the full capacity of the model will not be utilized
+llama_kv_cache:      CUDA0 KV buffer size =   100.00 MiB
+llama_kv_cache: size =  100.00 MiB (   512 cells,  40 layers,  1/1 seqs), K (f16):   50.00 MiB, V (f16):   50.00 MiB
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+sched_reserve: graph: nodes = 1169, splits = 2, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=0
+[llamacpp_score] f16/f16 ces: 32 windows in 33.5 s
+[llamacpp_score] f16/f16 deu: 32 windows in 26.1 s
+[llamacpp_score] f16/f16 pol: 32 windows in 30.9 s
+[llamacpp_score] f16/f16 tur: 32 windows in 30.8 s
