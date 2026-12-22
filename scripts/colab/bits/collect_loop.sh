@@ -1,0 +1,33 @@
+#!/bin/bash
+# Laptop-side loop: every PERIOD seconds list /content/bits of one session and run collect_bits_live.py for every
+# <model>.legacy32[.rotN] directory there. Never deletes anything on the VM. Ends when the session is gone.
+# With a queue name: once <queue>.done was on the VM before a pass and that pass missed nothing, the log is saved and
+# the session is stopped (no idle units).
+#   collect_loop.sh <session> [period] [last queue]
+cd "$(dirname "$0")/../../.." || exit 3
+S=$1; P=${2:-300}; Q=$3; fail=0; LOGS=/tmp/tenzo-colab-scratch/logs; mkdir -p $LOGS
+while :; do
+  end=""; bad=""
+  [ -n "$Q" ] && timeout 90 colab ls -s "$S" /content/bits_markers </dev/null 2>&1 | grep -qxF "$Q.done" && end=1
+  L=$(timeout 90 colab ls -s "$S" /content/bits </dev/null 2>&1)
+  D=$(echo "$L" | grep -oE '[A-Za-z0-9._-]+\.legacy32[A-Za-z0-9.]*')
+  if [ -z "$D" ]; then
+    fail=$((fail+1)); echo "$(date +%T) no listing ($fail): $(echo "$L" | tail -1 | cut -c1-150)"
+    if [ $fail -ge 6 ] && ! timeout 60 colab sessions </dev/null 2>&1 | grep -q "\[$S\]"; then echo "session $S is gone"; exit 0; fi
+  else
+    fail=0
+    for d in $D; do
+      m=${d%%.legacy32*}; v=${d#"$m".legacy32}
+      r=$(timeout 900 python3 scripts/colab/bits/collect_bits_live.py --session "$S" --model "$m" --variant "$v" </dev/null 2>&1 | tr '\n' ' ')
+      echo "$(date +%T) $r"
+      echo "$r" | grep -q "mirrored to" || bad=1
+    done
+  fi
+  timeout 90 colab download -s "$S" /content/bits_run.log $LOGS/$S.log </dev/null >/dev/null 2>&1
+  if [ -n "$end" ] && [ -z "$bad" ]; then
+    echo "$(date +%T) queue $Q ended, everything collected: stopping $S"
+    timeout 90 colab stop -s "$S" </dev/null 2>&1 | tail -1
+    timeout 60 colab sessions </dev/null 2>&1 | grep -qF "[$S]" || { systemctl --user stop colab-wd-$S.timer 2>/dev/null; exit 0; }
+  fi
+  sleep "$P"
+done

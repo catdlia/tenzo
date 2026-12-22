@@ -1,0 +1,15 @@
+#!/bin/bash
+# After a session is READY: both watchdogs, setup, queue upload, detached driver, laptop collector.
+#   boot.sh <session> <watchdog seconds> <commit> <queue> [extra files to upload into /content/queues]
+cd "$(dirname "$0")/../../.." || exit 3
+W=scripts/colab/bits; S=$1; T=$2; C=$3; Q=$4
+systemctl --user stop colab-wd-$S.timer 2>/dev/null; systemctl --user reset-failed colab-wd-$S.service 2>/dev/null
+systemd-run --user --unit=colab-wd-$S --setenv=PATH="$PATH" --on-active=$T "$(command -v colab)" stop -s "$S" || exit 4
+x() { timeout $1 colab exec -s "$S" --timeout "$@" </dev/null 2>&1 | tail -15; }
+x 90 --env WATCHDOG_S=$T -f $W/vm_watchdog.py
+x 900 --env COMMIT=$C -f $W/setup2.py | tee /dev/stderr | grep -q "SETUP OK" || { echo "SETUP FAILED, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 5; }
+for f in $W/queues/lib.sh $W/queues/$Q.sh $W/compat_check.py "${@:5}"; do timeout 90 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1; done
+x 90 --env QUEUE=$Q -f $W/bits_driver.py
+systemctl --user reset-failed colab-collect-$S.service 2>/dev/null
+systemd-run --user --unit=colab-collect-$S --setenv=PATH="$PATH" --property=MemoryMax=1G "$PWD/$W/collect_loop.sh" "$S" 300 "$Q"
+echo "BOOT OK $S $Q $(date +%T)"

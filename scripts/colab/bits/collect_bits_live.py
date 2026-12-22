@@ -56,6 +56,7 @@ for run, v in sorted(meta.get("runs", {}).items()):
     h = hashlib.sha256(npz.read_bytes()).hexdigest()
     if h_meta and h != h_meta:
         print(f"SHA MISMATCH {corpus}_{lg}: {h} != {h_meta}")
+        npz.unlink()  # a truncated download: fetch it again at the next pass
         missing.append((run, "sha mismatch"))
         continue
     got += 1
@@ -65,5 +66,14 @@ if not missing and len(meta.get("runs", {})) > 0:
     full = pathlib.Path(a.out) / dirname
     full.mkdir(parents=True, exist_ok=True)
     for f in dst.iterdir():
+        if f.name == "meta.json" and (full / f.name).exists():  # another session may have measured another corpus
+            old = json.loads((full / f.name).read_text())
+            both = set(old["runs"]) & set(meta["runs"])
+            bad = [k for k in both if old["runs"][k]["npz_sha256"] != meta["runs"][k]["npz_sha256"]]
+            assert not bad, f"{full}: other data already there for {bad}"
+            (full / f.name).write_text(json.dumps({**meta, "runs": {**old["runs"], **meta["runs"]}}, indent=1) + "\n")
+            continue
+        if f.suffix in (".npz", ".csv") and f.stem not in meta["runs"]:
+            continue
         pathlib.Path(full, f.name).write_bytes(f.read_bytes())
-    print("model complete; mirrored to", full)
+    print("all measured pairs mirrored to", full)
