@@ -1,6 +1,6 @@
 {
  "slug": "tenzo-fix-pilot",
- "timeout_s": 17400,
+ "timeout_s": 8400,
  "gpu": true,
  "template": "notebooks/kaggle_fix.py",
  "dataset_sources": [
@@ -10,7 +10,7 @@
  "config": {
   "need_gpus": 2,
   "script": "kv_alloc_run.py",
-  "work_s": 16200,
+  "work_s": 7200,
   "lanes": [
    [
     "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm"

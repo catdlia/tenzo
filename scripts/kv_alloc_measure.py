@@ -179,16 +179,18 @@ def main():
                 n = sw.n_layers
                 late = np.zeros((n, 2), int)
                 late[n // 2, 0] = 4
-                t = [np.zeros((n, 2), int), np.full((n, 2), 4), np.full((n, 2), 16), late]
-                full = sw.kl(t, off, 4, start=0).sum(-1)[[1, 2, 0, 3]]
-                new = full.copy()
-                new[3] = sw.kl([late] * 4, off, 4).sum(-1)[0]       # from the layer in the middle
+                zero = np.zeros((n, 2), int)
+                same = sw.kl([zero, np.full((n, 2), 4), np.full((n, 2), 16), zero], off, 4, start=0).sum(-1)     # the same rows quantized in every layer as in `old`
+                full = [None] * 3 + [sw.kl([late] * 4, off, 4, start=0).sum(-1)[0]]
+                new = [same[1], same[2], same[0], sw.kl([late] * 4, off, 4).sum(-1)[0]]       # the last one from the layer in the middle
+                again = sw.meter.window(seq, names, bm.MainHook(names, runner.device))["kl"][:2, off:].sum(-1)     # is the old path itself repeatable
+                alone = [sw.kl([np.full((n, 2), x)], off, 1, start=0).sum(-1)[0] for x in (4, 16)]                  # rounding floor: another batch shape
                 _, eager = sw.meter.eager_check(seq)
-                res[lang] = dict(u4=[old[0], new[0]], u16=[old[1], new[1]], untouched=new[2], suffix=[new[3], full[3]], eager_mean_kl=eager)
+                res[lang] = dict(u4=[old[0], new[0]], u16=[old[1], new[1]], untouched=new[2], suffix=[new[3], full[3]], eager_mean_kl=eager, old_again=list(again), batch_of_one=alone)
                 ok = (abs(new[0] / old[0] - 1) <= 1e-3 and abs(new[1] / old[1] - 1) <= 1e-3 and abs(new[2]) <= 1e-8 * len(seq) and abs(new[3] / full[3] - 1) <= 1e-3
                       and abs(eager) < 1e-8)
                 res[lang]["pass"] = bool(ok)
-                log("gate", lang, res[lang])
+                log("gate", lang, json.dumps(res[lang], default=float))
         bm.atomic(out / f"gate_{a.device}.json", lambda f: f.write((json.dumps(res, indent=1, default=float) + "\n").encode()))
         sys.exit(0 if all(r["pass"] for r in res.values()) else 1)
 
