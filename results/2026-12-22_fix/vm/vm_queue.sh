@@ -9,7 +9,7 @@ if [ ! -f compat.pass ]; then
   COMPAT_DIR=~/fix/compat $P compat_check.py > compat.txt 2>&1 && touch compat.pass; say "$(tail -1 compat.txt)"
   [ -f compat.pass ] || exit 1
 fi
-for mode in stop fallback; do for m in qwen3-1.7b llama-3.2-1b salamandra-2b gemma-2-2b-it granite-3.3-2b; do
+for mode in stop fallback; do for m in llama-3.2-1b qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do
   grep -q '"done": true' $O/$m/status.json 2>/dev/null && continue
   say $m $mode start
   $P tenzo/scripts/kv_alloc_run.py --model $m --on-g2-fail $mode --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m $mode exit $?
