@@ -14,17 +14,27 @@ noise0
 noise tinyllama-1.1b 0
 noise granite-3.3-2b 0
 needlemain llama-3.1-8b f16
+needlemain llama-3.1-8b q4_0
 noise salamandra-2b 0
 noise gemma-2-2b-it 0
-needlemain llama-3.1-8b q4_0
+needlemain qwen2.5-7b f16
+needlemain qwen2.5-7b q4_0
 noise falcon3-3b 0
 noise phi-4-mini 0
+needlemain gemma-3-4b f16
+needlemain gemma-3-4b q4_0
 rotpre granite-3.3-2b
 rotpre phi-4-mini
 rotpre salamandra-2b
-needlemain llama-3.1-8b q8_0
-needlemain llama-3.1-8b q4_0.norot
-needlemain llama-3.1-8b q5_1
-needlemain llama-3.1-8b f16,q4_0 --langs en --tokens 4608 --repeat 0
 flores phi-4-mini
 flores llama-3.2-1b
+needlemain llama-3.1-8b q8_0
+needlemain qwen2.5-7b q8_0
+needlemain gemma-3-4b q8_0
+needlemain llama-3.1-8b q4_0.norot
+needlemain qwen2.5-7b q4_0.norot
+needlemain gemma-3-4b q4_0.norot
+needlemain llama-3.1-8b q5_1
+needlemain qwen2.5-7b q5_1
+needlemain gemma-3-4b q5_1
+needlemain llama-3.1-8b f16,q4_0 --langs en --tokens 4608 --repeat 0
