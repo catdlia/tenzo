@@ -26,5 +26,61 @@
    "d_gguf": true,
    "e_hf_ref": true
   }
+ },
+ "qwen3-1.7b-base": {
+  "v1": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true,
+   "fra": true,
+   "kaz": true,
+   "fin": true,
+   "kat": true,
+   "arb": true,
+   "hin": true,
+   "zho": true,
+   "jpn": true
+  },
+  "v2lite": "pass",
+  "v2_checks": {
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  }
+ },
+ "llama-3.2-3b": {
+  "v1": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true,
+   "fra": true,
+   "kaz": true,
+   "fin": true,
+   "kat": true,
+   "arb": true,
+   "hin": true,
+   "zho": true,
+   "jpn": true
+  },
+  "v2lite": "pass",
+  "v2_checks": {
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  }
  }
 }
