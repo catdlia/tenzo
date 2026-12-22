@@ -21,19 +21,27 @@ PRICES = [alloc.price(x) for x in alloc.LEVELS]
 BUDGETS = (3, 4)
 
 
-def load(path, levels=alloc.MEASURED):
-    """(kl [windows, 2 * layers, levels], n [windows]); elements K0..K(n-1), V0..V(n-1); sums of KL per window."""
-    rows = [r for r in csv.DictReader(open(path)) if r["scheme"] != "base"]
+def load(path, eq=False, base=0):
+    """(kl [windows, 2 * layers, levels], n [windows]); elements K0..K(n-1), V0..V(n-1); sums of KL per window. eq: only the first n_eq tokens.
+    base: file measured from the uniform plan `base`; the entries are differences from it, at all of alloc.LEVELS."""
+    levels = alloc.LEVELS if base else alloc.MEASURED
+    a, b = ("n_eq", "kl_sum_eq") if eq else ("n", "kl_sum")
+    allrows = list(csv.DictReader(open(path)))
+    rows = [r for r in allrows if r["scheme"] != "base"]
     wins = sorted({int(r["window"]) for r in rows})
     layers = 1 + max(int(r["scheme"][1:].split(":")[0]) for r in rows)
     kl, n = np.full((len(wins), 2 * layers, len(levels)), np.nan), np.zeros(len(wins))
     for r in rows:
         el, level = r["scheme"].split(":")
-        if int(level) not in levels:
-            continue
-        w = wins.index(int(r["window"]))
-        kl[w, int(el[1:]) + (layers if el[0] == "V" else 0), levels.index(int(level))] = float(r["kl_sum"])
-        n[w] = int(r["n"])
+        if int(level) in levels:
+            w = wins.index(int(r["window"]))
+            kl[w, int(el[1:]) + (layers if el[0] == "V" else 0), levels.index(int(level))] = float(r[b])
+            n[w] = int(r[a])
+    if base:
+        zero = {int(r["window"]): float(r[b]) for r in allrows if r["scheme"] == "base"}
+        kl[:, :, levels.index(base)] = 0
+        for i, w in enumerate(wins):
+            kl[i][:, [j for j, x in enumerate(levels) if x != base]] -= zero[w]
     assert not np.isnan(kl).any(), path
     return kl, n
 
@@ -41,7 +49,11 @@ def load(path, levels=alloc.MEASURED):
 def table(kl, n, windows):
     """Mean KL per token of every element at every level of alloc.LEVELS on the chosen windows (positions in the file)."""
     w = list(windows)
-    return alloc.monotone(alloc.complete(np.maximum(kl[w].sum(0) / n[w].sum(), 1e-12)))
+    t = kl[w].sum(0) / n[w].sum()
+    if t.shape[1] == len(alloc.LEVELS):             # differences from a uniform base: may be negative; the last level is the zero of the element
+        t = alloc.monotone(t)
+        return t - t[:, -1:]
+    return alloc.monotone(alloc.complete(np.maximum(t, 1e-12)))
 
 
 def as_plan(options):
@@ -49,23 +61,26 @@ def as_plan(options):
     return dict(K=lv[:len(lv) // 2], V=lv[len(lv) // 2:])
 
 
-def build(sens):
+def build(sens, eq, budgets=BUDGETS):
+    """sens, eq: {lang: load(...)} over whole windows and over equal numbers of tokens; the half plans use eq."""
     full = {x: table(*sens[x], range(16)) for x in LANGS}
-    h1, h2 = ({x: table(*sens[x], r) for x in LANGS} for r in (range(8), range(8, 16)))
+    h1, h2 = ({x: table(*eq[x], r) for x in LANGS} for r in (range(8), range(8, 16)))
     i16 = alloc.LEVELS.index(16)
-    mix = 0
+    part = {}
     for i, x in enumerate(LANGS):
         t = table(*sens[x], (2 * i, 2 * i + 1))
-        mix = mix + t / t[:, i16].sum()
+        part[x] = t / t[:, i16].sum()
+    mix = sum(part.values())
     n = len(mix)
     out = {"*": {f"u{level}": as_plan([j] * n) for j, level in enumerate(alloc.LEVELS)}, **{x: {} for x in LANGS}}   # the uniform curve, for G in bits
-    for b in BUDGETS:
+    for b in budgets:
         def best(t):
             return as_plan(alloc.allocate(t, PRICES, b))
         uni = [PRICES.index(b)] * n
         out["*"].update({f"uni@{b}": as_plan(uni), f"E@{b}": best(full["eng"]), f"E1@{b}": best(h1["eng"]), f"E2@{b}": best(h2["eng"]), f"M@{b}": best(mix)})
         for x in LANGS:
             out[x][f"split@{b}"] = as_plan(alloc.split_plan(full[x], PRICES, b))
+            out[x][f"N@{b}"] = best(mix - part[x])             # the mixture without x
             out[x][f"S@{b}"] = best(full[SLAVIC[x]])
             own = alloc.allocate(full[x], PRICES, b)
             for r in range(3):                             # the own plan with its layers shuffled, K and V apart: same bits, wrong places
@@ -77,13 +92,13 @@ def build(sens):
 
 
 def random_plans(n, budget, count=12, seed=0):
-    """Random exchanges of one bit between two elements, from the uniform plan; the j-th plan has n * (j + 1) / 4 exchanges, so the spread varies."""
+    """n random exchanges of one bit between two elements, from the uniform plan: the same number in every plan, so its size does not order them."""
     rng = np.random.default_rng(seed)
     cost = [int(p) for p in PRICES[:-1]]              # 2..7 bits: one step = one bit
     plans = []
-    for j in range(count):
+    for _ in range(count):
         p = np.full(n, cost.index(budget))
-        for _ in range(n * (j + 1) // 4):
+        for _ in range(n):
             a, b = rng.choice(n, 2, replace=False)
             if p[a] > 0 and p[b] < len(cost) - 1:
                 p[a] -= 1
@@ -96,7 +111,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("plans", "g2"))
     ap.add_argument("--sens", required=True)
-    ap.add_argument("--tag", default="sens")
+    ap.add_argument("--tag", default="sens", help="sens, or sens-base4 / sens-base8 (fallback of G2)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     f = pathlib.Path(a.sens)
@@ -104,7 +119,9 @@ def main():
         n = load(f / f"{a.tag}_ntrex_eng.csv")[0].shape[1]
         out = {"*": {f"r{j}@{b}": as_plan(p) for b in BUDGETS for j, p in enumerate(random_plans(n, b))}}
     else:
-        out = build({x: load(f / f"{a.tag}_ntrex_{x}.csv") for x in LANGS})
+        base = int(a.tag.split("-base")[1]) if "-base" in a.tag else 0
+        sens, eq = ({x: load(f / f"{a.tag}_ntrex_{x}.csv", e, base) for x in LANGS} for e in (False, True))
+        out = build(sens, eq, (int(PRICES[alloc.LEVELS.index(base)]),) if base else BUDGETS)
     for group in out.values():
         for name, p in group.items():
             if "@" not in name:

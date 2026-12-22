@@ -38,8 +38,9 @@ def test_sweep(sweeper):
         old = sweeper.meter.window(seq, names, bm.MainHook(names, "cpu"))["kl"][:, 1:].sum(-1)
         sweeper.fp(seq)
         t = [np.full((3, 2), 4), np.full((3, 2), 16), np.zeros((3, 2), int)] + list(m.sens_tables(3, (2, 8)).values())
-        new, n = sweeper.kl_sums(t, 1, 4)
-        full, _ = sweeper.kl_sums(t, 1, 5, start=0)
+        new = sweeper.kl(t, 1, 4)
+        n, new = new.shape[1], new.sum(-1)
+        full = sweeper.kl(t, 1, 5, start=0).sum(-1)
     assert n == len(seq) - 2
     assert np.allclose(new[:2], old, rtol=1e-4)
     assert abs(new[2]) < 1e-9 * n

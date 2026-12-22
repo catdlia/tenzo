@@ -7,7 +7,7 @@
     python scripts/kv_alloc_measure.py gate  --model eurollm-1.7b --out OUT                      # gate G0 against bits_measure.py
 
 P.json: {"<lang>" | "*": {name: {"K": [level per layer], "V": [...]}}}; level 0 = left alone. Output: OUT/<model>/<tag>_<corpus>_<lang>.csv
-with the sum of KL per window and scheme. A finished file is skipped on restart.
+with the sum of KL per window and scheme, over all tokens and over the first n_eq = (tokens of the English window). A finished file is skipped on restart.
 
 Quantizer, rotation, ids and the LM head are those of bits_measure.py. Layers before the first compressed one are not computed again: the fp pass keeps
 the input of every decoder layer, and a batch of rows starts from there.
@@ -91,13 +91,13 @@ class Sweeper:
         self.r.state.hook = None
         return self.norm(h)[:, :-1].float()
 
-    def kl_sums(self, tables, skip, rows, start=None):
-        """Sum of KL over scored positions (index >= skip) for each table; call `fp` first. Rows are batched in order of their first layer."""
+    def kl(self, tables, skip, rows, start=None):
+        """KL [tables, scored positions] (index >= skip); call `fp` first. Rows are batched in order of their first layer."""
         tables = np.asarray(tables)
         first = [int(np.flatnonzero(t.any(1))[0]) if t.any() else self.n_layers - 1 for t in tables]
         order = np.argsort(first, kind="stable")
-        out = torch.zeros(len(tables), dtype=torch.float64, device=self.h_fp.device)
         n, c = len(self.h_fp), self.meter.chunk
+        out = torch.zeros(len(tables), n - skip, dtype=torch.float64, device=self.h_fp.device)
         ref = []
         for a in range(skip, n, c):
             ref.append(torch.log_softmax(self.meter.logits(self.h_fp[a:a + c]), -1))
@@ -107,8 +107,8 @@ class Sweeper:
             for j, row in enumerate(sel):
                 for lp0, a in zip(ref, range(skip, n, c)):
                     lp = torch.log_softmax(self.meter.logits(h[j, a:a + c]), -1)
-                    out[row] += (lp0.exp() * (lp0 - lp)).sum()
-        return out.cpu().numpy(), n - skip
+                    out[row, a - skip:a - skip + c] = (lp0.exp() * (lp0 - lp)).sum(-1)
+        return out.cpu().numpy()
 
 
 def sens_tables(n_layers, levels, base=0):
@@ -141,6 +141,7 @@ def main():
     ap.add_argument("--corpus", default="ntrex", choices=("ntrex", "flores"))
     ap.add_argument("--windows", default="0:16")
     ap.add_argument("--levels", default=",".join(map(str, alloc.MEASURED)))
+    ap.add_argument("--scheme-filter", default="", help="comma list: keep only plans whose name ends with one of these")
     ap.add_argument("--base", type=int, default=0)
     ap.add_argument("--plans")
     ap.add_argument("--tag", help="name of the output files; default: the mode")
@@ -171,15 +172,16 @@ def main():
             for lang in a.langs.split(","):
                 seqs, off = bm.read_ids(a.corpus, group, lang, lo + 1)
                 seq = seqs[lo]
-                names = ["fp", "u4", "u16"]
-                old = sw.meter.window(seq, names, bm.MainHook(names, runner.device))["kl"][:, off:].sum(-1)
+                names = ["fp", "u4", "u16", "fp"]      # the same batch size as below: rounding depends on it
+                old = sw.meter.window(seq, names, bm.MainHook(names, runner.device))["kl"][:2, off:].sum(-1)
                 sw.fp(seq)
                 n = sw.n_layers
                 late = np.zeros((n, 2), int)
                 late[n // 2, 0] = 4
-                t = [np.full((n, 2), 4), np.full((n, 2), 16), np.zeros((n, 2), int), late]
-                new, _ = sw.kl_sums(t, off, a.rows)
-                full, _ = sw.kl_sums(t, off, a.rows, start=0)
+                t = [np.zeros((n, 2), int), np.full((n, 2), 4), np.full((n, 2), 16), late]
+                full = sw.kl(t, off, 4, start=0).sum(-1)[[1, 2, 0, 3]]
+                new = full.copy()
+                new[3] = sw.kl([late] * 4, off, 4).sum(-1)[0]       # from the layer in the middle
                 _, eager = sw.meter.eager_check(seq)
                 res[lang] = dict(u4=[old[0], new[0]], u16=[old[1], new[1]], untouched=new[2], suffix=[new[3], full[3]], eager_mean_kl=eager)
                 ok = (abs(new[0] / old[0] - 1) <= 1e-3 and abs(new[1] / old[1] - 1) <= 1e-3 and abs(new[2]) <= 1e-8 * len(seq) and abs(new[3] / full[3] - 1) <= 1e-3
@@ -198,20 +200,24 @@ def main():
         if plans is None:
             tables = sens_tables(sw.n_layers, [int(x) for x in a.levels.split(",")], a.base)
         else:
-            tables = {k: plan_table(p, sw.n_layers) for k, p in {**plans.get("*", {}), **plans.get(lang, {})}.items()}
+            tables = {k: plan_table(p, sw.n_layers) for k, p in {**plans.get("*", {}), **plans.get(lang, {})}.items() if k.endswith(tuple(a.scheme_filter.split(",")))}
         seqs, off = bm.read_ids(a.corpus, group, lang, hi)
         assert len(seqs) == hi, (len(seqs), hi)
+        n_eng = [len(x) - 1 - off for x in bm.read_ids(a.corpus, group, "eng", hi)[0]]
+        unique, index = np.unique(np.array(list(tables.values())), axis=0, return_inverse=True)   # equal plans are computed once
+        index = index.reshape(-1)
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
-        w.writerow(["corpus", "lang", "scheme", "window", "n", "kl_sum"])
+        w.writerow(["corpus", "lang", "scheme", "window", "n", "kl_sum", "n_eq", "kl_sum_eq"])
         t1 = time.time()
         with torch.no_grad():
             for wi in range(lo, hi):
                 sw.fp(seqs[wi])
-                kl, n = sw.kl_sums(list(tables.values()), off, a.rows)
-                w.writerows([a.corpus, lang, name, wi, n, f"{x:.10g}"] for name, x in zip(tables, kl))
+                kl = sw.kl(unique, off, a.rows)
+                m = min(n_eng[wi], kl.shape[1])          # as many tokens as the English window has: equal amount of calibration data (M2, M4)
+                w.writerows([a.corpus, lang, name, wi, kl.shape[1], f"{kl[i].sum():.10g}", m, f"{kl[i, :m].sum():.10g}"] for name, i in zip(tables, index))
                 if wi == lo:
-                    log(lang, len(tables), "rows, first window", round(time.time() - t1, 1), "s")
+                    log(lang, len(unique), "rows, first window", round(time.time() - t1, 1), "s")
         bm.atomic(path, lambda f: f.write(buf.getvalue().encode()))
         gb = round(torch.cuda.max_memory_allocated() / 1e9, 2) if a.device == "cuda" else None
         log("done", path.name, round(time.time() - t1), "s, peak GB", gb)

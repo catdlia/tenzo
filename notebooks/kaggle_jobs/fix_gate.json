@@ -1,0 +1,18 @@
+{
+ "slug": "tenzo-fix-gate",
+ "timeout_s": 5400,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "gate --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --langs eng,ukr --device cpu",
+    "gate --model qwen3-1.7b --langs eng,ukr --device cpu"
+   ]
+  ]
+ }
+}

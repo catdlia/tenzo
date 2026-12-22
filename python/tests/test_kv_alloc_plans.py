@@ -15,7 +15,8 @@ def fake(rng, hot):
 
 def test_own_plan_protects_the_own_layer():
     rng = np.random.default_rng(0)
-    out = p.build({x: fake(rng, 0 if x == "eng" else 5) for x in p.LANGS})
+    sens = {x: fake(rng, 0 if x == "eng" else 5) for x in p.LANGS}
+    out = p.build(sens, sens)
     assert out["*"]["E@4"]["K"][0] == max(out["*"]["E@4"]["K"])
     assert out["ukr"]["X@4"]["K"][5] == max(out["ukr"]["X@4"]["K"]) > out["*"]["E@4"]["K"][5]
     assert out["*"]["uni@3"]["K"] == [4] * 6 and out["*"]["uni@4"]["V"] == [8] * 6
@@ -25,3 +26,28 @@ def test_random_plans_keep_the_budget():
     for b in p.BUDGETS:
         for q in p.random_plans(56, b):
             assert np.mean([p.PRICES[j] for j in q]) == b
+
+
+def write(path, base):
+    """Additive truth a_e / (L - 1)^2 with one costly element (K1)."""
+    a = np.array([0.1, 9.0, 0.13, 0.37, 0.05, 0.6])      # distinct: ties would be decided by rounding
+    f = lambda e, level: a[e] / (level - 1) ** 2
+    total = sum(f(e, base) for e in range(6)) if base else 0
+    rows = ["corpus,lang,scheme,window,n,kl_sum,n_eq,kl_sum_eq"]
+    for w in range(16):
+        if base:
+            rows.append(f"ntrex,eng,base,{w},10,{total * 10},5,{total * 5}")
+        for e in range(6):
+            for level in (p.alloc.LEVELS if base else p.alloc.MEASURED):
+                if level != base:
+                    v = total - (f(e, base) if base else 0) + f(e, level)
+                    rows.append(f"ntrex,eng,{'KV'[e // 3]}{e % 3}:{level},{w},10,{v * 10},5,{v * 5}")
+    path.write_text("\n".join(rows) + "\n")
+
+
+def test_fallback_from_a_uniform_base_finds_the_same_plan(tmp_path):
+    write(tmp_path / "a.csv", 0)
+    write(tmp_path / "b.csv", 8)
+    plans = [p.alloc.allocate(p.table(*p.load(tmp_path / f, eq, base), range(16)), p.PRICES, 4) for f, base in (("a.csv", 0), ("b.csv", 8)) for eq in (False, True)]
+    assert plans[0] == plans[1] == plans[2] == plans[3]
+    assert plans[0][1] > p.PRICES.index(4)
