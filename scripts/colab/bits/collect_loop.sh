@@ -32,7 +32,7 @@ while :; do
   if [ -n "$end" ] && [ -z "$bad" ]; then
     echo "$(date +%T) queue $Q ended, everything collected: stopping $S"
     timeout 90 colab stop -s "$S" </dev/null 2>&1 | tail -1
-    timeout 60 colab sessions </dev/null 2>&1 | grep -qF "[$S]" || { systemctl --user stop colab-wd-$S.timer 2>/dev/null; exit 0; }
+    timeout 60 colab sessions </dev/null 2>&1 | grep -qF "[$S]" || { systemctl --user stop "colab-wd*-$S.timer" 2>/dev/null; exit 0; }
   fi
   sleep "$P"
 done
