@@ -188,6 +188,22 @@ FP_KEYS = ("lp_fp", "ent", "gap", "p2")
 class Meter:
     def __init__(self, runner, chunk):
         self.r, self.chunk = runner, chunk
+        self.wlevel = [0]      # stage wq: levels of the linear layers' weights, 0 = as loaded
+
+    def install_weight_quantizer(self):
+        """Every linear layer but the LM head: rows of the weight in groups of 32 inputs, the grid of u<L> (asymmetric, min-max), no rotation; quantized on the fly in fp32."""
+        for name, m in self.r.model.named_modules():
+            if isinstance(m, torch.nn.Linear) and name != "lm_head":
+                assert m.weight.shape[1] % G == 0, (name, m.weight.shape)
+
+                def fwd(x, m=m):
+                    w = m.weight.float()
+                    if self.wlevel[0]:
+                        n = torch.tensor(self.wlevel[0] - 1, dtype=torch.float32, device=w.device)
+                        w = uniform_levels(w.reshape(w.shape[0], -1, G), n).reshape(w.shape)
+                    return torch.nn.functional.linear(x.float(), w, None if m.bias is None else m.bias.float()).to(x.dtype)
+
+                m.forward = fwd
 
     def hidden(self, seq, rows, hook):
         st = self.r.state
@@ -212,8 +228,15 @@ class Meter:
         assert rows[0] == "fp"
         hook.reset()
         iso = [float(r[3:]) for r in rows if r.startswith("iso")]    # stage iso: no cache error at all, equal noise put on the last hidden state
-        assert not iso or len(iso) == len(rows) - 1, rows
-        h = self.hidden(seq, rows[:1] if iso else rows, hook)[:, :-1].float()
+        wq = [int(r[1:]) for r in rows if r[0] == "w"]               # stage wq: quantized weights, raw cache
+        assert not iso + wq or len(iso + wq) == len(rows) - 1, rows
+        h = self.hidden(seq, rows[:1] if iso or wq else rows, hook)[:, :-1].float()
+        if wq:
+            hs = [h]
+            for self.wlevel[0] in wq:
+                hs.append(self.hidden(seq, rows[:1], hook)[:, :-1].float())
+            self.wlevel[0] = 0
+            h = torch.cat(hs)
         if iso:
             g = torch.randn(len(iso), *h.shape[1:], generator=torch.Generator().manual_seed(sum(seq) % 2 ** 31)).to(h.device)
             g = g * (h.norm(dim=-1, keepdim=True) / g.norm(dim=-1, keepdim=True)) * torch.tensor(iso, device=h.device).sqrt().view(-1, 1, 1)
@@ -225,7 +248,7 @@ class Meter:
         f = {k: torch.zeros(n, dtype=torch.float64, device=h.device) for k in FP_KEYS}
         h2 = h[0].double().pow(2).sum(-1)
         q["dh_rel"] = (h[1:].double() - h[0].double()).pow(2).sum(-1) / h2
-        if not iso:
+        if not iso + wq:
             q["ek"], q["ev"] = (hook.ek / hook.calls)[1:, :-1].to(h.device), (hook.ev / hook.calls)[1:, :-1].to(h.device)
         for a in range(0, n, self.chunk):
             s = slice(a, min(a + self.chunk, n))
@@ -295,7 +318,7 @@ def atomic(path, write):
 
 def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log):
     """batches: [(rows, hook)]. Writes <corpus>_<lang>.npz / .csv."""
-    seqs, off = read_ids(corpus.removesuffix("iso"), group, lang, limit)
+    seqs, off = read_ids(corpus.removesuffix("iso").removesuffix("wq"), group, lang, limit)
     names = [r for rows, _ in batches for r in rows[1:]]
     acc, t0, eag = [], time.time(), []
     for wi, seq in enumerate(seqs):
@@ -347,7 +370,7 @@ def main():
     ap.add_argument("--model", required=True, choices=list(MODELS))
     ap.add_argument("--model-dir", help="local directory with the weights instead of the Hub")
     ap.add_argument("--langs", default=",".join(LANGS))
-    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only), wmt24pp, iso (equal noise on the last hidden state)")
+    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only), wmt24pp, iso (equal noise on the last hidden state), wq (weights quantized to --levels, raw cache)")
     ap.add_argument("--levels", default=",".join(map(str, LEVELS)))
     ap.add_argument("--extra", default="noq,q4_0,q8_0,kivi2,kivi4", help="schemes besides u<L>")
     ap.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
@@ -387,7 +410,7 @@ def main():
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
     stages = a.stage.split(",")
-    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso"}, stages
+    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso", "wq"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -438,7 +461,11 @@ def main():
             do("ntrex", lang, ["fp", "noq"] + [f"u{L}" for L in sorted({*NTREX_LEVELS, star[lang]["L"]})] + ["q4_0"])
     if "iso" in stages:                 # amendment D-A5: equal relative noise on the last hidden state of NTREX windows
         for lang in langs:
-            do("ntrexiso", lang, ["fp"] + [f"iso{e:g}" for e in ISO])
+            do("ntrexiso", lang, [f"iso{e:g}" for e in ISO])
+    if "wq" in stages:                  # amendment D-A6: weights quantized, cache untouched
+        meter.install_weight_quantizer()
+        for lang in langs:
+            do("ntrexwq", lang, [f"w{L}" for L in levels])
     if "wmt24pp" in stages:             # third corpus of the support study (amendment D-A4), the grid of --levels
         for lang in langs:
             do("wmt24pp", lang, ["fp"] + [f"u{L}" for L in levels] + extra)

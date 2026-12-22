@@ -85,6 +85,17 @@ def main():
                     iso = ["fp"] + [f"iso{e:g}" for e in B.ISO]
                     wi = me.window(seq, iso, B.MainHook(iso, "cpu"))
                     assert np.allclose(wi["dh_rel"], np.array(B.ISO)[:, None], rtol=1e-3) and np.allclose(wi["lp_fp"], w["lp_fp"], atol=1e-4) and (np.diff(wi["kl"].mean(1)) > 0).all()
+                    # weights: 65536 levels are the raw model, fewer levels cost more, and the model is left as it was
+                    ref_w = {n: m.weight.clone() for n, m in run.model.named_modules() if isinstance(m, torch.nn.Linear)}
+                    old = {m: m.forward for m in run.model.modules() if isinstance(m, torch.nn.Linear)}
+                    me.install_weight_quantizer()
+                    rw = ["fp", "w4", "w16", "w64", "w65536"]
+                    ww = me.window(seq, rw, B.MainHook(rw, "cpu"))
+                    k_ = ww["kl"].mean(1)
+                    assert k_[0] > k_[1] > k_[2] > k_[3] and k_[3] < 1e-6 * k_[0] and np.allclose(ww["lp_fp"], w["lp_fp"], atol=1e-4), k_
+                    assert all(torch.equal(m.weight, ref_w[n]) for n, m in run.model.named_modules() if isinstance(m, torch.nn.Linear)) and me.wlevel == [0]
+                    for m, f in old.items():
+                        m.forward = f
                     # each row of the batch against the repository's one-scheme runner
                     dm = {}
                     for i, s in ((3, "S8"), (7, q4)):
