@@ -23,6 +23,8 @@ while :; do
       echo "$r" | grep -q "mirrored to" || bad=1
     done
   fi
+  # exec heartbeat: two sessions without kernel activity were killed by the server after 35 min to 2 h
+  echo "$(date +%T) beat: $(timeout 60 colab exec -s "$S" --timeout 45 -f scripts/colab/bits/vm_beat.py </dev/null 2>&1 | tr '\n' ' ' | cut -c1-200)"
   timeout 90 colab download -s "$S" /content/bits_run.log $LOGS/$S.log </dev/null >/dev/null 2>&1
   if [ -n "$end" ] && [ -z "$bad" ]; then
     echo "$(date +%T) queue $Q ended, everything collected: stopping $S"
