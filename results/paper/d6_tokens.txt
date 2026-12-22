@@ -1,0 +1,26 @@
+bits 0943dc0 colab 7910d62
+model | per language: delta, ln NLL/char ratio, ln tokens/char ratio, ln NLL/token ratio
+falcon3-3b-base          DE +0.11 +0.41 +0.40 +0.01 | CS +0.17 +0.96 +0.80 +0.17 | PL +0.17 +0.87 +0.77 +0.10 | BG -0.16 +0.98 +1.37 -0.39 | UK -0.12 +1.03 +1.47 -0.44 | TR +0.11 +0.77 +0.73 +0.04 | EL -0.20 +0.95 +1.44 -0.48
+gemma-2-2b-it            DE +0.25 +0.15 +0.05 +0.10 | CS +0.39 +0.57 +0.45 +0.11 | PL +0.33 +0.39 +0.38 +0.01 | BG +0.23 +0.43 +0.45 -0.03 | UK +0.18 +0.41 +0.51 -0.10 | TR +0.30 +0.44 +0.28 +0.16 | EL +0.02 +0.29 +0.66 -0.37
+granite-3.3-2b-base      DE +0.14 +0.12 +0.27 -0.16 | CS +0.31 +0.48 +0.55 -0.07 | PL +0.64 +0.72 +0.53 +0.20 | BG +0.56 +0.79 +0.73 +0.06 | UK +0.58 +0.90 +0.84 +0.06 | TR +0.50 +0.78 +0.47 +0.31 | EL +0.42 +0.73 +1.22 -0.49
+phi-4-mini-instruct      DE +0.31 +0.08 +0.09 -0.02 | CS +0.59 +0.59 +0.51 +0.08 | PL +0.57 +0.45 +0.49 -0.04 | BG +0.56 +0.51 +0.50 +0.01 | UK +0.36 +0.40 +0.55 -0.16 | TR +0.68 +0.50 +0.31 +0.19 | EL +0.57 +0.55 +0.59 -0.05
+salamandra-2b            DE +0.06 -0.00 -0.01 +0.01 | CS +0.15 +0.30 +0.18 +0.12 | PL +0.11 +0.16 +0.18 -0.02 | BG +0.01 +0.17 +0.12 +0.05 | UK +0.03 +0.20 +0.18 +0.02 | TR +0.30 +0.78 +0.67 +0.11 | EL -0.09 +0.04 +0.14 -0.10
+tinyllama-1.1b-intermedi DE +0.27 +0.26 +0.14 +0.11 | CS +0.36 +0.64 +0.53 +0.11 | PL +0.34 +0.48 +0.46 +0.01 | BG +0.32 +0.59 +0.49 +0.09 | UK +0.22 +0.51 +0.51 -0.00 | TR +0.32 +0.76 +0.64 +0.11 | EL +0.39 +0.76 +1.37 -0.60
+all six families
+  NLL/char, tokens/char (rule D6)    plain              +0.69 [+0.46, +0.89] -0.37 [-0.63, -0.12]
+  NLL/char alone                     plain              +0.33 [-0.01, +0.55]
+  tokens/char alone                  plain              -0.02 [-0.23, +0.23]
+  NLL/token alone                    plain              +0.37 [+0.11, +0.64]
+  NLL/char, tokens/char (rule D6)    language constants +0.88 [+0.46, +1.02] -0.40 [-0.66, -0.12]
+  NLL/char alone                     language constants +0.46 [-0.05, +0.86]
+  tokens/char alone                  language constants +0.04 [-0.40, +0.37]
+  NLL/token alone                    language constants +0.37 [-0.09, +0.69]
+without Falcon3
+  NLL/char, tokens/char (rule D6)    plain              +0.66 -0.21
+  NLL/char alone                     plain              +0.47
+  tokens/char alone                  plain              +0.14
+  NLL/token alone                    plain              +0.28
+  NLL/char, tokens/char (rule D6)    language constants +0.87 -0.23
+  NLL/char alone                     language constants +0.64
+  tokens/char alone                  language constants +0.25
+  NLL/token alone                    language constants +0.25
