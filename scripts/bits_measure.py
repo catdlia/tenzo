@@ -119,7 +119,7 @@ class MainHook:
     """rows: 'fp' | 'noq' | 'u<L>' | 'ggml:...' -> K_hat, V_hat."""
 
     def __init__(self, rows, device):
-        self.rows = rows
+        self.rows, self.home = rows, device    # home: where the sums live when the model is split over two cards
         self.u = [i for i, r in enumerate(rows) if r[0] == "u"]
         self.n = torch.tensor([int(rows[i][1:]) - 1 for i in self.u], dtype=torch.float32, device=device).view(-1, 1, 1, 1, 1)
         self.noq = [i for i, r in enumerate(rows) if r == "noq"]
@@ -134,7 +134,7 @@ class MainHook:
         R = rotation(x)
         y = x @ R
         shp = y.shape
-        q = uniform_levels(y.reshape(*shp[:-1], shp[-1] // G, G), self.n).reshape(shp)
+        q = uniform_levels(y.reshape(*shp[:-1], shp[-1] // G, G), self.n.to(y.device)).reshape(shp)
         return q @ R.T
 
     def __call__(self, k, v, layer):
@@ -146,7 +146,7 @@ class MainHook:
             kh[i], vh[i] = (k[i] @ R) @ R.T, (v[i] @ R) @ R.T
         for i, h in self.named.items():
             kh[i:i + 1], vh[i:i + 1] = h(k[i:i + 1], v[i:i + 1], layer)
-        self.ek, self.ev, self.calls = self.ek + rel_err(kh, k), self.ev + rel_err(vh, v), self.calls + 1
+        self.ek, self.ev, self.calls = rel_err(kh, k).to(self.home) + self.ek, rel_err(vh, v).to(self.home) + self.ev, self.calls + 1
         return kh, vh
 
 
@@ -155,18 +155,18 @@ class KiviHook(MainHook):
     sees its last token (alt tensors = the raw K and V), so no range contains a future token."""
 
     def __init__(self, rows, device):
-        self.rows = rows
+        self.rows, self.home = rows, device
         self.q = [i for i, r in enumerate(rows) if r != "fp"]
         self.n = torch.tensor([2 ** int(rows[i][4:]) - 1 for i in self.q], dtype=torch.float32, device=device).view(-1, 1, 1, 1, 1)
         self.reset()
 
     def __call__(self, k, v, layer):
         kh, vh = k.clone(), v.clone()
-        kh[self.q] = schemes.per_channel_token_groups(lambda y: uniform_levels(y, self.n), k[self.q], G)
-        vh[self.q] = uniform_levels(v[self.q], self.n[..., 0])
+        kh[self.q] = schemes.per_channel_token_groups(lambda y: uniform_levels(y, self.n.to(y.device)), k[self.q], G)
+        vh[self.q] = uniform_levels(v[self.q], self.n[..., 0].to(v.device))
         full = (k.shape[2] // G) * G
         vh[:, :, full:] = v[:, :, full:]
-        self.ek, self.ev, self.calls = self.ek + rel_err(kh, k), self.ev + rel_err(vh, v), self.calls + 1
+        self.ek, self.ev, self.calls = rel_err(kh, k).to(self.home) + self.ek, rel_err(vh, v).to(self.home) + self.ev, self.calls + 1
         return {"k": kh, "v": vh, "k_alt": k, "v_alt": v, "alt_mask": schemes.incomplete_group_mask(k.shape[2], G, device=k.device)}
 
 
@@ -190,8 +190,8 @@ class Meter:
         w = r.lm_w
         z = torch.empty(h.shape[0], w.shape[0], dtype=torch.float32, device=h.device)
         for v0 in range(0, w.shape[0], 32768):
-            b = None if r.lm_b is None else r.lm_b[v0:v0 + 32768].float()
-            z[:, v0:v0 + 32768] = torch.nn.functional.linear(h, w[v0:v0 + 32768].float(), b)
+            b = None if r.lm_b is None else r.lm_b[v0:v0 + 32768].to(h.device).float()
+            z[:, v0:v0 + 32768] = torch.nn.functional.linear(h, w[v0:v0 + 32768].to(h.device).float(), b)
         if r.logit_softcap is not None:
             z = torch.tanh(z / r.logit_softcap) * r.logit_softcap
         scale = getattr(r.config.get_text_config(), "logits_scaling", None)   # Granite
@@ -209,7 +209,7 @@ class Meter:
         f = {k: torch.zeros(n, dtype=torch.float64, device=h.device) for k in FP_KEYS}
         h2 = h[0].double().pow(2).sum(-1)
         q["dh_rel"] = (h[1:].double() - h[0].double()).pow(2).sum(-1) / h2
-        q["ek"], q["ev"] = (hook.ek / hook.calls)[1:, :-1], (hook.ev / hook.calls)[1:, :-1]
+        q["ek"], q["ev"] = (hook.ek / hook.calls)[1:, :-1].to(h.device), (hook.ev / hook.calls)[1:, :-1].to(h.device)
         for a in range(0, n, self.chunk):
             s = slice(a, min(a + self.chunk, n))
             z0 = self.logits(h[0, s])
@@ -240,9 +240,9 @@ class Meter:
             z = r.model(input_ids=inp, use_cache=False).logits[0, :-1].double()
         else:                   # its Linear head is bf16 in memory: own head on HF's hidden states
             z = self.logits(r.inner(input_ids=inp, use_cache=False).last_hidden_state[0, :-1].float())
-        ref = torch.log_softmax(z, -1).gather(1, inp[0, 1:, None])[:, 0].cpu().numpy()
+        ref = torch.log_softmax(z, -1).gather(1, inp[0, 1:, None].to(z.device))[:, 0].cpu().numpy()
         lp0 = torch.log_softmax(self.logits(self.h_fp), -1)
-        kl = float((lp0.exp() * (lp0 - torch.log_softmax(z, -1))).sum(-1).mean())
+        kl = float((lp0.exp() * (lp0 - torch.log_softmax(z.to(lp0.device), -1))).sum(-1).mean())
         r.set_scheme("fp")
         return ref, kl
 
@@ -328,6 +328,7 @@ def main():
     ap.add_argument("--extra", default="noq,q4_0,q8_0,kivi2,kivi4", help="schemes besides u<L>")
     ap.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--split", action="store_true", help="spread the layers over all visible cards (7-9B on two T4)")
     ap.add_argument("--rows", type=int, default=18, help="schemes per batch; lower it when out of memory")
     ap.add_argument("--chunk", type=int, default=64, help="positions per LM-head chunk")
     ap.add_argument("--threads", type=int, default=0)
@@ -349,7 +350,7 @@ def main():
     def log(*x):
         print(f"[{time.time() - t0:6.0f}s] {a.model}", *x, flush=True)
 
-    runner = HFRunner(a.model_dir or repo, a.device, a.regime, a.threads or None, revision=None if a.model_dir else rev, local_files_only=bool(a.model_dir))
+    runner = HFRunner(a.model_dir or repo, a.device, a.regime, a.threads or None, device_map="balanced" if a.split else None, revision=None if a.model_dir else rev, local_files_only=bool(a.model_dir))
     if a.perturb:
         runner.perturb_embeddings(1e-7, a.perturb)
     info = runner.info()

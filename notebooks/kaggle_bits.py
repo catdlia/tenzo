@@ -46,7 +46,7 @@ def lane(i, jobs):
         model = args.split("--model ")[1].split()[0]
         env = dict(os.environ, HF_HOME=f"/tmp/hf{i}", PYTHONPATH=f"{SRC}/python", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
         if gpus:
-            env["CUDA_VISIBLE_DEVICES"] = str(i)
+            env["CUDA_VISIBLE_DEVICES"] = ",".join(map(str, range(len(gpus)))) if "--split" in args else str(i)
         argv = args.split()
         if "--model-dir" in argv:  # the mount point of a dataset differs between Kaggle sessions: look the slug up
             j = argv.index("--model-dir") + 1
