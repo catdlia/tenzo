@@ -16,7 +16,7 @@
     "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm"
    ],
    [
-    "--model qwen3-1.7b"
+    "--model llama-3.2-1b"
    ]
   ]
  }
