@@ -98,6 +98,11 @@ def main() -> int:
     outj = dict(plan="results/2026-12-22_mechanism/PLAN.md", rule="G4: at least 2 of 3 healthy models at alpha=1 have 95% CI lower bound rel_EN > 10 pp and no-quantization gate passes (max|dlp|<=1e-3, |mean dNLL|<=1e-4 on 4 EN + 4 UK windows for every alpha)",
                 models=models_status, cells=cells, verdict=verdict)
     (root / "block3/verdict_G4.json").write_text(json.dumps(outj, indent=1, default=lambda o: None) + "\n")
+    gates = dict(plan="results/2026-12-22_mechanism/PLAN.md",
+                 rule="block 3 no-quantization gate: for every alpha on the first 4 EN + 4 UK windows max|dlp|<=1e-3 and |mean dNLL|<=1e-4",
+                 models={m: dict(gate_noquant_ok=models_status.get(m, {}).get("gate_noquant_ok"),
+                                 gate=meta_all.get(m, {}).get("gate_noquant")) for m in MODELS})
+    (root / "block3/block3_gates.json").write_text(json.dumps(gates, indent=1, default=lambda o: None) + "\n")
     print("G4", verdict, {m: models_status[m] for m in MODELS})
     return 0
 

@@ -146,7 +146,7 @@ def main() -> int:
     else:
         verdict = "refuted"
     g5 = dict(plan="results/2026-12-22_mechanism/PLAN.md", rule="G5: A1 on q4_0/f16: for each of 3 models max(R_UK_hi, -R_UK_lo) < 0.5 pp; and A1 on q8_0/q8_0 for Qwen2.5-0.5B: rel_EL_hi < 1%",
-              q4_0_f16_A1_R_UK_ok=q4_ok, q8_0_q8_0_A1_qwen05_el=dict(el_st["rel"] if el_st else None, el_st["lo"] if el_st else None, el_st["hi"] if el_st else None, ok=el_ok),
+              q4_0_f16_A1_R_UK_ok=q4_ok, q8_0_q8_0_A1_qwen05_el=dict(rel=el_st["rel"] if el_st else None, lo=el_st["lo"] if el_st else None, hi=el_st["hi"] if el_st else None, ok=el_ok),
               cells=g5_cells, verdict=verdict)
     # descriptive; need per-token position/length analysis and q8 EL A0/A1 values
     pos = {}
