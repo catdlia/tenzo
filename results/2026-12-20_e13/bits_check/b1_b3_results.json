@@ -2,7 +2,7 @@
  "our_results": {
   "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
   "bits_ref": "origin/claude/2026-12-22-bits",
-  "bits_ref_commit": "ee05b09ec6fac86b0be4e75823ab99de9a999431",
+  "bits_ref_commit": "809e7a5463147c1cbd181bdd69bbdcc5324678a5",
   "models": {
    "eurollm-1.7b": {
     "family": "EuroLLM",
@@ -12,7 +12,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "df7d3b7da2a12873dc477b1c3bfec1352b742619b9a361f9505bfc344f36b88a",
+     "0": "9651db096c171b57ccf46a30c5fb0f6a48e62a92f65cfaadacbee2d1872635fd",
      "1": "b11928bc54d58eeb88f701e789cb2e9a964889984416df8e6ef5e5399a0b28a9",
      "2": "b0ff893c4f8b3ff1ce7e9dfaa603eb45cf4c074ee2acc7d16c32da32a110b853"
     }
@@ -25,7 +25,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "46a78513f5ae7be119983d4501886039e4ddfade89b96fc9df57ed430c54ef54",
+     "0": "7bf629174714ba80510b505fdf0787c9020e1781792da76acfa6e99bb136710a",
      "1": "fafa66dcdce27fa8d0d14ac2c47093987faca3e1339f3052445d880dc6a397bd",
      "2": "fb40c4f85b35d106fed8ea65ee8e2345d92ffd3db2dde63ba8b6cc779ddd6a95"
     }
@@ -38,7 +38,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "8ea01f6fd231b1ae4f11603bd8c2e4e8118246f6eec6720608ab59b16e681504",
+     "0": "e032ad04178673927a52df28b25c7ef153193867c4316c69236492d096b9648d",
      "1": "b30ce855f2e6d048027e7c7bab3eb2877840948ed27378ace0d0d1e9da9d32d6",
      "2": "6a4215fbdea8fe8b3a0e1b037b8dbdd8e8570fb6c4cb955502f33467aaa9f3e7"
     }
@@ -51,7 +51,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "ce98cdb72c104fe9fe684d4341973201e22a3a9d5d9a68ad4ad900b4c396191e",
+     "0": "fd8212ec5a6b6a6dad3f083cd1ed43a89d8796cb60624598a90cb49658eb2703",
      "1": "05766554de69aec7dc6e4533a475afa1dd6f73bfdf3c1defc32a46cb7d58bb7e",
      "2": "197a2f181cead6ab330e08479392dbe55f926f9f5941bfa1fae7303adad49af1"
     }
@@ -64,7 +64,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "b28656245b071f9c159520d8fd436d65708788a8525c427fe86d117eb73c9f45",
+     "0": "0ca7bd2770f37b33fae140e116af7312a53e96c7505998badb3ac13dd31d685a",
      "1": "d3f08b9480566b788d662abf6d321707d0ea803c003bdf0abf1cf7111ddc5aad",
      "2": "bcee03db1c662f1050378769f44629f793cfa1074b08539a29d2ef39b79375c6"
     }
@@ -77,7 +77,7 @@
      2
     ],
     "windows_sha256": {
-     "0": "7eafa8ce0b5e688f5fd09c138003f963bc94046632ac2d942146961885713416",
+     "0": "42ff938dea15f45cf970fe34bd93e58f6d5b43e5e4e9f7b99127254617718aa5",
      "1": "87261085aa030d7708518573d19c77843db34389ce5d594780cf449aa34ffca8",
      "2": "1d8de20a443252e01dff5bd4e528c72e87b2f39fd1a2f31288a3e3c717aa233f"
     }
@@ -422,6 +422,22 @@
     "extrapolated": false,
     "delta": 0.15578060705911012
    },
+   "eurollm-1.7b/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.068334109199382,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.0683341091993821
+   },
+   "eurollm-1.7b/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.078790139699441,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07879013969944104
+   },
    "eurollm-1.7b/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.088784266648964,
@@ -454,6 +470,22 @@
     "extrapolated": false,
     "delta": 0.04368282661551426
    },
+   "eurollm-1.7b/ntrex/a/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9191933503550382,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.08080664964496176
+   },
+   "eurollm-1.7b/ntrex/a/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.930558697718994,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.06944130228100587
+   },
    "eurollm-1.7b/ntrex/a/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.062893673678504,
@@ -470,6 +502,22 @@
     "extrapolated": false,
     "delta": 0.0362710698994011
    },
+   "eurollm-1.7b/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.101500430574493,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1015004305744931
+   },
+   "eurollm-1.7b/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.105954328887185,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10595432888718515
+   },
    "eurollm-1.7b/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 4.025658065815633,
@@ -485,6 +533,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.04310869263023198
+   },
+   "eurollm-1.7b/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.119409811655393,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11940981165539277
+   },
+   "eurollm-1.7b/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1274724786462738,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12747247864627376
    },
    "eurollm-1.7b/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -518,6 +582,22 @@
     "extrapolated": false,
     "delta": 0.05136169987684225
    },
+   "eurollm-1.7b/ntrex/b/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.985142402090874,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.014857597909125886
+   },
+   "eurollm-1.7b/ntrex/b/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.99589452484341,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.004105475156590099
+   },
    "eurollm-1.7b/ntrex/b/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.103218954824459,
@@ -533,6 +613,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.06055892157094833
+   },
+   "eurollm-1.7b/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.11061839288218,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11061839288217978
+   },
+   "eurollm-1.7b/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.110696034931905,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11069603493190483
    },
    "eurollm-1.7b/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -918,6 +1014,22 @@
     "extrapolated": false,
     "delta": 0.017417635277305887
    },
+   "gemma-3-4b-pt/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9439634739178695,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.0560365260821305
+   },
+   "gemma-3-4b-pt/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.959420905235565,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.04057909476443511
+   },
    "gemma-3-4b-pt/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.13321510488348,
@@ -966,6 +1078,22 @@
     "extrapolated": false,
     "delta": 0.04586945449297808
    },
+   "gemma-3-4b-pt/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.077301519423796,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07730151942379582
+   },
+   "gemma-3-4b-pt/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.095458264946599,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.09545826494659915
+   },
    "gemma-3-4b-pt/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 3.9465267957948043,
@@ -981,6 +1109,22 @@
     "lang_why": "ok",
     "extrapolated": true,
     "delta": -0.0521346187041396
+   },
+   "gemma-3-4b-pt/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.978620619075665,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.02137938092433478
+   },
+   "gemma-3-4b-pt/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.972403263154443,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.02759673684555697
    },
    "gemma-3-4b-pt/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -1029,6 +1173,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.049913117444028376
+   },
+   "gemma-3-4b-pt/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.0636418339066545,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.06364183390665445
+   },
+   "gemma-3-4b-pt/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0858911299394096,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08589112993940962
    },
    "gemma-3-4b-pt/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -1414,6 +1574,22 @@
     "extrapolated": false,
     "delta": 0.14226418903132165
    },
+   "llama-3.2-3b/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.368883340345619,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.36888334034561865
+   },
+   "llama-3.2-3b/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.3465250128286,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.34652501282860015
+   },
    "llama-3.2-3b/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.345800763739703,
@@ -1446,6 +1622,22 @@
     "extrapolated": false,
     "delta": 0.17981900784215288
    },
+   "llama-3.2-3b/ntrex/a/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.210718679552428,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.21071867955242762
+   },
+   "llama-3.2-3b/ntrex/a/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.199613247864422,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.19961324786442214
+   },
    "llama-3.2-3b/ntrex/a/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.260095804627766,
@@ -1462,6 +1654,22 @@
     "extrapolated": false,
     "delta": 0.2184305372929214
    },
+   "llama-3.2-3b/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.323904201524857,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.323904201524857
+   },
+   "llama-3.2-3b/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.3139629888711424,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.3139629888711424
+   },
    "llama-3.2-3b/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 4.285212714595542,
@@ -1477,6 +1685,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.2562449786820262
+   },
+   "llama-3.2-3b/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.4369972543383875,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.43699725433838754
+   },
+   "llama-3.2-3b/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.3965971875407877,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.39659718754078765
    },
    "llama-3.2-3b/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -1510,6 +1734,22 @@
     "extrapolated": false,
     "delta": 0.19555413943396083
    },
+   "llama-3.2-3b/ntrex/b/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.256172902696142,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.2561729026961421
+   },
+   "llama-3.2-3b/ntrex/b/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.22565272595295,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.22565272595294994
+   },
    "llama-3.2-3b/ntrex/b/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.266870665903205,
@@ -1525,6 +1765,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.22446627361426552
+   },
+   "llama-3.2-3b/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.310883063376187,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.31088306337618743
+   },
+   "llama-3.2-3b/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.298999097955685,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.29899909795568513
    },
    "llama-3.2-3b/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -1910,6 +2166,22 @@
     "extrapolated": false,
     "delta": 0.19696801377374085
    },
+   "olmo-2-1b/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.113721093204157,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11372109320415724
+   },
+   "olmo-2-1b/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1085046962346605,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10850469623466052
+   },
    "olmo-2-1b/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.228538600295764,
@@ -1942,6 +2214,22 @@
     "extrapolated": false,
     "delta": 0.08988931897366825
    },
+   "olmo-2-1b/ntrex/a/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9446943216023835,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.055305678397616465
+   },
+   "olmo-2-1b/ntrex/a/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.96486744751489,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.03513255248511005
+   },
    "olmo-2-1b/ntrex/a/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.2372415687852625,
@@ -1958,6 +2246,22 @@
     "extrapolated": false,
     "delta": 0.20900664274619807
    },
+   "olmo-2-1b/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.184070773792082,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.18407077379208214
+   },
+   "olmo-2-1b/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1621181244196426,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.16211812441964257
+   },
    "olmo-2-1b/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 4.155836746212052,
@@ -1973,6 +2277,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.08669731108826317
+   },
+   "olmo-2-1b/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.212232410174961,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.21223241017496086
+   },
+   "olmo-2-1b/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1948444607491333,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1948444607491333
    },
    "olmo-2-1b/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -2006,6 +2326,22 @@
     "extrapolated": false,
     "delta": 0.12300880679417281
    },
+   "olmo-2-1b/ntrex/b/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.0633422011576865,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.06334220115768652
+   },
+   "olmo-2-1b/ntrex/b/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.086723790150613,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08672379015061304
+   },
    "olmo-2-1b/ntrex/b/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.348653346741562,
@@ -2021,6 +2357,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.27664567460681244
+   },
+   "olmo-2-1b/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.231156486054779,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.231156486054779
+   },
+   "olmo-2-1b/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.2112269564964064,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.21122695649640644
    },
    "olmo-2-1b/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -2374,6 +2726,22 @@
     "extrapolated": false,
     "delta": 0.0533890759160518
    },
+   "qwen3-1.7b/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.238750843322651,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.23875084332265128
+   },
+   "qwen3-1.7b/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1010720860105,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10107208601049988
+   },
    "qwen3-1.7b/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.185955166641484,
@@ -2406,6 +2774,22 @@
     "extrapolated": false,
     "delta": 0.10400076158095395
    },
+   "qwen3-1.7b/ntrex/a/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.268578354960525,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.26857835496052473
+   },
+   "qwen3-1.7b/ntrex/a/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.055780409810597,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.055780409810596954
+   },
    "qwen3-1.7b/ntrex/a/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.262167865156328,
@@ -2422,6 +2806,22 @@
     "extrapolated": false,
     "delta": 0.13368270930048487
    },
+   "qwen3-1.7b/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.279378922315796,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.27937892231579564
+   },
+   "qwen3-1.7b/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.123540404336597,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12354040433659685
+   },
    "qwen3-1.7b/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 4.230894395186794,
@@ -2437,6 +2837,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.08746459483519908
+   },
+   "qwen3-1.7b/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.342173298805318,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.3421732988053181
+   },
+   "qwen3-1.7b/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0652488518853827,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.06524885188538265
    },
    "qwen3-1.7b/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -2470,6 +2886,22 @@
     "extrapolated": false,
     "delta": 0.09632000701790044
    },
+   "qwen3-1.7b/ntrex/b/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.389797674840219,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.389797674840219
+   },
+   "qwen3-1.7b/ntrex/b/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0339192048380954,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.03391920483809541
+   },
    "qwen3-1.7b/ntrex/b/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.322125647254408,
@@ -2485,6 +2917,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.12588271014603603
+   },
+   "qwen3-1.7b/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.303134814444168,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.3031348144441681
+   },
+   "qwen3-1.7b/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.128201968063775,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12820196806377515
    },
    "qwen3-1.7b/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -2838,6 +3286,22 @@
     "extrapolated": false,
     "delta": 0.2506703152589922
    },
+   "smollm3-3b/ntrex/a/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.46429982126209,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.4642998212620899
+   },
+   "smollm3-3b/ntrex/a/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.4302652994431178,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.43026529944311775
+   },
    "smollm3-3b/ntrex/a/ces/L16": {
     "b_en": 4.0,
     "b_lang": 4.70065538470157,
@@ -2870,6 +3334,22 @@
     "extrapolated": true,
     "delta": -0.056175580195921615
    },
+   "smollm3-3b/ntrex/a/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.8950513771062525,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.10494862289374751
+   },
+   "smollm3-3b/ntrex/a/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.919668078492616,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.08033192150738389
+   },
    "smollm3-3b/ntrex/a/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.518512360103912,
@@ -2886,6 +3366,22 @@
     "extrapolated": false,
     "delta": 0.4846285181434986
    },
+   "smollm3-3b/ntrex/a/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.619949413878538,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.6199494138785377
+   },
+   "smollm3-3b/ntrex/a/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.578537238499434,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5785372384994338
+   },
    "smollm3-3b/ntrex/a/ukr/L16": {
     "b_en": 4.0,
     "b_lang": 4.525257316055093,
@@ -2901,6 +3397,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.47654159120106376
+   },
+   "smollm3-3b/ntrex/b/bul/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.520660134355442,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5206601343554418
+   },
+   "smollm3-3b/ntrex/b/bul/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.5043589939920867,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5043589939920867
    },
    "smollm3-3b/ntrex/b/ces/L16": {
     "b_en": 4.0,
@@ -2934,6 +3446,22 @@
     "extrapolated": true,
     "delta": -0.030970224604740526
    },
+   "smollm3-3b/ntrex/b/ell/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9429467728270473,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.05705322717295269
+   },
+   "smollm3-3b/ntrex/b/ell/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9731811420122054,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.026818857987794598
+   },
    "smollm3-3b/ntrex/b/pol/L16": {
     "b_en": 4.0,
     "b_lang": 4.570552072144786,
@@ -2949,6 +3477,22 @@
     "lang_why": "ok",
     "extrapolated": false,
     "delta": 0.5178250627090621
+   },
+   "smollm3-3b/ntrex/b/tur/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.6359069097292505,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.6359069097292505
+   },
+   "smollm3-3b/ntrex/b/tur/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.5758096835882847,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5758096835882847
    },
    "smollm3-3b/ntrex/b/ukr/L16": {
     "b_en": 4.0,
@@ -3010,20 +3554,32 @@
    "eurollm-1.7b/flores/b/ukr/L16": 3,
    "eurollm-1.7b/flores/b/ukr/L8": 3,
    "eurollm-1.7b/flores/b/ukr/L4": 1,
+   "eurollm-1.7b/ntrex/a/bul/L16": 1,
+   "eurollm-1.7b/ntrex/a/bul/L8": 1,
    "eurollm-1.7b/ntrex/a/ces/L16": 1,
    "eurollm-1.7b/ntrex/a/ces/L8": 1,
    "eurollm-1.7b/ntrex/a/deu/L16": 1,
    "eurollm-1.7b/ntrex/a/deu/L8": 1,
+   "eurollm-1.7b/ntrex/a/ell/L16": 1,
+   "eurollm-1.7b/ntrex/a/ell/L8": 1,
    "eurollm-1.7b/ntrex/a/pol/L16": 1,
    "eurollm-1.7b/ntrex/a/pol/L8": 1,
+   "eurollm-1.7b/ntrex/a/tur/L16": 1,
+   "eurollm-1.7b/ntrex/a/tur/L8": 1,
    "eurollm-1.7b/ntrex/a/ukr/L16": 3,
    "eurollm-1.7b/ntrex/a/ukr/L8": 3,
+   "eurollm-1.7b/ntrex/b/bul/L16": 1,
+   "eurollm-1.7b/ntrex/b/bul/L8": 1,
    "eurollm-1.7b/ntrex/b/ces/L16": 1,
    "eurollm-1.7b/ntrex/b/ces/L8": 1,
    "eurollm-1.7b/ntrex/b/deu/L16": 1,
    "eurollm-1.7b/ntrex/b/deu/L8": 1,
+   "eurollm-1.7b/ntrex/b/ell/L16": 1,
+   "eurollm-1.7b/ntrex/b/ell/L8": 1,
    "eurollm-1.7b/ntrex/b/pol/L16": 1,
    "eurollm-1.7b/ntrex/b/pol/L8": 1,
+   "eurollm-1.7b/ntrex/b/tur/L16": 1,
+   "eurollm-1.7b/ntrex/b/tur/L8": 1,
    "eurollm-1.7b/ntrex/b/ukr/L16": 3,
    "eurollm-1.7b/ntrex/b/ukr/L8": 3,
    "eurollm-1.7b/flores48/a/ukr/L16": 3,
@@ -3072,20 +3628,28 @@
    "gemma-3-4b-pt/flores/b/ukr/L16": 3,
    "gemma-3-4b-pt/flores/b/ukr/L8": 3,
    "gemma-3-4b-pt/flores/b/ukr/L4": 1,
+   "gemma-3-4b-pt/ntrex/a/bul/L16": 1,
+   "gemma-3-4b-pt/ntrex/a/bul/L8": 1,
    "gemma-3-4b-pt/ntrex/a/ces/L16": 1,
    "gemma-3-4b-pt/ntrex/a/ces/L8": 1,
    "gemma-3-4b-pt/ntrex/a/deu/L16": 1,
    "gemma-3-4b-pt/ntrex/a/deu/L8": 1,
    "gemma-3-4b-pt/ntrex/a/pol/L16": 1,
    "gemma-3-4b-pt/ntrex/a/pol/L8": 1,
+   "gemma-3-4b-pt/ntrex/a/tur/L16": 1,
+   "gemma-3-4b-pt/ntrex/a/tur/L8": 1,
    "gemma-3-4b-pt/ntrex/a/ukr/L16": 3,
    "gemma-3-4b-pt/ntrex/a/ukr/L8": 3,
+   "gemma-3-4b-pt/ntrex/b/bul/L16": 1,
+   "gemma-3-4b-pt/ntrex/b/bul/L8": 1,
    "gemma-3-4b-pt/ntrex/b/ces/L16": 1,
    "gemma-3-4b-pt/ntrex/b/ces/L8": 1,
    "gemma-3-4b-pt/ntrex/b/deu/L16": 1,
    "gemma-3-4b-pt/ntrex/b/deu/L8": 1,
    "gemma-3-4b-pt/ntrex/b/pol/L16": 1,
    "gemma-3-4b-pt/ntrex/b/pol/L8": 1,
+   "gemma-3-4b-pt/ntrex/b/tur/L16": 1,
+   "gemma-3-4b-pt/ntrex/b/tur/L8": 1,
    "gemma-3-4b-pt/ntrex/b/ukr/L16": 3,
    "gemma-3-4b-pt/ntrex/b/ukr/L8": 3,
    "gemma-3-4b-pt/flores48/a/ukr/L16": 3,
@@ -3134,20 +3698,32 @@
    "llama-3.2-3b/flores/b/ukr/L16": 3,
    "llama-3.2-3b/flores/b/ukr/L8": 3,
    "llama-3.2-3b/flores/b/ukr/L4": 1,
+   "llama-3.2-3b/ntrex/a/bul/L16": 1,
+   "llama-3.2-3b/ntrex/a/bul/L8": 1,
    "llama-3.2-3b/ntrex/a/ces/L16": 1,
    "llama-3.2-3b/ntrex/a/ces/L8": 1,
    "llama-3.2-3b/ntrex/a/deu/L16": 1,
    "llama-3.2-3b/ntrex/a/deu/L8": 1,
+   "llama-3.2-3b/ntrex/a/ell/L16": 1,
+   "llama-3.2-3b/ntrex/a/ell/L8": 1,
    "llama-3.2-3b/ntrex/a/pol/L16": 1,
    "llama-3.2-3b/ntrex/a/pol/L8": 1,
+   "llama-3.2-3b/ntrex/a/tur/L16": 1,
+   "llama-3.2-3b/ntrex/a/tur/L8": 1,
    "llama-3.2-3b/ntrex/a/ukr/L16": 3,
    "llama-3.2-3b/ntrex/a/ukr/L8": 3,
+   "llama-3.2-3b/ntrex/b/bul/L16": 1,
+   "llama-3.2-3b/ntrex/b/bul/L8": 1,
    "llama-3.2-3b/ntrex/b/ces/L16": 1,
    "llama-3.2-3b/ntrex/b/ces/L8": 1,
    "llama-3.2-3b/ntrex/b/deu/L16": 1,
    "llama-3.2-3b/ntrex/b/deu/L8": 1,
+   "llama-3.2-3b/ntrex/b/ell/L16": 1,
+   "llama-3.2-3b/ntrex/b/ell/L8": 1,
    "llama-3.2-3b/ntrex/b/pol/L16": 1,
    "llama-3.2-3b/ntrex/b/pol/L8": 1,
+   "llama-3.2-3b/ntrex/b/tur/L16": 1,
+   "llama-3.2-3b/ntrex/b/tur/L8": 1,
    "llama-3.2-3b/ntrex/b/ukr/L16": 3,
    "llama-3.2-3b/ntrex/b/ukr/L8": 3,
    "llama-3.2-3b/flores48/a/ukr/L16": 3,
@@ -3196,20 +3772,32 @@
    "olmo-2-1b/flores/b/ukr/L16": 3,
    "olmo-2-1b/flores/b/ukr/L8": 3,
    "olmo-2-1b/flores/b/ukr/L4": 1,
+   "olmo-2-1b/ntrex/a/bul/L16": 1,
+   "olmo-2-1b/ntrex/a/bul/L8": 1,
    "olmo-2-1b/ntrex/a/ces/L16": 1,
    "olmo-2-1b/ntrex/a/ces/L8": 1,
    "olmo-2-1b/ntrex/a/deu/L16": 1,
    "olmo-2-1b/ntrex/a/deu/L8": 1,
+   "olmo-2-1b/ntrex/a/ell/L16": 1,
+   "olmo-2-1b/ntrex/a/ell/L8": 1,
    "olmo-2-1b/ntrex/a/pol/L16": 1,
    "olmo-2-1b/ntrex/a/pol/L8": 1,
+   "olmo-2-1b/ntrex/a/tur/L16": 1,
+   "olmo-2-1b/ntrex/a/tur/L8": 1,
    "olmo-2-1b/ntrex/a/ukr/L16": 3,
    "olmo-2-1b/ntrex/a/ukr/L8": 3,
+   "olmo-2-1b/ntrex/b/bul/L16": 1,
+   "olmo-2-1b/ntrex/b/bul/L8": 1,
    "olmo-2-1b/ntrex/b/ces/L16": 1,
    "olmo-2-1b/ntrex/b/ces/L8": 1,
    "olmo-2-1b/ntrex/b/deu/L16": 1,
    "olmo-2-1b/ntrex/b/deu/L8": 1,
+   "olmo-2-1b/ntrex/b/ell/L16": 1,
+   "olmo-2-1b/ntrex/b/ell/L8": 1,
    "olmo-2-1b/ntrex/b/pol/L16": 1,
    "olmo-2-1b/ntrex/b/pol/L8": 1,
+   "olmo-2-1b/ntrex/b/tur/L16": 1,
+   "olmo-2-1b/ntrex/b/tur/L8": 1,
    "olmo-2-1b/ntrex/b/ukr/L16": 3,
    "olmo-2-1b/ntrex/b/ukr/L8": 3,
    "qwen3-1.7b/flores/a/bul/L16": 1,
@@ -3254,20 +3842,32 @@
    "qwen3-1.7b/flores/b/ukr/L16": 3,
    "qwen3-1.7b/flores/b/ukr/L8": 3,
    "qwen3-1.7b/flores/b/ukr/L4": 1,
+   "qwen3-1.7b/ntrex/a/bul/L16": 1,
+   "qwen3-1.7b/ntrex/a/bul/L8": 1,
    "qwen3-1.7b/ntrex/a/ces/L16": 1,
    "qwen3-1.7b/ntrex/a/ces/L8": 1,
    "qwen3-1.7b/ntrex/a/deu/L16": 1,
    "qwen3-1.7b/ntrex/a/deu/L8": 1,
+   "qwen3-1.7b/ntrex/a/ell/L16": 1,
+   "qwen3-1.7b/ntrex/a/ell/L8": 1,
    "qwen3-1.7b/ntrex/a/pol/L16": 1,
    "qwen3-1.7b/ntrex/a/pol/L8": 1,
+   "qwen3-1.7b/ntrex/a/tur/L16": 1,
+   "qwen3-1.7b/ntrex/a/tur/L8": 1,
    "qwen3-1.7b/ntrex/a/ukr/L16": 3,
    "qwen3-1.7b/ntrex/a/ukr/L8": 3,
+   "qwen3-1.7b/ntrex/b/bul/L16": 1,
+   "qwen3-1.7b/ntrex/b/bul/L8": 1,
    "qwen3-1.7b/ntrex/b/ces/L16": 1,
    "qwen3-1.7b/ntrex/b/ces/L8": 1,
    "qwen3-1.7b/ntrex/b/deu/L16": 1,
    "qwen3-1.7b/ntrex/b/deu/L8": 1,
+   "qwen3-1.7b/ntrex/b/ell/L16": 1,
+   "qwen3-1.7b/ntrex/b/ell/L8": 1,
    "qwen3-1.7b/ntrex/b/pol/L16": 1,
    "qwen3-1.7b/ntrex/b/pol/L8": 1,
+   "qwen3-1.7b/ntrex/b/tur/L16": 1,
+   "qwen3-1.7b/ntrex/b/tur/L8": 1,
    "qwen3-1.7b/ntrex/b/ukr/L16": 3,
    "qwen3-1.7b/ntrex/b/ukr/L8": 3,
    "smollm3-3b/flores/a/bul/L16": 1,
@@ -3312,20 +3912,32 @@
    "smollm3-3b/flores/b/ukr/L16": 3,
    "smollm3-3b/flores/b/ukr/L8": 3,
    "smollm3-3b/flores/b/ukr/L4": 1,
+   "smollm3-3b/ntrex/a/bul/L16": 1,
+   "smollm3-3b/ntrex/a/bul/L8": 1,
    "smollm3-3b/ntrex/a/ces/L16": 1,
    "smollm3-3b/ntrex/a/ces/L8": 1,
    "smollm3-3b/ntrex/a/deu/L16": 1,
    "smollm3-3b/ntrex/a/deu/L8": 1,
+   "smollm3-3b/ntrex/a/ell/L16": 1,
+   "smollm3-3b/ntrex/a/ell/L8": 1,
    "smollm3-3b/ntrex/a/pol/L16": 1,
    "smollm3-3b/ntrex/a/pol/L8": 1,
+   "smollm3-3b/ntrex/a/tur/L16": 1,
+   "smollm3-3b/ntrex/a/tur/L8": 1,
    "smollm3-3b/ntrex/a/ukr/L16": 3,
    "smollm3-3b/ntrex/a/ukr/L8": 3,
+   "smollm3-3b/ntrex/b/bul/L16": 1,
+   "smollm3-3b/ntrex/b/bul/L8": 1,
    "smollm3-3b/ntrex/b/ces/L16": 1,
    "smollm3-3b/ntrex/b/ces/L8": 1,
    "smollm3-3b/ntrex/b/deu/L16": 1,
    "smollm3-3b/ntrex/b/deu/L8": 1,
+   "smollm3-3b/ntrex/b/ell/L16": 1,
+   "smollm3-3b/ntrex/b/ell/L8": 1,
    "smollm3-3b/ntrex/b/pol/L16": 1,
    "smollm3-3b/ntrex/b/pol/L8": 1,
+   "smollm3-3b/ntrex/b/tur/L16": 1,
+   "smollm3-3b/ntrex/b/tur/L8": 1,
    "smollm3-3b/ntrex/b/ukr/L16": 3,
    "smollm3-3b/ntrex/b/ukr/L8": 3
   },
@@ -3372,20 +3984,32 @@
    "eurollm-1.7b/flores/b/ukr/L16": 0.0,
    "eurollm-1.7b/flores/b/ukr/L8": 0.0,
    "eurollm-1.7b/flores/b/ukr/L4": 0.0,
+   "eurollm-1.7b/ntrex/a/bul/L16": 0.0,
+   "eurollm-1.7b/ntrex/a/bul/L8": 0.0012,
    "eurollm-1.7b/ntrex/a/ces/L16": 0.0,
    "eurollm-1.7b/ntrex/a/ces/L8": 0.0251,
    "eurollm-1.7b/ntrex/a/deu/L16": 0.0,
    "eurollm-1.7b/ntrex/a/deu/L8": 0.0106,
+   "eurollm-1.7b/ntrex/a/ell/L16": 0.0,
+   "eurollm-1.7b/ntrex/a/ell/L8": 0.9981,
    "eurollm-1.7b/ntrex/a/pol/L16": 0.0,
    "eurollm-1.7b/ntrex/a/pol/L8": 0.1328,
+   "eurollm-1.7b/ntrex/a/tur/L16": 0.0,
+   "eurollm-1.7b/ntrex/a/tur/L8": 0.0,
    "eurollm-1.7b/ntrex/a/ukr/L16": 0.0,
    "eurollm-1.7b/ntrex/a/ukr/L8": 0.0141,
+   "eurollm-1.7b/ntrex/b/bul/L16": 0.0,
+   "eurollm-1.7b/ntrex/b/bul/L8": 0.0,
    "eurollm-1.7b/ntrex/b/ces/L16": 0.0,
    "eurollm-1.7b/ntrex/b/ces/L8": 0.0072,
    "eurollm-1.7b/ntrex/b/deu/L16": 0.0,
    "eurollm-1.7b/ntrex/b/deu/L8": 0.0086,
+   "eurollm-1.7b/ntrex/b/ell/L16": 0.0,
+   "eurollm-1.7b/ntrex/b/ell/L8": 0.5695,
    "eurollm-1.7b/ntrex/b/pol/L16": 0.0,
    "eurollm-1.7b/ntrex/b/pol/L8": 0.0482,
+   "eurollm-1.7b/ntrex/b/tur/L16": 0.0,
+   "eurollm-1.7b/ntrex/b/tur/L8": 0.0002,
    "eurollm-1.7b/ntrex/b/ukr/L16": 0.0,
    "eurollm-1.7b/ntrex/b/ukr/L8": 0.0,
    "gemma-3-4b-pt/flores/a/bul/L16": 0.0,
@@ -3430,20 +4054,28 @@
    "gemma-3-4b-pt/flores/b/ukr/L16": 0.0,
    "gemma-3-4b-pt/flores/b/ukr/L8": 0.0,
    "gemma-3-4b-pt/flores/b/ukr/L4": 0.0,
+   "gemma-3-4b-pt/ntrex/a/bul/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/a/bul/L8": 0.8981,
    "gemma-3-4b-pt/ntrex/a/ces/L16": 0.0,
    "gemma-3-4b-pt/ntrex/a/ces/L8": 0.0015,
    "gemma-3-4b-pt/ntrex/a/deu/L16": 0.0,
    "gemma-3-4b-pt/ntrex/a/deu/L8": 0.0001,
    "gemma-3-4b-pt/ntrex/a/pol/L16": 0.0,
    "gemma-3-4b-pt/ntrex/a/pol/L8": 0.0833,
+   "gemma-3-4b-pt/ntrex/a/tur/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/a/tur/L8": 0.0005,
    "gemma-3-4b-pt/ntrex/a/ukr/L16": 0.0,
    "gemma-3-4b-pt/ntrex/a/ukr/L8": 0.9703,
+   "gemma-3-4b-pt/ntrex/b/bul/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/b/bul/L8": 0.7721,
    "gemma-3-4b-pt/ntrex/b/ces/L16": 0.0,
    "gemma-3-4b-pt/ntrex/b/ces/L8": 0.0014,
    "gemma-3-4b-pt/ntrex/b/deu/L16": 0.0,
    "gemma-3-4b-pt/ntrex/b/deu/L8": 0.0,
    "gemma-3-4b-pt/ntrex/b/pol/L16": 0.0,
    "gemma-3-4b-pt/ntrex/b/pol/L8": 0.0885,
+   "gemma-3-4b-pt/ntrex/b/tur/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/b/tur/L8": 0.003,
    "gemma-3-4b-pt/ntrex/b/ukr/L16": 0.0,
    "gemma-3-4b-pt/ntrex/b/ukr/L8": 0.8377,
    "llama-3.2-3b/flores/a/bul/L16": 0.0,
@@ -3488,20 +4120,32 @@
    "llama-3.2-3b/flores/b/ukr/L16": 0.0,
    "llama-3.2-3b/flores/b/ukr/L8": 0.0,
    "llama-3.2-3b/flores/b/ukr/L4": 0.0,
+   "llama-3.2-3b/ntrex/a/bul/L16": 0.0,
+   "llama-3.2-3b/ntrex/a/bul/L8": 0.0,
    "llama-3.2-3b/ntrex/a/ces/L16": 0.0,
    "llama-3.2-3b/ntrex/a/ces/L8": 0.0,
    "llama-3.2-3b/ntrex/a/deu/L16": 0.0,
    "llama-3.2-3b/ntrex/a/deu/L8": 0.0,
+   "llama-3.2-3b/ntrex/a/ell/L16": 0.0,
+   "llama-3.2-3b/ntrex/a/ell/L8": 0.0,
    "llama-3.2-3b/ntrex/a/pol/L16": 0.0,
    "llama-3.2-3b/ntrex/a/pol/L8": 0.0,
+   "llama-3.2-3b/ntrex/a/tur/L16": 0.0,
+   "llama-3.2-3b/ntrex/a/tur/L8": 0.0,
    "llama-3.2-3b/ntrex/a/ukr/L16": 0.0,
    "llama-3.2-3b/ntrex/a/ukr/L8": 0.0,
+   "llama-3.2-3b/ntrex/b/bul/L16": 0.0,
+   "llama-3.2-3b/ntrex/b/bul/L8": 0.0,
    "llama-3.2-3b/ntrex/b/ces/L16": 0.0,
    "llama-3.2-3b/ntrex/b/ces/L8": 0.0,
    "llama-3.2-3b/ntrex/b/deu/L16": 0.0,
    "llama-3.2-3b/ntrex/b/deu/L8": 0.0,
+   "llama-3.2-3b/ntrex/b/ell/L16": 0.0,
+   "llama-3.2-3b/ntrex/b/ell/L8": 0.0,
    "llama-3.2-3b/ntrex/b/pol/L16": 0.0,
    "llama-3.2-3b/ntrex/b/pol/L8": 0.0,
+   "llama-3.2-3b/ntrex/b/tur/L16": 0.0,
+   "llama-3.2-3b/ntrex/b/tur/L8": 0.0,
    "llama-3.2-3b/ntrex/b/ukr/L16": 0.0,
    "llama-3.2-3b/ntrex/b/ukr/L8": 0.0,
    "olmo-2-1b/flores/a/bul/L16": 0.0,
@@ -3546,20 +4190,32 @@
    "olmo-2-1b/flores/b/ukr/L16": 0.0,
    "olmo-2-1b/flores/b/ukr/L8": 0.0,
    "olmo-2-1b/flores/b/ukr/L4": 0.0,
+   "olmo-2-1b/ntrex/a/bul/L16": 0.0,
+   "olmo-2-1b/ntrex/a/bul/L8": 0.1386,
    "olmo-2-1b/ntrex/a/ces/L16": 0.0,
    "olmo-2-1b/ntrex/a/ces/L8": 0.0165,
    "olmo-2-1b/ntrex/a/deu/L16": 0.0,
    "olmo-2-1b/ntrex/a/deu/L8": 0.1827,
+   "olmo-2-1b/ntrex/a/ell/L16": 0.0,
+   "olmo-2-1b/ntrex/a/ell/L8": 0.5835,
    "olmo-2-1b/ntrex/a/pol/L16": 0.0,
    "olmo-2-1b/ntrex/a/pol/L8": 0.0194,
+   "olmo-2-1b/ntrex/a/tur/L16": 0.0,
+   "olmo-2-1b/ntrex/a/tur/L8": 0.0603,
    "olmo-2-1b/ntrex/a/ukr/L16": 0.0,
    "olmo-2-1b/ntrex/a/ukr/L8": 0.1796,
+   "olmo-2-1b/ntrex/b/bul/L16": 0.0,
+   "olmo-2-1b/ntrex/b/bul/L8": 0.0389,
    "olmo-2-1b/ntrex/b/ces/L16": 0.0,
    "olmo-2-1b/ntrex/b/ces/L8": 0.0042,
    "olmo-2-1b/ntrex/b/deu/L16": 0.0,
    "olmo-2-1b/ntrex/b/deu/L8": 0.1153,
+   "olmo-2-1b/ntrex/b/ell/L16": 0.0,
+   "olmo-2-1b/ntrex/b/ell/L8": 0.1957,
    "olmo-2-1b/ntrex/b/pol/L16": 0.0,
    "olmo-2-1b/ntrex/b/pol/L8": 0.004,
+   "olmo-2-1b/ntrex/b/tur/L16": 0.0,
+   "olmo-2-1b/ntrex/b/tur/L8": 0.0212,
    "olmo-2-1b/ntrex/b/ukr/L16": 0.0,
    "olmo-2-1b/ntrex/b/ukr/L8": 0.0478,
    "qwen3-1.7b/flores/a/bul/L16": 0.0,
@@ -3604,20 +4260,32 @@
    "qwen3-1.7b/flores/b/ukr/L16": 0.0,
    "qwen3-1.7b/flores/b/ukr/L8": 0.0,
    "qwen3-1.7b/flores/b/ukr/L4": 0.0,
+   "qwen3-1.7b/ntrex/a/bul/L16": 0.0,
+   "qwen3-1.7b/ntrex/a/bul/L8": 0.0,
    "qwen3-1.7b/ntrex/a/ces/L16": 0.0,
    "qwen3-1.7b/ntrex/a/ces/L8": 0.0,
    "qwen3-1.7b/ntrex/a/deu/L16": 0.0,
    "qwen3-1.7b/ntrex/a/deu/L8": 0.0,
+   "qwen3-1.7b/ntrex/a/ell/L16": 0.0,
+   "qwen3-1.7b/ntrex/a/ell/L8": 0.0055,
    "qwen3-1.7b/ntrex/a/pol/L16": 0.0,
    "qwen3-1.7b/ntrex/a/pol/L8": 0.0,
+   "qwen3-1.7b/ntrex/a/tur/L16": 0.0,
+   "qwen3-1.7b/ntrex/a/tur/L8": 0.0,
    "qwen3-1.7b/ntrex/a/ukr/L16": 0.0,
    "qwen3-1.7b/ntrex/a/ukr/L8": 0.0,
+   "qwen3-1.7b/ntrex/b/bul/L16": 0.0,
+   "qwen3-1.7b/ntrex/b/bul/L8": 0.0038,
    "qwen3-1.7b/ntrex/b/ces/L16": 0.0,
    "qwen3-1.7b/ntrex/b/ces/L8": 0.0007,
    "qwen3-1.7b/ntrex/b/deu/L16": 0.0,
    "qwen3-1.7b/ntrex/b/deu/L8": 0.0,
+   "qwen3-1.7b/ntrex/b/ell/L16": 0.0,
+   "qwen3-1.7b/ntrex/b/ell/L8": 0.1069,
    "qwen3-1.7b/ntrex/b/pol/L16": 0.0,
    "qwen3-1.7b/ntrex/b/pol/L8": 0.0,
+   "qwen3-1.7b/ntrex/b/tur/L16": 0.0,
+   "qwen3-1.7b/ntrex/b/tur/L8": 0.0,
    "qwen3-1.7b/ntrex/b/ukr/L16": 0.0,
    "qwen3-1.7b/ntrex/b/ukr/L8": 0.0003,
    "smollm3-3b/flores/a/bul/L16": 0.0,
@@ -3662,20 +4330,32 @@
    "smollm3-3b/flores/b/ukr/L16": 0.0,
    "smollm3-3b/flores/b/ukr/L8": 0.0,
    "smollm3-3b/flores/b/ukr/L4": 0.0,
+   "smollm3-3b/ntrex/a/bul/L16": 0.0,
+   "smollm3-3b/ntrex/a/bul/L8": 0.0,
    "smollm3-3b/ntrex/a/ces/L16": 0.0,
    "smollm3-3b/ntrex/a/ces/L8": 0.0,
    "smollm3-3b/ntrex/a/deu/L16": 0.0,
    "smollm3-3b/ntrex/a/deu/L8": 0.9804,
+   "smollm3-3b/ntrex/a/ell/L16": 0.0,
+   "smollm3-3b/ntrex/a/ell/L8": 0.995,
    "smollm3-3b/ntrex/a/pol/L16": 0.0,
    "smollm3-3b/ntrex/a/pol/L8": 0.0,
+   "smollm3-3b/ntrex/a/tur/L16": 0.0,
+   "smollm3-3b/ntrex/a/tur/L8": 0.0,
    "smollm3-3b/ntrex/a/ukr/L16": 0.0,
    "smollm3-3b/ntrex/a/ukr/L8": 0.0,
+   "smollm3-3b/ntrex/b/bul/L16": 0.0,
+   "smollm3-3b/ntrex/b/bul/L8": 0.0,
    "smollm3-3b/ntrex/b/ces/L16": 0.0,
    "smollm3-3b/ntrex/b/ces/L8": 0.0,
    "smollm3-3b/ntrex/b/deu/L16": 0.0,
    "smollm3-3b/ntrex/b/deu/L8": 0.8305,
+   "smollm3-3b/ntrex/b/ell/L16": 0.0,
+   "smollm3-3b/ntrex/b/ell/L8": 0.7635,
    "smollm3-3b/ntrex/b/pol/L16": 0.0,
    "smollm3-3b/ntrex/b/pol/L8": 0.0,
+   "smollm3-3b/ntrex/b/tur/L16": 0.0,
+   "smollm3-3b/ntrex/b/tur/L8": 0.0,
    "smollm3-3b/ntrex/b/ukr/L16": 0.0,
    "smollm3-3b/ntrex/b/ukr/L8": 0.0
   },
@@ -8468,6 +9148,234 @@
      "smollm3-3b": 1
     }
    },
+   "ntrex|a|bul|L16": {
+    "point": 0.19965878020862812,
+    "lo": 0.03877450536769646,
+    "hi": 0.3593590138309062,
+    "t_lo": -0.005029198411004576,
+    "t_hi": 0.4043467588282608,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.0683341091993821,
+     "Gemma-3": -0.0560365260821305,
+     "Llama-3": 0.36888334034561865,
+     "OLMo-2": 0.11372109320415724,
+     "Qwen3": 0.23875084332265128,
+     "SmolLM3": 0.4642998212620899
+    },
+    "share_positive": 0.8333333333333334,
+    "share_families_positive": 0.8333333333333334,
+    "sd_between_families": 0.1950443881194323,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.0683341091993821,
+     "Gemma-3": -0.0560365260821305,
+     "Llama-3": 0.36888334034561865,
+     "OLMo-2": 0.11372109320415724,
+     "Qwen3": 0.23875084332265128,
+     "SmolLM3": 0.4642998212620899
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.22592371441047732,
+      "lo": 0.03811524010928707,
+      "hi": 0.39789029081489247,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.25079784146677986,
+      "lo": 0.08932317418823069,
+      "hi": 0.3994639748343972,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.16581386818123,
+      "lo": -0.0018455562345800868,
+      "hi": 0.3494481444095961,
+      "share_positive": 0.8333333333333334,
+      "verdict": "невизначено"
+     },
+     "OLMo-2": {
+      "point": 0.21684631760952228,
+      "lo": 0.0383061522163628,
+      "hi": 0.3923908905581063,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.19184036758582348,
+      "lo": 0.009201330096220093,
+      "hi": 0.3754179950271219,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.14673057199793577,
+      "lo": -0.0037998098744304247,
+      "hi": 0.3040490655221659,
+      "share_positive": 0.8333333333333334,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.19184036758582348,
+     "lo": 0.009201330096220093,
+     "hi": 0.3754179950271219,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.19965878020862812,
+     "lo": 0.03877450536769646,
+     "hi": 0.3593590138309062,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|a|bul|L8": {
+    "point": 0.1707630232419807,
+    "lo": 0.03260291410326116,
+    "hi": 0.3180719360116009,
+    "t_lo": -0.01702051581090408,
+    "t_hi": 0.3585465622948655,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.07879013969944104,
+     "Gemma-3": -0.04057909476443511,
+     "Llama-3": 0.34652501282860015,
+     "OLMo-2": 0.10850469623466052,
+     "Qwen3": 0.10107208601049988,
+     "SmolLM3": 0.43026529944311775
+    },
+    "share_positive": 0.8333333333333334,
+    "share_families_positive": 0.8333333333333334,
+    "sd_between_families": 0.1789363778003445,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.07879013969944104,
+     "Gemma-3": -0.04057909476443511,
+     "Llama-3": 0.34652501282860015,
+     "OLMo-2": 0.10850469623466052,
+     "Qwen3": 0.10107208601049988,
+     "SmolLM3": 0.43026529944311775
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.18915759995048864,
+      "lo": 0.02490776070763256,
+      "hi": 0.3510520682323957,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.21303144684326386,
+      "lo": 0.07420735407922764,
+      "hi": 0.35524468912292806,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.1356106253246568,
+      "lo": 0.0016529579657434924,
+      "hi": 0.29503254380797955,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.18321468864344476,
+      "lo": 0.030387391344111243,
+      "hi": 0.3430660241096229,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.18470121068827688,
+      "lo": 0.018406654792052418,
+      "hi": 0.3486688244196096,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.1188625680017533,
+      "lo": 0.0003295173863071073,
+      "hi": 0.2549111837025182,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.18470121068827688,
+     "lo": 0.018406654792052418,
+     "hi": 0.3486688244196096,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.1707630232419807,
+     "lo": 0.03260291410326116,
+     "hi": 0.3180719360116009,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
    "ntrex|a|ces|L16": {
     "point": 0.28049154781849417,
     "lo": 0.12043567490029186,
@@ -8924,6 +9832,210 @@
      "smollm3-3b": 1
     }
    },
+   "ntrex|a|ell|L16": {
+    "point": 0.047647216715325326,
+    "lo": -0.10353758604424754,
+    "hi": 0.21009825204848617,
+    "t_lo": -0.17253728057114245,
+    "t_hi": 0.2678317140017931,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.08080664964496176,
+     "Llama-3": 0.21071867955242762,
+     "OLMo-2": -0.055305678397616465,
+     "Qwen3": 0.26857835496052473,
+     "SmolLM3": -0.10494862289374751
+    },
+    "share_positive": 0.4,
+    "share_families_positive": 0.4,
+    "sd_between_families": 0.17733305846569655,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": -0.08080664964496176,
+     "Llama-3": 0.21071867955242762,
+     "OLMo-2": -0.055305678397616465,
+     "Qwen3": 0.26857835496052473,
+     "SmolLM3": -0.10494862289374751
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.0797606833053971,
+      "lo": -0.10318561005056695,
+      "hi": 0.26132977801339846,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.00687935100604975,
+      "lo": -0.13740315031677408,
+      "hi": 0.20132430728088566,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "OLMo-2": {
+      "point": 0.07338544049356077,
+      "lo": -0.09824291646776881,
+      "hi": 0.25491315731905473,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": -0.007585567845974528,
+      "lo": -0.13406075800945091,
+      "hi": 0.15057464778929255,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.08579617661759353,
+      "lo": -0.08699285640151144,
+      "hi": 0.25927770737677813,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": -0.007585567845974528,
+     "lo": -0.13406075800945091,
+     "hi": 0.15057464778929255,
+     "share_positive": 0.4,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.047647216715325326,
+     "lo": -0.10353758604424754,
+     "hi": 0.21009825204848617,
+     "share_positive": 0.4,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|a|ell|L8": {
+    "point": 0.014097576280303859,
+    "lo": -0.0956873344804968,
+    "hi": 0.12628556300474345,
+    "t_lo": -0.13079859138728664,
+    "t_hi": 0.15899374394789437,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.06944130228100587,
+     "Llama-3": 0.19961324786442214,
+     "OLMo-2": -0.03513255248511005,
+     "Qwen3": 0.055780409810596954,
+     "SmolLM3": -0.08033192150738389
+    },
+    "share_positive": 0.4,
+    "share_families_positive": 0.4,
+    "sd_between_families": 0.11669704674540395,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": -0.06944130228100587,
+     "Llama-3": 0.19961324786442214,
+     "OLMo-2": -0.03513255248511005,
+     "Qwen3": 0.055780409810596954,
+     "SmolLM3": -0.08033192150738389
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.03498229592063129,
+      "lo": -0.09748019729046725,
+      "hi": 0.15865425908251418,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": -0.03228134161572571,
+      "lo": -0.12744111124086588,
+      "hi": 0.06034244148106281,
+      "share_positive": 0.4,
+      "verdict": "спростовано"
+     },
+     "OLMo-2": {
+      "point": 0.026405108471657335,
+      "lo": -0.08313860851911592,
+      "hi": 0.15057059426797817,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.0036768678977305846,
+      "lo": -0.11703308244066792,
+      "hi": 0.14756312469392133,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.037704950727225794,
+      "lo": -0.08489481101068805,
+      "hi": 0.1617640363862418,
+      "share_positive": 0.4,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.0036768678977305846,
+     "lo": -0.11703308244066792,
+     "hi": 0.14756312469392133,
+     "share_positive": 0.4,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.014097576280303859,
+     "lo": -0.0956873344804968,
+     "hi": 0.12628556300474345,
+     "share_positive": 0.4,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
    "ntrex|a|pol|L16": {
     "point": 0.23264398099607483,
     "lo": 0.09249338601138435,
@@ -9130,6 +10242,234 @@
      "point": 0.18798148864591369,
      "lo": 0.06698513562329883,
      "hi": 0.33315166234082194,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|a|tur|L16": {
+    "point": 0.26435087691826026,
+    "lo": 0.11230611888174898,
+    "hi": 0.4379470953809817,
+    "t_lo": 0.05542187421281772,
+    "t_hi": 0.47327987962370277,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.1015004305744931,
+     "Gemma-3": 0.07730151942379582,
+     "Llama-3": 0.323904201524857,
+     "OLMo-2": 0.18407077379208214,
+     "Qwen3": 0.27937892231579564,
+     "SmolLM3": 0.6199494138785377
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.19908560223173588,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.1015004305744931,
+     "Gemma-3": 0.07730151942379582,
+     "Llama-3": 0.323904201524857,
+     "OLMo-2": 0.18407077379208214,
+     "Qwen3": 0.27937892231579564,
+     "SmolLM3": 0.6199494138785377
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.2969209661870137,
+      "lo": 0.1204882133658681,
+      "hi": 0.48195663076180595,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.3017607484171531,
+      "lo": 0.1345044242910754,
+      "hi": 0.48228123385429894,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.2524402119969409,
+      "lo": 0.08339337063545361,
+      "hi": 0.4557292845781829,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.28040689754349585,
+      "lo": 0.11441852597497588,
+      "hi": 0.47196605570073036,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.26134526783875317,
+      "lo": 0.09107628358923524,
+      "hi": 0.46105766002127385,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.19323116952620473,
+      "lo": 0.07878159898578546,
+      "hi": 0.32260639363632876,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.26134526783875317,
+     "lo": 0.09107628358923524,
+     "hi": 0.46105766002127385,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.26435087691826026,
+     "lo": 0.11230611888174898,
+     "hi": 0.4379470953809817,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|a|tur|L8": {
+    "point": 0.22992855832676665,
+    "lo": 0.09916686756244346,
+    "hi": 0.39232929032940084,
+    "t_lo": 0.03194319974114465,
+    "t_hi": 0.42791391691238867,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.10595432888718515,
+     "Gemma-3": 0.09545826494659915,
+     "Llama-3": 0.3139629888711424,
+     "OLMo-2": 0.16211812441964257,
+     "Qwen3": 0.12354040433659685,
+     "SmolLM3": 0.5785372384994338
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.18865755274127846,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.10595432888718515,
+     "Gemma-3": 0.09545826494659915,
+     "Llama-3": 0.3139629888711424,
+     "OLMo-2": 0.16211812441964257,
+     "Qwen3": 0.12354040433659685,
+     "SmolLM3": 0.5785372384994338
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.254723404214683,
+      "lo": 0.10023492632716238,
+      "hi": 0.4345613279099581,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2568226170028002,
+      "lo": 0.10566228989384985,
+      "hi": 0.43540594176514513,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.21312167221789152,
+      "lo": 0.0762308439341558,
+      "hi": 0.40402126549268325,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.24349064510819146,
+      "lo": 0.10051415646623107,
+      "hi": 0.4204664087099246,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.25120618912480064,
+      "lo": 0.09581035750492459,
+      "hi": 0.429458558393431,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.1602068222922332,
+      "lo": 0.07331733499197875,
+      "hi": 0.26142118356977423,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.25120618912480064,
+     "lo": 0.09581035750492459,
+     "hi": 0.429458558393431,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.22992855832676665,
+     "lo": 0.09916686756244346,
+     "hi": 0.39232929032940084,
      "share_positive": 1.0,
      "verdict": "підтверджено"
     },
@@ -9378,6 +10718,234 @@
      "olmo-2-1b": 3,
      "qwen3-1.7b": 3,
      "smollm3-3b": 3
+    }
+   },
+   "ntrex|b|bul|L16": {
+    "point": 0.26834892140086103,
+    "lo": 0.09725485568857059,
+    "hi": 0.4405286001520805,
+    "t_lo": 0.05490775652142926,
+    "t_hi": 0.4817900862802928,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.11940981165539277,
+     "Gemma-3": -0.02137938092433478,
+     "Llama-3": 0.43699725433838754,
+     "OLMo-2": 0.21223241017496086,
+     "Qwen3": 0.3421732988053181,
+     "SmolLM3": 0.5206601343554418
+    },
+    "share_positive": 0.8333333333333334,
+    "share_families_positive": 0.8333333333333334,
+    "sd_between_families": 0.20338518013687898,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.11940981165539277,
+     "Gemma-3": -0.02137938092433478,
+     "Llama-3": 0.43699725433838754,
+     "OLMo-2": 0.21223241017496086,
+     "Qwen3": 0.3421732988053181,
+     "SmolLM3": 0.5206601343554418
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.2981367433499547,
+      "lo": 0.0996580481811707,
+      "hi": 0.4806755455013102,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.3262945818659002,
+      "lo": 0.1611762243404607,
+      "hi": 0.4820846113231719,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.23461925481335574,
+      "lo": 0.05148870544799156,
+      "hi": 0.4325460072405541,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.27957222364604106,
+      "lo": 0.08487730156055001,
+      "hi": 0.4688539015732063,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.25358404591996964,
+      "lo": 0.061814592778509536,
+      "hi": 0.4492754212963194,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.2178866788099449,
+      "lo": 0.05279438732497384,
+      "hi": 0.39333311929959736,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.25358404591996964,
+     "lo": 0.061814592778509536,
+     "hi": 0.4492754212963194,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.26834892140086103,
+     "lo": 0.09725485568857059,
+     "hi": 0.4405286001520805,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|b|bul|L8": {
+    "point": 0.2101542059946845,
+    "lo": 0.055157695324424216,
+    "hi": 0.378765842762064,
+    "t_lo": -0.002813538083427547,
+    "t_hi": 0.42312195007279657,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.12747247864627376,
+     "Gemma-3": -0.02759673684555697,
+     "Llama-3": 0.39659718754078765,
+     "OLMo-2": 0.1948444607491333,
+     "Qwen3": 0.06524885188538265,
+     "SmolLM3": 0.5043589939920867
+    },
+    "share_positive": 0.8333333333333334,
+    "share_families_positive": 0.8333333333333334,
+    "sd_between_families": 0.20293406390064903,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.12747247864627376,
+     "Gemma-3": -0.02759673684555697,
+     "Llama-3": 0.39659718754078765,
+     "OLMo-2": 0.1948444607491333,
+     "Qwen3": 0.06524885188538265,
+     "SmolLM3": 0.5043589939920867
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.22669055146436667,
+      "lo": 0.041498573639736185,
+      "hi": 0.41380733557449634,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2577043945627328,
+      "lo": 0.09987185198994435,
+      "hi": 0.4204138366405582,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.17286560968546388,
+      "lo": 0.020597656647972334,
+      "hi": 0.35571598792611187,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.21321615504379476,
+      "lo": 0.038699217823247034,
+      "hi": 0.40028402660481294,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.2391352768165449,
+      "lo": 0.05785430241583395,
+      "hi": 0.417149848785333,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.15131324839520408,
+      "lo": 0.023018895156548008,
+      "hi": 0.30617285683555095,
+      "share_positive": 0.8333333333333334,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.2391352768165449,
+     "lo": 0.05785430241583395,
+     "hi": 0.417149848785333,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.2101542059946845,
+     "lo": 0.055157695324424216,
+     "hi": 0.378765842762064,
+     "share_positive": 0.8333333333333334,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
     }
    },
    "ntrex|b|ces|L16": {
@@ -9836,6 +11404,210 @@
      "smollm3-3b": 1
     }
    },
+   "ntrex|b|ell|L16": {
+    "point": 0.1274803907223938,
+    "lo": -0.03276855581385112,
+    "hi": 0.30797391203977814,
+    "t_lo": -0.10794014666439822,
+    "t_hi": 0.36290092810918584,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.014857597909125886,
+     "Llama-3": 0.2561729026961421,
+     "OLMo-2": 0.06334220115768652,
+     "Qwen3": 0.389797674840219,
+     "SmolLM3": -0.05705322717295269
+    },
+    "share_positive": 0.6,
+    "share_families_positive": 0.6,
+    "sd_between_families": 0.18960392050727476,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": -0.014857597909125886,
+     "Llama-3": 0.2561729026961421,
+     "OLMo-2": 0.06334220115768652,
+     "Qwen3": 0.389797674840219,
+     "SmolLM3": -0.05705322717295269
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.16306488788027373,
+      "lo": -0.02713532854996558,
+      "hi": 0.36389483864239225,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.09530726272895673,
+      "lo": -0.06657327675611109,
+      "hi": 0.3191392655254781,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "OLMo-2": {
+      "point": 0.14351493811357063,
+      "lo": -0.042696105106888094,
+      "hi": 0.346419822092125,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.061901069692937516,
+      "lo": -0.06469745457952508,
+      "hi": 0.22254692257544723,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.17361379519623044,
+      "lo": -0.00034638494624580413,
+      "hi": 0.3619367656122198,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.061901069692937516,
+     "lo": -0.06469745457952508,
+     "hi": 0.22254692257544723,
+     "share_positive": 0.6,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.1274803907223938,
+     "lo": -0.03276855581385112,
+     "hi": 0.30797391203977814,
+     "share_positive": 0.6,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|b|ell|L8": {
+    "point": 0.06307427755945474,
+    "lo": -0.0365850500449399,
+    "hi": 0.17562778730404618,
+    "t_lo": -0.061763368625108936,
+    "t_hi": 0.18791192374401844,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.004105475156590099,
+     "Llama-3": 0.22565272595294994,
+     "OLMo-2": 0.08672379015061304,
+     "Qwen3": 0.03391920483809541,
+     "SmolLM3": -0.026818857987794598
+    },
+    "share_positive": 0.6,
+    "share_families_positive": 0.6,
+    "sd_between_families": 0.10054223563598604,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": -0.004105475156590099,
+     "Llama-3": 0.22565272595294994,
+     "OLMo-2": 0.08672379015061304,
+     "Qwen3": 0.03391920483809541,
+     "SmolLM3": -0.026818857987794598
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.07986921573846595,
+      "lo": -0.03791564444651729,
+      "hi": 0.2053820401223482,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.02242966546108094,
+      "lo": -0.06169078204826316,
+      "hi": 0.13149908491629048,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "OLMo-2": {
+      "point": 0.05716189941166516,
+      "lo": -0.0391477884719462,
+      "hi": 0.17542211504526606,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.07036304573979457,
+      "lo": -0.048540926434320834,
+      "hi": 0.20620029686526503,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.08554756144626707,
+      "lo": -0.01779215119081728,
+      "hi": 0.20821281007955855,
+      "share_positive": 0.6,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.07036304573979457,
+     "lo": -0.048540926434320834,
+     "hi": 0.20620029686526503,
+     "share_positive": 0.6,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.06307427755945474,
+     "lo": -0.0365850500449399,
+     "hi": 0.17562778730404618,
+     "share_positive": 0.6,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
    "ntrex|b|pol|L16": {
     "point": 0.28407691735238405,
     "lo": 0.13331626326432228,
@@ -10042,6 +11814,234 @@
      "point": 0.20921529334852548,
      "lo": 0.08175537953110958,
      "hi": 0.36588399832994556,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|b|tur|L16": {
+    "point": 0.2758902500655365,
+    "lo": 0.11841723282345223,
+    "hi": 0.4569238319377186,
+    "t_lo": 0.06290550656035979,
+    "t_hi": 0.4888749935707133,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.11061839288217978,
+     "Gemma-3": 0.06364183390665445,
+     "Llama-3": 0.31088306337618743,
+     "OLMo-2": 0.231156486054779,
+     "Qwen3": 0.3031348144441681,
+     "SmolLM3": 0.6359069097292505
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.20295026242326167,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.11061839288217978,
+     "Gemma-3": 0.06364183390665445,
+     "Llama-3": 0.31088306337618743,
+     "OLMo-2": 0.231156486054779,
+     "Qwen3": 0.3031348144441681,
+     "SmolLM3": 0.6359069097292505
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.3089446215022079,
+      "lo": 0.1248718787987461,
+      "hi": 0.501169655948978,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.31833993329731297,
+      "lo": 0.15052105083300343,
+      "hi": 0.5031137012990897,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.26889168740340635,
+      "lo": 0.09027999512002598,
+      "hi": 0.47937311803230426,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.28483700286768804,
+      "lo": 0.11246781435387482,
+      "hi": 0.4826737558634421,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.2704413371898102,
+      "lo": 0.09175870490371597,
+      "hi": 0.47737038869425197,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.20388691813279375,
+      "lo": 0.0822558425796736,
+      "hi": 0.34652631047037274,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.2704413371898102,
+     "lo": 0.09175870490371597,
+     "hi": 0.47737038869425197,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.2758902500655365,
+     "lo": 0.11841723282345223,
+     "hi": 0.4569238319377186,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "olmo-2-1b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 6 of closed pool of 14 models present; interim",
+    "rotations_by_model": {
+     "eurollm-1.7b": 1,
+     "gemma-3-4b-pt": 1,
+     "llama-3.2-3b": 1,
+     "olmo-2-1b": 1,
+     "qwen3-1.7b": 1,
+     "smollm3-3b": 1
+    }
+   },
+   "ntrex|b|tur|L8": {
+    "point": 0.23513747849591096,
+    "lo": 0.10628973455088679,
+    "hi": 0.39558110011636427,
+    "t_lo": 0.0416850006307492,
+    "t_hi": 0.4285899563610727,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.11069603493190483,
+     "Gemma-3": 0.08589112993940962,
+     "Llama-3": 0.29899909795568513,
+     "OLMo-2": 0.21122695649640644,
+     "Qwen3": 0.12820196806377515,
+     "SmolLM3": 0.5758096835882847
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.18433823241527406,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.11069603493190483,
+     "Gemma-3": 0.08589112993940962,
+     "Llama-3": 0.29899909795568513,
+     "OLMo-2": 0.21122695649640644,
+     "Qwen3": 0.12820196806377515,
+     "SmolLM3": 0.5758096835882847
+    },
+    "F": 6,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "OLMo-2",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.2600257672087122,
+      "lo": 0.10845930904905088,
+      "hi": 0.4368001891013752,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.26498674820721124,
+      "lo": 0.11860059216104615,
+      "hi": 0.43902368114728985,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.22236515460395614,
+      "lo": 0.08355317163947577,
+      "hi": 0.4093787748267376,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "OLMo-2": {
+      "point": 0.2399195828958119,
+      "lo": 0.09820880707980924,
+      "hi": 0.41754664759126686,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.2565245805823381,
+      "lo": 0.10253280256803021,
+      "hi": 0.43237673363057505,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.16700303747743622,
+      "lo": 0.08052365420019787,
+      "hi": 0.27283705288340687,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.2565245805823381,
+     "lo": 0.10253280256803021,
+     "hi": 0.43237673363057505,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.23513747849591096,
+     "lo": 0.10628973455088679,
+     "hi": 0.39558110011636427,
      "share_positive": 1.0,
      "verdict": "підтверджено"
     },
@@ -10658,6 +12658,26 @@
      "relative_to_delta16": -0.33768082231505786
     }
    },
+   "ntrex|a|bul": {
+    "point": -0.028895756966647423,
+    "lo": -0.1051900078369455,
+    "hi": 0.024580756333812036,
+    "t_lo": -0.08822293027222497,
+    "t_hi": 0.03043141633893013,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.010456030500058944,
+     "Gemma-3": 0.015457431317695391,
+     "Llama-3": -0.022358327517018495,
+     "OLMo-2": -0.005216396969496717,
+     "Qwen3": -0.1376787573121514,
+     "SmolLM3": -0.03403452181897215
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.14472570120108705,
+    "delta8": 0.1707630232419807,
+    "delta16": 0.19965878020862812
+   },
    "ntrex|a|ces": {
     "point": -0.04650283478331074,
     "lo": -0.10440887704003776,
@@ -10698,6 +12718,25 @@
     "delta8": 0.0802103031349064,
     "delta16": 0.08750791134682141
    },
+   "ntrex|a|ell": {
+    "point": -0.03354964043502147,
+    "lo": -0.14059927946390685,
+    "hi": 0.039099097614013874,
+    "t_lo": -0.1591345823657523,
+    "t_hi": 0.09203530149570933,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.011365347363955891,
+     "Llama-3": -0.011105431688005485,
+     "OLMo-2": 0.020173125912506418,
+     "Qwen3": -0.21279794514992778,
+     "SmolLM3": 0.024616701386363626
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.7041259227263638,
+    "delta8": 0.014097576280303859,
+    "delta16": 0.047647216715325326
+   },
    "ntrex|a|pol": {
     "point": -0.04466249235016115,
     "lo": -0.10673531586470714,
@@ -10718,6 +12757,26 @@
     "delta8": 0.18798148864591369,
     "delta16": 0.23264398099607483
    },
+   "ntrex|a|tur": {
+    "point": -0.03442231859149361,
+    "lo": -0.1115339618470275,
+    "hi": 0.018131696187538977,
+    "t_lo": -0.10049805192024809,
+    "t_hi": 0.03165341473726087,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.004453898312692051,
+     "Gemma-3": 0.01815674552280333,
+     "Llama-3": -0.009941212653714615,
+     "OLMo-2": -0.02195264937243957,
+     "Qwen3": -0.1558385179791988,
+     "SmolLM3": -0.04141217537910391
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.1302145050274878,
+    "delta8": 0.22992855832676665,
+    "delta16": 0.26435087691826026
+   },
    "ntrex|a|ukr": {
     "point": -0.045243913987878914,
     "lo": -0.10118286078180605,
@@ -10737,6 +12796,26 @@
     "relative_to_delta16": -0.23214188994343737,
     "delta8": 0.1496537582887741,
     "delta16": 0.19489767227665303
+   },
+   "ntrex|b|bul": {
+    "point": -0.05819471540617652,
+    "lo": -0.1743181905331514,
+    "hi": 0.017371860994830787,
+    "t_lo": -0.171875408896387,
+    "t_hi": 0.055485978084033966,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 0.008062666990880984,
+     "Gemma-3": -0.00621735592122219,
+     "Llama-3": -0.04040006679759989,
+     "OLMo-2": -0.017387949425827554,
+     "Qwen3": -0.27692444691993545,
+     "SmolLM3": -0.01630114036335506
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.21686211780685694,
+    "delta8": 0.2101542059946845,
+    "delta16": 0.26834892140086103
    },
    "ntrex|b|ces": {
     "point": -0.07104321610274628,
@@ -10778,6 +12857,25 @@
     "delta8": 0.0946796147472051,
     "delta16": 0.10567589086075047
    },
+   "ntrex|b|ell": {
+    "point": -0.06440611316293907,
+    "lo": -0.22857281389338346,
+    "hi": 0.039824535447253236,
+    "t_lo": -0.268822184200597,
+    "t_hi": 0.1400099578747189,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.010752122752535787,
+     "Llama-3": -0.030520176743192184,
+     "OLMo-2": 0.023381588992926527,
+     "Qwen3": -0.3558784700021236,
+     "SmolLM3": 0.030234369185158094
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.5052236881136667,
+    "delta8": 0.06307427755945474,
+    "delta16": 0.1274803907223938
+   },
    "ntrex|b|pol": {
     "point": -0.07486162400385857,
     "lo": -0.15702559953337142,
@@ -10797,6 +12895,26 @@
     "relative_to_delta16": -0.26352589538627047,
     "delta8": 0.20921529334852548,
     "delta16": 0.28407691735238405
+   },
+   "ntrex|b|tur": {
+    "point": -0.04075277156962556,
+    "lo": -0.1258912391216317,
+    "hi": 0.017930119556718797,
+    "t_lo": -0.11537680545716537,
+    "t_hi": 0.03387126231791425,
+    "families": 6,
+    "by_family": {
+     "EuroLLM": 7.764204972504629e-05,
+     "Gemma-3": 0.02224929603275516,
+     "Llama-3": -0.011883965420502296,
+     "OLMo-2": -0.019929529558372572,
+     "Qwen3": -0.17493284638039297,
+     "SmolLM3": -0.0600972261409658
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.14771370702641692,
+    "delta8": 0.23513747849591096,
+    "delta16": 0.2758902500655365
    },
    "ntrex|b|ukr": {
     "point": -0.06259754420436642,
@@ -11253,11 +13371,11 @@
  "comparison_with_bits_outputs": {
   "note": "compared with committed outputs pool.csv / delta.csv / verdicts.json / data/*/lstar.json; code not read",
   "B1_pool": {
-   "n_compared": 58,
-   "max_abs_d_point": 4.8090775144921105e-05,
+   "n_compared": 70,
+   "max_abs_d_point": 4.912308173976587e-05,
    "max_abs_d_lo": 0.004167930881200636,
    "max_abs_d_hi": 0.006484596749607774,
-   "verdict_matches": 57,
+   "verdict_matches": 69,
    "rows": [
     {
      "key": "flores|a|bul|L16",
@@ -11848,6 +13966,34 @@
      "their_verdict": "підтверджено"
     },
     {
+     "key": "ntrex|a|bul|L16",
+     "our_point": 0.19965878020862812,
+     "their_point": 0.1997,
+     "d_point": -4.121979137186593e-05,
+     "our_lo": 0.03877450536769646,
+     "their_lo": 0.0424,
+     "d_lo": -0.003625494632303543,
+     "our_hi": 0.3593590138309062,
+     "their_hi": 0.3624,
+     "d_hi": -0.003040986169093818,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|a|bul|L8",
+     "our_point": 0.1707630232419807,
+     "their_point": 0.1708,
+     "d_point": -3.697675801930811e-05,
+     "our_lo": 0.03260291410326116,
+     "their_lo": 0.0338,
+     "d_lo": -0.0011970858967388365,
+     "our_hi": 0.3180719360116009,
+     "their_hi": 0.3144,
+     "d_hi": 0.0036719360116008737,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
      "key": "ntrex|a|ces|L16",
      "our_point": 0.28049154781849417,
      "their_point": 0.2805,
@@ -11904,6 +14050,34 @@
      "their_verdict": "невизначено"
     },
     {
+     "key": "ntrex|a|ell|L16",
+     "our_point": 0.047647216715325326,
+     "their_point": 0.0476,
+     "d_point": 4.721671532532251e-05,
+     "our_lo": -0.10353758604424754,
+     "their_lo": -0.1023,
+     "d_lo": -0.001237586044247535,
+     "our_hi": 0.21009825204848617,
+     "their_hi": 0.212,
+     "d_hi": -0.0019017479515138214,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "ntrex|a|ell|L8",
+     "our_point": 0.014097576280303859,
+     "their_point": 0.0141,
+     "d_point": -2.4237196961408858e-06,
+     "our_lo": -0.0956873344804968,
+     "their_lo": -0.0929,
+     "d_lo": -0.0027873344804967976,
+     "our_hi": 0.12628556300474345,
+     "their_hi": 0.127,
+     "d_hi": -0.0007144369952565566,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
      "key": "ntrex|a|pol|L16",
      "our_point": 0.23264398099607483,
      "their_point": 0.2326,
@@ -11932,6 +14106,34 @@
      "their_verdict": "підтверджено"
     },
     {
+     "key": "ntrex|a|tur|L16",
+     "our_point": 0.26435087691826026,
+     "their_point": 0.2644,
+     "d_point": -4.912308173976587e-05,
+     "our_lo": 0.11230611888174898,
+     "their_lo": 0.1148,
+     "d_lo": -0.0024938811182510234,
+     "our_hi": 0.4379470953809817,
+     "their_hi": 0.4363,
+     "d_hi": 0.001647095380981678,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|a|tur|L8",
+     "our_point": 0.22992855832676665,
+     "their_point": 0.2299,
+     "d_point": 2.8558326766653375e-05,
+     "our_lo": 0.09916686756244346,
+     "their_lo": 0.1016,
+     "d_lo": -0.002433132437556537,
+     "our_hi": 0.39232929032940084,
+     "their_hi": 0.3902,
+     "d_hi": 0.002129290329400846,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
      "key": "ntrex|a|ukr|L16",
      "our_point": 0.19489767227665303,
      "their_point": 0.1949,
@@ -11956,6 +14158,34 @@
      "our_hi": 0.3071571358347573,
      "their_hi": 0.302,
      "d_hi": 0.005157135834757298,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|bul|L16",
+     "our_point": 0.26834892140086103,
+     "their_point": 0.2683,
+     "d_point": 4.892140086104613e-05,
+     "our_lo": 0.09725485568857059,
+     "their_lo": 0.1004,
+     "d_lo": -0.0031451443114294125,
+     "our_hi": 0.4405286001520805,
+     "their_hi": 0.4405,
+     "d_hi": 2.8600152080504593e-05,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|bul|L8",
+     "our_point": 0.2101542059946845,
+     "their_point": 0.2102,
+     "d_point": -4.579400531548594e-05,
+     "our_lo": 0.055157695324424216,
+     "their_lo": 0.0571,
+     "d_lo": -0.0019423046755757817,
+     "our_hi": 0.378765842762064,
+     "their_hi": 0.3734,
+     "d_hi": 0.005365842762063977,
      "our_verdict": "підтверджено",
      "their_verdict": "підтверджено"
     },
@@ -12016,6 +14246,34 @@
      "their_verdict": "підтверджено"
     },
     {
+     "key": "ntrex|b|ell|L16",
+     "our_point": 0.1274803907223938,
+     "their_point": 0.1275,
+     "d_point": -1.96092776061918e-05,
+     "our_lo": -0.03276855581385112,
+     "their_lo": -0.0317,
+     "d_lo": -0.0010685558138511242,
+     "our_hi": 0.30797391203977814,
+     "their_hi": 0.3079,
+     "d_hi": 7.391203977813454e-05,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "ntrex|b|ell|L8",
+     "our_point": 0.06307427755945474,
+     "their_point": 0.0631,
+     "d_point": -2.572244054525885e-05,
+     "our_lo": -0.0365850500449399,
+     "their_lo": -0.0347,
+     "d_lo": -0.0018850500449398983,
+     "our_hi": 0.17562778730404618,
+     "their_hi": 0.1728,
+     "d_hi": 0.0028277873040461754,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
      "key": "ntrex|b|pol|L16",
      "our_point": 0.28407691735238405,
      "their_point": 0.2841,
@@ -12040,6 +14298,34 @@
      "our_hi": 0.36588399832994556,
      "their_hi": 0.3647,
      "d_hi": 0.0011839983299455348,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|tur|L16",
+     "our_point": 0.2758902500655365,
+     "their_point": 0.2759,
+     "d_point": -9.749934463454402e-06,
+     "our_lo": 0.11841723282345223,
+     "their_lo": 0.12,
+     "d_lo": -0.0015827671765477613,
+     "our_hi": 0.4569238319377186,
+     "their_hi": 0.4551,
+     "d_hi": 0.001823831937718623,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|tur|L8",
+     "our_point": 0.23513747849591096,
+     "their_point": 0.2351,
+     "d_point": 3.747849591095864e-05,
+     "our_lo": 0.10628973455088679,
+     "their_lo": 0.1061,
+     "d_lo": 0.00018973455088679148,
+     "our_hi": 0.39558110011636427,
+     "their_hi": 0.3952,
+     "d_hi": 0.00038110011636427465,
      "our_verdict": "підтверджено",
      "their_verdict": "підтверджено"
     },
@@ -12074,9 +14360,9 @@
    ]
   },
   "delta_points": {
-   "n_compared": 360,
+   "n_compared": 428,
    "max_abs_delta": 4.9821568199742705e-05,
-   "median_abs_delta": 2.4993932172603928e-05,
+   "median_abs_delta": 2.4963189384538675e-05,
    "rows": []
   },
   "lstar": {
