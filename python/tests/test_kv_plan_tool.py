@@ -1,0 +1,80 @@
+"""python -m tenzo.kv.plan: plans from measured tables, refusals, the size the engine reported, a full run on a tiny random model."""
+import csv
+import json
+import types
+
+import numpy as np
+import pytest
+
+from tenzo.kv import alloc, plan
+
+RNG = np.random.default_rng(0)
+
+
+def write(path, levels, layers=4):
+    weight = {f"{k}{i}": w for (k, i), w in zip([(k, i) for k in "KV" for i in range(layers)], RNG.lognormal(0, 1.5, 2 * layers))}
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(plan.FIELDS)
+        for win in range(2):
+            w.writerows(["ntrex", "x", f"{el}:{lv}", win, 100, weight[el] * 4.0 ** -j] for el in weight for j, lv in enumerate(levels))
+
+
+def test_plan_from_tables(tmp_path):
+    for x in ("ukr", "pol"):
+        write(tmp_path / f"sens_ntrex_{x}.csv", alloc.MEASURED)
+    plan.main(["--langs", "uk,pl", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+    p = json.loads((tmp_path / "o/plan.json").read_text())
+    assert p["bits_per_element"] <= 5 and p["uniform"] == 16 and p["llama_cpp"] is None and len(p["K"]) == len(p["V"]) == 4
+    assert sum(r["plan"] for r in p["predicted_kl"].values()) <= sum(r["uniform"] for r in p["predicted_kl"].values())
+
+
+def test_engine_plan_and_refusals(tmp_path):
+    write(tmp_path / "engine_sens_ntrex_eng.csv", plan.ENGINE)
+    args = ["--langs", "en", "--target", "llamacpp", "--sens", str(tmp_path), "--out", str(tmp_path / "o")]
+    plan.main([*args, "--budget", "5.5"])
+    p = json.loads((tmp_path / "o/plan.json").read_text())
+    rows = [x.split() for x in (tmp_path / "o/llama.plan").read_text().splitlines()]
+    assert [r[0] for r in rows] == ["0", "1", "2", "3"] and {t for r in rows for t in r[1:]} <= set(plan.ENGINE)
+    assert np.mean([plan.ENGINE[t] for r in rows for t in r[1:]]) == p["bits_per_element"] <= 5.5
+    assert "LLAMA_KV_PLAN=" in p["llama_cpp"]
+    with pytest.raises(SystemExit, match="4.5"):
+        plan.main([*args, "--budget", "4"])
+    with pytest.raises(SystemExit, match="no sensitivities"):
+        plan.main(["--langs", "en", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+    with pytest.raises(SystemExit, match="--text"):
+        plan.main(["--langs", "en", "--budget", "5", "--model", "m", "--out", str(tmp_path / "o")])
+
+
+def test_size_equals_the_engine_log():
+    """EuroLLM-1.7B, 512 cells: llama.cpp reported 48.00 MiB for f16 and 16.50 MiB for q5_0 (results/2026-12-22_fix/engine/check)."""
+    c = types.SimpleNamespace(num_hidden_layers=24, num_key_value_heads=8, num_attention_heads=16, head_dim=128, hidden_size=2048)
+    c.get_text_config = lambda: c
+    assert plan.cache_mib(c, 16, 512) == 48 and plan.cache_mib(c, 5.5, 512) == 16.5
+
+
+@pytest.mark.parametrize("target,budget", [("sim", 5), ("llamacpp", 5.5)])
+def test_measuring_a_tiny_model(tmp_path, target, budget):
+    torch = pytest.importorskip("torch")
+    tr = pytest.importorskip("transformers")
+    from tenzo.kv.runners import HFRunner
+
+    torch.manual_seed(0)
+    tr.AutoModelForCausalLM.from_config(tr.LlamaConfig(vocab_size=200, hidden_size=128, intermediate_size=192, num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2, head_dim=64,
+                                                       max_position_embeddings=128)).save_pretrained(tmp_path / "m")
+    m = plan.Measure(HFRunner(tmp_path / "m", "cpu", "fp32", 2, local_files_only=True, log=lambda s: None))
+    windows = {x: [[1, *RNG.integers(3, 200, 30).tolist()] for _ in range(4)] for x in ("uk", "pl")}
+    p = plan.run(["uk", "pl"], budget, target, tmp_path / "o", measure=m, windows=windows, count=2)
+    assert set(p["measured_kl"]) == {"uk", "pl"} and all(r["windows"] == 2 and r["plan"] > 0 and r["uniform"] > 0 for r in p["measured_kl"].values())
+    again = plan.run(["uk", "pl"], budget, target, tmp_path / "o2", sens=tmp_path / "o")         # the files it writes are the files it reads
+    assert (again["K"], again["V"]) == (p["K"], p["V"])
+
+
+def test_windows_do_not_overlap(tmp_path):
+    (tmp_path / "t.txt").write_text("x" * 25)
+    tok = lambda s, add_special_tokens=True: {"input_ids": ([1] if add_special_tokens else []) + list(range(10, 10 + len(s)))}
+    t = type("T", (), {"bos_token_id": 1, "__call__": lambda self, *a, **k: tok(*a, **k)})()
+    w = plan.read_windows(t, tmp_path / "t.txt", 3, 8)
+    assert [x[0] for x in w] == [1, 1, 1] and sum((x[1:] for x in w), []) == list(range(10, 31))
+    with pytest.raises(SystemExit, match="tokens"):
+        plan.read_windows(t, tmp_path / "t.txt", 4, 8)
