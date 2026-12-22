@@ -16,7 +16,7 @@ print(f"largest |own delta - branch delta| over {len(row)} cells: {worst:.6f}")
 def within(rs, k):
     ms = sorted({r[1] for r in rs}); f = lambda j: np.concatenate([np.array([r[j] for r in rs if r[1] == m]) - np.mean([r[j] for r in rs if r[1] == m]) for m in ms]); return np.corrcoef(f(3), f(k))[0, 1]
 for c in ("flores", "ntrex"):
-    rs = [r for r in row if r[0] == c and r[1] != "eurollm-1.7b"]; ms = sorted({r[1] for r in rs})
+    rs = [r for r in row if r[0] == c]; ms = sorted({r[1] for r in rs})
     print(f"\n{c}: {len(rs)} cells, {len(ms)} models. r inside models: delta with ln NLL/char {within(rs, 5):+.2f}, with ln tokens/char {within(rs, 4):+.2f}")
     for m in ms:
         o = [r for r in rs if r[1] != m]; s = [r for r in rs if r[1] == m]
