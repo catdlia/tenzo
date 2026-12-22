@@ -661,7 +661,9 @@ def main():
         return selftest()
     if a.cmd == "reduce":
         for p in sorted(pathlib.Path(a.raw).glob("*/meta.json")):
-            reduce_model(p.parent, RES / "data" / p.parent.name)
+            from bits_measure import MODELS
+            second = list(MODELS).index(json.loads(p.read_text())["model"]) >= list(MODELS).index("granite-3.3-2b") and "check" not in p.parent.name
+            reduce_model(p.parent, (RES.parent / "2026-12-22_support" if second else RES) / "data" / p.parent.name)
             print("reduced", p.parent.name)
         return
     words = json.loads((RES / "ids_meta.json").read_text())["words"]

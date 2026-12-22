@@ -1,0 +1,32 @@
+{
+ "slug": "tenzo-bits-sup2",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model llama-3.2-3b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell",
+    "--model smollm3-3b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell",
+    "--model qwen3-1.7b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell",
+    "--model gemma-3-4b-pt --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell",
+    "--model olmo-2-1b --regime fp32 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs bul,tur,ell"
+   ],
+   [
+    "--model tinyllama-1.1b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model qra-1b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model gemma-3-4b-it --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model mamaylm-4b --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model bggpt-4b --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model gemma-2-2b-it --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model bggpt-2.6b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ]
+  ]
+ }
+}

@@ -43,6 +43,7 @@ SUPPORT = {
     "mistral": (1, None, None),
     "meltemi": (1, None, None),
     "krikri": (128000, None, None),
+    "llama2": (1, None, None),
 }
 
 
