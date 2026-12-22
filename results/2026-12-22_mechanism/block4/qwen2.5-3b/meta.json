@@ -1,0 +1,136 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "model": "qwen2.5-3b",
+ "repo": "Qwen/Qwen2.5-3B",
+ "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+ "regime": "fp32",
+ "device": "cuda",
+ "device_map": "",
+ "info": {
+  "model": "qwen2.5-3b",
+  "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "model_type": "qwen2",
+  "layers": 36,
+  "heads": 16,
+  "kv_heads": 2,
+  "head_dim": 128,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "langs": [
+  "en",
+  "de",
+  "uk",
+  "bg",
+  "pl",
+  "cs",
+  "tr",
+  "el"
+ ],
+ "configs": [
+  [
+   "q4_0",
+   "f16"
+  ],
+  [
+   "q4_0",
+   "q4_0"
+  ],
+  [
+   "q8_0",
+   "q8_0"
+  ]
+ ],
+ "arms": [
+  "A0",
+  "A1",
+  "A6"
+ ],
+ "A6_identity_for_q8_0_q8_0": true,
+ "n_ctx_A1": {
+  "worker": "simulator full attention over the untruncated window",
+  "per_lang": {
+   "en": 256,
+   "de": 512,
+   "uk": 512,
+   "bg": 512,
+   "pl": 512,
+   "cs": 512,
+   "tr": 512,
+   "el": 1280
+  }
+ },
+ "ids": {
+  "en": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "windows": 32,
+   "n_tokens_sum": 5954
+  },
+  "de": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_de.ids",
+   "sha256": "33c14b605c74df83dc798325f27cb6a9a89dfb26cd681dca85a2f4082b2d1146",
+   "windows": 32,
+   "n_tokens_sum": 9304
+  },
+  "uk": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids",
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "windows": 32,
+   "n_tokens_sum": 15089
+  },
+  "bg": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_bg.ids",
+   "sha256": "99101d2010c24f8f261ef1c539551db637e0c332ecce6d002936b28ef51d6232",
+   "windows": 32,
+   "n_tokens_sum": 13258
+  },
+  "pl": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_pl.ids",
+   "sha256": "0fc9ece7ac9e9a16c1497753cfa5483d858016ce9d1d045811f8a9e56a56bb1b",
+   "windows": 32,
+   "n_tokens_sum": 10598
+  },
+  "cs": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_cs.ids",
+   "sha256": "30d1a750ba5d5cab9886ac345b524154ed59174754a7afe3a75979626c94d0c9",
+   "windows": 32,
+   "n_tokens_sum": 11949
+  },
+  "tr": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_tr.ids",
+   "sha256": "0c1412f6b452da75c532120e37046fb38601658e674ed7cb480e3ee2ddc2a4c7",
+   "windows": 32,
+   "n_tokens_sum": 9490
+  },
+  "el": {
+   "file": "results/2026-12-19_ggmlbridge/ids/flores32_qwen_el.ids",
+   "sha256": "7d59f0333c008478549782bc2525d98f1233b0dc0ddb1ca77bfd2b658e87f706",
+   "windows": 32,
+   "n_tokens_sum": 29142
+  }
+ },
+ "scheme_order": [
+  "ggml:f16:f16",
+  "mech:q4_0:f16:A0:on",
+  "mech:q4_0:f16:A1:on",
+  "mech:q4_0:q4_0:A0:on",
+  "mech:q4_0:q4_0:A1:on",
+  "mech:q8_0:q8_0:A0:on",
+  "mech:q8_0:q8_0:A1:on",
+  "mech:q4_0:f16:A6:on",
+  "mech:q4_0:q4_0:A6:on"
+ ],
+ "elapsed_s": 2360.6
+}
