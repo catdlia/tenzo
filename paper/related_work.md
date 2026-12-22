@@ -178,3 +178,34 @@ Allowed wording: "for quantized weights, larger losses were reported for languag
 - The two main works were searched by words, not read to the last line. If D becomes the main thesis, read both in full and add 2610.18343, the Quechua study, Choenni & Titov and Ogueji et al. to `references.bib` after a check of the entries.
 - Whether the Quechua study has appeared as a paper.
 - "Equal Tokens, Unequal Losses" is still not opened.
+
+## Full reading of 2026-12-22 (17:30) for the plan "pattern -> consequence -> cure -> tool"
+
+Read: the whole main text of the six works named by the coordinator (appendices by word search only), plus the main results of 2505.20276 and the abstract, method outline and calibration parts of KVmix and MultiAlloc.
+
+| work | what was measured | languages | bits | cache or weights | how we differ, in one sentence |
+|---|---|---|---|---|---|
+| **KVTuner**, 2502.04420v5, ICML 2025 | per-layer key/value bit pairs found by offline search on GSM8K; accuracy on GSM8K, GPQA, 20 LongBench tasks; word perplexity on wikitext | no language comparison; no word on multilingual data | 2, 4, 8 per layer; mean 3.25 to 5.96 | cache | It states that layer sensitivity is "the model property and independent of input prompts", shown on prompts of one data set (GSM8K); whether it holds between languages is not asked there. |
+| **Calibrating Beyond English**, 2601.18306v1, EACL 2026 | perplexity change when the calibration set changes language, equal token budget; XNLI, XStoryCloze, Global MMLU | en, fr, sw, zh, xh, st, zu, yo, ig, ha; no Slavic | 4 | weights (GPTQ, AWQ, Any4) | It changes the calibration text of weights; we measure the cache, where our formats need no calibration text, and ask how many bits a language needs. |
+| **Waskito et al.**, 2026.findings-aacl.9 | GPTQ and two mixed-precision variants, calibration in the target or another language; perplexity on parallel FLORES+ devtest, seven tasks | en, ta, id, sw, zh; relatives by perplexity; no Slavic | 2, 3, 4 | weights | Mixed precision there is a means to a better 2-bit model at the same budget; it does not compare how many bits languages need, and it does not touch the cache. |
+| **Marie & Fujita**, 2508.20893v1 | COMET of translation, both directions, 55 languages; tables for six | ja, fr, **pl**, bn, ml, zu in tables | 4, 2 | weights | They say "the worse the baseline score of a language, the more it suffers", for translation quality and weights; "Future research should incorporate activation and KV cache quantization". |
+| **Thomas (LCD)**, 2608.11786v1 | perplexity ratio INT3/FP16 on 32 samples per language; Global MMLU; per-language low-rank repair | en, ar, ja, zh, hi, **ru**, fr, es, ko; not parallel | 3 | weights | A repair with one adapter per language for weights; it needs training and the language of the input, a cache plan needs neither. |
+| **ONERULER**, 2503.01996v3, COLM 2025 | retrieval and counting tasks at 8K to 128K tokens | 26, with **pl, uk, cs, ru, sr** | none | no quantization at all | A benchmark without compression; it can serve as our task, not as a competitor. |
+
+**Two works found on the way, closer to our plan than some of the six:**
+
+| work | why it matters |
+|---|---|
+| **Mekala et al., 2505.20276v3**, "to appear in EMNLP 2025" (arXiv comment) | **ONERULER with quantized *weights*, 26 languages, 8K/64K/128K.** Drops grow with length; under 4 bits other languages lose more than English ("up to five times"): high-resource -14 % with BNB-nf4, low-resource -8.4 %, English -2.1 to -4.6 %. No steady order between high- and low-resource languages. The cache is not quantized. Our long-context part must cite it first; ours differs only by the cache and by bits as the unit. |
+| **MultiAlloc**, 2610.18642v1 | Per-layer and per-token cache bits with calibration **for each task**: it reports a "stable layer-precision backbone" with "task-dependent variations". This disagrees in part with KVTuner. Neither looks at languages. |
+| **KVmix**, 2506.08018v3 | Per-layer cache bits by gradient norms. A cheap baseline for the cure. |
+| Zhang, 2611.30027v3 | One length curve for a 4-bit cache: KL 0.0093 at 2K tokens, 0.0113 at 16K, Llama-3.1-8B, English. Growth with length is known to be small there. |
+
+### Facts to keep in mind when writing
+
+1. **ONERULER compares languages at an equal number of *tokens*, not at equal text** (their choice (2); the other setting is in their appendix D, rank agreement tau = 0.82). A language with more tokens per character therefore sees *less text*. "Polish is first, English sixth" (88 % and 83.9 %) is the mean of six models at 64K and 128K. It is not a statement about the small models we run; for Qwen2.5-7B and Llama-3.1-8B they report mixed-language answers "almost exclusively for Polish".
+2. **Two views exist on layer plans:** independent of the prompt (KVTuner) or partly dependent on the task (MultiAlloc). Transfer from English to Slavic languages is a direct test between them. Either outcome is publishable.
+3. **Nobody we found** asks whether a cache plan chosen on English holds for another language, or measures a quantized cache by language against length. Search of today: 4 web searches and 4 arXiv API queries. A search cannot prove absence; "first" stays forbidden.
+4. For KVTuner the sentence "independent of input prompts" must be quoted with its scope (prompts of GSM8K).
+
+Not verified: appendices of the six works; PM-KVQ (Liu et al., 2026), named by MultiAlloc as another layer-wise method, was not opened.
