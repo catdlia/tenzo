@@ -8,3 +8,5 @@ mistral-7b,leolm-7b,DE,,2
 gemma-2-9b-it,mamaylm-9b,UK,,colab
 gemma-2-9b-it,bggpt-9b,BG,,colab
 llama-3.1-8b,pllum-8b,PL,CS BG UK,colab
+llama-2-7b,qra-7b,PL,,5
+llama-2-7b,leolm-llama2-7b,DE,,5

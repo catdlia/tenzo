@@ -72,30 +72,221 @@ def d1(D, lab, fam, langs=LANGS, seed=SEED):
     return r
 
 
-def ols(y, X):
-    return np.linalg.lstsq(X, y, rcond=None)[0]
 
 
-def d1_language(D, lab, fam):
-    """Exploratory: delta ~ model + language + declared; bootstrap over models. Uses every model with a full 0/1 row (all-0 and all-1 models carry the language effect)."""
-    ms = [m for m in D if m in lab and all(x in D[m] for x in LANGS)]
-    P = [(m, x) for m in ms for x in LANGS]
-    if len(ms) < 3:
+
+
+def cluster_boot(units, fit, nb=2000, seed=SEED + 4):
+    """units: {cluster: [items]}; fit(list of items, window draw) -> coefficients. Clusters are resampled; draw 0 is the full sample."""
+    keys = sorted(units)
+    rng = np.random.default_rng(seed)
+    out = [fit([x for k in keys for x in units[k]], 0)]
+    for b in range(nb):
+        out.append(fit([x for i in rng.integers(0, len(keys), len(keys)) for x in units[keys[i]]], 1 + b))
+    return np.array(out, float)
+
+
+def regress(sel, w, D, cols, language=False):
+    """delta ~ model constants + columns (+ language constants). sel: models (repeats allowed). NaN where a coefficient is not identified."""
+    y = np.concatenate([[D[m][x][w] for x in LANGS] for m in sel])
+    k = len(sel)
+    X = [np.repeat(np.eye(k), 7, 0)]
+    if language:
+        X.append(np.tile(np.eye(7)[:, 1:], (k, 1)))
+    X.append(np.concatenate([np.array([[c[m][x] for c in cols] for x in LANGS], float) for m in sel]))
+    X = np.concatenate(X, 1)
+    c, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
+    return c[-len(cols):] if rank == X.shape[1] else np.full(len(cols), np.nan)
+
+
+def coef(D, ms, fam, cols, names, language=False):
+    units = {}
+    for m in ms:
+        units.setdefault(fam[m], []).append(m)
+    r = cluster_boot(units, lambda sel, w: regress(sel, w, D, cols, language))
+    return dict({n: A.ci(r[:, i]) for i, n in enumerate(names)}, models=len(ms), families=len(units), undefined_draws=float(np.isnan(r[1:, 0]).mean()))
+
+
+def holds(c, sign=-1):
+    return bool(c["hi"] < 0 if sign < 0 else c["lo"] > 0)
+
+
+def d2(D, pairs, fam):
+    """pairs: [(base, adapted, lang, others taught)]. Difference in differences; bootstrap over pairs (rule) and over base families (beside)."""
+    P = [p for p in pairs if p[0] in D and p[1] in D and all(x in D[m] for m in p[:2] for x in LANGS)]
+    if not P:
+        return None
+    drop, did, near, sl, by = [], [], [], [], {}
+    for b, a, x, taught in P:
+        d = {g: D[b][g] - D[a][g] for g in LANGS}
+        others = [g for g in LANGS if g != x and g not in taught]
+        close = min(others, key=lambda g: abs(D[b][g][0] - D[b][x][0]))
+        drop.append(d[x])
+        did.append(d[x] - np.mean([d[g] for g in others], 0))
+        near.append(d[x] - d[close])
+        by[f"{b} -> {a}"] = dict(lang=x, base=float(D[b][x][0]), adapted=float(D[a][x][0]), drop=A.ci(d[x]), others_drop=float(np.mean([d[g][0] for g in others])), did=A.ci(did[-1]), closest=close, against_closest=A.ci(near[-1]),
+                                 floor=bool(D[b][x][0] < 0.10), relative_drop=float(d[x][0] / D[b][x][0]))
+        if x in ("ukr", "bul", "pol", "ces"):
+            by[f"{b} -> {a}"]["did_non_slavic"] = A.ci(d[x] - np.mean([d[g] for g in ("deu", "tur", "ell") if g not in taught], 0))
+
+    def summ(v, keep=slice(None), by_family=False):
+        v = np.stack(v)[keep]
+        ids = [p[0] for p in P] if by_family else list(range(len(P)))
+        ids = [fam[i] for i in ids] if by_family else ids
+        return boot(v, np.array(ids)[keep], seed=SEED + 5) if len(v) else None
+    nofl = np.array([D[b][x][0] >= 0.10 for b, _, x, _ in P])
+    r = dict(did=summ(did), drop=summ(drop), against_closest=summ(near), did_by_base_family=summ(did, by_family=True), did_without_floor=summ(did, nofl), share_positive=float(np.mean([v[0] > 0 for v in did])), pairs=len(P),
+             languages=len({p[2] for p in P}), by_pair=by)
+    v = "підтверджено" if r["did"]["lo"] > 0 and r["share_positive"] >= 0.75 and r["drop"]["lo"] > 0 else "спростовано" if r["did"]["hi"] < 0 else "невизначено"
+    if v == "підтверджено" and r["against_closest"]["lo"] <= 0:
+        v += " (загальне зменшення, не доведено, що саме для цієї мови)"
+    r["verdict"] = v if r["pairs"] >= 5 and r["languages"] >= 3 else f"проміжний ({r['pairs']} пар, {r['languages']} мов): {v}"
+    return r
+
+
+def d3(DF, DN, keep):
+    """Pearson r and median |difference| of FLORES and NTREX deltas; bootstrap over models with both window draws. keep(model, lang)."""
+    P = {m: [x for x in LANGS if x in DF.get(m, {}) and x in DN.get(m, {}) and keep(m, x)] for m in DF}
+    P = {m: v for m, v in P.items() if v}
+    n = sum(map(len, P.values()))
+    if n < 4:
         return None
 
-    def fit(sel, w):
-        rows = [(i, x) for i, m in enumerate(sel) for x in LANGS]
-        X = np.zeros((len(rows), len(sel) + 7))
-        y = np.empty(len(rows))
-        for r, (i, x) in enumerate(rows):
-            X[r, i] = 1
-            j = LANGS.index(x)
-            if j:
-                X[r, len(sel) + j - 1] = 1
-            X[r, -1] = lab[sel[i]][x]
-            y[r] = D[sel[i]][x][w]
-        c, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
-        return c[-1] if rank == X.shape[1] else np.nan
-    rng = np.random.default_rng(SEED + 3)
-    b = [fit(ms, 0)] + [fit([ms[i] for i in rng.integers(0, len(ms), len(ms))], 1 + k) for k in range(2000)]
-    return dict(A.ci(np.array(b)), models=len(ms), pairs=len(P), rank_deficient_share=float(np.isnan(b[1:]).mean()))
+    def fit(items, w, seen_center):
+        f, g, k = [], [], []
+        for j, m in enumerate(items):
+            for x in P[m]:
+                f.append(DF[m][x][w]); g.append(DN[m][x][w]); k.append(j)
+        f, g, k = np.array(f), np.array(g), np.array(k)
+        med = np.median(np.abs(f - g))
+        if seen_center:
+            for j in set(k):
+                f[k == j] -= f[k == j].mean(); g[k == j] -= g[k == j].mean()
+        with np.errstate(all="ignore"):
+            return [np.corrcoef(f, g)[0, 1] if len(set(items)) > 1 or seen_center else np.nan, med]
+    u = {m: [m] for m in P}
+    r, c = cluster_boot(u, lambda s, w: fit(s, w, False)), cluster_boot(u, lambda s, w: fit(s, w, True))
+    out = dict(r=A.ci(r[:, 0]), median_abs_diff=A.ci(r[:, 1]), r_within_model=A.ci(c[:, 0]), pairs=n, models=len(P))
+    a, b = out["r"], out["median_abs_diff"]
+    out["verdict"] = "підтверджено" if a["lo"] > 0.8 and b["point"] < 0.1 else "спростовано" if a["hi"] < 0.8 or b["lo"] > 0.1 else "невизначено"
+    return out
+
+
+def selftest():
+    rng = np.random.default_rng(3)
+    card = labels()
+    ms = [m for m, n in CARD_NAME.items() if n in card and m not in ("teuken-7b", "aya-expanse-8b", "granite-3.3-8b", "llama-3.1-8b") and "?" not in card[n].values()]
+    lab = {m: {x: int(v) for x, v in card[CARD_NAME[m]].items()} for m in ms}
+    fam = {m: m.split("-")[0] for m in ms}
+    hard = dict(zip(LANGS, (0.0, 0.05, 0.05, 0.12, 0.12, 0.10, 0.15)))
+    for tag, eff in (("language only", 0.0), ("declared -0.20", 0.20)):
+        res = []
+        for _ in range(12):
+            D = {m: {x: hard[x] + eff * (1 - lab[m][x]) + rng.normal(0, 0.05) + rng.normal(0, 0.03, 2001) for x in LANGS} for m in ms}
+            r, c = d1(D, lab, fam), coef(D, ms, fam, [lab], ["declared"], True)
+            res.append(("підтверджено" in r["verdict"], holds(c["declared"]), c["declared"]["point"]))
+        res = np.array(res, float)
+        print(f"{tag}: D1 rule confirmed {res[:, 0].mean():.2f}, language-adjusted coefficient below 0 in {res[:, 1].mean():.2f}, mean coefficient {res[:, 2].mean():+.3f}")
+    assert abs(res[:, 2].mean() + 0.2) < 0.04 and res[:, 1].mean() > 0.8
+    # D2: the adapted language alone falls by 0.2; then every delta shrinks by half; then forgetting only
+    z = lambda a: a + rng.normal(0, 0.02, 2001)
+    for tag, f, want in (("specific", lambda x, X, v: v - 0.2 * (x == X), "підтверджено"), ("forgetting", lambda x, X, v: v + 0.2 * (x != X), "невизначено")):
+        D, P = {}, []
+        for i, X in enumerate(("ukr", "bul", "pol", "deu", "ukr", "bul")):
+            base = {x: 0.1 + 0.2 * rng.random() for x in LANGS}
+            D[f"b{i}"], D[f"a{i}"] = {x: z(base[x]) for x in LANGS}, {x: z(f(x, X, base[x])) for x in LANGS}
+            P.append((f"b{i}", f"a{i}", X, ()))
+        r = d2(D, P, {k: k for k in D})
+        print("D2", tag, r["verdict"], round(r["did"]["point"], 3))
+        assert r["verdict"].startswith(want), r
+    print("ok")
+
+
+def labels():
+    return {r["model"]: {x: r[CARD[x]] for x in LANGS} for r in csv.DictReader(open(OUT / "LANG_SUPPORT.csv"))}
+
+
+def main():
+    rng = np.random.default_rng(SEED)
+    CC = dict(flores=A.draws(rng), ntrex=A.draws(rng))
+    chars = json.loads((OUT / "ids_meta.json").read_text())["chars"]
+    ms = {}
+    for d in sorted([*(A.RES / "data").glob("*/windows.csv"), *(OUT / "data").glob("*/windows.csv")]):
+        if ".rot" in d.parent.name or (d.parent.name.startswith("olmo") and "legacy" in d.parent.name):
+            continue
+        m = A.Model(d.parent)
+        ms[m.name] = m
+    SI = {k: A.SUMS.index(k) for k in A.SUMS}
+    V, tab, D = dict(models=sorted(ms)), [], {(c, v): {} for c in CC for v in ("a", "b", "noise")}
+    tok, nll = {}, {}
+    for name, m in ms.items():
+        for c, C in CC.items():
+            if (c, "a", "eng", "", "u16") not in m.S:
+                continue
+            for x in LANGS:
+                if (c, "a", x, "", "u16") not in m.S:
+                    continue
+                en, xx = m.S[c, "a", "eng", "", "u16"], m.S[c, "a", x, "", "u16"]
+                d, ex = delta16(m, c, x, C)
+                D[c, "a"].setdefault(name, {})[x] = d
+                D[c, "b"].setdefault(name, {})[x] = delta16b(m, c, x, C)
+                noise = 0.5 * np.log2((1 - m.p2[c, x]) / (1 - m.p2[c, "eng"])) if (c, x) in m.p2 and (c, "eng") in m.p2 else np.nan
+                D[c, "noise"].setdefault(name, {})[x] = d - noise
+                tc = np.log(xx[SI["n"]].sum() / sum(chars[c][x])) - np.log(en[SI["n"]].sum() / sum(chars[c]["eng"]))
+                nc = np.log(xx[SI["nfp"]].sum() / sum(chars[c][x])) - np.log(en[SI["nfp"]].sum() / sum(chars[c]["eng"]))
+                if c == "ntrex":
+                    tok.setdefault(name, {})[x], nll.setdefault(name, {})[x] = tc, nc
+                k = lambda s: s[SI["kl"]].sum() / s[SI["n"]].sum()
+                q = A.ci(d)
+                tab.append([c, name, m.family, x, *(f"{q[i]:.4f}" for i in ("point", "lo", "hi")), int(ex), f"{D[c, 'b'][name][x][0]:.4f}", f"{noise:.4f}", f"{delta16(m, c, x, C[:1], True)[0][0]:.4f}", f"{k(en):.6g}", f"{k(xx):.6g}", f"{tc:.4f}", f"{nc:.4f}", int((name, x) in SEEN)])
+    A.write_csv(OUT / "delta.csv", ["corpus", "model", "family", "lang", "delta", "lo", "hi", "outside_grid", "delta_aligned_positions", "delta_equal_logit_noise", "delta_same_text", "kl16_eng", "kl16_lang", "ln_tokens_per_char_vs_eng", "ln_nll_per_char_vs_eng", "seen_before_rules"], tab)
+    card = labels()
+    lab = {m: {x: int(v) for x, v in card[CARD_NAME[m]].items()} for m in ms if CARD_NAME.get(m) in card and "?" not in card[CARD_NAME[m]].values()}
+    fam = {m: ms[m].family for m in ms}
+    full = lambda DD: [m for m in DD if m in lab and all(x in DD[m] for x in LANGS)]
+    Da = D["ntrex", "a"]
+    V["D1"] = {v: d1(D["ntrex", v], lab, fam) for v in ("a", "b", "noise")}
+    V["D1_language_adjusted"] = {v: coef(D["ntrex", v], full(D["ntrex", v]), fam, [lab], ["declared"], True) for v in ("a", "b", "noise") if len(full(D["ntrex", v])) >= 3}
+    V["D1_without_seen_models"] = d1({m: v for m, v in Da.items() if m not in ("smollm3-3b", "llama-3.2-3b")}, lab, fam)
+    V["D1_new_languages_only"] = d1(Da, lab, fam, langs=("ces", "pol", "bul", "tur", "ell"))
+    pairs = [(r["base"], r["adapted"], {v: k for k, v in CARD.items()}[r["lang"]], tuple({v: k for k, v in CARD.items()}[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
+    V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise")}
+    adapted = {p[1] for p in pairs}
+    ok = lambda m: m not in adapted and not m.startswith("qwen2.5")
+    V["D3"] = dict(new=d3(D["flores", "a"], Da, lambda m, x: ok(m) and (m, x) not in SEEN), seen=d3(D["flores", "a"], Da, lambda m, x: ok(m) and (m, x) in SEEN), all=d3(D["flores", "a"], Da, lambda m, x: ok(m)),
+                   all_with_qwen25=d3(D["flores", "a"], Da, lambda m, x: m not in adapted))
+    f = full(Da)
+    if len(f) >= 3:
+        within = lambda t: np.concatenate([np.array([t[m][x] for x in LANGS]) - np.mean([t[m][x] for x in LANGS]) for m in f])
+        r = float(np.corrcoef(within(lab), within(tok))[0, 1])
+        V["D4"] = dict(R1=coef(Da, f, fam, [lab, tok], ["declared", "tokens"]), R2=coef(Da, f, fam, [nll, tok], ["nll", "tokens"]), R3=coef(Da, f, fam, [lab, nll, tok], ["declared", "nll", "tokens"]),
+                       R1_aligned=coef(D["ntrex", "b"], f, fam, [lab, tok], ["declared", "tokens"]), r_declared_tokens=r, VIF=1 / (1 - r * r), r_declared_nll=float(np.corrcoef(within(lab), within(nll))[0, 1]))
+        c = V["D4"]["R1"]["declared"]
+        V["D4"]["verdict"] = "не розділити" if V["D4"]["VIF"] > 5 else "підтверджено" if c["hi"] < 0 else "спростовано" if c["lo"] > 0 else "невизначено"
+    pts = {m: [v[0] for v in d.values()] for m, d in Da.items()}
+    V["D5"] = dict(share_positive=float(np.mean([x > 0 for m, p in pts.items() if m not in adapted for x in p])), pairs=sum(len(p) for m, p in pts.items() if m not in adapted), by_model={m: f"{sum(x > 0 for x in p)}/{len(p)}" for m, p in pts.items()})
+    (OUT / "verdicts.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
+    r = V["D1"]["a"]
+    adj = V["D1_language_adjusted"].get("a")
+    print("D1 —", r and (r["verdict"], {k: round(r[k], 3) for k in ("point", "lo", "hi", "p_perm")}, {k: round(x, 2) for k, x in r["by_model"].items()}), "| (b):", V["D1"]["b"] and V["D1"]["b"]["verdict"], "| noise removed:", V["D1"]["noise"] and V["D1"]["noise"]["verdict"])
+    print("   language-adjusted declared:", adj and {k: round(x, 3) for k, x in adj["declared"].items()}, "->", "картка відокремлена від мови" if adj and holds(adj["declared"]) else "не відокремлено від самої мови", adj and (adj["models"], adj["families"]))
+    r = V["D2"]["a"]
+    print("D2 —", r and (r["verdict"], {k: round(r["did"][k], 3) for k in ("point", "lo", "hi")}, {k: (round(x["base"], 2), round(x["adapted"], 2), round(x["did"]["point"], 2)) for k, x in r["by_pair"].items()}))
+    for k, r in V["D3"].items():
+        print("D3", k, "—", r and (r["verdict"], r["pairs"], r["models"], "r", {i: round(x, 3) for i, x in r["r"].items()}, "median", {i: round(x, 3) for i, x in r["median_abs_diff"].items()}, "within", round(r["r_within_model"]["point"], 2)))
+    if "D4" in V:
+        print("D4 —", V["D4"]["verdict"], {k: {n: [round(x[i], 3) for i in ("point", "lo", "hi")] for n, x in V["D4"][k].items() if isinstance(x, dict)} for k in ("R1", "R2", "R3")}, "VIF", round(V["D4"]["VIF"], 2), "r(card, NLL)", round(V["D4"]["r_declared_nll"], 2))
+    print("D5 —", V["D5"])
+
+
+def delta16b(m, c, x, C):
+    n, kl = A.SUMS.index("n"), A.SUMS.index("kl")
+    S = lambda g, L: m.S.get((c, "b", g, x, f"u{L}"))
+    lv = [L for L in GRID if S(x, L) is not None]
+    en = (C @ S("eng", 16)[kl]) / (C @ S("eng", 16)[n])
+    b, _ = A.b_at(en, np.log2(lv), np.log(np.stack([(C @ S(x, L)[kl]) / (C @ S(x, L)[n]) for L in lv], -1)))
+    return np.clip(b - 4, -1, 2)
+
+
+if __name__ == "__main__":
+    selftest() if sys.argv[1:] == ["selftest"] else main()
