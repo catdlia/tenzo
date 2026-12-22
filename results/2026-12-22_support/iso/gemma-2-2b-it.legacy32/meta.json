@@ -1,0 +1,170 @@
+{
+ "model": "gemma-2-2b-it",
+ "family": "Gemma-2",
+ "pool": 0,
+ "repo": "unsloth/gemma-2-2b-it",
+ "revision": "457f2e15bf550c227ce6ad86e2ec108d3e42c106",
+ "ids_group": "gemma2",
+ "runs": {
+  "ntrexiso_eng": {
+   "seconds": 42.9,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "c74ec8e4c2d2a384957c4309de9550b7745e31946d5785f4f7acffd1c3025574",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_ukr": {
+   "seconds": 76.6,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "8ffc2861e98caa8b8b2997286054151d6705f3a75fc2b609a7c6f7ed2160f134",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_deu": {
+   "seconds": 57.3,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "315cf068e710139ecf1809c29c15d5cc7aab2e250e181ee6e55f94fdba28327e",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_pol": {
+   "seconds": 79.3,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "21014b3f83269c949e44c873a576ef34d4a4883cf88771987c453d6520dd278f",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_ces": {
+   "seconds": 72.1,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "28eb17feb351d0fcb203158ccc29a564467a33ce918c89e4967afec51e4f1f0b",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_bul": {
+   "seconds": 82.1,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "c339d1eb52db8aabbf1719838388d00c545157ac15e6bda5e7ddc331b84d82e8",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_tur": {
+   "seconds": 67.6,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "ceaec6a386d0e236e9560b918ec8b5e24e23057d53e75f0743c917accd1ab0be",
+   "peak_gb": 7.59
+  },
+  "ntrexiso_ell": {
+   "seconds": 105.8,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "af5f3dab5f70e17e475238943b456e19197030e367f2e1ae32ce0012feea1b09",
+   "peak_gb": 7.59
+  }
+ },
+ "info": {
+  "model": "unsloth/gemma-2-2b-it",
+  "revision": "457f2e15bf550c227ce6ad86e2ec108d3e42c106",
+  "model_type": "gemma2",
+  "layers": 26,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "gemma-2-2b-it",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "iso",
+  "levels": "3,4,5,6,8,11,16,23,32,64,256",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": false,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

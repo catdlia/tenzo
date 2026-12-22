@@ -65,7 +65,7 @@ def main():
     even[0, ::2] = 1
     Dw, Dk, half, nll, tok, fam, rows = {}, {}, {}, {}, {}, {}, []
     for p in sorted(pathlib.Path(sys.argv[1]).glob("*/meta.json")):
-        n = p.parent.name.split(".")[0]
+        n = p.parent.name.rsplit(".", 1)[0]
         m = A.Model(B.OUT / "data" / p.parent.name)
         fam[n] = m.family
         S = {}

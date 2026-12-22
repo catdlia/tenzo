@@ -1,0 +1,170 @@
+{
+ "model": "phi-4-mini",
+ "family": "Phi",
+ "pool": 0,
+ "repo": "microsoft/Phi-4-mini-instruct",
+ "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+ "ids_group": "phi4mini",
+ "runs": {
+  "ntrexiso_eng": {
+   "seconds": 44.3,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "0991be4f3f93d170b3db4fb417f0a3aa78b239b0f0d587e952809a18b1b43118",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_ukr": {
+   "seconds": 89.6,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "92981741d18fcb368879ed4a1cc6dd49892ff6aacbc898767d1e03c26ed19565",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_deu": {
+   "seconds": 67.4,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "426d95041645a9f3bc18be9a492d5c7391ad0b7b86a3a7b7f8a3456d987e02f7",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_pol": {
+   "seconds": 92.1,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "32afe9dcdf327682650048cd4a3b44934f8bc9553e1c6b35adccb736c6a19d00",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_ces": {
+   "seconds": 83.2,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "ce54066a27a8872f1ad84875e29f96182d57368fa251087f4f2be00ef08aa889",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_bul": {
+   "seconds": 91.5,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "854dd25f50031af3b5fa3300ab9349338925eea307afa640939f4a0882987102",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_tur": {
+   "seconds": 75.5,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "8ea49677bf8460bc931930b04a1a6ecfdbf66fef43ef4d1eb939c3d99616b273",
+   "peak_gb": 10.13
+  },
+  "ntrexiso_ell": {
+   "seconds": 108.7,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "d0bacee0e7a2edc22889461ff89e309a2312d73b4d7f73a988ef9ab935fe7ddd",
+   "peak_gb": 10.13
+  }
+ },
+ "info": {
+  "model": "microsoft/Phi-4-mini-instruct",
+  "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "model_type": "phi3",
+  "layers": 32,
+  "heads": 24,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "phi-4-mini",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "iso",
+  "levels": "3,4,5,6,8,11,16,23,32,64,256",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": false,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

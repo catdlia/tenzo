@@ -1,0 +1,170 @@
+{
+ "model": "granite-3.3-2b",
+ "family": "Granite",
+ "pool": 0,
+ "repo": "ibm-granite/granite-3.3-2b-base",
+ "revision": "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d",
+ "ids_group": "granite",
+ "runs": {
+  "ntrexiso_eng": {
+   "seconds": 22.3,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e42b4ddb61a2fc99ecefbe18e61848bdac0aaa3b08a1d234db30b9df4be2e5cd",
+   "peak_gb": 5.52
+  },
+  "ntrexiso_ukr": {
+   "seconds": 50.7,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "627744b1946aec7604c6eba26f55302377689eb8c526fcc1bdea42e0b346441f",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_deu": {
+   "seconds": 39.2,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "6560e14637fca92eec3b8e116bcc00dc9ca68720b048287b6268fcb6f5cce1e8",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_pol": {
+   "seconds": 45.2,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "8eeb59b5c0c6a7cf235aa5174bf7f4d6e59ebb6c4c21254a3feb728ff76c8446",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_ces": {
+   "seconds": 41.4,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "f58ed5d67747a219618d1e3dfeb3b5205da4221513817144670c9cbc862712b7",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_bul": {
+   "seconds": 53.8,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e641dfdfc83f5d2082bf0739629926fe1b7971723ae1f31eac6fa41abb2881a6",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_tur": {
+   "seconds": 41.5,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "99c49eea22c8456d167213084c3cb66c3fe2058f7fc579b439619ee6ea600c35",
+   "peak_gb": 5.56
+  },
+  "ntrexiso_ell": {
+   "seconds": 93.1,
+   "windows": 32,
+   "schemes": [
+    "iso0.0004",
+    "iso0.0016",
+    "iso0.0064",
+    "iso0.0256",
+    "iso0.1024"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "63f7dfe5bc0e31b64afd30ea0ea77569a5eee01a9cc87223dad39b95abfdf5ed",
+   "peak_gb": 5.79
+  }
+ },
+ "info": {
+  "model": "ibm-granite/granite-3.3-2b-base",
+  "revision": "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d",
+  "model_type": "granite",
+  "layers": 40,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 64,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "granite-3.3-2b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "iso",
+  "levels": "3,4,5,6,8,11,16,23,32,64,256",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": false,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

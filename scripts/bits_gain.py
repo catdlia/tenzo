@@ -47,9 +47,9 @@ def main():
             nll.setdefault(n, {})[x], tok.setdefault(n, {})[x] = lc("nfp"), lc("n")
     if sys.argv[1:]:
         for p in sorted(pathlib.Path(sys.argv[1]).glob("*/meta.json")):
-            n = p.parent.name.split(".")[0]
+            n = p.parent.name.rsplit(".", 1)[0]                # the names have dots of their own (granite-3.3-2b.legacy32)
             if n not in ms:
-                continue
+                raise SystemExit(f"{p.parent.name}: no windows.csv of this model")
             S = {}
             for x in KEYS:
                 w = {}
