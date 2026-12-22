@@ -72,7 +72,8 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 1. "Equal Tokens, Unequal Losses" (openreview.net/forum?id=57mHZnnuEe): please open it signed in. Does it quantize the cache, or only drop tokens? Which languages?
 2. If the bits thesis is not confirmed: a 4-page short paper (recommended) or 8 pages?
 3. Should "confirmed" require sentences outside the first 32 windows? `paper/outline_v3.md` assumes yes.
-4. Which 14 models, windows and formula give 0.328 and 0.170 %? No group of 14 among our 21 models without a collapse gives both means.
+4. (closed 2026-12-22) 0.328 / 0.170 % was the coordinator's error: Qwen3-8B with an extra first token and mixed weight types. Correct: 0.298 / 0.150 %, 14 models, composition in `results/2026-12-20_e13/ratio_4bit` (branch `claude/2026-12-20-e13`).
+5. The candidate thesis "an English-only check is the best case" fails per token in Apertus-8B and Qwen2.5-1.5B. Is "English understates the loss on the same content" strong enough for you as the main thesis?
 
 ## New limitation found on 22 December
 

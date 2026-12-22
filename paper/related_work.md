@@ -120,3 +120,31 @@ How it was checked. The twelve papers of the first table, and arXiv:2612.03029, 
 ### If B1 is confirmed, what would still be ours
 
 Bits per element at equal loss for each language, on parallel text; the product tokens x bits; Ukrainian and other Slavic languages; the block types of a deployed engine. Not ours: unequal loss between languages as such, a gap that grows at fewer bits (weights: Marie & Fujita), more tokens meaning more cache, keys worse than values, rotation that can hurt, the cause of the Qwen2.5 collapse.
+
+## Novelty check of 2026-12-22, second question: "an English-only check is the best case"
+
+**Result: for the KV cache we did not find a work that shows it. For weights it is known, almost word for word.** Search: arXiv API (14 further queries) and 3 web searches; a search cannot prove absence. "Equal Tokens, Unequal Losses" is still not opened and could change this.
+
+| work | what it already says | what it does not cover |
+|---|---|---|
+| Marchisio et al., arXiv:2407.03211v2, main text read up to the references (section 4.3, Table 5) | "Under most settings, English degrades less than the average of all others." Weights; also weights with 8-bit activations. Metric: relative change of accuracy | the KV cache; loss on parallel text. **Exceptions in the same table:** 103B, average over tasks, W8A8-sq: English -1.2 %, all others -0.7 %; W4-g: -2.0 % against -1.5 %. "Less than the average" is weaker than "least of all" |
+| Thomas, 2608.11786v1 | 3-bit weights: English has the smallest perplexity ratio (1.39 against up to 3.65); on MMLU with Llama English loses more than Russian | the cache; text not described as parallel |
+| Soualhi, 2608.09941v1 | 4-bit weights: Russian loses more than English in three of four models, within noise in the fourth | the cache |
+| Al Hakim et al., 2601.12033v2 (abstract and a text search only) | safety damage "especially pronounced in non-English settings" | the cache is not mentioned |
+| Borgersen & Goodwin, 2503.03592v4 (abstract and a text search only) | **against:** k-quantized Llama-3.3-70B, English and Norwegian, no significant difference | the cache |
+| KV-CoRE, 2602.05929v2 | **against, for the cache:** English has the highest effective rank, so it is the *worst* case for low-rank compression | quantization |
+
+### Will a reviewer say "this is the same thing"?
+
+Probably yes, for the general message. What honestly differs:
+
+1. **Where the error is.** Quantized weights are the same error for every text. A quantized cache is an error in the stored text itself, one entry per token, so a language with more tokens stores more entries with errors. Whether this makes the loss larger is not shown by us.
+2. **Parallel text and a registered rule.** Prior work compares accuracy on tasks or perplexity on texts that are not parallel.
+3. **A consequence for a user of a deployed engine:** the cache type chosen in English, then tested in seven languages (V4).
+
+What does **not** differ and must not be used: "no calibration is involved" (nf4 in 2608.09941 needs none either); "non-English users are harmed more" as a discovery.
+
+**The measure decides.** Thomas's own numbers give a gap of about 1.7, 2.5 or 3.5 times, depending on the measure (see above). In our 13 models with 8 languages English has the fewest tokens every time, and per *token* it is the most harmed language in Apertus-8B (`results/paper/NTREX8_REVIEW.md`, exploratory).
+
+Allowed wording: "for weights, English was reported to degrade less than the average of other languages \citep{marchisio-etal-2024-quantization}; we did not find this measured for the KV cache". Not allowed: "first".
+
