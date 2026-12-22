@@ -30,7 +30,7 @@
 | Curve (8) | log KL against log2 L, linear between neighbouring levels, only the common levels listed above |
 | Crossing (21) | the last crossing from above. Outside the measured range the end segment is continued and the cell is flagged; the surcharge is clipped to [-1, 2] |
 | Surcharge | bits of the language minus 4. Same text: the English target is multiplied by the ratio of scored tokens, English to the language |
-| Rotations used | surcharge tables, D1, D2, D6 and both figures: rotation 0 only. Pool of B1 (Ukrainian +0.195): mean over three sign vectors, seeds 0, 1, 2 |
+| Rotations used | surcharge tables, D1, D2, D6 and both figures: rotation 0 only. Pool of B1 (Ukrainian +0.171): English and Ukrainian are means over three sign vectors, seeds 0, 1, 2, in six models; Llama-3.1-8B and the other languages as far as measured use rotation 0 |
 | Intervals | 10,000 bootstrap draws: families, then windows (the same windows for all models and languages) for means; 2,000 draws for regressions. **Exception: the whiskers of Figure 1 resample families only** |
 | **Other quantities** | |
 | Error of K, V (26) | squared norm of the error over squared norm of the row's own K (or V), summed over heads and channels for one token; plain mean over layers; start token excluded. The reference is the row's own K, already changed by lower layers, so this is the rounding error added at each layer, not the drift from the unquantized cache |
