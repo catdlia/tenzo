@@ -1,0 +1,35 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "block": "7",
+ "n_windows": 16,
+ "prediction_regression": {
+  "qwen2.5-3b": {
+   "diffs": {
+    "en": 3.073692434685249e-06,
+    "uk": 5.497685650057704e-07,
+    "el": 2.773227377073084e-06
+   },
+   "max_diff": 3.073692434685249e-06,
+   "ok": true,
+   "got": {
+    "en": 0.773430595807527,
+    "uk": 0.7195870587113812,
+    "el": 0.6981049754643052
+   },
+   "want": {
+    "en": 0.7734336694999617,
+    "uk": 0.7195876084799462,
+    "el": 0.6981077486916822
+   }
+  },
+  "qwen3-0.6b": {
+   "norm0_max_abs": 0.0,
+   "pre_q_max_abs": 0.0,
+   "pre_k_max_abs": 0.0,
+   "rope_q_max_abs": 0.0,
+   "rope_k_max_abs": 0.0,
+   "ok": true
+  },
+  "ok": true
+ }
+}
