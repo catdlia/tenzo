@@ -1,6 +1,6 @@
 check G_llama-3.2-1b_ntrex.csv 55 values, largest difference 5e-05
 check G_qwen3-1.7b_ntrex.csv 47 values, largest difference 5e-05
-fix 7698f69 2 models 2 families: llama-3.2-1b qwen3-1.7b
+fix ae15c15 2 models 2 families: llama-3.2-1b qwen3-1.7b
 L2 four Slavic  G of the English plan    +0.828 [+0.374, +1.283]
 L2 four Slavic    minus split            +0.361 [+0.129, +0.593]
 L2 four Slavic    minus random           +0.630 [+0.242, +1.017]
@@ -8,5 +8,5 @@ L3 median of G minus premium: {'ukr': 0.558, 'pol': 0.533, 'ces': 0.506, 'bul': 
 L4 share of the own plan kept, median over models: {'ukr': 0.847, 'pol': 0.922, 'ces': 0.959, 'bul': 0.844} | beside: mean over languages first 0.891
 beside: gain of the languages minus gain of English +0.115 [+0.052, +0.177] (does the gap close?)
 {'L2': True, 'L3': np.True_, 'L4': True, 'L5': False} INTERIM: no verdict
-llama-3.2-1b (4 languages) minus premium +0.029 [-0.036, +0.088], minus split +0.129 [+0.098, +0.161]
-qwen3-1.7b (4 languages) minus premium +1.047 [+0.864, +1.235], minus split +0.593 [+0.561, +0.619]
+llama-3.2-1b (4 languages) minus premium +0.029 [-0.036, +0.088], minus split +0.129 [+0.098, +0.161]; ln KL gap to English 0.51 -> 0.44, change [-0.149, +0.007]
+qwen3-1.7b (4 languages) minus premium +1.047 [+0.864, +1.235], minus split +0.593 [+0.561, +0.619]; ln KL gap to English 0.40 -> 0.10, change [-0.616, -0.043]

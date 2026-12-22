@@ -1,0 +1,10 @@
+fix ae15c15 2 models 2 families: llama-3.2-1b qwen3-1.7b
+L2 four Slavic  G of the English plan    +0.829 [+0.393, +1.266]
+L2 four Slavic    minus split            +0.353 [+0.138, +0.567]
+L2 four Slavic    minus random           +0.625 [+0.252, +0.998]
+L3 median of G minus premium: {'ukr': 0.603, 'pol': 0.546, 'ces': 0.558, 'bul': 0.554}
+L4 share of the own plan kept, median over models: {'ukr': 0.901, 'pol': 0.91, 'ces': 0.93, 'bul': 0.872} | beside: mean over languages first 0.903
+beside: gain of the languages minus gain of English +0.104 [+0.038, +0.170] (does the gap close?)
+{'L2': True, 'L3': np.True_, 'L4': True, 'L5': False} INTERIM: no verdict
+llama-3.2-1b (4 languages) minus premium +0.139 [+0.080, +0.206], minus split +0.138 [+0.119, +0.158]; ln KL gap to English 0.39 -> 0.33, change [-0.150, +0.049]
+qwen3-1.7b (4 languages) minus premium +0.992 [+0.938, +1.040], minus split +0.567 [+0.542, +0.592]; ln KL gap to English 0.49 -> 0.08, change [-0.532, -0.292]
