@@ -1339,7 +1339,7 @@ def find_eurollm():
         d = os.path.dirname(c)
         with open(c) as f:
             j = json.load(f)
-        if j.get("model_type") == "llama" and glob.glob(os.path.join(d, "*.safetensors")):
+        if j.get("model_type") == "llama" and (glob.glob(os.path.join(d, "*.safetensors")) or glob.glob(os.path.join(d, "*.bin"))):
             hits.append((d, j.get("vocab_size"), j.get("hidden_size"), j.get("num_hidden_layers")))
     print("llama checkpoints under /kaggle/input:", hits, flush=True)
     if len(hits) != 1:
