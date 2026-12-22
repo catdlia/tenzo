@@ -448,6 +448,43 @@
     "G3": false
    }
   },
+  "qwen2.5-1.5b": {
+   "eng": {
+    "lang": "eng",
+    "fp": 0.0,
+    "noq": 1.213983250624789e-11,
+    "noq_over_u16": 2.4020508415652493e-12,
+    "u4_over_u256": 2764.730602494863,
+    "u64_over_u256": 55.41610400676038,
+    "nonmonotone": [
+     "4->5: 1.053"
+    ],
+    "G4_flag": true,
+    "eager_max_abs_dlp": 3.351579038834984e-05,
+    "eager_mean_kl": 6.744281802092284e-12,
+    "noise256": true,
+    "pass": true,
+    "G3": true
+   },
+   "ukr": {
+    "lang": "ukr",
+    "fp": 0.0,
+    "noq": 4.869198144384672e-11,
+    "noq_over_u16": 1.1394354665773283e-11,
+    "u4_over_u256": 660.1975348984699,
+    "u64_over_u256": 35.95051062561452,
+    "nonmonotone": [
+     "3->4: 1.069",
+     "6->8: 1.068"
+    ],
+    "G4_flag": true,
+    "eager_max_abs_dlp": 2.473856951734632e-05,
+    "eager_mean_kl": 3.511255998460907e-12,
+    "noise256": true,
+    "pass": true,
+    "G3": true
+   }
+  },
   "qwen3-1.7b": {
    "bul": {
     "lang": "bul",
@@ -731,6 +768,14 @@
    "pool": false,
    "gates_ok": true,
    "noise256": false,
+   "g4_flag": true,
+   "rotations": 1
+  },
+  "qwen2.5-1.5b": {
+   "family": "Qwen2.5",
+   "pool": false,
+   "gates_ok": true,
+   "noise256": true,
    "g4_flag": true,
    "rotations": 1
   },

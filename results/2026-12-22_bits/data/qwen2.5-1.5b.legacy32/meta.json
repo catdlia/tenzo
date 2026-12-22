@@ -1,0 +1,132 @@
+{
+ "model": "qwen2.5-1.5b",
+ "family": "Qwen2.5",
+ "pool": 0,
+ "repo": "Qwen/Qwen2.5-1.5B",
+ "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+ "ids_group": "qwen",
+ "runs": {
+  "flores_eng": {
+   "seconds": 4022.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "u256",
+    "noq",
+    "ggml:q4_0:q4_0:hada",
+    "ggml:q8_0:q8_0:hada",
+    "kivi2",
+    "kivi4"
+   ],
+   "eager_max_abs_dlp": 3.351579038834984e-05,
+   "eager_mean_kl": 6.744281802092284e-12,
+   "npz_sha256": "7bb8d61e5f59dde950ae03fea2693beb40a359d113cf6b891d94a4d2c8624ef5",
+   "device": "cpu"
+  },
+  "flores_ukr": {
+   "seconds": 10442.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "u256",
+    "noq",
+    "ggml:q4_0:q4_0:hada",
+    "ggml:q8_0:q8_0:hada",
+    "kivi2",
+    "kivi4"
+   ],
+   "eager_max_abs_dlp": 2.473856951734632e-05,
+   "eager_mean_kl": 3.511255998460907e-12,
+   "npz_sha256": "ad3f0a3d8e3a0916e0cc68d583672aa5f716412f34f2fc9052da432ecb5a974f",
+   "device": "cpu"
+  },
+  "ntrex_eng": {
+   "seconds": 1815.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "noq",
+    "u8",
+    "u16",
+    "u23",
+    "u32",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 2.885706992472592e-05,
+   "eager_mean_kl": 5.717691087295386e-12,
+   "npz_sha256": "2647d7ce1329c8b125968223fe780aea604f13978169ef37f0ffce54c59171ca",
+   "device": "cpu"
+  },
+  "ntrex_ukr": {
+   "seconds": 5152.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "noq",
+    "u8",
+    "u10",
+    "u16",
+    "u23",
+    "u32",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 1.9493360778000124e-05,
+   "eager_mean_kl": 2.8202911621301127e-12,
+   "npz_sha256": "c44d4009f84d3d35dc6a23543a8cf9361e3750adbe88f8aae2b33e4ec9ca33e8",
+   "device": "cpu"
+  }
+ },
+ "info": {
+  "model": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "model_type": "qwen2",
+  "layers": 28,
+  "heads": 12,
+  "kv_heads": 2,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "args": {
+  "model": "qwen2.5-1.5b",
+  "langs": "eng,ukr",
+  "stage": "all",
+  "levels": "3,4,5,6,8,11,16,23,32,64,256",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cpu",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 4,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "perturb": 0
+ }
+}
