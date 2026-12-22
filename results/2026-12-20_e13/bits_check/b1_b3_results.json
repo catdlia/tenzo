@@ -2,7 +2,7 @@
  "our_results": {
   "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
   "bits_ref": "origin/claude/2026-12-22-bits",
-  "bits_ref_commit": "3111e8ebe2532ac8b69825709f321ec600623b0a",
+  "bits_ref_commit": "121863947eb5a735f7f94150f6d00237ea318d11",
   "models": {
    "eurollm-1.7b": {
     "family": "EuroLLM",
