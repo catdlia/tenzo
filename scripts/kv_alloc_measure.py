@@ -165,6 +165,7 @@ def main():
     ap.add_argument("--tag", help="name of the output files; default: the mode")
     ap.add_argument("--rows", type=int, default=16)
     ap.add_argument("--chunk", type=int, default=128)
+    ap.add_argument("--rot-seed", type=int, default=0, help="another rotation; give another --out as well")
     ap.add_argument("--regime", default="legacy32", choices=("legacy32", "fp32"))
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--threads", type=int, default=0)
@@ -172,6 +173,7 @@ def main():
     a = ap.parse_args()
 
     repo, rev, group, _, _ = bm.MODELS[a.model]
+    bm.ROT_SEED = a.rot_seed
     out = pathlib.Path(a.out) / a.model
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

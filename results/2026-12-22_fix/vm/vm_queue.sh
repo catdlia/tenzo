@@ -9,6 +9,11 @@ if [ ! -f compat.pass ]; then
   COMPAT_DIR=~/fix/compat $P compat_check.py > compat.txt 2>&1 && touch compat.pass; say "$(tail -1 compat.txt)"
   [ -f compat.pass ] || exit 1
 fi
+for m in qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do   # first stage: budget 5, languages of the criterion (F-T10)
+  grep -q '"first_done": true' $O/$m/status.json 2>/dev/null && continue
+  say $m first start
+  $P tenzo/scripts/kv_alloc_run.py --model $m --first --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m first exit $?
+done
 for mode in stop fallback; do for m in llama-3.2-1b qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do
   grep -q '"done": true' $O/$m/status.json 2>/dev/null && continue
   say $m $mode start

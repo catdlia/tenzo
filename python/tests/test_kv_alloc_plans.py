@@ -51,3 +51,12 @@ def test_fallback_from_a_uniform_base_finds_the_same_plan(tmp_path):
     plans = [p.alloc.allocate(p.table(*p.load(tmp_path / f, eq, base), range(16)), p.PRICES, 4) for f, base in (("a.csv", 0), ("b.csv", 8)) for eq in (False, True)]
     assert plans[0] == plans[1] == plans[2] == plans[3]
     assert plans[0][1] > p.PRICES.index(4)
+
+
+def test_first_stage_has_the_same_plans_as_the_full_one():
+    rng = np.random.default_rng(1)
+    sens = {x: fake(rng, i) for i, x in enumerate(p.LANGS)}
+    full, first = p.build(sens, sens), p.build_first(sens, sens)
+    for x, group in first.items():
+        for name, plan in group.items():
+            assert plan == full[x][name], (x, name)

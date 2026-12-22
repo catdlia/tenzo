@@ -84,9 +84,8 @@ def build(sens, eq, budgets=(*BUDGETS, REMEDY)):
             out[x][f"N@{b}"] = best(mix - part[x])             # the mixture without x
             out[x][f"S@{b}"] = best(full[SLAVIC[x]])
             own = alloc.allocate(full[x], PRICES, b)
-            for r in range(3):                             # the own plan with its layers shuffled, K and V apart: same bits, wrong places
-                rng = np.random.default_rng([r, b, LANGS.index(x)])
-                out[x][f"R{r}@{b}"] = as_plan([*rng.permutation(own[:n // 2]), *rng.permutation(own[n // 2:])])
+            for r in range(3):
+                out[x][f"R{r}@{b}"] = shuffled(own, r, b, x)
             if x != "eng":
                 out[x].update({f"X@{b}": best(full[x]), f"X1@{b}": best(h1[x]), f"X2@{b}": best(h2[x])})
     return out
@@ -110,6 +109,33 @@ def build_engine(paths):
         out["E" if lang == "eng" else f"X_{lang}"] = dict(K=best[:layers], V=best[layers:])
     out.update({x: dict(K=[x] * layers, V=[x] * layers) for x in types})
     return out
+
+
+FIRST = ("eng", "ukr", "pol", "ces", "bul")            # languages of the criterion L1-L4
+
+
+def build_first(sens, eq, b=REMEDY):
+    """The plans of the first stage on the FIRST languages: the same definitions as in `build`, without those that need all eight."""
+    n = sens["eng"][0].shape[1]
+    best = lambda t: as_plan(alloc.allocate(t, PRICES, b))
+    part = lambda x, r: best(table(*eq[x], r))
+    out = {"*": {f"u{level}": as_plan([j] * n) for j, level in enumerate(alloc.LEVELS)}, **{x: {} for x in FIRST}}
+    out["*"].update({f"uni@{b}": as_plan([PRICES.index(b)] * n), f"E@{b}": best(table(*sens["eng"], range(16))), f"E1@{b}": part("eng", range(8)), f"E2@{b}": part("eng", range(8, 16))})
+    for x in FIRST:
+        t = table(*sens[x], range(16))
+        own = alloc.allocate(t, PRICES, b)
+        out[x][f"split@{b}"] = as_plan(alloc.split_plan(t, PRICES, b))
+        for r in range(3):
+            out[x][f"R{r}@{b}"] = shuffled(own, r, b, x)
+        if x != "eng":
+            out[x].update({f"X@{b}": as_plan(own), f"X1@{b}": part(x, range(8)), f"X2@{b}": part(x, range(8, 16))})
+    return out
+
+
+def shuffled(own, r, b, x):
+    """The own plan with its layers shuffled, K and V apart: same bits, wrong places."""
+    rng, n = np.random.default_rng([r, b, LANGS.index(x)]), len(own)
+    return as_plan([*rng.permutation(own[:n // 2]), *rng.permutation(own[n // 2:])])
 
 
 def random_plans(n, budget, count=12, seed=0):

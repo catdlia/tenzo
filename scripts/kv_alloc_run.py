@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--rows", type=int, default=16)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--on-g2-fail", choices=("stop", "fallback"), default="stop")
+    ap.add_argument("--first", action="store_true", help="only budget 5 and the five languages of the criterion L1-L4 (files first_*), then stop")
     ap.add_argument("--helper", action="store_true", help="second card: the same files from the last language backwards, status.json is left to the main process")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -71,6 +72,15 @@ def main():
     g2 = P.check_g2(d, budgets=(*P.BUDGETS, P.REMEDY))          # at REMEDY it is printed only
     note(G2=g2)
     print("G2", json.dumps(g2, default=float), flush=True)
+    if a.first:
+        langs = ",".join(P.FIRST)
+        measure("sens_five", "sens", "--langs", langs)
+        s5, e5 = ({x: P.load(d / f"sens_ntrex_{x}.csv", e) for x in P.FIRST} for e in (False, True))
+        (d / "first.json").write_text(json.dumps(P.build_first(s5, e5)) + "\n")
+        measure("first_ntrex", "plans", "--plans", str(d / "first.json"), "--tag", "first", "--windows", "16:32", "--langs", langs)
+        measure("first_flores", "plans", "--plans", str(d / "first.json"), "--tag", "first", "--corpus", "flores", "--windows", "0:32", "--langs", langs)
+        note(first_done=True)
+        return
     failed = [b for b in P.BUDGETS if not g2[f"pass@{b}"]]
     measure("sens_rest", "sens")
     sens, eq = ({x: P.load(d / f"sens_ntrex_{x}.csv", e) for x in P.LANGS} for e in (False, True))
