@@ -50,8 +50,8 @@ S1/S2 і відкриті питання.
 | S1-V ids: 32 вікна NTREX-128 × 8 мов × 6 моделей G | **зроблено** | `c08bac9` |
 | `pass_inherited`, правило `n_ctx` A3, S1-V A4, список конфігів NTREX | **зроблено** | `d05a710` |
 | E13 rel-дані (survey / T54 / Colab / інші) | **G 6/6 (по 248/248) — повний G_main; S 10/17 моделей (2 нові лише EN+UK 22/88); повного S немає** | — |
-| Перевірка CSV (`qwen2.5-3b`, `0.5b`, зведений, `table_e13_survey` m1–m4, S-EN/UK) | **пройдено (1532 рядки, 8 моделей, G 6/6, S 10/17)** | `3fd6fae`, `721fce9`, `48f9338`, `19ee5b5`, `61e88aa`, `6a63818` + цим комітом |
-| `kv_bytes_check.csv` покриття пар сітки G | **16/16 (661 блок, усі match=True; +52 s_enuk_1)** | `61e88aa`, `6a63818` + цим комітом |
+| Перевірка CSV (`qwen2.5-3b`, `0.5b`, зведений, `table_e13_survey` m1–m4, S-EN/UK) | **пройдено (1532 рядки, 8 моделей, G 6/6, S 10/17)** | `3fd6fae`, `721fce9`, `48f9338`, `19ee5b5`, `61e88aa`, `6a63818`, `15520ea` |
+| `kv_bytes_check.csv` покриття пар сітки G | **16/16 (661 блок, усі match=True; +52 s_enuk_1)** | `61e88aa`, `6a63818`, `15520ea` |
 | Розвідувальний UK/EN ratio 4-bit (`ratio_4bit/`) | **зроблено (exploratory, без вердиктів)** | `67edc07` |
 | Незалежний delta-аналізатор bits + синтетика (`bits_check/`) | **зроблено; B1–B3 interim (6/6 модель/родин на обох корпусах, обертання 0–2, 48 вікон) + контраст + звірка** | `c1eaa49`, `df78f88`, `3912fed`, `18acc97`, `8e0bb9c`, `eec4e65` |
 | S1/S2 на повному G (6 моделей, 8 основних мов) | **обчислено: S1 «невизначено» (4 порушення, всі Qwen); S2 «Стабільний» (21 пара, 15 stable)** | `54e536c` |
@@ -691,4 +691,4 @@ S1/S2 і відкриті питання.
 - `9474c05` — `input_checks/table_e13_s1v_3_2026-12-22.json`, `analysis/{s1v_result.json,s1v_cells.csv}`, оновлення `E13_REPORT.md` §3.4/3.4b/4/5: S1-V на повних NTREX 160/160 (6/6 G) — вердикт A4 «невизначено» (4/4 відтворено, але одна родина Qwen), описово c_L≤X 4/4; S3/S4 не обчислено (S 8/17).
 - `eec4e65` — `scripts/e13_bits_check.py` (suffix B2 |point|<0.25 як у новому output; підтримка всіх мов/контраст/lstar з 8e0bb9c вже в коді), `bits_check/b1_b3_results.json` на bits `3730e93` (OLMo NTREX: B1 6/6, B2 6/6, B3 6/6, контраст 5/5; 318 delta, 22 lstar), оновлення `bits_check/REPORT.md` і `E13_REPORT.md` §3.6 (точки/вердикти; межа ntrex deu a16 57/58; OLMo lstar vs delta.csv).
 - `9dfa38e` — оновлення `bits_check/b1_b3_results.json` на bits `ca2e232` (OLMo rot1–2 NTREX; B1 NTREX 0.1999/0.2503; B2 NTREX −0.0508/−0.0677; core B2 4/4, suffix presentation 3/4; 318 delta, contrast/B3/lstar unchanged), `scripts/e13_bits_check.py` (base verdict comparison), `bits_check/REPORT.md` і `E13_REPORT.md` §3.6 (німецька межа/20 зерен paper, презентаційний суфікс, ротаційний статус).
-- (цей коміт) — `input_checks/table_e13_survey_s_enuk_1_2026-12-22.json`, `kv_bytes_check.csv` (+52 блоки survey s_enuk_1 → 661 блок), оновлення `E13_REPORT.md` (перевірка 1532 рядки/8 моделей; G 6/6, S 10/17, нові лише EN+UK; без вердиктів S3/S4).
+- `15520ea` — `input_checks/table_e13_survey_s_enuk_1_2026-12-22.json`, `kv_bytes_check.csv` (+52 блоки survey s_enuk_1 → 661 блок), оновлення `E13_REPORT.md` (перевірка 1532 рядки/8 моделей; G 6/6, S 10/17, нові лише EN+UK; без вердиктів S3/S4).
