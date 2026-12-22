@@ -109,6 +109,7 @@ def measure(m, ids, shift, nb, names, full, size):
             if size == 1:
                 raise
             size = max(1, size // 2)
+            torch.cuda.empty_cache()
         if m.r.device.type == "cuda" and len(ids) > 6000:
             torch.cuda.empty_cache()
     return {k: np.concatenate([p[k] for p in parts]) if k in ("kl", "lp", "top1") else parts[0][k] for k in parts[0]}, size
@@ -191,6 +192,7 @@ def main():
     ap.add_argument("--chunk", type=int, default=64)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--gate-windows", type=int, default=2)
+    ap.add_argument("--gpu-gb", type=float, default=0, help="limit of this process on a shared card; batches are halved when it is reached")
     a = ap.parse_args()
     from huggingface_hub import hf_hub_download
     from tokenizers import Tokenizer
@@ -212,7 +214,10 @@ def main():
         built[lang] = [lw.build(P, w, im["bos"]) for w in W]
         assert hashlib.sha256("".join(lw.digest(x[0]) for x in built[lang]).encode()).hexdigest() == im["langs"][lang]["sha256"], f"ids differ: {lang}"   # G-L3
     use(True)
-    r = bm.HFRunner(repo, a.device, a.regime, a.threads or None, revision=rev)
+    if a.gpu_gb:
+        torch.cuda.set_per_process_memory_fraction(a.gpu_gb * 1e9 / torch.cuda.get_device_properties(0).total_memory)
+    # weights go straight to the card: a 4B model does not have to fit the RAM of a small machine
+    r = bm.HFRunner(repo, a.device, a.regime, a.threads or None, device_map={"": 0} if a.device == "cuda" else None, revision=rev)
     use(True)                      # the runner registers the matrix version when it attaches
     r.model.set_attn_implementation(att.ATTN_NAME)
     longest = max(len(x[0][k][0]) for v in built.values() for x in v for k in arms_wanted)
