@@ -1,0 +1,22 @@
+bits 83784ae
+== unseen families (D6): 6 models
+  u8  total        level +0.301 families [+0.153, +0.442]; UK +0.233
+  u8  state error  level +0.009 families [-0.263, +0.274]; UK -0.101
+  u8  KL per unit  level +0.292 families [+0.077, +0.550]; UK +0.334
+  u16 total        level +0.295 families [+0.137, +0.446]; UK +0.239; slope plain +0.71 [+0.50, +0.92], language_constants +0.93 [+0.53, +1.11]
+  u16 state error  level +0.009 families [-0.286, +0.289]; UK -0.112; slope plain -0.19 [-0.55, +0.34], language_constants +0.03 [-0.52, +0.73]
+  u16 KL per unit  level +0.285 families [+0.107, +0.542]; UK +0.351; slope plain +0.90 [+0.48, +1.22], language_constants +0.90 [+0.19, +1.34]
+  u32 total        level +0.290 families [+0.137, +0.439]; UK +0.232
+  u32 state error  level +0.013 families [-0.311, +0.313]; UK -0.111
+  u32 KL per unit  level +0.277 families [+0.069, +0.561]; UK +0.343
+== all twelve: 12 models
+  u8  total        level +0.266 families [+0.166, +0.363]; UK +0.236
+  u8  state error  level +0.090 families [-0.117, +0.301]; UK -0.017
+  u8  KL per unit  level +0.175 families [-0.045, +0.389]; UK +0.253
+  u16 total        level +0.275 families [+0.173, +0.375]; UK +0.255; slope plain +0.69 [+0.40, +0.89], language_constants +0.89 [+0.20, +1.14]
+  u16 state error  level +0.087 families [-0.136, +0.300]; UK -0.020; slope plain -0.28 [-0.67, -0.01], language_constants -0.09 [-0.92, +0.26]
+  u16 KL per unit  level +0.188 families [-0.020, +0.396]; UK +0.275; slope plain +0.98 [+0.79, +1.17], language_constants +0.97 [+0.72, +1.22]
+  u32 total        level +0.238 families [+0.111, +0.358]; UK +0.206
+  u32 state error  level +0.059 families [-0.194, +0.299]; UK -0.059
+  u32 KL per unit  level +0.179 families [-0.030, +0.399]; UK +0.264
+  per model, level of state error / KL per unit at u16: eurollm-1.7b +0.33 falcon3-3b-b -0.12 gemma-2-2b-i -0.63 granite-3.3- +0.25 llama-3.2-1b +0.28 llama-3.2-3b +0.15 olmo-2-0425- -0.30 phi-4-mini-i +0.55 qwen3-1.7b-b +0.74 salamandra-2 -0.04 smollm3-3b-b -0.08 tinyllama-1. +0.05
