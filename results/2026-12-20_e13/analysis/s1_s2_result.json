@@ -1,0 +1,611 @@
+{
+ "plan": {
+  "path": "results/2026-12-20_e13/PLAN.md",
+  "commit": "8842de22abc7d238a9a4a1ffe8a433332d63bd1e",
+  "sha256": "3f8aea8b41b2939702abc57e1eb73649011730dac2e2286a39e124561ea325b4",
+  "amendments": "A1-A4"
+ },
+ "scope": "E13 S1 (Q1) and S2 (Q2) only, on full set G (6 models, grid G main, 8 main languages). S3/S4 not computed: set S 8/17 incomplete. S1-V not computed: no NTREX rows; configuration list fixed in s1v/configs.json before any NTREX run (A4).",
+ "input": {
+  "file": "results/2026-12-20_e13_gpu/table_e13_survey.csv",
+  "branch": "agent2/2026-12-20-e13",
+  "branch_head_at_analysis": "4e4a9f54d8cfcb95b1695370e032c3846e46eb8f",
+  "sha256": "0b6f32e4b34fc6b5e8a0e6b9df9c0d7268539c6c6a378ef9ccf18f148715df14",
+  "rows": 1488
+ },
+ "evaluation": {
+  "models": [
+   "qwen2.5-1.5b",
+   "qwen3-1.7b-base",
+   "llama-3.2-3b",
+   "gemma-3-4b-pt",
+   "eurollm-1.7b",
+   "llama-3.1-8b"
+  ],
+  "languages": [
+   "eng",
+   "deu",
+   "ukr",
+   "bul",
+   "pol",
+   "ces",
+   "tur",
+   "ell"
+  ],
+  "xs": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "weights_filter": "Q8_0",
+  "nll_units_declared": "pooled (T54 B-A6 item 5; A3.3)",
+  "gate_info": {
+   "n_rows_input": 1488,
+   "n_rows_weights_match": 1488,
+   "n_rows_pass_gates": 1488,
+   "weights_filter": "Q8_0",
+   "failed_v1": 0,
+   "failed_v2lite": 0,
+   "n_v2lite_inherited": 0,
+   "n_ctx_rule": {
+    "enabled": true,
+    "checks": [],
+    "rejected": [],
+    "accepted_missing_n_ctx_legacy": 0,
+    "unchecked_models": []
+   },
+   "models_input": [
+    "eurollm-1.7b",
+    "gemma-3-4b-pt",
+    "llama-3.1-8b",
+    "llama-3.2-3b",
+    "qwen2.5-1.5b",
+    "qwen3-1.7b-base"
+   ]
+  },
+  "kv_bytes_pairs_checked": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q4_0"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "f16",
+    "q8_0"
+   ],
+   [
+    "q4_0",
+    "f16"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q4_0",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q8_0"
+   ],
+   [
+    "q5_1",
+    "f16"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q5_1"
+   ],
+   [
+    "q5_1",
+    "q8_0"
+   ],
+   [
+    "q8_0",
+    "f16"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ],
+   [
+    "q8_0",
+    "q8_0"
+   ]
+  ]
+ },
+ "S1_set_G": {
+  "verdict": "невизначено",
+  "confirmed": false,
+  "complete": true,
+  "expected_cells": 126,
+  "evaluated_cells": 126,
+  "violating_cells": 4,
+  "violation_share": 0.031746031746031744,
+  "by_X": {
+   "0.5": {
+    "n_violating_cells": 1,
+    "models_with_violation": [
+     "qwen2.5-1.5b"
+    ],
+    "families_with_violation": [
+     "qwen"
+    ],
+    "enough_for_confirmed": false
+   },
+   "1.0": {
+    "n_violating_cells": 2,
+    "models_with_violation": [
+     "qwen3-1.7b-base"
+    ],
+    "families_with_violation": [
+     "qwen"
+    ],
+    "enough_for_confirmed": false
+   },
+   "2.0": {
+    "n_violating_cells": 1,
+    "models_with_violation": [
+     "qwen3-1.7b-base"
+    ],
+    "families_with_violation": [
+     "qwen"
+    ],
+    "enough_for_confirmed": false
+   }
+  },
+  "missing_models": [],
+  "missing_langs": {},
+  "descriptive": {
+   "bytes_ratio_median": 1.0,
+   "bytes_ratio_min": 1.0,
+   "bytes_ratio_max": 1.6923076923076923,
+   "n_rot_differs": 1,
+   "rot_differs_share": 0.007936507936507936,
+   "n_fallback_cells": 0
+  },
+  "warnings": []
+ },
+ "S2": {
+  "verdict": "Стабільний",
+  "n_pairs": 21,
+  "n_stable": 15,
+  "n_unstable": 1,
+  "n_middle": 5,
+  "n_pairs_insufficient": 21,
+  "stable_share": 0.7142857142857143,
+  "unstable_share": 0.047619047619047616,
+  "descriptive_rotation": {
+   "n_pairs_with_both_rot": 14,
+   "n_pairs_m_L_changed_by_rot": 14,
+   "pairs_changed": [
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "bul",
+     "device": "cuda: cuda0",
+     "m_on": 1.2996675678371301,
+     "m_off": 0.8939872852981592
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "ces",
+     "device": "cuda: cuda0",
+     "m_on": 1.7399449900443154,
+     "m_off": 1.487672220945253
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "deu",
+     "device": "cuda: cuda0",
+     "m_on": 1.5684867166263177,
+     "m_off": 1.1857604339850918
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "ell",
+     "device": "cuda: cuda0",
+     "m_on": 2.1495622575312323,
+     "m_off": 2.4900458477624876
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "pol",
+     "device": "cuda: cuda0",
+     "m_on": 1.7243259750176614,
+     "m_off": 1.4262124271356198
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "tur",
+     "device": "cuda: cuda0",
+     "m_on": 1.288090093244488,
+     "m_off": 1.06126787370561
+    },
+    {
+     "model": "qwen2.5-1.5b",
+     "lang": "ukr",
+     "device": "cuda: cuda0",
+     "m_on": 1.5588297401627054,
+     "m_off": 1.1759346108035418
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "bul",
+     "device": "cuda: cuda0",
+     "m_on": 2.201202444863659,
+     "m_off": 2.164973110355009
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "ces",
+     "device": "cuda: cuda0",
+     "m_on": 1.9796148985147677,
+     "m_off": 2.123203359370908
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "deu",
+     "device": "cuda: cuda0",
+     "m_on": 1.7758213703080243,
+     "m_off": 1.5353807965668647
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "ell",
+     "device": "cuda: cuda0",
+     "m_on": 7.427091846383099,
+     "m_off": 3.7997701069176135
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "pol",
+     "device": "cuda: cuda0",
+     "m_on": 2.0080770620822466,
+     "m_off": 1.9319503844942054
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "tur",
+     "device": "cuda: cuda0",
+     "m_on": 2.038327858524495,
+     "m_off": 2.0436892517449365
+    },
+    {
+     "model": "qwen3-1.7b-base",
+     "lang": "ukr",
+     "device": "cuda: cuda0",
+     "m_on": 2.434896029992813,
+     "m_off": 2.2161566177336693
+    }
+   ]
+  },
+  "warnings": []
+ },
+ "outputs": {
+  "S1_cells": "results/2026-12-20_e13/analysis/s1_cells_set_G.csv",
+  "S2_pairs": "results/2026-12-20_e13/analysis/s2_pairs.csv",
+  "S1V_configs": "results/2026-12-20_e13/s1v/configs.json"
+ },
+ "S2_sensitivity_exploratory_G_plus_T54": {
+  "status": "EXPLORATORY SENSITIVITY ONLY, not the registered S2 verdict; adds T54 grid-C rows of qwen2.5-0.5b and qwen2.5-3b (set S incomplete 8/17, population would depend on arrival time and mixes grid C/T54 executor with grid G/survey). Any move to make S-inclusive S2 primary requires an explicit coordinator amendment (A5-style); do not replace S2.",
+  "inputs": [
+   {
+    "file": "results/2026-12-20_e13_gpu/table_e13_survey.csv",
+    "branch": "agent2/2026-12-20-e13",
+    "commit": "4e4a9f54d8cfcb95b1695370e032c3846e46eb8f",
+    "sha256": "0b6f32e4b34fc6b5e8a0e6b9df9c0d7268539c6c6a378ef9ccf18f148715df14"
+   },
+   {
+    "file": "results/2026-12-19_ggmlbridge/e13_s/e13_rows.csv",
+    "branch": "claude/2026-12-19-ggmlbridge",
+    "commit": "1eae5f0",
+    "sha256": "a1b30760ea35537269804b1d2f1497ccb45c070495b041a0abd4eeb5ba2f83ad"
+   }
+  ],
+  "models_in_inputs": [
+   "eurollm-1.7b",
+   "gemma-3-4b-pt",
+   "llama-3.1-8b",
+   "llama-3.2-3b",
+   "qwen2.5-0.5b",
+   "qwen2.5-1.5b",
+   "qwen2.5-3b",
+   "qwen3-1.7b-base"
+  ],
+  "pairs_csv": "results/2026-12-20_e13/analysis/s2_sensitivity_G_plus_T54_pairs.csv",
+  "by_model": {
+   "eurollm-1.7b": {
+    "valid_pairs": 7,
+    "stable": 5,
+    "middle": 2,
+    "unstable": 0,
+    "insufficient": 0
+   },
+   "gemma-3-4b-pt": {
+    "valid_pairs": 0,
+    "stable": 0,
+    "middle": 0,
+    "unstable": 0,
+    "insufficient": 7
+   },
+   "llama-3.1-8b": {
+    "valid_pairs": 0,
+    "stable": 0,
+    "middle": 0,
+    "unstable": 0,
+    "insufficient": 7
+   },
+   "llama-3.2-3b": {
+    "valid_pairs": 0,
+    "stable": 0,
+    "middle": 0,
+    "unstable": 0,
+    "insufficient": 7
+   },
+   "qwen2.5-0.5b": {
+    "valid_pairs": 7,
+    "stable": 5,
+    "middle": 2,
+    "unstable": 0,
+    "insufficient": 0
+   },
+   "qwen2.5-1.5b": {
+    "valid_pairs": 7,
+    "stable": 5,
+    "middle": 1,
+    "unstable": 1,
+    "insufficient": 0
+   },
+   "qwen2.5-3b": {
+    "valid_pairs": 7,
+    "stable": 1,
+    "middle": 5,
+    "unstable": 1,
+    "insufficient": 0
+   },
+   "qwen3-1.7b-base": {
+    "valid_pairs": 7,
+    "stable": 5,
+    "middle": 2,
+    "unstable": 0,
+    "insufficient": 0
+   }
+  },
+  "summary": {
+   "verdict": "невизначено",
+   "n_pairs": 35,
+   "n_stable": 21,
+   "n_unstable": 2,
+   "n_middle": 12,
+   "n_pairs_insufficient": 21,
+   "stable_share": 0.6,
+   "unstable_share": 0.05714285714285714,
+   "descriptive_rotation": {
+    "n_pairs_with_both_rot": 28,
+    "n_pairs_m_L_changed_by_rot": 28,
+    "pairs_changed": [
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "bul",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.4517054547051353,
+      "m_off": 2.5320396377298886
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "ces",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.287824689793971,
+      "m_off": 2.300146193047473
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "deu",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.2951704377103974,
+      "m_off": 1.8549414684462162
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "ell",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 3.7005690354983862,
+      "m_off": 6.8523877164625375
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "pol",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.2839108001661703,
+      "m_off": 2.600344692684194
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "tur",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 1.839772676778708,
+      "m_off": 1.779805502746673
+     },
+     {
+      "model": "qwen2.5-0.5b",
+      "lang": "ukr",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.7054413008124287,
+      "m_off": 2.3124310117530262
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "bul",
+      "device": "cuda: cuda0",
+      "m_on": 1.2996675678371301,
+      "m_off": 0.8939872852981592
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "ces",
+      "device": "cuda: cuda0",
+      "m_on": 1.7399449900443154,
+      "m_off": 1.487672220945253
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "deu",
+      "device": "cuda: cuda0",
+      "m_on": 1.5684867166263177,
+      "m_off": 1.1857604339850918
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "ell",
+      "device": "cuda: cuda0",
+      "m_on": 2.1495622575312323,
+      "m_off": 2.4900458477624876
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "pol",
+      "device": "cuda: cuda0",
+      "m_on": 1.7243259750176614,
+      "m_off": 1.4262124271356198
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "tur",
+      "device": "cuda: cuda0",
+      "m_on": 1.288090093244488,
+      "m_off": 1.06126787370561
+     },
+     {
+      "model": "qwen2.5-1.5b",
+      "lang": "ukr",
+      "device": "cuda: cuda0",
+      "m_on": 1.5588297401627054,
+      "m_off": 1.1759346108035418
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "bul",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.2745103826870086,
+      "m_off": 1.3670607265726957
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "ces",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.2079874468369196,
+      "m_off": 1.698014072314503
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "deu",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 1.6741526077720217,
+      "m_off": 1.2140605629259231
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "ell",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 3.729944565450462,
+      "m_off": 2.0944141361358284
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "pol",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 1.5895289567479833,
+      "m_off": 1.7897555629246686
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "tur",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 1.6430509589529263,
+      "m_off": 1.4554657152172037
+     },
+     {
+      "model": "qwen2.5-3b",
+      "lang": "ukr",
+      "device": "cuda: cuda0 (tesla t4)",
+      "m_on": 2.065368563351421,
+      "m_off": 4.395710451458722
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "bul",
+      "device": "cuda: cuda0",
+      "m_on": 2.201202444863659,
+      "m_off": 2.164973110355009
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "ces",
+      "device": "cuda: cuda0",
+      "m_on": 1.9796148985147677,
+      "m_off": 2.123203359370908
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "deu",
+      "device": "cuda: cuda0",
+      "m_on": 1.7758213703080243,
+      "m_off": 1.5353807965668647
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "ell",
+      "device": "cuda: cuda0",
+      "m_on": 7.427091846383099,
+      "m_off": 3.7997701069176135
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "pol",
+      "device": "cuda: cuda0",
+      "m_on": 2.0080770620822466,
+      "m_off": 1.9319503844942054
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "tur",
+      "device": "cuda: cuda0",
+      "m_on": 2.038327858524495,
+      "m_off": 2.0436892517449365
+     },
+     {
+      "model": "qwen3-1.7b-base",
+      "lang": "ukr",
+      "device": "cuda: cuda0",
+      "m_on": 2.434896029992813,
+      "m_off": 2.2161566177336693
+     }
+    ]
+   }
+  }
+ },
+ "notes": [
+  "S1 verdict is indeterminate by the letter of PLAN section 8: 4 violating cells exist on full 126/126 coverage (so not refuted, which requires zero violations), all 4 in a single family (Qwen: qwen2.5-1.5b and qwen3-1.7b-base count as one family), so the confirmed threshold of >=2 families is not reached. No near-confirmed/refuted wording.",
+  "S1-V consequence (A4): all 4 FLORES violation cells are in the Qwen family, so by the letter of A4 \"reproduced\" (>=2 families) is unreachable on NTREX; possible S1-V outcomes are only not-reproduced or indeterminate.",
+  "S2 verdict stable rests on 21 valid pairs from 3 of 6 G models (eurollm-1.7b, qwen2.5-1.5b, qwen3-1.7b-base x 7 languages each); gemma-3-4b-pt, llama-3.2-3b, llama-3.1-8b have <3 harmful configs and are excluded by the >=3 rule. The single unstable pair is qwen2.5-1.5b|ell (MAE_rel 0.508, m_L 2.15).",
+  "S2 explanatory rotation note: 14/14 pairs having both rot have m_L(on) != m_L(off).",
+  "S3, S4 not computed (full set S requires 17 models; currently 8 on grid C main). Full verdict_e13.json not created.",
+  "S1-V not computed (no NTREX rows); s1v/configs.json fixed before NTREX run per A4."
+ ]
+}
