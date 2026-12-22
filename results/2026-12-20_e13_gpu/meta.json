@@ -10622,8 +10622,19 @@
     "gemma-3-4b-pt",
     "llama-3.2-3b"
    ]
+  },
+  {
+   "slug": "tenzo-survey-e13-s1v-3",
+   "tag": "s1v_3",
+   "commit": "e20bd2ff3f9e91cf2f7219d7ae0826bba43f9df9",
+   "elapsed_s": 1313.2,
+   "gpu_session_hours": 0.3648,
+   "models": [
+    "eurollm-1.7b",
+    "llama-3.1-8b"
+   ]
   }
  ],
- "total_gpu_session_hours": 7.0657,
+ "total_gpu_session_hours": 7.4305,
  "gpu_hours_ledger": "results/2026-12-20_e13_gpu/gpu_hours.csv"
 }

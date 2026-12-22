@@ -9,10 +9,9 @@
 - **Третє ядро m3 частково** (`catdlia/tenzo-survey-e13-m3`, Gemma-3-4B-PT + EuroLLM-1.7B): 4836.2 с = **1.3434 GPU-год**; Gemma-3-4B-PT повністю пройшла гейти й додала 248 рядків; EuroLLM-1.7B впав до даних, бо до job-спеки m3 не був прикріплений приватний датасет `catdlia/tenzo-e13-eurollm` (виправлено в генераторі).
 - **Четверте ядро m4 завершено** (`catdlia/tenzo-survey-e13-m4`, EuroLLM-1.7B + Llama-3.1-8B на 2×T4): 5856.4 с = **1.6268 GPU-год**; обидві моделі пройшли V1 16/16 і V2-lite, усі rot/FA/CUDA/splits/`f16/f16` on=off гейти; **G_main повний 6/6, таблиця 1488 рядків**.
 - Попередні два запуски m1 впали до даних (баги шаблону, не rel-дані): ≈0.0606 GPU-год; разом зі збіркою, m1–m4 витрачено **6.3694 GPU-год** із бюджету E13 ≤ 60.
-- **S1-V (NTREX) два ядра завершено (4/6 моделей G):** `s1v-1` (Qwen2.5-1.5B + Qwen3-1.7B-Base, 0.3067 GPU-год) і `s1v-2` (Llama-3.2-3B + Gemma-3-4B-PT, 1402.5 с = **0.3896 GPU-год**): усі V1 8/8 мов pass, усі сирі лог-гейти/`f16/f16` on=off/детермінізм/GGUF identity pass; **112 рядків** у `s1v/table_e13_s1v.csv` (4 моделі). Третє ядро `s1v-3` (EuroLLM-1.7B + Llama-3.1-8B) запущено.
-- S1-V перше ядро: `s1v-1` (Qwen2.5-1.5B + Qwen3-1.7B-Base на 2×T4): 1104.1 с = 0.3067 GPU-год; V1 8/8 мов pass (`ids=HF encode`, `detok_raw_exact=32/32`), усі сирі лог-гейти, `f16/f16` on=off побайтово і детермінізм pass; GGUF sha256/тензорний підпис збігаються з FLORES-фазою; 56 рядків (32+24).
+- **S1-V (NTREX) повний: 6/6 моделей G, 160 рядків.** `s1v-1` (Qwen2.5-1.5B + Qwen3-1.7B-Base, 0.3067 GPU-год), `s1v-2` (Llama-3.2-3B + Gemma-3-4B-PT, 0.3896 GPU-год) і `s1v-3` (EuroLLM-1.7B + Llama-3.1-8B, 1313.2 с = **0.3648 GPU-год**): усі V1 8/8 мов pass, усі сирі лог-гейти/`f16/f16` on=off/детермінізм/GGUF identity pass; `s1v/table_e13_s1v.csv` — 160 рядків (20 конфігів A4 × 8 мов). Вердикти S1-V рахує координатор.
 - S1-V підготовка: ids/meta (40 файлів) і список конфігів A4 закомічені E13 у `origin/claude/2026-12-20-e13@54e536c`; копія `results/2026-12-20_e13/s1v/`, сирий NTREX-датасет `catdlia/tenzo-e13-ntrex` (поза git), шаблон `notebooks/kaggle_e13_s1v_run.py`, job-спеки `survey_e13_s1v_1..3.json`, `scripts/e13_ingest.py --subdir s1v` і `scripts/e13_s1v_table.py`. S1-V іде **до** набору S × EN+UK за A3.5/A4.
-- Далі (порядок A3.5/A4): завершити S1-V (s1v_3 запущено), потім S-додаткові × EN+UK × сітка C (6 моделей, hfref готові), розширені G, решта S, японська.
+- Далі (порядок A3.5/A4): S-додаткові × EN+UK × сітка C (6 моделей, hfref готові; `s_enuk_1` чекає GPU-слот), розширені G, решта S, японська.
 - Вердикти S1–S4 не рахуються (це координатор); у звіті лише гейти, витрати й описові порівняння.
 
 ## Витрати GPU (оновлюється після кожного ядра)
@@ -30,6 +29,7 @@
 | `tenzo-survey-e13-m4` | 22.12 | 5856.4 | 1.6268 | 6.3694 | EuroLLM-1.7B + Llama-3.1-8B, G_main, 2×T4 parallel, +496 рядків; G 6/6 |
 | `tenzo-survey-e13-s1v-1` | 22.12 | 1104.1 | 0.3067 | 6.6761 | S1-V NTREX, Qwen2.5-1.5B + Qwen3-1.7B-Base, 2×T4 parallel, +56 рядків; усі гейти pass |
 | `tenzo-survey-e13-s1v-2` | 22.12 | 1402.5 | 0.3896 | 7.0657 | S1-V NTREX, Llama-3.2-3B + Gemma-3-4B-PT, 2×T4 parallel, +56 рядків; усі гейти pass |
+| `tenzo-survey-e13-s1v-3` | 22.12 | 1313.2 | 0.3648 | 7.4305 | S1-V NTREX, EuroLLM-1.7B + Llama-3.1-8B, 2×T4 parallel, +48 рядків; S1-V повний 6/6, 160 рядків |
 
 Тижнева квота акаунта (45 год, оновлення 26.12): за `kaggle quota` на 06:29 EET використано 23.10 год, лишилось 21.90 год; бюджет E13 ≤ 60 GPU-год (A3.4), оцінка решти — у S-A2 (разом ≈20–27 GPU-год).
 
@@ -76,7 +76,7 @@
 - **Llama-3.1-8B:** V1 16/16 pass (`detok_raw_exact=32/32`); V2-lite `pass`: EN PPL 14.2890, UK 9.0082; HF-еталон legacy32 EN 1.001860, UK 1.000578; GGUF Q8_0 sha256 `b9f97f8c01a4…` (збігається з survey meta), audit `29db5204…`; дзеркало `unsloth/Meta-Llama-3.1-8B` 4/4 LFS sha256; детермінізм 1.0/0.0; `f16/f16` on=off побайтово (n_ctx 256/512); rot blocks 1/15/16, `graph_splits=2`, `fa=1`, KV 16/16.
 - **Таблиця:** **1488 рядків (6 моделей × 248)** — G_main повний 6/6, усі `v2lite=pass`; `kv_bytes_check.csv`: 429 блоків, 429/429 match, 16 пар, 6 моделей.
 
-## 3д. S1-V — підготовка (без даних і без вердиктів)
+## 3д. S1-V — вимірювальний блок NTREX (без вердиктів)
 
 - Джерело ids/конфігів: `origin/claude/2026-12-20-e13@54e536c`; скопійовано `results/2026-12-20_e13/s1v/` (40 ids + `meta.json` + `configs.json`, 2.8 МБ, жодного файлу >5 МБ); PLAN не дублюється.
 - Сирий NTREX-текст (`ntrex_s1v_texts.json`, 354 КБ) — приватний Kaggle dataset `catdlia/tenzo-e13-ntrex`; у git лише ids/хеші.
@@ -84,7 +84,7 @@
 - Інгіст — окремо в `results/2026-12-20_e13_gpu/s1v/` (`e13_ingest.py --subdir s1v`), бо імена файлів балів збігаються з FLORES; `scripts/e13_s1v_table.py` пише `s1v/table_e13_s1v.csv` у колонках розділу 6 + `n_ctx` (`source=e13_s1v`, `device=cuda: CUDA0`, `v2lite` = модельний статус FLORES згідно з замороженими `verdict_rule_notes@54e536c`, із перевіркою однаковості GGUF sha256/тензорного підпису з FLORES-фазою за A3.2) і перевіряє точний список конфігів, header-и, логи, `f16/f16` on=off і детермінізм. `analyze_e13.py --ntrex-csv` приймає цей CSV окремо від FLORES. Політика V1: збій V1 у будь-якій з 8 основних мов закриває гейт цієї моделі повністю (консервативно, fail-closed; план §3 — по-парний, тож часткову модель можна пізніше відкрити, якщо перейти на рядки за мовами).
 - **s1v_1 COMPLETE** (`catdlia/tenzo-survey-e13-s1v-1`): 1104.1 с = 0.3067 GPU-год; qwen2.5-1.5b (4 конфіги × 8 мов = 32 рядки) + qwen3-1.7b-base (3 × 8 = 24 рядки) — 56 рядків; V1 8/8 мов, `detok_raw_exact=32/32`, `ids_file_equals_hf_encode=32/32`; усі сирі лог-гейти (FA, CUDA KV, `graph_splits=2`, rot off force-disabled/`n_rot=0`, rot on iff-матриця, na нулі), `f16/f16` on=off побайтово для всіх мов, детермінізм 1.0/0.0; GGUF sha256 `a34f8c1a…` (Qwen2.5) і `b219eb26…` (Qwen3) та тензорні підписи збігаються з FLORES-фазою; `v2lite=pass` (модельний статус FLORES за `verdict_rule_notes@54e536c`).
 - **s1v_2 COMPLETE** (`catdlia/tenzo-survey-e13-s1v-2`): 1402.5 с = 0.3896 GPU-год; llama-3.2-3b (3 конфіги × 8 мов = 24 рядки) + gemma-3-4b-pt (4 × 8 = 32 рядки; усі 3 rot-off виклики з q5_1/q4_0 + f16/f16) — разом 4 моделі / 112 рядків; V1 8/8 мов, `detok_raw_exact=32/32`, `ids_file_equals_hf_encode=32/32` (legacy `detok_exact`<32 у Llama-3.2-3B eng/ell/tur — як у FLORES-фазі, гейт за `detok_raw`); усі сирі лог-гейти (FA, CUDA KV, `graph_splits=2`, rot off force-disabled/`n_rot=0`, rot on iff-матриця, na нулі), `f16/f16` on=off побайтово для всіх мов, детермінізм 1.0/0.0; GGUF sha256 і тензорні підписи збігаються з FLORES-фазою; `v2lite=pass` (модельний статус FLORES за `verdict_rule_notes@54e536c`).
-- Стан: `s1v_3` (EuroLLM-1.7B + Llama-3.1-8B) запущено. Вердикти S1-V рахує координатор, не ця сесія.
+- **s1v_3 COMPLETE** (`catdlia/tenzo-survey-e13-s1v-3`): 1313.2 с = 0.3648 GPU-год; eurollm-1.7b (3 конфіги × 8 мов = 24 рядки; n_ctx 256/512; джерело — локальна копія T53, 7/7 sha256 перевірено) + llama-3.1-8b (3 × 8 = 24 рядки; n_ctx 256/512/768) — разом **6/6 моделей G, 160 рядків**; V1 8/8 мов (EuroLLM SPM: `detok_raw_equal_after_one_leading_space=32/32`, `ids_file_equals_hf_encode=32/32`; Llama-3.1-8B `detok_raw_exact=32/32`); усі сирі лог-гейти, `f16/f16` on=off побайтово, детермінізм 1.0/0.0, GGUF sha256/тензорний підпис = FLORES-фаза; `v2lite=pass` (модельний статус FLORES за `verdict_rule_notes@54e536c`). S1-V вимірювальний блок повний; вердикт — координатор.
 
 ## 4. Стан ядер
 
@@ -97,8 +97,8 @@
 - `tenzo-survey-e13-hfref-m2-s6`: COMPLETE (CPU, 0 GPU-год): HF-еталони всіх 6 моделей S-додаткових; 12/12 hfref наборів.
 - `tenzo-survey-e13-s1v-1`: COMPLETE (0.3067 GPU-год), 56 рядків S1-V (Qwen2.5-1.5B + Qwen3-1.7B-Base), усі гейти pass.
 - `tenzo-survey-e13-s1v-2`: COMPLETE (0.3896 GPU-год), +56 рядків S1-V (Llama-3.2-3B + Gemma-3-4B-PT), усі гейти pass; разом S1-V 112 рядків / 4 моделі.
-- `tenzo-survey-e13-s1v-3`: запущено (EuroLLM-1.7B + Llama-3.1-8B).
-- Далі: S1-V s1v_3, потім S-додаткові EN+UK (s_enuk_1..3), розширені G, решта S, японська.
+- `tenzo-survey-e13-s1v-3`: COMPLETE (0.3648 GPU-год), +48 рядків S1-V (EuroLLM-1.7B + Llama-3.1-8B); S1-V повний 160 рядків / 6 моделей G.
+- Далі: S-додаткові EN+UK (s_enuk_1..3; `s_enuk_1` push заблоковано лімітом 2 GPU-сесій акаунта), розширені G, решта S, японська.
 
 ## 5. Що не заявляється
 

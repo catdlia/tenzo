@@ -1,0 +1,1495 @@
+{
+ "config": {
+  "commit": "e20bd2ff3f9e91cf2f7219d7ae0826bba43f9df9",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "bos": 1,
+    "vocab_rows": 128000,
+    "gpu": "0",
+    "min_free_gb": 14,
+    "weights": [
+     "Q8_0"
+    ],
+    "configs": [
+     {
+      "K": "q4_0",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "q5_1",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "f16",
+      "V": "f16",
+      "rot": "na"
+     }
+    ],
+    "langs": [
+     {
+      "lang": "eng",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_eng.ids",
+      "n_ctx": 256
+     },
+     {
+      "lang": "deu",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_deu.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ukr",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ukr.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "bul",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_bul.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "pol",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_pol.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ces",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ces.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "tur",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_tur.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ell",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ell.ids",
+      "n_ctx": 512
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_eng.ids",
+     "deu": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_deu.ids",
+     "ukr": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ukr.ids",
+     "bul": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_bul.ids",
+     "pol": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_pol.ids",
+     "ces": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ces.ids",
+     "tur": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_tur.ids",
+     "ell": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_eurollm_ell.ids"
+    },
+    "expected_safetensors_sha256": {
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    },
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_sha256": {
+     "config.json": "dd8454cff5627edbbae0fb010a876ee9e61af0093d1aa3fd076908ecbbedd006",
+     "generation_config.json": "596b24533e30077af73e4115712ef57ecbbbe2c80c1f4af91a6692ddff67c52a",
+     "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8",
+     "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+     "tokenizer_config.json": "51a9fb33d4a4352c1d127a62c3ffcd9db01f6fb1a8d0e4a8e739ada14978347a",
+     "tokenizer.json": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+     "tokenizer.model": "42957aec88804838805b335da1bbcce9d116024a20c6c4b56757648b9e348254"
+    }
+   },
+   {
+    "name": "llama-3.1-8b",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+    "bos": 128000,
+    "vocab_rows": 128256,
+    "gpu": "1",
+    "min_free_gb": 38,
+    "weights": [
+     "Q8_0"
+    ],
+    "configs": [
+     {
+      "K": "q4_0",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "q5_1",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "f16",
+      "V": "f16",
+      "rot": "na"
+     }
+    ],
+    "langs": [
+     {
+      "lang": "eng",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_eng.ids",
+      "n_ctx": 256
+     },
+     {
+      "lang": "deu",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_deu.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ukr",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ukr.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "bul",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_bul.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "pol",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_pol.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "ces",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ces.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "tur",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_tur.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ell",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ell.ids",
+      "n_ctx": 768
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_eng.ids",
+     "deu": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_deu.ids",
+     "ukr": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ukr.ids",
+     "bul": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_bul.ids",
+     "pol": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_pol.ids",
+     "ces": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ces.ids",
+     "tur": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_tur.ids",
+     "ell": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_llama3_ell.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b",
+     "model-00002-of-00004.safetensors": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0",
+     "model-00003-of-00004.safetensors": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383",
+     "model-00004-of-00004.safetensors": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   }
+  ]
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "results": {
+  "eurollm-1.7b": {
+   "gpu": "0",
+   "source": "local T53 copy (private Kaggle dataset)",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 1763778368,
+     "gguf_sha256": "788aa0c00b98122a3f5ef8e8dc7fae3fe634ca5bc1b2c50808633bd45dd58c7b",
+     "audit": {
+      "n_tensors": 219,
+      "types": {
+       "Q8_0": 170,
+       "F32": 49
+      },
+      "tensor_signature_sha256": "15fc8318fb4390e338c2ec21f42f95572537183e2e087260786aba63f5b1c99a"
+     },
+     "done": true
+    }
+   },
+   "tasks": {
+    "s1v_matrix": {
+     "configs": [
+      {
+       "K": "q4_0",
+       "V": "q4_0",
+       "rot": "on"
+      },
+      {
+       "K": "q5_1",
+       "V": "q4_0",
+       "rot": "on"
+      },
+      {
+       "K": "f16",
+       "V": "f16",
+       "rot": "na"
+      }
+     ],
+     "langs": [
+      "eng",
+      "deu",
+      "ukr",
+      "bul",
+      "pol",
+      "ces",
+      "tur",
+      "ell"
+     ],
+     "n_ctx": [
+      256,
+      512
+     ],
+     "invocations": {
+      "na_256": 25.8,
+      "on_256": 21.1,
+      "off_256": 9.9,
+      "na_512": 88.2,
+      "on_512": 179.8,
+      "off_512": 91.3
+     },
+     "calls": {
+      "na_256": {
+       "rot": "na",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "781fe19f31b07c99518949c40f210fd1892f4eb81719900142734e0af2e324d9",
+       "raw_log_lines": 1449
+      },
+      "on_256": {
+       "rot": "on",
+       "n_blocks": 2,
+       "pairs": [
+        "q4_0/q4_0",
+        "q5_1/q4_0"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "q4_0",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        },
+        {
+         "K": "q5_1",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "09d63689853c984bcdfdbf1f1c61ac1312ef0c4b40bb9705b330dc24a54fa308",
+       "raw_log_lines": 2277
+      },
+      "off_256": {
+       "rot": "off",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 1,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": true
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "d669d919b4865149d94cbdc7da65a6063f6cb013d56807a02bc5c27a22ce63c6",
+       "raw_log_lines": 1450
+      },
+      "na_512": {
+       "rot": "na",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "aef60d3f35c05bc507f11c7f42f01d7db7f394132a68eac842306d38edd55c3f",
+       "raw_log_lines": 1455
+      },
+      "on_512": {
+       "rot": "on",
+       "n_blocks": 2,
+       "pairs": [
+        "q4_0/q4_0",
+        "q5_1/q4_0"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "q4_0",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        },
+        {
+         "K": "q5_1",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "d6a1320149b2ba8fed94f5bae25a196e9f1f1779834c6ecafb0ef233417cc7bc",
+       "raw_log_lines": 2289
+      },
+      "off_512": {
+       "rot": "off",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 1,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": true
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "136286f9647eede59fc8f67746e5ca94396c55874bde1d81835fb7e5f6efcc59",
+       "raw_log_lines": 1456
+      }
+     },
+     "f16_identity": {
+      "256": {
+       "ok": true,
+       "langs": {
+        "eng": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        }
+       }
+      },
+      "512": {
+       "ok": true,
+       "langs": {
+        "bul": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "ces": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "deu": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "ell": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "pol": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "tur": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "ukr": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        }
+       }
+      }
+     },
+     "elapsed_s": 416.1
+    }
+   },
+   "hf_repo": "utter-project/EuroLLM-1.7B",
+   "hf_revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+   "local_model_dir": "/kaggle/input/datasets/catdlia/tenzo-e13-eurollm",
+   "hf_shards": {
+    "config.json": {
+     "bytes": 637,
+     "sha256": "dd8454cff5627edbbae0fb010a876ee9e61af0093d1aa3fd076908ecbbedd006"
+    },
+    "generation_config.json": {
+     "bytes": 111,
+     "sha256": "596b24533e30077af73e4115712ef57ecbbbe2c80c1f4af91a6692ddff67c52a"
+    },
+    "pytorch_model.bin": {
+     "bytes": 3313771830,
+     "sha256": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+    },
+    "special_tokens_map.json": {
+     "bytes": 414,
+     "sha256": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0"
+    },
+    "tokenizer.json": {
+     "bytes": 8175769,
+     "sha256": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982"
+    },
+    "tokenizer.model": {
+     "bytes": 2408875,
+     "sha256": "42957aec88804838805b335da1bbcce9d116024a20c6c4b56757648b9e348254"
+    },
+    "tokenizer_config.json": {
+     "bytes": 960,
+     "sha256": "51a9fb33d4a4352c1d127a62c3ffcd9db01f6fb1a8d0e4a8e739ada14978347a"
+    }
+   },
+   "tokenizer_json_sha256": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+   "convert_f16_s": 60.9,
+   "f16_gguf_bytes": 3316977664,
+   "v1": {
+    "ntrex_s1v": {
+     "rc": 0,
+     "output": "/kaggle/working/validation/v1_eurollm-1.7b_ntrex.json",
+     "vocab_ok": true,
+     "per_lang": {
+      "bul": true,
+      "ces": true,
+      "deu": true,
+      "ell": true,
+      "eng": true,
+      "pol": true,
+      "tur": true,
+      "ukr": true
+     },
+     "per_lang_detail": {
+      "bul": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ces": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "deu": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ell": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "eng": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "pol": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "tur": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ukr": {
+       "ok": true,
+       "hf_decode_equals_source_text": 0,
+       "detok_raw_exact": 0,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      }
+     },
+     "v1_ok_all": true,
+     "tail": "\"tur\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 0, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b8a76725d2ed0da9\"}, \"ukr\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 0, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 0, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"73cb47b718e3b8ca\"}}\n"
+    }
+   },
+   "v1_pass_langs": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "det": {
+    "eng": {
+     "n_ctx": 256,
+     "elapsed_s": 2.1,
+     "gate": {
+      "rot": "na",
+      "n_blocks": 1,
+      "pairs": [
+       "f16/f16"
+      ],
+      "graph_splits": [
+       2
+      ],
+      "kv_buffer": [
+       "CUDA0"
+      ],
+      "flash_attn_all": true,
+      "blocks": [
+       {
+        "K": "f16",
+        "V": "f16",
+        "graph_splits": 2,
+        "kv_buffer": "CUDA0",
+        "marker_n_rot_k": 0,
+        "marker_n_rot_v": 0,
+        "marker_rot_disabled": 0,
+        "n_rot_k": [
+         0
+        ],
+        "n_rot_v": [
+         0
+        ],
+        "flash_attn": true,
+        "force_disabled": false
+       }
+      ],
+      "passed": true,
+      "problems": [],
+      "raw_log_sha256": "c8541850d49c2cf90bbe21fa144f6e49d69266b9e261bb16e51fb9830b92feaa",
+      "raw_log_lines": 1449
+     }
+    },
+    "ukr": {
+     "n_ctx": 512,
+     "elapsed_s": 2.0,
+     "gate": {
+      "rot": "na",
+      "n_blocks": 1,
+      "pairs": [
+       "f16/f16"
+      ],
+      "graph_splits": [
+       2
+      ],
+      "kv_buffer": [
+       "CUDA0"
+      ],
+      "flash_attn_all": true,
+      "blocks": [
+       {
+        "K": "f16",
+        "V": "f16",
+        "graph_splits": 2,
+        "kv_buffer": "CUDA0",
+        "marker_n_rot_k": 0,
+        "marker_n_rot_v": 0,
+        "marker_rot_disabled": 0,
+        "n_rot_k": [
+         0
+        ],
+        "n_rot_v": [
+         0
+        ],
+        "flash_attn": true,
+        "force_disabled": false
+       }
+      ],
+      "passed": true,
+      "problems": [],
+      "raw_log_sha256": "67e8b2c273e13bd3db64778b1b879086b9fdef32292fe10197f72eae73f468f1",
+      "raw_log_lines": 1449
+     }
+    }
+   },
+   "done": true,
+   "elapsed_s": 642.1
+  },
+  "llama-3.1-8b": {
+   "gpu": "1",
+   "source": "HF Hub",
+   "weights": {
+    "Q8_0": {
+     "gguf_bytes": 8540776160,
+     "gguf_sha256": "b9f97f8c01a4551565e7484929b994e022ca6bcd541db8effbe12f54d8a11b06",
+     "audit": {
+      "n_tensors": 292,
+      "types": {
+       "Q8_0": 226,
+       "F32": 66
+      },
+      "tensor_signature_sha256": "29db52045680f33b7f832159361ab84ccfb32aa99e45c32787fcec03ea6fdd46"
+     },
+     "done": true
+    }
+   },
+   "tasks": {
+    "s1v_matrix": {
+     "configs": [
+      {
+       "K": "q4_0",
+       "V": "q4_0",
+       "rot": "on"
+      },
+      {
+       "K": "q5_1",
+       "V": "q4_0",
+       "rot": "on"
+      },
+      {
+       "K": "f16",
+       "V": "f16",
+       "rot": "na"
+      }
+     ],
+     "langs": [
+      "eng",
+      "deu",
+      "ukr",
+      "bul",
+      "pol",
+      "ces",
+      "tur",
+      "ell"
+     ],
+     "n_ctx": [
+      256,
+      512,
+      768
+     ],
+     "invocations": {
+      "na_256": 13.5,
+      "on_256": 23.8,
+      "off_256": 13.3,
+      "na_512": 65.3,
+      "on_512": 132.3,
+      "off_512": 67.6,
+      "na_768": 69.3,
+      "on_768": 135.9,
+      "off_768": 69.3
+     },
+     "calls": {
+      "na_256": {
+       "rot": "na",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "7b94c3a725ef3ecd620f201a99295650404a1b4a23d48935634fc24521521884",
+       "raw_log_lines": 2121
+      },
+      "on_256": {
+       "rot": "on",
+       "n_blocks": 2,
+       "pairs": [
+        "q4_0/q4_0",
+        "q5_1/q4_0"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "q4_0",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        },
+        {
+         "K": "q5_1",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "57d784e780e32c12ac1ba98189cd2ce7c6fa5a3e2a4ce91441dfc9a2d955e86c",
+       "raw_log_lines": 3197
+      },
+      "off_256": {
+       "rot": "off",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 1,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": true
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "c9bd008da7764effadc1ae512ebda2120ccbaa5691808d5209e4ece07b5b88a9",
+       "raw_log_lines": 2122
+      },
+      "na_512": {
+       "rot": "na",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "6a6944738fda58d8f8b6067e132543d4ae13074be69a2704a7a329667358d1cc",
+       "raw_log_lines": 2124
+      },
+      "on_512": {
+       "rot": "on",
+       "n_blocks": 2,
+       "pairs": [
+        "q4_0/q4_0",
+        "q5_1/q4_0"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "q4_0",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        },
+        {
+         "K": "q5_1",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "c81d1073b41cb03e5594c15c25f0948069761fe5849a5696bc27eefcb0fed566",
+       "raw_log_lines": 3203
+      },
+      "off_512": {
+       "rot": "off",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 1,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": true
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "3e63a0466ff069bde10fd3bac03529f8b7d3005a11c7f4ed98e4946b4d857557",
+       "raw_log_lines": 2125
+      },
+      "na_768": {
+       "rot": "na",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "53a26a2b0239ebba946c2e434c1f8081914e38315551ea22ecca799972aa891b",
+       "raw_log_lines": 2123
+      },
+      "on_768": {
+       "rot": "on",
+       "n_blocks": 2,
+       "pairs": [
+        "q4_0/q4_0",
+        "q5_1/q4_0"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "q4_0",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        },
+        {
+         "K": "q5_1",
+         "V": "q4_0",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 128,
+         "marker_n_rot_v": 64,
+         "marker_rot_disabled": 0,
+         "n_rot_k": [
+          128
+         ],
+         "n_rot_v": [
+          64
+         ],
+         "flash_attn": true,
+         "force_disabled": false
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "85c55107321259fb0f94429afeb5868766077dde8578feb6e1598afa8dc01038",
+       "raw_log_lines": 3201
+      },
+      "off_768": {
+       "rot": "off",
+       "n_blocks": 1,
+       "pairs": [
+        "f16/f16"
+       ],
+       "graph_splits": [
+        2
+       ],
+       "kv_buffer": [
+        "CUDA0"
+       ],
+       "flash_attn_all": true,
+       "blocks": [
+        {
+         "K": "f16",
+         "V": "f16",
+         "graph_splits": 2,
+         "kv_buffer": "CUDA0",
+         "marker_n_rot_k": 0,
+         "marker_n_rot_v": 0,
+         "marker_rot_disabled": 1,
+         "n_rot_k": [
+          0
+         ],
+         "n_rot_v": [
+          0
+         ],
+         "flash_attn": true,
+         "force_disabled": true
+        }
+       ],
+       "passed": true,
+       "problems": [],
+       "raw_log_sha256": "2018d777e230863ba6ba4ed3d02d6908daf7cc010ea727027bef7ecd633b6a56",
+       "raw_log_lines": 2124
+      }
+     },
+     "f16_identity": {
+      "256": {
+       "ok": true,
+       "langs": {
+        "eng": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        }
+       }
+      },
+      "512": {
+       "ok": true,
+       "langs": {
+        "ces": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "deu": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "tur": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "ukr": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        }
+       }
+      },
+      "768": {
+       "ok": true,
+       "langs": {
+        "bul": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "ell": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        },
+        "pol": {
+         "byte_identical": true,
+         "pooled_ratio": 1.0
+        }
+       }
+      }
+     },
+     "elapsed_s": 590.3
+    }
+   },
+   "hf_repo": "unsloth/Meta-Llama-3.1-8B",
+   "hf_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+   "hf_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4976698672,
+     "sha256": "f8b9704ab09cdeb097aa4a0a24bca96f906eec36bad63ab495bc21475058601b"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4999802720,
+     "sha256": "c28b25e7541751056ee126627e007f8d4288319733285e9f7b17b9ff6eb313f0"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4915916176,
+     "sha256": "d8e9504dd4e4a146d484c52a97584ec14dac92237c46b064934af67a85e7d383"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1168138808,
+     "sha256": "e4486f35c040f683f7d790354f66c169c109eb9fa0954a4a35d7c458a108405d"
+    }
+   },
+   "tokenizer_json_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b",
+   "convert_f16_s": 188.3,
+   "f16_gguf_bytes": 16068891296,
+   "v1": {
+    "ntrex_s1v": {
+     "rc": 0,
+     "output": "/kaggle/working/validation/v1_llama-3.1-8b_ntrex.json",
+     "vocab_ok": true,
+     "per_lang": {
+      "bul": true,
+      "ces": true,
+      "deu": true,
+      "ell": true,
+      "eng": true,
+      "pol": true,
+      "tur": true,
+      "ukr": true
+     },
+     "per_lang_detail": {
+      "bul": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ces": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "deu": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ell": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 30,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "eng": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 27,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "pol": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "tur": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 31,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      },
+      "ukr": {
+       "ok": true,
+       "hf_decode_equals_source_text": 32,
+       "detok_raw_exact": 32,
+       "detok_exact": 32,
+       "ids_file_equals_hf_encode": 32,
+       "tokenize_equal_windows": 32
+      }
+     },
+     "v1_ok_all": true,
+     "tail": "\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 31, \"detok_equal_after_one_leading_space\": 31, \"detok_equals_source_text\": 31, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"b8a76725d2ed0da9\"}, \"ukr\": {\"windows\": 32, \"ids_file_equals_hf_encode\": 32, \"detok_exact\": 32, \"detok_equal_after_one_leading_space\": 32, \"detok_equals_source_text\": 32, \"detok_raw_exact\": 32, \"detok_raw_equal_after_one_leading_space\": 32, \"detok_raw_equals_source_text\": 32, \"tokenize_equal_windows\": 32, \"tokenize_differing_positions\": 0, \"tokenize_first_differing_window\": null, \"texts_sha256_16\": \"73cb47b718e3b8ca\"}}\n"
+    }
+   },
+   "v1_pass_langs": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "det": {
+    "eng": {
+     "n_ctx": 256,
+     "elapsed_s": 4.0,
+     "gate": {
+      "rot": "na",
+      "n_blocks": 1,
+      "pairs": [
+       "f16/f16"
+      ],
+      "graph_splits": [
+       2
+      ],
+      "kv_buffer": [
+       "CUDA0"
+      ],
+      "flash_attn_all": true,
+      "blocks": [
+       {
+        "K": "f16",
+        "V": "f16",
+        "graph_splits": 2,
+        "kv_buffer": "CUDA0",
+        "marker_n_rot_k": 0,
+        "marker_n_rot_v": 0,
+        "marker_rot_disabled": 0,
+        "n_rot_k": [
+         0
+        ],
+        "n_rot_v": [
+         0
+        ],
+        "flash_attn": true,
+        "force_disabled": false
+       }
+      ],
+      "passed": true,
+      "problems": [],
+      "raw_log_sha256": "d19364ea2ce0cf2be38ec0a452e5f261b43b02e634ca00b79be4bfa265e4a653",
+      "raw_log_lines": 2121
+     }
+    },
+    "ukr": {
+     "n_ctx": 512,
+     "elapsed_s": 4.4,
+     "gate": {
+      "rot": "na",
+      "n_blocks": 1,
+      "pairs": [
+       "f16/f16"
+      ],
+      "graph_splits": [
+       2
+      ],
+      "kv_buffer": [
+       "CUDA0"
+      ],
+      "flash_attn_all": true,
+      "blocks": [
+       {
+        "K": "f16",
+        "V": "f16",
+        "graph_splits": 2,
+        "kv_buffer": "CUDA0",
+        "marker_n_rot_k": 0,
+        "marker_n_rot_v": 0,
+        "marker_rot_disabled": 0,
+        "n_rot_k": [
+         0
+        ],
+        "n_rot_v": [
+         0
+        ],
+        "flash_attn": true,
+        "force_disabled": false
+       }
+      ],
+      "passed": true,
+      "problems": [],
+      "raw_log_sha256": "d4803b7639717658dd17544f8d804e8850eeb3a9a021e125be5590a53ff83bc3",
+      "raw_log_lines": 2121
+     }
+    }
+   },
+   "done": true,
+   "elapsed_s": 1272.2
+  }
+ },
+ "elapsed_s": 1313.2
+}

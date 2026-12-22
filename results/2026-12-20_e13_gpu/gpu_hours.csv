@@ -10,3 +10,4 @@ m3,catdlia/tenzo-survey-e13-m3,2026-12-22,4836.2,1.3434,4.7426,Gemma-3-4B-PT G_m
 m4,catdlia/tenzo-survey-e13-m4,2026-12-22,5856.4,1.6268,6.3694,EuroLLM-1.7B + Llama-3.1-8B G_main (2xT4 parallel); all gates pass; G_main complete 6/6 (+496 rows)
 s1v_1,catdlia/tenzo-survey-e13-s1v-1,2026-12-22,1104.1,0.3067,6.6761,S1-V NTREX 32 windows x 8 main langs x 4/3 configs (2xT4 parallel): qwen2.5-1.5b + qwen3-1.7b-base; all gates pass, +56 rows
 s1v_2,catdlia/tenzo-survey-e13-s1v-2,2026-12-22,1402.5,0.3896,7.0657,S1-V NTREX 32 windows x 8 main langs x 3/4 configs (2xT4 parallel): llama-3.2-3b + gemma-3-4b-pt; all gates pass, +56 rows (112 total)
+s1v_3,catdlia/tenzo-survey-e13-s1v-3,2026-12-22,1313.2,0.3648,7.4305,S1-V NTREX 32 windows x 8 main langs x 3 configs (2xT4 parallel): eurollm-1.7b + llama-3.1-8b; all gates pass, +48 rows (160 total, 6/6 G models)
