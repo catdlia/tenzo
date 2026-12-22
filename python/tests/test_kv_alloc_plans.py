@@ -60,3 +60,11 @@ def test_first_stage_has_the_same_plans_as_the_full_one():
     for x, group in first.items():
         for name, plan in group.items():
             assert plan == full[x][name], (x, name)
+
+
+def test_simple_baseline_keeps_the_budget():
+    s = p.build_simple(fake(np.random.default_rng(3), 0))["*"]
+    price = dict(zip(p.alloc.LEVELS, p.PRICES))
+    for name, plan in s.items():
+        assert np.mean([price[x] for x in plan["K"] + plan["V"]]) <= p.REMEDY + 1e-9, name
+    assert s["K0@5"]["K"][0] == max(p.alloc.LEVELS)

@@ -1,0 +1,11 @@
+qwen3-1.7b flores 32 windows
+premium    eng +0.000  ukr +0.288  pol +0.296  ces +0.230  bul +0.283 | Slavic mean +0.274 [+0.232, +0.317]
+E          eng +1.096  ukr +1.352  pol +1.226  ces +1.194  bul +1.292 | Slavic mean +1.266 [+1.243, +1.288]
+X          ukr +1.424  pol +1.283  ces +1.275  bul +1.388 | Slavic mean +1.343 [+1.320, +1.365]
+split      eng +0.714  ukr +0.718  pol +0.697  ces +0.703  bul +0.677 | Slavic mean +0.699 [+0.686, +0.713]
+R          eng +0.522  ukr +0.199  pol +0.385  ces +0.325  bul +0.164 | Slavic mean +0.268 [+0.255, +0.282]
+E-premium  eng +1.096  ukr +1.063  pol +0.930  ces +0.964  bul +1.009 | Slavic mean +0.992 [+0.943, +1.037]
+E-split    eng +0.382  ukr +0.633  pol +0.529  ces +0.491  bul +0.615 | Slavic mean +0.567 [+0.544, +0.592]
+E-R        eng +0.573  ukr +1.152  pol +0.841  ces +0.869  bul +1.128 | Slavic mean +0.998 [+0.976, +1.020]
+X-E        ukr +0.073  pol +0.057  ces +0.081  bul +0.096 | Slavic mean +0.077 [+0.052, +0.100]
+E/X        ukr +0.949  pol +0.956  ces +0.937  bul +0.931 | Slavic mean +0.943 [+0.926, +0.961]

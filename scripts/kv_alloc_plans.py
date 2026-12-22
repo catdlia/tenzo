@@ -132,6 +132,18 @@ def build_first(sens, eq, b=REMEDY):
     return out
 
 
+def build_simple(sens_eng, b=REMEDY):
+    """F-T12, everything from English: split, E and K0 = split with 9 bits for the keys of layer 0, paid for by the bits whose loss costs least."""
+    t = table(*sens_eng, range(16))
+    split = [int(j) for j in alloc.split_plan(t, PRICES, b)]
+    p = list(split)
+    p[0] = len(PRICES) - 1
+    while np.mean([PRICES[j] for j in p]) > b + 1e-9:
+        i = min((i for i in range(1, len(p)) if p[i] > 0), key=lambda i: (t[i, p[i] - 1] - t[i, p[i]]) / (PRICES[p[i]] - PRICES[p[i] - 1]))
+        p[i] -= 1
+    return {"*": {f"splitE@{b}": as_plan(split), f"E@{b}": as_plan(alloc.allocate(t, PRICES, b)), f"K0@{b}": as_plan(p), f"u{2 ** (b - 1)}": as_plan([PRICES.index(b)] * len(p))}}
+
+
 def shuffled(own, r, b, x):
     """The own plan with its layers shuffled, K and V apart: same bits, wrong places."""
     rng, n = np.random.default_rng([r, b, LANGS.index(x)]), len(own)

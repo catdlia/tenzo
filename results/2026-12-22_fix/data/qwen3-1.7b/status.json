@@ -83,5 +83,10 @@
  "first_ntrex": {
   "exit": 0,
   "seconds": 628
- }
+ },
+ "first_flores": {
+  "exit": 0,
+  "seconds": 1174
+ },
+ "first_done": true
 }

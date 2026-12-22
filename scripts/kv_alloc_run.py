@@ -72,6 +72,11 @@ def main():
     g2 = P.check_g2(d, budgets=(*P.BUDGETS, P.REMEDY))          # at REMEDY it is printed only
     note(G2=g2)
     print("G2", json.dumps(g2, default=float), flush=True)
+    def simple():                                      # F-T12: the simple baseline of the reviewers, next to E and split in the same batch
+        (d / "simple.json").write_text(json.dumps(P.build_simple(P.load(d / "sens_ntrex_eng.csv"))) + "\n")
+        for corpus, windows in (("ntrex", "16:32"), ("flores", "0:32")):
+            measure(f"simple_{corpus}", "plans", "--plans", str(d / "simple.json"), "--tag", "simple", "--corpus", corpus, "--windows", windows, "--langs", ",".join(P.FIRST))
+
     if a.first:
         langs = ",".join(P.FIRST)
         measure("sens_five", "sens", "--langs", langs)
@@ -80,7 +85,9 @@ def main():
         measure("first_ntrex", "plans", "--plans", str(d / "first.json"), "--tag", "first", "--windows", "16:32", "--langs", langs)
         measure("first_flores", "plans", "--plans", str(d / "first.json"), "--tag", "first", "--corpus", "flores", "--windows", "0:32", "--langs", langs)
         note(first_done=True)
+        simple()
         return
+    simple()
     failed = [b for b in P.BUDGETS if not g2[f"pass@{b}"]]
     measure("sens_rest", "sens")
     sens, eq = ({x: P.load(d / f"sens_ntrex_{x}.csv", e) for x in P.LANGS} for e in (False, True))
