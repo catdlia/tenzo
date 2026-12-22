@@ -1,0 +1,12 @@
+52 cells, 10 models, families ['EuroLLM', 'Gemma-3', 'Granite', 'Llama-3', 'OLMo-2', 'Phi', 'Qwen3', 'Salamandra', 'SmolLM3']
+fit on all: {'origin': [0.0, 0.552], 'intercept': [0.056, 0.462], 'median': [0.186, 0.0], 'zero': [0.0, 0.0]}
+  left out EuroLLM     origin MAE 0.055, within 0.1: 100% | intercept MAE 0.065, within 0.1: 100% | median MAE 0.168, within 0.1: 0% | zero MAE 0.070, within 0.1: 100%
+  left out Gemma-3     origin MAE 0.110, within 0.1: 50% | intercept MAE 0.137, within 0.1: 25% | median MAE 0.177, within 0.1: 0% | zero MAE 0.085, within 0.1: 50%
+  left out Granite     origin MAE 0.113, within 0.1: 57% | intercept MAE 0.118, within 0.1: 43% | median MAE 0.277, within 0.1: 14% | zero MAE 0.449, within 0.1: 0%
+  left out Llama-3     origin MAE 0.098, within 0.1: 64% | intercept MAE 0.081, within 0.1: 73% | median MAE 0.133, within 0.1: 27% | zero MAE 0.315, within 0.1: 0%
+  left out OLMo-2      origin MAE 0.387, within 0.1: 0% | intercept MAE 0.391, within 0.1: 0% | median MAE 0.047, within 0.1: 100% | zero MAE 0.186, within 0.1: 0%
+  left out Phi         origin MAE 0.301, within 0.1: 0% | intercept MAE 0.292, within 0.1: 0% | median MAE 0.338, within 0.1: 0% | zero MAE 0.519, within 0.1: 0%
+  left out Qwen3       origin MAE 0.069, within 0.1: 75% | intercept MAE 0.059, within 0.1: 75% | median MAE 0.058, within 0.1: 75% | zero MAE 0.188, within 0.1: 0%
+  left out Salamandra  origin MAE 0.076, within 0.1: 71% | intercept MAE 0.101, within 0.1: 43% | median MAE 0.168, within 0.1: 29% | zero MAE 0.106, within 0.1: 57%
+  left out SmolLM3     origin MAE 0.179, within 0.1: 25% | intercept MAE 0.212, within 0.1: 0% | median MAE 0.360, within 0.1: 0% | zero MAE 0.451, within 0.1: 25%
+mean over families: {'origin': {'MAE': 0.154, 'within_01': 0.49, 'beats_median_in': 7}, 'intercept': {'MAE': 0.162, 'within_01': 0.4, 'beats_median_in': 7}, 'median': {'MAE': 0.192, 'within_01': 0.27, 'beats_median_in': 0}, 'zero': {'MAE': 0.263, 'within_01': 0.26, 'beats_median_in': 3}}
