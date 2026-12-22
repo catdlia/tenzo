@@ -33,6 +33,7 @@ compat() { # gate of a new card type: 0.03 bit; a failure ends the whole plan
 L=88c9b45c0d353205845a15599ff0f3b6478836f9      # claude/2026-12-22-long, order long_4
 needle() { # needle MODEL: screening; waits for the background build (needle_build.sh)
   while pgrep -f 'long_engine.py.*--stage build' >/dev/null; do sleep 20; done
+  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
   at $L tenzo_long || return 9
   python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set screen --conds f16; local r=$?
   echo "rc=$r needle $1" > /content/bits_markers/needle-$1.done; return $r; }
