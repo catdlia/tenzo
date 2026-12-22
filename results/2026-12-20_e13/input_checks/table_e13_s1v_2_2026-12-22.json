@@ -1,0 +1,516 @@
+{
+ "file": "results/2026-12-20_e13_gpu/s1v/table_e13_s1v.csv",
+ "sha256": "a80360e12d6f7a7dfc8c395ae73c46eb274b779530634d296e03ee08d145c6f3",
+ "n_rows": 112,
+ "n_columns": 29,
+ "header": [
+  "source",
+  "model",
+  "hf_repo",
+  "hf_revision",
+  "weights",
+  "device",
+  "engine_commit",
+  "rot",
+  "K",
+  "V",
+  "lang",
+  "n_windows",
+  "n_tokens",
+  "n_chars",
+  "nll_base",
+  "nll",
+  "rel",
+  "rel_lo",
+  "rel_hi",
+  "dnll_char",
+  "dnll_char_lo",
+  "dnll_char_hi",
+  "R",
+  "R_lo",
+  "R_hi",
+  "bytes_per_token",
+  "v1",
+  "v2lite",
+  "n_ctx"
+ ],
+ "format": {
+  "expected_columns": [
+   "source",
+   "model",
+   "hf_repo",
+   "hf_revision",
+   "weights",
+   "device",
+   "engine_commit",
+   "rot",
+   "K",
+   "V",
+   "lang",
+   "n_windows",
+   "n_tokens",
+   "n_chars",
+   "nll_base",
+   "nll",
+   "rel",
+   "rel_lo",
+   "rel_hi",
+   "dnll_char",
+   "dnll_char_lo",
+   "dnll_char_hi",
+   "R",
+   "R_lo",
+   "R_hi",
+   "bytes_per_token",
+   "v1",
+   "v2lite",
+   "n_ctx"
+  ],
+  "missing_columns": [],
+  "extra_columns": [],
+  "order_matches_section6_plus_n_ctx": true
+ },
+ "duplicates": 0,
+ "models": [
+  "gemma-3-4b-pt",
+  "llama-3.2-3b",
+  "qwen2.5-1.5b",
+  "qwen3-1.7b-base"
+ ],
+ "weights": [
+  "Q8_0"
+ ],
+ "devices": [
+  "cuda: CUDA0"
+ ],
+ "sources": [
+  "e13_s1v"
+ ],
+ "languages": [
+  "bul",
+  "ces",
+  "deu",
+  "ell",
+  "eng",
+  "pol",
+  "tur",
+  "ukr"
+ ],
+ "n_configs": 7,
+ "gates": {
+  "v1_pass": 112,
+  "v1_fail": 0,
+  "v2lite_pass": 112,
+  "v2lite_pass_inherited": 0,
+  "v2lite_fail": 0,
+  "all_rows_pass_both": true
+ },
+ "nll_units": {
+  "median_nll_base_over_n_tokens": 2.240737668576043,
+  "detected": "pooled",
+  "expected_per_a3_3": "pooled"
+ },
+ "arithmetic": {
+  "rel_from_nll_mismatches": 0,
+  "dnll_char_from_nll_mismatches": 0,
+  "ci_order_violations": 0,
+  "R_mismatches": 0
+ },
+ "bytes_per_token": {
+  "formula_mismatches": 0,
+  "examples": []
+ },
+ "n_ctx_rule": {
+  "a1_meta": "results/2026-12-20_e13/s1v/meta.json",
+  "checks": [],
+  "n_rejected": 0,
+  "rejected_reasons": [],
+  "n_accepted_missing_n_ctx_legacy": 0,
+  "unchecked_models": [],
+  "n_ctx_by_lang": {
+   "bul": [
+    512,
+    768
+   ],
+   "ces": [
+    512
+   ],
+   "deu": [
+    512
+   ],
+   "ell": [
+    768,
+    1280
+   ],
+   "eng": [
+    256
+   ],
+   "pol": [
+    512,
+    768
+   ],
+   "tur": [
+    512
+   ],
+   "ukr": [
+    512,
+    768
+   ]
+  }
+ },
+ "kv_bytes_check": {
+  "pairs_in_csv": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ]
+  ],
+  "missing_match_true_pairs": [],
+  "all_pairs_covered": true
+ },
+ "coverage": {
+  "gemma-3-4b-pt": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 4,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [
+    "f16/q4_0 rot-on",
+    "f16/q4_0 rot-off",
+    "f16/q5_1 rot-on",
+    "f16/q5_1 rot-off",
+    "f16/q8_0 rot-on",
+    "f16/q8_0 rot-off",
+    "q4_0/f16 rot-on",
+    "q4_0/f16 rot-off",
+    "q4_0/q4_0 rot-off",
+    "q4_0/q5_1 rot-on",
+    "q4_0/q5_1 rot-off",
+    "q4_0/q8_0 rot-on",
+    "q4_0/q8_0 rot-off",
+    "q5_1/f16 rot-on",
+    "q5_1/f16 rot-off",
+    "q5_1/q5_1 rot-on",
+    "q5_1/q5_1 rot-off",
+    "q5_1/q8_0 rot-on",
+    "q5_1/q8_0 rot-off",
+    "q8_0/f16 rot-on",
+    "q8_0/f16 rot-off",
+    "q8_0/q4_0 rot-on",
+    "q8_0/q4_0 rot-off",
+    "q8_0/q5_1 rot-on",
+    "q8_0/q5_1 rot-off",
+    "q8_0/q8_0 rot-on",
+    "q8_0/q8_0 rot-off"
+   ],
+   "n_expected_cells": 248,
+   "n_present_cells": 32,
+   "complete_for_registry_set": false,
+   "n_present_cells_outside_expected": 0
+  },
+  "llama-3.2-3b": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 3,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [
+    "f16/q4_0 rot-on",
+    "f16/q4_0 rot-off",
+    "f16/q5_1 rot-on",
+    "f16/q5_1 rot-off",
+    "f16/q8_0 rot-on",
+    "f16/q8_0 rot-off",
+    "q4_0/f16 rot-on",
+    "q4_0/f16 rot-off",
+    "q4_0/q4_0 rot-off",
+    "q4_0/q5_1 rot-on",
+    "q4_0/q5_1 rot-off",
+    "q4_0/q8_0 rot-on",
+    "q4_0/q8_0 rot-off",
+    "q5_1/f16 rot-on",
+    "q5_1/f16 rot-off",
+    "q5_1/q4_0 rot-off",
+    "q5_1/q5_1 rot-on",
+    "q5_1/q5_1 rot-off",
+    "q5_1/q8_0 rot-on",
+    "q5_1/q8_0 rot-off",
+    "q8_0/f16 rot-on",
+    "q8_0/f16 rot-off",
+    "q8_0/q4_0 rot-on",
+    "q8_0/q4_0 rot-off",
+    "q8_0/q5_1 rot-on",
+    "q8_0/q5_1 rot-off",
+    "q8_0/q8_0 rot-on",
+    "q8_0/q8_0 rot-off"
+   ],
+   "n_expected_cells": 248,
+   "n_present_cells": 24,
+   "complete_for_registry_set": false,
+   "n_present_cells_outside_expected": 0
+  },
+  "qwen2.5-1.5b": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 4,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [
+    "f16/q4_0 rot-on",
+    "f16/q4_0 rot-off",
+    "f16/q5_1 rot-off",
+    "f16/q8_0 rot-on",
+    "f16/q8_0 rot-off",
+    "q4_0/f16 rot-on",
+    "q4_0/f16 rot-off",
+    "q4_0/q4_0 rot-on",
+    "q4_0/q4_0 rot-off",
+    "q4_0/q5_1 rot-on",
+    "q4_0/q5_1 rot-off",
+    "q4_0/q8_0 rot-on",
+    "q4_0/q8_0 rot-off",
+    "q5_1/f16 rot-on",
+    "q5_1/f16 rot-off",
+    "q5_1/q4_0 rot-on",
+    "q5_1/q4_0 rot-off",
+    "q5_1/q5_1 rot-on",
+    "q5_1/q5_1 rot-off",
+    "q5_1/q8_0 rot-on",
+    "q5_1/q8_0 rot-off",
+    "q8_0/f16 rot-on",
+    "q8_0/f16 rot-off",
+    "q8_0/q4_0 rot-off",
+    "q8_0/q5_1 rot-off",
+    "q8_0/q8_0 rot-on",
+    "q8_0/q8_0 rot-off"
+   ],
+   "n_expected_cells": 248,
+   "n_present_cells": 32,
+   "complete_for_registry_set": false,
+   "n_present_cells_outside_expected": 0
+  },
+  "qwen3-1.7b-base": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 3,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [
+    "f16/q4_0 rot-on",
+    "f16/q4_0 rot-off",
+    "f16/q5_1 rot-on",
+    "f16/q5_1 rot-off",
+    "f16/q8_0 rot-on",
+    "f16/q8_0 rot-off",
+    "q4_0/f16 rot-on",
+    "q4_0/f16 rot-off",
+    "q4_0/q4_0 rot-on",
+    "q4_0/q4_0 rot-off",
+    "q4_0/q5_1 rot-on",
+    "q4_0/q5_1 rot-off",
+    "q4_0/q8_0 rot-on",
+    "q4_0/q8_0 rot-off",
+    "q5_1/f16 rot-on",
+    "q5_1/f16 rot-off",
+    "q5_1/q4_0 rot-off",
+    "q5_1/q5_1 rot-on",
+    "q5_1/q5_1 rot-off",
+    "q5_1/q8_0 rot-on",
+    "q5_1/q8_0 rot-off",
+    "q8_0/f16 rot-on",
+    "q8_0/f16 rot-off",
+    "q8_0/q4_0 rot-off",
+    "q8_0/q5_1 rot-on",
+    "q8_0/q5_1 rot-off",
+    "q8_0/q8_0 rot-on",
+    "q8_0/q8_0 rot-off"
+   ],
+   "n_expected_cells": 248,
+   "n_present_cells": 24,
+   "complete_for_registry_set": false,
+   "n_present_cells_outside_expected": 0
+  }
+ },
+ "gates_json": {
+  "file": "results/2026-12-20_e13_gpu/s1v/gates_summary.json",
+  "sha256": "080732033bd677bacb98e4edc5a51184a0db0e0e89727605bb03cb5eba1f6074",
+  "models": {
+   "qwen2.5-1.5b": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 8,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {}
+   },
+   "qwen3-1.7b-base": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 8,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {}
+   },
+   "llama-3.2-3b": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 8,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {}
+   },
+   "gemma-3-4b-pt": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 8,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {}
+   }
+  },
+  "v1_all_pass": true,
+  "v2lite_all_pass": true,
+  "v2lite_all_checks_ok": true
+ },
+ "input_branch": "agent2/2026-12-20-e13",
+ "input_commit": "94073e4159f87ce0b9a71dcdf8681c323e9108cd",
+ "input_branch_head_at_check": "94073e4159f87ce0b9a71dcdf8681c323e9108cd",
+ "checked_at": "2026-12-22 09:35 EET",
+ "verdicts": "none: S1-V incomplete (s1v_1+s1v_2: 4 of 6 models, 112 of 160 expected rows; s1v_3 launched); format/gates/arithmetic/coverage checks only",
+ "kv_bytes_source": {
+  "note": "survey branch did not change kv_bytes_check.csv in 94073e4; all used (K,V) pairs are covered match=True in our 609-block kv_bytes_check.csv",
+  "rows": 609
+ },
+ "added_in_this_ingest": {
+  "models": [
+   "llama-3.2-3b",
+   "gemma-3-4b-pt"
+  ],
+  "rows": 56,
+  "new_kv_blocks": 0,
+  "s1v_configs_match_frozen": true
+ },
+ "validation_json": {
+  "files": [
+   {
+    "model": "llama-3.2-3b",
+    "sha256": "3f52ae1b5ad3e328c52b2af0837bcbfeb60b6b3feb9799db341aaf1aff1bfdc6"
+   },
+   {
+    "model": "gemma-3-4b-pt",
+    "sha256": "e40f53d9611022c1b95000a12aa37e8190322c4479b0800c6b0f8677518490bc"
+   }
+  ],
+  "note": "V1 NTREX validation files for the two new models"
+ },
+ "gates_note": "gates_summary.json has v1 8/8 true, v2lite=pass, passed=true, problems=[] for all 4 models; v2_checks absent (v2lite inherited model-level from FLORES per frozen verdict_rule_notes); checker v2_checks_all_ok=true is vacuous"
+}
