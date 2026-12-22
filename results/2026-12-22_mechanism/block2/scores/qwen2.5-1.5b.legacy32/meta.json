@@ -1,0 +1,85 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "model": "qwen2.5-1.5b",
+ "repo": "Qwen/Qwen2.5-1.5B",
+ "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+ "regime": "legacy32",
+ "device": "cpu",
+ "device_map": null,
+ "info": {
+  "model": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "model_type": "qwen2",
+  "layers": 28,
+  "heads": 12,
+  "kv_heads": 2,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "ids": {
+  "en": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+   "sha256": "014b3ca6e4617b070a26e32ef70603b26d35cec3cc42a761342f3df34c820173",
+   "windows": 32
+  },
+  "uk": {
+   "file": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids",
+   "sha256": "f311b59dc95576b04514df2db52e7b53b79a138a00aff4adc746b0dee0208aea",
+   "windows": 32
+  }
+ },
+ "calibration": {
+  "repo": "Salesforce/wikitext",
+  "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+  "file": "wikitext-103-raw-v1/test-00000-of-00001.parquet",
+  "file_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+  "n_windows": 32,
+  "window_len": 512,
+  "n_tokens": 16384,
+  "text_sha256_16": "3abcd0b455b8b3a0",
+  "ids_sha256_16": "cae81513e78ea7b7",
+  "tokenizer_class": "Qwen2Tokenizer",
+  "tokenizer_len": 151665
+ },
+ "schemes": [
+  "ggml:f16:f16",
+  "mech:q4_0:f16:A0:on",
+  "mech:q4_0:f16:A1:on",
+  "mech:q4_0:f16:A2:on",
+  "mech:q4_0:f16:A3:on",
+  "mech:q4_0:f16:A4:on",
+  "mech:q4_0:f16:A5:on",
+  "mech:q4_0:f16:A6:on",
+  "mech:q4_0:f16:A0:off",
+  "mech:q4_0:f16:A1:off",
+  "mech:q4_0:f16:A2:off",
+  "mech:q4_0:f16:A3:off",
+  "mech:q4_0:f16:A4:off",
+  "mech:q4_0:f16:A5:off",
+  "mech:q4_0:f16:A6:off"
+ ],
+ "arms": [
+  "A0",
+  "A1",
+  "A2",
+  "A3",
+  "A4",
+  "A5",
+  "A6"
+ ],
+ "gate_noquant_ok": {
+  "A1": false,
+  "A2": false,
+  "A3": false,
+  "A4": false,
+  "A5": false
+ },
+ "elapsed_s": 9279.9
+}

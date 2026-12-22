@@ -1,0 +1,42 @@
+{
+ "config": {
+  "commit": "f0dc473c2324357b96953dafc66a5adb802e6597",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "device": "cpu",
+  "dtype": "legacy32",
+  "gate_only": true,
+  "models": [
+   {
+    "name": "qwen2.5-0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "threads": 4
+   },
+   {
+    "name": "qwen2.5-1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "threads": 4
+   }
+  ]
+ },
+ "gpus": [],
+ "results": [
+  {
+   "name": "qwen2.5-0.5b",
+   "exit": 0,
+   "seconds": 330.0,
+   "tail": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n[tenzo.kv] loading Qwen/Qwen2.5-0.5B regime=legacy32 device=cpu device_map=None\n\nLoading weights:   0%|          | 0/290 [00:00<?, ?it/s]\nLoading weights:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 236/290 [00:00<00:00, 2353.84it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 290/290 [00:00<00:00, 2426.39it/s]\n[block2] qwen2.5-0.5b regime=legacy32 device=cpu n_layers=24 Hq=14 Hkv=2 D=64\n[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298939 > 131072). Running this sequence through the model will result in indexing errors\n[block2] A5 calibration mean done\n[block2] no-quant gate: {'A1': True, 'A2': True, 'A3': True, 'A4': True, 'A5': True}\n"
+  },
+  {
+   "name": "qwen2.5-1.5b",
+   "exit": 0,
+   "seconds": 993.3,
+   "tail": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n[tenzo.kv] loading Qwen/Qwen2.5-1.5B regime=legacy32 device=cpu device_map=None\n\nLoading weights:   0%|          | 0/338 [00:00<?, ?it/s]\nLoading weights:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258f   | 210/338 [00:00<00:00, 2099.16it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 338/338 [00:00<00:00, 2155.08it/s]\n[block2] qwen2.5-1.5b regime=legacy32 device=cpu n_layers=28 Hq=12 Hkv=2 D=128\n[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298939 > 131072). Running this sequence through the model will result in indexing errors\n[block2] A5 calibration mean done\n[block2] no-quant gate: {'A1': True, 'A2': True, 'A3': True, 'A4': True, 'A5': True}\n"
+  }
+ ],
+ "elapsed_s": 1369.0
+}

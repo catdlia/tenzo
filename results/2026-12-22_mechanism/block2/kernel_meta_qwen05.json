@@ -1,0 +1,29 @@
+{
+ "config": {
+  "commit": "3b7647bf3103e9d830904c171fb8489ac559f9f3",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "device": "cpu",
+  "dtype": "legacy32",
+  "models": [
+   {
+    "name": "qwen2.5-0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "threads": 4
+   }
+  ]
+ },
+ "gpus": [],
+ "results": [
+  {
+   "name": "qwen2.5-0.5b",
+   "exit": 0,
+   "seconds": 3758.8,
+   "tail": "0.5b mech:q4_0:f16:A1:off uk  16/32 t=2228s\n  qwen2.5-0.5b mech:q4_0:f16:A1:off uk  24/32 t=2268s\n  qwen2.5-0.5b mech:q4_0:f16:A1:off uk  32/32 t=2308s\n[run] qwen2.5-0.5b mech:q4_0:f16:A2:off en: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A2:off en   8/32 t=2323s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off en  16/32 t=2339s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off en  24/32 t=2355s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off en  32/32 t=2371s\n[run] qwen2.5-0.5b mech:q4_0:f16:A2:off uk: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A2:off uk   8/32 t=2410s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off uk  16/32 t=2450s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off uk  24/32 t=2489s\n  qwen2.5-0.5b mech:q4_0:f16:A2:off uk  32/32 t=2529s\n[run] qwen2.5-0.5b mech:q4_0:f16:A3:off en: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A3:off en   8/32 t=2544s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off en  16/32 t=2560s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off en  24/32 t=2577s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off en  32/32 t=2592s\n[run] qwen2.5-0.5b mech:q4_0:f16:A3:off uk: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A3:off uk   8/32 t=2631s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off uk  16/32 t=2671s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off uk  24/32 t=2711s\n  qwen2.5-0.5b mech:q4_0:f16:A3:off uk  32/32 t=2750s\n[run] qwen2.5-0.5b mech:q4_0:f16:A4:off en: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A4:off en   8/32 t=2766s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off en  16/32 t=2782s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off en  24/32 t=2798s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off en  32/32 t=2814s\n[run] qwen2.5-0.5b mech:q4_0:f16:A4:off uk: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A4:off uk   8/32 t=2853s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off uk  16/32 t=2893s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off uk  24/32 t=2933s\n  qwen2.5-0.5b mech:q4_0:f16:A4:off uk  32/32 t=2972s\n[run] qwen2.5-0.5b mech:q4_0:f16:A5:off en: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A5:off en   8/32 t=2988s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off en  16/32 t=3004s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off en  24/32 t=3020s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off en  32/32 t=3036s\n[run] qwen2.5-0.5b mech:q4_0:f16:A5:off uk: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A5:off uk   8/32 t=3075s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off uk  16/32 t=3115s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off uk  24/32 t=3154s\n  qwen2.5-0.5b mech:q4_0:f16:A5:off uk  32/32 t=3194s\n[run] qwen2.5-0.5b mech:q4_0:f16:A6:off en: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A6:off en   8/32 t=3210s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off en  16/32 t=3225s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off en  24/32 t=3242s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off en  32/32 t=3257s\n[run] qwen2.5-0.5b mech:q4_0:f16:A6:off uk: 32 windows (chunk=8)\n  qwen2.5-0.5b mech:q4_0:f16:A6:off uk   8/32 t=3296s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off uk  16/32 t=3335s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off uk  24/32 t=3375s\n  qwen2.5-0.5b mech:q4_0:f16:A6:off uk  32/32 t=3414s\n[block2] done qwen2.5-0.5b in 3749.2s\n"
+  }
+ ],
+ "elapsed_s": 3809.2
+}

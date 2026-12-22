@@ -1,0 +1,104 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "gate_noquant": {
+  "A1": {
+   "scheme": "mech:fp:fp:A1:on",
+   "max_abs_dlp": 3.814697265625e-05,
+   "mean_abs_dNLL_per_token": 2.0190274622472872e-08,
+   "per_lang": {
+    "en": {
+     "max_abs_dlp": 3.814697265625e-05,
+     "mean_dNLL_per_token": 2.0965810844235206e-07,
+     "n_tokens": 712
+    },
+    "uk": {
+     "max_abs_dlp": 2.1457672119140625e-05,
+     "mean_dNLL_per_token": 5.261118122197072e-08,
+     "n_tokens": 1853
+    }
+   },
+   "n_tokens": 2565,
+   "ok": true
+  },
+  "A2": {
+   "scheme": "mech:fp:fp:A2:on",
+   "max_abs_dlp": 2.288818359375e-05,
+   "mean_abs_dNLL_per_token": 4.000275542861537e-08,
+   "per_lang": {
+    "en": {
+     "max_abs_dlp": 2.288818359375e-05,
+     "mean_dNLL_per_token": 4.053149853696984e-08,
+     "n_tokens": 712
+    },
+    "uk": {
+     "max_abs_dlp": 2.288818359375e-05,
+     "mean_dNLL_per_token": 7.094737972623904e-08,
+     "n_tokens": 1853
+    }
+   },
+   "n_tokens": 2565,
+   "ok": true
+  },
+  "A3": {
+   "scheme": "mech:fp:fp:A3:on",
+   "max_abs_dlp": 8.0108642578125e-05,
+   "mean_abs_dNLL_per_token": 8.874233325554846e-08,
+   "per_lang": {
+    "en": {
+     "max_abs_dlp": 8.0108642578125e-05,
+     "mean_dNLL_per_token": 2.1718651726004782e-08,
+     "n_tokens": 712
+    },
+    "uk": {
+     "max_abs_dlp": 2.956390380859375e-05,
+     "mean_dNLL_per_token": 1.3118605765213018e-07,
+     "n_tokens": 1853
+    }
+   },
+   "n_tokens": 2565,
+   "ok": true
+  },
+  "A4": {
+   "scheme": "mech:fp:fp:A4:on",
+   "max_abs_dlp": 5.626678466796875e-05,
+   "mean_abs_dNLL_per_token": 5.2315320957590035e-08,
+   "per_lang": {
+    "en": {
+     "max_abs_dlp": 2.8967857360839844e-05,
+     "mean_dNLL_per_token": 1.2353693103689825e-07,
+     "n_tokens": 712
+    },
+    "uk": {
+     "max_abs_dlp": 5.626678466796875e-05,
+     "mean_dNLL_per_token": 1.198851015404695e-07,
+     "n_tokens": 1853
+    }
+   },
+   "n_tokens": 2565,
+   "ok": true
+  },
+  "A5": {
+   "scheme": "mech:fp:fp:A5:on",
+   "max_abs_dlp": 6.29425048828125e-05,
+   "mean_abs_dNLL_per_token": 5.09855085094305e-08,
+   "per_lang": {
+    "en": {
+     "max_abs_dlp": 6.29425048828125e-05,
+     "mean_dNLL_per_token": 3.451305530504899e-08,
+     "n_tokens": 712
+    },
+    "uk": {
+     "max_abs_dlp": 2.384185791015625e-05,
+     "mean_dNLL_per_token": 8.383762801073077e-08,
+     "n_tokens": 1853
+    }
+   },
+   "n_tokens": 2565,
+   "ok": true
+  }
+ },
+ "tolerance": {
+  "max_abs_dlp": 0.001,
+  "mean_abs_dNLL_per_token": 0.0001
+ }
+}
