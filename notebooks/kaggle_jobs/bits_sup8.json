@@ -1,0 +1,21 @@
+{
+ "slug": "tenzo-bits-sup8",
+ "timeout_s": 3000,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model gemma-3-4b-it --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs ell",
+    "--model bggpt-4b --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs ell"
+   ],
+   [
+    "--model mamaylm-4b --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs ell",
+    "--model gemma-3-4b-pt --rows 9 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs ell"
+   ]
+  ]
+ }
+}

@@ -238,12 +238,19 @@ class Meter:
         r.set_scheme("eager")
         inp = torch.tensor([seq], device=r.device)
         if r.regime == "fp32":  # the model's own LM head and logit post-processing
-            z = r.model(input_ids=inp, use_cache=False).logits[0, :-1].double()
+            z = r.model(input_ids=inp, use_cache=False).logits[0, :-1]
+            part = lambda s: z[s].double()
         else:                   # its Linear head is bf16 in memory: own head on HF's hidden states
-            z = self.logits(r.inner(input_ids=inp, use_cache=False).last_hidden_state[0, :-1].float())
-        ref = torch.log_softmax(z, -1).gather(1, inp[0, 1:, None].to(z.device))[:, 0].cpu().numpy()
-        lp0 = torch.log_softmax(self.logits(self.h_fp), -1)
-        kl = float((lp0.exp() * (lp0 - torch.log_softmax(z.to(lp0.device), -1))).sum(-1).mean())
+            h = r.inner(input_ids=inp, use_cache=False).last_hidden_state[0, :-1].float()
+            part = lambda s: self.logits(h[s])
+        ref, kl, n = [], 0.0, len(seq) - 1
+        for i in range(0, n, 64):   # in slices: fp64 logits of a whole Greek window over 262k words do not fit a T4
+            s = slice(i, min(i + 64, n))
+            lp0 = torch.log_softmax(self.logits(self.h_fp[s]), -1)
+            lp = torch.log_softmax(part(s), -1).to(lp0.device)
+            ref.append(lp.gather(1, inp[0, 1:][s][:, None].to(lp.device))[:, 0].cpu().numpy())
+            kl += float((lp0.exp() * (lp0 - lp)).sum())
+        ref, kl = np.concatenate(ref), kl / n
         r.set_scheme("fp")
         return ref, kl
 

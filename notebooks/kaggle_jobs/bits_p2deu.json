@@ -1,0 +1,19 @@
+{
+ "slug": "tenzo-bits-p2deu",
+ "timeout_s": 30000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model smollm3-3b --stage ntrex --no-lstar --levels 8,16 --extra noq --device cpu --threads 4 --langs deu",
+    "--model llama-3.2-3b --stage ntrex --no-lstar --levels 8,16 --extra noq --device cpu --threads 4 --langs deu",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage ntrex --no-lstar --levels 8,16 --extra noq --device cpu --threads 4 --langs deu"
+   ]
+  ]
+ }
+}
