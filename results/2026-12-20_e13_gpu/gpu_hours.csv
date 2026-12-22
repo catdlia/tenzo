@@ -8,3 +8,4 @@ m1,catdlia/tenzo-survey-e13-m1,2026-12-22,3871.6,1.0754,1.6919,Qwen2.5-1.5B G_ma
 m2,catdlia/tenzo-survey-e13-m2,2026-12-22,6146.3,1.7073,3.3992,Qwen3-1.7B-Base + Llama-3.2-3B G_main 8 langs x 31 configs (2xT4 parallel); all gates pass
 m3,catdlia/tenzo-survey-e13-m3,2026-12-22,4836.2,1.3434,4.7426,Gemma-3-4B-PT G_main complete (all gates pass, +248 rows); EuroLLM-1.7B failed before data - dataset not attached to job (fixed in m4)
 m4,catdlia/tenzo-survey-e13-m4,2026-12-22,5856.4,1.6268,6.3694,EuroLLM-1.7B + Llama-3.1-8B G_main (2xT4 parallel); all gates pass; G_main complete 6/6 (+496 rows)
+s1v_1,catdlia/tenzo-survey-e13-s1v-1,2026-12-22,1104.1,0.3067,6.6761,S1-V NTREX 32 windows x 8 main langs x 4/3 configs (2xT4 parallel): qwen2.5-1.5b + qwen3-1.7b-base; all gates pass, +56 rows

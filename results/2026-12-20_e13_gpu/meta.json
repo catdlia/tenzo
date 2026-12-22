@@ -10600,8 +10600,19 @@
     "eurollm-1.7b",
     "llama-3.1-8b"
    ]
+  },
+  {
+   "slug": "tenzo-survey-e13-s1v-1",
+   "tag": "s1v_1",
+   "commit": "ed9d2ea639c602256ce011bd5a89a525fdf77e5d",
+   "elapsed_s": 1104.1,
+   "gpu_session_hours": 0.3067,
+   "models": [
+    "qwen2.5-1.5b",
+    "qwen3-1.7b-base"
+   ]
   }
  ],
- "total_gpu_session_hours": 6.3694,
+ "total_gpu_session_hours": 6.6761,
  "gpu_hours_ledger": "results/2026-12-20_e13_gpu/gpu_hours.csv"
 }
