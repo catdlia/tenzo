@@ -38,7 +38,10 @@ def load(d, download=False):
         name = "DOCUMENT_IDS.tsv" if k == "docs" else f"newstest2019-{FILES[k]}.txt"
         if download and not (d / name).exists():
             import urllib.request
-            urllib.request.urlretrieve(URL + ("" if k == "docs" else "NTREX-128/") + name, d / name)
+            import os
+            part = d / f"{name}.{os.getpid()}"            # several processes may start at once: never leave a half-written file under the final name
+            urllib.request.urlretrieve(URL + ("" if k == "docs" else "NTREX-128/") + name, part)
+            os.replace(part, d / name)
         raw = (d / name).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == SHA[k], name
         out[k] = [x.strip() for x in raw.decode("utf-8").rstrip("\n").split("\n")]
