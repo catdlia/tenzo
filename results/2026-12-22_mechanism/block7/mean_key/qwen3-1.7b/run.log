@@ -1,0 +1,36 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen3-1.7B regime=legacy32 device=cpu device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:07<00:07,  7.58s/it]Fetching 2 files: 100%|██████████| 2/2 [00:24<00:00, 12.98s/it]Fetching 2 files: 100%|██████████| 2/2 [00:24<00:00, 12.17s/it]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 204/311 [00:00<00:00, 2022.42it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2099.48it/s]
+[b7-mean] qwen3-1.7b layers=28 dtype=legacy32 device=cpu
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298939 > 131072). Running this sequence through the model will result in indexing errors
+[b7-mean] calibrated mean key in 498.1s
+[b7-mean] no-quant gate {'scheme': 'mech:fp:fp:M:on', 'max_abs_dlp': 0.0001049041748046875, 'mean_abs_dNLL_per_token': 2.273702714864535e-08, 'n_tokens': 2565, 'ok': True, 'windows': 'first 4 EN + 4 UK'}
+[run] qwen3-1.7b ggml:f16:f16 en: 16 windows (chunk=8)
+  qwen3-1.7b ggml:f16:f16 en   8/16 t=52s
+  qwen3-1.7b ggml:f16:f16 en  16/16 t=103s
+[run] qwen3-1.7b ggml:f16:f16 uk: 16 windows (chunk=8)
+  qwen3-1.7b ggml:f16:f16 uk   8/16 t=235s
+  qwen3-1.7b ggml:f16:f16 uk  16/16 t=369s
+[run] qwen3-1.7b ggml:f16:f16 el: 16 windows (chunk=8)
+  qwen3-1.7b ggml:f16:f16 el   8/16 t=624s
+  qwen3-1.7b ggml:f16:f16 el  16/16 t=902s
+[run] qwen3-1.7b mech:q4_0:f16:A0:on en: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:A0:on en   8/16 t=956s
+  qwen3-1.7b mech:q4_0:f16:A0:on en  16/16 t=1008s
+[run] qwen3-1.7b mech:q4_0:f16:A0:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:A0:on uk   8/16 t=1135s
+  qwen3-1.7b mech:q4_0:f16:A0:on uk  16/16 t=1264s
+[run] qwen3-1.7b mech:q4_0:f16:A0:on el: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:A0:on el   8/16 t=1523s
+  qwen3-1.7b mech:q4_0:f16:A0:on el  16/16 t=1807s
+[run] qwen3-1.7b mech:q4_0:f16:M:on en: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:M:on en   8/16 t=1861s
+  qwen3-1.7b mech:q4_0:f16:M:on en  16/16 t=1915s
+[run] qwen3-1.7b mech:q4_0:f16:M:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:M:on uk   8/16 t=2044s
+  qwen3-1.7b mech:q4_0:f16:M:on uk  16/16 t=2174s
+[run] qwen3-1.7b mech:q4_0:f16:M:on el: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:M:on el   8/16 t=2443s
+  qwen3-1.7b mech:q4_0:f16:M:on el  16/16 t=2726s
+[b7-mean] done qwen3-1.7b in 3459.2s
