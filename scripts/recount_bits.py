@@ -85,8 +85,10 @@ def main():
     ci = lambda v: [float(q) for q in np.nanpercentile(v, [2.5, 97.5])]
     for corpus in GRID:
         for var in "ab":
-            for lang in ("ukr", "deu"):
-                pool = [m for m in healthy if has(m, corpus, lang)]; fams = sorted({M[m]["family"] for m in pool})  # models with data for this corpus and language
+            for lang in ("ukr", "deu", "pol", "ces", "bul", "tur", "ell"):
+                pool = [m for m in healthy if has(m, corpus, lang)]
+                if len({M[m]["family"] for m in pool}) < 3: continue
+                fams = sorted({M[m]["family"] for m in pool})  # models with data for this corpus and language
                 F = np.stack([np.bincount(r, minlength=len(fams)) for r in np.random.default_rng(2).integers(0, len(fams), (N, len(fams)))]).astype(float)
                 for tgt in ((16, 8, 4) if corpus == "flores" else (16, 8)):
                     k = f"{corpus}.{var}.{lang}.{tgt}"; P, Bt = [], []
