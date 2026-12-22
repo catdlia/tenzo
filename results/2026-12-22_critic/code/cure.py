@@ -2,7 +2,8 @@
 import csv, json, pathlib, sys
 import numpy as np
 D = pathlib.Path(sys.argv[1]); M = D.name; OUT = pathlib.Path(__file__).parent.parent
-LG = ["eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell"]; X7 = LG[1:]; SL = ["ukr", "pol", "ces", "bul"]
+PRE = "test" if (D / "plans.json").exists() else "first"  # first_*: budget 5 and five languages only, no plans M, N, S
+LG = [a for a in ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell") if (D / f"{PRE}_ntrex_{a}.csv").exists()]; X7 = LG[1:]; SL = ["ukr", "pol", "ces", "bul"]
 LV = [2, 4, 8, 16, 32, 64, 256]; BIT = np.array([2, 3, 4, 5, 6, 7, 9]); BUD = 5; REP = 4000; rng = np.random.default_rng(0)
 def load(f):
     d = {}
@@ -12,9 +13,10 @@ def bits(lk, curve):  # lk (R,), curve (R, 7) of ln KL, decreasing in bits; line
     c = np.minimum.accumulate(curve, 1); i = np.clip((c > lk[:, None]).sum(1) - 1, 0, 5); r = np.arange(len(lk))
     return BIT[i] + (lk - c[r, i]) / (c[r, i + 1] - c[r, i]) * (BIT[i + 1] - BIT[i])
 ci = lambda v: [round(float(v[0]), 4), *[round(float(q), 4) for q in np.nanpercentile(v[1:], [2.5, 97.5])]]
-res, rows = {}, []; plans = json.load(open(D / "plans.json"))
+res, rows = {"languages": LG}, []; plans = json.load(open(D / ("plans.json" if PRE == "test" else "first.json")))
 for corp in ("ntrex", "flores"):
-    T = {l: load(D / f"test_{corp}_{l}.csv") for l in LG}; n = len(T["eng"]["u16"]); W = np.vstack([np.ones(n), rng.multinomial(n, np.ones(n) / n, REP)])
+    if not all((D / f"{PRE}_{corp}_{a}.csv").exists() for a in LG): continue
+    T = {l: load(D / f"{PRE}_{corp}_{l}.csv") for l in LG}; n = len(T["eng"]["u16"]); W = np.vstack([np.ones(n), rng.multinomial(n, np.ones(n) / n, REP)])
     l = {a: {s: np.log(W @ v[:, 0] / (W @ v[:, 1])) for s, v in T[a].items()} for a in LG}
     cur = {a: np.stack([l[a][f"u{L}"] for L in LV], 1) for a in LG}; G = {a: {s: bits(v, cur[a]) - BUD for s, v in l[a].items()} for a in LG}
     prem = {a: bits(l["eng"]["u16"], cur[a]) - BUD for a in LG}; o = res[corp] = {"windows": n, "control_uni5": max(abs(G[a]["uni@5"][0]) for a in LG)}
@@ -29,10 +31,11 @@ for corp in ("ntrex", "flores"):
          "E-R": lambda a: g(a, "E") - R(a), "X-E": lambda a: g(a, "X") - g(a, "E"), "N-E": lambda a: g(a, "N") - g(a, "E"), "X-N": lambda a: g(a, "X") - g(a, "N"), "S-E": lambda a: g(a, "S") - g(a, "E"),
          "A_uni": lambda a: l[a]["uni@5"] - l["eng"]["uni@5"], "A_E": lambda a: L(a, "E") - L("eng", "E"), "A_E-A_uni": lambda a: L(a, "E") - L("eng", "E") - l[a]["uni@5"] + l["eng"]["uni@5"],
          "half_dlnKL": lambda a: (L(a, "E1") + L(a, "E2") - L(a, "X1") - L(a, "X2")) / 2, "half_dG": lambda a: (g(a, "X1") + g(a, "X2") - g(a, "E1") - g(a, "E2")) / 2,
-         "half_E-0.8X": lambda a: (g(a, "E1") + g(a, "E2") - .8 * (g(a, "X1") + g(a, "X2"))) / 2, "slope_4_6": lambda a: (cur[a][:, 2] - cur[a][:, 4]) / 2}
-    for k, f in q.items(): o[k] = {**{a: ci(f(a)) for a in X7}, "mean7": ci(av(f)), "slav4": ci(av(f, SL))}
-    o["ratio_full"] = {**{a: ci(g(a, "E") / g(a, "X")) for a in X7}, "mean7": ci(av(lambda a: g(a, "E")) / av(lambda a: g(a, "X")))}
-    hs = lambda a, c: g(a, c + "1") + g(a, c + "2"); o["ratio_half"] = {**{a: ci(hs(a, "E") / hs(a, "X")) for a in X7}, "mean7": ci(av(lambda a: hs(a, "E")) / av(lambda a: hs(a, "X")))}
+         "half_E-0.8X": lambda a: (g(a, "E1") + g(a, "E2") - .8 * (g(a, "X1") + g(a, "X2"))) / 2, "bits_X": lambda a: g(a, "X") + BUD, "kl_uni": lambda a: np.exp(l[a]["uni@5"]), "slope_4_6": lambda a: (cur[a][:, 2] - cur[a][:, 4]) / 2}
+    q = {k: f for k, f in q.items() if "N@5" in G["ukr"] or k not in ("N-E", "X-N", "S-E")}
+    for k, f in q.items(): o[k] = {**{a: ci(f(a)) for a in X7}, "mean": ci(av(f)), "slav4": ci(av(f, SL))}
+    o["ratio_full"] = {**{a: ci(g(a, "E") / g(a, "X")) for a in X7}, "mean": ci(av(lambda a: g(a, "E")) / av(lambda a: g(a, "X")))}
+    hs = lambda a, c: g(a, c + "1") + g(a, c + "2"); o["ratio_half"] = {**{a: ci(hs(a, "E") / hs(a, "X")) for a in X7}, "mean": ci(av(lambda a: hs(a, "E")) / av(lambda a: hs(a, "X")))}
     o["noise_same_language"] = {a: dict(X1_X2=round(float(L(a, "X1")[0] - L(a, "X2")[0]), 4), E1_E2=round(float(L(a, "E1")[0] - L(a, "E2")[0]), 4), both_X_better=bool(max(L(a, "X1")[0], L(a, "X2")[0]) < min(L(a, "E1")[0], L(a, "E2")[0]))) for a in X7}
     o["eng_slope_4_6"], o["eng_G_E"] = ci((cur["eng"][:, 2] - cur["eng"][:, 4]) / 2), ci(g("eng", "E"))
 # --- choice of the plan: own exact DP
@@ -67,7 +70,7 @@ for _ in range(200):
         t = table(a, B, True); d8[a].append(np.log(cost(t, pe) / cost(t, dp(table(a, A, True))))); t = table(a, w, True); xu, xv = (np.log(cost(t, dp(table(a, z, True)))) for z in (u, v))
         d3[a].append((np.log(cost(t, pu)) + np.log(cost(t, pv)) - xu - xv) / 2); n3[a].append(xu - xv)
 ps = lambda v: [round(float(np.mean(v)), 4), *[round(float(x), 4) for x in np.percentile(v, [2.5, 97.5])], round(float(np.mean(np.array(v) > 0)), 3)]; al = lambda d: np.mean([d[a] for a in X7], 0)
-res["surrogate_8_8_E_minus_X"] = {**{a: ps(d8[a]) for a in X7}, "mean7": ps(al(d8))}; res["surrogate_5_5_6_E_minus_X"] = {**{a: ps(d3[a]) for a in X7}, "mean7": ps(al(d3))}; res["surrogate_5_5_6_null_X_minus_X"] = {**{a: ps(n3[a]) for a in X7}, "mean7": ps(al(n3))}
+res["surrogate_8_8_E_minus_X"] = {**{a: ps(d8[a]) for a in X7}, "mean": ps(al(d8))}; res["surrogate_5_5_6_E_minus_X"] = {**{a: ps(d3[a]) for a in X7}, "mean": ps(al(d3))}; res["surrogate_5_5_6_null_X_minus_X"] = {**{a: ps(n3[a]) for a in X7}, "mean": ps(al(n3))}
 res["surrogate_real_halves"] = {a: [round(float(np.log(cost(table(a, o, True), vec(get("eng", "E" + i))) / cost(table(a, o, True), vec(get(a, "X" + i))))), 4) for i, o in (("1", h2), ("2", h1))] for a in X7}
 json.dump(res, open(OUT / f"cure_{M}.json", "w"), indent=1, ensure_ascii=False)
 w = csv.writer(open(OUT / f"cure_{M}.csv", "w")); w.writerow("model corpus lang plan G lo hi premium prem_lo prem_hi".split()); w.writerows(rows)
