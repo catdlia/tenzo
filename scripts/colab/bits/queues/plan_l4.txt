@@ -3,6 +3,7 @@ trio mistral-7b
 trio bielik-7b
 wq granite-3.3-2b
 wq phi-4-mini
+longctx gemma-3-4b-pt
 trio leolm-7b
 wq gemma-2-2b-it
 wq falcon3-3b

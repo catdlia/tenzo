@@ -1,6 +1,11 @@
 wq granite-3.3-2b
 wq phi-4-mini
 wq gemma-2-2b-it
+needle llama-3.1-8b
+needle qwen2.5-7b
+needle gemma-3-4b
+needle qwen3-4b
+needle llama-3.2-3b
 wq falcon3-3b
 wq salamandra-2b
 wq tinyllama-1.1b --regime fp32

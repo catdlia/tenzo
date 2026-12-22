@@ -30,3 +30,10 @@ compat() { # gate of a new card type: 0.03 bit; a failure ends the whole plan
   python scripts/bits_measure.py --model llama-3.2-3b --langs eng,ukr --stage ntrex --no-lstar --levels 8,16,32 --extra noq --out /content/compat
   COMPAT_DIR=/content/compat python /content/queues/compat_check.py; local r=$?; clean
   [ $r -eq 0 ] || { echo "COMPAT FAILED: nothing is measured on this card"; touch /content/plan.stop; }; return $r; }
+L=88c9b45c0d353205845a15599ff0f3b6478836f9      # claude/2026-12-22-long, order long_4
+needle() { # needle MODEL: screening; waits for the background build (needle_build.sh)
+  while pgrep -f 'long_engine.py.*--stage build' >/dev/null; do sleep 20; done
+  at $L tenzo_long || return 9
+  python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set screen --conds f16; local r=$?
+  echo "rc=$r needle $1" > /content/bits_markers/needle-$1.done; return $r; }
+longctx() { at $L tenzo_long || return 9; python scripts/long_measure.py --model $1 --ntrex /content/ntrex --out /content/long; local r=$?; clean; return $r; }   # L4 or A100 only (TF32)
