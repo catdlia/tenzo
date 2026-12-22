@@ -1,0 +1,11 @@
+qwen3-1.7b ntrex 16 windows
+premium    eng +0.000  ukr +0.219  pol +0.252  ces +0.218  bul +0.252 | Slavic mean +0.235 [+0.033, +0.431]
+E          eng +1.105  ukr +1.302  pol +1.231  ces +1.220  bul +1.380 | Slavic mean +1.283 [+1.250, +1.318]
+X          ukr +1.394  pol +1.340  ces +1.271  bul +1.448 | Slavic mean +1.363 [+1.332, +1.395]
+split      eng +0.658  ukr +0.706  pol +0.657  ces +0.696  bul +0.700 | Slavic mean +0.690 [+0.660, +0.719]
+R          eng +0.586  ukr +0.180  pol +0.351  ces +0.350  bul +0.182 | Slavic mean +0.266 [+0.250, +0.284]
+E-premium  eng +1.105  ukr +1.083  pol +0.979  ces +1.001  bul +1.127 | Slavic mean +1.047 [+0.862, +1.243]
+E-split    eng +0.447  ukr +0.595  pol +0.574  ces +0.524  bul +0.679 | Slavic mean +0.593 [+0.563, +0.619]
+E-R        eng +0.520  ukr +1.122  pol +0.880  ces +0.870  bul +1.198 | Slavic mean +1.017 [+0.994, +1.041]
+X-E        ukr +0.092  pol +0.109  ces +0.051  bul +0.068 | Slavic mean +0.080 [+0.064, +0.098]
+E/X        ukr +0.934  pol +0.919  ces +0.960  bul +0.953 | Slavic mean +0.941 [+0.928, +0.953]

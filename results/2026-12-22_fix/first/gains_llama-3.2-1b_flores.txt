@@ -1,0 +1,11 @@
+llama-3.2-1b flores 32 windows
+premium    eng +0.000  ukr +0.230  deu +0.216  pol +0.273  ces +0.237  bul +0.274  tur +0.332  ell +0.291 | Slavic mean +0.254 [+0.189, +0.312]
+E          eng +0.355  ukr +0.374  deu +0.419  pol +0.435  ces +0.390  bul +0.374  tur +0.440  ell +0.393 | Slavic mean +0.393 [+0.374, +0.409]
+X          ukr +0.438  deu +0.445  pol +0.503  ces +0.422  bul +0.459  tur +0.484  ell +0.536 | Slavic mean +0.455 [+0.439, +0.472]
+split      eng +0.282  ukr +0.229  deu +0.344  pol +0.296  ces +0.239  bul +0.256  tur +0.320  ell +0.246 | Slavic mean +0.255 [+0.233, +0.275]
+R          eng +0.203  ukr +0.238  deu +0.260  pol +0.171  ces +0.121  bul +0.036  tur +0.178  ell +0.105 | Slavic mean +0.141 [+0.127, +0.156]
+E-premium  eng +0.355  ukr +0.143  deu +0.203  pol +0.162  ces +0.153  bul +0.100  tur +0.108  ell +0.103 | Slavic mean +0.139 [+0.083, +0.202]
+E-split    eng +0.072  ukr +0.145  deu +0.075  pol +0.138  ces +0.151  bul +0.118  tur +0.120  ell +0.148 | Slavic mean +0.138 [+0.118, +0.157]
+E-R        eng +0.152  ukr +0.135  deu +0.159  pol +0.264  ces +0.269  bul +0.338  tur +0.262  ell +0.289 | Slavic mean +0.252 [+0.237, +0.265]
+X-E        ukr +0.064  deu +0.026  pol +0.068  ces +0.033  bul +0.085  tur +0.043  ell +0.143 | Slavic mean +0.062 [+0.048, +0.079]
+E/X        ukr +0.853  deu +0.942  pol +0.865  ces +0.923  bul +0.814  tur +0.910  ell +0.733 | Slavic mean +0.864 [+0.830, +0.894]
