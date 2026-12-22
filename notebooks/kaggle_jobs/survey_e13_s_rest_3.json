@@ -84,7 +84,10 @@
     },
     "expected_safetensors_sha256": {
      "model.safetensors": "ee5250f6eb1aa7cfb729dfd4dc8d9964fd772324776c6d00bf2bc674c069cb27"
-    }
+    },
+    "ignore_patterns": [
+     "model.safetensors.index.json"
+    ]
    },
    {
     "name": "olmo-2-0425-1b",

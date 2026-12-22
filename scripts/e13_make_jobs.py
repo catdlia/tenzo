@@ -54,6 +54,10 @@ def m(slug: str, tasks: list[tuple[str, str, list[str]]], gpu: str = "0", extra:
     shards = sm.get("shards") or {}
     if shards:
         j["expected_safetensors_sha256"] = {fn: rec["sha256"] if isinstance(rec, dict) else rec for fn, rec in shards.items()}
+    if slug == "gemma-3-1b-pt":
+        # the unsloth mirror ships a stale model.safetensors.index.json pointing to two shards; the actual
+        # weight file is the single model.safetensors (sha256 ee5250f6...), so the converter must not use the index.
+        j["ignore_patterns"] = ["model.safetensors.index.json"]
     if slug == "eurollm-1.7b":
         j["local_model_dir"] = "/kaggle/input/tenzo-e13-eurollm"
         j["local_sha256"] = {
@@ -115,6 +119,13 @@ def make_s_main() -> None:
         specs = [m(a, [("C_en_uk", "C", ["eng_Latn", "ukr_Cyrl"])], gpu=ga),
                  m(b, [("C_en_uk", "C", ["eng_Latn", "ukr_Cyrl"])], gpu=gb)]
         write(f"survey_e13_s_enuk_{i}.json", job(f"tenzo-survey-e13-s-enuk-{i}", specs, timeout_s=28800, parallel=True))
+
+
+def make_s_enuk_3b() -> None:
+    # retry of gemma-3-1b-pt alone after s_enuk_3 failed in convert (stale index in the unsloth mirror);
+    # olmo-2-0425-1b already completed in s_enuk_3.
+    spec = m("gemma-3-1b-pt", [("C_en_uk", "C", ["eng_Latn", "ukr_Cyrl"])], gpu="0")
+    write("survey_e13_s_enuk_3b.json", job("tenzo-survey-e13-s-enuk-3b", [spec], timeout_s=14400, parallel=False))
 
 
 def make_ext_g() -> None:
@@ -249,10 +260,10 @@ def make_s1v() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--block", default="all", choices=["m1", "g_rest", "hfref", "s_main", "ext_g", "s_rest", "jpn", "s1v", "all"])
+    ap.add_argument("--block", default="all", choices=["m1", "g_rest", "hfref", "s_main", "s_enuk_3b", "ext_g", "s_rest", "jpn", "s1v", "all"])
     a = ap.parse_args()
     JOBS.mkdir(parents=True, exist_ok=True)
-    blocks = dict(m1=make_m1, g_rest=make_g_rest, hfref=make_hfref, s_main=make_s_main,
+    blocks = dict(m1=make_m1, g_rest=make_g_rest, hfref=make_hfref, s_main=make_s_main, s_enuk_3b=make_s_enuk_3b,
                   ext_g=make_ext_g, s_rest=make_s_rest, jpn=make_jpn, s1v=make_s1v)
     for k, fn in blocks.items():
         if a.block in ("all", k):

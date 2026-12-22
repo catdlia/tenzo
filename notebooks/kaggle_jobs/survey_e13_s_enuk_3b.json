@@ -1,0 +1,74 @@
+{
+ "slug": "tenzo-survey-e13-s-enuk-3b",
+ "timeout_s": 14400,
+ "gpu": true,
+ "template": "notebooks/kaggle_e13_survey_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-e13-build"
+ ],
+ "parallel": false,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "gemma-3-1b-pt",
+    "repo": "unsloth/gemma-3-1b-pt",
+    "revision": "34a98bf3eaecc08c699516f625eb5e56e4c5d99d",
+    "bos": 2,
+    "vocab_rows": 262144,
+    "gpu": "0",
+    "min_free_gb": 12,
+    "weights": [
+     "Q8_0"
+    ],
+    "tasks": [
+     {
+      "task": "C_en_uk",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/ids/flores32e13_gemma3_eng.ids",
+     "deu": "results/2026-12-20_e13/ids/flores32e13_gemma3_deu.ids",
+     "ukr": "results/2026-12-20_e13/ids/flores32e13_gemma3_ukr.ids",
+     "bul": "results/2026-12-20_e13/ids/flores32e13_gemma3_bul.ids",
+     "pol": "results/2026-12-20_e13/ids/flores32e13_gemma3_pol.ids",
+     "ces": "results/2026-12-20_e13/ids/flores32e13_gemma3_ces.ids",
+     "tur": "results/2026-12-20_e13/ids/flores32e13_gemma3_tur.ids",
+     "ell": "results/2026-12-20_e13/ids/flores32e13_gemma3_ell.ids",
+     "fra": "results/2026-12-20_e13/ids/flores32e13_gemma3_fra.ids",
+     "kaz": "results/2026-12-20_e13/ids/flores32e13_gemma3_kaz.ids",
+     "fin": "results/2026-12-20_e13/ids/flores32e13_gemma3_fin.ids",
+     "kat": "results/2026-12-20_e13/ids/flores32e13_gemma3_kat.ids",
+     "arb": "results/2026-12-20_e13/ids/flores32e13_gemma3_arb.ids",
+     "hin": "results/2026-12-20_e13/ids/flores32e13_gemma3_hin.ids",
+     "zho": "results/2026-12-20_e13/ids/flores32e13_gemma3_zho.ids",
+     "jpn": "results/2026-12-20_e13/ids/flores32e13_gemma3_jpn.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model.safetensors": "ee5250f6eb1aa7cfb729dfd4dc8d9964fd772324776c6d00bf2bc674c069cb27"
+    },
+    "ignore_patterns": [
+     "model.safetensors.index.json"
+    ]
+   }
+  ]
+ }
+}
