@@ -1,0 +1,209 @@
+{
+ "model": "pllum-8b",
+ "family": "Llama-3",
+ "pool": 0,
+ "repo": "CYFRAGOVPL/Llama-PLLuM-8B-base",
+ "revision": "5f6d2690f0011813f7b5ac445057dac0fb13fcfc",
+ "ids_group": "llama3",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 158.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.975218217191269e-05,
+   "eager_mean_kl": 3.7132825141327796e-11,
+   "npz_sha256": "304d4c5191c8acd8c2f49d72ff4c4523d0a6d70adb227a3f3ff609771d6ef7ac",
+   "peak_gb": 18.29,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ukr": {
+   "seconds": 269.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 7.43081198599782e-05,
+   "eager_mean_kl": 5.7907175321598324e-11,
+   "npz_sha256": "a336b1a77ee28479404b81eb380a4f85581359bc546553c017ee0dbe857b39bd",
+   "peak_gb": 19.13,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_deu": {
+   "seconds": 240.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 6.406047385754121e-05,
+   "eager_mean_kl": 6.06895430651183e-11,
+   "npz_sha256": "7142537e98506017ec878522c2783a64528e6c8c5e5bd8571d75b36e91a2e425",
+   "peak_gb": 19.28,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_pol": {
+   "seconds": 313.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 7.79995512436571e-05,
+   "eager_mean_kl": 4.821316149017076e-11,
+   "npz_sha256": "a4ab528c9665747bcfbf41ec0fe5eab7eff863daaa0dcd1304c377267cc93dd4",
+   "peak_gb": 20.04,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ces": {
+   "seconds": 238.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 8.564300320834661e-05,
+   "eager_mean_kl": 7.95187007904446e-11,
+   "npz_sha256": "62c4ea146f7e80a69091c557fb3c04bb8802b199f67db85b083259990f58bb18",
+   "peak_gb": 20.04,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_bul": {
+   "seconds": 329.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 7.558605271018592e-05,
+   "eager_mean_kl": 7.486900404746487e-11,
+   "npz_sha256": "86f69d48a9bce855d595b05d8fcf07701575d64e354cd54ebee2ad4a0a684c93",
+   "peak_gb": 20.04,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_tur": {
+   "seconds": 220.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 6.459735685027113e-05,
+   "eager_mean_kl": 9.637442320544084e-11,
+   "npz_sha256": "bbe890f429273d945a7dd5918d1978cf3725e9b2a9894b8dbc3ee88eb0a3d196",
+   "peak_gb": 20.04,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ell": {
+   "seconds": 343.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 8.306607648922437e-05,
+   "eager_mean_kl": 6.784830923463811e-11,
+   "npz_sha256": "57acde2385d8ea2810571e4da2da2eca7ed21add0b462e02125978d87a7c4839",
+   "peak_gb": 20.04,
+   "device": "NVIDIA L4"
+  }
+ },
+ "info": {
+  "model": "CYFRAGOVPL/Llama-PLLuM-8B-base",
+  "revision": "5f6d2690f0011813f7b5ac445057dac0fb13fcfc",
+  "model_type": "llama",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "pllum-8b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "perturb": 0
+ }
+}
