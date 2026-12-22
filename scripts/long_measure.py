@@ -72,8 +72,8 @@ def use(linear):
 
 
 class Long(bm.Meter):
-    def block(self, ids, shift, nb, rows, hook):
-        """Arrays over the nb scored tokens: kl, lp, top1 [scheme, nb]; lp_fp, ent, p2 [nb]."""
+    def block(self, ids, shift, nb, rows, hook, h0=None):
+        """Arrays over the nb scored tokens: kl, lp, top1 [scheme, nb]; lp_fp, ent, p2 [nb]. Row 0 is fp unless its hidden states h0 come from an earlier batch."""
         r = self.r
         hook.reset()
         r.state.hook, r.state.masks = hook, None
@@ -81,6 +81,8 @@ class Long(bm.Meter):
         inp = torch.tensor([ids] * len(rows), device=r.device)
         pos = torch.arange(shift, shift + T, device=r.device)[None].expand(len(rows), T)
         h = r.inner(input_ids=inp, position_ids=pos, use_cache=False).last_hidden_state[:, T - nb - 1:T - 1].float()
+        if h0 is not None:
+            h, rows = torch.cat([h0[None], h]), ["fp"] + rows
         tgt = inp[0, T - nb:, None]
         out = {k: torch.zeros(len(rows) - 1, nb, dtype=torch.float64) for k in ("kl", "lp", "top1")}
         f = {k: torch.zeros(nb, dtype=torch.float64) for k in ("lp_fp", "ent", "p2")}
@@ -98,27 +100,40 @@ class Long(bm.Meter):
         return {k: v.numpy() for k, v in {**out, **f}.items()}
 
 
+CAPS = {}           # {length: batch size that fitted}: a long context lowers the batch only for contexts at least as long
+
+
 def measure(m, ids, shift, nb, names, full, size):
-    parts, i = [], 0
+    """All schemes `names`; the fp row runs once, in the first batch."""
+    T, parts, i, h0 = len(ids), [], 0, None
+    size = min([size] + [v for k, v in CAPS.items() if k <= T])
     while i < len(names):
-        rows = ["fp"] + [full.get(x, x) for x in names[i:i + size]]
+        rows = [full.get(x, x) for x in names[i:i + size]]
         try:
-            parts.append(m.block(ids, shift, nb, rows, bm.MainHook(rows, m.r.device)))
+            parts.append(m.block(ids, shift, nb, ["fp"] + rows, bm.MainHook(["fp"] + rows, m.r.device)) if h0 is None else
+                         m.block(ids, shift, nb, rows, bm.MainHook(rows, m.r.device), h0))
+            h0 = m.lp0_last.clone()
             i += size
         except torch.cuda.OutOfMemoryError:
             if size == 1:
                 raise
-            size = max(1, size // 2)
+            size = CAPS[T] = max(1, size - 1)
             torch.cuda.empty_cache()
-        if m.r.device.type == "cuda" and len(ids) > 6000:
-            torch.cuda.empty_cache()
+    if m.r.device.type == "cuda" and T > 6000:
+        torch.cuda.empty_cache()
     return {k: np.concatenate([p[k] for p in parts]) if k in ("kl", "lp", "top1") else parts[0][k] for k in parts[0]}, size
+
+
+def tf32(on):
+    """TF32 products (amendment L-A4). The weights hold bf16 values, which TF32 represents exactly; only the activations entering a product are rounded."""
+    torch.backends.cuda.matmul.allow_tf32 = on
 
 
 def gates(m, arms, nb, full):
     """G-L1 (old attention code and HF eager on A256), G-L2 (shifted positions, fp), G-L5 (noq on A4096)."""
     ids, _ = arms["A256"]
     g = {}
+    tf32(False)              # the comparisons with the old code and with HF eager are in full fp32
     new, _ = measure(m, ids, 0, nb, ["u16", "q4_0"], full, 2)
     h_new = m.lp0_last
     use(False)
@@ -137,8 +152,12 @@ def gates(m, arms, nb, full):
             t += float((la.exp() * (la - lb)).sum())
         return t / nb
 
+    tf32(m.use_tf32)         # from here on: the arithmetic of the measurement
+    m.block(ids, 0, nb, ["fp"], bm.MainHook(["fp"], m.r.device))
+    h_run = m.lp0_last
+    g["kl_fp32_vs_run"] = kl(h_new, h_run)
     m.block(ids, arms["P4096"][1], nb, ["fp"], bm.MainHook(["fp"], m.r.device))
-    g["kl_fp_shifted"] = kl(h_new, m.lp0_last)
+    g["kl_fp_shifted"] = kl(h_run, m.lp0_last)
     global COMPARE
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
     COMPARE = []
@@ -155,12 +174,12 @@ def gates(m, arms, nb, full):
         reps.append([float(x["kl"][j].sum() / new["kl"][j].sum() - 1) for j in (0, 1)])
     g["replicates_rel"], g["replicate_sd"] = reps, [float(np.std([x[j] for x in reps] + [0.0], ddof=1)) for j in (0, 1)]
     u32a, _ = measure(m, ids, 0, nb, ["u32"], full, 1)
-    g["shift_over_u32"] = g["kl_fp_shifted"] / float(u32a["kl"].mean())
+    g["shift_over_u32"], g["tf32_over_u32"] = g["kl_fp_shifted"] / float(u32a["kl"].mean()), g["kl_fp32_vs_run"] / float(u32a["kl"].mean())
     r, _ = measure(m, *arms["A4096"], nb, ["u32", "noq"], full, 2)
     g["noq_over_u32"] = float(r["kl"][1].sum() / r["kl"][0].sum())
     g["ok"] = bool(g["layer_rel_max"] <= 1e-5 and g["layers_compared"] == m.r.config.get_text_config().num_hidden_layers
                    and all(abs(g[k]) <= max(0.01, 4 * g["replicate_sd"][j]) for j, k in enumerate(("rel_u16", "rel_q4_0"))) and abs(g["eager_mean_kl"]) <= 1e-8
-                   and abs(g["shift_over_u32"]) <= 0.01 and g["noq_over_u32"] <= 0.01)
+                   and abs(g["shift_over_u32"]) <= 0.01 and abs(g["tf32_over_u32"]) <= 0.01 and g["noq_over_u32"] <= 0.01)
     return g
 
 
@@ -192,6 +211,7 @@ def main():
     ap.add_argument("--chunk", type=int, default=64)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--gate-windows", type=int, default=2)
+    ap.add_argument("--no-tf32", dest="tf32", action="store_false", help="full fp32 products (twice as slow)")
     ap.add_argument("--gpu-gb", type=float, default=0, help="limit of this process on a shared card; batches are halved when it is reached")
     a = ap.parse_args()
     from huggingface_hub import hf_hub_download
@@ -225,15 +245,20 @@ def main():
     norm = ":norm" if r.config.get_text_config().model_type in bm.NORM_ROPE else ""
     full = {"q4_0": f"ggml:q4_0:q4_0:hada{norm}"}
     m = Long(r, a.chunk)
+    m.use_tf32 = a.tf32 and a.device == "cuda"
+    if m.use_tf32:
+        linear = [x for x in r.inner.modules() if isinstance(x, torch.nn.Linear)]
+        assert all(x.weight.dtype == torch.bfloat16 for x in linear), "TF32 is exact only for bf16 weights"
     mp = out / "meta.json"
     meta = json.loads(mp.read_text()) if mp.exists() else dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, gates={}, seconds={})
-    meta.update(info={**r.info(), "model": repo}, tokenizer_json_same_file=same)
+    meta.update(info={**r.info(), "model": repo}, tokenizer_json_same_file=same, tf32=m.use_tf32)
 
     def save():
         bm.atomic(mp, lambda f: f.write((json.dumps(meta, indent=1) + "\n").encode()))
 
     lo, hi = map(int, a.windows.split(":")) if ":" in a.windows else (0, int(a.windows))
     size = a.rows
+    tf32(m.use_tf32)
     with torch.no_grad():
         for lang in [x for x in langs if x in ("eng", "ukr")]:
             for wi in range(lo, min(hi, a.gate_windows)):
@@ -255,7 +280,7 @@ def main():
                 t, z = time.time(), {}
                 for arm in arms_wanted:
                     ids, shift = arms[arm]
-                    res, size = measure(m, ids, shift, nb, list(SCHEMES), full, size)
+                    res, used = measure(m, ids, shift, nb, list(SCHEMES), full, size)
                     z.update({f"{arm}.{k}": v.astype(np.float64 if k in ("kl", "lp", "lp_fp") else np.float32) for k, v in res.items()})
                     z[f"{arm}.context"] = np.array(len(ids) - nb)
                 if a.device == "cuda":
@@ -266,7 +291,7 @@ def main():
                 if a.device == "cuda":
                     meta["peak_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
                 save()
-                print(f"[{time.time() - t0:6.0f}s] {key} {meta['seconds'][key]}s {n / (time.time() - t):.0f} tok/s rows {size} peak {meta.get('peak_gb')} u16/tok " +
+                print(f"[{time.time() - t0:6.0f}s] {key} {meta['seconds'][key]}s {n / (time.time() - t):.0f} tok/s rows {used} peak {meta.get('peak_gb')} u16/tok " +
                       " ".join(f"{x}:{z[x + '.kl'][1].mean():.2e}" for x in arms_wanted), flush=True)
     if set(arms_wanted) == set(ARMS):
         print("rows", collect(out))
