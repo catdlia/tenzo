@@ -86,6 +86,7 @@ class HFRunner:
         bias = getattr(head, "bias", None)
         self.lm_b = bias
         self.logit_softcap = getattr(self.config.get_text_config(), "final_logit_softcapping", None)
+        self.logits_scaling = getattr(self.config.get_text_config(), "logits_scaling", None)  # Granite divides the logits
         self.layer_major = dtype in ("legacy", "legacy32") and self.config.model_type in LAYER_MAJOR_TYPES
 
     # ------------------------------------------------------------ setup
@@ -180,6 +181,8 @@ class HFRunner:
                 lg[:, v0:v0 + 16384] = F.linear(hc, wc, bc)
             if self.logit_softcap is not None:
                 lg = torch.tanh(lg / self.logit_softcap) * self.logit_softcap
+            if self.logits_scaling is not None:
+                lg = lg / self.logits_scaling
             if self.regime == "fp32":
                 lg = lg.double()
             lps.extend(torch.log_softmax(lg, dim=-1).gather(1, tgt[r0:r0 + 128])[:, 0].tolist())

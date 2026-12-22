@@ -34,6 +34,18 @@ GROUPS = {
 }
 
 
+# second study (results/2026-12-22_support): only FLORES and NTREX; BOS as in the zoo study (Granite and Falcon3: none; others: config bos_token_id)
+SUPPORT = {
+    "granite": (None, f"{ZOO}/ids/flores32zoo_granite-3.3-8b", None),
+    "phi4mini": (199999, None, None),
+    "salamandra": (1, f"{ZOO}/ids/flores32zoo_salamandra-7b", None),
+    "falcon3": (None, f"{ZOO}/ids/flores32zoo_falcon3-7b", None),
+    "mistral": (1, None, None),
+    "meltemi": (1, None, None),
+    "krikri": (128000, None, None),
+}
+
+
 def git_show(spec):
     return subprocess.run(["git", "-C", str(ROOT), "show", spec], check=True, capture_output=True).stdout
 
@@ -55,7 +67,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tok", nargs="+", required=True, help="GROUP=path, or check:GROUP:NAME=path")
     ap.add_argument("--refs", required=True)
+    ap.add_argument("--set", choices=("bits", "support"), default="bits")
     a = ap.parse_args()
+    groups, OUT = (GROUPS, globals()["OUT"]) if a.set == "bits" else (SUPPORT, ROOT / "results/2026-12-22_support/ids")
     refs = pathlib.Path(a.refs)
 
     m53 = json.loads((ROOT / "results/2026-11-24_agent2/H3/flores_windows_meta.json").read_text())
@@ -89,17 +103,17 @@ def main():
         for t, w in zip(texts["ntrex"][s], s1v["windows"], strict=True):
             assert sha(t.encode()) == w["langs"][s]["sha256"], (s, w["wid"])
 
-    meta = dict(source=dict(e13=E13, zoo=ZOO), words={c: {s: [len(t.split()) for t in ts] for s, ts in d.items()} for c, d in texts.items()}, groups={}, checks={})
+    meta = dict(source=dict(e13=E13, zoo=ZOO), words={c: {s: [len(t.split()) for t in ts] for s, ts in d.items()} for c, d in texts.items()}, groups={}, checks={}, chars={c: {s: [len(t) for t in ts] for s, ts in d.items()} for c, d in texts.items()})
     OUT.mkdir(parents=True, exist_ok=True)
     toks = dict(x.split("=", 1) for x in a.tok)
-    assert {k for k in toks if not k.startswith("check:")} == set(GROUPS), "every group needs a tokenizer"
+    assert {k for k in toks if not k.startswith("check:")} == set(groups), "every group needs a tokenizer"
     bodies = {}
-    for g, (bos, fstem, nstem) in GROUPS.items():
+    for g, (bos, fstem, nstem) in groups.items():
         raw = pathlib.Path(toks[g]).read_bytes()
         tok = Tokenizer.from_str(raw.decode("utf-8"))
         gm = meta["groups"][g] = dict(tokenizer_json_sha256=sha(raw), bos=bos, files={})
         for corpus, stem in (("flores", fstem), ("ntrex", nstem), ("flores48", None)):
-            for s in texts[corpus]:
+            for s in texts[corpus] if a.set == "bits" or corpus != "flores48" else ():
                 body, ok = build(tok, bos, texts[corpus][s])
                 assert ok == len(texts[corpus][s]), f"decode not exact: {g} {corpus} {s} {ok}"
                 if stem:
@@ -116,9 +130,10 @@ def main():
             _, g, name = k.split(":")
             raw = pathlib.Path(p).read_bytes()
             tok = Tokenizer.from_str(raw.decode("utf-8"))
-            for corpus in texts:
+            for corpus in texts if a.set == "bits" else ("flores", "ntrex"):
                 for s in texts[corpus]:
-                    assert build(tok, GROUPS[g][0], texts[corpus][s])[0] == bodies[g, corpus, s], (name, corpus, s)
+                    want = bodies[g, corpus, s] if g in groups else (ROOT / f"results/2026-12-22_bits/ids/{corpus}_{g}_{s}.ids").read_bytes()
+                    assert build(tok, {**GROUPS, **SUPPORT}[g][0], texts[corpus][s])[0] == want, (name, corpus, s)
             meta["checks"][name] = dict(group=g, tokenizer_json_sha256=sha(raw), same_ids_all_files=True)
     (OUT.parent / "ids_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     for g, gm in meta["groups"].items():

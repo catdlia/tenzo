@@ -18,6 +18,9 @@ ARCH = {
     "olmo2": (tf.Olmo2Config, tf.Olmo2ForCausalLM, dict(num_attention_heads=2, num_key_value_heads=2)),
     "gemma2": (tf.Gemma2Config, tf.Gemma2ForCausalLM, dict(head_dim=64, query_pre_attn_scalar=16, attn_logit_softcapping=2.0, final_logit_softcapping=3.0, sliding_window=64)),
     "gemma3": (tf.Gemma3TextConfig, tf.Gemma3ForCausalLM, dict(head_dim=64, query_pre_attn_scalar=16, sliding_window=64)),
+    "granite": (tf.GraniteConfig, tf.GraniteForCausalLM, dict(num_attention_heads=2, num_key_value_heads=2, logits_scaling=8.0, embedding_multiplier=12.0, residual_multiplier=0.22, attention_multiplier=0.015625)),
+    "phi3": (tf.Phi3Config, tf.Phi3ForCausalLM, dict(num_attention_heads=2, num_key_value_heads=2, pad_token_id=0, partial_rotary_factor=0.75)),
+    "mistral": (tf.MistralConfig, tf.MistralForCausalLM, dict(num_attention_heads=2, num_key_value_heads=2, sliding_window=64)),
     "smollm3": (tf.SmolLM3Config, tf.SmolLM3ForCausalLM, dict(num_attention_heads=2, pad_token_id=0)),
 }
 

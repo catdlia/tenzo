@@ -57,12 +57,29 @@ MODELS = {
     "qwen3-14b": ("Qwen/Qwen3-14B-Base", "0b0bd3732e2c374d483664439ea334928b65f304", "qwen_nobos", "Qwen3", 1),
     "qwen2.5-0.5b": ("Qwen/Qwen2.5-0.5B", "060db6499f32faf8b98477b0a26969ef7d8b9987", "qwen", "Qwen2.5", 0),
     "qwen2.5-1.5b": ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323", "qwen", "Qwen2.5", 0),
+    # second study: results/2026-12-22_support/PLAN.md (pool 0: never in B1-B7)
+    "granite-3.3-2b": ("ibm-granite/granite-3.3-2b-base", "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d", "granite", "Granite", 0),
+    "llama-3.2-1b": ("unsloth/Llama-3.2-1B", "9535bd9b1d1dea6acafbdc4813b728796aeb28da", "llama3", "Llama-3", 0),
+    "phi-4-mini": ("microsoft/Phi-4-mini-instruct", "cfbefacb99257ffa30c83adab238a50856ac3083", "phi4mini", "Phi", 0),
+    "salamandra-2b": ("BSC-LT/salamandra-2b", "f3a6092c93948fea08ab618388d7b78c40ad63df", "salamandra", "Salamandra", 0),
+    "falcon3-3b": ("tiiuae/Falcon3-3B-Base", "092c29e3114ff551bd06b93b85424cdb525d227c", "falcon3", "Falcon3", 0),
+    "gemma-3-4b-it": ("unsloth/gemma-3-4b-it", "bf46152c47f5dd20b896357cb51abc4c03b8ee8c", "gemma3", "Gemma-3", 0),
+    "mamaylm-4b": ("INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0", "d412311be458242624cf1206c0679fa2fd0defdb", "gemma3", "Gemma-3", 0),
+    "gemma-2-2b-it": ("unsloth/gemma-2-2b-it", "457f2e15bf550c227ce6ad86e2ec108d3e42c106", "gemma2", "Gemma-2", 0),
+    "bggpt-2.6b": ("INSAIT-Institute/BgGPT-Gemma-2-2.6B-IT-v1.0", "ce5ffcc870170903a38c7819506b4c72725ad39c", "gemma2", "Gemma-2", 0),
+    "granite-3.3-8b": ("ibm-granite/granite-3.3-8b-base", "cfb7adb44a974653cbb2ff883653971c54dba578", "granite", "Granite", 0),
+    "krikri-8b": ("ilsp/Llama-Krikri-8B-Base", "0383614fccad6679644b03319b3841d927a0db3f", "krikri", "Llama-3", 0),
+    "pllum-8b": ("CYFRAGOVPL/Llama-PLLuM-8B-base", "5f6d2690f0011813f7b5ac445057dac0fb13fcfc", "llama3", "Llama-3", 0),
+    "mistral-7b": ("mistralai/Mistral-7B-v0.1", "27d67f1b5f57dc0953326b2601d68371d40ea8da", "mistral", "Mistral", 0),
+    "bielik-7b": ("speakleash/Bielik-7B-v0.1", "ac6440afc74b8184953716e909563efd987607c8", "mistral", "Mistral", 0),
+    "leolm-7b": ("LeoLM/leo-mistral-hessianai-7b", "1912201933c0def04742efb5760ddc490474a503", "mistral", "Mistral", 0),
+    "meltemi-7b": ("ilsp/Meltemi-7B-v1.5", "5995431a43ac3a9ddbeed156167505032eaa52bc", "meltemi", "Mistral", 0),
     # architecture checks only (gate G7), never in a result
     "gemma-2-2b": ("unsloth/gemma-2-2b", "25319945f7fd83b8b903e12081777b7eef2ba993", "gemma2", "check", 0),
     "gemma-3-1b-pt": ("unsloth/gemma-3-1b-pt", "34a98bf3eaecc08c699516f625eb5e56e4c5d99d", "gemma3", "check", 0),
     "qwen3-0.6b": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", "qwen_nobos", "check", 0),
 }
-NORM_ROPE = ("llama", "smollm3")  # architectures whose llama.cpp cache has the permuted channel order (LlamaModel converter)
+NORM_ROPE = ("llama", "smollm3", "granite", "mistral")  # architectures whose llama.cpp cache has the permuted channel order (LlamaModel converter)
 
 
 # ---------------------------------------------------------------- delta (shared with bits_analyze.py)
@@ -174,7 +191,8 @@ class Meter:
             z[:, v0:v0 + 32768] = torch.nn.functional.linear(h, w[v0:v0 + 32768].float(), b)
         if r.logit_softcap is not None:
             z = torch.tanh(z / r.logit_softcap) * r.logit_softcap
-        return z.double()
+        scale = getattr(r.config.get_text_config(), "logits_scaling", None)   # Granite
+        return z.double() if scale is None else z.double() / scale
 
     def window(self, seq, rows, hook):
         """dict of arrays: ROW_KEYS [len(rows) - 1, n - 1], FP_KEYS [n - 1]; position i predicts token i + 1. Row 0 is fp."""
@@ -228,8 +246,10 @@ class Meter:
 
 def read_ids(corpus, group, lang, limit):
     p = IDS / f"{corpus}_{group}_{lang}.ids"
+    if not p.exists():
+        p = IDS.parents[1] / "2026-12-22_support/ids" / p.name
     raw = p.read_bytes()
-    meta = json.loads((IDS.parent / "ids_meta.json").read_text())["groups"][group]
+    meta = json.loads((p.parents[1] / "ids_meta.json").read_text())["groups"][group]
     assert hashlib.sha256(raw).hexdigest() == meta["files"][p.name]["sha256"], p.name
     seqs = [list(map(int, x.split())) for x in raw.decode().splitlines()]
     off = 0 if meta["bos"] is None else 1
@@ -311,6 +331,7 @@ def main():
     ap.add_argument("--max-windows", type=int, default=0)
     ap.add_argument("--eager-windows", type=int, default=2, help="windows per language compared with HF eager (gate G6)")
     ap.add_argument("--rot-seed", type=int, default=0, help="replicate with another rotation (amendment B-A1)")
+    ap.add_argument("--no-lstar", action="store_true", help="NTREX on the grid of --levels and --extra, no L* (second study)")
     ap.add_argument("--perturb", type=int, default=0, help="replicate: seed of a relative 1e-7 noise on the input embeddings (amendment B-A1)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -367,7 +388,7 @@ def main():
     if "flores" in stages:
         for lang in langs:
             do("flores", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
-    if "ntrex" in stages and a.rot_seed:            # replicates: no L*, the grid of --levels
+    if "ntrex" in stages and (a.rot_seed or a.no_lstar):            # replicates: no L*, the grid of --levels
         for lang in langs:
             do("ntrex", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
     elif "ntrex" in stages:
