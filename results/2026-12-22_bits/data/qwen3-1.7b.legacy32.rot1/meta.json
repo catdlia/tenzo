@@ -1,0 +1,119 @@
+{
+ "model": "qwen3-1.7b",
+ "family": "Qwen3",
+ "pool": 1,
+ "repo": "Qwen/Qwen3-1.7B-Base",
+ "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+ "ids_group": "qwen_nobos",
+ "runs": {
+  "flores_eng": {
+   "seconds": 71.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "af6d653e824d6dcd517ddd8943353df64756b63b1362dcb11e3b5837a1ca917b",
+   "peak_gb": 4.71,
+   "device": "Tesla T4"
+  },
+  "flores_ukr": {
+   "seconds": 183.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "7d189d6702b77514f08640f2f7e17935b017b944c3bc551ec440bcffbee22113",
+   "peak_gb": 4.73,
+   "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 80.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "b6bbcd222ba1e04be27c203b4296d8a84a04cf39869a0f461fb8e92b9733538d",
+   "peak_gb": 4.73,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 210.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "4800a7f745a3f57979d5f113bee46bd54ad1564754ad745595887ad3a3a1bf21",
+   "peak_gb": 4.81,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+  "model_type": "qwen3",
+  "layers": 28,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "qwen3-1.7b",
+  "langs": "eng,ukr",
+  "stage": "flores,ntrex",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 1,
+  "perturb": 0
+ }
+}

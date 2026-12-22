@@ -1,0 +1,24 @@
+{
+ "slug": "tenzo-bits-gpu4",
+ "timeout_s": 10800,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2"
+   ],
+   [
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores48",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage ntrex --langs pol,ces"
+   ]
+  ]
+ }
+}

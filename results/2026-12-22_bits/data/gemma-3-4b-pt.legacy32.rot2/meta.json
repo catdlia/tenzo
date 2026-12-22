@@ -1,0 +1,155 @@
+{
+ "model": "gemma-3-4b-pt",
+ "family": "Gemma-3",
+ "pool": 1,
+ "repo": "unsloth/gemma-3-4b-pt",
+ "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+ "ids_group": "gemma3",
+ "runs": {
+  "flores_eng": {
+   "seconds": 153.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "9553e7a2fee3785f64d9fb19eae6f42108f3169fc93e4fe0e05f6887b1facb6a",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  },
+  "flores_ukr": {
+   "seconds": 261.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "93accf981e00d642b316f45f070b8ed9bedc395c86493fe4d4f08b93996ed463",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 175.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "cbd4e34aae86aab9783b3ea0042e9d3d67d1a5dcd9b2142be1b7772f5db7a7ae",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 294.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "0b9d82bb159d15f3bf70936c9ea087960a29eb019b84757968b19ccbc34d4c75",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  },
+  "flores48_eng": {
+   "seconds": 340.1,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "73deb8bab436b398efae99f3070bc152d818353faa4bbfbd9dc60d0c32b5c165",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  },
+  "flores48_ukr": {
+   "seconds": 530.0,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "932693b97749e44791d3585c899a47bf12f8a6b227d06b37eb47a58fe157bd8e",
+   "peak_gb": 11.29,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "unsloth/gemma-3-4b-pt",
+  "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+  "model_type": "gemma3",
+  "layers": 34,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "gemma-3-4b-pt",
+  "langs": "eng,ukr",
+  "stage": "flores,ntrex,flores48",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 2,
+  "perturb": 0
+ }
+}

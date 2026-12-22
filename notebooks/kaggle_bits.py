@@ -47,7 +47,14 @@ def lane(i, jobs):
         env = dict(os.environ, HF_HOME=f"/tmp/hf{i}", PYTHONPATH=f"{SRC}/python", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
         if gpus:
             env["CUDA_VISIBLE_DEVICES"] = str(i)
-        cmd = [sys.executable, f"{SRC}/scripts/bits_measure.py", *args.split(), "--out", f"{OUT}/bits"]
+        argv = args.split()
+        if "--model-dir" in argv:  # the mount point of a dataset differs between Kaggle sessions: look the slug up
+            j = argv.index("--model-dir") + 1
+            slug = argv[j].rstrip("/").split("/")[-1]
+            hits = sorted(glob.glob(f"/kaggle/input/**/{slug}/**/config.json", recursive=True))
+            say("model dir", argv[j], "->", hits)
+            argv[j] = os.path.dirname(hits[0]) if hits else argv[j]
+        cmd = [sys.executable, f"{SRC}/scripts/bits_measure.py", *argv, "--out", f"{OUT}/bits"]
         say("lane", i, "+", args)
         t = time.time()
         log = f"{OUT}/log_{i}_{model}.txt"

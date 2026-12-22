@@ -1,0 +1,119 @@
+{
+ "model": "smollm3-3b",
+ "family": "SmolLM3",
+ "pool": 1,
+ "repo": "HuggingFaceTB/SmolLM3-3B-Base",
+ "revision": "d78a42f79198603e614095753484a04c10c2b940",
+ "ids_group": "smollm3",
+ "runs": {
+  "flores_eng": {
+   "seconds": 105.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "a6a02f8465e7bdde05e7a3508b65b97aa1304bd320c3cc3fcd12000ce3c192e4",
+   "peak_gb": 7.22,
+   "device": "Tesla T4"
+  },
+  "flores_ukr": {
+   "seconds": 188.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "c8b7a81e9b5a389a25c1e4d363b510eadf78f6cd16849a5e1fc8b2062f3b00be",
+   "peak_gb": 7.23,
+   "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 124.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "3870c7096874b4724efe01c864a4b1cd01e66aea9171ad320acb938d46240bde",
+   "peak_gb": 7.23,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 215.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "159f68a31423d642c39d6a40922e2c9e0a3f6f7b01ce308f9259eb9b1a73ac05",
+   "peak_gb": 7.34,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "HuggingFaceTB/SmolLM3-3B-Base",
+  "revision": "d78a42f79198603e614095753484a04c10c2b940",
+  "model_type": "smollm3",
+  "layers": 36,
+  "heads": 16,
+  "kv_heads": 4,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "smollm3-3b",
+  "langs": "eng,ukr",
+  "stage": "flores,ntrex",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 2,
+  "perturb": 0
+ }
+}

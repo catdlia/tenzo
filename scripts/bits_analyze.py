@@ -115,7 +115,6 @@ class Model:
         for r in csv.DictReader(open(d / "bins.csv")):
             a = self.bins.setdefault((r["corpus"], r["variant"], r["lang"], r["scheme"]), np.zeros((2, NW, 10)))
             a[:, int(r["window"]), int(r["bin"])] = float(r["n"]), float(r["kl"])
-        self._average_rotations(d)
         self.star = json.loads((d / "lstar.json").read_text()) if (d / "lstar.json").exists() else {}
         self.levels = sorted(int(k[4][1:]) for k in self.S if k[:3] == ("flores", "a", "eng") and k[4][0] == "u")
         self.noise256 = False
@@ -124,6 +123,7 @@ class Model:
             for r in csv.DictReader(open(d / "tokens_summary.csv")):
                 if r["p2_mean"]:
                     self.p2[r["corpus"], r["lang"]] = float(r["p2_mean"])
+        self._average_rotations(d)
 
     def _average_rotations(self, d):
         """Amendment B-A1: levels measured with several rotations get the mean of their window sums (languages that have every replicate only)."""
@@ -594,21 +594,41 @@ def synth(root, deltas, rng, cache_noise=0.0, entropy_only=False):
     return fams
 
 
+def synth_rotations(raw, factors=(1.3, 0.8, 0.9)):
+    """Every rotation has its own wrong UK level (factors with mean 1): only the average over rotations restores the true delta."""
+    for p in sorted(raw.iterdir()):
+        for r, f in reversed(list(enumerate(factors))):          # rotation 0 last: it is the source of the copies
+            q = p if r == 0 else p.with_name(f"{p.name}.rot{r}")
+            q.mkdir(exist_ok=True)
+            for c in ("flores", "ntrex"):
+                for lang in ("eng", "ukr"):
+                    z = dict(np.load(p / f"{c}_{lang}.npz"))
+                    keep = [i for i, x in enumerate(z["schemes"]) if r == 0 or x in ("fp", "u8", "u11", "u16", "u23", "u32", "noq")]
+                    for k in ("kl", "dh_rel", "ek", "ev", "var", "top1", "lp"):
+                        z[k] = z[k][keep] * (f if k == "kl" and lang == "ukr" else 1)
+                    z["schemes"] = z["schemes"][keep]
+                    np.savez(q / f"{c}_{lang}.npz", **z)
+            (q / "meta.json").write_text((p / "meta.json").read_text())
+
+
 def selftest():
     rng = np.random.default_rng(7)
     words = dict(flores=dict(eng=[150] * NW, ukr=[130] * NW))
     F = ["A", "B", "C", "D", "E", "F"]
     cases = {"delta 0.40": (dict((f"m{i}", (F[i % 6], 0.40 + 0.1 * (-1) ** i)) for i in range(9)), {}), "delta 0": (dict((f"m{i}", (F[i % 6], 0.0)) for i in range(9)), {}),
+             "delta 0.40, three rotations": (dict((f"m{i}", (F[i % 6], 0.40)) for i in range(9)), {}),
              "delta 0.40 through entropy only": (dict((f"m{i}", (F[i % 6], 0.40)) for i in range(9)), dict(entropy_only=True))}
     worst = 0.0
     for tag, (deltas, kw) in cases.items():
         with tempfile.TemporaryDirectory() as t:
             t = pathlib.Path(t)
             true = synth(t / "raw", deltas, rng, **kw)
-            ms = []
+            if "rotations" in tag:
+                synth_rotations(t / "raw")
             for p in sorted((t / "raw").iterdir()):
                 reduce_model(p, t / "data" / p.name)
-                ms.append(Model(t / "data" / p.name))
+            ms = [Model(p) for p in sorted((t / "data").iterdir()) if ".rot" not in p.name]
+            assert all(m.n_rot == (3 if "rotations" in tag else 1) for m in ms)
             print("==", tag)
             V = analyze(ms, t, words)
             got = {r["model"]: float(r["delta"]) for r in csv.DictReader(open(t / "delta.csv")) if (r["corpus"], r["variant"], r["target_L"]) == ("flores", "a", "16")}
@@ -617,7 +637,7 @@ def selftest():
             print("   true mean %.3f, pool %.3f [%.3f, %.3f]; per model mean error %+.4f, sd %.4f" % (np.mean(list(true.values())), b["point"], b["lo"], b["hi"], err.mean(), err.std()),
                   "| residual share", {k: round(x, 2) for k, x in V["B5"]["flores"]["a"]["residual_share"].items()})
             worst = max(worst, abs(b["point"] - np.mean([np.mean([true[k] for k in true if deltas[k][0] == f]) for f in F])))
-            if tag == "delta 0.40":
+            if tag.startswith("delta 0.40") and "entropy" not in tag:
                 assert "підтверджено" in b["verdict"] and V["B5"]["flores"]["a"]["bins"] == "лишається"
             elif tag == "delta 0":
                 assert "спростовано" in b["verdict"]

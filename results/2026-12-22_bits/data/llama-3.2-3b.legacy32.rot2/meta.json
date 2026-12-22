@@ -1,0 +1,155 @@
+{
+ "model": "llama-3.2-3b",
+ "family": "Llama-3",
+ "pool": 1,
+ "repo": "unsloth/Llama-3.2-3B",
+ "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+ "ids_group": "llama3",
+ "runs": {
+  "flores_eng": {
+   "seconds": 120.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "fecef9369cce9f9a0cb765e3be2fa5bf3d4033ec7614ee037d8799d3baa21809",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  },
+  "flores_ukr": {
+   "seconds": 209.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "2c7798a68e66bd8deef0c757c8fe171be73346a980ef4ce8bab5c8e227c74c45",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 144.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "44e20187e83983bceb690a5f0e9f208f32192cad87ef2930365cf231466f87d5",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 238.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "72f9c8c5fe230dffc292986b73f367d0b5969faca1f67a90b3f50c56ba01c33f",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  },
+  "flores48_eng": {
+   "seconds": 256.4,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "5bac141d3b83336a3a537219c76f02e20b8763873c950e19aec82ac64dbfc834",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  },
+  "flores48_ukr": {
+   "seconds": 413.7,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "c96ecc7c8239b756e55b109994de9236fdb648cc2c4e08a989797e1ebaebb42d",
+   "peak_gb": 8.0,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "unsloth/Llama-3.2-3B",
+  "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+  "model_type": "llama",
+  "layers": 28,
+  "heads": 24,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "llama-3.2-3b",
+  "langs": "eng,ukr",
+  "stage": "flores,ntrex,flores48",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 2,
+  "perturb": 0
+ }
+}
