@@ -1,0 +1,7 @@
+eng u8: new 0.08066 bit, committed 0.06737 bit, |diff| 0.01329, n 6165 vs 6165 OK
+eng u16: new 0.01615 bit, committed 0.01784 bit, |diff| 0.00169, n 6165 vs 6165 OK
+eng u32: new 0.00368 bit, committed 0.00130 bit, |diff| 0.00238, n 6165 vs 6165 OK
+ukr u8: new 0.12468 bit, committed 0.10650 bit, |diff| 0.01818, n 10868 vs 10868 OK
+ukr u16: new 0.02414 bit, committed 0.01558 bit, |diff| 0.00856, n 10868 vs 10868 OK
+ukr u32: new 0.00553 bit, committed 0.00560 bit, |diff| 0.00007, n 10868 vs 10868 OK
+COMPAT PASS

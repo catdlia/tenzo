@@ -1,0 +1,17 @@
+#!/bin/bash
+# fix on tenzo-l4: environment, compatibility check, then every open model; restartable, finished files are skipped
+set -u; cd ~/fix; export PYTHONPATH=$HOME/fix/tenzo/python HF_HOME=$HOME/fix/hf PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+P=~/fix/venv/bin/python; O=~/fix/out; mkdir -p $O logs
+say(){ echo "$(date -u +%F_%T) $*" | tee -a queue.log; }
+if [ ! -f compat.pass ]; then
+  say compat start
+  $P tenzo/scripts/bits_measure.py --model llama-3.2-3b --langs eng,ukr --stage ntrex --no-lstar --levels 8,16,32 --extra noq --rows 5 --out ~/fix/compat > logs/compat_run.txt 2>&1; say compat run exit $?
+  COMPAT_DIR=~/fix/compat $P compat_check.py > compat.txt 2>&1 && touch compat.pass; say "$(tail -1 compat.txt)"
+  [ -f compat.pass ] || exit 1
+fi
+for mode in stop fallback; do for m in qwen3-1.7b llama-3.2-1b salamandra-2b gemma-2-2b-it granite-3.3-2b; do
+  grep -q '"done": true' $O/$m/status.json 2>/dev/null && continue
+  say $m $mode start
+  $P tenzo/scripts/kv_alloc_run.py --model $m --on-g2-fail $mode --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m $mode exit $?
+done; done
+say QUEUE DONE

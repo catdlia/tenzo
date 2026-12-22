@@ -224,7 +224,10 @@ def main():
                 w.writerows([a.corpus, lang, name, wi, kl.shape[1], f"{kl[i].sum():.10g}", m, f"{kl[i, :m].sum():.10g}"] for name, i in zip(tables, index))
                 if wi == lo:
                     log(lang, len(unique), "rows, first window", round(time.time() - t1, 1), "s")
-        bm.atomic(path, lambda f: f.write(buf.getvalue().encode()))
+        if not path.exists():             # a helper on another card may have finished it meanwhile
+            tmp = path.with_name(f"{path.name}.{os.getpid()}")
+            tmp.write_text(buf.getvalue())
+            tmp.rename(path)
         gb = round(torch.cuda.max_memory_allocated() / 1e9, 2) if a.device == "cuda" else None
         log("done", path.name, round(time.time() - t1), "s, peak GB", gb)
     log("ALL DONE")

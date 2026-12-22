@@ -8,6 +8,7 @@ OUT/<model>/status.json says where it stopped. Exit: 0 done, 1 error or failed G
 """
 import argparse
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -25,6 +26,7 @@ def main():
     ap.add_argument("--rows", type=int, default=16)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--on-g2-fail", choices=("stop", "fallback"), default="stop")
+    ap.add_argument("--helper", action="store_true", help="second card: the same files from the last language backwards, status.json is left to the main process")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     d = pathlib.Path(a.out) / a.model
@@ -32,6 +34,8 @@ def main():
     status = json.loads((d / "status.json").read_text()) if (d / "status.json").exists() else {}
 
     def note(**kw):
+        if a.helper:
+            return
         status.update(kw)
         (d / "status.json").write_text(json.dumps(status, indent=1, default=float) + "\n")
 
@@ -44,6 +48,18 @@ def main():
             note(stopped=step)
             sys.exit(3 if rc == 3 else 1)
 
+    if a.helper:
+        back = ",".join(reversed(P.LANGS))
+        measure("sens", "sens", "--langs", back)
+        while not (d / "plans.json").exists():
+            state = json.loads((d / "status.json").read_text()) if (d / "status.json").exists() else {}
+            if "stopped" in state or time.time() > float(os.environ.get("KV_DEADLINE", "inf")):
+                sys.exit(3)
+            time.sleep(10)
+        f = str(d / "plans.json")
+        measure("test", "plans", "--plans", f, "--tag", "test", "--corpus", "flores", "--windows", "0:32", "--langs", back)
+        measure("test", "plans", "--plans", f, "--tag", "test", "--windows", "16:32", "--langs", back)
+        return
     status.pop("stopped", None)
     if not (d / f"gate_{a.device}.json").exists() or status.get("gate", {}).get("exit"):
         measure("gate", "gate", "--langs", "eng,ukr")
@@ -70,7 +86,8 @@ def main():
         sens, eq = ({x: P.load(d / f"{tag}_ntrex_{x}.csv", e, level) for x in P.LANGS} for e in (False, True))
         for x, group in P.build(sens, eq, (b,)).items():
             plans[x].update(group)
-    (d / "plans.json").write_text(json.dumps(plans) + "\n")
+    (d / "plans.tmp").write_text(json.dumps(plans) + "\n")
+    (d / "plans.tmp").rename(d / "plans.json")
     f = str(d / "plans.json")
     measure("cal", "plans", "--plans", f, "--tag", "cal", "--windows", "0:16", "--scheme-filter", "uni@3,uni@4")
     measure("test_ntrex", "plans", "--plans", f, "--tag", "test", "--windows", "16:32")
