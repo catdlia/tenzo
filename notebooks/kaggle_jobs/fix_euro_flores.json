@@ -1,0 +1,19 @@
+{
+ "slug": "tenzo-fix-euro-flores",
+ "timeout_s": 42000,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "script": "kv_alloc_measure.py",
+  "work_s": 40000,
+  "lanes": [
+   [
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/first.json --tag first --corpus flores --windows 0:32 --langs eng,ukr,pol,ces,bul"
+   ]
+  ]
+ }
+}
