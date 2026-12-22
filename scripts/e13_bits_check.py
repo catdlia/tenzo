@@ -354,6 +354,11 @@ def load_bits_data(ref="origin/claude/2026-12-22-bits", prefix="results/2026-12-
         model = meta.get("model") or d.rsplit("/", 1)[-1].split(".")[0]
         if meta.get("pool", 1) != 1:
             continue
+        rot_seed = meta.get("args", {}).get("rot_seed") or 0
+        try:
+            rot_seed = int(rot_seed)
+        except (TypeError, ValueError):
+            rot_seed = 0
         rows = []
         wtext = _git_text(ref, d + "/windows.csv")
         with __import__("io").StringIO(wtext) as f:
@@ -363,8 +368,11 @@ def load_bits_data(ref="origin/claude/2026-12-22-bits", prefix="results/2026-12-
                     "partner": r.get("partner", ""), "scheme": r["scheme"],
                     "window": int(r["window"]), "n": int(r["n"]), "kl": float(r["kl"]),
                 })
-        models[model] = {"family": meta.get("family", "unknown"), "rows": rows, "dir": d,
-                         "windows_sha256": hashlib.sha256(wtext.encode()).hexdigest()}
+        entry = models.setdefault(model, {"family": meta.get("family", "unknown"), "rots": {}, "dirs": {},
+                                          "windows_sha256": {}})
+        entry["rots"][rot_seed] = rows
+        entry["dirs"][rot_seed] = d
+        entry["windows_sha256"][rot_seed] = hashlib.sha256(wtext.encode()).hexdigest()
     return models
 
 
@@ -478,56 +486,212 @@ def _family_pool_stats(model_point, model_boot, families, B=BITS_BOOT, seed=BITS
             "family_points": fam_point, "pool_boot": pool_boot, "F": F, "fams": fams}
 
 
+BITS_GRID_ROT = [8, 11, 16, 23, 32]
+
+
+def get_curve(models_entry, model, corpus, variant, lang, target_lang, target_L, force_rot0=False):
+    """Single-rotation or B-A1/B-A2 rotation-averaged curve from data only.
+
+    For EN/UK targets L=16/8 on corpora where rotations 1,2 exist, KL sums per window are averaged
+    across available rotations on the common scheme grid (B-A1), excluding schemes absent in any
+    used rotation (e.g. u11 missing on NTREX rot0 for gpu1 models, B-A2). Target L=4 and other
+    languages stay on rotation 0; B3 always uses rotation 0 (B-A2 item 6).
+    """
+    rots = models_entry["rots"]
+    use_multi = (not force_rot0) and lang in ("eng", "ukr") and target_lang in ("eng", "ukr") and \
+                target_L in (16, 8) and corpus in ("flores", "ntrex", "flores48") and len(rots) > 1
+    if not use_multi:
+        rows = rots.get(0)
+        if rows is None:
+            return None, []
+        allowed = GRID_L if corpus == "flores" else BITS_GRID_ROT
+        c = curve_matrices(rows, corpus, variant, lang, target_lang, allowed_Ls=allowed)
+        return c, ([0] if c is not None else [])
+    curves = {}
+    for r, rows in sorted(rots.items()):
+        c = curve_matrices(rows, corpus, variant, lang, target_lang, allowed_Ls=BITS_GRID_ROT)
+        if c is not None:
+            curves[r] = c
+    if not curves:
+        return None, []
+    if len(curves) == 1:
+        r = next(iter(curves))
+        return {**curves[r], "rotations_used": [r]}, [r]
+    # rotation 0 retains extra grid nodes (e.g. FLORES u3..u6, u64, u256) used for extrapolation;
+    # values on Ls common to all rotations are the B-A1 average of window KL sums across rotations.
+    base_rot = 0 if 0 in curves else min(curves)
+    allowed_full = GRID_L if corpus == "flores" else BITS_GRID_ROT
+    base = curve_matrices(rots[base_rot], corpus, variant, lang, target_lang, allowed_Ls=allowed_full)
+    if base is None:
+        base = curves[base_rot]
+    wins = set(base["wins"])
+    common_Ls = set(base["Ls"])
+    for c in curves.values():
+        wins &= set(c["wins"])
+        common_Ls &= set(c["Ls"])
+    wins, common_Ls = sorted(wins), sorted(common_Ls)
+    if not wins or not common_Ls:
+        return None, sorted(curves)
+    ns0 = base["n_w"][[base["wins"].index(w) for w in wins]]
+    ks, ns = [], []
+    for r in sorted(curves):
+        c = curves[r]
+        wi = [c["wins"].index(w) for w in wins]
+        li = [c["Ls"].index(L) for L in common_Ls]
+        ks.append(c["kl_w"][np.ix_(li, wi)])
+        ns.append(c["n_w"][wi])
+    for nn in ns[1:]:
+        if not np.array_equal(nn, ns0):
+            raise ValueError(f"n differs across rotations: {corpus} {variant} {lang}")
+    # assemble rows for every base L (common Ls averaged across rotations; other base Ls from rot 0)
+    kl_rows, Ls_out = [], []
+    for L in base["Ls"]:
+        if L in common_Ls:
+            j = common_Ls.index(L)
+            kl_rows.append(np.mean([k[j] for k in ks], axis=0))
+        else:
+            kl_rows.append(base["kl_w"][base["Ls"].index(L)][[base["wins"].index(w) for w in wins]])
+        Ls_out.append(L)
+    kl = np.array(kl_rows, dtype=np.float64)
+    nw = ns0
+    return {"Ls": Ls_out, "kl_w": kl, "n_w": nw, "wins": wins,
+            "point": {L: float(kl[i].sum() / nw.sum()) for i, L in enumerate(Ls_out)},
+            "rotations_used": sorted(curves)}, sorted(curves)
+
+
+def _scheme_curve(rows, corpus, variant, lang, scheme_prefix):
+    sel = [r for r in rows if r["corpus"] == corpus and r["variant"] == variant and r["lang"] == lang
+           and r["partner"] == "" and str(r["scheme"]).startswith(scheme_prefix)]
+    if not sel:
+        return None
+    wins = sorted({r["window"] for r in sel})
+    by = {r["window"]: (r["kl"], r["n"]) for r in sel}
+    kl_w = np.array([[by[w][0] for w in wins]], dtype=np.float64)
+    n_w = np.array([by[w][1] for w in wins], dtype=np.float64)
+    return {"Ls": [1], "kl_w": kl_w, "n_w": n_w, "wins": wins,
+            "point": {1: float(kl_w[0].sum() / n_w.sum())}}
+
+
+def _ratio_boot(c_en, c_lang, L, idx_windows):
+    ben = boot_kl_curve(c_en, idx_windows)
+    bl = boot_kl_curve(c_lang, idx_windows)
+    ie, il = c_en["Ls"].index(L), c_lang["Ls"].index(L)
+    return bl[il] / ben[ie]
+
+
+def compute_metric_32_vs_48_kl(models, idx_windows, point_delta):
+    """KL-only independent check of B-A2 item 7 (32 vs 48 FLORES windows); engine dNLL rows are not in windows.csv."""
+    out = {}
+    for m in sorted(models):
+        # require FLORES48 and q4_0 rows on rotation 0
+        c_e48, _ = get_curve(models[m], m, "flores48", "a", "eng", "ukr", 16)
+        c_u48, _ = get_curve(models[m], m, "flores48", "a", "ukr", "ukr", 16)
+        if c_e48 is None or c_u48 is None:
+            continue
+        rows0 = models[m]["rots"][0]
+        q_e32 = _scheme_curve(rows0, "flores", "a", "eng", "ggml:q4_0")
+        q_u32 = _scheme_curve(rows0, "flores", "a", "ukr", "ggml:q4_0")
+        q_e48 = _scheme_curve(rows0, "flores48", "a", "eng", "ggml:q4_0")
+        q_u48 = _scheme_curve(rows0, "flores48", "a", "ukr", "ggml:q4_0")
+        if None in (q_e32, q_u32, q_e48, q_u48):
+            continue
+        c_e32, _ = get_curve(models[m], m, "flores", "a", "eng", "ukr", 16)
+        c_u32, _ = get_curve(models[m], m, "flores", "a", "ukr", "ukr", 16)
+        rec = {}
+        for tag, ce, cu, e40 in (("u16_flores", c_e32, c_u32, False), ("u16_flores48", c_e48, c_u48, False),
+                                 ("q4_0_flores", q_e32, q_u32, True), ("q4_0_flores48", q_e48, q_u48, True)):
+            corpus_key = "flores48" if tag.endswith("flores48") else "flores"
+            L = 1 if e40 else 16
+            pt = cu["point"][L] / ce["point"][L]
+            if e40:
+                # same windows: build index from the 32/48 window count
+                W = len(ce["wins"])
+                idx = idx_windows["flores"] if W == 32 else idx_windows["flores48"]
+            else:
+                idx = idx_windows["flores"] if tag.endswith("_flores") else idx_windows["flores48"]
+            rb = _ratio_boot(ce, cu, L, idx)
+            rec[tag] = {"kl_ratio": {"point": float(pt), "lo": float(np.percentile(rb, 2.5)),
+                                      "hi": float(np.percentile(rb, 97.5))}}
+        for tag, prefix in (("u16", "u16"), ("q4_0", "q4_0")):
+            rp = rec[f"{prefix}_flores"]["kl_ratio"]["point"]
+            r48 = rec[f"{prefix}_flores48"]["kl_ratio"]["point"]
+            if prefix == "u16":
+                ce32, cu32, ce48, cu48 = c_e32, c_u32, c_e48, c_u48
+                L = 16
+            else:
+                ce32, cu32, ce48, cu48 = q_e32, q_u32, q_e48, q_u48
+                L = 1
+            rb32 = _ratio_boot(ce32, cu32, L, idx_windows["flores"])
+            rb48 = _ratio_boot(ce48, cu48, L, idx_windows["flores48"])
+            db = np.log(rb32) - np.log(rb48)
+            rec[f"{prefix}_ln_kl_ratio_32_minus_48"] = {
+                "point": float(math.log(rp) - math.log(r48)),
+                "lo": float(np.percentile(db, 2.5)), "hi": float(np.percentile(db, 97.5))}
+        for corpus in ("flores", "flores48"):
+            pd = point_delta.get((m, corpus, "a", "ukr", 16))
+            if pd and pd.get("delta") is not None:
+                rec[f"delta16_{corpus}"] = {"point": pd["delta"]}
+        out[m] = rec
+    return {"note": "KL-only independent check of B-A2 item 7; rel_eng/rel_ukr/rel_gap require engine dNLL rows not in "
+                   "windows.csv, so those and the agree/verdict flags were not independently recomputed",
+            "models": out}
+
+
 def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEED):
     models = load_bits_data(ref)
     model_names = sorted(models)
     families = {m: models[m]["family"] for m in model_names}
-    # 32 windows in both corpora; one sample per corpus shared across models/languages
+    # window index sample shared per corpus across all models/languages
     idx_windows = {}
-    for corpus in ("flores", "ntrex"):
-        # discover window count from first model
-        c0 = curve_matrices(models[model_names[0]]["rows"], corpus, "a", "eng", "ukr")
-        if c0 is None:
+    for corpus in ("flores", "ntrex", "flores48"):
+        W = None
+        for m in model_names:
+            c0, _ = get_curve(models[m], m, corpus, "a", "eng", "ukr", 16)
+            if c0 is not None:
+                W = len(c0["wins"])
+                break
+        if W is None:
             continue
-        W = len(c0["wins"])
         idx_windows[corpus] = np.random.default_rng(seed).integers(0, W, size=(B, W))
 
     point_delta = {}
     boot_delta = {}
     extrap_share = {}
+    rotations_used = {}
     for m in model_names:
-        rows = models[m]["rows"]
-        for corpus in ("flores", "ntrex"):
+        for corpus in ("flores", "ntrex", "flores48"):
             if corpus not in idx_windows:
                 continue
             targets = [16, 8, 4] if corpus == "flores" else [16, 8]
-            allowed = GRID_L if corpus == "flores" else [8, 11, 16, 23, 32]
             for variant in ("a", "b"):
                 for lang in ("ukr", "deu"):
-                    c_en = curve_matrices(rows, corpus, variant, "eng", lang, allowed_Ls=allowed)
-                    if c_en is None:
-                        continue
-                    boot_en = boot_kl_curve(c_en, idx_windows[corpus])
-                    cur = curve_matrices(rows, corpus, variant, lang, lang, allowed_Ls=allowed)
-                    if cur is None:
-                        continue
-                    boot_lang = boot_kl_curve(cur, idx_windows[corpus])
-                    # use common L grid = intersect? Each model corpus scheme set should be same for eng/ukr; verify by keyed index
                     for target_L in targets:
+                        if corpus == "flores48" and lang != "ukr":
+                            continue
+                        c_en, rots_en = get_curve(models[m], m, corpus, variant, "eng", lang, target_L)
+                        if c_en is None:
+                            continue
+                        cur, rots_lang = get_curve(models[m], m, corpus, variant, lang, lang, target_L)
+                        if cur is None:
+                            continue
                         if target_L not in c_en["point"] or target_L not in cur["point"]:
                             continue
-                        ien = c_en["Ls"].index(target_L)
-                        ilan = cur["Ls"].index(target_L)
                         pt = delta_curves(c_en["point"], cur["point"], target_L)
-                        target_boot = boot_en[ien]
-                        b_en_b, ext_en = crossing_b_boot(c_en["Ls"], boot_en, target_boot)
-                        b_lang_b, ext_lang = crossing_b_boot(cur["Ls"], boot_lang, target_boot)
-                        d_b = b_lang_b - b_en_b
                         key = (m, corpus, variant, lang, target_L)
                         point_delta[key] = pt
-                        boot_delta[key] = d_b
-                        extrap_share[key] = float(np.mean((ext_en | ext_lang) | ~np.isfinite(d_b)))
-    # fix point curve dict keys int vs float compatibility (delta_curves handles)
+                        rotations_used[key] = len(set(rots_en) | set(rots_lang))
+                        # bootstrap only for FT and NTREX pools (FLORES48 point delta only)
+                        if corpus in ("flores", "ntrex"):
+                            boot_en = boot_kl_curve(c_en, idx_windows[corpus])
+                            boot_lang = boot_kl_curve(cur, idx_windows[corpus])
+                            ien = c_en["Ls"].index(target_L)
+                            target_boot = boot_en[ien]
+                            b_en_b, ext_en = crossing_b_boot(c_en["Ls"], boot_en, target_boot)
+                            b_lang_b, ext_lang = crossing_b_boot(cur["Ls"], boot_lang, target_boot)
+                            d_b = b_lang_b - b_en_b
+                            boot_delta[key] = d_b
+                            extrap_share[key] = float(np.mean((ext_en | ext_lang) | ~np.isfinite(d_b)))
+    # pools for B1/B2: FLORES and NTREX only (B-A2 item 7: FLORES48 not in B1)
     pools = {}
     for corpus in ("flores", "ntrex"):
         for variant in ("a", "b"):
@@ -542,7 +706,6 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                     st = _family_pool_stats(mp, mb, families, B=B, seed=seed)
                     if st is None:
                         continue
-                    # leave-one-family-out / without qwen3 / without adapted families
                     loo = {}
                     for f in st["fams"]:
                         sub = _family_pool_stats(mp, mb, families, B=B, seed=seed, exclude_families=(f,))
@@ -554,11 +717,11 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                         sub = _family_pool_stats(mp, mb, families, B=B, seed=seed, exclude_families=excl) if excl else st
                         if sub:
                             st[tag] = {k: sub[k] for k in ("point", "lo", "hi", "share_positive", "verdict")}
-                    # strip big arrays before serialisation; keep side arrays separately
                     st_out = {k: v for k, v in st.items() if k not in ("pool_boot", "fam_boot")}
                     st_out["models"] = ms
                     st_out["interim"] = (len(ms) < 9 or st["families"] < 5)
                     st_out["missing_models_note"] = f"only {len(ms)} of closed pool of 14 models present; interim"
+                    st_out["rotations_by_model"] = {m: rotations_used[(m, corpus, variant, lang, target_L)] for m in ms}
                     pools[(corpus, variant, lang, target_L)] = (st_out, st)
     # B2
     b2 = {}
@@ -584,7 +747,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                 else:
                     t_lo = t_hi = None
                 v = b2_verdict(s8["point"], s16["point"], lo, hi)
-                suffix = " (допуск більший за сам ефект)" if abs(diff_point) < 0.25 else ""
+                suffix = " (допуск більший за сам ефект)" if (lo < 0 < hi) else ""
                 rec = {"point": diff_point, "lo": lo, "hi": hi, "t_lo": t_lo, "t_hi": t_hi,
                        "families": len(fam_f), "by_family": {f: float(s8["by_family"][f] - s16["by_family"][f]) for f in fam_f},
                        "verdict": v["verdict"] + suffix if v["verdict"] in ("підтверджено", "спростовано") else v["verdict"],
@@ -597,30 +760,30 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                                            "lo": float(np.percentile(d4_b, 2.5)), "hi": float(np.percentile(d4_b, 97.5)),
                                            "relative_to_delta16": (s4["point"] - s16["point"]) / s16["point"] if s16["point"] else None}
                 b2[(corpus, variant, lang)] = rec
-    # B3
+    # B3: rotation 0 on both sides (B-A2 item 6); L* from FLORES rot-0 delta at target 16
     b3 = {"models": {}, "a": {}, "b": {}}
     for m in model_names:
-        pd = point_delta.get((m, "flores", "a", "ukr", 16))
-        if not pd or pd["delta"] is None:
+        # rotation-0 FLORES delta for B3/L*
+        c_en0, _ = get_curve(models[m], m, "flores", "a", "eng", "ukr", 16, force_rot0=True)
+        c_uk0, _ = get_curve(models[m], m, "flores", "a", "ukr", "ukr", 16, force_rot0=True)
+        if not c_en0 or not c_uk0:
             continue
-        d_fl = pd["delta"]
+        d_fl = delta_curves(c_en0["point"], c_uk0["point"], 16)["delta"]
+        if d_fl is None:
+            continue
         Lstar = l_star_for(d_fl)
         b3["models"][m] = {"L_star": Lstar, "delta_flores_rot0": d_fl}
-        rows = models[m]["rows"]
+        rows = models[m]["rots"][0]
         for variant in ("a", "b"):
+            # unrestricted L* nodes on NTREX rot 0 (same as our earlier validated B3 core)
             c_en = curve_matrices(rows, "ntrex", variant, "eng", "ukr")
             c_uk = curve_matrices(rows, "ntrex", variant, "ukr", "ukr")
             if not c_en or not c_uk or 16 not in c_en["point"] or 16 not in c_uk["point"]:
                 continue
-            # point KL at Lstar: use measured scheme if present, otherwise interpolate
             Ls_uk = c_uk["point"]
-            if Lstar in Ls_uk:
-                kl_uk_star = Ls_uk[Lstar]
-            else:
-                kl_uk_star = kl_at(c_uk["point"], Lstar)
+            kl_uk_star = Ls_uk[Lstar] if Lstar in Ls_uk else kl_at(c_uk["point"], Lstar)
             before = c_uk["point"][16] / c_en["point"][16]
             after = kl_uk_star / c_en["point"][16]
-            # bootstrap CI with shared NTREX windows
             idx = idx_windows["ntrex"]
             ben = boot_kl_curve(c_en, idx)
             buk = boot_kl_curve(c_uk, idx)
@@ -628,10 +791,8 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
             i_uk16 = c_uk["Ls"].index(16)
             before_b = buk[i_uk16] / ben[i_en16]
             if Lstar in c_uk["Ls"]:
-                i_ukstar = c_uk["Ls"].index(Lstar)
-                uk_star_b = buk[i_ukstar]
+                uk_star_b = buk[c_uk["Ls"].index(Lstar)]
             else:
-                # linear interpolation of KL(L) in log2 L/ln KL per bootstrap column
                 xs = np.log2(np.asarray(c_uk["Ls"], dtype=float))
                 ly = np.log(buk)
                 x = math.log2(float(Lstar))
@@ -678,20 +839,26 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
             "mean_abs_ln_after": float(np.mean([abs(math.log(v)) for v in vals.values()])),
             "verdict": verdict, "verdict_nontrivial": verdict_rest,
         }
+    if b3["a"] and b3["b"]:
+        b3["verdict"] = "підтверджено" if b3["a"]["verdict"] == b3["b"]["verdict"] == "підтверджено" else "невизначено"
+    metric = compute_metric_32_vs_48_kl(models, idx_windows, point_delta)
     ref_commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", ref], text=True).strip()
     return {
         "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
         "bits_ref": ref, "bits_ref_commit": ref_commit,
-        "models": {m: {"family": models[m]["family"], "windows_sha256": models[m]["windows_sha256"]}
+        "models": {m: {"family": models[m]["family"], "rotations": sorted(models[m]["rots"]),
+                       "windows_sha256": models[m]["windows_sha256"]}
                    for m in model_names},
         "bootstrap_reps": B, "seed": seed,
         "point_delta": {"/".join(k[:4]) + f"/L{k[4]}": {kk: vv for kk, vv in v.items() if kk in
                         ("delta", "b_en", "b_lang", "extrapolated", "en_why", "lang_why")}
                         for k, v in point_delta.items()},
+        "rotations_used": {"/".join(k[:4]) + f"/L{k[4]}": v for k, v in rotations_used.items()},
         "extrapolated_share": {"/".join(k[:4]) + f"/L{k[4]}": v for k, v in extrap_share.items()},
         "B1": {f"{c}|{v}|{l}|L{t}": s for (c, v, l, t), (s, _full) in pools.items()},
         "B2": {f"{c}|{v}|{l}": s for (c, v, l), s in b2.items()},
         "B3": b3,
+        "metric_32_vs_48_kl_only": metric,
     }
 
 
@@ -814,6 +981,35 @@ def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="r
         comp["verdicts_json"] = {"B1": b1v, "B2": b2v, "B3": b3v, "B3_models": b3m}
     except Exception as e:  # noqa: BLE001
         comp["verdicts_json"] = {"error": repr(e)}
+    # metric_32_vs_48 KL-only comparison
+    try:
+        their_v = json.loads(_git_text(ref, root + "/verdicts.json"))
+        their_m = their_v.get("metric_32_vs_48", {}).get("models", {})
+        rows = []
+        for m, rec in ours.get("metric_32_vs_48_kl_only", {}).get("models", {}).items():
+            tm = their_m.get(m)
+            if not tm:
+                continue
+            row = {"model": m}
+            for key in ("u16_flores", "u16_flores48", "q4_0_flores", "q4_0_flores48"):
+                if key in rec and key in tm:
+                    for field in ("point", "lo", "hi"):
+                        row[f"{key}_{field}_d"] = rec[key]["kl_ratio"][field] - tm[key]["kl_ratio"][field]
+            for key in ("u16_ln_kl_ratio_32_minus_48", "q4_0_ln_kl_ratio_32_minus_48"):
+                if key in rec and key in tm:
+                    for field in ("point", "lo", "hi"):
+                        row[f"{key}_{field}_d"] = rec[key][field] - tm[key][field]
+            for key in ("delta16_flores", "delta16_flores48"):
+                if key in rec and key in tm:
+                    row[f"{key}_point_d"] = rec[key]["point"] - tm[key]["point"]
+            rows.append(row)
+        point_ds = [abs(v) for r in rows for k, v in r.items() if k.endswith("_point_d")]
+        ci_ds = [abs(v) for r in rows for k, v in r.items() if k.endswith("_lo_d") or k.endswith("_hi_d")]
+        comp["metric_32_vs_48_kl_only"] = {
+            "n_models": len(rows), "max_abs_point_d": max(point_ds) if point_ds else None,
+            "max_abs_ci_d": max(ci_ds) if ci_ds else None, "rows": rows}
+    except Exception as e:  # noqa: BLE001
+        comp["metric_32_vs_48_kl_only"] = {"error": repr(e)}
     return comp
 
 
