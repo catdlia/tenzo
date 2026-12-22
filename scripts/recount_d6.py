@@ -49,10 +49,22 @@ def nll(ref):
     return out
 
 
+def noise(ref):
+    """delta_noise = 0.5 log2((1 - p2_X) / (1 - p2_EN)); added after the first numbers were seen, formula from the plan"""
+    out = {}
+    for d in S.DIRS:
+        for f in git("ls-tree", "-r", "--name-only", ref, d).split():
+            if not f.endswith("/tokens_summary.csv") or ".rot1" in f or ".rot2" in f: continue
+            m = S.norm(json.loads(git("show", f"{ref}:{f[:-18]}meta.json"))["repo"])
+            for r in csv.DictReader(io.StringIO(git("show", f"{ref}:{f}"))):
+                if r["scheme"] == "u16" and r.get("p2_mean"): out.setdefault((m, r["corpus"], r["lang"]), float(r["p2_mean"]))
+    return out
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--ref", default="origin/claude/2026-12-22-bits"); a.add_argument("--out", default="results/paper/recount_d6.json"); a.add_argument("--selftest", action="store_true"); a = a.parse_args()
     if a.selftest: return selftest()
-    ref = git("rev-parse", a.ref).strip(); M = S.load(ref); B = nll(ref); ch = json.loads(git("show", f"{ref}:results/2026-12-22_support/ids_meta.json"))["chars"]
+    ref = git("rev-parse", a.ref).strip(); M = S.load(ref); B = nll(ref); P2 = noise(ref); ch = json.loads(git("show", f"{ref}:results/2026-12-22_support/ids_meta.json"))["chars"]
     adapted = {S.norm(r["adapted_repo"]) for r in csv.DictReader(open(ROOT / "results/paper/ADAPT_PAIRS.csv"))}; res = dict(ref=ref)
     for c in ("ntrex", "flores"):
         C = {l: float(np.sum(v)) for l, v in ch[c].items()}
@@ -63,6 +75,9 @@ def main():
             fam = [M[m]["family"] for m in ms]
             if len(set(fam)) < 2: res[f"{c}_{name}"] = dict(models=ms); continue
             D, X, T = table(ms); r = fit(D, X, T, fam); r["models"] = ms; res[f"{c}_{name}"] = r
+            if all((m, c, g) in P2 for m in ms for g in ("eng", *S.LANGS.values())):
+                Z = np.array([[.5 * np.log2((1 - P2[m, c, g]) / (1 - P2[m, c, "eng"])) for g in S.LANGS.values()] for m in ms]); q = fit(D - Z, X, T, fam); r["noise_removed"] = {k: q[k] for k in ("plain", "language_constants")}
+            r["span"] = {m: float(D[i, X[i].argmax()] - D[i, X[i].argmin()]) for i, m in enumerate(ms)}; r["span_median"] = float(np.median(list(r["span"].values())))  # least known minus best known language
             if "seen" in name: r["verdict"] = "none, exploratory"; r.pop("may_say_knows_worse")
     (ROOT / a.out).write_text(json.dumps(res, indent=1) + "\n"); print(json.dumps(res, indent=1))
 

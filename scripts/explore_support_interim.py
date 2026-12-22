@@ -9,7 +9,7 @@ R = json.load(open("results/paper/recount_support.json")); ref = R["ref"]
 K = dict(deu="DE", ces="CS", pol="PL", bul="BG", ukr="UK", tur="TR", ell="EL"); A = {"olmo-2-1b": "olmo-2-0425-1b", "qwen3-1.7b": "qwen3-1.7b-base", "smollm3-3b": "smollm3-3b-base"}
 row = []; worst = 0
 for r in csv.DictReader(io.StringIO(git("show", f"{ref}:results/2026-12-22_support/delta.csv"))):
-    if "qwen2.5" in r["model"]: continue
+    if r["model"] not in ("eurollm-1.7b", "gemma-3-4b-pt", "llama-3.2-3b", "olmo-2-1b", "qwen3-1.7b", "smollm3-3b"): continue  # the models seen before rule D6
     d = R["delta"][f"{A.get(r['model'], r['model'])}|{r['corpus']}|{K[r['lang']]}"][0]; worst = max(worst, abs(d - float(r["delta"])))
     row.append((r["corpus"], r["model"], K[r["lang"]], d, float(r["ln_tokens_per_char_vs_eng"]), float(r["ln_nll_per_char_vs_eng"])))
 print(f"largest |own delta - branch delta| over {len(row)} cells: {worst:.6f}")

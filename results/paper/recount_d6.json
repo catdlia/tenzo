@@ -1,13 +1,85 @@
 {
- "ref": "3730e939922487cdd9323e754554caebe96117bd",
+ "ref": "b412dc74324974d8c04126cb1fac88de35f2a431",
  "ntrex_verdict_models": {
-  "models": []
+  "models": [
+   "granite-3.3-2b-base",
+   "phi-4-mini-instruct",
+   "salamandra-2b"
+  ],
+  "families": [
+   "Granite",
+   "Phi",
+   "Salamandra"
+  ],
+  "plain": {
+   "coef": 0.703273058048053,
+   "lo": 0.6220031301577311,
+   "hi": 1.1147713034571993,
+   "undefined": 0.0,
+   "without_family": {
+    "Granite": 0.924760561815672,
+    "Phi": 0.6358952481540258,
+    "Salamandra": 0.7638702301118611
+   }
+  },
+  "language_constants": {
+   "coef": 0.8218894321653354,
+   "lo": 0.7880952820034023,
+   "hi": 1.3644199954245757,
+   "undefined": 0.112,
+   "without_family": {
+    "Granite": 1.3644199954245702,
+    "Phi": 0.953655408751807,
+    "Salamandra": 0.7880952820033942
+   }
+  },
+  "verdict": "interim: confirmed",
+  "may_say_knows_worse": true,
+  "per_model": [
+   0.6994209305788147,
+   1.1147713034572024,
+   0.825139878772141
+  ],
+  "noise_removed": {
+   "plain": {
+    "coef": 0.315288807015105,
+    "lo": 0.22053741926907341,
+    "hi": 0.7262527120140169,
+    "undefined": 0.0,
+    "without_family": {
+     "Granite": 0.5715773883479855,
+     "Phi": 0.24672310821266322,
+     "Salamandra": 0.31783321161671
+    }
+   },
+   "language_constants": {
+    "coef": 0.2875354637559741,
+    "lo": 0.22032084000647897,
+    "hi": 0.7383445112427868,
+    "undefined": 0.112,
+    "without_family": {
+     "Granite": 0.7383445112427868,
+     "Phi": 0.38841145895763834,
+     "Salamandra": 0.2203208400064704
+    }
+   }
+  },
+  "span": {
+   "granite-3.3-2b-base": 0.43238209031582286,
+   "phi-4-mini-instruct": 0.28043176965823235,
+   "salamandra-2b": 0.23794943350154352
+  },
+  "span_median": 0.28043176965823235
  },
  "ntrex_seen_models_exploratory": {
-  "models": []
+  "models": [
+   "llama-3.2-1b"
+  ]
  },
  "flores_verdict_models": {
-  "models": []
+  "models": [
+   "salamandra-2b"
+  ]
  },
  "flores_seen_models_exploratory": {
   "models": [
@@ -57,6 +129,14 @@
    0.433831876110166,
    0.24937785575793092,
    1.0207722707236515
-  ]
+  ],
+  "span": {
+   "gemma-3-4b-pt": -0.006040651806187292,
+   "llama-3.2-3b": 0.18056778055002454,
+   "olmo-2-0425-1b": 0.13305586645332657,
+   "qwen3-1.7b-base": 0.08663505423240014,
+   "smollm3-3b-base": 0.656763129256706
+  },
+  "span_median": 0.13305586645332657
  }
 }
