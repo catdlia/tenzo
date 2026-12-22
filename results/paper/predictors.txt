@@ -1,0 +1,51 @@
+bits 0943dc0 colab 7910d62
+
+model: delta per element at equal loss per TOKEN / at equal loss on the SAME TEXT / 0.5 log2(token ratio)
+  eurollm-1.7b             seen DE +0.07 +0.20 +0.14 | CS +0.09 +0.32 +0.25 | PL +0.06 +0.33 +0.30 | BG +0.07 +0.33 +0.29 | UK +0.06 +0.34 +0.31 | TR +0.10 +0.27 +0.19 | EL -0.08 +0.29 +0.41
+  falcon3-3b-base          new  DE +0.11 +0.49 +0.42 | CS +0.17 +0.72 +0.55 | PL +0.17 +0.80 +0.65 | BG -0.16 +0.85 +1.06 | UK -0.12 +0.92 +1.10 | TR +0.11 +0.66 +0.58 | EL -0.20 +0.92 +1.17
+  gemma-2-2b-it            new  DE +0.25 +0.38 +0.16 | CS +0.39 +0.72 +0.30 | PL +0.33 +0.70 +0.38 | BG +0.23 +0.63 +0.40 | UK +0.18 +0.57 +0.40 | TR +0.30 +0.53 +0.25 | EL +0.02 +0.60 +0.61
+  granite-3.3-2b-base      new  DE +0.14 +0.42 +0.32 | CS +0.31 +0.63 +0.38 | PL +0.64 +1.09 +0.48 | BG +0.56 +1.13 +0.60 | UK +0.58 +1.20 +0.64 | TR +0.50 +0.84 +0.39 | EL +0.42 +1.35 +1.01
+  llama-3.2-1b             seen DE +0.31 +0.62 +0.32 | CS +0.39 +0.67 +0.31 | PL +0.36 +0.82 +0.52 | BG +0.36 +0.92 +0.56 | UK +0.28 +0.66 +0.41 | TR +0.39 +0.62 +0.25 | EL +0.30 +0.84 +0.59
+  llama-3.2-3b             seen DE +0.18 +0.46 +0.32 | CS +0.35 +0.63 +0.31 | PL +0.26 +0.74 +0.52 | BG +0.37 +0.88 +0.56 | UK +0.28 +0.66 +0.41 | TR +0.32 +0.54 +0.25 | EL +0.21 +0.80 +0.59
+  olmo-2-0425-1b           seen DE +0.12 +0.42 +0.32 | CS +0.23 +0.74 +0.52 | PL +0.24 +0.77 +0.54 | BG +0.11 +0.84 +0.74 | UK +0.15 +0.93 +0.79 | TR +0.18 +0.66 +0.46 | EL -0.06 +1.04 +1.17
+  phi-4-mini-instruct      new  DE +0.31 +0.48 +0.19 | CS +0.59 +0.93 +0.34 | PL +0.57 +0.96 +0.45 | BG +0.56 +0.97 +0.44 | UK +0.36 +0.81 +0.44 | TR +0.68 +0.91 +0.27 | EL +0.57 +1.15 +0.57
+  qwen3-1.7b-base          seen DE +0.12 +0.35 +0.31 | CS +0.19 +0.57 +0.51 | PL +0.26 +0.64 +0.50 | BG +0.24 +0.77 +0.62 | UK +0.18 +0.67 +0.67 | TR +0.28 +0.53 +0.35 | EL +0.27 +1.07 +1.14
+  salamandra-2b            new  DE +0.06 +0.16 +0.12 | CS +0.15 +0.24 +0.10 | PL +0.11 +0.31 +0.23 | BG +0.01 +0.15 +0.16 | UK +0.03 +0.19 +0.17 | TR +0.30 +0.80 +0.53 | EL -0.09 +0.12 +0.24
+  smollm3-3b-base          seen DE -0.07 +0.22 +0.32 | CS +0.70 +0.99 +0.31 | PL +0.52 +1.01 +0.52 | BG +0.46 +1.02 +0.56 | UK +0.52 +0.89 +0.41 | TR +0.62 +0.87 +0.25 | EL -0.11 +0.44 +0.59
+  tinyllama-1.1b-intermedi new  DE +0.27 +0.49 +0.23 | CS +0.36 +0.69 +0.36 | PL +0.34 +0.75 +0.43 | BG +0.32 +0.71 +0.43 | UK +0.22 +0.57 +0.40 | TR +0.32 +0.80 +0.51 | EL +0.39 +1.45 +1.12
+
+delta per token: r inside models
+  per model eurollm-1.7b +0.46/+0.91/-0.38 falcon3-3b-b -0.47/+0.99/-0.89 gemma-2-2b-i +0.52/+0.89/-0.48 granite-3.3- +0.91/+0.51/+0.36 llama-3.2-1b +0.52/+0.54/-0.13 llama-3.2-3b +0.92/+0.45/+0.24 olmo-2-0425- +0.28/+0.95/-0.66 phi-4-mini-i +0.82/+0.68/+0.38 qwen3-1.7b-b +0.44/-0.23/+0.37 salamandra-2 +0.86/+0.78/+0.77 smollm3-3b-b +0.99/+0.93/+0.02 tinyllama-1. +0.60/-0.49/+0.62 (NLL/char/NLL/token/tokens/char)
+  new families         NLL/char +0.52 NLL/token +0.58 tokens/char -0.05
+  new without Falcon3  NLL/char +0.78 NLL/token +0.43 tokens/char +0.30
+  Falcon3              NLL/char -0.47 NLL/token +0.99 tokens/char -0.89
+  seen families        NLL/char +0.78 NLL/token +0.64 tokens/char -0.07
+  all                  NLL/char +0.65 NLL/token +0.61 tokens/char -0.06
+
+delta same text: r inside models
+  per model eurollm-1.7b +0.69/-0.37/+0.86 falcon3-3b-b +0.90/-0.72/+0.93 gemma-2-2b-i +0.79/-0.14/+0.66 granite-3.3- +0.85/-0.14/+0.85 llama-3.2-1b +0.27/-0.71/+0.90 llama-3.2-3b +0.42/-0.64/+0.97 olmo-2-0425- +0.66/-0.67/+0.96 phi-4-mini-i +0.91/+0.09/+0.83 qwen3-1.7b-b +0.29/-0.89/+0.94 salamandra-2 +0.94/+0.54/+0.95 smollm3-3b-b +0.94/+0.71/+0.40 tinyllama-1. +0.70/-0.92/+0.97 (NLL/char/NLL/token/tokens/char)
+  new families         NLL/char +0.82 NLL/token -0.36 tokens/char +0.83
+  new without Falcon3  NLL/char +0.82 NLL/token -0.32 tokens/char +0.88
+  Falcon3              NLL/char +0.90 NLL/token -0.72 tokens/char +0.93
+  seen families        NLL/char +0.68 NLL/token -0.20 tokens/char +0.74
+  all                  NLL/char +0.76 NLL/token -0.27 tokens/char +0.79
+
+leave one family out (11 families), mean absolute error in bits
+  delta per token: constant               0.177  worst family SmolLM3 0.328
+  delta per token: NLL/char               0.183  worst family Falcon3 0.457
+  delta per token: NLL/token + constant   0.173  worst family Phi 0.273
+  delta per token: tokens + constant      0.190  worst family SmolLM3 0.324
+  delta per token: NLL/char, tokens/char  0.189  worst family Falcon3 0.440
+  delta same text: constant               0.248  worst family Salamandra 0.461
+  delta same text: NLL/char               0.219  worst family Phi 0.368
+  delta same text: NLL/token + constant   0.257  worst family Salamandra 0.457
+  delta same text: tokens + constant      0.197  worst family SmolLM3 0.336
+  delta same text: NLL/char, tokens/char  0.199  worst family Falcon3 0.439
+  delta same text: pure arithmetic 0.5 log2(token ratio), nothing fitted 0.246
+  level over families: same text   +0.678 [+0.545, +0.788]
+  level over families: token part  +0.469 [+0.377, +0.563]
+  level over families: rest        +0.210 [+0.115, +0.306]
+  span, new families: per token median 0.192 same text 0.545 [0.42 0.34 0.78 0.45 0.64 0.96]
+  same-text cells below zero: 0 of 84
+
+check against the branch's delta_same_text: 81 cells, largest difference (np.float64(4.96222308778993e-05), 'olmo-2-0425-1b', 'CS')
