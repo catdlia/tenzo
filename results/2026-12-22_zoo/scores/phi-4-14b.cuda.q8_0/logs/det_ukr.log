@@ -1,0 +1,27 @@
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+  Device 1: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_score] 1 languages, longest window 608 ids, n_ctx 768, split_mode=layer
+print_info: arch                  = phi3
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 40
+print_info: n_head_kv             = 10
+print_info: n_swa                 = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_k_gqa          = 1280
+print_info: vocab type            = BPE
+print_info: n_vocab               = 100352
+llama_context: n_ctx                 = 768
+llama_context: n_ctx_seq             = 768
+llama_context: n_ubatch              = 768
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (768) < n_ctx_train (16384) -- the full capacity of the model will not be utilized
+llama_kv_cache:      CUDA0 KV buffer size =    78.75 MiB
+llama_kv_cache:      CUDA1 KV buffer size =    71.25 MiB
+llama_kv_cache: size =  150.00 MiB (   768 cells,  40 layers,  1/1 seqs), K (f16):   75.00 MiB, V (f16):   75.00 MiB
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+sched_reserve: graph: nodes = 1169, splits = 3, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=3 kv_buffer=CUDA0,CUDA1 n_rot_k=0 n_rot_v=0 rot_disabled=0
+[llamacpp_score] f16/f16 ukr: 2 windows in 2.6 s

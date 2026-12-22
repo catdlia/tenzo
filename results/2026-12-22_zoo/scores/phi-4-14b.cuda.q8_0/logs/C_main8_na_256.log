@@ -1,6 +1,7 @@
-ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14911 MiB):
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 29823 MiB):
   Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
-[llamacpp_score] 1 languages, longest window 229 ids, n_ctx 256, split_mode=none
+  Device 1: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_score] 1 languages, longest window 229 ids, n_ctx 256, split_mode=layer
 print_info: arch                  = phi3
 print_info: n_layer               = 40
 print_info: n_layer_all           = 40
@@ -16,10 +17,11 @@ llama_context: n_ctx_seq             = 256
 llama_context: n_ubatch              = 256
 llama_context: flash_attn            = enabled
 llama_context: n_ctx_seq (256) < n_ctx_train (16384) -- the full capacity of the model will not be utilized
-llama_kv_cache:      CUDA0 KV buffer size =    50.00 MiB
+llama_kv_cache:      CUDA0 KV buffer size =    26.25 MiB
+llama_kv_cache:      CUDA1 KV buffer size =    23.75 MiB
 llama_kv_cache: size =   50.00 MiB (   256 cells,  40 layers,  1/1 seqs), K (f16):   25.00 MiB, V (f16):   25.00 MiB
 llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
 llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
-sched_reserve: graph: nodes = 1169, splits = 2, input objects = 4, input tensors = 9
-[llamacpp_score] f16/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=0
-[llamacpp_score] f16/f16 eng: 32 windows in 16.2 s
+sched_reserve: graph: nodes = 1169, splits = 3, input objects = 4, input tensors = 9
+[llamacpp_score] f16/f16 graph_splits=3 kv_buffer=CUDA0,CUDA1 n_rot_k=0 n_rot_v=0 rot_disabled=0
+[llamacpp_score] f16/f16 eng: 32 windows in 13.4 s

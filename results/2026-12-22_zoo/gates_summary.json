@@ -126,14 +126,14 @@
    "ell": true
   },
   "v1_present": true,
-  "v2lite": "fail",
+  "v2lite": "pass",
   "v2_checks": {
    "v1_en_uk": true,
-   "a_ppl": false,
-   "b_determinism": false,
-   "c_logs": false,
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
    "d_gguf": true,
-   "e_hf_ref": false
+   "e_hf_ref": true
   },
   "present": true
  },

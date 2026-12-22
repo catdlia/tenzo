@@ -54,13 +54,13 @@
    "glm-4-9b",
    "granite-3.3-8b",
    "ministral-3-8b",
+   "phi-4-14b",
    "prelude-9b",
    "qwen2-1.5b",
    "salamandra-7b",
    "smollm3-3b"
   ],
   "missing_C_slots": [
-   "phi-4-14b",
    "gemma-4-31b",
    "muse-glimmer-1.5-30b",
    "alia-40b",
@@ -72,10 +72,10 @@
  },
  "summary": {
   "Z1": {
-   "n": 9,
-   "inside": 7,
+   "n": 10,
+   "inside": 8,
    "outside": 0,
-   "fraction_inside": 0.7777777777777778,
+   "fraction_inside": 0.8,
    "families": [
     "Apertus",
     "BSC Salamandra",
@@ -83,15 +83,16 @@
     "Gemma",
     "HuggingFace SmolLM",
     "IBM Granite",
+    "Microsoft Phi",
     "Mistral",
     "OpenEuroLLM",
     "TII Falcon"
    ],
    "sensitivity_ex_qwen": {
-    "n": 9,
-    "inside": 7,
+    "n": 10,
+    "inside": 8,
     "outside": 0,
-    "fraction_inside": 0.7777777777777778
+    "fraction_inside": 0.8
    }
   },
   "Z2": {
@@ -123,31 +124,30 @@
    }
   },
   "Z3": {
-   "n": 9,
-   "negative": 9,
+   "n": 10,
+   "negative": 10,
    "fraction_negative": 1.0,
-   "mean": -5.651516224113297,
+   "mean": -5.121884759647034,
    "mean_ci": [
-    -14.550516497314808,
-    -0.43602142071453315
+    -13.165824951020392,
+    -0.40995693831835056
    ],
-   "n_families": 9,
+   "n_families": 10,
    "rot_incapable_excluded": []
   },
   "Z4": {
-   "mean": 0.26597678312438594,
+   "mean": 0.26050095499106257,
    "mean_ci": [
-    -0.16486352357364611,
-    0.7538343578576365
+    -0.1226151451401627,
+    0.7017777575439366
    ],
-   "median": 0.06889881976205195,
-   "n": 9,
-   "n_families": 9
+   "median": 0.14005866077660212,
+   "n": 10,
+   "n_families": 10
   }
  },
  "verdicts": null,
  "missing_C_slots": [
-  "phi-4-14b",
   "gemma-4-31b",
   "muse-glimmer-1.5-30b",
   "alia-40b",
@@ -286,14 +286,14 @@
     "ell": true
    },
    "v1_present": true,
-   "v2lite": "fail",
+   "v2lite": "pass",
    "v2_checks": {
     "v1_en_uk": true,
-    "a_ppl": false,
-    "b_determinism": false,
-    "c_logs": false,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
     "d_gguf": true,
-    "e_hf_ref": false
+    "e_hf_ref": true
    },
    "present": true
   },
@@ -423,5 +423,5 @@
    "present": false
   }
  },
- "n_rows": 880
+ "n_rows": 968
 }
