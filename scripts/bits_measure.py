@@ -32,6 +32,13 @@ LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 LEVELS = (3, 4, 5, 6, 8, 11, 16, 23, 32, 64, 256)
 NTREX_LEVELS = (8, 16, 23, 32)
 G = 32
+ROT_SEED = 0     # --rot-seed: signs of the randomized Hadamard rotation of u<L> and noq
+
+
+def rotation(x):
+    return schemes.hadamard_like(x) if ROT_SEED == 0 else schemes.hadamard(ROT_SEED, x.shape[-1]).to(x)
+
+
 # name: (repo, revision, ids group, family, in the pool of B1)
 MODELS = {
     "olmo-2-1b": ("allenai/OLMo-2-0425-1B", "a1847dff35000b4271fa70afc5db10fd29fedbdf", "olmo2", "OLMo-2", 1),
@@ -104,7 +111,7 @@ class MainHook:
         self.calls = 0
 
     def _u(self, x):
-        R = schemes.hadamard_like(x)
+        R = rotation(x)
         y = x @ R
         shp = y.shape
         q = uniform_levels(y.reshape(*shp[:-1], shp[-1] // G, G), self.n).reshape(shp)
@@ -115,7 +122,7 @@ class MainHook:
         if self.u:
             kh[self.u], vh[self.u] = self._u(k[self.u]), self._u(v[self.u])
         for i in self.noq:
-            R = schemes.hadamard_like(k)
+            R = rotation(k)
             kh[i], vh[i] = (k[i] @ R) @ R.T, (v[i] @ R) @ R.T
         for i, h in self.named.items():
             kh[i:i + 1], vh[i:i + 1] = h(k[i:i + 1], v[i:i + 1], layer)
@@ -302,11 +309,15 @@ def main():
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--max-windows", type=int, default=0)
     ap.add_argument("--eager-windows", type=int, default=2, help="windows per language compared with HF eager (gate G6)")
+    ap.add_argument("--rot-seed", type=int, default=0, help="replicate with another rotation (amendment B-A1)")
+    ap.add_argument("--perturb", type=int, default=0, help="replicate: seed of a relative 1e-7 noise on the input embeddings (amendment B-A1)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     repo, rev, group, family, pool = MODELS[a.model]
-    out = pathlib.Path(a.out) / f"{a.model}.{a.regime}"
+    global ROT_SEED
+    ROT_SEED = a.rot_seed
+    out = pathlib.Path(a.out) / (f"{a.model}.{a.regime}" + (f".rot{a.rot_seed}" if a.rot_seed else "") + (f".eps{a.perturb}" if a.perturb else ""))
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
@@ -314,6 +325,8 @@ def main():
         print(f"[{time.time() - t0:6.0f}s] {a.model}", *x, flush=True)
 
     runner = HFRunner(a.model_dir or repo, a.device, a.regime, a.threads or None, revision=None if a.model_dir else rev, local_files_only=bool(a.model_dir))
+    if a.perturb:
+        runner.perturb_embeddings(1e-7, a.perturb)
     info = runner.info()
     info["model"] = repo  # not a local path
     assert info["head_dim"] & (info["head_dim"] - 1) == 0, info["head_dim"]

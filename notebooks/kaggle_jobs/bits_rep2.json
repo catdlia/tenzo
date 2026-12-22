@@ -1,0 +1,16 @@
+{
+ "slug": "tenzo-bits-rep2",
+ "timeout_s": 20000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model olmo-2-1b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 4 --eager-windows 0 --extra f16,noq,q4_0 --rot-seed 1",
+    "--model olmo-2-1b --device cpu --threads 4 --regime fp32 --stage flores --langs eng,ukr --max-windows 4 --eager-windows 0 --extra f16,noq,q4_0 --rot-seed 2"
+   ]
+  ]
+ }
+}
