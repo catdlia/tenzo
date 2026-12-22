@@ -5,7 +5,7 @@
 | Item | Choice |
 |---|---|
 | **Data** | |
-| Windows (9) | NTREX-128, 32 windows, same sentence numbers in all languages. One window per document, documents in file order; first sentences until the English text has at least 850 characters; sentences stripped and joined with one space; shorter documents skipped; no truncation |
+| Windows (9) | NTREX-128, 32 windows, same sentence numbers in all languages. One window per document, documents in file order; first sentences until the English text has at least 850 characters; sentences stripped and joined with one space; shorter documents skipped; **the 24 documents of our earlier test are excluded** (list: `results/2026-11-24-b_agent2/H4/ntrex_meta.json`); no truncation |
 | Tokens (9, 19) | ids and their SHA-256 are released if the licence permits, otherwise hashes and the script; no end token is added, the last id is text |
 | Models (9) | revision hash of every checkpoint in the model table |
 | Scored positions (18) | predictions of text tokens 2 to n; the prediction from the start token alone is not scored |
@@ -19,7 +19,7 @@
 | Groups (12) | 32 consecutive rotated channels of one head and one token |
 | Grid (13, 14, 16) | L points including both ends: step = (max - min)/(L - 1), at least 1e-8; min + round((x - min)/step) * step; round half to even; the minimum is a float, zero need not be on the grid |
 | Scale and minimum (15) | kept in fp32; counted as two fp16 numbers per group (1 bit per element) in memory figures only |
-| Levels | 8, 11, 16, 23, 32, 64; bits = log2 L. The five models measured before the second study (EuroLLM, Llama-3.2-3B, OLMo-2, Qwen3, SmolLM3) lack L = 64 for German, Czech, Polish and Ukrainian, and L = 11 for Ukrainian and (except OLMo-2) German |
+| Levels | 8, 11, 16, 23, 32, 64; bits = log2 L. The six models measured before the second study (EuroLLM, Gemma-3-4B, Llama-3.2-3B, OLMo-2, Qwen3, SmolLM3) lack L = 64 for German, Czech, Polish and Ukrainian, and L = 11 for Ukrainian and (except OLMo-2) German |
 | **Arithmetic** | |
 | Precision (17, 23) | rotation, quantizer, attention softmax and hidden states in fp32; log-softmax, KL and sums in fp64. Weights stored as bf16 and cast to fp32 for each product; OLMo-2, TinyLlama and Qra fully in fp32 |
 | Attention (24) | explicit softmax with a causal mask, no dropout; checked against the library's eager attention |
@@ -31,9 +31,9 @@
 | Crossing (21) | the last crossing from above. Outside the measured range the end segment is continued and the cell is flagged; the surcharge is clipped to [-1, 2] |
 | Surcharge | bits of the language minus 4. Same text: the English target is multiplied by the ratio of scored tokens, English to the language |
 | Rotations used | surcharge tables, D1, D2, D6 and both figures: rotation 0 only. Pool of B1 (Ukrainian +0.195): mean over three sign vectors, seeds 0, 1, 2 |
-| Intervals | 10,000 bootstrap draws: families, then windows (the same windows for all models and languages) for means; 2,000 draws for regressions |
+| Intervals | 10,000 bootstrap draws: families, then windows (the same windows for all models and languages) for means; 2,000 draws for regressions. **Exception: the whiskers of Figure 1 resample families only** |
 | **Other quantities** | |
-| Error of K, V (26) | squared norm of the error over squared norm of the row's own K (or V), summed over heads and channels for one token; plain mean over layers; start token excluded |
+| Error of K, V (26) | squared norm of the error over squared norm of the row's own K (or V), summed over heads and channels for one token; plain mean over layers; start token excluded. The reference is the row's own K, already changed by lower layers, so this is the rounding error added at each layer, not the drift from the unquantized cache |
 | Changed top choice (27) | argmax of the quantized against the unquantized logits |
 | Logarithms (28) | NLL and KL in nats; surcharge in bits |
 
