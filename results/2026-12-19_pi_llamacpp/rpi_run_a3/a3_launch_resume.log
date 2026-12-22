@@ -1,0 +1,16 @@
+[2026-12-21T22:58:15+02:00] verified commit=7b923e60af99239b876f33c192b736623ab573cf sha256=d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+[2026-12-21T22:58:15+02:00] using cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/session-c7.scope
+[2026-12-21T22:58:42+02:00] === B1 runner starting (dry_run=0 smoke=0 pin=0-3 foreign_thresh=0.05 sample=5s load_thresh=1.0 consec=4 consec_next=2 interval=15s timeout=168h block_log=900s forbidden=^(Runner\.Listener|Runner\.Worker|apt|apt-get|dpkg|unattended-upgr|firefox|chromium)) ===
+[2026-12-21T22:58:42+02:00] inhibit=none (all probes failed; running without inhibit)
+[2026-12-21T22:58:42+02:00] idle check 1/4 OK (load1=0.79 < 1.0, ac=1)
+[2026-12-21T22:58:57+02:00] idle check 2/4 OK (load1=0.61 < 1.0, ac=1)
+[2026-12-21T22:59:12+02:00] idle check 3/4 OK (load1=0.55 < 1.0, ac=1)
+[2026-12-21T22:59:27+02:00] idle check 4/4 OK (load1=0.50 < 1.0, ac=1)
+[2026-12-21T22:59:27+02:00] RUN d16384_norot_abba1_q8_0_q4_0 attempt=1 pinned=0-3 proc_before=0() temp=37.4C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba1_q8_0_q4_0.sh
+[2026-12-21T23:32:58+02:00] RETRY d16384_norot_abba1_q8_0_q4_0 attempt=1 status=failed rc=139 temp=37.4->69.6C freq_min=2147.50MHz thr=0x0->0x0 foreign_cpu=0.0059 swap=0/0 proc=0/0
+[2026-12-21T23:32:58+02:00] blocked: ac=1 load1=4.00 (need < 1.0) procs=[]
+[2026-12-21T23:34:44+02:00] idle check 1/4 OK (load1=0.85 < 1.0, ac=1)
+[2026-12-21T23:34:59+02:00] idle check 2/4 OK (load1=0.66 < 1.0, ac=1)
+[2026-12-21T23:35:14+02:00] idle check 3/4 OK (load1=0.51 < 1.0, ac=1)
+[2026-12-21T23:35:29+02:00] idle check 4/4 OK (load1=0.47 < 1.0, ac=1)
+[2026-12-21T23:35:29+02:00] RUN d16384_norot_abba1_q8_0_q4_0 attempt=2 pinned=0-3 proc_before=0() temp=47.7C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba1_q8_0_q4_0.sh

@@ -1,0 +1,3 @@
+item,status,attempt,load1_before,load1_after,foreign_cpu_mean,foreign_cpu_max,governor,ac_online,temp_c,out_csv,rc
+d16384_norot_abba1_q8_0_q4_0,failed,1,0.50,4.00,0.0059,0.0059,ondemand,1,69.6,~/tenzo-bench/results/pi_llamacpp_a3/raw/d16384_norot_abba1_q8_0_q4_0.json,139
+d16384_norot_abba1_q8_0_q4_0,valid,1,0.46,4.15,0.0052,0.0052,ondemand,1,70.6,~/tenzo-bench/results/pi_llamacpp_a3/raw/d16384_norot_abba1_q8_0_q4_0.json,0

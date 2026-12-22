@@ -1,0 +1,33 @@
+[2026-12-22T00:18:37+02:00] verified commit=7b923e60af99239b876f33c192b736623ab573cf sha256=d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+[2026-12-22T00:18:37+02:00] using cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pi-llamacpp-a3.service
+[2026-12-22T00:19:03+02:00] === B1 runner starting (dry_run=0 smoke=0 pin=0-3 foreign_thresh=0.05 sample=5s load_thresh=1.0 consec=4 consec_next=2 interval=15s timeout=168h block_log=900s forbidden=^(Runner\.Listener|Runner\.Worker|apt|apt-get|dpkg|unattended-upgr|firefox|chromium)) ===
+[2026-12-22T00:19:03+02:00] inhibit=none (all probes failed; running without inhibit)
+[2026-12-22T00:19:03+02:00] idle check 1/4 OK (load1=0.61 < 1.0, ac=1)
+[2026-12-22T00:19:19+02:00] idle check 2/4 OK (load1=0.55 < 1.0, ac=1)
+[2026-12-22T00:19:34+02:00] idle check 3/4 OK (load1=0.50 < 1.0, ac=1)
+[2026-12-22T00:19:49+02:00] idle check 4/4 OK (load1=0.47 < 1.0, ac=1)
+[2026-12-22T00:19:49+02:00] RUN d16384_norot_abba1_q8_0_q4_0 attempt=1 pinned=0-3 proc_before=0() temp=44.3C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba1_q8_0_q4_0.sh
+[2026-12-22T00:33:49+02:00] verified commit=7b923e60af99239b876f33c192b736623ab573cf sha256=d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+[2026-12-22T00:33:49+02:00] using cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pi-llamacpp-a3.service
+[2026-12-22T00:34:16+02:00] === B1 runner starting (dry_run=0 smoke=0 pin=0-3 foreign_thresh=0.05 sample=5s load_thresh=1.0 consec=4 consec_next=2 interval=15s timeout=168h block_log=900s forbidden=^(Runner\.Listener|Runner\.Worker|apt|apt-get|dpkg|unattended-upgr|firefox|chromium)) ===
+[2026-12-22T00:34:16+02:00] inhibit=none (all probes failed; running without inhibit)
+[2026-12-22T00:34:16+02:00] idle check 1/4 OK (load1=0.74 < 1.0, ac=1)
+[2026-12-22T00:34:31+02:00] idle check 2/4 OK (load1=0.57 < 1.0, ac=1)
+[2026-12-22T00:34:46+02:00] idle check 3/4 OK (load1=0.45 < 1.0, ac=1)
+[2026-12-22T00:35:01+02:00] idle check 4/4 OK (load1=0.35 < 1.0, ac=1)
+[2026-12-22T00:35:01+02:00] RUN d16384_norot_abba1_q8_0_q4_0 attempt=1 pinned=0-3 proc_before=0() temp=42.8C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba1_q8_0_q4_0.sh
+[2026-12-22T00:50:34+02:00] verified commit=7b923e60af99239b876f33c192b736623ab573cf sha256=d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8
+[2026-12-22T00:50:34+02:00] using cgroup=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/pi-llamacpp-a3.service
+[2026-12-22T00:51:01+02:00] === B1 runner starting (dry_run=0 smoke=0 pin=0-3 foreign_thresh=0.05 sample=5s load_thresh=1.0 consec=4 consec_next=2 interval=15s timeout=168h block_log=900s forbidden=^(Runner\.Listener|Runner\.Worker|apt|apt-get|dpkg|unattended-upgr|firefox|chromium)) ===
+[2026-12-22T00:51:01+02:00] inhibit=none (all probes failed; running without inhibit)
+[2026-12-22T00:51:01+02:00] idle check 1/4 OK (load1=0.56 < 1.0, ac=1)
+[2026-12-22T00:51:16+02:00] idle check 2/4 OK (load1=0.43 < 1.0, ac=1)
+[2026-12-22T00:51:31+02:00] idle check 3/4 OK (load1=0.49 < 1.0, ac=1)
+[2026-12-22T00:51:46+02:00] idle check 4/4 OK (load1=0.46 < 1.0, ac=1)
+[2026-12-22T00:51:46+02:00] RUN d16384_norot_abba1_q8_0_q4_0 attempt=1 pinned=0-3 proc_before=0() temp=40.4C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba1_q8_0_q4_0.sh
+[2026-12-22T01:37:12+02:00] OK d16384_norot_abba1_q8_0_q4_0 attempt=1 temp=40.4->70.6C freq_min=2147.50MHz thr=0x0->0x0 foreign_cpu=0.0052 swap=0/0
+[2026-12-22T01:37:12+02:00] previous item valid 0s ago: short re-gate (2 checks)
+[2026-12-22T01:37:12+02:00] blocked: ac=1 load1=4.15 (need < 1.0) procs=[]
+[2026-12-22T01:38:58+02:00] idle check 1/2 OK (load1=0.85 < 1.0, ac=1)
+[2026-12-22T01:39:13+02:00] idle check 2/2 OK (load1=0.66 < 1.0, ac=1)
+[2026-12-22T01:39:13+02:00] RUN d16384_norot_abba2_q4_0_q4_0 attempt=1 pinned=0-3 proc_before=0() temp=50.1C thr=0x0 cmd: bash ~/tenzo-bench/pi_llamacpp_a3/items/d16384_norot_abba2_q4_0_q4_0.sh
