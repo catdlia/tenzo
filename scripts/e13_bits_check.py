@@ -821,7 +821,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                 else:
                     t_lo = t_hi = None
                 v = b2_verdict(s8["point"], s16["point"], lo, hi)
-                suffix = " (допуск більший за сам ефект)" if (lo < 0 < hi) else ""
+                suffix = " (допуск більший за сам ефект)" if abs(diff_point) < 0.25 else ""
                 rec = {"point": diff_point, "lo": lo, "hi": hi, "t_lo": t_lo, "t_hi": t_hi,
                        "families": len(fam_f), "by_family": {f: float(s8["by_family"][f] - s16["by_family"][f]) for f in fam_f},
                        "verdict": v["verdict"] + suffix if v["verdict"] in ("підтверджено", "спростовано") else v["verdict"],
