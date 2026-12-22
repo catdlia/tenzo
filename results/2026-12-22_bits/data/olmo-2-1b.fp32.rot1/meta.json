@@ -39,6 +39,40 @@
    "eager_mean_kl": null,
    "npz_sha256": "ad7a2b034f49326f465d54c04ee701d401257abd2c3a0af2417d1a4937092654",
    "device": "cpu"
+  },
+  "ntrex_eng": {
+   "seconds": 1257.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "5beac8a43c87e3ab2e39b41333f073351e1ecc8d517944135461b24c9614eea4",
+   "device": "cpu"
+  },
+  "ntrex_ukr": {
+   "seconds": 3950.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "cbf567df25addacaf5226584e0073bca35dac7af3f36fb8d3d13a31898253a58",
+   "device": "cpu"
   }
  },
  "info": {
