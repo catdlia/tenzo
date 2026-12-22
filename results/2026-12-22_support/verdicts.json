@@ -103,6 +103,11 @@
    "verdict": "невизначено"
   }
  },
+ "D6": {
+  "ntrex": null,
+  "noise_removed": null,
+  "flores": null
+ },
  "D5": {
   "share_positive": 0.8947368421052632,
   "pairs": 19,

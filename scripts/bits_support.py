@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rules D1-D5 of results/2026-12-22_support/PLAN.md: delta against the declared languages of a model and against language adaptation.
+"""Rules D1-D6 of results/2026-12-22_support/PLAN.md: delta against the declared languages of a model and against language adaptation.
 
     python scripts/bits_support.py            reads results/2026-12-22_{bits,support}/data, writes results/2026-12-22_support/{delta.csv, verdicts.json}
     python scripts/bits_support.py selftest   synthetic deltas with a known answer, false positives of D1
@@ -172,6 +172,47 @@ def d3(DF, DN, keep):
     return out
 
 
+SEEN_FAMILY_OF = ("smollm3-3b", "llama-3.2-3b", "gemma-3-4b-pt", "qwen3-1.7b", "olmo-2-1b", "eurollm-1.7b")    # deltas read before rule D6
+
+
+def d6(D, nll, tok, fam, adapted):
+    """Rule D6 (amendment D-A3): delta ~ model + ln NLL per character + ln tokens per character, only families whose deltas nobody had read when the rule was written."""
+    old = {fam[m] for m in SEEN_FAMILY_OF if m in fam}
+    ms = [m for m in D if fam[m] not in old and m not in adapted and not m.startswith("qwen2.5") and all(x in D[m] for x in LANGS)]
+    fams = sorted({fam[m] for m in ms})
+    if len(fams) < 2:
+        return None
+    f = lambda sel, language=False: coef(D, sel, fam, [nll, tok], ["nll", "tokens"], language)
+    r = dict(f(ms), by_model={m: regress([m], 0, D, [nll])[0] for m in ms}, without_family={g: float(regress([m for m in ms if fam[m] != g], 0, D, [nll, tok])[0]) for g in fams})
+    c = r["nll"]
+    v = "підтверджено" if c["lo"] > 0 and min(r["without_family"].values()) > 0 else "спростовано" if c["hi"] * np.log(2) < 0.05 else "невизначено"
+    if len(fams) >= 3:
+        r["with_language"] = f(ms, True)
+        if v == "підтверджено" and not r["with_language"]["nll"]["lo"] > 0:
+            v += " (не відокремлено від самої мови)"
+    r["verdict"] = v if len(fams) >= 4 else f"проміжний ({len(fams)} родин): {v}"
+    return r
+
+
+def selftest_d6(rng):
+    """Six new families. NLL = language part + model part. Delta follows the NLL, only the language, or nothing."""
+    ms = [f"m{i}" for i in range(6)]
+    fam = {m: m for m in ms}
+    hard = dict(zip(LANGS, (0.0, 0.1, 0.1, 0.3, 0.35, 0.3, 0.25)))
+    for tag in ("nothing", "language only", "nll 0.6"):
+        got = []
+        for _ in range(25):
+            nll = {m: {x: hard[x] + rng.normal(0, 0.2) for x in LANGS} for m in ms}
+            tok = {m: {x: rng.normal(0, 0.2) for x in LANGS} for m in ms}
+            mean = lambda m, x: {"nothing": 0.15, "language only": 0.15 + hard[x], "nll 0.6": 0.15 + 0.6 * nll[m][x]}[tag]
+            D = {m: {x: mean(m, x) + rng.normal(0, 0.07) + rng.normal(0, 0.03, 2001) for x in LANGS} for m in ms}
+            r = d6(D, nll, tok, fam, set())
+            got.append((r["verdict"].startswith("підтверджено"), r["verdict"] == "підтверджено", r["nll"]["point"]))
+        g = np.array(got, float).mean(0)
+        print(f"D6 {tag}: lower bound > 0 in {g[0]:.2f}, also with language constants {g[1]:.2f}, mean coefficient {g[2]:+.2f}")
+    assert abs(g[2] - 0.6) < 0.06 and g[1] > 0.8
+
+
 def selftest():
     rng = np.random.default_rng(3)
     card = labels()
@@ -199,6 +240,7 @@ def selftest():
         r = d2(D, P, {k: k for k in D})
         print("D2", tag, r["verdict"], round(r["did"]["point"], 3))
         assert r["verdict"].startswith(want), r
+    selftest_d6(rng)
     print("ok")
 
 
@@ -218,7 +260,7 @@ def main():
         ms[m.name] = m
     SI = {k: A.SUMS.index(k) for k in A.SUMS}
     V, tab, D = dict(models=sorted(ms)), [], {(c, v): {} for c in CC for v in ("a", "b", "noise")}
-    tok, nll = {}, {}
+    tok, nll, tokf, nllf = {}, {}, {}, {}
     for name, m in ms.items():
         for c, C in CC.items():
             if (c, "a", "eng", "", "u16") not in m.S:
@@ -234,8 +276,8 @@ def main():
                 D[c, "noise"].setdefault(name, {})[x] = d - noise
                 tc = np.log(xx[SI["n"]].sum() / sum(chars[c][x])) - np.log(en[SI["n"]].sum() / sum(chars[c]["eng"]))
                 nc = np.log(xx[SI["nfp"]].sum() / sum(chars[c][x])) - np.log(en[SI["nfp"]].sum() / sum(chars[c]["eng"]))
-                if c == "ntrex":
-                    tok.setdefault(name, {})[x], nll.setdefault(name, {})[x] = tc, nc
+                t, u = (tok, nll) if c == "ntrex" else (tokf, nllf)
+                t.setdefault(name, {})[x], u.setdefault(name, {})[x] = tc, nc
                 k = lambda s: s[SI["kl"]].sum() / s[SI["n"]].sum()
                 q = A.ci(d)
                 tab.append([c, name, m.family, x, *(f"{q[i]:.4f}" for i in ("point", "lo", "hi")), int(ex), f"{D[c, 'b'][name][x][0]:.4f}", f"{noise:.4f}", f"{delta16(m, c, x, C[:1], True)[0][0]:.4f}", f"{k(en):.6g}", f"{k(xx):.6g}", f"{tc:.4f}", f"{nc:.4f}", int((name, x) in SEEN)])
@@ -263,6 +305,7 @@ def main():
                        R1_aligned=coef(D["ntrex", "b"], f, fam, [lab, tok], ["declared", "tokens"]), r_declared_tokens=r, VIF=1 / (1 - r * r), r_declared_nll=float(np.corrcoef(within(lab), within(nll))[0, 1]))
         c = V["D4"]["R1"]["declared"]
         V["D4"]["verdict"] = "не розділити" if V["D4"]["VIF"] > 5 else "підтверджено" if c["hi"] < 0 else "спростовано" if c["lo"] > 0 else "невизначено"
+    V["D6"] = dict(ntrex=d6(Da, nll, tok, fam, adapted), noise_removed=d6(D["ntrex", "noise"], nll, tok, fam, adapted), flores=d6(D["flores", "a"], nllf, tokf, fam, adapted))
     pts = {m: [v[0] for v in d.values()] for m, d in Da.items()}
     V["D5"] = dict(share_positive=float(np.mean([x > 0 for m, p in pts.items() if m not in adapted for x in p])), pairs=sum(len(p) for m, p in pts.items() if m not in adapted), by_model={m: f"{sum(x > 0 for x in p)}/{len(p)}" for m, p in pts.items()})
     (OUT / "verdicts.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
@@ -277,6 +320,8 @@ def main():
     if "D4" in V:
         print("D4 —", V["D4"]["verdict"], {k: {n: [round(x[i], 3) for i in ("point", "lo", "hi")] for n, x in V["D4"][k].items() if isinstance(x, dict)} for k in ("R1", "R2", "R3")}, "VIF", round(V["D4"]["VIF"], 2), "r(card, NLL)", round(V["D4"]["r_declared_nll"], 2))
     print("D5 —", V["D5"])
+    for k, r in V["D6"].items():
+        print("D6", k, "—", r and (r["verdict"], r["models"], {i: round(x, 3) for i, x in r["nll"].items()}, "without family", {i: round(x, 2) for i, x in r["without_family"].items()}))
 
 
 def delta16b(m, c, x, C):
