@@ -1,0 +1,93 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "rule": "block 3 no-quantization gate: for every alpha on the first 4 EN + 4 UK windows max|dlp|<=1e-3 and |mean dNLL|<=1e-4",
+ "models": {
+  "llama-3.2-3b": {
+   "gate_noquant_ok": true,
+   "gate": {
+    "0.25": {
+     "scheme": "mech:fp:fp:C0.25:on",
+     "max_abs_dlp": 2.8570551300788338e-05,
+     "mean_abs_dNLL_per_token": 3.757936930410812e-08,
+     "ok": true
+    },
+    "0.5": {
+     "scheme": "mech:fp:fp:C0.5:on",
+     "max_abs_dlp": 3.1875101960565644e-05,
+     "mean_abs_dNLL_per_token": 3.8389833501607384e-08,
+     "ok": true
+    },
+    "1.0": {
+     "scheme": "mech:fp:fp:C1.0:on",
+     "max_abs_dlp": 3.413705884014462e-05,
+     "mean_abs_dNLL_per_token": 1.0446091034911941e-08,
+     "ok": true
+    },
+    "2.0": {
+     "scheme": "mech:fp:fp:C2.0:on",
+     "max_abs_dlp": 8.513295803558307e-05,
+     "mean_abs_dNLL_per_token": 7.739084873610173e-08,
+     "ok": true
+    }
+   }
+  },
+  "olmo-2-1b": {
+   "gate_noquant_ok": true,
+   "gate": {
+    "0.25": {
+     "scheme": "mech:fp:fp:C0.25:on",
+     "max_abs_dlp": 5.1918861188937626e-05,
+     "mean_abs_dNLL_per_token": 1.6737518050774966e-07,
+     "ok": true
+    },
+    "0.5": {
+     "scheme": "mech:fp:fp:C0.5:on",
+     "max_abs_dlp": 3.6357917058360556e-05,
+     "mean_abs_dNLL_per_token": 1.2181792859373312e-08,
+     "ok": true
+    },
+    "1.0": {
+     "scheme": "mech:fp:fp:C1.0:on",
+     "max_abs_dlp": 6.065057867843393e-05,
+     "mean_abs_dNLL_per_token": 1.5406025176119622e-07,
+     "ok": true
+    },
+    "2.0": {
+     "scheme": "mech:fp:fp:C2.0:on",
+     "max_abs_dlp": 8.155351912497721e-05,
+     "mean_abs_dNLL_per_token": 2.1864368912397168e-07,
+     "ok": true
+    }
+   }
+  },
+  "eurollm-1.7b": {
+   "gate_noquant_ok": true,
+   "gate": {
+    "0.25": {
+     "scheme": "mech:fp:fp:C0.25:on",
+     "max_abs_dlp": 5.321024528459617e-05,
+     "mean_abs_dNLL_per_token": 8.82024732503832e-08,
+     "ok": true
+    },
+    "0.5": {
+     "scheme": "mech:fp:fp:C0.5:on",
+     "max_abs_dlp": 5.40320829784946e-05,
+     "mean_abs_dNLL_per_token": 1.3331971716911427e-07,
+     "ok": true
+    },
+    "1.0": {
+     "scheme": "mech:fp:fp:C1.0:on",
+     "max_abs_dlp": 4.324270838806932e-05,
+     "mean_abs_dNLL_per_token": 2.648228726159166e-07,
+     "ok": true
+    },
+    "2.0": {
+     "scheme": "mech:fp:fp:C2.0:on",
+     "max_abs_dlp": 7.231127274187621e-05,
+     "mean_abs_dNLL_per_token": 1.2024305553909554e-07,
+     "ok": true
+    }
+   }
+  }
+ }
+}

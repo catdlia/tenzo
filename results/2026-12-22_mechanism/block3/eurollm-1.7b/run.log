@@ -1,0 +1,111 @@
+[tenzo.kv] loading /tmp/mech_local_eurollm-1.7b regime=fp32 device=cuda device_map=None
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:   0%|          | 1/219 [00:01<04:45,  1.31s/it]Loading weights:  43%|████▎     | 94/219 [00:01<00:01, 88.10it/s]Loading weights:  60%|██████    | 132/219 [00:01<00:00, 100.23it/s]Loading weights:  73%|███████▎  | 159/219 [00:01<00:00, 107.33it/s]Loading weights:  83%|████████▎ | 181/219 [00:02<00:00, 113.37it/s]Loading weights:  91%|█████████▏| 200/219 [00:02<00:00, 120.16it/s]Loading weights: 100%|█████████▉| 218/219 [00:02<00:00, 119.81it/s]Loading weights: 100%|██████████| 219/219 [00:02<00:00, 91.76it/s] 
+[run] eurollm-1.7b ggml:f16:f16 en: 32 windows (chunk=4)
+  eurollm-1.7b ggml:f16:f16 en   4/32 t=1s
+  eurollm-1.7b ggml:f16:f16 en   8/32 t=2s
+  eurollm-1.7b ggml:f16:f16 en  12/32 t=3s
+  eurollm-1.7b ggml:f16:f16 en  16/32 t=4s
+  eurollm-1.7b ggml:f16:f16 en  20/32 t=5s
+  eurollm-1.7b ggml:f16:f16 en  24/32 t=6s
+  eurollm-1.7b ggml:f16:f16 en  28/32 t=7s
+  eurollm-1.7b ggml:f16:f16 en  32/32 t=8s
+[run] eurollm-1.7b ggml:f16:f16 uk: 32 windows (chunk=4)
+  eurollm-1.7b ggml:f16:f16 uk   4/32 t=9s
+  eurollm-1.7b ggml:f16:f16 uk   8/32 t=11s
+  eurollm-1.7b ggml:f16:f16 uk  12/32 t=12s
+  eurollm-1.7b ggml:f16:f16 uk  16/32 t=14s
+  eurollm-1.7b ggml:f16:f16 uk  20/32 t=15s
+  eurollm-1.7b ggml:f16:f16 uk  24/32 t=16s
+  eurollm-1.7b ggml:f16:f16 uk  28/32 t=18s
+  eurollm-1.7b ggml:f16:f16 uk  32/32 t=19s
+[run] eurollm-1.7b mech:q4_0:f16:A0:on en: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:A0:on en   4/32 t=20s
+  eurollm-1.7b mech:q4_0:f16:A0:on en   8/32 t=22s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  12/32 t=23s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  16/32 t=24s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  20/32 t=25s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  24/32 t=26s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  28/32 t=27s
+  eurollm-1.7b mech:q4_0:f16:A0:on en  32/32 t=28s
+[run] eurollm-1.7b mech:q4_0:f16:A0:on uk: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:A0:on uk   4/32 t=29s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk   8/32 t=31s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  12/32 t=32s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  16/32 t=34s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  20/32 t=35s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  24/32 t=37s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  28/32 t=38s
+  eurollm-1.7b mech:q4_0:f16:A0:on uk  32/32 t=40s
+[run] eurollm-1.7b mech:q4_0:f16:C0.25:on en: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en   4/32 t=41s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en   8/32 t=42s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  12/32 t=43s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  16/32 t=44s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  20/32 t=45s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  24/32 t=46s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  28/32 t=47s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on en  32/32 t=48s
+[run] eurollm-1.7b mech:q4_0:f16:C0.25:on uk: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk   4/32 t=49s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk   8/32 t=50s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  12/32 t=52s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  16/32 t=53s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  20/32 t=54s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  24/32 t=56s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  28/32 t=57s
+  eurollm-1.7b mech:q4_0:f16:C0.25:on uk  32/32 t=59s
+[run] eurollm-1.7b mech:q4_0:f16:C0.5:on en: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en   4/32 t=60s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en   8/32 t=61s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  12/32 t=61s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  16/32 t=62s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  20/32 t=64s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  24/32 t=65s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  28/32 t=66s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on en  32/32 t=66s
+[run] eurollm-1.7b mech:q4_0:f16:C0.5:on uk: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk   4/32 t=68s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk   8/32 t=69s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  12/32 t=71s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  16/32 t=72s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  20/32 t=73s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  24/32 t=75s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  28/32 t=76s
+  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  32/32 t=77s
+[run] eurollm-1.7b mech:q4_0:f16:C1.0:on en: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en   4/32 t=78s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en   8/32 t=79s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  12/32 t=80s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  16/32 t=81s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  20/32 t=82s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  24/32 t=83s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  28/32 t=84s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on en  32/32 t=85s
+[run] eurollm-1.7b mech:q4_0:f16:C1.0:on uk: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk   4/32 t=87s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk   8/32 t=88s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  12/32 t=90s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  16/32 t=91s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  20/32 t=92s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  24/32 t=94s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  28/32 t=95s
+  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  32/32 t=97s
+[run] eurollm-1.7b mech:q4_0:f16:C2.0:on en: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en   4/32 t=98s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en   8/32 t=99s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  12/32 t=100s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  16/32 t=101s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  20/32 t=102s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  24/32 t=103s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  28/32 t=104s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on en  32/32 t=105s
+[run] eurollm-1.7b mech:q4_0:f16:C2.0:on uk: 32 windows (chunk=4)
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk   4/32 t=106s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk   8/32 t=108s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  12/32 t=109s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  16/32 t=110s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  20/32 t=112s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  24/32 t=113s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  28/32 t=115s
+  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  32/32 t=116s
+[block3] done eurollm-1.7b in 182.2s gates={'0.25': True, '0.5': True, '1.0': True, '2.0': True}

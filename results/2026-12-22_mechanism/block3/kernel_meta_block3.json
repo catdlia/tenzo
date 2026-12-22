@@ -1,0 +1,53 @@
+{
+ "config": {
+  "commit": "147b692b3c2a1acb5431df14e61ca32bc8a647ed",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "models": [
+   {
+    "name": "llama-3.2-3b",
+    "repo": "unsloth/Llama-3.2-3B",
+    "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331"
+   },
+   {
+    "name": "olmo-2-1b",
+    "repo": "allenai/OLMo-2-0425-1B",
+    "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf"
+   },
+   {
+    "name": "eurollm-1.7b",
+    "repo": "utter-project/EuroLLM-1.7B",
+    "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+    "local_model_dir": "/kaggle/input/tenzo-e13-eurollm",
+    "local_model_sha256": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8"
+   }
+  ]
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "results": [
+  {
+   "name": "llama-3.2-3b",
+   "exit": 0,
+   "seconds": 404.7,
+   "tail": ":q4_0:f16:C0.5:on en   4/32 t=132s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en   8/32 t=134s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  12/32 t=136s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  16/32 t=138s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  20/32 t=141s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  24/32 t=143s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  28/32 t=145s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on en  32/32 t=147s\n[run] llama-3.2-3b mech:q4_0:f16:C0.5:on uk: 32 windows (chunk=4)\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk   4/32 t=150s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk   8/32 t=154s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  12/32 t=157s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  16/32 t=161s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  20/32 t=164s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  24/32 t=168s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  28/32 t=171s\n  llama-3.2-3b mech:q4_0:f16:C0.5:on uk  32/32 t=174s\n[run] llama-3.2-3b mech:q4_0:f16:C1.0:on en: 32 windows (chunk=4)\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en   4/32 t=176s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en   8/32 t=179s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  12/32 t=181s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  16/32 t=183s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  20/32 t=185s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  24/32 t=187s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  28/32 t=189s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on en  32/32 t=191s\n[run] llama-3.2-3b mech:q4_0:f16:C1.0:on uk: 32 windows (chunk=4)\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk   4/32 t=195s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk   8/32 t=198s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  12/32 t=201s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  16/32 t=205s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  20/32 t=208s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  24/32 t=212s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  28/32 t=215s\n  llama-3.2-3b mech:q4_0:f16:C1.0:on uk  32/32 t=218s\n[run] llama-3.2-3b mech:q4_0:f16:C2.0:on en: 32 windows (chunk=4)\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en   4/32 t=221s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en   8/32 t=223s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  12/32 t=225s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  16/32 t=227s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  20/32 t=229s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  24/32 t=231s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  28/32 t=233s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on en  32/32 t=235s\n[run] llama-3.2-3b mech:q4_0:f16:C2.0:on uk: 32 windows (chunk=4)\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk   4/32 t=239s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk   8/32 t=242s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  12/32 t=245s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  16/32 t=249s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  20/32 t=252s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  24/32 t=256s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  28/32 t=259s\n  llama-3.2-3b mech:q4_0:f16:C2.0:on uk  32/32 t=263s\n[block3] done llama-3.2-3b in 389.0s gates={'0.25': True, '0.5': True, '1.0': True, '2.0': True}\n"
+  },
+  {
+   "name": "olmo-2-1b",
+   "exit": 0,
+   "seconds": 240.1,
+   "tail": "1b mech:q4_0:f16:C0.25:on uk  28/32 t=76s\n  olmo-2-1b mech:q4_0:f16:C0.25:on uk  32/32 t=78s\n[run] olmo-2-1b mech:q4_0:f16:C0.5:on en: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C0.5:on en   4/32 t=79s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en   8/32 t=80s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  12/32 t=81s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  16/32 t=82s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  20/32 t=83s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  24/32 t=84s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  28/32 t=84s\n  olmo-2-1b mech:q4_0:f16:C0.5:on en  32/32 t=85s\n[run] olmo-2-1b mech:q4_0:f16:C0.5:on uk: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk   4/32 t=88s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk   8/32 t=90s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  12/32 t=92s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  16/32 t=95s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  20/32 t=97s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  24/32 t=100s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  28/32 t=102s\n  olmo-2-1b mech:q4_0:f16:C0.5:on uk  32/32 t=104s\n[run] olmo-2-1b mech:q4_0:f16:C1.0:on en: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C1.0:on en   4/32 t=105s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en   8/32 t=106s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  12/32 t=107s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  16/32 t=108s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  20/32 t=109s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  24/32 t=110s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  28/32 t=111s\n  olmo-2-1b mech:q4_0:f16:C1.0:on en  32/32 t=112s\n[run] olmo-2-1b mech:q4_0:f16:C1.0:on uk: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk   4/32 t=114s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk   8/32 t=116s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  12/32 t=119s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  16/32 t=121s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  20/32 t=124s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  24/32 t=126s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  28/32 t=128s\n  olmo-2-1b mech:q4_0:f16:C1.0:on uk  32/32 t=131s\n[run] olmo-2-1b mech:q4_0:f16:C2.0:on en: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C2.0:on en   4/32 t=132s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en   8/32 t=133s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  12/32 t=133s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  16/32 t=134s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  20/32 t=135s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  24/32 t=136s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  28/32 t=137s\n  olmo-2-1b mech:q4_0:f16:C2.0:on en  32/32 t=138s\n[run] olmo-2-1b mech:q4_0:f16:C2.0:on uk: 32 windows (chunk=4)\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk   4/32 t=140s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk   8/32 t=143s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  12/32 t=145s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  16/32 t=148s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  20/32 t=150s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  24/32 t=152s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  28/32 t=155s\n  olmo-2-1b mech:q4_0:f16:C2.0:on uk  32/32 t=157s\n[block3] done olmo-2-1b in 235.7s gates={'0.25': True, '0.5': True, '1.0': True, '2.0': True}\n"
+  },
+  {
+   "name": "eurollm-1.7b",
+   "exit": 0,
+   "seconds": 185.6,
+   "tail": "dows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en   4/32 t=60s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en   8/32 t=61s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  12/32 t=61s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  16/32 t=62s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  20/32 t=64s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  24/32 t=65s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  28/32 t=66s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on en  32/32 t=66s\n[run] eurollm-1.7b mech:q4_0:f16:C0.5:on uk: 32 windows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk   4/32 t=68s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk   8/32 t=69s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  12/32 t=71s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  16/32 t=72s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  20/32 t=73s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  24/32 t=75s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  28/32 t=76s\n  eurollm-1.7b mech:q4_0:f16:C0.5:on uk  32/32 t=77s\n[run] eurollm-1.7b mech:q4_0:f16:C1.0:on en: 32 windows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en   4/32 t=78s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en   8/32 t=79s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  12/32 t=80s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  16/32 t=81s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  20/32 t=82s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  24/32 t=83s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  28/32 t=84s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on en  32/32 t=85s\n[run] eurollm-1.7b mech:q4_0:f16:C1.0:on uk: 32 windows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk   4/32 t=87s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk   8/32 t=88s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  12/32 t=90s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  16/32 t=91s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  20/32 t=92s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  24/32 t=94s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  28/32 t=95s\n  eurollm-1.7b mech:q4_0:f16:C1.0:on uk  32/32 t=97s\n[run] eurollm-1.7b mech:q4_0:f16:C2.0:on en: 32 windows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en   4/32 t=98s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en   8/32 t=99s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  12/32 t=100s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  16/32 t=101s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  20/32 t=102s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  24/32 t=103s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  28/32 t=104s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on en  32/32 t=105s\n[run] eurollm-1.7b mech:q4_0:f16:C2.0:on uk: 32 windows (chunk=4)\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk   4/32 t=106s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk   8/32 t=108s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  12/32 t=109s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  16/32 t=110s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  20/32 t=112s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  24/32 t=113s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  28/32 t=115s\n  eurollm-1.7b mech:q4_0:f16:C2.0:on uk  32/32 t=116s\n[block3] done eurollm-1.7b in 182.2s gates={'0.25': True, '0.5': True, '1.0': True, '2.0': True}\n"
+  }
+ ],
+ "elapsed_s": 882.1
+}

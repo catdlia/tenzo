@@ -1,0 +1,110 @@
+{
+ "plan": "results/2026-12-22_mechanism/PLAN.md",
+ "model": "llama-3.2-3b",
+ "repo": "unsloth/Llama-3.2-3B",
+ "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+ "local_model_dir": "",
+ "local_model_sha256": "",
+ "regime": "fp32",
+ "device": "cuda",
+ "device_map": "",
+ "info": {
+  "model": "llama-3.2-3b",
+  "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+  "model_type": "llama",
+  "layers": 28,
+  "heads": 24,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "calibration": {
+  "repo": "Salesforce/wikitext",
+  "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+  "file": "wikitext-103-raw-v1/test-00000-of-00001.parquet",
+  "file_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+  "n_windows": 32,
+  "window_len": 512,
+  "n_tokens": 16384,
+  "text_sha256_16": "3abcd0b455b8b3a0",
+  "ids_sha256_16": "44636426d385331a",
+  "tokenizer_class": "TokenizersBackend",
+  "tokenizer_len": 128256
+ },
+ "qwen_profile_sha256": "aef03949ef7404989ae206f084514971aa69603333f70c68b70c5dd298125956",
+ "alphas": [
+  0.25,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "sH": [
+  0.672697126865387,
+  0.6582062840461731,
+  0.9439582824707031,
+  0.5419971942901611,
+  0.5579915642738342,
+  0.5902302265167236,
+  0.7566479444503784,
+  0.6660330891609192
+ ],
+ "schemes": [
+  "ggml:f16:f16",
+  "mech:q4_0:f16:A0:on",
+  "mech:q4_0:f16:C0.25:on",
+  "mech:q4_0:f16:C0.5:on",
+  "mech:q4_0:f16:C1.0:on",
+  "mech:q4_0:f16:C2.0:on"
+ ],
+ "gate_noquant": {
+  "0.25": {
+   "scheme": "mech:fp:fp:C0.25:on",
+   "max_abs_dlp": 2.8570551300788338e-05,
+   "mean_abs_dNLL_per_token": 3.757936930410812e-08,
+   "ok": true
+  },
+  "0.5": {
+   "scheme": "mech:fp:fp:C0.5:on",
+   "max_abs_dlp": 3.1875101960565644e-05,
+   "mean_abs_dNLL_per_token": 3.8389833501607384e-08,
+   "ok": true
+  },
+  "1.0": {
+   "scheme": "mech:fp:fp:C1.0:on",
+   "max_abs_dlp": 3.413705884014462e-05,
+   "mean_abs_dNLL_per_token": 1.0446091034911941e-08,
+   "ok": true
+  },
+  "2.0": {
+   "scheme": "mech:fp:fp:C2.0:on",
+   "max_abs_dlp": 8.513295803558307e-05,
+   "mean_abs_dNLL_per_token": 7.739084873610173e-08,
+   "ok": true
+  }
+ },
+ "ids": {
+  "en": {
+   "file": "results/2026-12-22_mechanism/ids/flores32e13_llama3_eng.ids",
+   "sha256": "9579a8c76e1d24b6880f8f6c5a4feac239b87fbb9d62a2de0958ccbcc5df0303",
+   "windows": 32
+  },
+  "uk": {
+   "file": "results/2026-12-22_mechanism/ids/flores32e13_llama3_ukr.ids",
+   "sha256": "caca8cfe866755b09e3f27c5b4e7669d87a1e198187cbdbadc9b13f340e9ede4",
+   "windows": 32
+  }
+ },
+ "elapsed_s": 389.0
+}
