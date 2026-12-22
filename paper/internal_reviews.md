@@ -74,3 +74,7 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 3. Should "confirmed" require sentences outside the first 32 windows? `paper/outline_v3.md` assumes yes.
 4. Which 14 models, windows and formula give 0.328 and 0.170 %? No group of 14 among our 21 models without a collapse gives both means.
 
+## New limitation found on 22 December
+
+The bits study (amendment B-A1) reports a hypothesis, not yet tested: rounding noise in the first token (BOS), which every window shares, changes the realization of the quantization noise. If it holds, a bootstrap over windows does not see this error. **It would apply to our 4-bit intervals too:** each cell of ours is one run with one fixed rotation. To do: when their repeats are in, add one sentence to Limitations or drop this note. No number of ours changes.
+
