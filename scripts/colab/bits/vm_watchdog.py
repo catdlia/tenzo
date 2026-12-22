@@ -1,28 +1,35 @@
-"""VM-side watchdog (uploaded by boot.sh): spawn a detached child that sleeps WATCHDOG_S seconds and then calls
-google.colab.runtime.unassign(), logging the outcome to /content/vm_watchdog.log. The child survives this exec call
-(start_new_session, as the job's background() does). Run via:
+"""VM-side watchdog: a detached child sleeps WATCHDOG_S seconds and then calls google.colab.runtime.unassign().
+Prints the child's own log after 3 s, so that a child that died at once is seen (the first version, used until
+22 Dec 17:31, died on a format string and never guarded anything).
 
-    colab exec -s c5b --timeout 60 --env WATCHDOG_S=23400 -f vm_watchdog.py
-
-The laptop-side systemd timer (colab-watchdog) is the primary net; this one covers a dead laptop session.
+    colab exec -s <session> --timeout 60 --env WATCHDOG_S=23400 -f vm_watchdog.py
 """
 import os
+import pathlib
 import subprocess
 import sys
-import textwrap
+import time
 
-delay = os.environ.get("WATCHDOG_S", "23400")
-code = textwrap.dedent(f"""
-    import time, pathlib
-    p = pathlib.Path("/content/vm_watchdog.log")
-    p.write_text("armed %s for {delay}s (pid %%d)\\n" %% (time.strftime("%H:%M:%S"), __import__("os").getpid()))
-    time.sleep({delay})
-    try:
-        from google.colab import runtime
-        runtime.unassign()
-        with p.open("a") as f: f.write("unassign called %s\\n" %% time.strftime("%H:%M:%S"))
-    except Exception as e:
-        with p.open("a") as f: f.write("unassign FAILED %s: %%r\\n" %% (time.strftime("%H:%M:%S"), e))
-""")
-subprocess.Popen([sys.executable, "-c", code], start_new_session=True)
-print("vm watchdog armed for", delay, "s; detached child spawned")
+CHILD = '''
+import os, sys, time
+log = "/content/vm_watchdog.log"
+def say(x):
+    with open(log, "a") as f:
+        f.write(time.strftime("%H:%M:%S ") + x + chr(10))
+from google.colab import runtime
+s = int(sys.argv[1])
+say(f"armed for {s} s, pid {os.getpid()}, unassign is {callable(runtime.unassign)}")
+time.sleep(s)
+try:
+    say("calling unassign")
+    runtime.unassign()
+except Exception as e:
+    say(f"FAILED {e!r}")
+'''
+s = str(int(os.environ["WATCHDOG_S"]))
+p = subprocess.Popen([sys.executable, "-c", CHILD, s], start_new_session=True,
+                     stdout=open("/content/vm_watchdog.err", "w"), stderr=subprocess.STDOUT)
+time.sleep(4)
+log = pathlib.Path("/content/vm_watchdog.log")
+print(log.read_text() if log.exists() else "NO LOG", open("/content/vm_watchdog.err").read()[-500:])
+print("WATCHDOG", "OK" if p.poll() is None and log.exists() else "DEAD")
