@@ -12,11 +12,13 @@ import math
 import pathlib
 
 B = 1.4426950408889634  # log2(e): KL in nats per token -> bits
-REF_COMPAT = {  # (lang, scheme) -> (n_total, committed delta in bits) from compat_check.py
-    ("eng", "u8"): (6165, 0.067374), ("eng", "u16"): (6165, 0.017841), ("eng", "u32"): (6165, 0.0012964),
-    ("ukr", "u8"): (10868, 0.106497), ("ukr", "u16"): (10868, 0.015582), ("ukr", "u32"): (10868, 0.0055961),
+# Correct reference (amendment T-A1): sum(kl)/sum(n) * log2(e) from windows.csv (ntrex, variant a),
+# origin/claude/2026-12-22-bits:results/2026-12-22_bits/data/llama-3.2-3b.legacy32/windows.csv.
+REF_COMPAT = {  # (lang, scheme) -> (n_total, reference KL in bits per token)
+    ("eng", "u8"): (6165, 0.08001929), ("eng", "u16"): (6165, 0.01609987), ("eng", "u32"): (6165, 0.00363647),
+    ("ukr", "u8"): (10868, 0.12404514), ("ukr", "u16"): (10868, 0.02433661), ("ukr", "u32"): (10868, 0.00561231),
 }
-TOL_BITS = 0.03
+TOL_HALF_LOG2 = 0.03  # |0.5 * log2(KL_new / KL_ref)| <= 0.03 in delta units (about 4% KL)
 
 
 def read_csv(path):
@@ -64,18 +66,19 @@ def check_lang(raw, model, regime, corpus, lang, levels):
     e["eager_mean_kl"] = run.get("eager_mean_kl")
     e["g6_pass"] = bool(run.get("eager_max_abs_dlp") is not None and run["eager_max_abs_dlp"] <= 1e-3
                         and run.get("eager_mean_kl") is not None and abs(run["eager_mean_kl"]) <= 1e-8)
-    # compatibility delta comparison
+    # compatibility check: |0.5*log2(KL_new / KL_ref)| <= 0.03 in delta units, n exact
     if corpus == "ntrex" and model == "llama-3.2-3b":
         for L in (8, 16, 32):
             sc = f"u{L}"
             ref = REF_COMPAT.get((lang, sc))
             if ref is None:
                 continue
-            n_ref, d_ref = ref
-            d_new = (kl[sc] / n[sc]) * B if sc in kl else None
-            e[f"compat_{sc}"] = dict(n=int(n[sc]) if sc in n else None, n_ref=n_ref, delta=d_new, delta_ref=d_ref,
-                                     diff=None if d_new is None else abs(d_new - d_ref),
-                                     pass_=bool(d_new is not None and abs(d_new - d_ref) <= TOL_BITS and n[sc] == n_ref))
+            n_ref, kl_ref = ref
+            kl_new = (kl[sc] / n[sc]) * B if sc in kl else None
+            half_log2 = None if (kl_new is None or kl_new <= 0 or kl_ref <= 0) else 0.5 * math.log2(kl_new / kl_ref)
+            e[f"compat_{sc}"] = dict(n=int(n[sc]) if sc in n else None, n_ref=n_ref, kl_new_bits=kl_new, kl_ref_bits=kl_ref,
+                                     half_log2=half_log2, abs_half_log2=None if half_log2 is None else abs(half_log2),
+                                     pass_=bool(kl_new is not None and half_log2 is not None and abs(half_log2) <= TOL_HALF_LOG2 and n[sc] == n_ref))
     return e
 
 
