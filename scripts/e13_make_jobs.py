@@ -196,13 +196,64 @@ def make_eurollm_hfref() -> None:
         dataset_sources=[EUROLLM_DS], kernel_sources=[], config=dict(models=[h])))
 
 
+def make_s1v() -> None:
+    """S1-V (A4): NTREX matrix — the committed s1v config list per set-G model, all 8 main languages."""
+    smeta = json.loads((ROOT / "results" / "2026-12-20_e13" / "s1v" / "meta.json").read_text(encoding="utf-8"))
+    cfg = json.loads((ROOT / "results" / "2026-12-20_e13" / "s1v" / "configs.json").read_text(encoding="utf-8"))
+    codes = ["eng_Latn", "deu_Latn", "ukr_Cyrl", "bul_Cyrl", "pol_Latn", "ces_Latn", "tur_Latn", "ell_Grek"]
+    pairs = [("qwen2.5-1.5b", "qwen3-1.7b-base"), ("llama-3.2-3b", "gemma-3-4b-pt"),
+             ("eurollm-1.7b", "llama-3.1-8b")]
+    for i, pair in enumerate(pairs, start=1):
+        specs = []
+        for gpu, slug in zip(("0", "1"), pair):
+            mm = SM["models"][slug]
+            info = smeta["models"][slug]
+            per = smeta["groups"][info["group"]]["variants"][info["bos_variant"]]["per_lang"]
+            lang_list = []
+            v1 = {}
+            for code in codes:
+                pl = per[code]
+                p = f"results/2026-12-20_e13/s1v/ids/{pl['file']}"
+                lang_list.append(dict(lang=pl["short"], ids=p, n_ctx=int(pl["n_ctx"])))
+                v1[pl["short"]] = p
+            mcfg = cfg["models"][slug]
+            conf = [dict(K=c["K"], V=c["V"], rot=c["rot"]) for c in mcfg["configs"]]
+            j = dict(name=slug, repo=mm["hf_repo"], revision=mm["hf_revision"],
+                     bos=info["bos"] if info["bos"] is not None else -1, vocab_rows=mm["vocab_rows"],
+                     gpu=gpu, min_free_gb={"qwen2.5-1.5b": 12, "qwen3-1.7b-base": 16, "llama-3.2-3b": 22,
+                     "gemma-3-4b-pt": 30, "eurollm-1.7b": 14, "llama-3.1-8b": 38}[slug],
+                     weights=["Q8_0"], configs=conf, langs=lang_list, v1_langs=v1)
+            if mm.get("shards"):
+                j["expected_safetensors_sha256"] = {fn: (rec["sha256"] if isinstance(rec, dict) else rec)
+                                                    for fn, rec in mm["shards"].items()}
+            if slug == "eurollm-1.7b":
+                j["local_model_dir"] = "/kaggle/input/tenzo-e13-eurollm"
+                j["local_sha256"] = {
+                    "config.json": "dd8454cff5627edbbae0fb010a876ee9e61af0093d1aa3fd076908ecbbedd006",
+                    "generation_config.json": "596b24533e30077af73e4115712ef57ecbbbe2c80c1f4af91a6692ddff67c52a",
+                    "pytorch_model.bin": "bfe9be53d19031a71d013ded9939747ae8e0c5dd7f07b9173cfa25521d7a9bc8",
+                    "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+                    "tokenizer_config.json": "51a9fb33d4a4352c1d127a62c3ffcd9db01f6fb1a8d0e4a8e739ada14978347a",
+                    "tokenizer.json": "a25fe2b15ebf63338f3a9bda8655ea6ffbb7eafe719fdd891f42a0e468aae982",
+                    "tokenizer.model": "42957aec88804838805b335da1bbcce9d116024a20c6c4b56757648b9e348254",
+                }
+            specs.append(j)
+        ds = [TEXTS_DS.replace("tenzo-e13-texts", "tenzo-e13-ntrex")]
+        if any(m.get("local_model_dir") for m in specs):
+            ds.append(EUROLLM_DS)
+        write(f"survey_e13_s1v_{i}.json", dict(
+            slug=f"tenzo-survey-e13-s1v-{i}", timeout_s=21600, gpu=True,
+            template="notebooks/kaggle_e13_s1v_run.py", dataset_sources=ds, kernel_sources=[BUILD],
+            parallel=True, config=dict(mode="cuda", llama_tag=LLAMA_TAG, llama_commit=LLAMA_COMMIT, models=specs)))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--block", default="all", choices=["m1", "g_rest", "hfref", "s_main", "ext_g", "s_rest", "jpn", "all"])
+    ap.add_argument("--block", default="all", choices=["m1", "g_rest", "hfref", "s_main", "ext_g", "s_rest", "jpn", "s1v", "all"])
     a = ap.parse_args()
     JOBS.mkdir(parents=True, exist_ok=True)
     blocks = dict(m1=make_m1, g_rest=make_g_rest, hfref=make_hfref, s_main=make_s_main,
-                  ext_g=make_ext_g, s_rest=make_s_rest, jpn=make_jpn)
+                  ext_g=make_ext_g, s_rest=make_s_rest, jpn=make_jpn, s1v=make_s1v)
     for k, fn in blocks.items():
         if a.block in ("all", k):
             fn()

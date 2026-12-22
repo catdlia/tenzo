@@ -1,0 +1,193 @@
+{
+ "slug": "tenzo-survey-e13-s1v-1",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_e13_s1v_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-ntrex"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-e13-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "qwen2.5-1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B",
+    "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "bos": 151643,
+    "vocab_rows": 151936,
+    "gpu": "0",
+    "min_free_gb": 12,
+    "weights": [
+     "Q8_0"
+    ],
+    "configs": [
+     {
+      "K": "q8_0",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "q8_0",
+      "V": "q5_1",
+      "rot": "on"
+     },
+     {
+      "K": "f16",
+      "V": "q5_1",
+      "rot": "on"
+     },
+     {
+      "K": "f16",
+      "V": "f16",
+      "rot": "na"
+     }
+    ],
+    "langs": [
+     {
+      "lang": "eng",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_eng.ids",
+      "n_ctx": 256
+     },
+     {
+      "lang": "deu",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_deu.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ukr",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ukr.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "bul",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_bul.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "pol",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_pol.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "ces",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ces.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "tur",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_tur.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ell",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ell.ids",
+      "n_ctx": 1280
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_eng.ids",
+     "deu": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_deu.ids",
+     "ukr": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ukr.ids",
+     "bul": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_bul.ids",
+     "pol": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_pol.ids",
+     "ces": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ces.ids",
+     "tur": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_tur.ids",
+     "ell": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_ell.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+    }
+   },
+   {
+    "name": "qwen3-1.7b-base",
+    "repo": "Qwen/Qwen3-1.7B-Base",
+    "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+    "bos": -1,
+    "vocab_rows": 151936,
+    "gpu": "1",
+    "min_free_gb": 16,
+    "weights": [
+     "Q8_0"
+    ],
+    "configs": [
+     {
+      "K": "q5_1",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "q8_0",
+      "V": "q4_0",
+      "rot": "on"
+     },
+     {
+      "K": "f16",
+      "V": "f16",
+      "rot": "na"
+     }
+    ],
+    "langs": [
+     {
+      "lang": "eng",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_eng.ids",
+      "n_ctx": 256
+     },
+     {
+      "lang": "deu",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_deu.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ukr",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ukr.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "bul",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_bul.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "pol",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_pol.ids",
+      "n_ctx": 768
+     },
+     {
+      "lang": "ces",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ces.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "tur",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_tur.ids",
+      "n_ctx": 512
+     },
+     {
+      "lang": "ell",
+      "ids": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ell.ids",
+      "n_ctx": 1280
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_eng.ids",
+     "deu": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_deu.ids",
+     "ukr": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ukr.ids",
+     "bul": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_bul.ids",
+     "pol": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_pol.ids",
+     "ces": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ces.ids",
+     "tur": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_tur.ids",
+     "ell": "results/2026-12-20_e13/s1v/ids/ntrex_s1v_qwen_nobos_ell.ids"
+    },
+    "expected_safetensors_sha256": {
+     "model.safetensors": "6df85b39330e5a425ee36253d0f894e4387e4f0a15b9c53cb467d668e6b3a841"
+    }
+   }
+  ]
+ }
+}

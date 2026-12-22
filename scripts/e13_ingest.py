@@ -18,16 +18,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUN = ROOT / "results" / "2026-12-20_e13_gpu"
 
 
-def load_meta() -> dict:
-    p = RUN / "meta.json"
+def load_meta(base: pathlib.Path = RUN) -> dict:
+    p = base / "meta.json"
     if p.exists():
         return json.loads(p.read_text(encoding="utf-8"))
     return {"models": {}, "hfref": {}, "kernels": []}
 
 
-def save_meta(meta: dict) -> None:
-    RUN.mkdir(parents=True, exist_ok=True)
-    (RUN / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+def save_meta(meta: dict, base: pathlib.Path = RUN) -> None:
+    base.mkdir(parents=True, exist_ok=True)
+    (base / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
 
 
 def copy_tree_merge(src: pathlib.Path, dst: pathlib.Path) -> int:
@@ -48,26 +48,29 @@ def main() -> int:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--slug", required=True)
+    ap.add_argument("--subdir", default="", help="ingest into a separate run subdirectory (e.g. s1v for NTREX rows)")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
-    RUN.mkdir(parents=True, exist_ok=True)
-    meta = load_meta()
+    base = RUN / a.subdir if a.subdir else RUN
+    base.mkdir(parents=True, exist_ok=True)
+    meta = load_meta(base)
     km = json.loads((out / "kernel_meta.json").read_text(encoding="utf-8"))
     if a.kind == "survey":
         sdir = out / "scores" if (out / "scores").exists() else out / "survey" / "scores"
-        n_scores = copy_tree_merge(sdir, RUN / "scores")
+        n_scores = copy_tree_merge(sdir, base / "scores")
         vdir = out / "validation" if (out / "validation").exists() else out / "survey" / "validation"
         n_val = 0
         if vdir.exists():
             for p in sorted(vdir.glob("v1_*.json")):
-                dst = RUN / "validation" / p.name
+                dst = base / "validation" / p.name
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, dst)
                 n_val += 1
             for p in sorted(vdir.glob("*_*.log")):
-                dst = RUN / "validation" / p.name
+                dst = base / "validation" / p.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, dst)
-        shutil.copy2(out / "kernel_meta.json", RUN / f"kernel_meta_{a.tag}.json")
+        shutil.copy2(out / "kernel_meta.json", base / f"kernel_meta_{a.tag}.json")
         for name, r in km.get("results", {}).items():
             w = r.get("weights", {}).get("Q8_0", {})
             prev = meta["models"].get(name, {})
@@ -120,7 +123,7 @@ def main() -> int:
                                     elapsed_s=km.get("elapsed_s"), gpu_session_hours=0.0,
                                     models=km_models))
         print(f"ingested hfref {a.tag}: {n} files, {len(meta['hfref'])} models total")
-    save_meta(meta)
+    save_meta(meta, base)
     return 0
 
 
