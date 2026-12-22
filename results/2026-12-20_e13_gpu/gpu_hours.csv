@@ -7,8 +7,10 @@ m1_attempt2,catdlia/tenzo-survey-e13-m1,2026-12-21,204.3,0.0568,0.6165,failed af
 m1,catdlia/tenzo-survey-e13-m1,2026-12-22,3871.6,1.0754,1.6919,Qwen2.5-1.5B G_main 8 langs x 31 configs complete; all gates pass
 m2,catdlia/tenzo-survey-e13-m2,2026-12-22,6146.3,1.7073,3.3992,Qwen3-1.7B-Base + Llama-3.2-3B G_main 8 langs x 31 configs (2xT4 parallel); all gates pass
 m3,catdlia/tenzo-survey-e13-m3,2026-12-22,4836.2,1.3434,4.7426,Gemma-3-4B-PT G_main complete (all gates pass, +248 rows); EuroLLM-1.7B failed before data - dataset not attached to job (fixed in m4)
+hfref_m2_s6,catdlia/tenzo-survey-e13-hfref-m2-s6,2026-12-22,569.1,0.0000,4.7426,CPU kernel all 6 set-S HF references (12/12 hfref sets total; 0 GPU-h)
 m4,catdlia/tenzo-survey-e13-m4,2026-12-22,5856.4,1.6268,6.3694,EuroLLM-1.7B + Llama-3.1-8B G_main (2xT4 parallel); all gates pass; G_main complete 6/6 (+496 rows)
 s1v_1,catdlia/tenzo-survey-e13-s1v-1,2026-12-22,1104.1,0.3067,6.6761,S1-V NTREX 32 windows x 8 main langs x 4/3 configs (2xT4 parallel): qwen2.5-1.5b + qwen3-1.7b-base; all gates pass, +56 rows
 s1v_2,catdlia/tenzo-survey-e13-s1v-2,2026-12-22,1402.5,0.3896,7.0657,S1-V NTREX 32 windows x 8 main langs x 3/4 configs (2xT4 parallel): llama-3.2-3b + gemma-3-4b-pt; all gates pass, +56 rows (112 total)
 s1v_3,catdlia/tenzo-survey-e13-s1v-3,2026-12-22,1313.2,0.3648,7.4305,S1-V NTREX 32 windows x 8 main langs x 3 configs (2xT4 parallel): eurollm-1.7b + llama-3.1-8b; all gates pass, +48 rows (160 total, 6/6 G models)
 s_enuk_1,catdlia/tenzo-survey-e13-s-enuk-1,2026-12-22,627.3,0.1742,7.6047,set-S EN+UK grid C (2xT4 parallel): qwen3-0.6b-base + llama-3.2-1b; all gates pass; +44 rows (1532 total, 8 models)
+s_enuk_2,catdlia/tenzo-survey-e13-s-enuk-2,2026-12-22,806.2,0.2239,7.8286,set-S EN+UK grid C (2xT4 parallel): qwen3-4b-base + smollm2-1.7b; all gates pass; +44 rows (1576 total, 10 models)
