@@ -24,7 +24,7 @@ import bits_measure as bm  # noqa: E402
 import long_windows as lw  # noqa: E402
 from tenzo.kv import attention as att  # noqa: E402
 
-SCHEMES = ("u8", "u16", "u32", "q4_0")
+SCHEMES = ("u8", "u16", "u32", "u64", "q4_0")
 ARMS = tuple(f"A{c}" for c in lw.LENGTHS) + ("F4096", "P4096")
 LANGS = ("eng", "ukr", "pol", "ces", "deu")
 
@@ -121,9 +121,22 @@ def gates(m, arms, nb, full):
 
     m.block(ids, arms["P4096"][1], nb, ["fp"], bm.MainHook(["fp"], m.r.device))
     g["kl_fp_shifted"] = kl(h_new, m.lp0_last)
+    if max(abs(g["rel_u16"]), abs(g["rel_q4_0"])) > 0.01:      # amendment L-A1.7: against two replicates with a relative 1e-7 noise on the embeddings
+        reps = []
+        emb = m.r.model.get_input_embeddings()
+        for seed in (1, 2):
+            gen = torch.Generator().manual_seed(seed)
+            hh = emb.register_forward_hook(lambda mod, i, o: o * (1 + 1e-7 * torch.randn(o.shape[1:], generator=gen).to(o.device)))
+            x, _ = measure(m, ids, 0, nb, ["u16", "q4_0"], full, 2)
+            hh.remove()
+            reps.append([float(x["kl"][j].sum() / new["kl"][j].sum() - 1) for j in (0, 1)])
+        g["replicates_rel"] = reps
+    u32a, _ = measure(m, ids, 0, nb, ["u32"], full, 1)
+    g["shift_over_u32"] = g["kl_fp_shifted"] / float(u32a["kl"].mean())
     r, _ = measure(m, *arms["A4096"], nb, ["u32", "noq"], full, 2)
     g["noq_over_u32"] = float(r["kl"][1].sum() / r["kl"][0].sum())
-    g["ok"] = bool(abs(g["rel_u16"]) <= 0.01 and abs(g["eager_mean_kl"]) <= 1e-8 and abs(g["kl_fp_shifted"]) <= 1e-6 and g["noq_over_u32"] <= 0.01)
+    g["ok"] = bool(all(abs(g[k]) <= max([0.01] + [abs(x[j]) for x in g.get("replicates_rel", [])]) for j, k in enumerate(("rel_u16", "rel_q4_0"))) and abs(g["eager_mean_kl"]) <= 1e-8
+                   and abs(g["shift_over_u32"]) <= 0.01 and g["noq_over_u32"] <= 0.01)
     return g
 
 
@@ -151,7 +164,7 @@ def main():
     ap.add_argument("--windows", default="0:24", help="first:last+1 in the order of windows.json")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--regime", default="legacy32")
-    ap.add_argument("--rows", type=int, default=4, help="schemes per batch next to the fp row; halved after an out-of-memory error")
+    ap.add_argument("--rows", type=int, default=5, help="schemes per batch next to the fp row; halved after an out-of-memory error")
     ap.add_argument("--chunk", type=int, default=64)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--gate-windows", type=int, default=2)

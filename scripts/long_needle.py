@@ -161,14 +161,15 @@ def score(a):
     with open(a.out, "a", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         if new:
-            w.writerow(["run", "lang", "context", "question", "type", "official", "in_tags", "says_none", "stop", "gold_n", "gold_lp", "answer_tokens", "answer_sha16"])
+            w.writerow(["run", "lang", "context", "question", "type", "official", "in_tags_joined", "says_none", "stop", "gold_n", "gold_lp", "answer_tokens", "answer_sha16"])
         for t in a.tsv:
             name = pathlib.Path(t).stem
             for r in csv.DictReader(open(t), delimiter="\t"):
                 c, q = key[int(r["context"])], int(r["question"])
                 txt = tok.decode([int(x) for x in r["ids"].split()], skip_special_tokens=True)
                 m = re.search(r"<\s*([^\W\d_]+)\s*>(.*?)(?:<\s*/|$)", txt, re.S)
-                part, none = (m.group(2) if m else txt), ev.compare_none(a.lang, [], txt)
+                part = re.sub(r"(?<!\d)\d{1,3}(?:[ ,.\u00a0\u202f']\d{3})+(?!\d)", lambda x: re.sub(r"\D", "", x.group(0)), m.group(2) if m else txt)       # thousands separators joined
+                none = ev.compare_none(a.lang, [], txt)
                 f1 = (lambda x: ev.compare_none(a.lang, [], x)) if TYPES[q] == "none" else (lambda x: ev.compare_numbers(a.lang, c["gold"][q], x))
                 w.writerow([name, a.lang, c["id"], q, TYPES[q], int(f1(txt)), int(f1(part)), int(none), r["stop"], r["gold_n"], r["gold_lp_sum"], len(r["ids"].split()), hashlib.sha256(txt.encode()).hexdigest()[:16]])
 
