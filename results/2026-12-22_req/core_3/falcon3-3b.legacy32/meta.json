@@ -1,0 +1,178 @@
+{
+ "model": "falcon3-3b",
+ "family": "Falcon3",
+ "pool": 0,
+ "repo": "tiiuae/Falcon3-3B-Base",
+ "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+ "ids_group": "falcon3",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 278.5,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "715554383fb27175999f05015b3bb17ecd2a38f50f1b0c135c19ada9165ec18f",
+   "peak_gb": 8.16
+  },
+  "ntrexwq_ukr": {
+   "seconds": 630.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "290624e8fc5c5c2404d10e9572e00b5ae5b38706dc9350dba222fb7e85356ee6",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_deu": {
+   "seconds": 364.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "6ce3f5647af584053b87883283d0f0c8f92d3359f83dde316762aa6ad77f6791",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_pol": {
+   "seconds": 430.5,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e9fc4058bb9b8e66bd0b55e7a041a13b07f92ae03ddb0db3ee2f335c7c11da46",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_ces": {
+   "seconds": 403.0,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "5401d451070c205c865895e9d3848e25214f418c72fb5105737e17b7e7bc1258",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_bul": {
+   "seconds": 623.4,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "4063832559a8be5502feadb2692a1b0ec8c5907485870f9dbcdebe0e22be0191",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_tur": {
+   "seconds": 403.3,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e2f45b35b9a6a911cf9245d3aa80b451d589f041b9a09a349341470bc610fe3f",
+   "peak_gb": 8.31
+  },
+  "ntrexwq_ell": {
+   "seconds": 690.0,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "53dd9cb0531b275c710c6fd9ebb777c19cf45b1d545c8172812265368edcbb37",
+   "peak_gb": 8.33
+  }
+ },
+ "info": {
+  "model": "tiiuae/Falcon3-3B-Base",
+  "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+  "model_type": "llama",
+  "layers": 22,
+  "heads": 12,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 1,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "falcon3-3b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 9,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
