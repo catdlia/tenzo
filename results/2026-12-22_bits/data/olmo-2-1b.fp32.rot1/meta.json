@@ -1,0 +1,77 @@
+{
+ "model": "olmo-2-1b",
+ "family": "OLMo-2",
+ "pool": 1,
+ "repo": "allenai/OLMo-2-0425-1B",
+ "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+ "ids_group": "olmo2",
+ "runs": {
+  "flores_eng": {
+   "seconds": 1324.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "31e6ed377ef32280b87a378b440acb99afbbfba0da1d36e98bb895ced4772c9b",
+   "device": "cpu"
+  },
+  "flores_ukr": {
+   "seconds": 4206.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "ad7a2b034f49326f465d54c04ee701d401257abd2c3a0af2417d1a4937092654",
+   "device": "cpu"
+  }
+ },
+ "info": {
+  "model": "allenai/OLMo-2-0425-1B",
+  "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+  "model_type": "olmo2",
+  "layers": 16,
+  "heads": 16,
+  "kv_heads": 16,
+  "head_dim": 128,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "args": {
+  "model": "olmo-2-1b",
+  "langs": "eng,ukr",
+  "stage": "flores",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "fp32",
+  "device": "cpu",
+  "rows": 18,
+  "chunk": 64,
+  "threads": 4,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 1,
+  "perturb": 0
+ }
+}
