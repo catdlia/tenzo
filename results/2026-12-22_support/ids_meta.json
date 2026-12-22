@@ -1471,6 +1471,108 @@
      "committed_before": false
     }
    }
+  },
+  "teuken": {
+   "tokenizer_json_sha256": "08d0c8316539a853f2fe6e14f51f0df583011dfb078fa08c8b6dc5c15a19a7e6",
+   "bos": 1,
+   "files": {
+    "flores_teuken_eng.ids": {
+     "sha256": "7720482668e270bca69d87637cc31c4173f2c8b820d9a3f3675a1dac862dffa2",
+     "tokens": 6435,
+     "max_tokens": 267,
+     "committed_before": false
+    },
+    "flores_teuken_ukr.ids": {
+     "sha256": "8fcfca085239214378218c94b6597eeddef7533e18d0dca7488ba373022e25c3",
+     "tokens": 14167,
+     "max_tokens": 496,
+     "committed_before": false
+    },
+    "flores_teuken_deu.ids": {
+     "sha256": "009b7025c80caa0748a5920e650ef70d0759248ff4900ebe6e989f63ec144eb0",
+     "tokens": 7398,
+     "max_tokens": 284,
+     "committed_before": false
+    },
+    "flores_teuken_pol.ids": {
+     "sha256": "6225165facb2d545d9e14506b81cc358c4e897c379bad2efd0a41b8f9d6fbef8",
+     "tokens": 7181,
+     "max_tokens": 284,
+     "committed_before": false
+    },
+    "flores_teuken_ces.ids": {
+     "sha256": "91e41f423f5d713657128d116f0918ba385d484c9e0e5098c3a31744b0f1bfb5",
+     "tokens": 6887,
+     "max_tokens": 277,
+     "committed_before": false
+    },
+    "flores_teuken_bul.ids": {
+     "sha256": "e7a1568c7c68a0167761c8a7d72d9cf4f8fe7c8bb71c03012d3a70f39ec2dc69",
+     "tokens": 7991,
+     "max_tokens": 315,
+     "committed_before": false
+    },
+    "flores_teuken_tur.ids": {
+     "sha256": "d9864efddbec812b5d293e1baaf47e2a3fb212cf1173c9afe7affc397bd5749a",
+     "tokens": 12328,
+     "max_tokens": 478,
+     "committed_before": false
+    },
+    "flores_teuken_ell.ids": {
+     "sha256": "0521ac4347475ebaef07d488ebc6527e95f48035827149f98c0911dee5b4c8b5",
+     "tokens": 8894,
+     "max_tokens": 334,
+     "committed_before": false
+    },
+    "ntrex_teuken_eng.ids": {
+     "sha256": "7c693b16eb04bd07ca27ce154e6597f458ca711c76c6291319ffa0b6f7a87883",
+     "tokens": 6849,
+     "max_tokens": 253,
+     "committed_before": false
+    },
+    "ntrex_teuken_ukr.ids": {
+     "sha256": "caf112fb7402cb4d6562a0ca43ceddc8f9b25abb436709bc9b1f13d62c391ab8",
+     "tokens": 14762,
+     "max_tokens": 552,
+     "committed_before": false
+    },
+    "ntrex_teuken_deu.ids": {
+     "sha256": "dc3d473c68901af8f52f12410adc968413fb9c56e87f85ed0922957ba7a9a8b2",
+     "tokens": 7745,
+     "max_tokens": 323,
+     "committed_before": false
+    },
+    "ntrex_teuken_pol.ids": {
+     "sha256": "fd457012a5dfd48ec0848500171155cb9d201eb7c5d2555ec3192ba81d71a752",
+     "tokens": 7793,
+     "max_tokens": 326,
+     "committed_before": false
+    },
+    "ntrex_teuken_ces.ids": {
+     "sha256": "55600bb18cb906d83cb17a8305068b4e96603d2cdbe167d2a8497be56ba40dcc",
+     "tokens": 7242,
+     "max_tokens": 284,
+     "committed_before": false
+    },
+    "ntrex_teuken_bul.ids": {
+     "sha256": "b52308422e8c2e5626c3825994cd80f61e655dfb3e6eda2fa61293eb6638641f",
+     "tokens": 8864,
+     "max_tokens": 346,
+     "committed_before": false
+    },
+    "ntrex_teuken_tur.ids": {
+     "sha256": "c831b35889ee72ec1fbecdd44c6793127ba464304569f97d7feaae82cdffa6e2",
+     "tokens": 13136,
+     "max_tokens": 494,
+     "committed_before": false
+    },
+    "ntrex_teuken_ell.ids": {
+     "sha256": "6529bc3d12a37b300a530996213695888a5da91401db9078a626c77584c482d2",
+     "tokens": 9337,
+     "max_tokens": 346,
+     "committed_before": false
+    }
+   }
   }
  },
  "checks": {
@@ -2180,6 +2282,28 @@
     1155,
     1133
    ]
+  }
+ },
+ "nfkc_changed_windows": {
+  "flores": {
+   "eng": 0,
+   "ukr": 0,
+   "deu": 0,
+   "pol": 1,
+   "ces": 0,
+   "bul": 1,
+   "tur": 0,
+   "ell": 1
+  },
+  "ntrex": {
+   "eng": 0,
+   "ukr": 22,
+   "deu": 24,
+   "pol": 23,
+   "ces": 26,
+   "bul": 0,
+   "tur": 0,
+   "ell": 0
   }
  }
 }

@@ -71,6 +71,7 @@ MODELS = {
     "tinyllama-1.1b": ("TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T", "59f6f375b26bde864a6ca194a9a3044570490064", "llama2", "TinyLlama", 0),
     "qra-1b": ("OPI-PG/Qra-1b", "a273489ac073c443d5d9e51b0435c3dd7ffcf55c", "llama2", "TinyLlama", 0),
     "granite-3.3-8b": ("ibm-granite/granite-3.3-8b-base", "cfb7adb44a974653cbb2ff883653971c54dba578", "granite", "Granite", 0),
+    "teuken-7b": ("openGPT-X/Teuken-7B-base-v0.6", "d1c92bd5fcb00cfe1f87ba3354908a801fe2b291", "teuken", "Teuken", 0),
     "krikri-8b": ("ilsp/Llama-Krikri-8B-Base", "0383614fccad6679644b03319b3841d927a0db3f", "krikri", "Llama-3", 0),
     "pllum-8b": ("CYFRAGOVPL/Llama-PLLuM-8B-base", "5f6d2690f0011813f7b5ac445057dac0fb13fcfc", "llama3", "Llama-3", 0),
     "mistral-7b": ("mistralai/Mistral-7B-v0.1", "27d67f1b5f57dc0953326b2601d68371d40ea8da", "mistral", "Mistral", 0),

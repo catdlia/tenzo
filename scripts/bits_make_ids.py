@@ -12,6 +12,7 @@ import hashlib
 import json
 import pathlib
 import subprocess
+import unicodedata
 
 from tokenizers import Tokenizer
 
@@ -44,7 +45,23 @@ SUPPORT = {
     "meltemi": (1, None, None),
     "krikri": (128000, None, None),
     "llama2": (1, None, None),
+    "teuken": (1, None, None),
 }
+
+
+class SentencePiece:
+    """Teuken-7B ships a sentencepiece model with NFKC normalization and no tokenizer.json: the decoded text is compared with NFKC(text)."""
+
+    def __init__(self, raw):
+        import sentencepiece
+        self.sp = sentencepiece.SentencePieceProcessor(model_proto=raw)
+
+    def encode(self, t, add_special_tokens=False):
+        import types
+        return types.SimpleNamespace(ids=self.sp.encode(t))
+
+    def decode(self, ids, skip_special_tokens=False):
+        return self.sp.decode(ids)
 
 
 def git_show(spec):
@@ -59,7 +76,7 @@ def build(tok, bos, texts):
     rows, ok = [], 0
     for t in texts:
         e = tok.encode(t, add_special_tokens=False).ids
-        ok += tok.decode(e, skip_special_tokens=False) == t
+        ok += tok.decode(e, skip_special_tokens=False) == (unicodedata.normalize("NFKC", t) if isinstance(tok, SentencePiece) else t)
         rows.append(" ".join(map(str, ([bos] if bos is not None else []) + list(e))))
     return ("\n".join(rows) + "\n").encode(), ok
 
@@ -111,7 +128,9 @@ def main():
     bodies = {}
     for g, (bos, fstem, nstem) in groups.items():
         raw = pathlib.Path(toks[g]).read_bytes()
-        tok = Tokenizer.from_str(raw.decode("utf-8"))
+        tok = SentencePiece(raw) if toks[g].endswith(".model") else Tokenizer.from_str(raw.decode("utf-8"))
+        if toks[g].endswith(".model"):
+            meta["nfkc_changed_windows"] = {c: {s: sum(unicodedata.normalize("NFKC", t) != t for t in texts[c][s]) for s in texts[c]} for c in ("flores", "ntrex")}
         gm = meta["groups"][g] = dict(tokenizer_json_sha256=sha(raw), bos=bos, files={})
         for corpus, stem in (("flores", fstem), ("ntrex", nstem), ("flores48", None)):
             for s in texts[corpus] if a.set == "bits" or corpus != "flores48" else ():
