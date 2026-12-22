@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-qwen25a",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model qwen2.5-0.5b --device cpu --threads 4 --langs eng,ukr"
+   ]
+  ]
+ }
+}
