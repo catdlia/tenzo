@@ -121,8 +121,8 @@ def project(w: dict, arch: str, ids: list[int], cos: torch.Tensor, sin: torch.Te
     wk = w["wk"].float().reshape(Hkv * D, w["hidden"])
     bq = w["bq"].float() if "bq" in w else None
     bk = w["bk"].float() if "bk" in w else None
-    qpre = (h @ wq.T + (bq if bq is not None else 0.0)).reshape(T, Hq, D)
-    kpre = (h @ wk.T + (bk if bk is not None else 0.0)).reshape(T, Hkv, D)
+    qpre = torch.nn.functional.linear(h, wq, bq).reshape(T, Hq, D)
+    kpre = torch.nn.functional.linear(h, wk, bk).reshape(T, Hkv, D)
     if "qn" in w:
         qpre = rmsnorm(qpre, w["qn"], w["eps"], plus_one=(arch == "gemma3"))
     if "kn" in w:
@@ -294,16 +294,18 @@ def regression(texts_path: str) -> dict:
     model.eval()
     cap = {}
     attn = model.model.layers[0].self_attn
+    norm0 = model.model.layers[0].input_layernorm
     def mk(name):
         def h(mod, inp, output):
             cap[name] = output.detach().float()
         return h
+    h0 = norm0.register_forward_hook(mk("norm0"))
     h1 = attn.q_norm.register_forward_hook(mk("q")); h2 = attn.k_norm.register_forward_hook(mk("k"))
     try:
         with torch.no_grad():
             model(input_ids=torch.tensor([ids], dtype=torch.long), use_cache=False)
     finally:
-        h1.remove(); h2.remove()
+        h0.remove(); h1.remove(); h2.remove()
     dq = float((cap["q"][0] - p["q"] / 1.0).abs().max()) if False else None
     # compare pre-RoPE captured q/k with our qpre/kpre (q_norm output is [B,T,Hq,D])
     q_hf_pre = cap["q"][0]  # [T,Hq,D] after q_norm before transpose/RoPE
@@ -312,15 +314,16 @@ def regression(texts_path: str) -> dict:
     tc = w["tc"]; Hq, Hkv, D = w["Hq"], w["Hkv"], w["D"]
     x = w["embed"][torch.tensor(ids)].float() * float(w["hidden"] ** 0.5)
     h = rmsnorm(x, w["norm"], w["eps"], plus_one=False)
-    qpre = (h @ w["wq"].float().reshape(Hq * D, w["hidden"]).T).reshape(len(ids), Hq, D)
-    kpre = (h @ w["wk"].float().reshape(Hkv * D, w["hidden"]).T).reshape(len(ids), Hkv, D)
+    dh = float((h - cap["norm0"][0]).abs().max()) if "norm0" in cap else None
+    qpre = torch.nn.functional.linear(h, w["wq"].float().reshape(Hq * D, w["hidden"]), None).reshape(len(ids), Hq, D)
+    kpre = torch.nn.functional.linear(h, w["wk"].float().reshape(Hkv * D, w["hidden"]), None).reshape(len(ids), Hkv, D)
     qpre = rmsnorm(qpre, w["qn"], w["eps"], plus_one=False)
     kpre = rmsnorm(kpre, w["kn"], w["eps"], plus_one=False)
     dqp = float((qpre - q_hf_pre).abs().max()); dkp = float((kpre - k_hf_pre).abs().max())
     # post-RoPE compare with our project q/k
     dq = float((p["q"] - apply_rope(q_hf_pre, cos, sin)).abs().max())
     dk = float((p["k"] - apply_rope(k_hf_pre, cos, sin)).abs().max())
-    out["qwen3-0.6b"] = dict(pre_q_max_abs=dqp, pre_k_max_abs=dkp, rope_q_max_abs=dq, rope_k_max_abs=dk,
+    out["qwen3-0.6b"] = dict(norm0_max_abs=dh, pre_q_max_abs=dqp, pre_k_max_abs=dkp, rope_q_max_abs=dq, rope_k_max_abs=dk,
                              ok=bool(max(dqp, dkp, dq, dk) <= 1e-4))
     out["ok"] = bool(out["qwen2.5-3b"]["ok"] and out["qwen3-0.6b"]["ok"])
     return out
