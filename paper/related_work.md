@@ -148,3 +148,33 @@ What does **not** differ and must not be used: "no calibration is involved" (nf4
 
 Allowed wording: "for weights, English was reported to degrade less than the average of other languages \citep{marchisio-etal-2024-quantization}; we did not find this measured for the KV cache". Not allowed: "first".
 
+## Novelty check of 2026-12-22, third question: "the cache is dearer for languages the card does not declare; adaptation removes the surcharge" (thesis D)
+
+**Nearest work: Marie & Fujita, arXiv:2508.20893v1. It has both halves of the idea, for weights, and the second half did not work for them.**
+
+**Result: for a quantized KV cache we found neither half. For weights the first half is reported, and the second was tried at least twice without a clear effect.** Search: 7 web searches, 10 arXiv API queries, full texts as named below. A search cannot prove absence.
+
+| work | declared or undeclared languages | base -> adapted | what it does not cover |
+|---|---|---|---|
+| **Marie & Fujita, 2508.20893v1** (word search in the full text) | yes, weights: Qwen3 and Llama 3.1 can translate some languages "outside their official training data. However, quantization substantially degrades performance for these lower-resource languages" | **tried once:** Llama-3.1-Swallow-70B (200B Japanese tokens), "to test the hypothesis that more language-specific models may be less sensitive to quantization for tasks in that language. **As no clear trend emerged, we excluded this model**" (footnote 11). No numbers | the cache: "activations and the KV cache remain in higher precision"; they name KV-cache quantization as future work |
+| **"Lightweight but Linguistically Fair?", 2610.18343** (word search in the full text) | no | **one pair:** Llama 3.1 8B and GENBA-10B (English, German, Bavarian), "a closely related parent-model comparison"; also LeoLM, Teuken. "four-bit robustness does not follow linguistic specialisation"; GENBA-10B is "among the models most affected by GPTQ-4". Table 11, GPTQ-4, change in points: parent Bavarian -1.0, German -0.5, English +2.9; adapted -3.4, -5.3, -11.2 | the cache; accuracy on 618 questions, not KL on running text |
+| Marchisio et al., 2407.03211v2, section 4.3, Figure 2 | continuous version: loss against data size in mC4, R2 = 0.24 (W8) and 0.63 (W4), Command 103B, nine languages. Names "languages excluded from training" as an extension | no | the cache; the training data of the model itself is unknown to them |
+| "kv-cache-low-resources", GitHub repository with a paper draft (Zenodo 10.5281/zenodo.24619734) | **the cache, by language:** low-rank projection, English, Spanish, Finnish, Quechua, Qwen3-1.7B and Llama-3.2-3B, parallel FLORES. English-only calibration costs Quechua +0.601 and +0.524 nats per token | no; adapts the *projector* with 5k tokens, not the model | quantization. **Against us:** with calibration in the same language Quechua loses no more than others (FLORES, Qwen3-1.7B, late values: -4.0 % perplexity against +2.4 % Spanish, +3.9 % Finnish) |
+| KV-CoRE, 2602.05929v2 | "languages with limited pretraining coverage (e.g., Arabic, Slovenian, Finnish) exhibit unusually low" effective rank, "indicating higher resilience to compression". **The opposite sign**, for rank | no | quantization |
+| Choenni & Titov, M-Wanda, EMNLP 2025 (word search) | pruning: loss "especially in underrepresented languages" | no | quantization, the cache |
+| Ogueji et al., 2211.02738 (abstract) | **against:** some sparsity levels "may aid, rather than disproportionately impact" low-resource languages (mBERT) | no | decoders, the cache |
+
+### What this means for thesis D
+
+1. **D1 alone is weak as news.** "Compression hurts languages the model knows less" is the general message of the weights literature. New: the cache, a bit-valued measure, a frozen table of declared languages.
+2. **D2 is the part that could be new.** Two works asked it for weights with one pair each and saw no clear effect. Several pairs with the same tokenizer and a rule written before the data would be a real addition, whatever the sign.
+3. **Two cache works point the other way** (KV-CoRE; the Quechua study with matched calibration). Both use low rank, not quantization. They must be cited, not left for a reviewer to find.
+4. The Quechua study uses two of our models and the same FLORES source. "First to look at the KV cache by language" is not allowed.
+
+Allowed wording: "for quantized weights, larger losses were reported for languages outside the official training data \citep{marie-fujita-2025-uneven}; one adapted model showed no clear trend there". Not allowed: "first", "nobody asked".
+
+### Not verified
+
+- The two main works were searched by words, not read to the last line. If D becomes the main thesis, read both in full and add 2610.18343, the Quechua study, Choenni & Titov and Ogueji et al. to `references.bib` after a check of the entries.
+- Whether the Quechua study has appeared as a paper.
+- "Equal Tokens, Unequal Losses" is still not opened.
