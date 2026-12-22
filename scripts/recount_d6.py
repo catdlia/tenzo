@@ -37,6 +37,9 @@ def fit(D, X, T, fam):
 def nll(ref):
     """(model, corpus, lang) -> (sum of base NLL, tokens)"""
     out = {}
+    for repo, _, c, l, rows in S.colab():
+        v = [(-float(r["lp_fp_sum"]), float(r["n"])) for r in rows if r["scheme"] == "fp"]
+        if len(v) == 32: out[S.norm(repo), c, l] = np.sum(v, 0)
     for d in S.DIRS:
         names = git("ls-tree", "-r", "--name-only", ref, d).split()
         for f in names:
@@ -52,6 +55,9 @@ def nll(ref):
 def noise(ref):
     """delta_noise = 0.5 log2((1 - p2_X) / (1 - p2_EN)); added after the first numbers were seen, formula from the plan"""
     out = {}
+    for repo, _, c, l, rows in S.colab():
+        v = [(float(r["p2_sum"]), float(r["n"])) for r in rows if r["scheme"] == "fp"]
+        if len(v) == 32: q = np.sum(v, 0); out[S.norm(repo), c, l] = q[0] / q[1]
     for d in S.DIRS:
         for f in git("ls-tree", "-r", "--name-only", ref, d).split():
             if not f.endswith("/tokens_summary.csv") or ".rot1" in f or ".rot2" in f: continue

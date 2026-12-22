@@ -8,11 +8,27 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from recount_bits import git, crossing, ROOT
 DIRS = ["results/2026-12-22_support/data", "results/2026-12-22_bits/data"]  # the first one wins
 LANGS = dict(DE="deu", CS="ces", PL="pol", BG="bul", UK="ukr", TR="tur", EL="ell"); K = list(LANGS); N = 10000
+COLAB = ("origin/claude/2026-12-19-colab", "results/2026-12-22_bits_colab/bits")  # raw per-language files, one per corpus and language
 norm = lambda r: r.split("/")[-1].lower().replace("meta-", "")
+
+
+def colab():
+    """(repo, family, corpus, lang, rows) for every model in the Colab branch, rotation 0"""
+    ref, d0 = COLAB
+    for f in git("ls-tree", "-r", "--name-only", ref, d0).split():
+        d, n = f.rsplit("/", 1)
+        if not n.endswith(".csv") or n.count("_") != 1 or ".rot" in d: continue
+        meta = json.loads(git("show", f"{ref}:{d}/meta.json")); yield meta["repo"], meta["family"], *n[:-4].split("_"), list(csv.DictReader(io.StringIO(git("show", f"{ref}:{f}"))))
 
 
 def load(ref):
     out = {}
+    for repo, fam, c, l, rows in colab():
+        T = {}
+        for r in rows:
+            if r["scheme"][0] == "u": T.setdefault(int(r["scheme"][1:]), {})[int(r["window"])] = (float(r["n"]), float(r["kl_sum"]))
+        for L, v in T.items():
+            if len(v) == 32: out.setdefault(norm(repo), dict(family=fam, repo=repo, T={}))["T"][c, l, L] = np.array([v[w] for w in range(32)])
     for D in DIRS:
         names = git("ls-tree", "-r", "--name-only", ref, D).split()
         for d in sorted({n.rsplit("/", 1)[0] for n in names if n.endswith("/windows.csv")}):
@@ -24,7 +40,7 @@ def load(ref):
             m = out.setdefault(norm(meta["repo"]), dict(family=meta["family"], repo=meta["repo"], T={}))
             for k, v in T.items():
                 if len(v) == 32: m["T"].setdefault(k, np.array([v[w] for w in range(32)]))
-    return out
+    return {m: v for m, v in out.items() if v["T"]}
 
 
 def lkl(m, c, l, L, W): t = m["T"][c, l, L]; return np.log((W @ t[:, 1]) / (W @ t[:, 0]))
