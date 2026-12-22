@@ -131,7 +131,8 @@ def main() -> int:
                 "recovery_lo", "recovery_hi", "recovery_invalid_boot", "n_windows", "in_sample"]
         with open(B7DIR / "layerwise_scores.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore"); w.writeheader(); w.writerows(lw_rows)
-    (B7DIR / "layerwise_summary.json").write_text(json.dumps(lw_summary, indent=1) + "\n")
+    if lw_summary:
+        (B7DIR / "layerwise_summary.json").write_text(json.dumps(lw_summary, indent=1) + "\n")
 
     # ---- mean key (task 3)
     mk_rows, mk_summary = [], {}
@@ -175,7 +176,8 @@ def main() -> int:
                 "recovery_lo", "recovery_hi", "invalid_boot", "gate_noquant_ok", "guard_rel_A0_ge_5", "verdict"]
         with open(B7DIR / "mean_key_scores.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore"); w.writeheader(); w.writerows(mk_rows)
-    (B7DIR / "mean_key_summary.json").write_text(json.dumps(mk_summary, indent=1) + "\n")
+    if mk_summary:
+        (B7DIR / "mean_key_summary.json").write_text(json.dumps(mk_summary, indent=1) + "\n")
 
     # ---- Greek diagnostics (task 4)
     gsrc = B7DIR / "greek" / "greek_diag.json"

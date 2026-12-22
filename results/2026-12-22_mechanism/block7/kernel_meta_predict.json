@@ -1,0 +1,15 @@
+{
+ "config": {
+  "commit": "56fc5c0f930b2af84c6766ab9af0de7e172c0f75",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              AMD EPYC 7B12\n",
+ "results": {
+  "rc": 0,
+  "texts": "/kaggle/input/tenzo-ggmlbridge-texts/ggmlbridge_flores8_texts.json"
+ },
+ "elapsed_s": 563.8
+}
