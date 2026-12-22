@@ -32,15 +32,32 @@ def crossing(x, y, target):
 
 
 def load(ref):
-    out = {}
+    out, rots = {}, collections.defaultdict(dict)
     names = git("ls-tree", "-r", "--name-only", ref, D).split()
     for d in sorted({n.rsplit("/", 1)[0] for n in names}):
         meta = json.loads(git("show", f"{ref}:{d}/meta.json")); T = collections.defaultdict(dict)
         for r in csv.DictReader(io.StringIO(git("show", f"{ref}:{d}/windows.csv"))):
             T[r["corpus"], r["variant"], r["lang"], r["partner"], r["scheme"]][int(r["window"])] = (float(r["n"]), float(r["kl"]))
-        T = {k: np.array([v[w] for w in range(32)]) for k, v in T.items() if len(v) == 32}
-        out[d.split("/")[-1]] = dict(family=meta["family"], pool=meta["pool"], T=T, lstar=json.loads(git("show", f"{ref}:{d}/lstar.json")))
+        T = {k: np.array([v[w] for w in range(len(v))]) for k, v in T.items()}
+        name = d.split("/")[-1]
+        if name[:-1].endswith(".rot"):
+            rots[name[:-5]][name[-1]] = T; continue
+        out[name] = dict(family=meta["family"], pool=meta["pool"], T=T, lstar=json.loads(git("show", f"{ref}:{d}/lstar.json")))
+    for m in out:  # mean of the window sums over three rotations, only where all three exist
+        r = rots.get(m, {}); T = out[m]["T"]; out[m]["T3"] = None
+        if len(r) == 2:
+            ks = [k for k in T if all(k in x for x in r.values()) and k[4][0] == "u"]
+            for k in ks:
+                assert all((x[k][:, 0] == T[k][:, 0]).all() for x in r.values()), k
+            out[m]["T3"] = {k: np.stack([T[k][:, 0], np.mean([T[k][:, 1]] + [x[k][:, 1] for x in r.values()], 0)], 1) for k in ks}
     return out
+
+
+def table(m, corpus, var, lang, tgt, mixed=False):
+    """sums used for B1/B2: three-rotation means for targets 16 and 8 if they exist for this pair, otherwise rotation 0"""
+    t3 = m["T3"]
+    if tgt == 4 or not t3 or (corpus, var, lang, "" if var == "a" else lang, "u16") not in t3: return m["T"]
+    return {**m["T"], **t3} if mixed else t3
 
 
 def curves(T, corpus, var, lang, W):
@@ -58,12 +75,13 @@ def delta(T, corpus, var, lang, tgt, W):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--ref", default="origin/claude/2026-12-22-bits"); ap.add_argument("--out", default="results/paper/recount_bits.json"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--ref", default="origin/claude/2026-12-22-bits"); ap.add_argument("--out", default="results/paper/recount_bits.json")
+    ap.add_argument("--mixed", action="store_true", help="keep rotation-0 points outside L=8..32 on the averaged curve"); a = ap.parse_args()
     ref = git("rev-parse", a.ref).strip(); M = load(ref); rng = np.random.default_rng(0)
     W = np.stack([np.bincount(r, minlength=32) for r in rng.integers(0, 32, (N, 32))]).astype(float); one = np.ones((1, 32))
     pool = [m for m in M if M[m]["pool"]]; fams = sorted({M[m]["family"] for m in pool})
     F = np.stack([np.bincount(r, minlength=len(fams)) for r in rng.integers(0, len(fams), (N, len(fams)))]).astype(float)
-    res = dict(ref=ref, models=pool, families=fams, delta={}, pool={}, b2={}, b3={}); bs = {}
+    res = dict(ref=ref, three_rotations=[m for m in pool if M[m]["T3"]], models=pool, families=fams, delta={}, pool={}, b2={}, b3={}); bs = {}
     ci = lambda v: [float(q) for q in np.nanpercentile(v, [2.5, 97.5])]
     for corpus in GRID:
         for var in "ab":
@@ -71,7 +89,7 @@ def main():
                 for tgt in ((16, 8, 4) if corpus == "flores" else (16, 8)):
                     k = f"{corpus}.{var}.{lang}.{tgt}"; P, Bt = [], []
                     for m in pool:
-                        p, _ = delta(M[m]["T"], corpus, var, lang, tgt, one); b, ex = delta(M[m]["T"], corpus, var, lang, tgt, W)
+                        T = table(M[m], corpus, var, lang, tgt, a.mixed); p, _ = delta(T, corpus, var, lang, tgt, one); b, ex = delta(T, corpus, var, lang, tgt, W)
                         res["delta"][f"{m}|{k}"] = [float(p[0]), *ci(b), float(ex.mean())]; P.append(p[0]); Bt.append(b)
                     P, Bt = np.array(P), np.stack(Bt); fi = np.array([fams.index(M[m]["family"]) for m in pool])
                     fm = np.array([P[fi == i].mean() for i in range(len(fams))]); fb = np.stack([Bt[fi == i].mean(0) for i in range(len(fams))], 1)
@@ -87,7 +105,7 @@ def main():
         for var in "ab":
             rows = {}
             for m in pool:
-                T = M[m]["T"]; d = res["delta"][f"{m}|flores.a.{lang}.16"][0]; Ls = int(np.clip(round(16 * 2 ** d), 3, 256)); ep = "" if var == "a" else lang
+                T = M[m]["T"]; d = delta(T, "flores", "a", lang, 16, one)[0][0]; Ls = int(np.clip(round(16 * 2 ** d), 3, 256)); ep = "" if var == "a" else lang
                 r = lambda s, l, p: T["ntrex", var, l, p, s][:, 1].sum() / T["ntrex", var, l, p, s][:, 0].sum()
                 have = ("ntrex", var, lang, ep, f"u{Ls}") in T
                 e = r("u16", "eng", ep); rows[m] = dict(L=Ls, L_theirs=M[m]["lstar"][lang]["L"], before=r("u16", lang, ep) / e, after=r(f"u{Ls}", lang, ep) / e if have else None)
