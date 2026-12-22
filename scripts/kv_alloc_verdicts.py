@@ -102,7 +102,8 @@ def model_numbers(d):
             pair[x] = dict(g=L["uni"] - L["X"], g_split=L["split"] - L["X"], g_random=L["R"] - L["X"], split_differs=abs(L["split"] - L["uni"]) > 1e-9,
                            d=(L["E1"] + L["E2"] - L["X1"] - L["X2"]) / 2, d16=L["E"] - L["X"], d_slavic=L["S"] - L["X"], noise=L["X1"] - L["X2"], gain_e=L["uni"] - L["E"],
                            premium_cal=math.log(cal[x][f"uni@{b}"] / cal["eng"][f"uni@{b}"]), premium=A, h=A["M"] - A["uni"] / 2, m_minus_e=A["M"] - A["E"], mix_without=L["N"] - L["uni"],
-                           kl_uni=math.exp(L["uni"]), G={n: bits_gain(test[x][0], test[x][0][f"{n}@{b}"], b) for n in ("E", "X", "M", "R0")})
+                           kl_uni=math.exp(L["uni"]), G={n: bits_gain(test[x][0], test[x][0][f"{n}@{b}"], b) for n in ("E", "X", "M", "split", "R0", "R1", "R2")},
+                           premium_bits=bits_gain(test[x][0], test["eng"][0]["u16"], P.PRICES[alloc.LEVELS.index(16)]))   # bits x needs more than English at L = 16
         out[b] = dict(pairs=pair, guard=l(f"M@{b}", "eng") - l(f"uni@{b}", "eng"))
     return out
 
@@ -150,6 +151,10 @@ def main():
         v = [float(np.mean(x)) for x in v if x]
         res["M4"][label] = dict(verdict=rule_m4(v), rho_star=interval(v), raw=interval([np.mean([p["between"] for p in order[m].values()]) for m in ms]))
     pathlib.Path(a.out).write_text(json.dumps(res, indent=1, default=float) + "\n")
+    with open(pathlib.Path(a.out).with_name("G.csv"), "w") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["model", "lang", "budget", "plan", "G_bits", "premium_bits"])
+        w.writerows([m, x, b, n, f"{g:.4f}", f"{p['premium_bits']:.4f}"] for m in num for b in P.BUDGETS for x, p in num[m][b]["pairs"].items() for n, g in p["G"].items())
     for b, r in res["budgets"].items():
         print("budget", b, {k: r["all"][k] for k in ("M1", "M2", "M3")})
     print("M4", {k: v["verdict"] for k, v in res["M4"].items()}, "" if res["final"] else f"INTERIM, {len(num)} models")

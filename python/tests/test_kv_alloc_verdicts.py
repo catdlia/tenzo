@@ -50,5 +50,6 @@ def test_known_worlds(tmp_path, monkeypatch, effect, m2, m4):
         assert r["budgets"][b]["all"]["M1"] == "confirmed"
         assert r["budgets"][b]["all"]["M2"] == m2
         g = r["numbers"]["m0"][b]["pairs"]["ukr"]["G"]
-        assert g["X"] > 0 > g["R0"] or g["X"] > g["R0"]
+        assert g["X"] > g["R0"] and g["X"] > 0
+        assert 0 < r["numbers"]["m0"][b]["pairs"]["ukr"]["premium_bits"] < 6
     assert r["M4"]["all"]["verdict"] == m4
