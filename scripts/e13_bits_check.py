@@ -1072,6 +1072,11 @@ def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="r
                     for fld in ("point", "lo", "hi"):
                         row[f"our_L4_{fld}"] = rec["L4_minus_L16"].get(fld)
                         row[f"their_L4_{fld}"] = tv["L4_minus_L16"].get(fld)
+                base = lambda x: str(x).split(" (")[0]
+                row["our_verdict_base"] = base(rec["verdict"])
+                row["their_verdict_base"] = base(tv.get("verdict"))
+                row["base_verdict_match"] = row["our_verdict_base"] == row["their_verdict_base"]
+                row["suffix_match"] = rec["verdict"] == tv.get("verdict")
                 b2v.append(row)
         b3v = []
         for v in ("a", "b"):
