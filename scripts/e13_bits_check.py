@@ -338,7 +338,8 @@ def t_crit(df):
 
 
 def _git_text(ref, path):
-    return subprocess.check_output(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], text=True)
+    return subprocess.check_output(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], text=True,
+                                    stderr=subprocess.DEVNULL)
 
 
 def _git_files(ref):
@@ -952,12 +953,17 @@ def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="r
                 continue
             tv = their_v.get("B2", {}).get(c, {}).get(v, {})
             if tv:
-                b2v.append({"corpus": c, "variant": v, "our_point": rec["point"], "their_point": tv.get("point"),
-                            "our_lo": rec["lo"], "their_lo": tv.get("lo"), "our_hi": rec["hi"], "their_hi": tv.get("hi"),
-                            "our_t_lo": rec.get("t_lo"), "their_t_lo": tv.get("t_lo"),
-                            "our_t_hi": rec.get("t_hi"), "their_t_hi": tv.get("t_hi"),
-                            "our_verdict": rec["verdict"], "their_verdict": tv.get("verdict"),
-                            "our_relative": rec.get("relative_to_delta16"), "their_relative": tv.get("relative_to_delta16")})
+                row = {"corpus": c, "variant": v, "our_point": rec["point"], "their_point": tv.get("point"),
+                       "our_lo": rec["lo"], "their_lo": tv.get("lo"), "our_hi": rec["hi"], "their_hi": tv.get("hi"),
+                       "our_t_lo": rec.get("t_lo"), "their_t_lo": tv.get("t_lo"),
+                       "our_t_hi": rec.get("t_hi"), "their_t_hi": tv.get("t_hi"),
+                       "our_verdict": rec["verdict"], "their_verdict": tv.get("verdict"),
+                       "our_relative": rec.get("relative_to_delta16"), "their_relative": tv.get("relative_to_delta16")}
+                if rec.get("L4_minus_L16") and tv.get("L4_minus_L16"):
+                    for fld in ("point", "lo", "hi"):
+                        row[f"our_L4_{fld}"] = rec["L4_minus_L16"].get(fld)
+                        row[f"their_L4_{fld}"] = tv["L4_minus_L16"].get(fld)
+                b2v.append(row)
         b3v = []
         for v in ("a", "b"):
             o = ours["B3"].get(v, {})
