@@ -108,7 +108,7 @@
      "model.safetensors": "fe054ae05ff7f44318fd8ae90d58992531455c7ed31356704088f0f2d8c8009a"
     },
     "ignore_patterns": [],
-    "rotation_supported": false,
+    "rotation_supported": true,
     "tasks": [
      {
       "task": "C_main8",

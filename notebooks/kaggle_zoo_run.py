@@ -328,14 +328,14 @@ def verify_rot_log(txt, rot, expected_pairs, log_path, rot_supported=True):
             problems.append(f"{b['K']}/{b['V']}: flash_attn not enabled")
         if any(not x.startswith("CUDA") for x in b["kv_buffer"].split(",")):
             problems.append(f"{b['K']}/{b['V']}: KV buffer not on CUDA: {b['kv_buffer']}")
-        if len(b["n_rot_k"]) != 1 or len(b["n_rot_v"]) != 1:
-            problems.append(f"{b['K']}/{b['V']}: missing/duplicate n_rot lines nk={b['n_rot_k']} nv={b['n_rot_v']}")
-        if b["marker_n_rot_k"] != (b["n_rot_k"][0] if b["n_rot_k"] else None) or b["marker_n_rot_v"] != (b["n_rot_v"][0] if b["n_rot_v"] else None):
+        if not b["n_rot_k"] or not b["n_rot_v"]:
+            problems.append(f"{b['K']}/{b['V']}: missing n_rot lines nk={b['n_rot_k']} nv={b['n_rot_v']}")
+        if (b["n_rot_k"] and b["marker_n_rot_k"] not in b["n_rot_k"]) or (b["n_rot_v"] and b["marker_n_rot_v"] not in b["n_rot_v"]):
             problems.append(f"{b['K']}/{b['V']}: marker n_rot mismatch {b}")
         if rot == "off":
             if not b["force_disabled"] or b["marker_rot_disabled"] != 1:
                 problems.append(f"{b['K']}/{b['V']}: force disabled missing in off log")
-            if b["n_rot_k"] != [0] or b["n_rot_v"] != [0] or b["marker_n_rot_k"] != 0 or b["marker_n_rot_v"] != 0:
+            if any(x != 0 for x in b["n_rot_k"]) or any(x != 0 for x in b["n_rot_v"]) or b["marker_n_rot_k"] != 0 or b["marker_n_rot_v"] != 0:
                 problems.append(f"{b['K']}/{b['V']}: rot off n_rot not zero {b['n_rot_k']} {b['n_rot_v']}")
         elif rot == "on":
             if b["force_disabled"] or b["marker_rot_disabled"] != 0:
@@ -343,17 +343,23 @@ def verify_rot_log(txt, rot, expected_pairs, log_path, rot_supported=True):
             if rot_supported:
                 want_k = 0 if b["K"] == "f16" else 1
                 want_v = 0 if b["V"] == "f16" else 1
-                if (b["n_rot_k"][0] > 0) != bool(want_k) or (b["n_rot_v"][0] > 0) != bool(want_v):
-                    problems.append(f"{b['K']}/{b['V']}: rot on n_rot_k={b['n_rot_k']} n_rot_v={b['n_rot_v']} disagree with types")
+                if want_k and not all(x > 0 for x in b["n_rot_k"]):
+                    problems.append(f"{b['K']}/{b['V']}: rot on expected n_rot_k>0 for quantized K, got {b['n_rot_k']}")
+                if not want_k and any(x != 0 for x in b["n_rot_k"]):
+                    problems.append(f"{b['K']}/{b['V']}: rot on expected n_rot_k=0 for f16 K, got {b['n_rot_k']}")
+                if want_v and not all(x > 0 for x in b["n_rot_v"]):
+                    problems.append(f"{b['K']}/{b['V']}: rot on expected n_rot_v>0 for quantized V, got {b['n_rot_v']}")
+                if not want_v and any(x != 0 for x in b["n_rot_v"]):
+                    problems.append(f"{b['K']}/{b['V']}: rot on expected n_rot_v=0 for f16 V, got {b['n_rot_v']}")
             else:
-                if b["n_rot_k"] != [0] or b["n_rot_v"] != [0] or b["marker_n_rot_k"] != 0 or b["marker_n_rot_v"] != 0:
+                if any(x != 0 for x in b["n_rot_k"]) or any(x != 0 for x in b["n_rot_v"]) or b["marker_n_rot_k"] != 0 or b["marker_n_rot_v"] != 0:
                     problems.append(f"{b['K']}/{b['V']}: rot-incapable model expected n_rot_k=n_rot_v=0, got {b['n_rot_k']} {b['n_rot_v']}")
         elif rot == "na":
             if b["K"] != "f16" or b["V"] != "f16":
                 problems.append(f"rot=na but pair {b['K']}/{b['V']}")
             if b["force_disabled"] or b["marker_rot_disabled"] != 0:
                 problems.append("rot=na log has force disabled")
-            if b["n_rot_k"] != [0] or b["n_rot_v"] != [0]:
+            if any(x != 0 for x in b["n_rot_k"]) or any(x != 0 for x in b["n_rot_v"]):
                 problems.append(f"rot=na n_rot not zero {b['n_rot_k']} {b['n_rot_v']}")
         else:
             problems.append(f"unknown rot {rot}")

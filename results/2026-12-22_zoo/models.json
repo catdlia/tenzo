@@ -101,7 +101,7 @@
    "config_sha256": "8034c19d0d08ea68d6baae9d40601bca07f742f0c31d1082fcfd722aeaae24f5",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Qwen3ForCausalLM"
    ],
@@ -210,7 +210,7 @@
    "config_sha256": "f79459e890a07d6880e3d54c047da7c079f472ec427c30fefeb98f2b9601c563",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "ApertusForCausalLM"
    ],
@@ -302,8 +302,8 @@
    "qk_norm_config": null,
    "config_sha256": "14f38c5492ffc9cbcdf808647ca0c025bb5b9b4eb737526347134d500ace6098",
    "head_dim_multiple_of_64": true,
-   "rotation_supported": false,
-   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "rotation_supported": true,
+   "rotation_note": "all layer head_dims [256, 512] are multiples of 64; llama.cpp instantiates separate KV caches per head width (observed n_rot_k 256 and 512, n_rot_v 64 for Gemma 4)",
    "hf_architectures": [
     "Gemma4UnifiedForConditionalGeneration"
    ],
@@ -412,7 +412,7 @@
    "config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Glm4ForCausalLM"
    ],
@@ -521,7 +521,7 @@
    "config_sha256": "cc89459d265a9703c36085177ccaa645e4d0cdcd27407fc01a0543a8da311df3",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "GraniteForCausalLM"
    ],
@@ -637,7 +637,7 @@
    "config_sha256": "07eedad2c48798b6e3728e4a1b75e0e092019a375ba725a40e40c78d13664045",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Phi3ForCausalLM"
    ],
@@ -729,7 +729,7 @@
    "config_sha256": "e8336e843aecb733691a043ad4209168e1730158b5e03c2672591cc946036a47",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "SmolLM3ForCausalLM"
    ],
@@ -833,7 +833,7 @@
    "config_sha256": "5e9612ae5bb5938e906c84825e247b96ab11c8998fb51e7ae44622c898e43e79",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -939,7 +939,7 @@
    "config_sha256": "5aae04beb9f2a9949eb1df870cf47ba292012a066bdcdcb115a9ac43425f8086",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Mistral3ForConditionalGeneration"
    ],
@@ -1043,7 +1043,7 @@
    "config_sha256": "d171dc5e316f6fe60791cab199a72739d9321df369759ce9866bd2dbb7519926",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -1129,7 +1129,7 @@
    "config_sha256": "f8c6c681f7c28386e333775bb78de28f9de3ce6a676059dc35792022adcb7e36",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Qwen2ForCausalLM"
    ],
@@ -1238,7 +1238,7 @@
    "config_sha256": "d318b49c4a29771e259d93053084eb752f5bfe69c20c4f2e041bd1017884f810",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Qwen2ForCausalLM"
    ],
@@ -1339,7 +1339,7 @@
    "config_sha256": "f6d75aa64cf810b751583e2b375c430d550ce8e5b508b3c1a937d8c8df56c407",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -1448,7 +1448,7 @@
    "config_sha256": "d8b2e3bf56d638dc6932c1ba810c9ecf465d30611e0ca7a607e8a527bda720af",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -1540,7 +1540,7 @@
    "config_sha256": "00bd04b0a7a67bffa0d811f63b724647703e9046c800c6e874c0c6664c42ffad",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "InternLM2ForCausalLM"
    ],
@@ -1644,7 +1644,7 @@
    "config_sha256": "02306c0dfcac930f33abafaa47fee7055b71b55d590d6f6b2b392c81f2eb5ad7",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -1771,7 +1771,7 @@
    "config_sha256": "5ae7d71adf97c6f853edb8d82fef9adb3615782ef658709744380e0b49abc6e2",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "CohereForCausalLM"
    ],
@@ -1864,8 +1864,8 @@
    "qk_norm_config": null,
    "config_sha256": "6a81841cad2b6ba06841e23c6afb5f0a27827bc12c64328ffa6338831a21267e",
    "head_dim_multiple_of_64": true,
-   "rotation_supported": false,
-   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "rotation_supported": true,
+   "rotation_note": "all layer head_dims [256, 512] are multiples of 64; llama.cpp instantiates separate KV caches per head width (observed n_rot_k 256 and 512, n_rot_v 64 for Gemma 4)",
    "hf_architectures": [
     "Gemma4ForConditionalGeneration"
    ],
@@ -2022,7 +2022,7 @@
    "config_sha256": "31b40c168a3f00c9ad4c4c480733b3329a11223fdd50b95d286350b3098cb30e",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "MuseGlimmerForConditionalGeneration"
    ],
@@ -2204,7 +2204,7 @@
    "config_sha256": "b00e0de03a6e54def24500c7fa344fead385b049853b2b459cf492de6d95a98c",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -2288,7 +2288,7 @@
    "config_sha256": "a33e7867b19ab445b497499ae8a5018bb24b9c16d82bc45f41945f2bbbc9a514",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -2591,7 +2591,7 @@
    "config_sha256": "d9113a671ad92740c49aa786fb4e4850c454d2cceba5c75aad97023ac2ec9c7a",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Qwen2ForCausalLM"
    ],
@@ -3009,7 +3009,7 @@
    "config_sha256": "2427aebfcced3177803fc7cd5571cc8e4833b9560791ada65df86d8ed855efce",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "LlamaForCausalLM"
    ],
@@ -3151,7 +3151,7 @@
    "config_sha256": "01ab910a5dda7995709cc355d094eabb8094b78d49240cd167188606c3ff5edb",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64",
+   "rotation_note": "head_dim multiple of 64",
    "hf_architectures": [
     "Mistral3ForConditionalGeneration"
    ],
@@ -3244,8 +3244,8 @@
    "qk_norm_config": null,
    "config_sha256": "0364256c5de7863a22b5dd666043d542d42b681c02fd83eb67dc7b483d859e96",
    "head_dim_multiple_of_64": true,
-   "rotation_supported": false,
-   "rotation_note": "head_dim varies across layers [256, 512]: llama-kv-cache sets n_embd_head_k_all=-1, so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO",
+   "rotation_supported": true,
+   "rotation_note": "all layer head_dims [256, 512] are multiples of 64; llama.cpp instantiates separate KV caches per head width (observed n_rot_k 256 and 512, n_rot_v 64 for Gemma 4)",
    "hf_architectures": [
     "Gemma4ForConditionalGeneration"
    ],
@@ -3439,7 +3439,7 @@
    "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
    "head_dim_multiple_of_64": true,
    "rotation_supported": true,
-   "rotation_note": "uniform head_dim multiple of 64 (linear-attention layers have no KV cache)",
+   "rotation_note": "head_dim multiple of 64; linear-attention layers have no KV cache",
    "hf_architectures": [
     "Qwen3_5ForConditionalGeneration"
    ],

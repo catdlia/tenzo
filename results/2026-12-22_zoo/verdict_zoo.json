@@ -50,6 +50,7 @@
   "models_in_table": [
    "apertus-8b",
    "falcon3-7b",
+   "glm-4-9b",
    "granite-3.3-8b",
    "ministral-3-8b",
    "prelude-9b",
@@ -58,7 +59,6 @@
   ],
   "missing_C_slots": [
    "gemma-4-12b",
-   "glm-4-9b",
    "phi-4-14b",
    "gemma-4-31b",
    "muse-glimmer-1.5-30b",
@@ -71,13 +71,14 @@
  },
  "summary": {
   "Z1": {
-   "n": 7,
-   "inside": 6,
+   "n": 8,
+   "inside": 7,
    "outside": 0,
-   "fraction_inside": 0.8571428571428571,
+   "fraction_inside": 0.875,
    "families": [
     "Apertus",
     "BSC Salamandra",
+    "GLM",
     "HuggingFace SmolLM",
     "IBM Granite",
     "Mistral",
@@ -85,10 +86,10 @@
     "TII Falcon"
    ],
    "sensitivity_ex_qwen": {
-    "n": 7,
-    "inside": 6,
+    "n": 8,
+    "inside": 7,
     "outside": 0,
-    "fraction_inside": 0.8571428571428571
+    "fraction_inside": 0.875
    }
   },
   "Z2": {
@@ -112,35 +113,31 @@
    }
   },
   "Z3": {
-   "n": 7,
-   "negative": 7,
+   "n": 8,
+   "negative": 8,
    "fraction_negative": 1.0,
-   "mean": -7.116172808558441,
+   "mean": -6.329606031881214,
    "mean_ci": [
-    -18.423990400465822,
-    -0.421887228641964
+    -16.227051047514045,
+    -0.47726000411693387
    ],
-   "n_families": 7,
-   "rot_incapable_excluded": [
-    "gemma-4-12b",
-    "gemma-4-31b"
-   ]
+   "n_families": 8,
+   "rot_incapable_excluded": []
   },
   "Z4": {
-   "mean": 0.44342197865738736,
+   "mean": 0.29061152854467776,
    "mean_ci": [
-    0.0038228395008456095,
-    0.9752438179802336
+    -0.1809790640624166,
+    0.8310452472471966
    ],
-   "median": 0.3316145043946056,
-   "n": 7,
-   "n_families": 7
+   "median": 0.16412326739059652,
+   "n": 8,
+   "n_families": 8
   }
  },
  "verdicts": null,
  "missing_C_slots": [
   "gemma-4-12b",
-  "glm-4-9b",
   "phi-4-14b",
   "gemma-4-31b",
   "muse-glimmer-1.5-30b",
@@ -200,14 +197,50 @@
    "present": true
   },
   "gemma-4-12b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "fail",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": false,
+    "b_determinism": false,
+    "c_logs": false,
+    "d_gguf": true,
+    "e_hf_ref": false
+   },
+   "present": true
   },
   "glm-4-9b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   },
   "granite-3.3-8b": {
    "v1": {
@@ -345,5 +378,5 @@
    "present": false
   }
  },
- "n_rows": 616
+ "n_rows": 704
 }

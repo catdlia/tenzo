@@ -1,0 +1,95 @@
+{
+ "slug": "tenzo-zoo-gemma4",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": false,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "gemma-4-12b",
+    "repo": "google/gemma-4-12B",
+    "revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a",
+    "bos": 2,
+    "vocab_rows": 262144,
+    "gpu": "0",
+    "min_free_gb": 50,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model.safetensors": "fe054ae05ff7f44318fd8ae90d58992531455c7ed31356704088f0f2d8c8009a"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_deu.ids",
+     "bul": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_bul.ids",
+     "pol": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_pol.ids",
+     "ces": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ces.ids",
+     "tur": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_tur.ids",
+     "ell": "results/2026-12-22_zoo/ids/flores32zoo_gemma-4-12b_ell.ids"
+    }
+   }
+  ]
+ }
+}

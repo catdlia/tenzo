@@ -1,0 +1,45 @@
+{
+ "model": "gemma-4-12b",
+ "checks": {
+  "v1_en_uk": {
+   "ok": true,
+   "passed_langs": [
+    "eng",
+    "ukr",
+    "deu",
+    "bul",
+    "pol",
+    "ces",
+    "tur",
+    "ell"
+   ]
+  },
+  "a_ppl": {
+   "ok": false,
+   "error": "FileNotFoundError(2, 'No such file or directory')"
+  },
+  "b_determinism": {
+   "ok": false,
+   "error": "FileNotFoundError(2, 'No such file or directory')"
+  },
+  "c_logs": {
+   "ok": false,
+   "error": "ValueError('missing score file /home/illia/CLionProjects/tenzo-zoo/results/2026-12-22_zoo/scores/gemma-4-12b.cuda.q8_0/off/q8_0_q8_0_eng.txt')"
+  },
+  "d_gguf": {
+   "ok": true,
+   "sha256": "eb32875d412f773e9df5713b715af397995ac08ca59ee4fe29f08f86c9c56052",
+   "n_tensors": 667,
+   "types": {
+    "F32": 338,
+    "Q8_0": 329
+   }
+  },
+  "e_hf_ref": {
+   "ok": false,
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "required_architecture": true
+  }
+ },
+ "status": "fail"
+}

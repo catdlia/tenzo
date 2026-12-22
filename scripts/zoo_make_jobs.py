@@ -84,6 +84,9 @@ def main() -> int:
         slug = "tenzo-" + tag.replace("_", "-")
         write(f"{tag}.json", job(slug, [model_entry(a, "0"), model_entry(b, "1")],
                                  timeout_s=28800, parallel=True))
+    # Gemma 4 12B re-run alone after fixing the multi-cache rotation log gate in pair4
+    write("zoo_gemma4.json", job("tenzo-zoo-gemma4", [model_entry("gemma-4-12b", "0")],
+                                 timeout_s=28800, parallel=False))
     return 0
 
 

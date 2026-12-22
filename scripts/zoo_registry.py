@@ -395,14 +395,16 @@ def main() -> int:
         if not rec["head_dim_multiple_of_64"]:
             rec["rotation_supported"] = False
             rec["rotation_note"] = "head_dim is not a multiple of 64: llama.cpp rotation is not enabled"
-        elif len(cs["head_dims"]) > 1:
-            rec["rotation_supported"] = False
-            rec["rotation_note"] = (
-                f"head_dim varies across layers {cs['head_dims']}: llama-kv-cache sets n_embd_head_k_all=-1, "
-                "so rotation on == off (n_rot_k=n_rot_v=0); recorded per PLAN_ZOO")
         else:
             rec["rotation_supported"] = True
-            rec["rotation_note"] = "uniform head_dim multiple of 64 (linear-attention layers have no KV cache)" if cs["kv_heads_by_type"].get("linear_attention") == 0 else "uniform head_dim multiple of 64"
+            if len(cs["head_dims"]) > 1:
+                rec["rotation_note"] = (
+                    f"all layer head_dims {cs['head_dims']} are multiples of 64; llama.cpp instantiates separate "
+                    "KV caches per head width (observed n_rot_k 256 and 512, n_rot_v 64 for Gemma 4)")
+            elif cs["kv_heads_by_type"].get("linear_attention") == 0:
+                rec["rotation_note"] = "head_dim multiple of 64; linear-attention layers have no KV cache"
+            else:
+                rec["rotation_note"] = "head_dim multiple of 64"
 
         # architecture support in pinned llama.cpp
         hf_arch = (cfg.get("architectures") or [None])[0]
