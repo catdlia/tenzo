@@ -16,7 +16,7 @@ for m in M:
 print("\n1) delta_UK(16) by rotation: r0 r1 r2 | spread | mean of three curves")
 for c in ("ntrex", "flores"):
     for m in M:
-        if (m, "1") not in raw: continue
+        if (m, "1") not in raw or (c, "a", "ukr", "", "u16") not in M[m]["T3"]: continue
         only = {k: v for k, v in M[m]["T"].items() if k in M[m]["T3"]}  # same L grid for every rotation
         d = [rb.delta(t, c, "a", "ukr", 16, one)[0][0] for t in (only, raw[m, "1"], raw[m, "2"])]
         print(c, m, *("%+.3f" % x for x in d), "| %.3f |" % (max(d) - min(d)), "%+.3f" % rb.delta(M[m]["T3"], c, "a", "ukr", 16, one)[0][0])

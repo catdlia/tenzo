@@ -1,4 +1,4 @@
-ref 3111e8e
+ref 405c09a
 
 1) delta_UK(16) by rotation: r0 r1 r2 | spread | mean of three curves
 ntrex gemma-3-4b-pt -0.051 -0.055 -0.059 | 0.008 | -0.053
@@ -7,6 +7,7 @@ ntrex qwen3-1.7b +0.183 +0.235 +0.283 | 0.100 | +0.231
 ntrex smollm3-3b +0.515 +0.551 +0.511 | 0.040 | +0.525
 flores gemma-3-4b-pt +0.003 -0.049 -0.027 | 0.051 | -0.025
 flores llama-3.2-3b +0.214 +0.285 +0.288 | 0.073 | +0.262
+flores olmo-2-1b +0.184 +0.205 +0.160 | 0.045 | +0.183
 flores qwen3-1.7b +0.241 +0.203 +0.241 | 0.038 | +0.228
 flores smollm3-3b +0.513 +0.479 +0.553 | 0.074 | +0.516
 
@@ -23,20 +24,20 @@ ntrex b without gemma-3-4b-pt +0.317 [+0.159,+0.493]
 ntrex b without llama-3.2-3b +0.236 [+0.029,+0.470]
 ntrex b without qwen3-1.7b +0.243 [+0.030,+0.474]
 ntrex b without smollm3-3b +0.171 [+0.028,+0.310]
-flores a without None +0.215 [+0.085,+0.358]
-flores a without eurollm-1.7b +0.233 [+0.079,+0.393]
-flores a without gemma-3-4b-pt +0.263 [+0.150,+0.400]
-flores a without llama-3.2-3b +0.206 [+0.055,+0.377]
+flores a without None +0.215 [+0.086,+0.358]
+flores a without eurollm-1.7b +0.233 [+0.078,+0.391]
+flores a without gemma-3-4b-pt +0.263 [+0.151,+0.399]
+flores a without llama-3.2-3b +0.206 [+0.055,+0.376]
 flores a without olmo-2-1b +0.222 [+0.066,+0.388]
 flores a without qwen3-1.7b +0.213 [+0.058,+0.385]
-flores a without smollm3-3b +0.155 [+0.051,+0.251]
-flores b without None +0.202 [+0.071,+0.338]
-flores b without eurollm-1.7b +0.219 [+0.065,+0.366]
-flores b without gemma-3-4b-pt +0.254 [+0.152,+0.370]
-flores b without llama-3.2-3b +0.201 [+0.046,+0.357]
+flores a without smollm3-3b +0.155 [+0.051,+0.249]
+flores b without None +0.204 [+0.073,+0.339]
+flores b without eurollm-1.7b +0.220 [+0.066,+0.366]
+flores b without gemma-3-4b-pt +0.255 [+0.153,+0.372]
+flores b without llama-3.2-3b +0.202 [+0.046,+0.357]
 flores b without olmo-2-1b +0.189 [+0.042,+0.340]
-flores b without qwen3-1.7b +0.200 [+0.047,+0.357]
-flores b without smollm3-3b +0.152 [+0.036,+0.261]
+flores b without qwen3-1.7b +0.201 [+0.048,+0.358]
+flores b without smollm3-3b +0.153 [+0.037,+0.263]
 
 2b) Ukrainian minus German at L=16, rotation 0 for both
 ntrex a without None n=5 +0.116 [-0.072,+0.368]
