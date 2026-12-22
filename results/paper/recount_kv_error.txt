@@ -1,0 +1,5 @@
+bits 83784ae
+unseen families (D6), 6 models, K: level +0.0007 [-0.0012, +0.0024]; largest |cell| 0.011; slope +0.0032 [-0.0008, +0.0056]
+unseen families (D6), 6 models, V: level +0.0013 [+0.0004, +0.0024]; largest |cell| 0.006; slope +0.0001 [-0.0023, +0.0024]
+all, 12 models, K: level -0.0001 [-0.0012, +0.0011]; largest |cell| 0.011; slope +0.0011 [-0.0004, +0.0035]
+all, 12 models, V: level +0.0012 [+0.0006, +0.0018]; largest |cell| 0.006; slope -0.0001 [-0.0015, +0.0008]
