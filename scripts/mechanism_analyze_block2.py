@@ -98,7 +98,7 @@ def main() -> int:
                     B, A, nt = got
                     rel, rb = rel_stats(B, A, idx)
                     lo, hi = ci(rb)
-                    stats[(m, rot, lg, arm)] = dict(B=B, A=A, rel=rel, rb=rb, lo=lo, hi=hi)
+                    stats[(m, rot, lg, arm)] = dict(B=B, A=A, rel=rel, rb=rb, lo=lo, hi=hi, n_tokens=nt)
         # recovery against A0 (same rot/lang/model), one bootstrap index
         for rot in RELS:
             for lg in LANGS:
@@ -119,7 +119,7 @@ def main() -> int:
                     rows.append(dict(model=m, regime=regime, rot=rot, arm=arm, lang=lg,
                                      rel=st["rel"], rel_lo=st["lo"], rel_hi=st["hi"],
                                      rel_A0=rel0, recovery=rec, recovery_lo=rlo, recovery_hi=rhi, recovery_invalid_boot=n_inv,
-                                     nll_base_sum=float(st["B"].sum()), nll_arm_sum=float(st["A"].sum()), n_tokens=nt, n_windows=32))
+                                     nll_base_sum=float(st["B"].sum()), nll_arm_sum=float(st["A"].sum()), n_tokens=st["n_tokens"], n_windows=32))
                     st.update(rec=rec, rec_lo=rlo, rec_hi=rhi)
     out_csv = root / "block2/block2_scores.csv"
     out_csv.parent.mkdir(parents=True, exist_ok=True)
