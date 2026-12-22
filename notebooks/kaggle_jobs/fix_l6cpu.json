@@ -1,0 +1,19 @@
+{
+ "slug": "tenzo-fix-l6cpu",
+ "timeout_s": 42000,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "script": "kv_alloc_engine.py",
+  "work_s": 40000,
+  "lanes": [
+   [
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --sens-langs eng"
+   ]
+  ]
+ }
+}

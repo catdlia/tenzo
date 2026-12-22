@@ -22,16 +22,18 @@ def main():
     ap.add_argument("--model-dir")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--rows", type=int, default=16)
+    ap.add_argument("--sens-langs", default=LANGS, help="languages with a plan of their own; L6 needs only eng")
+    ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     d = pathlib.Path(a.out) / a.model
 
     def measure(*args):
-        cmd = [sys.executable, str(pathlib.Path(__file__).with_name("kv_alloc_measure.py")), *args, "--model", a.model, "--out", a.out, "--device", a.device, "--rows", str(a.rows)]
+        cmd = [sys.executable, str(pathlib.Path(__file__).with_name("kv_alloc_measure.py")), *args, "--model", a.model, "--out", a.out, "--device", a.device, "--rows", str(a.rows), "--threads", str(a.threads)]
         subprocess.run(cmd + (["--model-dir", a.model_dir] if a.model_dir else []), check=True)
 
-    measure("sens", "--tag", "engine_sens", "--levels", ",".join(P.ENGINE), "--langs", LANGS)
-    plans = P.build_engine({x: d / f"engine_sens_ntrex_{x}.csv" for x in LANGS.split(",")})
+    measure("sens", "--tag", "engine_sens", "--levels", ",".join(P.ENGINE), "--langs", a.sens_langs)
+    plans = P.build_engine({x: d / f"engine_sens_ntrex_{x}.csv" for x in a.sens_langs.split(",")})
     (d / "engine_plans.json").write_text(json.dumps({"*": plans}) + "\n")
     for corpus, windows in (("ntrex", "16:32"), ("flores", "0:32")):
         measure("plans", "--plans", str(d / "engine_plans.json"), "--tag", "engine_test", "--corpus", corpus, "--windows", windows, "--langs", LANGS)
