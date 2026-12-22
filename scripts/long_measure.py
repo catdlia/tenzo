@@ -152,12 +152,6 @@ def gates(m, arms, nb, full):
             t += float((la.exp() * (la - lb)).sum())
         return t / nb
 
-    tf32(m.use_tf32)         # from here on: the arithmetic of the measurement
-    m.block(ids, 0, nb, ["fp"], bm.MainHook(["fp"], m.r.device))
-    h_run = m.lp0_last
-    g["kl_fp32_vs_run"] = kl(h_new, h_run)
-    m.block(ids, arms["P4096"][1], nb, ["fp"], bm.MainHook(["fp"], m.r.device))
-    g["kl_fp_shifted"] = kl(h_run, m.lp0_last)
     global COMPARE
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
     COMPARE = []
@@ -173,6 +167,12 @@ def gates(m, arms, nb, full):
         hh.remove()
         reps.append([float(x["kl"][j].sum() / new["kl"][j].sum() - 1) for j in (0, 1)])
     g["replicates_rel"], g["replicate_sd"] = reps, [float(np.std([x[j] for x in reps] + [0.0], ddof=1)) for j in (0, 1)]
+    tf32(m.use_tf32)         # from here on: the arithmetic of the measurement
+    m.block(ids, 0, nb, ["fp"], bm.MainHook(["fp"], m.r.device))
+    h_run = m.lp0_last
+    g["kl_fp32_vs_run"] = kl(h_new, h_run)
+    m.block(ids, arms["P4096"][1], nb, ["fp"], bm.MainHook(["fp"], m.r.device))
+    g["kl_fp_shifted"] = kl(h_run, m.lp0_last)
     u32a, _ = measure(m, ids, 0, nb, ["u32"], full, 1)
     g["shift_over_u32"], g["tf32_over_u32"] = g["kl_fp_shifted"] / float(u32a["kl"].mean()), g["kl_fp32_vs_run"] / float(u32a["kl"].mean())
     r, _ = measure(m, *arms["A4096"], nb, ["u32", "noq"], full, 2)
