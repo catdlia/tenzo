@@ -1,12 +1,12 @@
 
 == ntrex: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]
-  DE n=10: bits x1.03 [0.98, 1.08], tokens x1.54, together x1.55 [1.20, 1.67]
-  CS n=10: bits x1.07 [1.02, 1.18], tokens x1.57, together x1.75 [1.20, 2.17]
-  PL n=10: bits x1.07 [1.01, 1.16], tokens x1.97, together x2.16 [1.41, 2.32]
-  BG n=4: bits x1.12 [1.00, 1.14], tokens x2.01, together x2.24 [1.25, 2.63]
-  UK n=10: bits x1.06 [0.99, 1.14], tokens x1.76, together x1.94 [1.27, 3.12]
-  TR n=4: bits x1.11 [1.07, 1.17], tokens x1.58, together x1.81 [1.55, 2.24]
-  EL n=4: bits x1.09 [0.98, 1.14], tokens x2.23, together x2.47 [1.36, 4.51]
+  DE n=11: bits x1.03 [0.98, 1.08], tokens x1.55, together x1.58 [1.20, 1.84]
+  CS n=11: bits x1.06 [1.02, 1.18], tokens x1.60, together x1.81 [1.20, 2.25]
+  PL n=11: bits x1.07 [1.01, 1.16], tokens x1.99, together x2.19 [1.41, 2.57]
+  BG n=5: bits x1.09 [0.96, 1.14], tokens x2.18, together x2.38 [1.25, 4.19]
+  UK n=11: bits x1.05 [0.97, 1.14], tokens x1.76, together x1.99 [1.27, 4.43]
+  TR n=5: bits x1.10 [1.03, 1.17], tokens x1.71, together x1.92 [1.55, 2.29]
+  EL n=5: bits x1.08 [0.95, 1.14], tokens x2.27, together x2.50 [1.36, 4.84]
 == ntrex: changed top choice, q4_0/q4_0 with engine rotation: per 100 tokens (per 100 words)
   granite-3.3-2b-base    EN 9.6 (15.1)  DE 9.9 (23.9)  CS 11.6 (34.5)  PL 15.9 (51.6)  BG 16.3 (56.0)  UK 15.7 (66.5)  TR 16.7 (54.5)  EL 12.2 (70.1)
   llama-3.2-1b           EN 10.8 (13.5)  DE 12.8 (24.4)  CS 14.6 (31.5)  PL 12.1 (33.0)  BG 13.4 (34.9)  UK 12.3 (30.2)  TR 15.6 (33.6)  EL 12.3 (31.2)
