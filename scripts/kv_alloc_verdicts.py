@@ -86,7 +86,14 @@ def bits_gain(curve, kl, budget):
 
 
 def model_numbers(d):
-    test = {x: [kl_means(d / f"test_{c}_{x}.csv") for c in ("ntrex", "flores")] for x in P.LANGS}
+    def held_out(c, x):
+        out = {}
+        for tag in ("test", "test-b3", "test-b4"):              # the last two: budgets that needed the fallback of gate G2
+            if (d / f"{tag}_{c}_{x}.csv").exists():
+                out.update(kl_means(d / f"{tag}_{c}_{x}.csv"))
+        return out
+
+    test = {x: [held_out(c, x) for c in ("ntrex", "flores")] for x in P.LANGS}
     cal = {x: kl_means(d / f"cal_ntrex_{x}.csv") for x in P.LANGS}
 
     def l(name, x):
@@ -94,6 +101,8 @@ def model_numbers(d):
 
     out = {}
     for b in (*P.BUDGETS, P.REMEDY):
+        if any(f"E@{b}" not in t for x in P.LANGS for t in test[x]):
+            continue                                            # this budget is not measured yet
         pair = {}
         for x in OTHER:
             L = {n: l(f"{n}@{b}", x) for n in ("uni", "split", "E", "E1", "E2", "X", "X1", "X2", "M", "N", "S", "R0", "R1", "R2")}
@@ -129,22 +138,22 @@ def main():
     dirs = [d for d in sorted(pathlib.Path(a.data).iterdir()) if (d / "test_flores_ell.csv").exists()]
     num = {d.name: model_numbers(d) for d in dirs}
     order = {d.name: order_numbers(d) for d in dirs}
-    res = dict(models=list(num), final=len(num) == 6, budgets={}, M4={}, numbers=num, order=order)
+    res = dict(models=list(num), final=len(num) == 6 and all(b in v for v in num.values() for b in P.BUDGETS), budgets={}, M4={}, numbers=num, order=order)
 
     def per_model(b, key, langs=OTHER, keep=lambda p: True):
-        v = [[p[key] for x, p in num[m][b]["pairs"].items() if x in langs and keep(p)] for m in num]
+        v = [[p[key] for x, p in num[m][b]["pairs"].items() if x in langs and keep(p)] for m in num if b in num[m]]
         return [float(np.mean(x)) for x in v if x]
 
     for b in P.BUDGETS:
         r = {}
         for label, keep in (("all", lambda p: True), ("kl_uni<=1", lambda p: p["kl_uni"] <= 1)):
             sel = lambda p, keep=keep: keep(p) and p["premium_cal"] >= 0.10
-            guard = [num[m][b]["guard"] for m in num if any(sel(p) for p in num[m][b]["pairs"].values())]
+            guard = [num[m][b]["guard"] for m in num if b in num[m] and any(sel(p) for p in num[m][b]["pairs"].values())]
             f = lambda k, keep=keep, **kw: per_model(b, k, keep=keep, **kw)
             r[label] = dict(M1=rule_m1(f("g")), M2=rule_m2(f("d"), f("gain_e")), M3=rule_m3(f("h", keep=sel), guard, f("m_minus_e", keep=sel)) if guard else "not enough data",
                             intervals={k: interval(f(k)) for k in ("g", "g_split", "g_random", "d", "d16", "d_slavic", "gain_e")},
                             slavic={k: interval(f(k, langs=SLAV)) for k in ("d", "d16")}, h=interval(f("h", keep=sel)), m_minus_e=interval(f("m_minus_e", keep=sel)))
-        r["split_differs"] = sum(p["split_differs"] for m in num for p in num[m][b]["pairs"].values())
+        r["split_differs"] = sum(p["split_differs"] for m in num if b in num[m] for p in num[m][b]["pairs"].values())
         res["budgets"][b] = r
     for label, ms in (("all", list(num)), ("without qwen3-1.7b", [m for m in num if m != "qwen3-1.7b"])):
         v = [[p["rho_star"] for p in order[m].values() if p["rho_star"] is not None] for m in ms]
@@ -154,7 +163,7 @@ def main():
     with open(pathlib.Path(a.out).with_name("G.csv"), "w") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["model", "lang", "budget", "plan", "G_bits", "premium_bits"])
-        w.writerows([m, x, b, n, f"{g:.4f}", f"{p['premium_bits']:.4f}"] for m in num for b in (*P.BUDGETS, P.REMEDY) for x, p in num[m][b]["pairs"].items() for n, g in p["G"].items())
+        w.writerows([m, x, b, n, f"{g:.4f}", f"{p['premium_bits']:.4f}"] for m in num for b in (*P.BUDGETS, P.REMEDY) if b in num[m] for x, p in num[m][b]["pairs"].items() for n, g in p["G"].items())
     for b, r in res["budgets"].items():
         print("budget", b, {k: r["all"][k] for k in ("M1", "M2", "M3")})
     print("M4", {k: v["verdict"] for k, v in res["M4"].items()}, "" if res["final"] else f"INTERIM, {len(num)} models")

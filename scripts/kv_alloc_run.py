@@ -3,8 +3,9 @@
 
     python scripts/kv_alloc_run.py --model qwen3-1.7b --out OUT [--model-dir DIR] [--on-g2-fail stop|fallback]
 
-gate G0/G1 -> sensitivities eng, ukr -> gate G2 -> the other languages -> plans -> uni on calibration windows -> held-out NTREX and FLORES.
-OUT/<model>/status.json says where it stopped. Exit: 0 done, 1 error or failed G0/G1, 3 out of time (KV_DEADLINE), 4 stopped at G2.
+gate G0/G1 -> sensitivities eng, ukr -> gate G2 -> the other languages -> plans of the budgets that passed -> uni on calibration windows -> held-out NTREX and
+FLORES -> (fallback) the same for a failed budget from its uniform base, files test-b<budget>_*.
+OUT/<model>/status.json says where it stopped. Exit: 0 done, 1 error or failed G0/G1, 3 out of time (KV_DEADLINE), 4 G2 failed at some budget (the other budgets are finished).
 """
 import argparse
 import json
@@ -71,27 +72,35 @@ def main():
     note(G2=g2)
     print("G2", json.dumps(g2, default=float), flush=True)
     failed = [b for b in P.BUDGETS if not g2[f"pass@{b}"]]
+    measure("sens_rest", "sens")
+    sens, eq = ({x: P.load(d / f"sens_ntrex_{x}.csv", e) for x in P.LANGS} for e in (False, True))
+
+    def write(name, plans):
+        (d / "plans.tmp").write_text(json.dumps(plans) + "\n")
+        (d / "plans.tmp").rename(d / name)
+        return str(d / name)
+
+    def test(f, tag):
+        measure(f"{tag}_ntrex", "plans", "--plans", f, "--tag", tag, "--windows", "16:32")
+        measure(f"{tag}_flores", "plans", "--plans", f, "--tag", tag, "--corpus", "flores", "--windows", "0:32")
+
+    # first the budgets whose plans are valid as they are; `uni` of every budget is needed for the calibration windows
+    bad = tuple(f"@{b}" for b in failed)
+    keep = {x: {n: p for n, p in g.items() if not n.endswith(bad) or n.startswith("uni")} for x, g in P.build(sens, eq).items()}
+    f = write("plans.json", keep)
+    measure("cal", "plans", "--plans", f, "--tag", "cal", "--windows", "0:16", "--scheme-filter", "uni@3,uni@4")
+    test(f, "test")
     if failed and a.on_g2_fail == "stop":
         note(stopped=f"G2 at budgets {failed}")
         sys.exit(4)
-    measure("sens_rest", "sens")
-    sens, eq = ({x: P.load(d / f"sens_ntrex_{x}.csv", e) for x in P.LANGS} for e in (False, True))
-    plans = P.build(sens, eq)
     for b in failed:                                   # plan section 4: measure again from the uniform base of this budget
         level = 2 ** (b - 1)
         tag, every = f"sens-base{level}", ",".join(map(str, P.alloc.LEVELS))
         measure(f"{tag}_first", "sens", "--base", str(level), "--levels", every, "--langs", "eng,ukr")
         note(**{f"G2_base{level}": P.check_g2(d, tag, budgets=(b,))})
         measure(tag, "sens", "--base", str(level), "--levels", every)
-        sens, eq = ({x: P.load(d / f"{tag}_ntrex_{x}.csv", e, level) for x in P.LANGS} for e in (False, True))
-        for x, group in P.build(sens, eq, (b,)).items():
-            plans[x].update(group)
-    (d / "plans.tmp").write_text(json.dumps(plans) + "\n")
-    (d / "plans.tmp").rename(d / "plans.json")
-    f = str(d / "plans.json")
-    measure("cal", "plans", "--plans", f, "--tag", "cal", "--windows", "0:16", "--scheme-filter", "uni@3,uni@4")
-    measure("test_ntrex", "plans", "--plans", f, "--tag", "test", "--windows", "16:32")
-    measure("test_flores", "plans", "--plans", f, "--tag", "test", "--corpus", "flores", "--windows", "0:32")
+        bs, be = ({x: P.load(d / f"{tag}_ntrex_{x}.csv", e, level) for x in P.LANGS} for e in (False, True))
+        test(write(f"plans-b{b}.json", {x: {n: p for n, p in g.items() if "@" in n} for x, g in P.build(bs, be, (b,)).items()}), f"test-b{b}")
     note(done=True)
 
 
