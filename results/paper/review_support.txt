@@ -1,0 +1,74 @@
+model language declared ln(tokens/char vs EN) ln(NLL/char vs EN) NLL/token vs EN, extra loss per token at q4_0/q4_0 (1e-3 nats)
+Apertus-8B      de 1 +0.11 -0.04 0.86 +460.6
+Apertus-8B      cs 1 +0.45 +0.17 0.75 +417.7
+Apertus-8B      pl 1 +0.39 +0.07 0.73 +430.0
+Apertus-8B      bg 1 +0.45 +0.13 0.72 +434.4
+Apertus-8B      uk 1 +0.54 +0.17 0.69 +392.0
+Apertus-8B      tr 1 +0.35 +0.16 0.83 +449.2
+Apertus-8B      el 1 +0.57 +0.07 0.61 +423.2
+Falcon3-7B      de 0 +0.45 +0.35 0.90 +5.2
+Falcon3-7B      cs 0 +0.82 +0.83 1.00 +4.9
+Falcon3-7B      pl 0 +0.78 +0.67 0.90 +2.6
+Falcon3-7B      bg 0 +1.39 +0.86 0.59 +9.9
+Falcon3-7B      uk 0 +1.50 +0.87 0.54 +7.9
+Falcon3-7B      tr 0 +0.77 +0.70 0.93 +2.7
+Falcon3-7B      el 0 +1.47 +0.79 0.51 +5.8
+Granite-3.3-8B  de 1 +0.30 +0.05 0.77 +10.9
+Granite-3.3-8B  cs 1 +0.56 +0.31 0.77 +12.9
+Granite-3.3-8B  pl 0 +0.52 +0.53 1.00 +23.4
+Granite-3.3-8B  bg 0 +0.75 +0.56 0.83 +20.3
+Granite-3.3-8B  uk 0 +0.87 +0.68 0.83 +24.8
+Granite-3.3-8B  tr 0 +0.50 +0.59 1.09 +21.6
+Granite-3.3-8B  el 0 +1.25 +0.55 0.50 +16.6
+Salamandra-7B   de 1 +0.02 -0.01 0.97 +4.9
+Salamandra-7B   cs 1 +0.12 +0.20 1.09 +9.5
+Salamandra-7B   pl 1 +0.09 +0.10 1.01 +2.8
+Salamandra-7B   bg 1 +0.12 +0.13 1.01 +1.0
+Salamandra-7B   uk 1 +0.15 +0.19 1.04 +1.0
+Salamandra-7B   tr 0 +0.70 +0.59 0.90 +8.5
+Salamandra-7B   el 1 +0.14 +0.09 0.95 +4.4
+SmolLM3-3B      de 1 +0.31 -0.00 0.73 +4.2
+SmolLM3-3B      cs 0 +0.44 +0.76 1.37 +12.3
+SmolLM3-3B      pl 0 +0.58 +0.55 0.97 +16.1
+SmolLM3-3B      bg 0 +0.68 +0.62 0.94 +17.2
+SmolLM3-3B      uk 0 +0.50 +0.63 1.14 +16.4
+SmolLM3-3B      tr 0 +0.30 +0.70 1.48 +15.8
+SmolLM3-3B      el 0 +0.64 +0.15 0.61 +6.8
+Llama-3.2-3B    de 1 +0.31 +0.10 0.81 +8.9
+Llama-3.2-3B    cs 0 +0.44 +0.34 0.91 +15.4
+Llama-3.2-3B    pl 0 +0.58 +0.24 0.71 +12.4
+Llama-3.2-3B    bg 0 +0.68 +0.37 0.74 +15.6
+Llama-3.2-3B    uk 0 +0.49 +0.34 0.86 +14.6
+Llama-3.2-3B    tr 0 +0.30 +0.35 1.05 +17.1
+Llama-3.2-3B    el 0 +0.64 +0.30 0.71 +13.5
+
+A) within model, D1 models with scores: ['Granite-3.3-8B', 'Llama-3.2-3B', 'Salamandra-7B', 'SmolLM3-3B']
+  r(declared ~ ln tokens/char) = -0.63, VIF 1.7
+  r(declared ~ ln NLL/char) = -0.81, VIF 2.9
+  r(ln tokens/char ~ ln NLL/char) = +0.49, VIF 1.3
+   Granite-3.3-8B mean ln tokens/char declared +0.43, not +0.78; ln NLL/char +0.18, +0.58
+   Llama-3.2-3B mean ln tokens/char declared +0.31, not +0.52; ln NLL/char +0.10, +0.33
+   Salamandra-7B mean ln tokens/char declared +0.11, not +0.70; ln NLL/char +0.12, +0.59
+   SmolLM3-3B mean ln tokens/char declared +0.31, not +0.52; ln NLL/char -0.00, +0.57
+
+B) simulation: delta = language effect + model effect + noise; the card has NO effect
+  first queue, 6 models    spread DE..EL 0.0 bit, true card effect 0.00: confirmed 1 % (p<0.01 1, bound>0 8); adjusted coefficient -0.001 sd 0.034
+  first queue, 6 models    spread DE..EL 0.0 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.150 sd 0.033
+  first queue, 6 models    spread DE..EL 0.1 bit, true card effect 0.00: confirmed 27 % (p<0.01 28, bound>0 53); adjusted coefficient -0.001 sd 0.037
+  first queue, 6 models    spread DE..EL 0.1 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.151 sd 0.032
+  first queue, 6 models    spread DE..EL 0.2 bit, true card effect 0.00: confirmed 61 % (p<0.01 62, bound>0 84); adjusted coefficient +0.002 sd 0.039
+  first queue, 6 models    spread DE..EL 0.2 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.154 sd 0.037
+  first queue, 6 models    spread DE..EL 0.3 bit, true card effect 0.00: confirmed 86 % (p<0.01 89, bound>0 94); adjusted coefficient -0.001 sd 0.038
+  first queue, 6 models    spread DE..EL 0.3 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.151 sd 0.040
+  all 11 usable models     spread DE..EL 0.0 bit, true card effect 0.00: confirmed 1 % (p<0.01 1, bound>0 8); adjusted coefficient -0.003 sd 0.023
+  all 11 usable models     spread DE..EL 0.0 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.148 sd 0.024
+  all 11 usable models     spread DE..EL 0.1 bit, true card effect 0.00: confirmed 24 % (p<0.01 24, bound>0 51); adjusted coefficient +0.002 sd 0.023
+  all 11 usable models     spread DE..EL 0.1 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.150 sd 0.025
+  all 11 usable models     spread DE..EL 0.2 bit, true card effect 0.00: confirmed 67 % (p<0.01 69, bound>0 84); adjusted coefficient +0.002 sd 0.025
+  all 11 usable models     spread DE..EL 0.2 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.154 sd 0.024
+  all 11 usable models     spread DE..EL 0.3 bit, true card effect 0.00: confirmed 90 % (p<0.01 91, bound>0 95); adjusted coefficient +0.001 sd 0.027
+  all 11 usable models     spread DE..EL 0.3 bit, true card effect 0.15: confirmed 100 % (p<0.01 100, bound>0 100); adjusted coefficient -0.150 sd 0.025
+  adjusted coefficient, noise sd 0.06, first                                  n= 6: sd 0.034
+  adjusted coefficient, noise sd 0.06, D1 models                              n=11: sd 0.023
+  adjusted coefficient, noise sd 0.06, D1 + models with all or none declared  n=19: sd 0.020
+  languages: declared in / not declared in {'de': (11, 0), 'cs': (7, 4), 'pl': (5, 6), 'bg': (3, 8), 'uk': (4, 7), 'tr': (2, 9), 'el': (4, 7)} first queue {'de': (6, 0), 'cs': (3, 3), 'pl': (2, 4), 'bg': (1, 5), 'uk': (2, 4), 'tr': (1, 5), 'el': (1, 5)}
