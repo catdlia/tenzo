@@ -49,9 +49,9 @@ def main():
         measure("gate", "gate", "--langs", "eng,ukr")
     measure("sens_first", "sens", "--langs", "eng,ukr")
     n = P.load(d / "sens_ntrex_eng.csv")[0].shape[1]
-    (d / "g2.json").write_text(json.dumps({"*": {f"r{j}@{b}": P.as_plan(p) for b in P.BUDGETS for j, p in enumerate(P.random_plans(n, b))}}) + "\n")
+    (d / "g2.json").write_text(json.dumps({"*": {f"r{j}@{b}": P.as_plan(p) for b in (*P.BUDGETS, P.REMEDY) for j, p in enumerate(P.random_plans(n, b))}}) + "\n")
     measure("g2_run", "plans", "--plans", str(d / "g2.json"), "--tag", "g2", "--windows", "0:4", "--langs", "eng,ukr")
-    g2 = P.check_g2(d)
+    g2 = P.check_g2(d, budgets=(*P.BUDGETS, P.REMEDY))          # at REMEDY it is printed only
     note(G2=g2)
     print("G2", json.dumps(g2, default=float), flush=True)
     failed = [b for b in P.BUDGETS if not g2[f"pass@{b}"]]

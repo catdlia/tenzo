@@ -53,3 +53,5 @@ def test_known_worlds(tmp_path, monkeypatch, effect, m2, m4):
         assert g["X"] > g["R0"] and g["X"] > 0
         assert 0 < r["numbers"]["m0"][b]["pairs"]["ukr"]["premium_bits"] < 6
     assert r["M4"]["all"]["verdict"] == m4
+    rows = (tmp_path / "G.csv").read_text().splitlines()
+    assert len(rows) == 1 + 6 * 3 * 7 * 7 and "m0,ukr,5,E," in "\n".join(rows)

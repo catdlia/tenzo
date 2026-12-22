@@ -18,7 +18,8 @@ from tenzo.kv import alloc  # noqa: E402
 LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 SLAVIC = dict(ukr="pol", pol="ces", ces="pol", bul="ukr", deu="ukr", tur="ukr", ell="ukr", eng="ukr")
 PRICES = [alloc.price(x) for x in alloc.LEVELS]
-BUDGETS = (3, 4)
+BUDGETS = (3, 4)          # hypotheses M1-M4
+REMEDY = 5                # criterion L2-L4 of the paper: uniform L = 16, 4 bits without the overhead (amendment F-T6)
 
 
 def load(path, eq=False, base=0):
@@ -61,7 +62,7 @@ def as_plan(options):
     return dict(K=lv[:len(lv) // 2], V=lv[len(lv) // 2:])
 
 
-def build(sens, eq, budgets=BUDGETS):
+def build(sens, eq, budgets=(*BUDGETS, REMEDY)):
     """sens, eq: {lang: load(...)} over whole windows and over equal numbers of tokens; the half plans use eq."""
     full = {x: table(*sens[x], range(16)) for x in LANGS}
     h1, h2 = ({x: table(*eq[x], r) for x in LANGS} for r in (range(8), range(8, 16)))
