@@ -1,6 +1,6 @@
 """One pass over the token npz of rotation 0 (read only, one file at a time): window sums for the position variants the committed CSVs lack, bytes per language.
-python extract.py -> ../tokens_windows.csv (variants a, b, s32; KL, dh_rel, ek, ev, n, nfp, sum p^2), ../bytes.json"""
-import csv, json, pathlib
+python extract.py -> ../tokens_windows.csv.gz (variants a, b, s32; KL, dh_rel, ek, ev, n, nfp, sum p^2), ../bytes.json"""
+import csv, gzip, json, pathlib
 import numpy as np
 import crit as K
 RAW = pathlib.Path.home() / "tenzo-refs/bits-raw/all"
@@ -35,7 +35,7 @@ for m in [*K.FAM, *sorted(PAIRM - set(K.FAM))]:
         if l != "eng":
             put("eng", l, "b", ew, mk, enf, ep2, eq, es)
     print(m, len(rows), flush=True)
-with open(K.HERE / "tokens_windows.csv", "w", newline="") as f:
+with gzip.open(K.HERE / "tokens_windows.csv.gz", "wt", newline="") as f:
     o = csv.writer(f); o.writerow("model variant lang partner scheme window n nfp p2 kl dh ek ev".split()); o.writerows(rows)
 t = json.loads((pathlib.Path.home() / "tenzo-refs/datasets/ntrex128/ntrex_s1v_windows_texts.json").read_text(encoding="utf-8"))["windows"]
 ch = K.chars()["ntrex"]

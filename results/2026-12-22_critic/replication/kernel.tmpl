@@ -1,0 +1,366 @@
+"""Independent measurement of the loss caused by uniform KV-cache quantization.
+
+Written only from a textual description of the study. CPU, full fp32, fp64 for log-softmax and KL.
+Set CONFIG["model"] to "olmo2" or "eurollm" and run.
+"""
+import base64
+import csv
+import glob
+import hashlib
+import json
+import math
+import os
+import resource
+import subprocess
+import sys
+import time
+import zlib
+
+CONFIG = {
+    "model": "olmo2",              # "olmo2" | "eurollm"
+    "path": None,                  # None: HF id for olmo2, search in /kaggle/input for eurollm
+    "langs": ["eng", "ukr", "pol"],
+    "levels": [8, 16, 32, 64],
+    "group": 32,
+    "seed_b": 20261222,            # run B: own random signs
+    "quantize_bos": True,          # False: K,V of the BOS position stay unquantized (sensitivity only)
+    "max_windows": None,           # tests only
+    "ids_mod": None,               # tests only: fold ids into a small vocabulary
+    "chunk": 64,                   # positions per lm_head / KL chunk
+    "out": "/kaggle/working",
+    "transformers": "5.14.1",
+}
+CONFIG.update(json.loads(os.environ.get("KVBLIND_OVERRIDE", "{}")))
+
+HF_ID = "allenai/OLMo-2-0425-1B"
+HF_REV = "a1847dff35000b4271fa70afc5db10fd29fedbdf"
+N_SCORED = {  # sum over windows of (ids in the line - 2), computed from the .ids files
+    ("olmo2", "eng"): 6166, ("olmo2", "ukr"): 18532, ("olmo2", "pol"): 12995,
+    ("eurollm", "eng"): 6729, ("eurollm", "ukr"): 10302, ("eurollm", "pol"): 10264,
+}
+BOS = {"olmo2": 100257, "eurollm": 1}
+SIGNS_A = {
+    64: @S64@,
+    128: @S128@,
+}
+IDS_SHA256 = "@SHA@"
+IDS_B64 = """
+@IDS@
+"""
+
+
+def ensure_transformers():
+    want = CONFIG["transformers"]
+    try:
+        from importlib.metadata import version
+        have = version("transformers")
+    except Exception:
+        have = None
+    if want and have != want:
+        print("installing transformers", want, "(found %s)" % have, flush=True)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers==" + want])
+
+
+if __name__ == "__main__":
+    ensure_transformers()
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+
+NTHREADS = len(os.sched_getaffinity(0))
+torch.set_num_threads(NTHREADS)
+torch.set_grad_enabled(False)
+
+
+# ---------------------------------------------------------------- rotation and quantizer
+
+def sylvester(d):
+    assert d > 0 and d & (d - 1) == 0, "head_dim %d is not a power of two" % d
+    s = torch.ones(1, 1, dtype=torch.float64)
+    while s.shape[0] < d:
+        s = torch.cat([torch.cat([s, s], 1), torch.cat([s, -s], 1)], 0)
+    return s
+
+
+def rotation(signs):
+    """H = S_d diag(s) / sqrt(d); row vectors are multiplied from the left: x -> x H."""
+    d = len(signs)
+    s = torch.tensor(signs, dtype=torch.float64)
+    h = sylvester(d) @ torch.diag(s) / math.sqrt(d)
+    assert torch.allclose(h @ h.T, torch.eye(d, dtype=torch.float64), atol=1e-12)
+    return h.to(torch.float32)
+
+
+def quantize(x, levels, group):
+    """Uniform asymmetric min-max grid of `levels` points (both ends included) per group of
+    `group` consecutive channels in the last axis. levels broadcasts against x[..., :1]."""
+    shape = x.shape
+    assert shape[-1] % group == 0
+    g = x.reshape(*shape[:-1], shape[-1] // group, group)
+    lo = g.amin(-1, keepdim=True)
+    hi = g.amax(-1, keepdim=True)
+    step = (hi - lo) / (levels.unsqueeze(-1) - 1)
+    safe = torch.where(step > 0, step, torch.ones_like(step))
+    q = torch.round((g - lo) / safe)
+    q = torch.minimum(q.clamp_min(0), levels.unsqueeze(-1) - 1)
+    out = torch.where(step > 0, lo + q * step, g)
+    return out.reshape(shape)
+
+
+class Hook:
+    """State shared by all attention layers while one batch is evaluated."""
+
+    def __init__(self):
+        self.rows = None
+
+    def begin(self, rows, group, quantize_bos):
+        # rows: list of dicts {name, run, L, H}; H None -> untouched row, L None -> rotation only
+        self.rows = rows
+        self.group = group
+        self.quantize_bos = quantize_bos
+        self.idx = [i for i, r in enumerate(rows) if r["H"] is not None]
+        assert self.idx == list(range(len(rows) - len(self.idx), len(rows))), "untouched rows go first"
+        self.first = len(rows) - len(self.idx)
+        self.H = torch.stack([rows[i]["H"] for i in self.idx]) if self.idx else None
+        self.quant = torch.tensor([rows[i]["L"] is not None for i in self.idx]).view(-1, 1, 1, 1)
+        self.L = torch.tensor([float(rows[i]["L"] or 2) for i in self.idx]).view(-1, 1, 1, 1)
+        self.calls = 0
+        self.rel = {"k": 0.0, "v": 0.0}
+
+    def apply(self, x, which):
+        """x: (rows, kv_heads, T, head_dim), after QK-norm and RoPE, before repeat_kv."""
+        if not self.idx:
+            return x
+        r, h, t, d = x.shape
+        assert r == len(self.rows)
+        src = x[self.first:]
+        rot = torch.matmul(src.reshape(len(self.idx), h * t, d), self.H).reshape(-1, h, t, d)
+        rot = torch.where(self.quant, quantize(rot, self.L, self.group), rot)
+        back = torch.matmul(rot.reshape(len(self.idx), h * t, d), self.H.transpose(1, 2)).reshape(-1, h, t, d)
+        if not self.quantize_bos:
+            back = torch.cat([src[:, :, :1], back[:, :, 1:]], 2)
+        num = (back - src).double().pow(2).sum((1, 3))      # (rows, T): over heads and channels
+        den = src.double().pow(2).sum((1, 3))
+        self.rel[which] = self.rel[which] + num / den
+        return torch.cat([x[:self.first], back], 0)
+
+
+HOOK = Hook()
+
+
+def attention(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
+    HOOK.calls += 1
+    key = HOOK.apply(key, "k")
+    value = HOOK.apply(value, "v")
+    n_rep = query.shape[1] // key.shape[1]
+    if n_rep > 1:
+        key = key.repeat_interleave(n_rep, 1)
+        value = value.repeat_interleave(n_rep, 1)
+    w = torch.matmul(query, key.transpose(2, 3)) * scaling
+    t = w.shape[-1]
+    assert w.shape[-2] == t
+    w = w.masked_fill(torch.ones(t, t, dtype=torch.bool).triu(1), float("-inf"))
+    w = torch.softmax(w, -1, dtype=torch.float32)
+    return torch.matmul(w, value).transpose(1, 2).contiguous(), None
+
+
+# ---------------------------------------------------------------- model and data
+
+def find_eurollm():
+    hits = []
+    for c in sorted(glob.glob("/kaggle/input/**/config.json", recursive=True)):
+        d = os.path.dirname(c)
+        with open(c) as f:
+            j = json.load(f)
+        if j.get("model_type") == "llama" and glob.glob(os.path.join(d, "*.safetensors")):
+            hits.append((d, j.get("vocab_size"), j.get("hidden_size"), j.get("num_hidden_layers")))
+    print("llama checkpoints under /kaggle/input:", hits, flush=True)
+    if len(hits) != 1:
+        raise RuntimeError("expected exactly one llama checkpoint, found %d" % len(hits))
+    return hits[0][0]
+
+
+def print_stored_dtypes(path):
+    from safetensors import safe_open
+    count = {}
+    for f in sorted(glob.glob(os.path.join(path, "*.safetensors"))):
+        with safe_open(f, "pt") as h:
+            for k in h.keys():
+                t = h.get_slice(k).get_dtype()
+                count[t] = count.get(t, 0) + 1
+    print("stored dtypes:", count, flush=True)
+
+
+def load_model():
+    from transformers import AttentionInterface, AutoModelForCausalLM
+    from transformers.masking_utils import AttentionMaskInterface, eager_mask
+    AttentionInterface.register("kvblind", attention)
+    AttentionMaskInterface.register("kvblind", eager_mask)  # our function builds its own causal mask
+    path, kw = CONFIG["path"], {}
+    if path is None:
+        if CONFIG["model"] == "olmo2":
+            path, kw = HF_ID, {"revision": HF_REV}
+        else:
+            path = find_eurollm()
+    if os.path.isdir(path):
+        print_stored_dtypes(path)
+    model, info = AutoModelForCausalLM.from_pretrained(
+        path, dtype=torch.float32, attn_implementation="eager", output_loading_info=True, **kw)
+    model.eval()
+    print("loaded", path, "loading info:", {k: list(v)[:5] for k, v in info.items()}, flush=True)
+    missing = [k for k in info["missing_keys"] if not (k == "lm_head.weight" and model.config.tie_word_embeddings)]
+    assert not missing and not info["mismatched_keys"], "incomplete checkpoint"
+    assert all(p.dtype == torch.float32 for p in model.parameters())
+    return model
+
+
+def load_ids(lang):
+    raw = zlib.decompress(base64.b64decode(IDS_B64))
+    assert hashlib.sha256(raw).hexdigest() == IDS_SHA256
+    wins = json.loads(raw)["%s_%s" % (CONFIG["model"], lang)]
+    assert len(wins) == 32 and all(w[0] == BOS[CONFIG["model"]] for w in wins)
+    assert sum(len(w) - 2 for w in wins) == N_SCORED[(CONFIG["model"], lang)]
+    if CONFIG["ids_mod"]:
+        wins = [[i % CONFIG["ids_mod"] for i in w] for w in wins]
+    return wins[:CONFIG["max_windows"]]
+
+
+# ---------------------------------------------------------------- measurement
+
+def evaluate(model, ids, rows):
+    """One window [BOS, x1..xn], one batch with a line per scheme; line 0 is fp.
+    Scored: predictions of x2..xn, i.e. logits at 1..n-1 (the BOS-only prediction is left out)."""
+    HOOK.begin(rows, CONFIG["group"], CONFIG["quantize_bos"])
+    model.set_attn_implementation("kvblind")
+    x = torch.tensor(ids).unsqueeze(0).expand(len(rows), -1)
+    hid = model.model(input_ids=x, use_cache=False).last_hidden_state
+    assert HOOK.calls == model.config.num_hidden_layers, "hook calls %d" % HOOK.calls
+    n = len(ids) - 1
+    tgt = torch.tensor(ids[2:])
+    kl, logp, top = [], [], []
+    for a in range(1, n, CONFIG["chunk"]):
+        b = min(a + CONFIG["chunk"], n)
+        lq = torch.log_softmax(model.lm_head(hid[:, a:b]).double(), -1)      # (rows, pos, vocab)
+        lp = lq[:1]
+        kl.append((lp.exp() * (lp - lq)).sum(-1))
+        logp.append(lq.gather(-1, tgt[a - 1:b - 1].view(1, -1, 1).expand(len(rows), -1, 1)).squeeze(-1))
+        top.append(lq.argmax(-1))
+    top = torch.cat(top, 1)
+    zero = torch.zeros(HOOK.first, len(ids), dtype=torch.float64)
+    rel = {k: (torch.cat([zero, HOOK.rel[k] / HOOK.calls]) if HOOK.idx else zero)[:, 1:].numpy()
+           for k in ("k", "v")}                                               # text positions 1..n
+    return {"kl": torch.cat(kl, 1).numpy(), "logp": torch.cat(logp, 1).numpy(),
+            "flip": (top != top[:1]).numpy(), "relk": rel["k"], "relv": rel["v"]}
+
+
+def reference_logp(model, ids):
+    model.set_attn_implementation("eager")
+    lp = torch.log_softmax(model(input_ids=torch.tensor([ids]), use_cache=False).logits[0, 1:-1].double(), -1)
+    return lp.gather(-1, torch.tensor(ids[2:]).view(-1, 1)).squeeze(-1).numpy()
+
+
+def make_rows(signs, levels):
+    fp = [{"name": "fp", "run": "fp", "L": None, "H": None}]
+    H = {r: rotation(s) for r, s in signs.items()}
+    main = fp + [{"name": "%s_u%d" % (r, L), "run": r, "L": L, "H": H[r]} for r in H for L in levels]
+    noq = fp + [{"name": "%s_noq" % r, "run": r, "L": None, "H": H[r]} for r in H]
+    return main, noq
+
+
+def save(tag, lang, rows, res, wins, signs):
+    out = CONFIG["out"]
+    cat = {k: np.concatenate([r[k] for r in res], 1) for k in res[0]}
+    np.savez_compressed(
+        os.path.join(out, "tokens_%s_%s.npz" % (tag, lang)),
+        schemes=np.array([r["name"] for r in rows]),
+        window=np.concatenate([np.full(len(w) - 2, i) for i, w in enumerate(wins)]),
+        pos=np.concatenate([np.arange(2, len(w)) for w in wins]),              # index of the target in the line
+        target=np.concatenate([np.array(w[2:]) for w in wins]),
+        rel_window=np.concatenate([np.full(len(w) - 1, i) for i, w in enumerate(wins)]),
+        rel_pos=np.concatenate([np.arange(1, len(w)) for w in wins]),
+        signs_a=np.array(signs["A"]), signs_b=np.array(signs["B"]), **cat)
+    with open(os.path.join(out, "sums_%s_%s.csv" % (tag, lang)), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["model", "lang", "window", "run", "scheme", "L", "n_ids", "n_scored", "kl_sum",
+                    "logp_fp_sum", "logp_q_sum", "top1_changes", "n_rel", "relk_sum", "relv_sum"])
+        for i, r in enumerate(res):
+            for j, row in enumerate(rows):
+                w.writerow([tag, lang, i, row["run"], row["name"], row["L"] or "", len(wins[i]), len(wins[i]) - 2,
+                            repr(float(r["kl"][j].sum())), repr(float(r["logp"][0].sum())),
+                            repr(float(r["logp"][j].sum())), int(r["flip"][j].sum()), len(wins[i]) - 1,
+                            repr(float(r["relk"][j].sum())), repr(float(r["relv"][j].sum()))])
+
+
+def main():
+    t0 = time.time()
+    import transformers
+    print("torch", torch.__version__, "transformers", transformers.__version__, "threads", NTHREADS)
+    print("config", json.dumps(CONFIG), flush=True)
+    os.makedirs(CONFIG["out"], exist_ok=True)
+    tag = CONFIG["model"]
+    model = load_model()
+    c = model.config
+    d = model.model.layers[0].self_attn.head_dim
+    print("layers %d heads %d kv_heads %d head_dim %d vocab %d; loaded in %.0f s" % (
+        c.num_hidden_layers, c.num_attention_heads, c.num_key_value_heads, d, c.vocab_size, time.time() - t0))
+    rng = np.random.default_rng(CONFIG["seed_b"])
+    signs = {"A": SIGNS_A[d], "B": [int(v) for v in rng.choice([-1, 1], d)]}
+    assert len(signs["A"]) == d
+    print("signs B", signs["B"], flush=True)
+    rows, rows_noq = make_rows(signs, CONFIG["levels"])
+    wins = {lang: load_ids(lang) for lang in CONFIG["langs"]}
+    checks = {}
+
+    def write_checks():
+        with open(os.path.join(CONFIG["out"], "checks_%s.json" % tag), "w") as f:
+            json.dump(checks, f, indent=1)
+
+    # Cheap checks first, so that a wrong hook shows up within minutes.
+    for lang in CONFIG["langs"]:
+        r = evaluate(model, wins[lang][0], rows_noq)
+        dl = [float(np.abs(evaluate(model, w, rows_noq[:1])["logp"][0] - reference_logp(model, w)).max())
+              for w in wins[lang][:2]]
+        checks[lang] = {"noq_kl_mean": {x["name"]: float(k.mean()) for x, k in zip(rows_noq, r["kl"])},
+                        "fp_alone_vs_hf_max_dlogp": dl}
+        print("check", lang, checks[lang], flush=True)
+        write_checks()
+        assert max(dl) < 1e-2, "fp row does not reproduce the unmodified model"
+        assert max(checks[lang]["noq_kl_mean"].values()) < 1e-6, "rotation alone changes the output"
+
+    total = sum(len(w) for v in wins.values() for w in v)
+    done, t1 = 0, time.time()
+    for lang in CONFIG["langs"]:
+        res = []
+        for i, w in enumerate(wins[lang]):
+            r = evaluate(model, w, rows)
+            bad = int((~(r["relk"][1:] > 0)).sum() + (~(r["relv"][1:] > 0)).sum())   # zero or nan
+            checks[lang]["zero_or_nan_rel_errors"] = checks[lang].get("zero_or_nan_rel_errors", 0) + bad
+            assert np.isfinite(r["kl"]).all() and bad < r["relk"].size, "quantization is not applied or KL is broken"
+            res.append(r)
+            if i < 2:   # the fp row inside the batch against the unmodified model
+                m = float(np.abs(r["logp"][0] - reference_logp(model, w)).max())
+                checks[lang].setdefault("fp_in_batch_vs_hf_max_dlogp", []).append(m)
+                assert m < 1e-2, "fp row does not reproduce the unmodified model"
+            done += len(w)
+            el = time.time() - t1
+            print("%s w%02d T=%d  %.0f s, %.4f s per token and row, left %.0f min, peak %.1f GB" % (
+                lang, i, len(w), el, el / done / len(rows), el / done * (total - done) / 60,
+                resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), flush=True)
+        save(tag, lang, rows, res, wins[lang], signs)
+        kl = np.concatenate([r["kl"] for r in res], 1).mean(1)
+        nl = len(CONFIG["levels"])
+        fall = all(bool((np.diff(kl[1 + k * nl:1 + (k + 1) * nl]) < 0).all()) for k in range(2))
+        checks[lang]["kl_per_token"] = {x["name"]: float(v) for x, v in zip(rows, kl)}
+        checks[lang]["kl_falls_with_L"] = fall
+        write_checks()
+        print("%s KL per token %s; falls with L: %s; nll_fp %.4f" % (
+            lang, {x["name"]: round(float(v), 6) for x, v in zip(rows, kl)}, fall,
+            -np.concatenate([r["logp"][0] for r in res]).mean()), flush=True)
+        if not fall:
+            print("WARNING: KL does not fall with L for", lang, flush=True)
+    print("done in %.0f s, peak memory %.2f GB" % (
+        time.time() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), flush=True)
+
+
+if __name__ == "__main__":
+    main()
