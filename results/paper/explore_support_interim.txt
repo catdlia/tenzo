@@ -1,0 +1,27 @@
+largest |own delta - branch delta| over 55 cells: 0.000050
+
+flores: 35 cells, 5 models. r inside models: delta with ln NLL/char +0.79, with ln tokens/char -0.04
+  gemma-3-4b-pt  alone: NLL +0.03, tokens -0.81 (7 languages) | without it: NLL +0.83, tokens +0.01
+  llama-3.2-3b   alone: NLL +0.86, tokens +0.44 (7 languages) | without it: NLL +0.79, tokens -0.06
+  olmo-2-1b      alone: NLL +0.50, tokens -0.40 (7 languages) | without it: NLL +0.89, tokens +0.04
+  qwen3-1.7b     alone: NLL +0.62, tokens +0.57 (7 languages) | without it: NLL +0.81, tokens -0.13
+  smollm3-3b     alone: NLL +0.98, tokens -0.04 (7 languages) | without it: NLL +0.48, tokens -0.07
+  UK minus mean(DE, PL, CS), rotation 0: +0.054 [-0.027, +0.137] over models; {'gemma-3-4b-pt': np.float64(-0.08), 'llama-3.2-3b': np.float64(0.09), 'olmo-2-1b': np.float64(0.04), 'qwen3-1.7b': np.float64(0.02), 'smollm3-3b': np.float64(0.2)}
+  PL: mean +0.23, median +0.20, positive 5/5
+  CS: mean +0.24, median +0.19, positive 5/5
+  BG: mean +0.22, median +0.25, positive 4/5
+  TR: mean +0.29, median +0.23, positive 5/5
+  EL: mean +0.07, median -0.03, positive 2/5
+  DE: mean +0.06, median +0.08, positive 4/5
+  UK: mean +0.23, median +0.21, positive 5/5
+
+ntrex: 16 cells, 4 models. r inside models: delta with ln NLL/char +0.86, with ln tokens/char +0.32
+  gemma-3-4b-pt  alone: NLL +0.03, tokens -0.33 (4 languages) | without it: NLL +0.92, tokens +0.43
+  llama-3.2-3b   alone: NLL +0.98, tokens +0.60 (4 languages) | without it: NLL +0.86, tokens +0.31
+  qwen3-1.7b     alone: NLL +0.55, tokens +0.39 (4 languages) | without it: NLL +0.91, tokens +0.40
+  smollm3-3b     alone: NLL +1.00, tokens +0.82 (4 languages) | without it: NLL +0.50, tokens +0.15
+  UK minus mean(DE, PL, CS), rotation 0: -0.001 [-0.107, +0.098] over models; {'gemma-3-4b-pt': np.float64(-0.15), 'llama-3.2-3b': np.float64(0.02), 'qwen3-1.7b': np.float64(-0.01), 'smollm3-3b': np.float64(0.13)}
+  PL: mean +0.27, median +0.26, positive 4/4
+  CS: mean +0.34, median +0.27, positive 4/4
+  DE: mean +0.08, median +0.11, positive 3/4
+  UK: mean +0.23, median +0.23, positive 3/4
