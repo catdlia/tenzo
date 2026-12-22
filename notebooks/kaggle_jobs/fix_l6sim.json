@@ -1,0 +1,23 @@
+{
+ "slug": "tenzo-fix-l6sim",
+ "timeout_s": 3000,
+ "gpu": true,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 1,
+  "script": "kv_alloc_engine.py",
+  "work_s": 2700,
+  "lanes": [
+   [
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm"
+   ],
+   [
+    "--model qwen3-1.7b"
+   ]
+  ]
+ }
+}

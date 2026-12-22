@@ -58,7 +58,7 @@ def score(tag, configs, langs=("eng", "ukr"), windows="0:2", corpus="ntrex"):
     lines = open(f"{OUT}/{tag}.csv").read().splitlines()
     size = {l.split()[1]: float(l.split("kv_mib=")[1].split()[0]) for l in lines if l.startswith("# ") and not l.startswith("# ref")}
     n_ctx = int(lines[0].split("n_ctx=")[1].split()[0])
-    kl = {tuple(l.split(",")[:3]): l.split(",")[4] for l in lines if not l.startswith("#")}
+    kl = {tuple(l.split(",")[:3]): l.split(",")[4] for l in lines if not l.startswith(("#", "lang,"))}
     return size, kl, n_ctx
 
 

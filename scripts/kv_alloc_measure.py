@@ -26,18 +26,35 @@ import torch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bits_measure as bm  # noqa: E402  (also puts python/ on the path)
-from tenzo.kv import alloc  # noqa: E402
+from tenzo.kv import alloc, ggml_quant  # noqa: E402
+
+ENGINE = ("q4_0", "q5_0", "q8_0")      # cache types of llama.cpp with its own attention rotation; in a table they are -1, -2, -3
+
+
+def code(level):
+    return -1 - ENGINE.index(level) if level in ENGINE else int(level)
 
 
 class TableHook:
     """levels: int array [rows, layers, 2] (K, V); 0 = the tensor passes through untouched."""
 
-    def __init__(self, levels, device):
+    def __init__(self, levels, device, norm=False):
         self.t = np.asarray(levels)
+        self.engine = [(ggml_quant.k_function(t, norm=norm, hada=True), ggml_quant.v_function(t, hada=True)) for t in ENGINE]
         self.device = device
 
-    def _q(self, x, col):
-        rows = np.flatnonzero(col)
+    def _q(self, x, col, kind):
+        out = self._uniform(x, col)
+        for j, fn in enumerate(self.engine):
+            rows = np.flatnonzero(col == -1 - j)
+            if len(rows):
+                idx = torch.as_tensor(rows, device=x.device)
+                out = out.clone() if out is x else out
+                out[idx] = fn[kind](x[idx])
+        return out
+
+    def _uniform(self, x, col):
+        rows = np.flatnonzero(col > 0)
         if not len(rows):
             return x
         n = torch.tensor(col[rows] - 1, dtype=torch.float32, device=x.device).view(-1, 1, 1, 1, 1)
@@ -51,7 +68,7 @@ class TableHook:
         return out
 
     def __call__(self, k, v, layer):
-        return self._q(k, self.t[:, layer, 0]), self._q(v, self.t[:, layer, 1])
+        return self._q(k, self.t[:, layer, 0], 0), self._q(v, self.t[:, layer, 1], 1)
 
 
 class Sweeper:
@@ -83,7 +100,7 @@ class Sweeper:
         used = np.flatnonzero(table.any((0, 2)))
         if start is None:
             start = int(used[0]) if len(used) else self.n_layers - 1
-        self.r.state.hook = TableHook(table, self.r.device)
+        self.r.state.hook = TableHook(table, self.r.device, self.r.config.get_text_config().model_type in bm.NORM_ROPE)
         h = self.inputs[start][0].expand(len(table), -1, -1)
         for i in range(start, self.n_layers):
             _, args, kw = self.inputs[i]
@@ -122,13 +139,13 @@ def sens_tables(n_layers, levels, base=0):
             for level in levels:
                 if level != base:
                     t = np.full((n_layers, 2), base)
-                    t[layer, e] = level
+                    t[layer, e] = code(level)
                     out[f"{kind}{layer}:{level}"] = t
     return out
 
 
 def plan_table(p, n_layers):
-    t = np.array([p["K"], p["V"]]).T
+    t = np.array([[code(x) for x in p["K"]], [code(x) for x in p["V"]]]).T
     assert t.shape == (n_layers, 2), t.shape
     return t
 
@@ -201,7 +218,7 @@ def main():
             log("skip", path.name)
             continue
         if plans is None:
-            tables = sens_tables(sw.n_layers, [int(x) for x in a.levels.split(",")], a.base)
+            tables = sens_tables(sw.n_layers, [x if x in ENGINE else int(x) for x in a.levels.split(",")], a.base)
         else:
             tables = {k: plan_table(p, sw.n_layers) for k, p in {**plans.get("*", {}), **plans.get(lang, {})}.items() if k.endswith(tuple(a.scheme_filter.split(",")))}
         seqs, off = bm.read_ids(a.corpus, group, lang, hi)

@@ -31,6 +31,18 @@ def sweeper(request, tmp_path):
     return m.Sweeper(bm.HFRunner(tmp_path, "cpu", "fp32", 2, local_files_only=True, log=lambda s: None), 32)
 
 
+def test_engine_types_equal_the_ggml_schemes(sweeper):
+    seq = [1] + torch.randint(3, 200, (40,), generator=torch.Generator().manual_seed(2)).tolist()
+    norm = ":norm" if sweeper.r.config.model_type in bm.NORM_ROPE else ""
+    names = ["fp"] + [f"ggml:{t}:{t}:hada{norm}" for t in m.ENGINE]
+    with torch.no_grad():
+        old = sweeper.meter.window(seq, names, bm.MainHook(names, "cpu"))["kl"].sum(-1)
+        sweeper.fp(seq)
+        new = sweeper.kl([np.zeros((3, 2), int)] + [np.full((3, 2), m.code(t)) for t in m.ENGINE], 0, 4).sum(-1)[1:]
+    assert np.allclose(new, old, rtol=1e-4)
+    assert new[0] > new[1] > new[2] > 0
+
+
 def test_sweep(sweeper):
     seq = [1] + torch.randint(3, 200, (60,), generator=torch.Generator().manual_seed(1)).tolist()
     names = ["fp", "u4", "u16"]

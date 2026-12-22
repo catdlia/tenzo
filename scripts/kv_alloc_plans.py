@@ -92,6 +92,26 @@ def build(sens, eq, budgets=(*BUDGETS, REMEDY)):
     return out
 
 
+ENGINE = {"q4_0": 4.5, "q5_0": 5.5, "q8_0": 8.5}       # cache types of llama.cpp used in its own budget, bits per element
+ENGINE_BUDGET = 5.5
+
+
+def build_engine(paths):
+    """{name: plan} for llama.cpp from sensitivities at the ENGINE types: the uniform types, E and the own plan of every language in `paths`."""
+    types, out = list(ENGINE), {}
+    for lang, path in paths.items():
+        s, n, layers = {}, 0, 0
+        for r in csv.DictReader(open(path)):
+            el, t = r["scheme"].split(":")
+            s[el, t] = s.get((el, t), 0.0) + float(r["kl_sum"])
+            layers = max(layers, int(el[1:]) + 1)
+        t = alloc.monotone(np.array([[s[f"{k}{i}", x] for x in types] for k in "KV" for i in range(layers)]))
+        best = [types[j] for j in alloc.allocate(t, list(ENGINE.values()), ENGINE_BUDGET, unit=0.5)]
+        out["E" if lang == "eng" else f"X_{lang}"] = dict(K=best[:layers], V=best[layers:])
+    out.update({x: dict(K=[x] * layers, V=[x] * layers) for x in types})
+    return out
+
+
 def random_plans(n, budget, count=12, seed=0):
     """n random exchanges of one bit between two elements, from the uniform plan: the same number in every plan, so its size does not order them."""
     rng = np.random.default_rng(seed)
