@@ -66,7 +66,7 @@ def build(w, cuda):
     if cuda:      # `native` = the card of this machine
         flags += ["-DGGML_CUDA=ON", "-DGGML_CUDA_FA_QUANTS=f16-f16,q8_0-q8_0,q4_0-q4_0,q5_1-q5_1", "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=native"]
     sh(["cmake", "-S", ROOT / "tools/llamacpp_score", "-B", w / "build", *flags], w / "cmake.log")
-    sh(["cmake", "--build", w / "build", "--target", "llamacpp_needle", "-j", os.cpu_count()], w / "build.log")
+    sh(["cmake", "--build", w / "build", "--target", "llamacpp_needle", "-j", os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", os.cpu_count())], w / "build.log")
     say("built")
 
 
