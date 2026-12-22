@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Figure: delta split into the sensitivity of the output and the rest, before and after language adaptation (reads parts.csv and pairs.csv).  python3 scripts/bits_plot_parts.py [corpus]"""
+"""Figure: delta split into the error of the last hidden state and the KL per unit of it, before and after language adaptation (reads gain.csv and pairs.csv, NTREX, L=16).  python3 scripts/bits_plot_parts.py"""
 import csv
 import pathlib
-import sys
 
 import matplotlib
 
@@ -11,15 +10,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[1] / "results/2026-12-22_support"
-corpus = sys.argv[1] if len(sys.argv) > 1 else "ntrex"
+corpus = "ntrex"
 CODE = dict(DE="deu", CS="ces", PL="pol", BG="bul", UK="ukr", TR="tur", EL="ell")
 NAME = dict(deu="німецька", ces="чеська", pol="польська", bul="болгарська", ukr="українська", tur="турецька", ell="грецька")
 SHOW = {"tinyllama-1.1b": "TinyLlama-1.1B", "qra-1b": "Qra-1b", "gemma-3-4b-it": "Gemma-3-4B-IT", "mamaylm-4b": "MamayLM-4B", "gemma-2-2b-it": "Gemma-2-2B-IT", "bggpt-2.6b": "BgGPT-2.6B", "bggpt-4b": "BgGPT-4B",
         "llama-3.1-8b": "Llama-3.1-8B", "pllum-8b": "PLLuM-8B", "mistral-7b": "Mistral-7B", "bielik-7b": "Bielik-7B"}
 P = {}
-for r in csv.DictReader(open(OUT / "parts.csv")):
-    if r["corpus"] == corpus:
-        P.setdefault(r["model"], {})[r["lang"]] = (float(r["delta"]), float(r["sensitivity_part"]), float(r["rest"]))
+for r in csv.DictReader(open(OUT / "gain.csv")):
+    if r["scheme"] == "u16":
+        P.setdefault(r["model"], {}).setdefault(r["lang"], {})[r["part"]] = float(r["value"])
+P = {m: {x: (v["total"], v["state_error"], v["gain"]) for x, v in d.items()} for m, d in P.items()}
 pairs = []
 for r in csv.DictReader(open(OUT / "pairs.csv")):
     b, a, x = r["base"], r["adapted"], CODE[r["lang"]]
@@ -37,11 +37,11 @@ for i, (a, (b, ad, x, others)) in enumerate(zip(ax[0], pairs)):
             d, s, q = np.mean([P[m][z] for z in langs], 0)
             at = g * 2.5 + k
             up = dn = 0.0
-            for v, c, lab in ((q, REST, "решта доплати"), (s, SENS, "чутливість виходу")):
+            for v, c, lab in ((q, REST, "чутливість виходу (KL на одиницю похибки стану)"), (s, SENS, "похибка прихованого стану")):
                 bot = up if v >= 0 else dn
                 a.bar(at, v, 0.72, bottom=bot, color=c, edgecolor="white", lw=1.2, label=lab if (g, k, i) == (0, 0, 0) else None)
                 up, dn = (up + v, dn) if v >= 0 else (up, dn + v)
-            a.plot([at - 0.42, at + 0.42], [d, d], color=INK, lw=2, label="доплата разом (delta)" if (g, k, i) == (0, 0, 0) else None)
+            a.plot([at - 0.42, at + 0.42], [d, d], color=INK, lw=2, label="разом" if (g, k, i) == (0, 0, 0) else None)
             a.text(at, up + 0.02, f"{d:+.2f}".replace("-", "−"), ha="center", va="bottom", fontsize=8)
     a.axhline(0, color=BASE, lw=1)
     a.set_xticks([0, 1, 2.5, 3.5], ["до", "після"] * 2)
@@ -53,8 +53,8 @@ for i, (a, (b, ad, x, others)) in enumerate(zip(ax[0], pairs)):
     a.spines[["top", "right", "left", "bottom"]].set_visible(False)
     a.tick_params(length=0)
     a.margins(y=0.1)
-ax[0, 0].set_ylabel("біти на елемент кешу понад англійську")
-fig.legend(loc="upper center", ncol=3 if len(pairs) > 2 else 2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 1.0))
+ax[0, 0].set_ylabel("½·log₂ відношення до англійської, біти")
+fig.legend(loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 1.0))
 fig.tight_layout(rect=(0, 0.02, 1, 0.94))
 for e in ("png", "pdf"):
     fig.savefig(OUT / f"fig_parts_{corpus}.{e}", dpi=200, metadata={"CreationDate": None} if e == "pdf" else None)
