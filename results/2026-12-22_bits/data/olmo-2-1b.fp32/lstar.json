@@ -13,5 +13,15 @@
   "delta": 0.18564040705136353,
   "extrapolated": false,
   "L": 18
+ },
+ "eng": {
+  "delta": 0.0,
+  "extrapolated": false,
+  "L": 16
+ },
+ "ukr": {
+  "delta": 0.18437791218614752,
+  "extrapolated": false,
+  "L": 18
  }
 }

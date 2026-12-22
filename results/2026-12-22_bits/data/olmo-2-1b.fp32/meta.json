@@ -289,6 +289,41 @@
    "npz_sha256": "a7f42d1224e454e9827f456ed37b61d35e7503d85997a8f9e6289bd4f6e38ebf",
    "peak_gb": 8.26,
    "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 1252.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "noq",
+    "u8",
+    "u16",
+    "u23",
+    "u32",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 7.248567775341996e-06,
+   "eager_mean_kl": 1.955403012233889e-12,
+   "npz_sha256": "d90853f76791e25e8f262036bb8f93407b194ae7a81b9b62953f069e7eb9fc11",
+   "device": "cpu"
+  },
+  "ntrex_ukr": {
+   "seconds": 4606.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "noq",
+    "u8",
+    "u16",
+    "u18",
+    "u23",
+    "u32",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 2.8917572283404525e-06,
+   "eager_mean_kl": 3.365171934744755e-15,
+   "npz_sha256": "c13e7d3b6aa184d5d66e28c0032ef38380d47fe917f132357aa35dbfba68fcbf",
+   "device": "cpu"
   }
  },
  "info": {
