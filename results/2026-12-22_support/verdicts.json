@@ -765,6 +765,10 @@
   },
   "verdict": "проміжний (2 пар, 2 мов): невизначено"
  },
+ "D2_drop_ntrex_minus_wmt24pp": {
+  "a": {},
+  "top1": {}
+ },
  "D2_wmt24pp": {
   "a": null,
   "noise": null,

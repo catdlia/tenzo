@@ -149,6 +149,16 @@ def d2(D, pairs, fam):
     return r
 
 
+def drop_contrast(Dn, Dw, pairs):
+    """D-A4: [drop of delta_X on NTREX - drop on WMT24++] of each pair with both corpora; "differs" when the lower bound is above 0. The windows of the two corpora are drawn independently."""
+    out = {}
+    for b, a, x, _ in pairs:
+        if all(x in D.get(m, {}) for D in (Dn, Dw) for m in (b, a)):
+            q = A.ci((Dn[b][x] - Dn[a][x]) - (Dw[b][x] - Dw[a][x]))
+            out[f"{b} -> {a}"] = dict(lang=x, **q, differs=bool(q["lo"] > 0))
+    return out
+
+
 def d3(DF, DN, keep):
     """Pearson r and median |difference| of FLORES and NTREX deltas; bootstrap over models with both window draws. keep(model, lang)."""
     P = {m: [x for x in LANGS if x in DF.get(m, {}) and x in DN.get(m, {}) and keep(m, x)] for m in DF}
@@ -218,7 +228,17 @@ def selftest_d6(rng):
     assert abs(g[2] - 0.6) < 0.06 and g[1] > 0.8
 
 
+def selftest_contrast(rng):
+    e = lambda c: c + rng.normal(0, .02, 2000)
+    Dn = {"b": {"pol": e(.4), "ukr": e(.4)}, "a": {"pol": e(.1), "ukr": e(.1)}}
+    Dw = {"b": {"pol": e(.4), "ukr": e(.4)}, "a": {"pol": e(.4), "ukr": e(.1)}}
+    r = drop_contrast(Dn, Dw, [("b", "a", "pol", [])]), drop_contrast(Dn, Dw, [("b", "a", "ukr", [])]), drop_contrast(Dn, {}, [("b", "a", "ukr", [])])
+    assert r[0]["b -> a"]["differs"] and abs(r[0]["b -> a"]["point"] - .3) < .15 and r[2] == {}, r
+    assert abs(r[1]["b -> a"]["point"]) < .15, r
+
+
 def selftest():
+    selftest_contrast(np.random.default_rng(1))
     rng = np.random.default_rng(3)
     card = labels()
     ms = [m for m, n in CARD_NAME.items() if n in card and m not in ("teuken-7b", "aya-expanse-8b", "granite-3.3-8b", "llama-3.1-8b") and "?" not in card[n].values()]
@@ -263,6 +283,9 @@ def main():
             continue
         m = A.Model(d.parent)
         ms[m.name] = m
+    if (OUT / "p2_extra.csv").exists():   # sum p^2 of runs made before it was saved (a property of the unquantized model)
+        for r in A.csv.DictReader(open(OUT / "p2_extra.csv")):
+            ms[r["model"]].p2.setdefault((r["corpus"], r["lang"]), float(r["p2_mean"]))
     SI = {k: A.SUMS.index(k) for k in A.SUMS}
     V, tab, D = dict(models=sorted(ms)), [], {(c, v): {} for c in CC for v in ("a", "b", "noise", "sens", "top1")}
     TOK, NLL, parts = {c: {} for c in CC}, {c: {} for c in CC}, []
@@ -306,6 +329,7 @@ def main():
     pairs = [(r["base"], r["adapted"], {v: k for k, v in CARD.items()}[r["lang"]], tuple({v: k for k, v in CARD.items()}[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
     V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise", "sens", "top1")}
     V["D2_without_pllum"] = d2(Da, [p for p in pairs if p[1] != "pllum-8b"], fam)          # its adapted model was read before the base (D-A4)
+    V["D2_drop_ntrex_minus_wmt24pp"] = {v: drop_contrast(D["ntrex", v], D["wmt24pp", v], pairs) for v in ("a", "top1")}
     V["D2_wmt24pp"] = {v: d2(D["wmt24pp", v], pairs, fam) for v in ("a", "noise", "top1")}
     adapted = {p[1] for p in pairs}
     ok = lambda m: m not in adapted and not m.startswith("qwen2.5")
@@ -332,6 +356,8 @@ def main():
     print("D1 top-1 —", r and (r["verdict"], {k: round(r[k], 3) for k in ("point", "lo", "hi", "p_perm")}))
     for k, r in [*((f"ntrex {v}", V["D2"][v]) for v in ("b", "noise", "sens", "top1")), *((f"wmt24pp {v}", V["D2_wmt24pp"][v]) for v in V["D2_wmt24pp"])]:
         print("D2", k, "—", r and (r["verdict"], "did", {i: round(r["did"][i], 3) for i in ("point", "lo", "hi")}, "drop", {i: round(r["drop"][i], 3) for i in ("point", "lo", "hi")}))
+    for k, r in V["D2_drop_ntrex_minus_wmt24pp"]["a"].items():
+        print("D2 drop, NTREX - WMT24++ —", k, r["lang"], [round(r[i], 3) for i in ("point", "lo", "hi")], "розходження" if r["differs"] else "")
     r = V["D2"]["a"]
     print("D2 —", r and (r["verdict"], {k: round(r["did"][k], 3) for k in ("point", "lo", "hi")}, {k: (round(x["base"], 2), round(x["adapted"], 2), round(x["did"]["point"], 2)) for k, x in r["by_pair"].items()}))
     for k, r in V["D3"].items():
