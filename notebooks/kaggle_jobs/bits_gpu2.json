@@ -1,6 +1,6 @@
 {
  "slug": "tenzo-bits-gpu2",
- "timeout_s": 14400,
+ "timeout_s": 18000,
  "gpu": true,
  "template": "notebooks/kaggle_bits.py",
  "dataset_sources": [
@@ -8,22 +8,25 @@
  ],
  "kernel_sources": [],
  "config": {
-  "need_gpus": 2,
   "lanes": [
    [
-    "--model gemma-3-4b-pt --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
-    "--model gemma-3-4b-pt --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
-    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
-    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
-    "--model qwen3-1.7b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
-    "--model qwen3-1.7b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2"
+    "--model gemma-3-4b-pt --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model gemma-3-4b-pt --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
+    "--model gemma-3-4b-pt --rows 9 --stage flores48",
+    "--model qwen3-1.7b --stage flores,ntrex --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model qwen3-1.7b --stage flores,ntrex --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2"
    ],
    [
-    "--model llama-3.2-3b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
-    "--model llama-3.2-3b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
-    "--model smollm3-3b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
-    "--model smollm3-3b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2"
+    "--model llama-3.2-3b --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model llama-3.2-3b --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
+    "--model llama-3.2-3b --stage flores48",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores,ntrex,flores48 --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores48",
+    "--model smollm3-3b --stage flores,ntrex --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1",
+    "--model smollm3-3b --stage flores,ntrex --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2"
    ]
-  ]
+  ],
+  "need_gpus": 2
  }
 }

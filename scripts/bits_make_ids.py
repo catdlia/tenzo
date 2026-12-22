@@ -59,7 +59,7 @@ def main():
     refs = pathlib.Path(a.refs)
 
     m53 = json.loads((ROOT / "results/2026-11-24_agent2/H3/flores_windows_meta.json").read_text())
-    texts = {"flores": {}, "ntrex": {}}
+    texts = {"flores": {}, "ntrex": {}, "flores48": {}}
     for s, code in CODES.items():
         lines = (refs / "flores200" / f"{code}.devtest")
         texts["flores"][s] = lines.read_text(encoding="utf-8").splitlines() if lines.exists() else None
@@ -71,9 +71,14 @@ def main():
                 for s in missing:
                     if m.name.endswith(f"/devtest/{CODES[s]}.devtest"):
                         texts["flores"][s] = tf.extractfile(m).read().decode("utf-8").splitlines()
+    m48 = json.loads((ROOT / "results/2026-11-26_agent2/H2/flores11_meta.json").read_text())["windows"]
     for s in CODES:
         ls = texts["flores"][s]
         assert len(ls) == 1012, s
+        if s in ("eng", "ukr"):
+            texts["flores48"][s] = ["\n".join(x for x in ls[w["sent_start"]:w["sent_end"]]) for w in m48]
+            for t, w in zip(texts["flores48"][s], m48, strict=True):
+                assert sha(t.encode())[:16] == w["langs"][{"eng": "en", "ukr": "uk"}[s]]["sha256_16"], (s, w["wid"])
         texts["flores"][s] = [" ".join(x.strip() for x in ls[w["sent_start"]:w["sent_end"]]) for w in m53["windows"]]
     for i, w in enumerate(m53["windows"]):
         assert sha(texts["flores"]["eng"][i].encode())[:16] == w["en_sha256_16"] and sha(texts["flores"]["ukr"][i].encode())[:16] == w["uk_sha256_16"], i
@@ -93,15 +98,17 @@ def main():
         raw = pathlib.Path(toks[g]).read_bytes()
         tok = Tokenizer.from_str(raw.decode("utf-8"))
         gm = meta["groups"][g] = dict(tokenizer_json_sha256=sha(raw), bos=bos, files={})
-        for corpus, stem in (("flores", fstem), ("ntrex", nstem)):
-            for s in CODES:
+        for corpus, stem in (("flores", fstem), ("ntrex", nstem), ("flores48", None)):
+            for s in texts[corpus]:
                 body, ok = build(tok, bos, texts[corpus][s])
-                assert ok == 32, f"decode not exact: {g} {corpus} {s} {ok}/32"
+                assert ok == len(texts[corpus][s]), f"decode not exact: {g} {corpus} {s} {ok}"
                 if stem:
                     assert body == git_show(f"{stem}_{s}.ids"), f"committed ids not reproduced: {g} {corpus} {s}"
                 name = f"{corpus}_{g}_{s}.ids"
                 (OUT / name).write_bytes(body)
                 bodies[g, corpus, s] = body
+                if corpus == "flores48" and g == "eurollm":     # the only group of this study with committed ids of these windows
+                    assert body == (ROOT / f"results/2026-11-26_agent2/H2/flores11_eurollm_{'en' if s == 'eng' else 'uk'}.ids").read_bytes(), s
                 n = [len(r.split()) for r in body.decode().splitlines()]
                 gm["files"][name] = dict(sha256=sha(body), tokens=sum(n), max_tokens=max(n), committed_before=bool(stem))
     for k, p in toks.items():
@@ -110,7 +117,7 @@ def main():
             raw = pathlib.Path(p).read_bytes()
             tok = Tokenizer.from_str(raw.decode("utf-8"))
             for corpus in texts:
-                for s in CODES:
+                for s in texts[corpus]:
                     assert build(tok, GROUPS[g][0], texts[corpus][s])[0] == bodies[g, corpus, s], (name, corpus, s)
             meta["checks"][name] = dict(group=g, tokenizer_json_sha256=sha(raw), same_ids_all_files=True)
     (OUT.parent / "ids_meta.json").write_text(json.dumps(meta, indent=1) + "\n")

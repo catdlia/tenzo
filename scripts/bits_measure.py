@@ -30,7 +30,7 @@ from tenzo.kv.runners import HFRunner  # noqa: E402
 IDS = ROOT / "results/2026-12-22_bits/ids"
 LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 LEVELS = (3, 4, 5, 6, 8, 11, 16, 23, 32, 64, 256)
-NTREX_LEVELS = (8, 16, 23, 32)
+NTREX_LEVELS = (8, 11, 16, 23, 32)
 G = 32
 ROT_SEED = 0     # --rot-seed: signs of the randomized Hadamard rotation of u<L> and noq
 
@@ -152,7 +152,7 @@ class KiviHook(MainHook):
 
 # ---------------------------------------------------------------- measurement
 ROW_KEYS = ("kl", "lp", "top1", "dh_rel", "var", "ek", "ev")
-FP_KEYS = ("lp_fp", "ent", "gap")
+FP_KEYS = ("lp_fp", "ent", "gap", "p2")
 
 
 class Meter:
@@ -196,6 +196,7 @@ class Meter:
             p0 = lp0.exp()
             f["lp_fp"][s] = lp0.gather(1, tgt[s])[:, 0]
             f["ent"][s] = -(p0 * lp0).sum(-1)
+            f["p2"][s] = (p0 * p0).sum(-1)
             top = lp0.topk(2, -1)
             f["gap"][s] = top.values[:, 0] - top.values[:, 1]
             for j in range(1, len(rows)):
@@ -266,13 +267,13 @@ def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log):
     dt = {"kl": np.float64, "lp": np.float64, "lp_fp": np.float64, "top1": np.int8, "window": np.int16, "pos": np.int16, "target": np.int32}
     cat = {k: v.astype(dt.get(k, np.float32)) for k, v in cat.items()}
     atomic(out / f"{corpus}_{lang}.npz", lambda f: np.savez_compressed(f, schemes=np.array(names), **cat))
-    lines = [["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "lp_q_sum", "ent_sum", "top1_changes", "dh_rel_sum", "var_half_sum", "ek_sum", "ev_sum"]]
+    lines = [["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "lp_q_sum", "ent_sum", "top1_changes", "dh_rel_sum", "var_half_sum", "ek_sum", "ev_sum", "p2_sum"]]
     for wi in range(len(seqs)):
         m = (cat["window"] == wi) & (cat["pos"] >= 0)   # scored: the context holds at least one text token
         for j, s in enumerate(names):
             lines.append([corpus, lang, s, wi, int(m.sum())] + [f"{x:.10g}" for x in (
                 cat["kl"][j, m].sum(), cat["lp_fp"][m].sum(), cat["lp"][j, m].sum(), cat["ent"][m].sum(dtype=np.float64), cat["top1"][j, m].sum(dtype=int),
-                cat["dh_rel"][j, m].sum(dtype=np.float64), cat["var"][j, m].sum(dtype=np.float64), cat["ek"][j, m].sum(dtype=np.float64), cat["ev"][j, m].sum(dtype=np.float64))])
+                cat["dh_rel"][j, m].sum(dtype=np.float64), cat["var"][j, m].sum(dtype=np.float64), cat["ek"][j, m].sum(dtype=np.float64), cat["ev"][j, m].sum(dtype=np.float64), cat["p2"][m].sum(dtype=np.float64))])
     import io
     buf = io.StringIO()
     csv.writer(buf, lineterminator="\n").writerows(lines)
@@ -299,7 +300,7 @@ def main():
     ap.add_argument("--model", required=True, choices=list(MODELS))
     ap.add_argument("--model-dir", help="local directory with the weights instead of the Hub")
     ap.add_argument("--langs", default=",".join(LANGS))
-    ap.add_argument("--stage", choices=("flores", "ntrex", "all"), default="all")
+    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only)")
     ap.add_argument("--levels", default=",".join(map(str, LEVELS)))
     ap.add_argument("--extra", default="noq,q4_0,q8_0,kivi2,kivi4", help="schemes besides u<L>")
     ap.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
@@ -335,6 +336,8 @@ def main():
     meter = Meter(runner, a.chunk)
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
+    stages = a.stage.split(",")
+    assert set(stages) <= {"flores", "ntrex", "flores48"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -361,10 +364,13 @@ def main():
         atomic(meta_p, lambda f: f.write((json.dumps(meta, indent=1) + "\n").encode()))
         log("done", key, meta["runs"][key]["seconds"], "s, eager", meta["runs"][key]["eager_max_abs_dlp"])
 
-    if a.stage in ("flores", "all"):
+    if "flores" in stages:
         for lang in langs:
             do("flores", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
-    if a.stage in ("ntrex", "all"):
+    if "ntrex" in stages and a.rot_seed:            # replicates: no L*, the grid of --levels
+        for lang in langs:
+            do("ntrex", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
+    elif "ntrex" in stages:
         # rule B3: L* of every language from the FLORES point estimate, on disk before any NTREX window is read
         star_p = out / "lstar.json"
         star = json.loads(star_p.read_text()) if star_p.exists() else {}
@@ -380,6 +386,9 @@ def main():
             log("L*", {k: v["L"] for k, v in star.items()})
         for lang in langs:
             do("ntrex", lang, ["fp", "noq"] + [f"u{L}" for L in sorted({*NTREX_LEVELS, star[lang]["L"]})] + ["q4_0"])
+    if "flores48" in stages:
+        for lang in ("eng", "ukr"):
+            do("flores48", lang, ["fp"] + [f"u{L}" for L in (levels if a.rot_seed else NTREX_LEVELS)] + (extra if a.rot_seed else ["noq", "q4_0"]))
     log("ALL DONE")
 
 
