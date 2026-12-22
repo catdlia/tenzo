@@ -76,5 +76,4 @@ Status: **fixed** (text), **partly**, **data** (needs new data or a new analysis
 
 ## New limitation found on 22 December
 
-The bits study (amendment B-A1) reports a hypothesis, not yet tested: rounding noise in the first token (BOS), which every window shares, changes the realization of the quantization noise. If it holds, a bootstrap over windows does not see this error. **It would apply to our 4-bit intervals too:** each cell of ours is one run with one fixed rotation. To do: when their repeats are in, add one sentence to Limitations or drop this note. No number of ours changes.
-
+The bits study (amendment B-A1, `replicates_4windows.json` in its branch) ran the same cell twice with a disturbance of the embeddings of 1e-7. With q4_0 the log probability of a token then changes by 0.03 at the median (OLMo-2-1B, 4 windows, simulator). So one run is one realization of the quantization noise. They attribute it to the first token (BOS), which all windows share; a bootstrap over windows does not see such an error. **It applies to our 4-bit intervals too:** each cell of ours is one run with one fixed rotation. How large it is for a mean over 32 windows in the engine is not measured. To do for the author: one sentence in Limitations. No number of ours changes.
