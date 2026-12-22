@@ -638,6 +638,76 @@ def compute_metric_32_vs_48_kl(models, idx_windows, point_delta):
             "models": out}
 
 
+def common_curve_grid(c_en, c_lang):
+    """Restrict the EN anchor and language curve to their common L grid / windows.
+
+    On NTREX, models whose rotation-0 EN/UK curve lacks u11 (gpu1) also drop u11 from
+    the other-language curve (B-A2 item 2: without L=11 in the average), so the two
+    sides of delta share one grid.  No-op when grids/windows are identical.
+    """
+    Ls = sorted(set(c_en["Ls"]) & set(c_lang["Ls"]))
+    wins = sorted(set(c_en["wins"]) & set(c_lang["wins"]))
+    if not Ls or not wins:
+        return c_en, c_lang
+    out = []
+    for c in (c_en, c_lang):
+        li = [c["Ls"].index(L) for L in Ls]
+        wi = [c["wins"].index(w) for w in wins]
+        kl = c["kl_w"][np.ix_(li, wi)]
+        nw = c["n_w"][wi]
+        out.append({"Ls": Ls, "kl_w": kl, "n_w": nw, "wins": wins,
+                    "point": {L: float(kl[i].sum() / nw.sum()) for i, L in enumerate(Ls)},
+                    "rotations_used": c.get("rotations_used", [])})
+    return out[0], out[1]
+
+
+def compute_ukr_contrast(models, model_names, families, idx_windows, B=BITS_BOOT, seed=BITS_SEED):
+    """Independent B-A2 item 4 contrast delta_UK - mean(delta_DE,delta_PL,delta_CS), same rotation set (rot 0)."""
+    out = {}
+    for corpus in ("flores", "ntrex"):
+        if corpus not in idx_windows:
+            continue
+        for variant in ("a", "b"):
+            mp, mb = {}, {}
+            for m in model_names:
+                dp, db = {}, {}
+                ok = True
+                for lang in ("ukr", "deu", "pol", "ces"):
+                    ce, _ = get_curve(models[m], m, corpus, variant, "eng", lang, 16, force_rot0=True)
+                    cl, _ = get_curve(models[m], m, corpus, variant, lang, lang, 16, force_rot0=True)
+                    if not ce or not cl:
+                        ok = False
+                        break
+                    ce, cl = common_curve_grid(ce, cl)
+                    if 16 not in ce["point"] or 16 not in cl["point"]:
+                        ok = False
+                        break
+                    dp[lang] = delta_curves(ce["point"], cl["point"], 16)["delta"]
+                    be = boot_kl_curve(ce, idx_windows[corpus])
+                    bl = boot_kl_curve(cl, idx_windows[corpus])
+                    tb = be[ce["Ls"].index(16)]
+                    b_en, _ = crossing_b_boot(ce["Ls"], be, tb)
+                    b_l, _ = crossing_b_boot(cl["Ls"], bl, tb)
+                    db[lang] = b_l - b_en
+                if not ok or any(dp.get(x) is None for x in ("ukr", "deu", "pol", "ces")):
+                    continue
+                mp[m] = float(dp["ukr"] - np.mean([dp["deu"], dp["pol"], dp["ces"]]))
+                mb[m] = db["ukr"] - np.mean([db["deu"], db["pol"], db["ces"]], axis=0)
+            if not mp:
+                continue
+            st = _family_pool_stats(mp, mb, families, B=B, seed=seed)
+            if st is None:
+                continue
+            out[f"{corpus}|{variant}"] = {
+                "point": st["point"], "lo": st["lo"], "hi": st["hi"],
+                "t_lo": st["t_lo"], "t_hi": st["t_hi"], "families": st["families"],
+                "by_family": st["by_family"], "by_model": mp, "models": len(mp),
+                "share_positive": st["share_positive"], "share_families_positive": st["share_families_positive"],
+                "lower_ci_gt_0": bool(st["lo"] > 0),
+            }
+    return out
+
+
 def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEED):
     models = load_bits_data(ref)
     model_names = sorted(models)
@@ -655,6 +725,8 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
             continue
         idx_windows[corpus] = np.random.default_rng(seed).integers(0, W, size=(B, W))
 
+    langs_all = sorted({r["lang"] for m in model_names for r in models[m]["rots"][0]
+                        if r["lang"] != "eng"})
     point_delta = {}
     boot_delta = {}
     extrap_share = {}
@@ -665,7 +737,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                 continue
             targets = [16, 8, 4] if corpus == "flores" else [16, 8]
             for variant in ("a", "b"):
-                for lang in ("ukr", "deu"):
+                for lang in langs_all:
                     for target_L in targets:
                         if corpus == "flores48" and lang != "ukr":
                             continue
@@ -675,6 +747,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
                         cur, rots_lang = get_curve(models[m], m, corpus, variant, lang, lang, target_L)
                         if cur is None:
                             continue
+                        c_en, cur = common_curve_grid(c_en, cur)
                         if target_L not in c_en["point"] or target_L not in cur["point"]:
                             continue
                         pt = delta_curves(c_en["point"], cur["point"], target_L)
@@ -696,7 +769,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
     pools = {}
     for corpus in ("flores", "ntrex"):
         for variant in ("a", "b"):
-            for lang in ("ukr", "deu"):
+            for lang in langs_all:
                 for target_L in ([16, 8, 4] if corpus == "flores" else [16, 8]):
                     ms = [m for m in model_names if (m, corpus, variant, lang, target_L) in point_delta
                           and point_delta[(m, corpus, variant, lang, target_L)]["delta"] is not None]
@@ -728,7 +801,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
     b2 = {}
     for corpus in ("flores", "ntrex"):
         for variant in ("a", "b"):
-            for lang in ("ukr", "deu"):
+            for lang in langs_all:
                 p16 = pools.get((corpus, variant, lang, 16))
                 p8 = pools.get((corpus, variant, lang, 8))
                 if not p16 or not p8:
@@ -843,6 +916,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
     if b3["a"] and b3["b"]:
         b3["verdict"] = "підтверджено" if b3["a"]["verdict"] == b3["b"]["verdict"] == "підтверджено" else "невизначено"
     metric = compute_metric_32_vs_48_kl(models, idx_windows, point_delta)
+    contrast = compute_ukr_contrast(models, model_names, families, idx_windows, B=B, seed=seed)
     ref_commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", ref], text=True).strip()
     return {
         "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
@@ -860,6 +934,7 @@ def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEE
         "B2": {f"{c}|{v}|{l}": s for (c, v, l), s in b2.items()},
         "B3": b3,
         "metric_32_vs_48_kl_only": metric,
+        "ukr_minus_mean_deu_pol_ces": contrast,
     }
 
 
@@ -915,19 +990,53 @@ def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="r
         }
     except Exception as e:  # noqa: BLE001
         comp["delta_points"] = {"error": repr(e)}
-    # lstar
+    # lstar (all languages in committed lstar.json; ukr against B3 rot0, others against FLORES a L16)
     try:
         lstar_mismatch = {}
-        for m, rec in ours["B3"]["models"].items():
+        lstar_entries = 0
+        lstar_files = {}
+        prefix = root + "/data/"
+        for f in _git_files(ref):
+            if f.startswith(prefix) and f.endswith("/lstar.json") and ".rot" not in f:
+                dirname = f.rsplit("/", 2)[-2]
+                for suf in (".legacy32", ".fp32"):
+                    if dirname.endswith(suf):
+                        dirname = dirname[:-len(suf)]
+                        break
+                lstar_files[dirname] = f
+        lstar_missing_ukr = []
+        for m, f in sorted(lstar_files.items()):
             try:
-                their = json.loads(_git_text(ref, root + f"/data/{m}.legacy32/lstar.json"))
-                if their.get("ukr", {}).get("L") != rec["L_star"]:
-                    lstar_mismatch[m] = {"our_L": rec["L_star"], "their_L": their.get("ukr", {}).get("L")}
-                if abs(their.get("ukr", {}).get("delta", 0.0) - rec["delta_flores_rot0"]) > 1e-4:
-                    lstar_mismatch.setdefault(m, {})["delta"] = [rec["delta_flores_rot0"], their.get("ukr", {}).get("delta")]
+                their = json.loads(_git_text(ref, f))
             except Exception:
-                pass
-        comp["lstar"] = {"mismatches": lstar_mismatch, "n_models": len(ours["B3"]["models"])}
+                continue
+            if "ukr" not in their:
+                lstar_missing_ukr.append(m)
+            for lang, entry in their.items():
+                if lang == "eng":
+                    continue
+                if lang == "ukr":
+                    rec = ours["B3"]["models"].get(m)
+                    if not rec:
+                        continue
+                    our_delta = rec["delta_flores_rot0"]
+                    our_L = rec["L_star"]
+                else:
+                    pd = ours["point_delta"].get(f"{m}/flores/a/{lang}/L16")
+                    if not pd or pd.get("delta") is None:
+                        continue
+                    our_delta = pd["delta"]
+                    our_L = l_star_for(our_delta)
+                lstar_entries += 1
+                if entry.get("L") != our_L:
+                    lstar_mismatch.setdefault(m, {})[lang] = {"our_L": our_L, "their_L": entry.get("L")}
+                if abs(float(entry.get("delta", 0.0)) - float(our_delta)) > 1e-4:
+                    lstar_mismatch.setdefault(m, {})[lang] = {
+                        "our_L": our_L, "their_L": entry.get("L"),
+                        "our_delta": our_delta, "their_delta": entry.get("delta")}
+        comp["lstar"] = {"mismatches": lstar_mismatch, "lstar_files": sorted(lstar_files),
+                         "n_entries_compared": lstar_entries,
+                         "their_lstar_without_ukr": lstar_missing_ukr}
     except Exception as e:  # noqa: BLE001
         comp["lstar"] = {"error": repr(e)}
     # verdicts.json B1/B2/B3
@@ -1016,6 +1125,29 @@ def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="r
             "max_abs_ci_d": max(ci_ds) if ci_ds else None, "rows": rows}
     except Exception as e:  # noqa: BLE001
         comp["metric_32_vs_48_kl_only"] = {"error": repr(e)}
+    # B-A2 item 4 contrast comparison
+    try:
+        their_v = json.loads(_git_text(ref, root + "/verdicts.json"))
+        rows = []
+        for key, rec in ours.get("ukr_minus_mean_deu_pol_ces", {}).items():
+            corpus, variant = key.split("|")
+            tv = their_v.get("B1", {}).get(corpus, {}).get("ukr_minus_mean_deu_pol_ces", {}).get(variant)
+            if not tv:
+                continue
+            rows.append({"key": key, "our_point": rec["point"], "their_point": tv.get("point"),
+                         "d_point": rec["point"] - tv.get("point"),
+                         "d_lo": rec["lo"] - tv.get("lo"), "d_hi": rec["hi"] - tv.get("hi"),
+                         "d_t_lo": (rec["t_lo"] - tv["t_lo"]) if rec.get("t_lo") is not None and tv.get("t_lo") is not None else None,
+                         "d_t_hi": (rec["t_hi"] - tv["t_hi"]) if rec.get("t_hi") is not None and tv.get("t_hi") is not None else None,
+                         "our_lower_ci_gt_0": rec.get("lower_ci_gt_0"),
+                         "their_may_say": their_v.get("B1", {}).get(corpus, {}).get("may_say_ukrainian_needs_more_bits")})
+        comp["contrast_ukr_minus_mean"] = {
+            "n_cells": len(rows),
+            "max_abs_point_d": max((abs(r["d_point"]) for r in rows), default=None),
+            "max_abs_ci_d": max((max(abs(r["d_lo"]), abs(r["d_hi"])) for r in rows), default=None),
+            "rows": rows}
+    except Exception as e:  # noqa: BLE001
+        comp["contrast_ukr_minus_mean"] = {"error": repr(e)}
     return comp
 
 
