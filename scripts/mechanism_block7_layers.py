@@ -35,10 +35,22 @@ def main() -> int:
     ap.add_argument("--n-windows", type=int, default=16)
     ap.add_argument("--layer-start", type=int, default=0)
     ap.add_argument("--layer-end", type=int, default=None)
+    ap.add_argument("--resume-dir", default="")
     a = ap.parse_args()
     t0 = time.time()
     torch.set_num_threads(max(1, a.threads))
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    if a.resume_dir:
+        src = pathlib.Path(a.resume_dir)
+        if not src.is_absolute():
+            src = ROOT / src
+        import shutil
+        copied = 0
+        for f in sorted(src.glob(f"*_{a.lang}.txt")):
+            dst = out / f.name
+            if not dst.exists():
+                shutil.copy2(f, dst); copied += 1
+        print(f"[b7-layers] resumed {copied} score files from {src}", flush=True)
     spec = B7.MODELS[a.model]
     ids_path = ROOT / f"results/2026-12-22_mechanism/block7/ids/{a.model}_{a.lang}.ids"
     assert ids_path.exists(), ids_path

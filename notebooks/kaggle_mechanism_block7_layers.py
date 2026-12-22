@@ -40,6 +40,8 @@ if CONFIG.get("layer_start") is not None:
     cmd += ["--layer-start", str(CONFIG["layer_start"])]
 if CONFIG.get("layer_end") is not None:
     cmd += ["--layer-end", str(CONFIG["layer_end"])]
+if CONFIG.get("resume_dir"):
+    cmd += ["--resume-dir", str(CONFIG["resume_dir"])]
 if CONFIG.get("device_map"):
     cmd += ["--device-map", str(CONFIG["device_map"])]
 log = f"{out_dir}/run.log"
