@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen3-0.6B-Base regime=legacy32 device=cpu device_map=None
+
+[run] qwen3-0.6b-base fp eng: 2 windows (chunk=8)
+  qwen3-0.6b-base fp         eng   2/2 t=5s
+[run] qwen3-0.6b-base fp ukr: 2 windows (chunk=8)
+  qwen3-0.6b-base fp         ukr   2/2 t=16s
+[tenzo.kv] done qwen3-0.6b-base in 41.6s

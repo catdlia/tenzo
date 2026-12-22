@@ -1,0 +1,43 @@
+{
+ "name": "smollm2-1.7b",
+ "schemes": [
+  "fp"
+ ],
+ "commit": "d623b172ed91c0242a716f86d367279c994244c0",
+ "info": {
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "revision": "effd688a12921b4cc83e3312b6feb579f70f9c71",
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 64,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ },
+ "bos": [
+  0
+ ],
+ "ids": {
+  "eng": {
+   "file": "flores32e13_smollm2_eng.ids",
+   "sha256": "d4deff277ab3df3023f351aa102a126daf156a206d8fc0b61722e3d53ab3c3c9",
+   "windows": 32,
+   "scored_tokens": 6032
+  },
+  "ukr": {
+   "file": "flores32e13_smollm2_ukr.ids",
+   "sha256": "ab505f7c4819bc50787e0bc534e1feccec9f3216362155b47cec1a034519aba7",
+   "windows": 32,
+   "scored_tokens": 23654
+  }
+ },
+ "max_windows": 2,
+ "elapsed_s": 96.1
+}

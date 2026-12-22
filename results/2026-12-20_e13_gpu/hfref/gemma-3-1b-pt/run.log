@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-3-1b-pt regime=legacy32 device=cpu device_map=None
+
+[run] gemma-3-1b-pt fp eng: 2 windows (chunk=8)
+  gemma-3-1b-pt fp         eng   2/2 t=7s
+[run] gemma-3-1b-pt fp ukr: 2 windows (chunk=8)
+  gemma-3-1b-pt fp         ukr   2/2 t=18s
+[tenzo.kv] done gemma-3-1b-pt in 47.2s

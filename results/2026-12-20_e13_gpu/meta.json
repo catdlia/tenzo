@@ -7866,6 +7866,48 @@
    "kernel": "tenzo-survey-e13-hfref-eurollm",
    "elapsed_s": 80.2,
    "done": true
+  },
+  "gemma-3-1b-pt": {
+   "dtype": "legacy32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/gemma-3-1b-pt",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 50.8,
+   "done": true
+  },
+  "llama-3.2-1b": {
+   "dtype": "legacy32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/llama-3.2-1b",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 56.3,
+   "done": true
+  },
+  "olmo-2-0425-1b": {
+   "dtype": "fp32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/olmo-2-0425-1b",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 82.4,
+   "done": true
+  },
+  "qwen3-0.6b-base": {
+   "dtype": "legacy32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/qwen3-0.6b-base",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 44.9,
+   "done": true
+  },
+  "qwen3-4b-base": {
+   "dtype": "legacy32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/qwen3-4b-base",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 168.1,
+   "done": true
+  },
+  "smollm2-1.7b": {
+   "dtype": "legacy32",
+   "dir": "results/2026-12-20_e13_gpu/hfref/smollm2-1.7b",
+   "kernel": "tenzo-survey-e13-hfref-m2-s6",
+   "elapsed_s": 99.4,
+   "done": true
   }
  },
  "kernels": [
@@ -7932,6 +7974,21 @@
    "models": [
     "eurollm-1.7b",
     "gemma-3-4b-pt"
+   ]
+  },
+  {
+   "slug": "tenzo-survey-e13-hfref-m2-s6",
+   "tag": "hfref_m2_s6",
+   "commit": "d623b172ed91c0242a716f86d367279c994244c0",
+   "elapsed_s": 569.1,
+   "gpu_session_hours": 0.0,
+   "models": [
+    "gemma-3-1b-pt",
+    "llama-3.2-1b",
+    "olmo-2-0425-1b",
+    "qwen3-0.6b-base",
+    "qwen3-4b-base",
+    "smollm2-1.7b"
    ]
   }
  ],

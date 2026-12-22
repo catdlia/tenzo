@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/Llama-3.2-1B regime=legacy32 device=cpu device_map=None
+
+[run] llama-3.2-1b fp eng: 2 windows (chunk=8)
+  llama-3.2-1b fp         eng   2/2 t=9s
+[run] llama-3.2-1b fp ukr: 2 windows (chunk=8)
+  llama-3.2-1b fp         ukr   2/2 t=23s
+[tenzo.kv] done llama-3.2-1b in 52.3s
