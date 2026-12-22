@@ -127,6 +127,10 @@ def d2(D, pairs, fam):
         near.append(d[x] - d[close])
         by[f"{b} -> {a}"] = dict(lang=x, base=float(D[b][x][0]), adapted=float(D[a][x][0]), drop=A.ci(d[x]), others_drop=float(np.mean([d[g][0] for g in others])), did=A.ci(did[-1]), closest=close, against_closest=A.ci(near[-1]),
                                  floor=bool(D[b][x][0] < 0.10), relative_drop=float(d[x][0] / D[b][x][0]))
+        if taught:                       # description only: every language the adapted model was taught against the mean of the untaught ones
+            un = np.mean([d[g] for g in others], 0)
+            by[f"{b} -> {a}"]["taught"] = {g: dict(base=float(D[b][g][0]), adapted=float(D[a][g][0]), drop=A.ci(d[g]), drop_minus_untaught=A.ci(d[g] - un)) for g in (x, *taught)}
+            by[f"{b} -> {a}"]["untaught"] = {g: dict(base=float(D[b][g][0]), adapted=float(D[a][g][0]), drop=A.ci(d[g])) for g in others}
         if x in ("ukr", "bul", "pol", "ces"):
             by[f"{b} -> {a}"]["did_non_slavic"] = A.ci(d[x] - np.mean([d[g] for g in ("deu", "tur", "ell") if g not in taught], 0))
 
@@ -301,6 +305,7 @@ def main():
     V["D1_new_languages_only"] = d1(Da, lab, fam, langs=("ces", "pol", "bul", "tur", "ell"))
     pairs = [(r["base"], r["adapted"], {v: k for k, v in CARD.items()}[r["lang"]], tuple({v: k for k, v in CARD.items()}[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
     V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise", "sens", "top1")}
+    V["D2_without_pllum"] = d2(Da, [p for p in pairs if p[1] != "pllum-8b"], fam)          # its adapted model was read before the base (D-A4)
     V["D2_wmt24pp"] = {v: d2(D["wmt24pp", v], pairs, fam) for v in ("a", "noise", "top1")}
     adapted = {p[1] for p in pairs}
     ok = lambda m: m not in adapted and not m.startswith("qwen2.5")
