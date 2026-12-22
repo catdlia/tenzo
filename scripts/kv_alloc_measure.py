@@ -16,6 +16,7 @@ import argparse
 import csv
 import io
 import json
+import os
 import pathlib
 import sys
 import time
@@ -212,6 +213,9 @@ def main():
         t1 = time.time()
         with torch.no_grad():
             for wi in range(lo, hi):
+                if time.time() > float(os.environ.get("KV_DEADLINE", "inf")):     # nothing of this language is written
+                    log("out of time in", path.name, "window", wi)
+                    sys.exit(3)
                 sw.fp(seqs[wi])
                 kl = sw.kl(unique, off, a.rows)
                 m = min(n_eng[wi], kl.shape[1])          # as many tokens as the English window has: equal amount of calibration data (M2, M4)

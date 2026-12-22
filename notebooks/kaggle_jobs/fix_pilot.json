@@ -1,0 +1,23 @@
+{
+ "slug": "tenzo-fix-pilot",
+ "timeout_s": 17400,
+ "gpu": true,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "script": "kv_alloc_run.py",
+  "work_s": 16200,
+  "lanes": [
+   [
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm"
+   ],
+   [
+    "--model qwen3-1.7b"
+   ]
+  ]
+ }
+}

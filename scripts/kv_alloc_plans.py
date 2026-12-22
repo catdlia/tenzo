@@ -107,6 +107,34 @@ def random_plans(n, budget, count=12, seed=0):
     return plans
 
 
+def spearman(a, b):
+    ra, rb = (np.array([(x < v).sum() + ((x == v).sum() - 1) / 2 for v in x]) for x in (np.asarray(a), np.asarray(b)))
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def check_g2(f, tag="sens", run="g2", budgets=BUDGETS, windows=range(4)):
+    """Gate G2: does the sum over elements order 12 plans of the same budget as their true KL does, better than a sum with equal elements."""
+    base = int(tag.split("-base")[1]) if "-base" in tag else 0
+    group = json.loads((f / "g2.json").read_text())["*"]
+    out = {}
+    for b in budgets:
+        for x in ("eng", "ukr"):
+            t = table(*load(f / f"{tag}_ntrex_{x}.csv", base=base), windows)
+            real = {}
+            for r in csv.DictReader(open(f / f"{run}_ntrex_{x}.csv")):
+                k, n = real.get(r["scheme"], (0, 0))
+                real[r["scheme"]] = (k + float(r["kl_sum"]), n + int(r["n"]))
+            names = [n for n in group if n.endswith(f"@{b}")]
+            opts = [[alloc.LEVELS.index(v) for v in group[n]["K"] + group[n]["V"]] for n in names]
+            y = [real[n][0] / real[n][1] for n in names]
+            pred = [sum(t[e, j] for e, j in enumerate(o)) for o in opts]
+            flat = [sum(t.mean(0)[j] for j in o) for o in opts]
+            s, s0 = spearman(pred, y), spearman(flat, y)
+            out[f"{x}@{b}"] = dict(spearman=s, spearman_equal_elements=s0, ratio_median=float(np.median(np.array(y) / pred)), kl=[min(y), max(y)], ok=s >= 0.8 and s > s0)
+        out[f"pass@{b}"] = all(out[f"{x}@{b}"]["ok"] for x in ("eng", "ukr"))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("plans", "g2"))

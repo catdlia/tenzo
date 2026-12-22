@@ -44,7 +44,7 @@ def save():
 def lane(i, jobs):
     for args in jobs:
         model = args.split("--model ")[1].split()[0]
-        env = dict(os.environ, HF_HOME=f"/tmp/hf{i}", PYTHONPATH=f"{SRC}/python", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+        env = dict(os.environ, HF_HOME=f"/tmp/hf{i}", PYTHONPATH=f"{SRC}/python", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True", KV_DEADLINE=str(T0 + CONFIG.get("work_s", 1e9)))
         if gpus:
             env["CUDA_VISIBLE_DEVICES"] = ",".join(map(str, range(len(gpus)))) if "--split" in args else str(i)
         argv = args.split()
@@ -54,7 +54,7 @@ def lane(i, jobs):
             hits = sorted(glob.glob(f"/kaggle/input/**/{slug}/**/config.json", recursive=True))
             say("model dir", argv[j], "->", hits)
             argv[j] = os.path.dirname(hits[0]) if hits else argv[j]
-        cmd = [sys.executable, f"{SRC}/scripts/kv_alloc_measure.py", *argv, "--out", f"{OUT}/alloc"]
+        cmd = [sys.executable, f"{SRC}/scripts/{CONFIG.get('script', 'kv_alloc_measure.py')}", *argv, "--out", f"{OUT}/alloc"]
         say("lane", i, "+", args)
         t = time.time()
         log = f"{OUT}/log_{i}_{model}.txt"
@@ -68,6 +68,10 @@ def lane(i, jobs):
         save()
 
 
+for f in sorted(glob.glob("/kaggle/input/**/alloc/*/*.*", recursive=True)):   # finished files of an earlier kernel: the scripts skip them
+    d = f"{OUT}/alloc/{f.split('/')[-2]}"
+    os.makedirs(d, exist_ok=True)
+    shutil.copy(f, d)
 ts = [threading.Thread(target=lane, args=(i, jobs)) for i, jobs in enumerate(CONFIG["lanes"])]
 [t.start() for t in ts]
 [t.join() for t in ts]
