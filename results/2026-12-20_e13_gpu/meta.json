@@ -10611,8 +10611,19 @@
     "qwen2.5-1.5b",
     "qwen3-1.7b-base"
    ]
+  },
+  {
+   "slug": "tenzo-survey-e13-s1v-2",
+   "tag": "s1v_2",
+   "commit": "ed9d2ea639c602256ce011bd5a89a525fdf77e5d",
+   "elapsed_s": 1402.5,
+   "gpu_session_hours": 0.3896,
+   "models": [
+    "gemma-3-4b-pt",
+    "llama-3.2-3b"
+   ]
   }
  ],
- "total_gpu_session_hours": 6.6761,
+ "total_gpu_session_hours": 7.0657,
  "gpu_hours_ledger": "results/2026-12-20_e13_gpu/gpu_hours.csv"
 }

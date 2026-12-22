@@ -108,5 +108,115 @@
   },
   "passed": true,
   "problems": []
+ },
+ "llama-3.2-3b": {
+  "v1": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "v2lite": "pass",
+  "gguf_identity": {
+   "ok": true,
+   "s1v_sha256": "86a7d9e00d511296ed00693ccadb9a0e5600a2b267ce1108d308726c5d423964",
+   "flores_sha256": "86a7d9e00d511296ed00693ccadb9a0e5600a2b267ce1108d308726c5d423964",
+   "s1v_tensor_signature": "c0aaeac4a742cf471159798d0d682797c62821c3319cd7354798c0e05e45eb8f",
+   "flores_tensor_signature": "c0aaeac4a742cf471159798d0d682797c62821c3319cd7354798c0e05e45eb8f"
+  },
+  "logs": {
+   "n_logs": 9,
+   "n_blocks": 12,
+   "graph_splits": [
+    2
+   ],
+   "problems": []
+  },
+  "f16_identity": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "det": {
+   "ok": true,
+   "langs": {
+    "eng": {
+     "pooled_ratio": 1.0,
+     "max_abs_window_dNLL": 0.0,
+     "ok": true
+    },
+    "ukr": {
+     "pooled_ratio": 1.0,
+     "max_abs_window_dNLL": 0.0,
+     "ok": true
+    }
+   }
+  },
+  "passed": true,
+  "problems": []
+ },
+ "gemma-3-4b-pt": {
+  "v1": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "v2lite": "pass",
+  "gguf_identity": {
+   "ok": true,
+   "s1v_sha256": "b5a067ab68bd3c9ea0b577163f307eba48af77b22ab5d8aa947570b004edf3d9",
+   "flores_sha256": "b5a067ab68bd3c9ea0b577163f307eba48af77b22ab5d8aa947570b004edf3d9",
+   "s1v_tensor_signature": "168c38c9a5cc90f07fc91c75b126989c86c6e91a90fcb2a0696b4a878c4aba2c",
+   "flores_tensor_signature": "168c38c9a5cc90f07fc91c75b126989c86c6e91a90fcb2a0696b4a878c4aba2c"
+  },
+  "logs": {
+   "n_logs": 9,
+   "n_blocks": 15,
+   "graph_splits": [
+    2
+   ],
+   "problems": []
+  },
+  "f16_identity": {
+   "eng": true,
+   "deu": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "ces": true,
+   "tur": true,
+   "ell": true
+  },
+  "det": {
+   "ok": true,
+   "langs": {
+    "eng": {
+     "pooled_ratio": 1.0,
+     "max_abs_window_dNLL": 0.0,
+     "ok": true
+    },
+    "ukr": {
+     "pooled_ratio": 1.0,
+     "max_abs_window_dNLL": 0.0,
+     "ok": true
+    }
+   }
+  },
+  "passed": true,
+  "problems": []
  }
 }
