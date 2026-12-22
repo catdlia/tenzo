@@ -291,6 +291,7 @@ def regression(texts_path: str) -> dict:
     p = project(w, "qwen3", ids, cos, sin)
     model = AutoModelForCausalLM.from_pretrained(m["repo"], revision=m["rev"], dtype=torch.float32,
                                                  attn_implementation="eager", low_cpu_mem_usage=True)
+    model = model.float()  # ensure HF layer-0 hooks run in fp32 even if the loader kept bf16
     model.eval()
     cap = {}
     attn = model.model.layers[0].self_attn
