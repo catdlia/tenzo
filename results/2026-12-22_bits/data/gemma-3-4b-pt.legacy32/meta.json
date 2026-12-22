@@ -362,6 +362,46 @@
    "npz_sha256": "d127120eceba843d5e500df93d5278382f49b8ac6b5c2b84ec6e4befd04900f4",
    "peak_gb": 15.27,
    "device": "Tesla T4"
+  },
+  "ntrex_bul": {
+   "seconds": 322.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.78644027555697e-05,
+   "eager_mean_kl": 2.1170398713279962e-11,
+   "npz_sha256": "1226e715d2dc09f67c9a6fb0743e4353fb9220669c19381f5424be5b1755df04",
+   "peak_gb": 14.29,
+   "device": "Tesla T4"
+  },
+  "ntrex_tur": {
+   "seconds": 261.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 2.748922105588747e-05,
+   "eager_mean_kl": 2.93375451001854e-11,
+   "npz_sha256": "07875eba6841c7d9c8968a6c4770658fc8281115467233736f7afe2ed51643de",
+   "peak_gb": 14.29,
+   "device": "Tesla T4"
   }
  },
  "info": {
