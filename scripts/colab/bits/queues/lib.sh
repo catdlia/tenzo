@@ -1,5 +1,5 @@
 # sourced by the queue files of the second generation (setup2.py checked the commit out already)
-cd /content/tenzo
+cd ${TENZO:-/content/tenzo}
 trap 'echo "rc=$? end" > /content/bits_markers/$(basename "$0" .sh).done' EXIT   # whatever happens, the collector sees the end
 export PYTHONPATH=python HF_HOME=/content/hf OUT=/content/bits PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 G="--no-lstar --levels 8,11,16,23,32,64"
