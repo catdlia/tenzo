@@ -1,0 +1,157 @@
+{
+ "model": "eurollm-1.7b",
+ "family": "EuroLLM",
+ "pool": 1,
+ "repo": "utter-project/EuroLLM-1.7B",
+ "revision": "539c08ef31de5392f8795c36ac2251f1386c8b1d",
+ "ids_group": "eurollm",
+ "runs": {
+  "flores_eng": {
+   "seconds": 64.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e4c0b24f5e92f9af85b6705908df411eca21bbfb59280e5c5f93766ba7b23395",
+   "peak_gb": 4.57,
+   "device": "Tesla T4"
+  },
+  "flores_ukr": {
+   "seconds": 93.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "5824a9b33e905de0032c1d3df7514bdfcc8d8236e88defaff5dcc6cfa295adc1",
+   "peak_gb": 4.57,
+   "device": "Tesla T4"
+  },
+  "ntrex_eng": {
+   "seconds": 70.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "761f0aa4fb7f93dbfa510a9b9f6c2370f7e5ba6f695b3d2fc915373b8c2b9a63",
+   "peak_gb": 4.57,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 105.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "a668f894ced6a141a590169201f2e63869696de571bdaf72cc05fb0d5d34f571",
+   "peak_gb": 4.58,
+   "device": "Tesla T4"
+  },
+  "flores48_eng": {
+   "seconds": 128.3,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "4f1cf208e3ab71b54fbd088b286211997b52724b96addac8e1ba962bce367924",
+   "peak_gb": 4.58,
+   "device": "Tesla T4"
+  },
+  "flores48_ukr": {
+   "seconds": 184.0,
+   "windows": 48,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "baa2f41e6500be5f1ed147745f87760498a5209fcacf4f25130b7020a792d962",
+   "peak_gb": 4.58,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "utter-project/EuroLLM-1.7B",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 24,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "eurollm-1.7b",
+  "langs": "eng,ukr",
+  "stage": "flores,ntrex,flores48",
+  "levels": "8,11,16,23,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 2,
+  "no_lstar": false,
+  "perturb": 0
+ }
+}
