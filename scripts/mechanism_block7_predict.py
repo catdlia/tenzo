@@ -307,13 +307,12 @@ def regression(texts_path: str) -> dict:
             model(input_ids=torch.tensor([ids], dtype=torch.long), use_cache=False)
     finally:
         h0.remove(); h1.remove(); h2.remove()
-    dq = float((cap["q"][0] - p["q"] / 1.0).abs().max()) if False else None
     # compare pre-RoPE captured q/k with our qpre/kpre (q_norm output is [B,T,Hq,D])
     q_hf_pre = cap["q"][0]  # [T,Hq,D] after q_norm before transpose/RoPE
     k_hf_pre = cap["k"][0]
     # our project applied rope; recompute pre-rope by inverse? simpler: compute pre-rope from h directly as in project before rope
     tc = w["tc"]; Hq, Hkv, D = w["Hq"], w["Hkv"], w["D"]
-    x = w["embed"][torch.tensor(ids)].float() * float(w["hidden"] ** 0.5)
+    x = w["embed"][torch.tensor(ids)].float()
     h = rmsnorm(x, w["norm"], w["eps"], plus_one=False)
     dh = float((h - cap["norm0"][0]).abs().max()) if "norm0" in cap else None
     qpre = torch.nn.functional.linear(h, w["wq"].float().reshape(Hq * D, w["hidden"]), None).reshape(len(ids), Hq, D)
