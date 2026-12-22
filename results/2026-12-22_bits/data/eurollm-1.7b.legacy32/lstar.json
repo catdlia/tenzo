@@ -1,0 +1,17 @@
+{
+ "eng": {
+  "delta": 0.0,
+  "extrapolated": false,
+  "L": 16
+ },
+ "ukr": {
+  "delta": 0.12704968298384234,
+  "extrapolated": false,
+  "L": 17
+ },
+ "deu": {
+  "delta": 0.07935885589042169,
+  "extrapolated": false,
+  "L": 17
+ }
+}

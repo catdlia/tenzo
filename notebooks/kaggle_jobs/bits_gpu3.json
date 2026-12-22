@@ -1,0 +1,31 @@
+{
+ "slug": "tenzo-bits-gpu3",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model gemma-3-4b-pt --rows 9 --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model gemma-3-4b-pt --rows 9 --stage ntrex --langs pol,ces",
+    "--model qwen3-1.7b --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model qwen3-1.7b --stage ntrex --langs pol,ces",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --stage ntrex --langs pol,ces"
+   ],
+   [
+    "--model llama-3.2-3b --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model llama-3.2-3b --stage ntrex --langs pol,ces",
+    "--model smollm3-3b --stage flores --langs eng,pol,ces,bul,tur,ell",
+    "--model smollm3-3b --stage ntrex --langs pol,ces",
+    "--model olmo-2-1b --regime fp32 --stage flores --langs eng,pol,ces,deu,bul,tur,ell",
+    "--model olmo-2-1b --regime fp32 --stage ntrex --langs deu,pol,ces"
+   ]
+  ]
+ }
+}
