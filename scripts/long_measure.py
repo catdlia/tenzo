@@ -216,6 +216,8 @@ def main():
                     print(f"[{time.time() - t0:6.0f}s] gate {key} {meta['gates'][key]}", flush=True)
                     if a.device == "cuda":
                         torch.cuda.empty_cache()
+                if not meta["gates"][key]["ok"]:
+                    sys.exit(f"GATE FAILED {key}: {meta['gates'][key]}")
         for wi in range(lo, hi):
             for lang in langs:
                 key = f"{lang}_{wi:02d}"
