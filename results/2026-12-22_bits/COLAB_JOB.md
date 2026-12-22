@@ -66,4 +66,21 @@ delta(4) на 0.044. Мій допуск 0.03 для L=8 і L=4 не викон�
 - npz (по токенах) у git не йдуть. Поклади весь `$OUT` на ноут у `~/tenzo-refs/bits-raw/_colab/bits/` (ті самі назви каталогів); далі аналіз роблю я.
 - У git, у свою гілку: `*.csv`, `meta.json`, `lstar.json` (разом кілька МБ); sha256 кожного npz уже є в `meta.json`.
 
+## 8. Друга черга: заявлені мови й пари «база → адаптація» (додано 22.12, 09:05; план `../2026-12-22_support/PLAN.md`)
+
+Черга розділу 3 йде першою. Потрібен новіший коміт (нові моделі, ids, множник логітів Granite); старі каталоги `$OUT` лишаються чинними, метрика та сама:
+
+```bash
+cd /content/tenzo && git fetch -q && git checkout 7639d9c9cbe2721ac7723c3b6299deff3771729a
+D="--stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0"
+# 1) моделям черги 1 і Llama-3.1-8B бракує двох мов (EN, UK, DE, PL, CS, BG уже є; для Llama додай bul)
+for m in gemma-2-9b-it mamaylm-9b bggpt-9b; do run --model $m $D --langs tur,ell; done
+run --model llama-3.1-8b $D --langs bul,tur,ell
+# 2) нові моделі, усі 8 мов, у цьому порядку
+for m in pllum-8b krikri-8b granite-3.3-8b mistral-7b bielik-7b leolm-7b meltemi-7b; do run --model $m $D; rm -rf $HF_HOME/hub/models--*; done
+```
+
+Mistral-7B, Bielik-7B і LeoLM-7B, можливо, раніше порахує Kaggle (ядро `tenzo-bits-sup4`): перед ними глянь, чи є їхні каталоги в `results/2026-12-22_support/data/`. Пам'ять на модель 7–8B: ваги 16 ГБ, з пакетом близько 20–25 ГБ (не міряно);
+найдовші вікна — грецька, до 1350 токенів, за нестачі `--rows 5`. Ознаки доброго результату ті самі (розділ 6), лише без `u4` і `u256`: перевір, що `u8` більша за `u64`. Немає: Teuken-7B (ids ще не зроблено), Aya-Expanse-8B (закритий доступ).
+
 READY
