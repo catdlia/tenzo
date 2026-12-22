@@ -50,8 +50,8 @@ S1/S2 і відкриті питання.
 | S1-V ids: 32 вікна NTREX-128 × 8 мов × 6 моделей G | **зроблено** | `c08bac9` |
 | `pass_inherited`, правило `n_ctx` A3, S1-V A4, список конфігів NTREX | **зроблено** | `d05a710` |
 | E13 rel-дані (survey / T54 / Colab / інші) | **G 6/6 (по 248/248) — повний G_main; S 13/17 моделей (5 нових лише EN+UK 22/88); повного S немає** | — |
-| Перевірка CSV (`qwen2.5-3b`, `0.5b`, зведений, `table_e13_survey` m1–m4, S-EN/UK) | **пройдено (1598 рядків, 11 моделей, G 6/6, S 13/17)** | `3fd6fae`, `721fce9`, `48f9338`, `19ee5b5`, `61e88aa`, `6a63818`, `15520ea`, `9c62ffd` + цим комітом |
-| `kv_bytes_check.csv` покриття пар сітки G | **16/16 (739 блоків, усі match=True; +26 s_enuk_3)** | `61e88aa`, `6a63818`, `15520ea`, `9c62ffd` + цим комітом |
+| Перевірка CSV (`qwen2.5-3b`, `0.5b`, зведений, `table_e13_survey` m1–m4, S-EN/UK) | **пройдено (1598 рядків, 11 моделей, G 6/6, S 13/17)** | `3fd6fae`, `721fce9`, `48f9338`, `19ee5b5`, `61e88aa`, `6a63818`, `15520ea`, `9c62ffd`, `377ab9a` |
+| `kv_bytes_check.csv` покриття пар сітки G | **16/16 (739 блоків, усі match=True; +26 s_enuk_3)** | `61e88aa`, `6a63818`, `15520ea`, `9c62ffd`, `377ab9a` |
 | Розвідувальний UK/EN ratio 4-bit (`ratio_4bit/`) | **зроблено (exploratory, без вердиктів)** | `67edc07` |
 | Незалежний delta-аналізатор bits + синтетика (`bits_check/`) | **зроблено; B1–B3 interim (6/6 модель/родин на обох корпусах, обертання 0–2, 48 вікон) + контраст + звірка** | `c1eaa49`, `df78f88`, `3912fed`, `18acc97`, `8e0bb9c`, `eec4e65` |
 | S1/S2 на повному G (6 моделей, 8 основних мов) | **обчислено: S1 «невизначено» (4 порушення, всі Qwen); S2 «Стабільний» (21 пара, 15 stable)** | `54e536c` |
@@ -716,4 +716,4 @@ S1/S2 і відкриті питання.
 - `15520ea` — `input_checks/table_e13_survey_s_enuk_1_2026-12-22.json`, `kv_bytes_check.csv` (+52 блоки survey s_enuk_1 → 661 блок), оновлення `E13_REPORT.md` (перевірка 1532 рядки/8 моделей; G 6/6, S 10/17, нові лише EN+UK; без вердиктів S3/S4).
 - `9e3e4b4` — `bits_check/b1_b3_results.json` на bits `6229881` (EuroLLM complete: 6 моделей 3-обертальні на обох корпусах; B1/B2/B3/контраст/metric оновлено; 360 delta, 24 lstar), оновлення `bits_check/REPORT.md` і `E13_REPORT.md` §3.6.
 - `9c62ffd` — `input_checks/table_e13_survey_s_enuk_2_2026-12-22.json`, `kv_bytes_check.csv` (+52 блоки survey s_enuk_2 → 713 блоків), оновлення `E13_REPORT.md` (1576 рядків, 10 моделей; G 6/6, S 12/17, 4 нові лише EN+UK; без вердиктів S3/S4).
-- (цей коміт) — `input_checks/table_e13_survey_s_enuk_3_2026-12-22.json`, `kv_bytes_check.csv` (+26 блоків survey s_enuk_3 → 739 блоків), оновлення `E13_REPORT.md` (1598 рядків, 11 моделей; G 6/6, S 13/17, 5 нових лише EN+UK; gemma-3-1b retry; без вердиктів S3/S4).
+- `377ab9a` — `input_checks/table_e13_survey_s_enuk_3_2026-12-22.json`, `kv_bytes_check.csv` (+26 блоків survey s_enuk_3 → 739 блоків), оновлення `E13_REPORT.md` (1598 рядків, 11 моделей; G 6/6, S 13/17, 5 нових лише EN+UK; gemma-3-1b retry; без вердиктів S3/S4).
