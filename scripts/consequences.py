@@ -19,7 +19,7 @@ T = {k: np.array([v[w] for w in range(32)]) for k, v in T.items() if len(v) == 3
 W = np.stack([np.bincount(r, minlength=32) for r in np.random.default_rng(0).integers(0, 32, (5000, 32))]).astype(float)
 for c in ("ntrex", "flores"):
     w = {g: np.array(J["words"][c][g], float) for g in ("eng", *S.LANGS.values())}
-    print(f"\n== {c}: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]")
+    print(f"\n== {c}: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]; rotation 0 only")
     for l, g in S.LANGS.items():
         z = [(S.bits(M[m], c, g, one)[0], M[m]["T"][c, g, 16][:, 0].sum() / M[m]["T"][c, "eng", 16][:, 0].sum()) for m in H if S.bits(M[m], c, g, one) is not None]
         a = np.array([(1 + d / 4, t, (1 + d / 4) * t) for d, t in z]); print(f"  {l} n={len(z)}: bits x{np.median(a[:, 0]):.2f} [{a[:, 0].min():.2f}, {a[:, 0].max():.2f}], tokens x{np.median(a[:, 1]):.2f}, together x{np.median(a[:, 2]):.2f} [{a[:, 2].min():.2f}, {a[:, 2].max():.2f}]")

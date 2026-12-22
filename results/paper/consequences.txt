@@ -1,5 +1,5 @@
 
-== ntrex: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]
+== ntrex: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]; rotation 0 only
   DE n=11: bits x1.03 [0.98, 1.08], tokens x1.55, together x1.58 [1.20, 1.84]
   CS n=11: bits x1.06 [1.02, 1.18], tokens x1.60, together x1.81 [1.20, 2.25]
   PL n=11: bits x1.07 [1.01, 1.16], tokens x1.99, together x2.19 [1.41, 2.57]
@@ -26,7 +26,7 @@
   TR minus EN, median over 4 models: +4.43 per 100 tokens, +23.56 per 100 words; window interval above zero in 4, below in 0
   EL minus EN, median over 4 models: +2.03 per 100 tokens, +17.73 per 100 words; window interval above zero in 3, below in 0
 
-== flores: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]
+== flores: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]; rotation 0 only
   DE n=7: bits x1.02 [0.98, 1.04], tokens x1.57, together x1.56 [1.22, 1.62]
   CS n=7: bits x1.04 [1.02, 1.14], tokens x1.49, together x1.55 [1.13, 2.15]
   PL n=7: bits x1.04 [1.02, 1.11], tokens x1.78, together x1.91 [1.22, 2.12]
