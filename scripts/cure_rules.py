@@ -9,7 +9,7 @@ ref = sys.argv[1] if len(sys.argv) > 1 else "origin/claude/2026-12-22-fix"; G, P
 D = "results/2026-12-22_fix"; names = git("ls-tree", "-r", "--name-only", ref, D).split(); BITS = {"u2": 2, "u4": 3, "u8": 4, "u16": 5, "u32": 6, "u64": 7, "u256": 9}
 for f in names:   # sums of KL per window -> W[model, lang][scheme] = {window: (kl, n)}
     q = f.split("/")
-    if len(q) == 5 and q[2] == "data" and q[4].startswith("test_ntrex_"):
+    if len(q) == 5 and q[2] == "data" and (q[4].startswith("test_ntrex_") or q[4].startswith("first_ntrex_") and f.replace("/first_", "/test_") not in names):   # first_*: first stage of fix, same plans and windows
         for r in csv.DictReader(io.StringIO(git("show", f"{ref}:{f}"))):
             if 16 <= int(r["window"]) <= 31: W.setdefault((q[3], r["lang"]), {}).setdefault(r["scheme"], {})[int(r["window"])] = (float(r["kl_sum"]), int(r["n"]))
 def lk(m, l, s, idx):   # ln KL per token on the windows idx
@@ -47,3 +47,6 @@ for m in ms:   # one model: interval over windows (paired), G of the English pla
     for idx in bs:
         en = lk(m, "eng", "u16", idx); g = [bits(m, l, lk(m, l, "E@5", idx), idx) for l in AVG]; v.append((np.mean(g) - np.mean([bits(m, l, en, idx) for l in AVG]), np.mean(g) - np.mean([bits(m, l, lk(m, l, "split@5", idx), idx) for l in AVG])))
     q = np.percentile(np.array(v), [2.5, 97.5], axis=0); e = np.mean([G[m, l, "E"] for l in AVG]); print(f"{m} ({len(AVG)} languages) minus premium {e - np.mean([P[m, l] for l in AVG]):+.3f} [{q[0,0]:+.3f}, {q[1,0]:+.3f}], minus split {e - np.mean([G[m, l, 'split'] for l in AVG]):+.3f} [{q[0,1]:+.3f}, {q[1,1]:+.3f}]")
+if len(U) > 2:   # does one family carry the result?
+    for u in U:
+        r = [m for m, g in zip(ms, fam) if g != u]; print(f"without {u}: G of the English plan minus split, four Slavic {np.mean([np.mean([G[m, l, 'E'] - G[m, l, 'split'] for l in SL]) for m in r]):+.3f}; median G minus premium", {l: round(float(np.median([G[m, l, 'E'] - P[m, l] for m in r])), 3) for l in SL}, "share", {l: round(float(np.median([G[m, l, 'E'] / G[m, l, 'X'] for m in r])), 3) for l in SL})
