@@ -1,32 +1,69 @@
 # Завдання для Colab: біти на мову, моделі 8–14B
 
-План: `PLAN.md` у цьому каталозі. Скрипт один і той самий для Kaggle і Colab: `scripts/bits_measure.py`. HF-токен не потрібен: усі репозиторії відкриті, ревізії закріплено в скрипті.
+План: `PLAN.md` у цьому каталозі (з поправками B-A1 і B-A2). Скрипт для Kaggle і Colab один: `scripts/bits_measure.py`. HF-токен не потрібен: репозиторії відкриті, ревізії закріплено в скрипті.
 
-## Підготовка
+## 1. Підготовка
 
 ```bash
 git clone --filter=blob:none https://github.com/catdlia/tenzo.git /content/tenzo && cd /content/tenzo
-git checkout COMMIT_TO_USE
-pip install -q transformers==5.14.1        # torch — той, що в Colab; на Kaggle перевірено 2.11
-export PYTHONPATH=python HF_HOME=/content/hf
+git checkout b792594862c4aa5147677ef07938246d1240c52b
+pip install -q transformers==5.14.1      # torch — той, що в Colab (на Kaggle CPU перевірено 2.11); інших пакунків не треба
+export PYTHONPATH=python HF_HOME=/content/hf OUT=/content/bits
 ```
 
-## Команди, у цьому порядку
-
-Спершу B4 (три моделі на базі Gemma-2), спершу мови, від яких залежать правила:
+## 2. Перевірка на картці (кілька хвилин, перед усім іншим)
 
 ```bash
+python scripts/bits_measure.py --model gemma-2-9b-it --langs eng,ukr --stage flores --max-windows 1 --out /content/smoke
+```
+
+Має закінчитись рядком `ALL DONE`. У `/content/smoke/gemma-2-9b-it.legacy32/meta.json`: `eager_max_abs_dlp` ≤ 1e-3, `|eager_mean_kl|` ≤ 1e-8, `peak_gb` — пам'ять.
+
+## 3. Моделі, у цьому порядку
+
+```bash
+run() { python scripts/bits_measure.py --out $OUT "$@"; }
+R="--levels 8,11,16,23,32 --extra noq --eager-windows 0"
+# черга 1: B4
 for m in gemma-2-9b-it mamaylm-9b bggpt-9b; do
-  python scripts/bits_measure.py --model $m --langs eng,ukr,pol,bul --out OUT && rm -rf $HF_HOME/hub/models--*
+  run --model $m --langs eng,ukr,pol,bul,deu,ces
+  for s in 1 2; do run --model $m --langs eng,ukr,pol,bul $R --rot-seed $s; done
+  rm -rf $HF_HOME/hub/models--*          # лише ваги, щойно завантажені в цій сесії
 done
-for m in qwen3-8b llama-3.1-8b eurollm-9b-it gemma-3-12b-pt qwen3-14b; do
-  python scripts/bits_measure.py --model $m --langs eng,ukr,deu --out OUT && rm -rf $HF_HOME/hub/models--*
+# черга 2: решта пулу; для перших трьох ще й 48 вікон
+for m in llama-3.1-8b eurollm-9b-it qwen3-8b gemma-3-12b-pt qwen3-14b; do
+  S=flores,ntrex; case $m in llama-3.1-8b|eurollm-9b-it|qwen3-8b) S=flores,ntrex,flores48;; esac
+  run --model $m --langs eng,ukr,deu,pol,ces --stage $S
+  for s in 1 2; do run --model $m --langs eng,ukr --stage $S $R --rot-seed $s; done
+  rm -rf $HF_HOME/hub/models--*
 done
 ```
 
-`rm` стирає лише щойно завантажені ваги на диску Colab. Решта мов (`--langs` без обмеження, 8 мов) — після всіх моделей, якщо лишились units: та сама команда без `--langs`; готові пари пропускаються.
-Кожна команда сама рахує FLORES (18 схем і KIVI), записує `lstar.json` і лише потім NTREX.
+Якщо units закінчуються: спершу відпадають `flores48`, потім обертання 2, потім мови deu, pol, ces, потім моделі з кінця. EN і UK на FLORES і NTREX потрібні для кожної моделі. Скорочення запиши до даних.
 
-- **Зупинка й відновлення.** Файли з'являються після кожної пари модель–мова (`OUT/<модель>.legacy32/<корпус>_<мова>.{npz,csv}`, `meta.json`). Скопіюй `OUT` назад і запусти ту саму команду: готове пропускається.
-- **Не вистачає пам'яті:** `--rows 9`, далі `--rows 5` (більше пакетів по стільки схем; на результат не впливає), потім `--chunk 32`.
+- **Відновлення.** Після кожної пари модель–мова з'являються `$OUT/<модель>.legacy32[.rot1|.rot2]/<корпус>_<мова>.{npz,csv}` і оновлюється `meta.json`. Поверни `$OUT` на місце й запусти ту саму команду: готове
+  пропускається. `lstar.json` не стирай: це L* правила B3, записаний до читання NTREX.
+- **Не вистачає пам'яті:** `--rows 9`, далі `--rows 5` (більше пакетів, у кожному менше схем), потім `--chunk 32`.
 
+## 4. Пам'ять і час
+
+На A100 ще не міряно; це оцінка. Ваги bf16 плюс вкладення у fp32: 9B — близько 22 ГБ, Gemma-3-12B — 28 ГБ, Qwen3-14B — 33 ГБ; зверху 2–6 ГБ на пакет із 19 рядків (найдовші вікна UK у Qwen3 — понад 500 токенів). Для 12B і
+14B одразу став `--rows 9`. Час за FLOP: 1–2 години на модель 9B разом з обома обертаннями. Після першої пари онови оцінку за `seconds` у `meta.json`.
+
+## 5. Точність
+
+Режим `legacy32` (типовий): ваги в пам'яті bf16, усі обчислення (лінійні шари, K, V, увага, softmax) fp32, log-softmax і KL fp64, TF32 вимкнено. Усі ці репозиторії зберігають ваги у bf16, тож це те саме обчислення, що повний
+fp32. Перевірено заздалегідь: Qwen3-0.6B (bf16) — криві `legacy32` і fp32 однакові до друкованих знаків. OLMo-2-1B (fp32 на диску, тобто справжнє округлення ваг), 4 вікна: delta(16) змінилась на 0.024 біта, delta(8) на 0.070,
+delta(4) на 0.044. Мій допуск 0.03 для L=8 і L=4 не виконано, але повтори з шумом 1e-7 без жодної зміни точності самі дають розкид delta(16) 0.07 (`gate_g5_4windows.json`, `replicates_4windows.json`).
+
+## 6. Чи добрий результат
+
+У `meta.json` для кожної пари: `eager_max_abs_dlp` ≤ 1e-3 і `|eager_mean_kl|` ≤ 1e-8 (в `.rot`-прогонах порожні — так і має бути). У CSV: схема `fp` має kl_sum = 0; `noq` щонайменше в 1000 разів менша за `u16`; `u4` щонайменше в 100
+разів більша за `u256`. Велика KL чи немонотонна крива — не привід перезапускати чи викидати модель.
+
+## 7. Куди віддати
+
+- npz (по токенах) у git не йдуть. Поклади весь `$OUT` на ноут у `~/tenzo-refs/bits-raw/_colab/bits/` (ті самі назви каталогів); далі аналіз роблю я.
+- У git, у свою гілку: `*.csv`, `meta.json`, `lstar.json` (разом кілька МБ); sha256 кожного npz уже є в `meta.json`.
+
+READY
