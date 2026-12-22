@@ -1,0 +1,118 @@
+{
+ "model": "bielik-1.5b-v3",
+ "checks": {
+  "v1_en_uk": {
+   "ok": true,
+   "passed_langs": [
+    "eng",
+    "ukr",
+    "deu",
+    "bul",
+    "pol",
+    "ces",
+    "tur",
+    "ell"
+   ]
+  },
+  "a_ppl": {
+   "ok": true,
+   "eng": {
+    "ppl": 7.0279510771360565,
+    "bounds": [
+     3.0,
+     150.0
+    ],
+    "all_finite": true,
+    "ok": true
+   },
+   "ukr": {
+    "ppl": 3.6072333396365717,
+    "bounds": [
+     2.0,
+     500.0
+    ],
+    "all_finite": true,
+    "ok": true
+   }
+  },
+  "b_determinism": {
+   "ok": true,
+   "eng": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   }
+  },
+  "c_logs": {
+   "ok": true,
+   "n_files": 88,
+   "fa_on": true,
+   "kvdev_cuda": true,
+   "splits": [
+    2
+   ],
+   "splits_constant": true,
+   "rot_ok": true,
+   "rotation_supported": true,
+   "n_rot_logs": 8,
+   "kv_buffer_pairs": [
+    [
+     "f16",
+     "f16"
+    ],
+    [
+     "f16",
+     "q4_0"
+    ],
+    [
+     "q4_0",
+     "f16"
+    ],
+    [
+     "q4_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q8_0"
+    ]
+   ],
+   "kv_buffer_pairs_complete": true,
+   "f16_on_equals_off": true,
+   "f16_identity": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   }
+  },
+  "d_gguf": {
+   "ok": true,
+   "sha256": "221e517ff5528d9aedcda0fc5ad00db8cf393b0fe6c1334187f495f4eff951c6",
+   "n_tensors": 515,
+   "types": {
+    "Q8_0": 226,
+    "F32": 289
+   }
+  },
+  "e_hf_ref": {
+   "ok": true,
+   "required_architecture": false,
+   "note": "architecture already present in earlier project results"
+  }
+ },
+ "status": "pass"
+}

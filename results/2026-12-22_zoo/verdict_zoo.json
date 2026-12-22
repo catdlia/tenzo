@@ -49,6 +49,7 @@
   ],
   "models_in_table": [
    "apertus-8b",
+   "bielik-1.5b-v3",
    "falcon3-7b",
    "gemma-4-12b",
    "glm-4-9b",
@@ -57,6 +58,7 @@
    "phi-4-14b",
    "prelude-9b",
    "qwen2-1.5b",
+   "qwen2-7b",
    "salamandra-7b",
    "smollm3-3b"
   ],
@@ -112,6 +114,22 @@
      "rel_EN": 167.59611951526435,
      "rel_EN_lo": 156.74076641599444,
      "rel_EN_hi": 178.4446706613258
+    },
+    {
+     "model": "qwen2-7b",
+     "family": "Qwen",
+     "role": "targeted",
+     "rel_EN": 148.95701087679913,
+     "rel_EN_lo": 139.58819558585137,
+     "rel_EN_hi": 158.40281743090267
+    },
+    {
+     "model": "bielik-1.5b-v3",
+     "family": "Qwen",
+     "role": "targeted",
+     "rel_EN": 308.2464740406455,
+     "rel_EN_lo": 294.798891733603,
+     "rel_EN_hi": 322.27806529999634
     }
    ],
    "prediction": {
@@ -413,15 +431,51 @@
    "present": true
   },
   "qwen2-7b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   },
   "bielik-1.5b-v3": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   }
  },
- "n_rows": 968
+ "n_rows": 1144
 }
