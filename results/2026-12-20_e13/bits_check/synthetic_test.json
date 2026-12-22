@@ -1,0 +1,208 @@
+{
+ "purpose": "independent delta analyzer synthetic test",
+ "tolerance_bits": 0.03,
+ "passed": true,
+ "tests": [
+  {
+   "name": "power_law_L^-2_shift_0.0",
+   "known_delta": 0.0,
+   "recovered_delta": 0.0,
+   "error": 0.0,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "power_law_L^-2_shift_0.5",
+   "known_delta": 0.5,
+   "recovered_delta": 0.5,
+   "error": 0.0,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "power_law_L^-2_shift_-0.25",
+   "known_delta": -0.25,
+   "recovered_delta": -0.25,
+   "error": 0.0,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "power_law_L^-2_shift_0.13",
+   "known_delta": 0.13,
+   "recovered_delta": 0.1299999999999999,
+   "error": -1.1102230246251565e-16,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_0.0",
+   "known_delta": 0.0,
+   "recovered_delta": 0.0,
+   "error": 0.0,
+   "extrapolated": false,
+   "valid": true,
+   "interpolation_shift_test": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_0.25",
+   "known_delta": 0.25,
+   "recovered_delta": 0.2515767932442401,
+   "error": 0.0015767932442400934,
+   "extrapolated": false,
+   "valid": true,
+   "interpolation_shift_test": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_0.5",
+   "known_delta": 0.5,
+   "recovered_delta": 0.500306422680513,
+   "error": 0.0003064226805129522,
+   "extrapolated": false,
+   "valid": true,
+   "interpolation_shift_test": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_-0.25",
+   "known_delta": -0.25,
+   "recovered_delta": -0.24829889469769828,
+   "error": 0.0017011053023017197,
+   "extrapolated": false,
+   "valid": true,
+   "interpolation_shift_test": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_0.5_target_L8",
+   "known_delta": 0.5,
+   "target_L": 8,
+   "recovered_delta": 0.500901271767813,
+   "error": 0.0009012717678129611,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "grid_(L-1)^-2_shift_0.5_target_L4",
+   "known_delta": 0.5,
+   "target_L": 4,
+   "recovered_delta": 0.5017956626988544,
+   "error": 0.00179566269885445,
+   "extrapolated": false,
+   "valid": true
+  },
+  {
+   "name": "extrapolation_one_bit_beyond_grid",
+   "known_delta": 5.0,
+   "recovered_delta": 5.0,
+   "error": 0.0,
+   "extrapolated": true,
+   "valid": true
+  },
+  {
+   "name": "extrapolation_two_bits_beyond_grid_is_nan",
+   "known_delta": 6.0,
+   "recovered_delta": null,
+   "error": null,
+   "extrapolated": true,
+   "valid": false,
+   "expected_valid": false
+  }
+ ],
+ "verdict_helper_tests_passed": true,
+ "verdict_helper_tests": {
+  "B1_confirmed": {
+   "verdict": "підтверджено",
+   "note": null,
+   "point_family_balanced": 0.35000000000000003,
+   "n_models": 4,
+   "share_models_delta_positive": 1.0,
+   "ci": [
+    0.1,
+    0.6
+   ],
+   "families": [
+    "f0",
+    "f1"
+   ]
+  },
+  "B1_refuted_with_note": {
+   "verdict": "спростовано",
+   "note": "різниця є, але менша за 0.1 біта",
+   "point_family_balanced": 0.065,
+   "n_models": 4,
+   "share_models_delta_positive": 1.0,
+   "ci": [
+    0.01,
+    0.05
+   ],
+   "families": [
+    "f0",
+    "f1"
+   ]
+  },
+  "B1_indeterminate": {
+   "verdict": "невизначено",
+   "note": null,
+   "point_family_balanced": 0.35000000000000003,
+   "n_models": 4,
+   "share_models_delta_positive": 1.0,
+   "ci": [
+    -0.1,
+    0.6
+   ],
+   "families": [
+    "f0",
+    "f1"
+   ]
+  },
+  "B2_confirmed": {
+   "verdict": "підтверджено",
+   "delta8": 0.45,
+   "delta16": 0.5,
+   "difference": -0.04999999999999999,
+   "relative_to_delta16": -0.09999999999999998,
+   "ci": [
+    -0.1,
+    0.05
+   ]
+  },
+  "B2_refuted": {
+   "verdict": "спростовано",
+   "delta8": 0.2,
+   "delta16": 0.5,
+   "difference": -0.3,
+   "relative_to_delta16": -0.6,
+   "ci": [
+    -0.6,
+    -0.4
+   ]
+  },
+  "B3_confirmed": {
+   "verdict": "підтверджено",
+   "n_models": 4,
+   "inside": 3,
+   "share_inside": 0.75,
+   "without_already_inside": {
+    "n_models": 1,
+    "inside": 0,
+    "verdict": "перенос майже не перевірено"
+   }
+  },
+  "B3_refuted": {
+   "verdict": "спростовано",
+   "n_models": 3,
+   "inside": 0,
+   "share_inside": 0.0,
+   "without_already_inside": {
+    "n_models": 3,
+    "inside": 0,
+    "verdict": "спростовано"
+   }
+  }
+ },
+ "l_star_tests": {
+  "delta_0": 16,
+  "delta_0.5": 23,
+  "delta_-0.25": 13,
+  "delta_5_clipped": 256
+ }
+}
