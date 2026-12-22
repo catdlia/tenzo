@@ -1,0 +1,79 @@
+{
+ "model": "llama-3.2-3b",
+ "family": "Llama-3",
+ "pool": 1,
+ "repo": "unsloth/Llama-3.2-3B",
+ "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+ "ids_group": "llama3",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 45.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u16",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.8933947840693577e-05,
+   "eager_mean_kl": 1.3148893659871653e-11,
+   "npz_sha256": "f69c78cebb95b5a44760dca369ad1211003a178179536ed7f2a45b2f3f652352",
+   "peak_gb": 8.37
+  },
+  "ntrex_ukr": {
+   "seconds": 74.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u16",
+    "u32",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.321720700646182e-05,
+   "eager_mean_kl": 2.7746855483493164e-11,
+   "npz_sha256": "469a60cab74926d0b0e230f0e3176a53ce72a2e06566115f7d10addcd198fcaf",
+   "peak_gb": 9.2
+  }
+ },
+ "info": {
+  "model": "unsloth/Llama-3.2-3B",
+  "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+  "model_type": "llama",
+  "layers": 28,
+  "heads": 24,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "llama-3.2-3b",
+  "langs": "eng,ukr",
+  "stage": "ntrex",
+  "levels": "8,16,32",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "perturb": 0
+ }
+}
