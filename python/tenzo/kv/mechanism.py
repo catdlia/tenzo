@@ -53,6 +53,7 @@ class MechanismRunner(HFRunner):
         self._perm = torch.from_numpy(np.random.default_rng(0).permutation(self.D).astype(np.int64))
         self._bk_perm = {li: b[:, self._perm].contiguous() for li, b in self._bk.items()}
         self._mean_wkh = None
+        self._mean_key = None
         self._c = None
         self._c_profiles = {}
         self._cos_sin_cache = {}
@@ -113,7 +114,11 @@ class MechanismRunner(HFRunner):
         handles = []
         for li, (kind, mod) in targets.items():
             def hook(module, inputs, output, li=li, kind=kind):
-                y = output.detach().float().reshape(-1, self.Hkv, self.D)
+                y = output.detach().float()
+                if kind == "k_norm" and self.config.model_type in ("apertus", "gemma3", "gemma3_text") and y.ndim == 4:
+                    # Apertus/Gemma3 apply k_norm after transpose(1, 2): [B, Hkv, T, D] -> [B, T, Hkv, D]
+                    y = y.transpose(1, 2)
+                y = y.reshape(-1, self.Hkv, self.D)
                 if kind == "k_proj" and getattr(module, "bias", None) is not None:
                     y = y - module.bias.detach().float().reshape(1, self.Hkv, self.D)
                 s = y.sum(0).double().cpu()
@@ -138,6 +143,18 @@ class MechanismRunner(HFRunner):
             var = (sq[li] / cnt - mean ** 2).clamp_min(0)
             out[li] = dict(mean=mean.float(), var=var.float(), count=cnt)
         return out
+
+    def calibrate_mean_key(self, windows: list[list[int]], layers=None) -> dict[int, torch.Tensor]:
+        """M arm (block 7): mean of the actual pre-RoPE key entering RoPE (after QK-norm if present), per layer/head/channel."""
+        if layers is None:
+            layers = range(self.n_layers)
+        layers = tuple(layers)
+        stats = self.calibrate_pre_rope_stats(windows, layers=layers)
+        self._mean_key = {li: stats[li]["mean"].float().reshape(self.Hkv, self.D) for li in layers}
+        return self._mean_key
+
+    def set_mean_key(self, means: dict[int, torch.Tensor]):
+        self._mean_key = {int(li): v.detach().float().reshape(self.Hkv, self.D).cpu() for li, v in means.items()}
 
     def set_c_vector(self, c: torch.Tensor):
         assert c.shape == (self.Hkv, self.D)
@@ -179,6 +196,8 @@ class MechanismRunner(HFRunner):
 
     def _shift_for(self, layer: int, T: int, device):
         arm = self._cur_arm
+        if arm.startswith(("L", "Q")):
+            return None
         if arm.startswith("C"):
             alpha = float(arm[1:])
             vec = self._c_profiles.get(alpha, self._c)
@@ -186,6 +205,9 @@ class MechanismRunner(HFRunner):
             return self._rotate(vec.to(device), T) * alpha
         if arm in ("A0", "A6"):
             return None
+        if arm == "M":
+            assert self._mean_key is not None, "M arm requires calibrate_mean_key or set_mean_key"
+            return self._rotate(self._mean_key[layer].to(device), T)
         if arm == "A2" and layer != 0:
             return None
         if arm == "A3" and layer == 0:
@@ -236,6 +258,14 @@ class MechanismRunner(HFRunner):
                     kh = (k + s) - s
                 else:
                     kh = (k - s) + s
+            elif arm.startswith("L"):
+                # block 7: q4_0 in layer <l> only, f16 (or the declared K) elsewhere
+                l_sel = int(arm[1:])
+                kh = self._quant(k, "q4_0", rot, nk) if layer == l_sel else self._quant(k, "f16", rot, 0)
+            elif arm.startswith("Q"):
+                # block 7: q8_0 in the listed layers, the declared K (q4_0) elsewhere
+                q_layers = {int(x) for x in arm[1:].split("-") if x != ""}
+                kh = self._quant(k, "q8_0" if layer in q_layers else K, rot, nk)
             elif arm == "A6":
                 typ = "q8_0" if layer == 0 else K
                 kh = self._quant(k, typ, rot, nk)
@@ -257,7 +287,8 @@ class MechanismRunner(HFRunner):
         _, K, V, arm, rot = p
         assert K in ("fp", "f16", "q8_0", "q4_0") and V in ("fp", "f16", "q8_0", "q4_0")
         assert rot in ("on", "off")
-        assert arm in ("A0", "A1", "A2", "A3", "A4", "A5", "A6") or re.fullmatch(r"C[0-9.]+", arm), arm
+        assert (arm in ("A0", "A1", "A2", "A3", "A4", "A5", "A6", "M") or re.fullmatch(r"C[0-9.]+", arm)
+                or re.fullmatch(r"L[0-9]+", arm) or re.fullmatch(r"Q[0-9]+(-[0-9]+)*", arm)), arm
         self._cur_K, self._cur_V, self._cur_arm, self._cur_rot = K, V, arm, rot
         self._eager = False
         self.model.set_attn_implementation(ATTN_NAME)

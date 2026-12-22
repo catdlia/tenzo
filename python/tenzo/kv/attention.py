@@ -26,6 +26,7 @@ class KVState:
     hook: Callable | None = None      # hook(k, v, layer) -> (k_hat, v_hat) or dict with alt tensors (see schemes)
     masks: list | None = None         # per-sequence alt masks (character-budget window)
     idx: int = 0                      # index of the sequence being processed, into `masks`
+    observe: Callable | None = None   # optional diagnostic observer(module, q, k, k_hat, v_hat); no effect when None
 
 
 def repeat_kv(x: torch.Tensor, n_rep: int) -> torch.Tensor:
@@ -65,6 +66,11 @@ def attention_forward(module, query, key, value, attention_mask, dropout: float 
     # recent / sink / group masks are relative to the query position, so queries and keys must cover the same tokens
     assert query.shape[2] == key.shape[2], "KV schemes need a full forward (no KV cache)"
     res = hook(key.float(), value.float(), module.layer_idx)
+    if state is not None and state.observe is not None:
+        if isinstance(res, dict):
+            state.observe(module, query.float(), key.float(), res["k"].float(), res["v"].float())
+        else:
+            state.observe(module, query.float(), key.float(), res[0].float(), res[1].float())
     dt = query.dtype
     if isinstance(res, dict):
         k_main, v_main = repeat_kv(res["k"].to(dt), n_rep), repeat_kv(res["v"].to(dt), n_rep)

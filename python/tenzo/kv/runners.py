@@ -29,7 +29,7 @@ from . import ggml_quant, schemes
 from .attention import ATTN_NAME, KVState, attach
 
 # architectures whose forward the layer-major loop reproduces; others are scored with one full forward per sequence
-LAYER_MAJOR_TYPES = ("llama", "qwen2", "olmo2")
+LAYER_MAJOR_TYPES = ("llama", "qwen2", "olmo2", "qwen3", "apertus")
 BASE_SCHEMES = ("fp", "fp32", "eager")
 
 

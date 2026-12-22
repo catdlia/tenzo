@@ -1,0 +1,9 @@
+{
+ "slug": "tenzo-mechanism-block7-predict",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block7_predict.py",
+ "dataset_sources": ["catdlia/tenzo-ggmlbridge-texts"],
+ "kernel_sources": [],
+ "config": {}
+}
