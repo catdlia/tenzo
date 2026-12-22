@@ -149,6 +149,17 @@ def d2(D, pairs, fam):
     return r
 
 
+def siblings(D, pairs):
+    """Two adaptations of one base, taught different languages x and y: the base cancels and the languages swap roles. Description beside D2."""
+    out = {}
+    for i, (b, a, x, tx) in enumerate(pairs):
+        for b2, a2, y, ty in pairs[i + 1:]:
+            if b2 == b and x != y and y not in tx and x not in ty and all(g in D.get(m, {}) for m in (a, a2) for g in (x, y)):
+                u, v = D[a2][x] - D[a][x], D[a][y] - D[a2][y]
+                out[f"{a} ({x}) / {a2} ({y})"] = {x: A.ci(u), y: A.ci(v), "mean": A.ci((u + v) / 2)}
+    return out
+
+
 def drop_contrast(Dn, Dw, pairs):
     """D-A4: [drop of delta_X on NTREX - drop on WMT24++] of each pair with both corpora; "differs" when the lower bound is above 0. The windows of the two corpora are drawn independently."""
     out = {}
@@ -363,6 +374,7 @@ def main():
     pairs = [(r["base"], r["adapted"], {v: k for k, v in CARD.items()}[r["lang"]], tuple({v: k for k, v in CARD.items()}[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
     V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise", "sens", "top1")}
     V["D2_without_pllum"] = d2(Da, [p for p in pairs if p[1] != "pllum-8b"], fam)          # its adapted model was read before the base (D-A4)
+    V["D2_siblings"] = {f"{c} {v}": siblings(D[c, v], pairs) for c in ("ntrex", "wmt24pp") for v in ("a", "b", "top1")}
     V["D2_drop_ntrex_minus_wmt24pp"] = {v: drop_contrast(D["ntrex", v], D["wmt24pp", v], pairs) for v in ("a", "top1")}
     V["D2_wmt24pp"] = {v: d2(D["wmt24pp", v], pairs, fam) for v in ("a", "noise", "top1")}
     adapted = {p[1] for p in pairs}
@@ -393,6 +405,9 @@ def main():
     print("D1 top-1 —", r and (r["verdict"], {k: round(r[k], 3) for k in ("point", "lo", "hi", "p_perm")}))
     for k, r in [*((f"ntrex {v}", V["D2"][v]) for v in ("b", "noise", "sens", "top1")), *((f"wmt24pp {v}", V["D2_wmt24pp"][v]) for v in V["D2_wmt24pp"])]:
         print("D2", k, "—", r and (r["verdict"], "did", {i: round(r["did"][i], 3) for i in ("point", "lo", "hi")}, "drop", {i: round(r["drop"][i], 3) for i in ("point", "lo", "hi")}))
+    for c, o in V["D2_siblings"].items():
+        for k, r in o.items():
+            print("siblings", c, k, {i: [round(q[j], 2) for j in ("point", "lo", "hi")] for i, q in r.items()})
     for k, r in V["D2_drop_ntrex_minus_wmt24pp"]["a"].items():
         print("D2 drop, NTREX - WMT24++ —", k, r["lang"], [round(r[i], 3) for i in ("point", "lo", "hi")], "розходження" if r["differs"] else "")
     r = V["D2"]["a"]
