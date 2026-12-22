@@ -17,13 +17,19 @@ verdict thresholds.  When bits data exist, an adapter will feed the window curve
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import math
 import pathlib
+import subprocess
 import sys
+
+import numpy as np
 
 GRID_L = [3, 4, 5, 6, 8, 11, 16, 23, 32, 64, 256]
 TARGET_L = [4, 8, 16]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def curve_pairs(curve):
@@ -311,11 +317,526 @@ def b3_verdict(model_records):
             "without_already_inside": {"n_models": len(rest), "inside": inside_rest, "verdict": rest_verdict}}
 
 
+# ------------------------------------------------------------------------------------------------ bits data adapter
+BITS_BOOT = 10000
+BITS_SEED = 0
+_T_CRIT_975 = {1: 12.7062, 2: 4.3027, 3: 3.1824, 4: 2.7764, 5: 2.5706, 6: 2.4470, 7: 2.3646, 8: 2.3060,
+               9: 2.2622, 10: 2.2281, 11: 2.2010, 12: 2.1788, 13: 2.1604, 14: 2.1448, 15: 2.1314,
+               16: 2.1199, 17: 2.1098, 18: 2.1009, 19: 2.0930, 20: 2.0860, 21: 2.0796, 22: 2.0739,
+               23: 2.0687, 24: 2.0639, 25: 2.0595, 26: 2.0555, 27: 2.0518, 28: 2.0484, 29: 2.0452, 30: 2.0423}
+
+
+def t_crit(df):
+    if df <= 0:
+        return None
+    if df in _T_CRIT_975:
+        return _T_CRIT_975[df]
+    if df > 30:
+        return 1.96 + 2.4 / df
+    # linear interpolation for unusual small df not in table (none below 30, but keep safe)
+    return 2.0
+
+
+def _git_text(ref, path):
+    return subprocess.check_output(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], text=True)
+
+
+def _git_files(ref):
+    return subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", ref], text=True).splitlines()
+
+
+def load_bits_data(ref="origin/claude/2026-12-22-bits", prefix="results/2026-12-22_bits/data"):
+    files = _git_files(ref)
+    dirs = sorted({f.rsplit("/", 1)[0] for f in files if f.startswith(prefix + "/") and f.endswith("/windows.csv")})
+    models = {}
+    for d in dirs:
+        meta = json.loads(_git_text(ref, d + "/meta.json"))
+        model = meta.get("model") or d.rsplit("/", 1)[-1].split(".")[0]
+        if meta.get("pool", 1) != 1:
+            continue
+        rows = []
+        wtext = _git_text(ref, d + "/windows.csv")
+        with __import__("io").StringIO(wtext) as f:
+            for r in csv.DictReader(f):
+                rows.append({
+                    "corpus": r["corpus"], "variant": r["variant"], "lang": r["lang"],
+                    "partner": r.get("partner", ""), "scheme": r["scheme"],
+                    "window": int(r["window"]), "n": int(r["n"]), "kl": float(r["kl"]),
+                })
+        models[model] = {"family": meta.get("family", "unknown"), "rows": rows, "dir": d,
+                         "windows_sha256": hashlib.sha256(wtext.encode()).hexdigest()}
+    return models
+
+
+def _scheme_L(scheme):
+    import re
+    m = re.match(r"^u(\d+)$", str(scheme))
+    return int(m.group(1)) if m else None
+
+
+def curve_matrices(rows, corpus, variant, lang, target_lang, allowed_Ls=None):
+    """Return sorted Ls, kl_w [S x W], n_w [W], nums per scheme; variant b uses partner matching.
+
+    allowed_Ls restricts to the registered L grid (FLORES full grid; NTREX B-A2: 8,11,16,23,32) so that
+    extra L* nodes measured for B3 do not silently participate in the B1/B2 delta curves.
+    """
+    partner = "" if variant == "a" else (target_lang if lang == "eng" else lang)
+    sel = [r for r in rows if r["corpus"] == corpus and r["variant"] == variant and r["lang"] == lang
+           and r["partner"] == partner and _scheme_L(r["scheme"]) is not None
+           and (allowed_Ls is None or _scheme_L(r["scheme"]) in allowed_Ls)]
+    by = {}
+    for r in sel:
+        L = _scheme_L(r["scheme"])
+        w = r["window"]
+        by.setdefault(L, {})[w] = (r["kl"], r["n"])
+    if not by:
+        return None
+    win_sets = {tuple(sorted(d)) for d in by.values()}
+    if len(win_sets) != 1:
+        raise ValueError(f"different window ids across schemes: {corpus} {variant} {lang}")
+    wins = sorted(next(iter(win_sets)))
+    Ls = sorted(by)
+    kl_w = np.array([[by[L][w][0] for w in wins] for L in Ls], dtype=np.float64)
+    ns = [[by[L][w][1] for w in wins] for L in Ls]
+    for i in range(1, len(Ls)):
+        if ns[i] != ns[0]:
+            raise ValueError(f"n differs across schemes for {corpus} {variant} {lang} L={Ls[i]}")
+    n_w = np.array(ns[0], dtype=np.float64)
+    return {"Ls": Ls, "kl_w": kl_w, "n_w": n_w, "wins": wins,
+            "point": {L: float(kl_w[i].sum() / n_w.sum()) for i, L in enumerate(Ls)}}
+
+
+def boot_kl_curve(cur, idx_windows):
+    kl = np.take(cur["kl_w"], idx_windows, axis=1).sum(axis=2)
+    nb = cur["n_w"][idx_windows].sum(axis=1)
+    return kl / nb[None, :]
+
+
+def crossing_b_boot(Ls, kl_boot, target_boot):
+    """Vectorised last downward crossing for each bootstrap column; scalar fallback for extrapolation."""
+    B = kl_boot.shape[1]
+    y = np.log(kl_boot)
+    ty = np.log(target_boot)
+    xs = np.log2(np.asarray(Ls, dtype=float))
+    b = np.full(B, np.nan)
+    ext = np.zeros(B, dtype=bool)
+    eps = 1e-15
+    for i in range(len(Ls) - 1):
+        y0, y1 = y[i], y[i + 1]
+        dy = y1 - y0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            frac = np.where(np.abs(dy) > 1e-18, (ty - y0) / dy, 0.0)
+        bi = xs[i] + frac * (xs[i + 1] - xs[i])
+        cond = (y0 >= ty - eps) & (y1 <= ty + eps) & (y0 >= y1) & (np.abs(dy) > 1e-18)
+        b = np.where(cond, bi, b)
+        ext = np.where(cond, False, ext)
+    missing = np.where(np.isnan(b))[0]
+    for j in missing:
+        res = crossing_b(dict(zip(Ls, kl_boot[:, j])), float(target_boot[j]))
+        if res["valid"] and res["b"] is not None:
+            b[j] = res["b"]
+        ext[j] = bool(res["extrapolated"])
+    return b, ext
+
+
+def _family_pool_stats(model_point, model_boot, families, B=BITS_BOOT, seed=BITS_SEED, exclude_families=()):
+    fams = sorted({families[m] for m in model_point} - set(exclude_families))
+    if not fams:
+        return None
+    fam_point, fam_boot = {}, {}
+    for f in fams:
+        ms = [m for m in model_point if families[m] == f]
+        fam_point[f] = float(np.mean([model_point[m] for m in ms]))
+        fam_boot[f] = np.mean(np.stack([model_boot[m] for m in ms], axis=0), axis=0)
+    fp = np.array([fam_point[f] for f in fams])
+    point = float(fp.mean())
+    F = len(fams)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, F, size=(B, F))
+    fb = np.stack([fam_boot[f] for f in fams], axis=0)  # F x B
+    pool_boot = fb[idx, np.arange(B)[:, None]].mean(axis=1)
+    lo, hi = float(np.percentile(pool_boot, 2.5)), float(np.percentile(pool_boot, 97.5))
+    if F > 1:
+        sd = float(fp.std(ddof=1))
+        tc = t_crit(F - 1)
+        se = sd / math.sqrt(F)
+        t_lo, t_hi = point - tc * se, point + tc * se
+    else:
+        sd = t_lo = t_hi = None
+    share_models = float(np.mean([model_point[m] > 0 for m in model_point]))
+    share_fams = float(np.mean([fam_point[f] > 0 for f in fams]))
+    verdict = b1_verdict([{"model": m, "family": families[m], "delta": model_point[m]} for m in model_point],
+                         lo, hi)["verdict"]
+    if t_lo is not None and t_hi is not None:
+        verdict_t = b1_verdict([{"model": m, "family": families[m], "delta": model_point[m]} for m in model_point],
+                               t_lo, t_hi)["verdict"]
+    else:
+        verdict_t = None
+    return {"point": point, "lo": lo, "hi": hi, "t_lo": t_lo, "t_hi": t_hi, "families": F,
+            "by_family": fam_point, "share_positive": share_models, "share_families_positive": share_fams,
+            "sd_between_families": sd, "verdict": verdict, "verdict_t": verdict_t,
+            "family_points": fam_point, "pool_boot": pool_boot, "F": F, "fams": fams}
+
+
+def analyze_bits(ref="origin/claude/2026-12-22-bits", B=BITS_BOOT, seed=BITS_SEED):
+    models = load_bits_data(ref)
+    model_names = sorted(models)
+    families = {m: models[m]["family"] for m in model_names}
+    # 32 windows in both corpora; one sample per corpus shared across models/languages
+    idx_windows = {}
+    for corpus in ("flores", "ntrex"):
+        # discover window count from first model
+        c0 = curve_matrices(models[model_names[0]]["rows"], corpus, "a", "eng", "ukr")
+        if c0 is None:
+            continue
+        W = len(c0["wins"])
+        idx_windows[corpus] = np.random.default_rng(seed).integers(0, W, size=(B, W))
+
+    point_delta = {}
+    boot_delta = {}
+    extrap_share = {}
+    for m in model_names:
+        rows = models[m]["rows"]
+        for corpus in ("flores", "ntrex"):
+            if corpus not in idx_windows:
+                continue
+            targets = [16, 8, 4] if corpus == "flores" else [16, 8]
+            allowed = GRID_L if corpus == "flores" else [8, 11, 16, 23, 32]
+            for variant in ("a", "b"):
+                for lang in ("ukr", "deu"):
+                    c_en = curve_matrices(rows, corpus, variant, "eng", lang, allowed_Ls=allowed)
+                    if c_en is None:
+                        continue
+                    boot_en = boot_kl_curve(c_en, idx_windows[corpus])
+                    cur = curve_matrices(rows, corpus, variant, lang, lang, allowed_Ls=allowed)
+                    if cur is None:
+                        continue
+                    boot_lang = boot_kl_curve(cur, idx_windows[corpus])
+                    # use common L grid = intersect? Each model corpus scheme set should be same for eng/ukr; verify by keyed index
+                    for target_L in targets:
+                        if target_L not in c_en["point"] or target_L not in cur["point"]:
+                            continue
+                        ien = c_en["Ls"].index(target_L)
+                        ilan = cur["Ls"].index(target_L)
+                        pt = delta_curves(c_en["point"], cur["point"], target_L)
+                        target_boot = boot_en[ien]
+                        b_en_b, ext_en = crossing_b_boot(c_en["Ls"], boot_en, target_boot)
+                        b_lang_b, ext_lang = crossing_b_boot(cur["Ls"], boot_lang, target_boot)
+                        d_b = b_lang_b - b_en_b
+                        key = (m, corpus, variant, lang, target_L)
+                        point_delta[key] = pt
+                        boot_delta[key] = d_b
+                        extrap_share[key] = float(np.mean((ext_en | ext_lang) | ~np.isfinite(d_b)))
+    # fix point curve dict keys int vs float compatibility (delta_curves handles)
+    pools = {}
+    for corpus in ("flores", "ntrex"):
+        for variant in ("a", "b"):
+            for lang in ("ukr", "deu"):
+                for target_L in ([16, 8, 4] if corpus == "flores" else [16, 8]):
+                    ms = [m for m in model_names if (m, corpus, variant, lang, target_L) in point_delta
+                          and point_delta[(m, corpus, variant, lang, target_L)]["delta"] is not None]
+                    if not ms:
+                        continue
+                    mp = {m: point_delta[(m, corpus, variant, lang, target_L)]["delta"] for m in ms}
+                    mb = {m: boot_delta[(m, corpus, variant, lang, target_L)] for m in ms}
+                    st = _family_pool_stats(mp, mb, families, B=B, seed=seed)
+                    if st is None:
+                        continue
+                    # leave-one-family-out / without qwen3 / without adapted families
+                    loo = {}
+                    for f in st["fams"]:
+                        sub = _family_pool_stats(mp, mb, families, B=B, seed=seed, exclude_families=(f,))
+                        if sub:
+                            loo[f] = {k: sub[k] for k in ("point", "lo", "hi", "share_positive", "verdict")}
+                    st["leave_one_family_out"] = loo
+                    fam_adapt = {families[m] for m in ms if "mamaylm" in m or "bggpt" in m or "lapa" in m}
+                    for tag, excl in (("without_qwen3", ("Qwen3",)), ("without_adapted", tuple(sorted(fam_adapt)))):
+                        sub = _family_pool_stats(mp, mb, families, B=B, seed=seed, exclude_families=excl) if excl else st
+                        if sub:
+                            st[tag] = {k: sub[k] for k in ("point", "lo", "hi", "share_positive", "verdict")}
+                    # strip big arrays before serialisation; keep side arrays separately
+                    st_out = {k: v for k, v in st.items() if k not in ("pool_boot", "fam_boot")}
+                    st_out["models"] = ms
+                    st_out["interim"] = (len(ms) < 9 or st["families"] < 5)
+                    st_out["missing_models_note"] = f"only {len(ms)} of closed pool of 14 models present; interim"
+                    pools[(corpus, variant, lang, target_L)] = (st_out, st)
+    # B2
+    b2 = {}
+    for corpus in ("flores", "ntrex"):
+        for variant in ("a", "b"):
+            for lang in ("ukr", "deu"):
+                p16 = pools.get((corpus, variant, lang, 16))
+                p8 = pools.get((corpus, variant, lang, 8))
+                if not p16 or not p8:
+                    continue
+                s16, i16 = p16
+                s8, i8 = p8
+                diff_boot = i8["pool_boot"] - i16["pool_boot"]
+                diff_point = s8["point"] - s16["point"]
+                lo, hi = float(np.percentile(diff_boot, 2.5)), float(np.percentile(diff_boot, 97.5))
+                fam_f = sorted(i16["fams"])
+                fam_diff = np.array([s8["by_family"][f] - s16["by_family"][f] for f in fam_f])
+                if len(fam_f) > 1:
+                    sd = float(fam_diff.std(ddof=1))
+                    tc = t_crit(len(fam_f) - 1)
+                    se = sd / math.sqrt(len(fam_f))
+                    t_lo, t_hi = float(diff_point - tc * se), float(diff_point + tc * se)
+                else:
+                    t_lo = t_hi = None
+                v = b2_verdict(s8["point"], s16["point"], lo, hi)
+                suffix = " (допуск більший за сам ефект)" if abs(diff_point) < 0.25 else ""
+                rec = {"point": diff_point, "lo": lo, "hi": hi, "t_lo": t_lo, "t_hi": t_hi,
+                       "families": len(fam_f), "by_family": {f: float(s8["by_family"][f] - s16["by_family"][f]) for f in fam_f},
+                       "verdict": v["verdict"] + suffix if v["verdict"] in ("підтверджено", "спростовано") else v["verdict"],
+                       "relative_to_delta16": (diff_point / s16["point"]) if s16["point"] else None,
+                       "delta8": s8["point"], "delta16": s16["point"]}
+                if corpus == "flores" and (corpus, variant, lang, 4) in pools:
+                    s4, i4 = pools[(corpus, variant, lang, 4)]
+                    d4_b = i4["pool_boot"] - i16["pool_boot"]
+                    rec["L4_minus_L16"] = {"point": s4["point"] - s16["point"],
+                                           "lo": float(np.percentile(d4_b, 2.5)), "hi": float(np.percentile(d4_b, 97.5)),
+                                           "relative_to_delta16": (s4["point"] - s16["point"]) / s16["point"] if s16["point"] else None}
+                b2[(corpus, variant, lang)] = rec
+    # B3
+    b3 = {"models": {}, "a": {}, "b": {}}
+    for m in model_names:
+        pd = point_delta.get((m, "flores", "a", "ukr", 16))
+        if not pd or pd["delta"] is None:
+            continue
+        d_fl = pd["delta"]
+        Lstar = l_star_for(d_fl)
+        b3["models"][m] = {"L_star": Lstar, "delta_flores_rot0": d_fl}
+        rows = models[m]["rows"]
+        for variant in ("a", "b"):
+            c_en = curve_matrices(rows, "ntrex", variant, "eng", "ukr")
+            c_uk = curve_matrices(rows, "ntrex", variant, "ukr", "ukr")
+            if not c_en or not c_uk or 16 not in c_en["point"] or 16 not in c_uk["point"]:
+                continue
+            # point KL at Lstar: use measured scheme if present, otherwise interpolate
+            Ls_uk = c_uk["point"]
+            if Lstar in Ls_uk:
+                kl_uk_star = Ls_uk[Lstar]
+            else:
+                kl_uk_star = kl_at(c_uk["point"], Lstar)
+            before = c_uk["point"][16] / c_en["point"][16]
+            after = kl_uk_star / c_en["point"][16]
+            # bootstrap CI with shared NTREX windows
+            idx = idx_windows["ntrex"]
+            ben = boot_kl_curve(c_en, idx)
+            buk = boot_kl_curve(c_uk, idx)
+            i_en16 = c_en["Ls"].index(16)
+            i_uk16 = c_uk["Ls"].index(16)
+            before_b = buk[i_uk16] / ben[i_en16]
+            if Lstar in c_uk["Ls"]:
+                i_ukstar = c_uk["Ls"].index(Lstar)
+                uk_star_b = buk[i_ukstar]
+            else:
+                # linear interpolation of KL(L) in log2 L/ln KL per bootstrap column
+                xs = np.log2(np.asarray(c_uk["Ls"], dtype=float))
+                ly = np.log(buk)
+                x = math.log2(float(Lstar))
+                j = int(np.searchsorted(xs, x) - 1)
+                j = max(0, min(len(xs) - 2, j))
+                if xs[j] == xs[j + 1]:
+                    uk_star_b = buk[j]
+                else:
+                    frac = (x - xs[j]) / (xs[j + 1] - xs[j])
+                    uk_star_b = np.exp(ly[j] + frac * (ly[j + 1] - ly[j]))
+            after_b = uk_star_b / ben[i_en16]
+            b3["models"][m][f"before_{variant}"] = {
+                "point": float(before), "lo": float(np.percentile(before_b, 2.5)), "hi": float(np.percentile(before_b, 97.5))}
+            b3["models"][m][f"after_{variant}"] = {
+                "point": float(after), "lo": float(np.percentile(after_b, 2.5)), "hi": float(np.percentile(after_b, 97.5))}
+    for variant in ("a", "b"):
+        vals = {m: rec[f"after_{variant}"]["point"] for m, rec in b3["models"].items() if f"after_{variant}" in rec}
+        before_vals = {m: rec[f"before_{variant}"]["point"] for m, rec in b3["models"].items() if f"before_{variant}" in rec}
+        n = len(vals)
+        if not n:
+            continue
+        inside = sum(1 for v in vals.values() if 0.8 <= v <= 1.25)
+        inside_before = sum(1 for m, v in before_vals.items() if 0.8 <= v <= 1.25)
+        nontrivial = {m: v for m, v in vals.items() if not (0.8 <= before_vals[m] <= 1.25)}
+        nontrivial_inside = sum(1 for v in nontrivial.values() if 0.8 <= v <= 1.25)
+        if 3 * inside >= 2 * n:
+            verdict = "підтверджено"
+        elif 3 * inside < n:
+            verdict = "спростовано"
+        else:
+            verdict = "невизначено"
+        if len(nontrivial) < 3:
+            verdict_rest = "перенос майже не перевірено"
+        elif 3 * nontrivial_inside >= 2 * len(nontrivial):
+            verdict_rest = "підтверджено"
+        elif 3 * nontrivial_inside < len(nontrivial):
+            verdict_rest = "спростовано"
+        else:
+            verdict_rest = "невизначено"
+        b3[variant] = {
+            "share_inside": inside / n, "inside": inside, "of": n, "inside_before": inside_before,
+            "nontrivial_inside": nontrivial_inside, "nontrivial_of": len(nontrivial),
+            "mean_abs_ln_before": float(np.mean([abs(math.log(v)) for v in before_vals.values()])),
+            "mean_abs_ln_after": float(np.mean([abs(math.log(v)) for v in vals.values()])),
+            "verdict": verdict, "verdict_nontrivial": verdict_rest,
+        }
+    ref_commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", ref], text=True).strip()
+    return {
+        "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
+        "bits_ref": ref, "bits_ref_commit": ref_commit,
+        "models": {m: {"family": models[m]["family"], "windows_sha256": models[m]["windows_sha256"]}
+                   for m in model_names},
+        "bootstrap_reps": B, "seed": seed,
+        "point_delta": {"/".join(k[:4]) + f"/L{k[4]}": {kk: vv for kk, vv in v.items() if kk in
+                        ("delta", "b_en", "b_lang", "extrapolated", "en_why", "lang_why")}
+                        for k, v in point_delta.items()},
+        "extrapolated_share": {"/".join(k[:4]) + f"/L{k[4]}": v for k, v in extrap_share.items()},
+        "B1": {f"{c}|{v}|{l}|L{t}": s for (c, v, l, t), (s, _full) in pools.items()},
+        "B2": {f"{c}|{v}|{l}": s for (c, v, l), s in b2.items()},
+        "B3": b3,
+    }
+
+
+def compare_with_bits_outputs(ours, ref="origin/claude/2026-12-22-bits", root="results/2026-12-22_bits"):
+    """Compare our independent B1-B3 with their committed OUTPUT files (not code)."""
+    comp = {"note": "compared with committed outputs pool.csv / delta.csv / verdicts.json / data/*/lstar.json; code not read"}
+    # their pool.csv
+    try:
+        their_pool = {}
+        for r in csv.DictReader(__import__("io").StringIO(_git_text(ref, root + "/pool.csv"))):
+            their_pool[(r["corpus"], r["variant"], r["lang"], int(r["target_L"]))] = {
+                k: float(r[k]) for k in ("delta", "lo", "hi", "t_lo", "t_hi")}
+            their_pool[(r["corpus"], r["variant"], r["lang"], int(r["target_L"]))]["verdict"] = r["b1_rule_applied"]
+        diffs = []
+        for key, rec in ours["B1"].items():
+            c, v, l, t = key.split("|")
+            t = int(t[1:])
+            if key.endswith("|ukr") or True:
+                if (c, v, l, t) in their_pool:
+                    tp = their_pool[(c, v, l, t)]
+                    diffs.append({"key": key, "our_point": rec["point"], "their_point": tp["delta"],
+                                  "d_point": rec["point"] - tp["delta"],
+                                  "our_lo": rec["lo"], "their_lo": tp["lo"], "d_lo": rec["lo"] - tp["lo"],
+                                  "our_hi": rec["hi"], "their_hi": tp["hi"], "d_hi": rec["hi"] - tp["hi"],
+                                  "our_verdict": rec["verdict"], "their_verdict": tp["verdict"]})
+        comp["B1_pool"] = {
+            "n_compared": len(diffs),
+            "max_abs_d_point": max((abs(d["d_point"]) for d in diffs), default=None),
+            "max_abs_d_lo": max((abs(d["d_lo"]) for d in diffs), default=None),
+            "max_abs_d_hi": max((abs(d["d_hi"]) for d in diffs), default=None),
+            "verdict_matches": sum(1 for d in diffs if d["our_verdict"] == d["their_verdict"]),
+            "rows": diffs,
+        }
+    except Exception as e:  # noqa: BLE001
+        comp["B1_pool"] = {"error": repr(e)}
+    # their delta.csv point deltas and lstar
+    try:
+        their_delta = {}
+        for r in csv.DictReader(__import__("io").StringIO(_git_text(ref, root + "/delta.csv"))):
+            their_delta[(r["model"], r["corpus"], r["variant"], r["lang"], int(r["target_L"]))] = float(r["delta"])
+        diffs = []
+        for key, rec in ours["point_delta"].items():
+            m, c, v, l, t = key.split("/")
+            t = int(t[1:])
+            if (m, c, v, l, t) in their_delta and rec.get("delta") is not None:
+                diffs.append({"key": key, "our_delta": rec["delta"], "their_delta": their_delta[(m, c, v, l, t)],
+                              "d": rec["delta"] - their_delta[(m, c, v, l, t)]})
+        comp["delta_points"] = {
+            "n_compared": len(diffs),
+            "max_abs_delta": max((abs(x["d"]) for x in diffs), default=None),
+            "median_abs_delta": float(np.median([abs(x["d"]) for x in diffs])) if diffs else None,
+            "rows": [x for x in diffs if abs(x["d"]) > 1e-4][:20],
+        }
+    except Exception as e:  # noqa: BLE001
+        comp["delta_points"] = {"error": repr(e)}
+    # lstar
+    try:
+        lstar_mismatch = {}
+        for m, rec in ours["B3"]["models"].items():
+            try:
+                their = json.loads(_git_text(ref, root + f"/data/{m}.legacy32/lstar.json"))
+                if their.get("ukr", {}).get("L") != rec["L_star"]:
+                    lstar_mismatch[m] = {"our_L": rec["L_star"], "their_L": their.get("ukr", {}).get("L")}
+                if abs(their.get("ukr", {}).get("delta", 0.0) - rec["delta_flores_rot0"]) > 1e-4:
+                    lstar_mismatch.setdefault(m, {})["delta"] = [rec["delta_flores_rot0"], their.get("ukr", {}).get("delta")]
+            except Exception:
+                pass
+        comp["lstar"] = {"mismatches": lstar_mismatch, "n_models": len(ours["B3"]["models"])}
+    except Exception as e:  # noqa: BLE001
+        comp["lstar"] = {"error": repr(e)}
+    # verdicts.json B1/B2/B3
+    try:
+        their_v = json.loads(_git_text(ref, root + "/verdicts.json"))
+        b1v = []
+        for key, rec in ours["B1"].items():
+            c, v, l, t = key.split("|")
+            if l != "ukr" or not key.endswith("|L16"):
+                continue
+            tv = their_v.get("B1", {}).get(c, {}).get(v, {})
+            if tv:
+                b1v.append({"corpus": c, "variant": v, "our_point": rec["point"], "their_point": tv.get("point"),
+                            "our_lo": rec["lo"], "their_lo": tv.get("lo"), "our_hi": rec["hi"], "their_hi": tv.get("hi"),
+                            "our_t_lo": rec.get("t_lo"), "their_t_lo": tv.get("t_lo"),
+                            "our_t_hi": rec.get("t_hi"), "their_t_hi": tv.get("t_hi"),
+                            "our_verdict": rec["verdict"], "their_verdict": tv.get("verdict"),
+                            "our_verdict_t": rec.get("verdict_t"), "their_verdict_t": tv.get("verdict_t")})
+        b2v = []
+        for key, rec in ours["B2"].items():
+            c, v, l = key.split("|")
+            if l != "ukr":
+                continue
+            tv = their_v.get("B2", {}).get(c, {}).get(v, {})
+            if tv:
+                b2v.append({"corpus": c, "variant": v, "our_point": rec["point"], "their_point": tv.get("point"),
+                            "our_lo": rec["lo"], "their_lo": tv.get("lo"), "our_hi": rec["hi"], "their_hi": tv.get("hi"),
+                            "our_t_lo": rec.get("t_lo"), "their_t_lo": tv.get("t_lo"),
+                            "our_t_hi": rec.get("t_hi"), "their_t_hi": tv.get("t_hi"),
+                            "our_verdict": rec["verdict"], "their_verdict": tv.get("verdict"),
+                            "our_relative": rec.get("relative_to_delta16"), "their_relative": tv.get("relative_to_delta16")})
+        b3v = []
+        for v in ("a", "b"):
+            o = ours["B3"].get(v, {})
+            tv = their_v.get("B3", {}).get(v, {})
+            if o and tv:
+                b3v.append({"variant": v, "our": o, "their": tv})
+        b3m = []
+        for m, rec in ours["B3"]["models"].items():
+            tv = their_v.get("B3", {}).get("models", {}).get(m, {})
+            if not tv:
+                continue
+            row = {"model": m, "our_L_star": rec["L_star"], "their_L_star": tv.get("L_star"),
+                   "our_delta_flores": rec["delta_flores_rot0"], "their_delta_flores": tv.get("delta_flores_rot0")}
+            for v in ("a", "b"):
+                for key in (f"before_{v}", f"after_{v}"):
+                    if key in rec and key in tv:
+                        row[f"{key}_d_point"] = rec[key]["point"] - tv[key]["point"]
+                        row[f"{key}_d_lo"] = rec[key]["lo"] - tv[key]["lo"]
+                        row[f"{key}_d_hi"] = rec[key]["hi"] - tv[key]["hi"]
+            b3m.append(row)
+        comp["verdicts_json"] = {"B1": b1v, "B2": b2v, "B3": b3v, "B3_models": b3m}
+    except Exception as e:  # noqa: BLE001
+        comp["verdicts_json"] = {"error": repr(e)}
+    return comp
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Independent delta analyzer / synthetic self-test (bits PLAN only)")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--analyze-bits", action="store_true",
+                    help="read only data files from the bits branch result/2026-12-22_bits/data and compute B1-B3")
+    ap.add_argument("--bits-ref", default="origin/claude/2026-12-22-bits")
+    ap.add_argument("--compare", action="store_true", help="also compare with their committed outputs (not code)")
     a = ap.parse_args(argv)
+    if a.analyze_bits:
+        ours = analyze_bits(a.bits_ref)
+        out = {"our_results": ours}
+        if a.compare:
+            out["comparison_with_bits_outputs"] = compare_with_bits_outputs(ours, a.bits_ref)
+        text = json.dumps(out, indent=1, ensure_ascii=False)
+        if a.out:
+            pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(a.out).write_text(text + "\n", encoding="utf-8")
+        print(text)
+        return 0
     if a.self_test:
         tests = synthetic_curves()
         ok = True

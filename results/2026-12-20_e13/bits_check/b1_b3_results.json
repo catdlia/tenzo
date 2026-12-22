@@ -1,0 +1,3766 @@
+{
+ "our_results": {
+  "status": "independent check of bits PLAN B1-B3 from data only; bits code not read",
+  "bits_ref": "origin/claude/2026-12-22-bits",
+  "bits_ref_commit": "ab3843f5088469cc941bb162f55036fa0c00d84e",
+  "models": {
+   "eurollm-1.7b": {
+    "family": "EuroLLM",
+    "windows_sha256": "3d21b817259d8c77a9201514458fe0db3be4f4f5154ba4c55d6eac71bb765ac5"
+   },
+   "gemma-3-4b-pt": {
+    "family": "Gemma-3",
+    "windows_sha256": "a20db633611b775113aeeae43942ad97b6f1964977070360a4a667d2cf6eeb95"
+   },
+   "llama-3.2-3b": {
+    "family": "Llama-3",
+    "windows_sha256": "e52edec94938023d9e5d231e868497d10b2950bd20df985f29885664c6ebbcde"
+   },
+   "qwen3-1.7b": {
+    "family": "Qwen3",
+    "windows_sha256": "011049c5176c824150c2e58c96b74719d7ad85e5100b69abd96f64158e296035"
+   },
+   "smollm3-3b": {
+    "family": "SmolLM3",
+    "windows_sha256": "1713e3f78f8fe45b79f6bcf12d7276847d080af2e7d008af122abab27337effb"
+   }
+  },
+  "bootstrap_reps": 10000,
+  "seed": 0,
+  "point_delta": {
+   "eurollm-1.7b/flores/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.1270496830675,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12704968306749986
+   },
+   "eurollm-1.7b/flores/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1215926558723948,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12159265587239476
+   },
+   "eurollm-1.7b/flores/a/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.152897425346757,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1528974253467572
+   },
+   "eurollm-1.7b/flores/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.079358856021724,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07935885602172377
+   },
+   "eurollm-1.7b/flores/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.063370551060278,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.06337055106027778
+   },
+   "eurollm-1.7b/flores/a/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.0991792532167386,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.0991792532167386
+   },
+   "eurollm-1.7b/flores/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.118854635613155,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11885463561315479
+   },
+   "eurollm-1.7b/flores/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.140890024572505,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1408900245725051
+   },
+   "eurollm-1.7b/flores/b/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.15578060705911,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.15578060705911012
+   },
+   "eurollm-1.7b/flores/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.0890946032863935,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08909460328639351
+   },
+   "eurollm-1.7b/flores/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0618592374148084,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.061859237414808366
+   },
+   "eurollm-1.7b/flores/b/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.091494323197097,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.09149432319709705
+   },
+   "eurollm-1.7b/ntrex/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.0556878767480535,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.05568787674805353
+   },
+   "eurollm-1.7b/ntrex/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.039951121152768,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.03995112115276811
+   },
+   "eurollm-1.7b/ntrex/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.071575204074412,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07157520407441176
+   },
+   "eurollm-1.7b/ntrex/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0436828266155143,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.04368282661551426
+   },
+   "eurollm-1.7b/ntrex/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.109822989643921,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1098229896439209
+   },
+   "eurollm-1.7b/ntrex/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.079570195414555,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07957019541455512
+   },
+   "eurollm-1.7b/ntrex/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.082822204691922,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08282220469192225
+   },
+   "eurollm-1.7b/ntrex/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0513616998768422,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.05136169987684225
+   },
+   "gemma-3-4b-pt/flores/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.002754746273106,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.0027547462731059014
+   },
+   "gemma-3-4b-pt/flores/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.966115792068926,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.03388420793107416
+   },
+   "gemma-3-4b-pt/flores/a/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.0460128159971505,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.04601281599715046
+   },
+   "gemma-3-4b-pt/flores/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.092644293827382,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.09264429382738193
+   },
+   "gemma-3-4b-pt/flores/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0440309522738875,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.044030952273887536
+   },
+   "gemma-3-4b-pt/flores/a/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.0890987685165427,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08909876851654275
+   },
+   "gemma-3-4b-pt/flores/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9745764119307276,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.025423588069272363
+   },
+   "gemma-3-4b-pt/flores/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9492007121395645,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.05079928786043553
+   },
+   "gemma-3-4b-pt/flores/b/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.017417635277306,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.017417635277305887
+   },
+   "gemma-3-4b-pt/flores/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.082971362770659,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08297136277065942
+   },
+   "gemma-3-4b-pt/flores/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0351238520758055,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.035123852075805484
+   },
+   "gemma-3-4b-pt/flores/b/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.0737817475162443,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07378174751624433
+   },
+   "gemma-3-4b-pt/ntrex/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9491917845410014,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.05080821545899861
+   },
+   "gemma-3-4b-pt/ntrex/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9820069500901396,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.017993049909860392
+   },
+   "gemma-3-4b-pt/ntrex/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.102672689737371,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10267268973737131
+   },
+   "gemma-3-4b-pt/ntrex/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1200454839930707,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12004548399307069
+   },
+   "gemma-3-4b-pt/ntrex/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9803928256155303,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.019607174384469683
+   },
+   "gemma-3-4b-pt/ntrex/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9938552060162302,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.00614479398376977
+   },
+   "gemma-3-4b-pt/ntrex/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.125223181011681,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12522318101168128
+   },
+   "gemma-3-4b-pt/ntrex/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.132803259965095,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1328032599650948
+   },
+   "llama-3.2-3b/flores/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.21446069352458,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.21446069352457986
+   },
+   "llama-3.2-3b/flores/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.2886400516878354,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.28864005168783535
+   },
+   "llama-3.2-3b/flores/a/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.1730154975643012,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.17301549756430123
+   },
+   "llama-3.2-3b/flores/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.076878911354036,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07687891135403557
+   },
+   "llama-3.2-3b/flores/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1245664273468887,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.12456642734688872
+   },
+   "llama-3.2-3b/flores/a/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.1591392247066206,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.15913922470662056
+   },
+   "llama-3.2-3b/flores/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.1586197870146755,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1586197870146755
+   },
+   "llama-3.2-3b/flores/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.2540580348775547,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.25405803487755474
+   },
+   "llama-3.2-3b/flores/b/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.1422641890313217,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.14226418903132165
+   },
+   "llama-3.2-3b/flores/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.046446385172036,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.04644638517203603
+   },
+   "llama-3.2-3b/flores/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.117570306851643,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11757030685164294
+   },
+   "llama-3.2-3b/flores/b/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.139288315132176,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.139288315132176
+   },
+   "llama-3.2-3b/ntrex/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.278991335888933,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.2789913358889331
+   },
+   "llama-3.2-3b/ntrex/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.269164128480938,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.26916412848093785
+   },
+   "llama-3.2-3b/ntrex/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.1813408547807684,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.18134085478076845
+   },
+   "llama-3.2-3b/ntrex/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.179819007842153,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.17981900784215288
+   },
+   "llama-3.2-3b/ntrex/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.301010614206416,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.30101061420641617
+   },
+   "llama-3.2-3b/ntrex/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.3055253282627093,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.3055253282627093
+   },
+   "llama-3.2-3b/ntrex/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.1871773427167245,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.18717734271672448
+   },
+   "llama-3.2-3b/ntrex/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.195554139433961,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.19555413943396083
+   },
+   "qwen3-1.7b/flores/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.241420545263783,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.2414205452637832
+   },
+   "qwen3-1.7b/flores/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0841797020778445,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.08417970207784453
+   },
+   "qwen3-1.7b/flores/a/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.083323247794716,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.0833232477947159
+   },
+   "qwen3-1.7b/flores/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.143383617395751,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.14338361739575056
+   },
+   "qwen3-1.7b/flores/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.1062469257251646,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10624692572516459
+   },
+   "qwen3-1.7b/flores/a/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.3377206051977892,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.33772060519778924
+   },
+   "qwen3-1.7b/flores/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.22030686738002,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.22030686738002014
+   },
+   "qwen3-1.7b/flores/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0333216912244017,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.03332169122440165
+   },
+   "qwen3-1.7b/flores/b/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.053389075916052,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.0533890759160518
+   },
+   "qwen3-1.7b/flores/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.10958518955732,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1095851895573201
+   },
+   "qwen3-1.7b/flores/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.078749032702095,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07874903270209499
+   },
+   "qwen3-1.7b/flores/b/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.315897888281198,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.315897888281198
+   },
+   "qwen3-1.7b/ntrex/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.18280179016231,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.18280179016231024
+   },
+   "qwen3-1.7b/ntrex/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0757346454638257,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.07573464546382569
+   },
+   "qwen3-1.7b/ntrex/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.119788591256625,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.11978859125662478
+   },
+   "qwen3-1.7b/ntrex/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.104000761580954,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.10400076158095395
+   },
+   "qwen3-1.7b/ntrex/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.234181387478241,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.23418138747824102
+   },
+   "qwen3-1.7b/ntrex/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0461862246396723,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.04618622463967226
+   },
+   "qwen3-1.7b/ntrex/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.128042399732868,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.1280423997328679
+   },
+   "qwen3-1.7b/ntrex/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.0963200070179004,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.09632000701790044
+   },
+   "smollm3-3b/flores/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.512884921012055,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5128849210120547
+   },
+   "smollm3-3b/flores/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.4482929555782458,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.4482929555782458
+   },
+   "smollm3-3b/flores/a/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.262100209211903,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.26210020921190313
+   },
+   "smollm3-3b/flores/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.912228775452433,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.0877712245475668
+   },
+   "smollm3-3b/flores/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9221857003577405,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.0778142996422595
+   },
+   "smollm3-3b/flores/a/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.056347585358288,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.05634758535828821
+   },
+   "smollm3-3b/flores/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.451568416088417,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.451568416088417
+   },
+   "smollm3-3b/flores/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.4656632034316557,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.4656632034316557
+   },
+   "smollm3-3b/flores/b/ukr/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.250670315258992,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.2506703152589922
+   },
+   "smollm3-3b/flores/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.9084211734937138,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.09157882650628624
+   },
+   "smollm3-3b/flores/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9264838771969828,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.07351612280301723
+   },
+   "smollm3-3b/flores/b/deu/L4": {
+    "b_en": 2.0,
+    "b_lang": 2.03630900353765,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.036309003537649875
+   },
+   "smollm3-3b/ntrex/a/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.515151243049189,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5151512430491891
+   },
+   "smollm3-3b/ntrex/a/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.490511054532016,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.49051105453201593
+   },
+   "smollm3-3b/ntrex/a/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.928389033275246,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.0716109667247542
+   },
+   "smollm3-3b/ntrex/a/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9438244198040784,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.056175580195921615
+   },
+   "smollm3-3b/ntrex/b/ukr/L16": {
+    "b_en": 4.0,
+    "b_lang": 4.5775080235830305,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5775080235830305
+   },
+   "smollm3-3b/ntrex/b/ukr/L8": {
+    "b_en": 3.0,
+    "b_lang": 3.5399821987523934,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": 0.5399821987523934
+   },
+   "smollm3-3b/ntrex/b/deu/L16": {
+    "b_en": 4.0,
+    "b_lang": 3.950923933100604,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": false,
+    "delta": -0.04907606689939614
+   },
+   "smollm3-3b/ntrex/b/deu/L8": {
+    "b_en": 3.0,
+    "b_lang": 2.9690297753952595,
+    "en_why": "ok",
+    "lang_why": "ok",
+    "extrapolated": true,
+    "delta": -0.030970224604740526
+   }
+  },
+  "extrapolated_share": {
+   "eurollm-1.7b/flores/a/ukr/L16": 0.0,
+   "eurollm-1.7b/flores/a/ukr/L8": 0.0,
+   "eurollm-1.7b/flores/a/ukr/L4": 0.0,
+   "eurollm-1.7b/flores/a/deu/L16": 0.0,
+   "eurollm-1.7b/flores/a/deu/L8": 0.0,
+   "eurollm-1.7b/flores/a/deu/L4": 0.0,
+   "eurollm-1.7b/flores/b/ukr/L16": 0.0,
+   "eurollm-1.7b/flores/b/ukr/L8": 0.0,
+   "eurollm-1.7b/flores/b/ukr/L4": 0.0,
+   "eurollm-1.7b/flores/b/deu/L16": 0.0,
+   "eurollm-1.7b/flores/b/deu/L8": 0.0,
+   "eurollm-1.7b/flores/b/deu/L4": 0.0,
+   "eurollm-1.7b/ntrex/a/ukr/L16": 0.0,
+   "eurollm-1.7b/ntrex/a/ukr/L8": 0.0614,
+   "eurollm-1.7b/ntrex/a/deu/L16": 0.0,
+   "eurollm-1.7b/ntrex/a/deu/L8": 0.0106,
+   "eurollm-1.7b/ntrex/b/ukr/L16": 0.0,
+   "eurollm-1.7b/ntrex/b/ukr/L8": 0.0022,
+   "eurollm-1.7b/ntrex/b/deu/L16": 0.0,
+   "eurollm-1.7b/ntrex/b/deu/L8": 0.0086,
+   "gemma-3-4b-pt/flores/a/ukr/L16": 0.0,
+   "gemma-3-4b-pt/flores/a/ukr/L8": 0.0,
+   "gemma-3-4b-pt/flores/a/ukr/L4": 0.0,
+   "gemma-3-4b-pt/flores/a/deu/L16": 0.0,
+   "gemma-3-4b-pt/flores/a/deu/L8": 0.0,
+   "gemma-3-4b-pt/flores/a/deu/L4": 0.0,
+   "gemma-3-4b-pt/flores/b/ukr/L16": 0.0,
+   "gemma-3-4b-pt/flores/b/ukr/L8": 0.0,
+   "gemma-3-4b-pt/flores/b/ukr/L4": 0.0,
+   "gemma-3-4b-pt/flores/b/deu/L16": 0.0,
+   "gemma-3-4b-pt/flores/b/deu/L8": 0.0,
+   "gemma-3-4b-pt/flores/b/deu/L4": 0.0,
+   "gemma-3-4b-pt/ntrex/a/ukr/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/a/ukr/L8": 0.7051,
+   "gemma-3-4b-pt/ntrex/a/deu/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/a/deu/L8": 0.0001,
+   "gemma-3-4b-pt/ntrex/b/ukr/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/b/ukr/L8": 0.5655,
+   "gemma-3-4b-pt/ntrex/b/deu/L16": 0.0,
+   "gemma-3-4b-pt/ntrex/b/deu/L8": 0.0,
+   "llama-3.2-3b/flores/a/ukr/L16": 0.0,
+   "llama-3.2-3b/flores/a/ukr/L8": 0.0,
+   "llama-3.2-3b/flores/a/ukr/L4": 0.0,
+   "llama-3.2-3b/flores/a/deu/L16": 0.0,
+   "llama-3.2-3b/flores/a/deu/L8": 0.0,
+   "llama-3.2-3b/flores/a/deu/L4": 0.0,
+   "llama-3.2-3b/flores/b/ukr/L16": 0.0,
+   "llama-3.2-3b/flores/b/ukr/L8": 0.0,
+   "llama-3.2-3b/flores/b/ukr/L4": 0.0,
+   "llama-3.2-3b/flores/b/deu/L16": 0.0,
+   "llama-3.2-3b/flores/b/deu/L8": 0.0,
+   "llama-3.2-3b/flores/b/deu/L4": 0.0,
+   "llama-3.2-3b/ntrex/a/ukr/L16": 0.0,
+   "llama-3.2-3b/ntrex/a/ukr/L8": 0.0,
+   "llama-3.2-3b/ntrex/a/deu/L16": 0.0,
+   "llama-3.2-3b/ntrex/a/deu/L8": 0.0,
+   "llama-3.2-3b/ntrex/b/ukr/L16": 0.0,
+   "llama-3.2-3b/ntrex/b/ukr/L8": 0.0,
+   "llama-3.2-3b/ntrex/b/deu/L16": 0.0,
+   "llama-3.2-3b/ntrex/b/deu/L8": 0.0,
+   "qwen3-1.7b/flores/a/ukr/L16": 0.0,
+   "qwen3-1.7b/flores/a/ukr/L8": 0.0,
+   "qwen3-1.7b/flores/a/ukr/L4": 0.0,
+   "qwen3-1.7b/flores/a/deu/L16": 0.0,
+   "qwen3-1.7b/flores/a/deu/L8": 0.0,
+   "qwen3-1.7b/flores/a/deu/L4": 0.0,
+   "qwen3-1.7b/flores/b/ukr/L16": 0.0,
+   "qwen3-1.7b/flores/b/ukr/L8": 0.0,
+   "qwen3-1.7b/flores/b/ukr/L4": 0.0,
+   "qwen3-1.7b/flores/b/deu/L16": 0.0,
+   "qwen3-1.7b/flores/b/deu/L8": 0.0,
+   "qwen3-1.7b/flores/b/deu/L4": 0.0,
+   "qwen3-1.7b/ntrex/a/ukr/L16": 0.0,
+   "qwen3-1.7b/ntrex/a/ukr/L8": 0.0,
+   "qwen3-1.7b/ntrex/a/deu/L16": 0.0,
+   "qwen3-1.7b/ntrex/a/deu/L8": 0.0,
+   "qwen3-1.7b/ntrex/b/ukr/L16": 0.0,
+   "qwen3-1.7b/ntrex/b/ukr/L8": 0.0143,
+   "qwen3-1.7b/ntrex/b/deu/L16": 0.0,
+   "qwen3-1.7b/ntrex/b/deu/L8": 0.0,
+   "smollm3-3b/flores/a/ukr/L16": 0.0,
+   "smollm3-3b/flores/a/ukr/L8": 0.0,
+   "smollm3-3b/flores/a/ukr/L4": 0.0,
+   "smollm3-3b/flores/a/deu/L16": 0.0,
+   "smollm3-3b/flores/a/deu/L8": 0.0,
+   "smollm3-3b/flores/a/deu/L4": 0.0,
+   "smollm3-3b/flores/b/ukr/L16": 0.0,
+   "smollm3-3b/flores/b/ukr/L8": 0.0,
+   "smollm3-3b/flores/b/ukr/L4": 0.0,
+   "smollm3-3b/flores/b/deu/L16": 0.0,
+   "smollm3-3b/flores/b/deu/L8": 0.0,
+   "smollm3-3b/flores/b/deu/L4": 0.0,
+   "smollm3-3b/ntrex/a/ukr/L16": 0.0,
+   "smollm3-3b/ntrex/a/ukr/L8": 0.0,
+   "smollm3-3b/ntrex/a/deu/L16": 0.0,
+   "smollm3-3b/ntrex/a/deu/L8": 0.9804,
+   "smollm3-3b/ntrex/b/ukr/L16": 0.0,
+   "smollm3-3b/ntrex/b/ukr/L8": 0.0,
+   "smollm3-3b/ntrex/b/deu/L16": 0.0,
+   "smollm3-3b/ntrex/b/deu/L8": 0.8305
+  },
+  "B1": {
+   "flores|a|ukr|L16": {
+    "point": 0.2197141178282047,
+    "lo": 0.07617412705398757,
+    "hi": 0.38082092959956465,
+    "t_lo": -0.014316767024061428,
+    "t_hi": 0.45374500268047085,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.12704968306749986,
+     "Gemma-3": 0.0027547462731059014,
+     "Llama-3": 0.21446069352457986,
+     "Qwen3": 0.2414205452637832,
+     "SmolLM3": 0.5128849210120547
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.18848471667054204,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.12704968306749986,
+     "Gemma-3": 0.0027547462731059014,
+     "Llama-3": 0.21446069352457986,
+     "Qwen3": 0.2414205452637832,
+     "SmolLM3": 0.5128849210120547
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.24288022651838093,
+      "lo": 0.06601555691326838,
+      "hi": 0.42837489583127397,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2739539607169794,
+      "lo": 0.14504072448788582,
+      "hi": 0.4368048539822108,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.22102747390411093,
+      "lo": 0.04846260723270982,
+      "hi": 0.4188323567342053,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.2142875109693101,
+      "lo": 0.04451164838321934,
+      "hi": 0.4172530284038599,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.1464214170322422,
+      "lo": 0.04088160835874199,
+      "hi": 0.24707801273488933,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.2142875109693101,
+     "lo": 0.04451164838321934,
+     "hi": 0.4172530284038599,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.2197141178282047,
+     "lo": 0.07617412705398757,
+     "hi": 0.38082092959956465,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|a|ukr|L8": {
+    "point": 0.18176423145704926,
+    "lo": 0.0382210601360464,
+    "hi": 0.3389561070960855,
+    "t_lo": -0.05226801729377356,
+    "t_hi": 0.4157964802078721,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.12159265587239476,
+     "Gemma-3": -0.03388420793107416,
+     "Llama-3": 0.28864005168783535,
+     "Qwen3": 0.08417970207784453,
+     "SmolLM3": 0.4482929555782458
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.18848581513253856,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.12159265587239476,
+     "Gemma-3": -0.03388420793107416,
+     "Llama-3": 0.28864005168783535,
+     "Qwen3": 0.08417970207784453,
+     "SmolLM3": 0.4482929555782458
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.19680712535321288,
+      "lo": 0.01871569466637693,
+      "hi": 0.38808496802268216,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2356763413040801,
+      "lo": 0.09732470571498296,
+      "hi": 0.39471430761628173,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.15504527639935273,
+      "lo": 0.0038186626306610932,
+      "hi": 0.3514904689608066,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.20616036380185043,
+      "lo": 0.027488147289000824,
+      "hi": 0.3892798998011602,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.11513205042675012,
+      "lo": 0.0038676435391743077,
+      "hi": 0.23992121563973332,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.20616036380185043,
+     "lo": 0.027488147289000824,
+     "hi": 0.3892798998011602,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.18176423145704926,
+     "lo": 0.0382210601360464,
+     "hi": 0.3389561070960855,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|a|ukr|L4": {
+    "point": 0.14346983918296558,
+    "lo": 0.07546003978622973,
+    "hi": 0.21229444716920806,
+    "t_lo": 0.039307699498814366,
+    "t_hi": 0.2476319788671168,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.1528974253467572,
+     "Gemma-3": 0.04601281599715046,
+     "Llama-3": 0.17301549756430123,
+     "Qwen3": 0.0833232477947159,
+     "SmolLM3": 0.26210020921190313
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.08389051470090425,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.1528974253467572,
+     "Gemma-3": 0.04601281599715046,
+     "Llama-3": 0.17301549756430123,
+     "Qwen3": 0.0833232477947159,
+     "SmolLM3": 0.26210020921190313
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.14111294264201768,
+      "lo": 0.05777553854622099,
+      "hi": 0.22718420423238192,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.16783409497941937,
+      "lo": 0.0997686718882101,
+      "hi": 0.2333133173200922,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.13608342458763167,
+      "lo": 0.053473042750144584,
+      "hi": 0.22140530798422497,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.158506487030028,
+      "lo": 0.07890020821128688,
+      "hi": 0.23192839366838583,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.1138122466757312,
+      "lo": 0.05377390272543538,
+      "hi": 0.16754459004741704,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.158506487030028,
+     "lo": 0.07890020821128688,
+     "hi": 0.23192839366838583,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.14346983918296558,
+     "lo": 0.07546003978622973,
+     "hi": 0.21229444716920806,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|a|deu|L16": {
+    "point": 0.060898890810265005,
+    "lo": -0.032533579367218964,
+    "hi": 0.13867312617685218,
+    "t_lo": -0.04754154139923239,
+    "t_hi": 0.1693393230197624,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.07935885602172377,
+     "Gemma-3": 0.09264429382738193,
+     "Llama-3": 0.07687891135403557,
+     "Qwen3": 0.14338361739575056,
+     "SmolLM3": -0.0877712245475668
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.08733618280143131,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.07935885602172377,
+     "Gemma-3": 0.09264429382738193,
+     "Llama-3": 0.07687891135403557,
+     "Qwen3": 0.14338361739575056,
+     "SmolLM3": -0.0877712245475668
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.056283899507400315,
+      "lo": -0.05084926944401468,
+      "hi": 0.14985433208012472,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.052962540055985774,
+      "lo": -0.0518504479127792,
+      "hi": 0.14572403209764753,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.05690388567432236,
+      "lo": -0.047985239960420784,
+      "hi": 0.1432944288922521,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.040277709163893616,
+      "lo": -0.057257800017184196,
+      "hi": 0.1251887426241011,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.09806641964972296,
+      "lo": 0.03876113365296794,
+      "hi": 0.15655519590997685,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.040277709163893616,
+     "lo": -0.057257800017184196,
+     "hi": 0.1251887426241011,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.060898890810265005,
+     "lo": -0.032533579367218964,
+     "hi": 0.13867312617685218,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|a|deu|L8": {
+    "point": 0.05208011135279182,
+    "lo": -0.02117281663502498,
+    "hi": 0.11409520045723244,
+    "t_lo": -0.04657614961587758,
+    "t_hi": 0.15073637232146123,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.06337055106027778,
+     "Gemma-3": 0.044030952273887536,
+     "Llama-3": 0.12456642734688872,
+     "Qwen3": 0.10624692572516459,
+     "SmolLM3": -0.0778142996422595
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.07945616839500938,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.06337055106027778,
+     "Gemma-3": 0.044030952273887536,
+     "Llama-3": 0.12456642734688872,
+     "Qwen3": 0.10624692572516459,
+     "SmolLM3": -0.0778142996422595
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.049257501425920336,
+      "lo": -0.0388849005529984,
+      "hi": 0.12214049006656715,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.0540924011225179,
+      "lo": -0.03432672907467959,
+      "hi": 0.12362887501110999,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.0339585323542676,
+      "lo": -0.04484011694840078,
+      "hi": 0.09787910665665589,
+      "share_positive": 0.8,
+      "verdict": "спростовано"
+     },
+     "Qwen3": {
+      "point": 0.038538407759698634,
+      "lo": -0.044294293748737945,
+      "hi": 0.11432337625597407,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.08455371410155466,
+      "lo": 0.03678521198209534,
+      "hi": 0.12667524102497466,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.038538407759698634,
+     "lo": -0.044294293748737945,
+     "hi": 0.11432337625597407,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.05208011135279182,
+     "lo": -0.02117281663502498,
+     "hi": 0.11409520045723244,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|a|deu|L4": {
+    "point": 0.14829708739919586,
+    "lo": 0.0751514770136068,
+    "hi": 0.24719583895888286,
+    "t_lo": 0.008963660785025862,
+    "t_hi": 0.28763051401336587,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.0991792532167386,
+     "Gemma-3": 0.08909876851654275,
+     "Llama-3": 0.15913922470662056,
+     "Qwen3": 0.33772060519778924,
+     "SmolLM3": 0.05634758535828821
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.11221690442560961,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.0991792532167386,
+     "Gemma-3": 0.08909876851654275,
+     "Llama-3": 0.15913922470662056,
+     "Qwen3": 0.33772060519778924,
+     "SmolLM3": 0.05634758535828821
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.1605765459448102,
+      "lo": 0.0694426894442184,
+      "hi": 0.2809825208457442,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.16309666711985915,
+      "lo": 0.07343213467605275,
+      "hi": 0.2823744674025239,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.1455865530723397,
+      "lo": 0.06418610993007193,
+      "hi": 0.2750049226895799,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.10094120794954753,
+      "lo": 0.06405761044302614,
+      "hi": 0.14223071299603693,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.17128446290942279,
+      "lo": 0.09015500914601114,
+      "hi": 0.2828315337686855,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.10094120794954753,
+     "lo": 0.06405761044302614,
+     "hi": 0.14223071299603693,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.14829708739919586,
+     "lo": 0.0751514770136068,
+     "hi": 0.24719583895888286,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|ukr|L16": {
+    "point": 0.184785223605399,
+    "lo": 0.04825197963296135,
+    "hi": 0.333425346147481,
+    "t_lo": -0.03175108410349581,
+    "t_hi": 0.4013215313142938,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.11885463561315479,
+     "Gemma-3": -0.025423588069272363,
+     "Llama-3": 0.1586197870146755,
+     "Qwen3": 0.22030686738002014,
+     "SmolLM3": 0.451568416088417
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.17439486516132421,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.11885463561315479,
+     "Gemma-3": -0.025423588069272363,
+     "Llama-3": 0.1586197870146755,
+     "Qwen3": 0.22030686738002014,
+     "SmolLM3": 0.451568416088417
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.20126787060346008,
+      "lo": 0.0316268609637241,
+      "hi": 0.3773859356200164,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.23733742652406686,
+      "lo": 0.11730339824355367,
+      "hi": 0.38574094476889687,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.1913265827530799,
+      "lo": 0.026219593379138213,
+      "hi": 0.3701284724860553,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.17590481266174374,
+      "lo": 0.018647809031891924,
+      "hi": 0.36302363774596746,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.11808942548464452,
+      "lo": 0.013183239059574872,
+      "hi": 0.21995783117826875,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.17590481266174374,
+     "lo": 0.018647809031891924,
+     "hi": 0.36302363774596746,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.184785223605399,
+     "lo": 0.04825197963296135,
+     "hi": 0.333425346147481,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|ukr|L8": {
+    "point": 0.16862673324913632,
+    "lo": 0.018592734155923774,
+    "hi": 0.334237105552656,
+    "t_lo": -0.08182988555320062,
+    "t_hi": 0.4190833520514733,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.1408900245725051,
+     "Gemma-3": -0.05079928786043553,
+     "Llama-3": 0.25405803487755474,
+     "Qwen3": 0.03332169122440165,
+     "SmolLM3": 0.4656632034316557
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.2017137390350012,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.1408900245725051,
+     "Gemma-3": -0.05079928786043553,
+     "Llama-3": 0.25405803487755474,
+     "Qwen3": 0.03332169122440165,
+     "SmolLM3": 0.4656632034316557
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.17556091041829414,
+      "lo": -0.012895409185586711,
+      "hi": 0.3838490374479791,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.2234832385265293,
+      "lo": 0.0743228755215518,
+      "hi": 0.3935542235541445,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.14726890784203173,
+      "lo": -0.019016577017213498,
+      "hi": 0.3589835456010534,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.20245299375532,
+      "lo": 0.016828762383560635,
+      "hi": 0.3891969921209238,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.09436761570350649,
+      "lo": -0.019021574315005365,
+      "hi": 0.2190721079469288,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.20245299375532,
+     "lo": 0.016828762383560635,
+     "hi": 0.3891969921209238,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.16862673324913632,
+     "lo": 0.018592734155923774,
+     "hi": 0.334237105552656,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|ukr|L4": {
+    "point": 0.12390436450855632,
+    "lo": 0.04670398702706282,
+    "hi": 0.20017877194510444,
+    "t_lo": 0.009878097000227334,
+    "t_hi": 0.2379306320168853,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.15578060705911012,
+     "Gemma-3": 0.017417635277305887,
+     "Llama-3": 0.14226418903132165,
+     "Qwen3": 0.0533890759160518,
+     "SmolLM3": 0.2506703152589922
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.0918349248556401,
+    "verdict": "підтверджено",
+    "verdict_t": "підтверджено",
+    "family_points": {
+     "EuroLLM": 0.15578060705911012,
+     "Gemma-3": 0.017417635277305887,
+     "Llama-3": 0.14226418903132165,
+     "Qwen3": 0.0533890759160518,
+     "SmolLM3": 0.2506703152589922
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.11593530387091788,
+      "lo": 0.025914772971790234,
+      "hi": 0.21000010707862918,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.15052604681636894,
+      "lo": 0.06929159371180553,
+      "hi": 0.22247523188634372,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.119314408377865,
+      "lo": 0.024282111094096625,
+      "hi": 0.21379977024851388,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.14153318665668246,
+      "lo": 0.05505314168535037,
+      "hi": 0.22215828608687513,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.09221287682094736,
+      "lo": 0.023069262058558374,
+      "hi": 0.15292071413576525,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.14153318665668246,
+     "lo": 0.05505314168535037,
+     "hi": 0.22215828608687513,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.12390436450855632,
+     "lo": 0.04670398702706282,
+     "hi": 0.20017877194510444,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|deu|L16": {
+    "point": 0.047303742856024567,
+    "lo": -0.047030173833090716,
+    "hi": 0.12411406832568356,
+    "t_lo": -0.053159624306967745,
+    "t_hi": 0.14776711001901688,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.08909460328639351,
+     "Gemma-3": 0.08297136277065942,
+     "Llama-3": 0.04644638517203603,
+     "Qwen3": 0.1095851895573201,
+     "SmolLM3": -0.09157882650628624
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.08091158270601174,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.08909460328639351,
+     "Gemma-3": 0.08297136277065942,
+     "Llama-3": 0.04644638517203603,
+     "Qwen3": 0.1095851895573201,
+     "SmolLM3": -0.09157882650628624
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.03685602774843233,
+      "lo": -0.067701069093712,
+      "hi": 0.12739309898808138,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.038386837877365854,
+      "lo": -0.0667585147436236,
+      "hi": 0.12870498154489862,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.0475180822770217,
+      "lo": -0.056797689047231883,
+      "hi": 0.12986309908571012,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.03173338118070068,
+      "lo": -0.07027363763079245,
+      "hi": 0.1193285558203888,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.08202438519660227,
+      "lo": 0.017116486886515923,
+      "hi": 0.14108557794809037,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.03173338118070068,
+     "lo": -0.07027363763079245,
+     "hi": 0.1193285558203888,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.047303742856024567,
+     "lo": -0.047030173833090716,
+     "hi": 0.12411406832568356,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|deu|L8": {
+    "point": 0.04395726124826691,
+    "lo": -0.02281573271583619,
+    "hi": 0.10162045643250779,
+    "t_lo": -0.04563887815892894,
+    "t_hi": 0.13355340065546276,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.061859237414808366,
+     "Gemma-3": 0.035123852075805484,
+     "Llama-3": 0.11757030685164294,
+     "Qwen3": 0.07874903270209499,
+     "SmolLM3": -0.07351612280301723
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.07215929197379255,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.061859237414808366,
+     "Gemma-3": 0.035123852075805484,
+     "Llama-3": 0.11757030685164294,
+     "Qwen3": 0.07874903270209499,
+     "SmolLM3": -0.07351612280301723
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.039481767206631546,
+      "lo": -0.040340388569663,
+      "hi": 0.10745889490421237,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.04616561354138227,
+      "lo": -0.03465353250037326,
+      "hi": 0.11018251679371592,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.025553999847422904,
+      "lo": -0.04434679130574414,
+      "hi": 0.08131384057146523,
+      "share_positive": 0.8,
+      "verdict": "спростовано"
+     },
+     "Qwen3": {
+      "point": 0.03525931838480989,
+      "lo": -0.04346117244617134,
+      "hi": 0.10611702381258341,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.07332560726108794,
+      "lo": 0.028947094220179378,
+      "hi": 0.11472830406632356,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.03525931838480989,
+     "lo": -0.04346117244617134,
+     "hi": 0.10611702381258341,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.04395726124826691,
+     "lo": -0.02281573271583619,
+     "hi": 0.10162045643250779,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "flores|b|deu|L4": {
+    "point": 0.13135425553287305,
+    "lo": 0.05747507564587975,
+    "hi": 0.22796532645868667,
+    "t_lo": -0.004740768268754886,
+    "t_hi": 0.267449279334501,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.09149432319709705,
+     "Gemma-3": 0.07378174751624433,
+     "Llama-3": 0.139288315132176,
+     "Qwen3": 0.315897888281198,
+     "SmolLM3": 0.036309003537649875
+    },
+    "share_positive": 1.0,
+    "share_families_positive": 1.0,
+    "sd_between_families": 0.10960874680157467,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.09149432319709705,
+     "Gemma-3": 0.07378174751624433,
+     "Llama-3": 0.139288315132176,
+     "Qwen3": 0.315897888281198,
+     "SmolLM3": 0.036309003537649875
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.14131923861681706,
+      "lo": 0.0497369601021163,
+      "hi": 0.25901907412607905,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.14574738253703023,
+      "lo": 0.05519309742436284,
+      "hi": 0.26138510406985344,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.12937074063304732,
+      "lo": 0.044120879754673,
+      "hi": 0.25439993138060435,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.08521834734579181,
+      "lo": 0.04367697015942912,
+      "hi": 0.12622050300698298,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.15511556853167885,
+      "lo": 0.07537571698433616,
+      "hi": 0.2612160386731868,
+      "share_positive": 1.0,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.08521834734579181,
+     "lo": 0.04367697015942912,
+     "hi": 0.12622050300698298,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.13135425553287305,
+     "lo": 0.05747507564587975,
+     "hi": 0.22796532645868667,
+     "share_positive": 1.0,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|a|ukr|L16": {
+    "point": 0.19636480607789747,
+    "lo": 0.02272684250097593,
+    "hi": 0.3798873354831783,
+    "t_lo": -0.07390343247955672,
+    "t_hi": 0.46663304463535166,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.05568787674805353,
+     "Gemma-3": -0.05080821545899861,
+     "Llama-3": 0.2789913358889331,
+     "Qwen3": 0.18280179016231024,
+     "SmolLM3": 0.5151512430491891
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.21766969945742592,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.05568787674805353,
+     "Gemma-3": -0.05080821545899861,
+     "Llama-3": 0.2789913358889331,
+     "Qwen3": 0.18280179016231024,
+     "SmolLM3": 0.5151512430491891
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.23153403841035847,
+      "lo": 0.027353874671488823,
+      "hi": 0.4369937539028016,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2581580614621215,
+      "lo": 0.0945299133805131,
+      "hi": 0.4398278582877679,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.17570817362513858,
+      "lo": -0.015942372493974215,
+      "hi": 0.40486311532400254,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.1997555600567943,
+      "lo": -0.009049254583722176,
+      "hi": 0.42226746153896105,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.11666819683507457,
+      "lo": -0.018460699199154183,
+      "hi": 0.2613221140528308,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.1997555600567943,
+     "lo": -0.009049254583722176,
+     "hi": 0.42226746153896105,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.19636480607789747,
+     "lo": 0.02272684250097593,
+     "hi": 0.3798873354831783,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|a|ukr|L8": {
+    "point": 0.17147357994393744,
+    "lo": 0.022064213579016542,
+    "hi": 0.34773647002659736,
+    "t_lo": -0.08726102494487017,
+    "t_hi": 0.43020818483274503,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.03995112115276811,
+     "Gemma-3": -0.017993049909860392,
+     "Llama-3": 0.26916412848093785,
+     "Qwen3": 0.07573464546382569,
+     "SmolLM3": 0.49051105453201593
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.2083806961039199,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.03995112115276811,
+     "Gemma-3": -0.017993049909860392,
+     "Llama-3": 0.26916412848093785,
+     "Qwen3": 0.07573464546382569,
+     "SmolLM3": 0.49051105453201593
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.20435419464172977,
+      "lo": 0.023064784357318076,
+      "hi": 0.4072146439816194,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.2188402374073869,
+      "lo": 0.05551116463836362,
+      "hi": 0.4095096062830007,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.14705094280968734,
+      "lo": -0.005973362061973064,
+      "hi": 0.37648319991762064,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.19540831356396537,
+      "lo": 0.0064181810327232835,
+      "hi": 0.40009351556134787,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.09171421129691781,
+      "lo": -0.006527557498663953,
+      "hi": 0.2138949276974631,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.19540831356396537,
+     "lo": 0.0064181810327232835,
+     "hi": 0.40009351556134787,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.17147357994393744,
+     "lo": 0.022064213579016542,
+     "hi": 0.34773647002659736,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|a|deu|L16": {
+    "point": 0.08075327462488442,
+    "lo": -0.007091223542541407,
+    "hi": 0.169267218093452,
+    "t_lo": -0.03608860424427879,
+    "t_hi": 0.19759515349404763,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.07157520407441176,
+     "Gemma-3": 0.10267268973737131,
+     "Llama-3": 0.18134085478076845,
+     "Qwen3": 0.11978859125662478,
+     "SmolLM3": -0.0716109667247542
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.0941025730335129,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.07157520407441176,
+     "Gemma-3": 0.10267268973737131,
+     "Llama-3": 0.18134085478076845,
+     "Qwen3": 0.11978859125662478,
+     "SmolLM3": -0.0716109667247542
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.08304779226250258,
+      "lo": -0.02461367176623488,
+      "hi": 0.18766849206164302,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.0752734208467627,
+      "lo": -0.02885034094544202,
+      "hi": 0.1807685453492647,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.05560637958591341,
+      "lo": -0.03429218172364031,
+      "hi": 0.1459027819022939,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.07099444546694933,
+      "lo": -0.029289600274092036,
+      "hi": 0.17148847538752282,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.11884433496229407,
+      "lo": 0.052918814733106403,
+      "hi": 0.1916113446374338,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.07099444546694933,
+     "lo": -0.029289600274092036,
+     "hi": 0.17148847538752282,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.08075327462488442,
+     "lo": -0.007091223542541407,
+     "hi": 0.169267218093452,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|a|deu|L8": {
+    "point": 0.07827449996715403,
+    "lo": -0.0011621277065323949,
+    "hi": 0.1514728493270908,
+    "t_lo": -0.03276649022319772,
+    "t_hi": 0.1893154901575058,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.04368282661551426,
+     "Gemma-3": 0.12004548399307069,
+     "Llama-3": 0.17981900784215288,
+     "Qwen3": 0.10400076158095395,
+     "SmolLM3": -0.056175580195921615
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.08943063044032337,
+    "verdict": "невизначено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.04368282661551426,
+     "Gemma-3": 0.12004548399307069,
+     "Llama-3": 0.17981900784215288,
+     "Qwen3": 0.10400076158095395,
+     "SmolLM3": -0.056175580195921615
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.08692241830506398,
+      "lo": -0.011535732155024632,
+      "hi": 0.17149751485689654,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.06783175396067487,
+      "lo": -0.022475459295834704,
+      "hi": 0.15521600392738216,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.05288837299840432,
+      "lo": -0.025134421363425318,
+      "hi": 0.12014069601888033,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.07184293456370405,
+      "lo": -0.021999695145722673,
+      "hi": 0.1639300809704038,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.11188702000792294,
+      "lo": 0.059264600300918464,
+      "hi": 0.17246090873140268,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.07184293456370405,
+     "lo": -0.021999695145722673,
+     "hi": 0.1639300809704038,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.07827449996715403,
+     "lo": -0.0011621277065323949,
+     "hi": 0.1514728493270908,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|b|ukr|L16": {
+    "point": 0.2405831681054278,
+    "lo": 0.06122279730994094,
+    "hi": 0.43142238957473766,
+    "t_lo": -0.0384471424149711,
+    "t_hi": 0.5196134786258266,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.1098229896439209,
+     "Gemma-3": -0.019607174384469683,
+     "Llama-3": 0.30101061420641617,
+     "Qwen3": 0.23418138747824102,
+     "SmolLM3": 0.5775080235830305
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.22472653151796812,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.1098229896439209,
+     "Gemma-3": -0.019607174384469683,
+     "Llama-3": 0.30101061420641617,
+     "Qwen3": 0.23418138747824102,
+     "SmolLM3": 0.5775080235830305
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.2732732127208045,
+      "lo": 0.0616093742570283,
+      "hi": 0.48860376504861786,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.30563075372790216,
+      "lo": 0.14275598164060588,
+      "hi": 0.49255873608030265,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.2254763065801807,
+      "lo": 0.022068758220146135,
+      "hi": 0.46438274802109797,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.24218361326222448,
+      "lo": 0.02610112084230686,
+      "hi": 0.47675498140678924,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.1563519542360271,
+      "lo": 0.015755900002044253,
+      "hi": 0.29634942656659535,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.24218361326222448,
+     "lo": 0.02610112084230686,
+     "hi": 0.47675498140678924,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.2405831681054278,
+     "lo": 0.06122279730994094,
+     "hi": 0.43142238957473766,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|b|ukr|L8": {
+    "point": 0.19302383061711206,
+    "lo": 0.030163741780765075,
+    "hi": 0.3874191028380956,
+    "t_lo": -0.08952711618588075,
+    "t_hi": 0.4755747774201049,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.07957019541455512,
+     "Gemma-3": -0.00614479398376977,
+     "Llama-3": 0.3055253282627093,
+     "Qwen3": 0.04618622463967226,
+     "SmolLM3": 0.5399821987523934
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.22756199544677239,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.07957019541455512,
+     "Gemma-3": -0.00614479398376977,
+     "Llama-3": 0.3055253282627093,
+     "Qwen3": 0.04618622463967226,
+     "SmolLM3": 0.5399821987523934
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.2213872394177513,
+      "lo": 0.014684756217344927,
+      "hi": 0.44951398349257016,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.24281598676733251,
+      "lo": 0.057896305519452566,
+      "hi": 0.45340012026553006,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Llama-3": {
+      "point": 0.16489845620571275,
+      "lo": 0.000573282479393246,
+      "hi": 0.41322528152982996,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Qwen3": {
+      "point": 0.229733232111472,
+      "lo": 0.028951753220371985,
+      "hi": 0.4468417419337185,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "SmolLM3": {
+      "point": 0.10628423858329172,
+      "lo": -0.0008154890673815633,
+      "hi": 0.24328685100439262,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.229733232111472,
+     "lo": 0.028951753220371985,
+     "hi": 0.4468417419337185,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "without_adapted": {
+     "point": 0.19302383061711206,
+     "lo": 0.030163741780765075,
+     "hi": 0.3874191028380956,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|b|deu|L16": {
+    "point": 0.09483781225075996,
+    "lo": 0.01147464244906908,
+    "hi": 0.1804623388390436,
+    "t_lo": -0.01518609542660719,
+    "t_hi": 0.20486171992812713,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.08282220469192225,
+     "Gemma-3": 0.12522318101168128,
+     "Llama-3": 0.18717734271672448,
+     "Qwen3": 0.1280423997328679,
+     "SmolLM3": -0.04907606689939614
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.08861148851633553,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.08282220469192225,
+     "Gemma-3": 0.12522318101168128,
+     "Llama-3": 0.18717734271672448,
+     "Qwen3": 0.1280423997328679,
+     "SmolLM3": -0.04907606689939614
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.09784171414046938,
+      "lo": -0.004460996436416852,
+      "hi": 0.2012177698791355,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Gemma-3": {
+      "point": 0.08724147006052962,
+      "lo": -0.008589267112392048,
+      "hi": 0.19011880400424408,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.07175292963426882,
+      "lo": -0.01282533587479865,
+      "hi": 0.15952929281810926,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.08653666538023297,
+      "lo": -0.007306921240980423,
+      "hi": 0.18341325983109946,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.13081628203829898,
+      "lo": 0.06647284091034399,
+      "hi": 0.20416984028623145,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.08653666538023297,
+     "lo": -0.007306921240980423,
+     "hi": 0.18341325983109946,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.09483781225075996,
+     "lo": 0.01147464244906908,
+     "hi": 0.1804623388390436,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   },
+   "ntrex|b|deu|L8": {
+    "point": 0.08901377633781156,
+    "lo": 0.013280884015911066,
+    "hi": 0.16036985684811242,
+    "t_lo": -0.016955247314386315,
+    "t_hi": 0.19498279999000945,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.05136169987684225,
+     "Gemma-3": 0.1328032599650948,
+     "Llama-3": 0.19555413943396083,
+     "Qwen3": 0.09632000701790044,
+     "SmolLM3": -0.030970224604740526
+    },
+    "share_positive": 0.8,
+    "share_families_positive": 0.8,
+    "sd_between_families": 0.08534575003443218,
+    "verdict": "підтверджено",
+    "verdict_t": "невизначено",
+    "family_points": {
+     "EuroLLM": 0.05136169987684225,
+     "Gemma-3": 0.1328032599650948,
+     "Llama-3": 0.19555413943396083,
+     "Qwen3": 0.09632000701790044,
+     "SmolLM3": -0.030970224604740526
+    },
+    "F": 5,
+    "fams": [
+     "EuroLLM",
+     "Gemma-3",
+     "Llama-3",
+     "Qwen3",
+     "SmolLM3"
+    ],
+    "leave_one_family_out": {
+     "EuroLLM": {
+      "point": 0.09842679545305388,
+      "lo": 0.005348337292906391,
+      "hi": 0.18226863218549824,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     },
+     "Gemma-3": {
+      "point": 0.07806640543099075,
+      "lo": -0.007139823843666106,
+      "hi": 0.16536058518413507,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Llama-3": {
+      "point": 0.06237868556377424,
+      "lo": -0.010433098120854526,
+      "hi": 0.12553450864522825,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "Qwen3": {
+      "point": 0.08718721866778933,
+      "lo": -0.004937926062870234,
+      "hi": 0.1776161491432391,
+      "share_positive": 0.8,
+      "verdict": "невизначено"
+     },
+     "SmolLM3": {
+      "point": 0.11900977657344958,
+      "lo": 0.06215485914314993,
+      "hi": 0.18238480513356503,
+      "share_positive": 0.8,
+      "verdict": "підтверджено"
+     }
+    },
+    "without_qwen3": {
+     "point": 0.08718721866778933,
+     "lo": -0.004937926062870234,
+     "hi": 0.1776161491432391,
+     "share_positive": 0.8,
+     "verdict": "невизначено"
+    },
+    "without_adapted": {
+     "point": 0.08901377633781156,
+     "lo": 0.013280884015911066,
+     "hi": 0.16036985684811242,
+     "share_positive": 0.8,
+     "verdict": "підтверджено"
+    },
+    "models": [
+     "eurollm-1.7b",
+     "gemma-3-4b-pt",
+     "llama-3.2-3b",
+     "qwen3-1.7b",
+     "smollm3-3b"
+    ],
+    "interim": true,
+    "missing_models_note": "only 5 of closed pool of 14 models present; interim"
+   }
+  },
+  "B2": {
+   "flores|a|ukr": {
+    "point": -0.037949886371155456,
+    "lo": -0.11694878067822545,
+    "hi": 0.04303825743693241,
+    "t_lo": -0.14288642962996914,
+    "t_hi": 0.06698665688765823,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.005457027195105102,
+     "Gemma-3": -0.03663895420418006,
+     "Llama-3": 0.0741793581632555,
+     "Qwen3": -0.15724084318593867,
+     "SmolLM3": -0.06459196543380896
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.1727239321090355,
+    "delta8": 0.18176423145704926,
+    "delta16": 0.2197141178282047,
+    "L4_minus_L16": {
+     "point": -0.07624427864523914,
+     "lo": -0.18741542478210724,
+     "hi": 0.027703930146332573,
+     "relative_to_delta16": -0.347015837666175
+    }
+   },
+   "flores|a|deu": {
+    "point": -0.008818779457473183,
+    "lo": -0.06366201151331698,
+    "hi": 0.05181933812025172,
+    "t_lo": -0.0568368639549027,
+    "t_hi": 0.039199305039956334,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.015988304961445987,
+     "Gemma-3": -0.048613341553494394,
+     "Llama-3": 0.04768751599285315,
+     "Qwen3": -0.037136691670585975,
+     "SmolLM3": 0.009956924905307307
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.14481018192841544,
+    "delta8": 0.05208011135279182,
+    "delta16": 0.060898890810265005,
+    "L4_minus_L16": {
+     "point": 0.08739819658893086,
+     "lo": 0.007224557592012069,
+     "hi": 0.1740966126560162,
+     "relative_to_delta16": 1.435136098968147
+    }
+   },
+   "flores|b|ukr": {
+    "point": -0.016158490356262684,
+    "lo": -0.11272072147304958,
+    "hi": 0.07216283943174427,
+    "t_lo": -0.14652307847712506,
+    "t_hi": 0.1142060977645997,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": 0.02203538895935031,
+     "Gemma-3": -0.025375699791163164,
+     "Llama-3": 0.09543824786287924,
+     "Qwen3": -0.1869851761556185,
+     "SmolLM3": 0.014094787343238657
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.08744471035610756,
+    "delta8": 0.16862673324913632,
+    "delta16": 0.184785223605399,
+    "L4_minus_L16": {
+     "point": -0.06088085909684268,
+     "lo": -0.16717597009669824,
+     "hi": 0.038719535877342504,
+     "relative_to_delta16": -0.329468222128254
+    }
+   },
+   "flores|b|deu": {
+    "point": -0.003346481607757655,
+    "lo": -0.06347941112513018,
+    "hi": 0.06512884985871338,
+    "t_lo": -0.06325144327561881,
+    "t_hi": 0.0565584800601035,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.02723536587158515,
+     "Gemma-3": -0.047847510694853934,
+     "Llama-3": 0.0711239216796069,
+     "Qwen3": -0.030836156855225116,
+     "SmolLM3": 0.018062703703269012
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.07074454167280443,
+    "delta8": 0.04395726124826691,
+    "delta16": 0.047303742856024567,
+    "L4_minus_L16": {
+     "point": 0.08405051267684849,
+     "lo": -0.004006341016228674,
+     "hi": 0.17967148357431023,
+     "relative_to_delta16": 1.7768258408783373
+    }
+   },
+   "ntrex|a|ukr": {
+    "point": -0.024891226133960026,
+    "lo": -0.09377137453461648,
+    "hi": 0.02613794174320141,
+    "t_lo": -0.08818371189321647,
+    "t_hi": 0.03840125962529642,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.015736755595285423,
+     "Gemma-3": 0.032815165549138214,
+     "Llama-3": -0.009827207407995253,
+     "Qwen3": -0.10706714469848455,
+     "SmolLM3": -0.0246401885171732
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.1267601187357664,
+    "delta8": 0.17147357994393744,
+    "delta16": 0.19636480607789747
+   },
+   "ntrex|a|deu": {
+    "point": -0.002478774657730387,
+    "lo": -0.05523239953169758,
+    "hi": 0.04541303008184767,
+    "t_lo": -0.026832881822520256,
+    "t_hi": 0.021875332507059482,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.0278923774588975,
+     "Gemma-3": 0.017372794255699375,
+     "Llama-3": -0.0015218469386155675,
+     "Qwen3": -0.015787829675670828,
+     "SmolLM3": 0.015435386528832584
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.030695654996590608,
+    "delta8": 0.07827449996715403,
+    "delta16": 0.08075327462488442
+   },
+   "ntrex|b|ukr": {
+    "point": -0.04755933748831573,
+    "lo": -0.1415987530127291,
+    "hi": 0.019956980917787255,
+    "t_lo": -0.1487319130259018,
+    "t_hi": 0.053613238049270345,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.030252794229365776,
+     "Gemma-3": 0.013462380400699914,
+     "Llama-3": 0.004514714056293112,
+     "Qwen3": -0.18799516283856876,
+     "SmolLM3": -0.037525824830637156
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.19768356141803897,
+    "delta8": 0.19302383061711206,
+    "delta16": 0.2405831681054278
+   },
+   "ntrex|b|deu": {
+    "point": -0.005824035912948403,
+    "lo": -0.06020251650943213,
+    "hi": 0.04382276511802292,
+    "t_lo": -0.03548039678774845,
+    "t_hi": 0.023832324961851645,
+    "families": 5,
+    "by_family": {
+     "EuroLLM": -0.031460504815080004,
+     "Gemma-3": 0.007580078953413505,
+     "Llama-3": 0.008376796717236346,
+     "Qwen3": -0.03172239271496746,
+     "SmolLM3": 0.018105842294655616
+    },
+    "verdict": "підтверджено (допуск більший за сам ефект)",
+    "relative_to_delta16": -0.06141048359012239,
+    "delta8": 0.08901377633781156,
+    "delta16": 0.09483781225075996
+   }
+  },
+  "B3": {
+   "models": {
+    "eurollm-1.7b": {
+     "L_star": 17,
+     "delta_flores_rot0": 0.12704968306749986,
+     "before_a": {
+      "point": 1.0874175303976992,
+      "lo": 0.9896420550907481,
+      "hi": 1.1897935238543387
+     },
+     "after_a": {
+      "point": 0.9544801205869778,
+      "lo": 0.8642942257298385,
+      "hi": 1.0442495885925756
+     },
+     "before_b": {
+      "point": 1.1867526023700157,
+      "lo": 1.0836479937887922,
+      "hi": 1.3037743674343896
+     },
+     "after_b": {
+      "point": 1.0289124862685668,
+      "lo": 0.9361328361464802,
+      "hi": 1.1187539390832713
+     }
+    },
+    "gemma-3-4b-pt": {
+     "L_star": 16,
+     "delta_flores_rot0": 0.0027547462731059014,
+     "before_a": {
+      "point": 0.9186771004509655,
+      "lo": 0.8143340993994085,
+      "hi": 1.0356847019129782
+     },
+     "after_a": {
+      "point": 0.9186771004509655,
+      "lo": 0.8143340993994085,
+      "hi": 1.0356847019129782
+     },
+     "before_b": {
+      "point": 0.968278576900487,
+      "lo": 0.8360397654831175,
+      "hi": 1.1193282145831451
+     },
+     "after_b": {
+      "point": 0.968278576900487,
+      "lo": 0.8360397654831175,
+      "hi": 1.1193282145831451
+     }
+    },
+    "llama-3.2-3b": {
+     "L_star": 19,
+     "delta_flores_rot0": 0.21446069352457986,
+     "before_a": {
+      "point": 1.5116027371193934,
+      "lo": 1.2933243297746604,
+      "hi": 1.7788878706456146
+     },
+     "after_a": {
+      "point": 1.0113461079940629,
+      "lo": 0.8870949587785302,
+      "hi": 1.1634123031001096
+     },
+     "before_b": {
+      "point": 1.6038259205432088,
+      "lo": 1.3475342010282294,
+      "hi": 1.9157780284593833
+     },
+     "after_b": {
+      "point": 1.0324237338368163,
+      "lo": 0.8906919159206492,
+      "hi": 1.206641004891078
+     }
+    },
+    "qwen3-1.7b": {
+     "L_star": 19,
+     "delta_flores_rot0": 0.2414205452637832,
+     "before_a": {
+      "point": 1.4493511506179315,
+      "lo": 1.1615975351879366,
+      "hi": 1.7963223406389033
+     },
+     "after_a": {
+      "point": 0.8683660944447789,
+      "lo": 0.677427668871865,
+      "hi": 1.0915530047627258
+     },
+     "before_b": {
+      "point": 1.5857895207967851,
+      "lo": 1.2286039160727433,
+      "hi": 2.045598155157245
+     },
+     "after_b": {
+      "point": 0.96881017468752,
+      "lo": 0.7352245921192145,
+      "hi": 1.2531430870032911
+     }
+    },
+    "smollm3-3b": {
+     "L_star": 23,
+     "delta_flores_rot0": 0.5128849210120547,
+     "before_a": {
+      "point": 2.2356901444714974,
+      "lo": 1.9909997075173014,
+      "hi": 2.543545159200935
+     },
+     "after_a": {
+      "point": 0.9869502605624307,
+      "lo": 0.8771163231734805,
+      "hi": 1.1082748136908611
+     },
+     "before_b": {
+      "point": 2.4919879442005,
+      "lo": 2.1474127205226465,
+      "hi": 2.9211154448588164
+     },
+     "after_b": {
+      "point": 1.0884856722875305,
+      "lo": 0.9367973898825809,
+      "hi": 1.274144459300307
+     }
+    }
+   },
+   "a": {
+    "share_inside": 1.0,
+    "inside": 5,
+    "of": 5,
+    "inside_before": 2,
+    "nontrivial_inside": 3,
+    "nontrivial_of": 3,
+    "mean_abs_ln_before": 0.3514925344192904,
+    "mean_abs_ln_after": 0.05939375712854409,
+    "verdict": "підтверджено",
+    "verdict_nontrivial": "підтверджено"
+   },
+   "b": {
+    "share_inside": 1.0,
+    "inside": 5,
+    "of": 5,
+    "inside_before": 2,
+    "nontrivial_inside": 3,
+    "nontrivial_of": 3,
+    "mean_abs_ln_before": 0.4100022520735842,
+    "mean_abs_ln_after": 0.04182421075224002,
+    "verdict": "підтверджено",
+    "verdict_nontrivial": "підтверджено"
+   }
+  }
+ },
+ "comparison_with_bits_outputs": {
+  "note": "compared with committed outputs pool.csv / delta.csv / verdicts.json / data/*/lstar.json; code not read",
+  "B1_pool": {
+   "n_compared": 20,
+   "max_abs_d_point": 4.672537511557495e-05,
+   "max_abs_d_lo": 0.0037210601360463946,
+   "max_abs_d_hi": 0.004843892903914515,
+   "verdict_matches": 19,
+   "rows": [
+    {
+     "key": "flores|a|ukr|L16",
+     "our_point": 0.2197141178282047,
+     "their_point": 0.2197,
+     "d_point": 1.4117828204707195e-05,
+     "our_lo": 0.07617412705398757,
+     "their_lo": 0.0771,
+     "d_lo": -0.0009258729460124293,
+     "our_hi": 0.38082092959956465,
+     "their_hi": 0.3821,
+     "d_hi": -0.0012790704004353448,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|a|ukr|L8",
+     "our_point": 0.18176423145704926,
+     "their_point": 0.1818,
+     "d_point": -3.576854295073151e-05,
+     "our_lo": 0.0382210601360464,
+     "their_lo": 0.0345,
+     "d_lo": 0.0037210601360463946,
+     "our_hi": 0.3389561070960855,
+     "their_hi": 0.3438,
+     "d_hi": -0.004843892903914515,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|a|ukr|L4",
+     "our_point": 0.14346983918296558,
+     "their_point": 0.1435,
+     "d_point": -3.0160817034413645e-05,
+     "our_lo": 0.07546003978622973,
+     "their_lo": 0.0735,
+     "d_lo": 0.001960039786229731,
+     "our_hi": 0.21229444716920806,
+     "their_hi": 0.2139,
+     "d_hi": -0.0016055528307919453,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|a|deu|L16",
+     "our_point": 0.060898890810265005,
+     "their_point": 0.0609,
+     "d_point": -1.1091897349976843e-06,
+     "our_lo": -0.032533579367218964,
+     "their_lo": -0.0296,
+     "d_lo": -0.0029335793672189622,
+     "our_hi": 0.13867312617685218,
+     "their_hi": 0.1398,
+     "d_hi": -0.0011268738231478281,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "flores|a|deu|L8",
+     "our_point": 0.05208011135279182,
+     "their_point": 0.0521,
+     "d_point": -1.9888647208178567e-05,
+     "our_lo": -0.02117281663502498,
+     "their_lo": -0.0222,
+     "d_lo": 0.00102718336497502,
+     "our_hi": 0.11409520045723244,
+     "their_hi": 0.1121,
+     "d_hi": 0.001995200457232435,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "flores|a|deu|L4",
+     "our_point": 0.14829708739919586,
+     "their_point": 0.1483,
+     "d_point": -2.9126008041224782e-06,
+     "our_lo": 0.0751514770136068,
+     "their_lo": 0.0741,
+     "d_lo": 0.0010514770136068052,
+     "our_hi": 0.24719583895888286,
+     "their_hi": 0.2484,
+     "d_hi": -0.0012041610411171466,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|b|ukr|L16",
+     "our_point": 0.184785223605399,
+     "their_point": 0.1848,
+     "d_point": -1.4776394600984899e-05,
+     "our_lo": 0.04825197963296135,
+     "their_lo": 0.0494,
+     "d_lo": -0.001148020367038649,
+     "our_hi": 0.333425346147481,
+     "their_hi": 0.3331,
+     "d_hi": 0.000325346147480976,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|b|ukr|L8",
+     "our_point": 0.16862673324913632,
+     "their_point": 0.1686,
+     "d_point": 2.673324913632369e-05,
+     "our_lo": 0.018592734155923774,
+     "their_lo": 0.016,
+     "d_lo": 0.002592734155923773,
+     "our_hi": 0.334237105552656,
+     "their_hi": 0.3385,
+     "d_hi": -0.004262894447344012,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|b|ukr|L4",
+     "our_point": 0.12390436450855632,
+     "their_point": 0.1239,
+     "d_point": 4.36450855632875e-06,
+     "our_lo": 0.04670398702706282,
+     "their_lo": 0.046,
+     "d_lo": 0.0007039870270628204,
+     "our_hi": 0.20017877194510444,
+     "their_hi": 0.2007,
+     "d_hi": -0.000521228054895545,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "flores|b|deu|L16",
+     "our_point": 0.047303742856024567,
+     "their_point": 0.0473,
+     "d_point": 3.7428560245647557e-06,
+     "our_lo": -0.047030173833090716,
+     "their_lo": -0.0438,
+     "d_lo": -0.0032301738330907173,
+     "our_hi": 0.12411406832568356,
+     "their_hi": 0.1258,
+     "d_hi": -0.0016859316743164376,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "flores|b|deu|L8",
+     "our_point": 0.04395726124826691,
+     "their_point": 0.044,
+     "d_point": -4.2738751733086e-05,
+     "our_lo": -0.02281573271583619,
+     "their_lo": -0.0235,
+     "d_lo": 0.0006842672841638094,
+     "our_hi": 0.10162045643250779,
+     "their_hi": 0.0999,
+     "d_hi": 0.0017204564325077887,
+     "our_verdict": "невизначено",
+     "their_verdict": "спростовано"
+    },
+    {
+     "key": "flores|b|deu|L4",
+     "our_point": 0.13135425553287305,
+     "their_point": 0.1314,
+     "d_point": -4.5744467126934696e-05,
+     "our_lo": 0.05747507564587975,
+     "their_lo": 0.0564,
+     "d_lo": 0.0010750756458797542,
+     "our_hi": 0.22796532645868667,
+     "their_hi": 0.2288,
+     "d_hi": -0.0008346735413133355,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|a|ukr|L16",
+     "our_point": 0.19636480607789747,
+     "their_point": 0.1964,
+     "d_point": -3.5193922102522146e-05,
+     "our_lo": 0.02272684250097593,
+     "their_lo": 0.0234,
+     "d_lo": -0.0006731574990240692,
+     "our_hi": 0.3798873354831783,
+     "their_hi": 0.3831,
+     "d_hi": -0.0032126645168216728,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|a|ukr|L8",
+     "our_point": 0.17147357994393744,
+     "their_point": 0.1715,
+     "d_point": -2.6420056062570474e-05,
+     "our_lo": 0.022064213579016542,
+     "their_lo": 0.0203,
+     "d_lo": 0.0017642135790165436,
+     "our_hi": 0.34773647002659736,
+     "their_hi": 0.35,
+     "d_hi": -0.0022635299734026226,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|a|deu|L16",
+     "our_point": 0.08075327462488442,
+     "their_point": 0.0808,
+     "d_point": -4.672537511557495e-05,
+     "our_lo": -0.007091223542541407,
+     "their_lo": -0.008,
+     "d_lo": 0.0009087764574585927,
+     "our_hi": 0.169267218093452,
+     "their_hi": 0.1686,
+     "d_hi": 0.0006672180934519933,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "ntrex|a|deu|L8",
+     "our_point": 0.07827449996715403,
+     "their_point": 0.0783,
+     "d_point": -2.5500032845959808e-05,
+     "our_lo": -0.0011621277065323949,
+     "their_lo": -0.0024,
+     "d_lo": 0.001237872293467605,
+     "our_hi": 0.1514728493270908,
+     "their_hi": 0.1509,
+     "d_hi": 0.0005728493270907853,
+     "our_verdict": "невизначено",
+     "their_verdict": "невизначено"
+    },
+    {
+     "key": "ntrex|b|ukr|L16",
+     "our_point": 0.2405831681054278,
+     "their_point": 0.2406,
+     "d_point": -1.6831894572216788e-05,
+     "our_lo": 0.06122279730994094,
+     "their_lo": 0.0606,
+     "d_lo": 0.0006227973099409423,
+     "our_hi": 0.43142238957473766,
+     "their_hi": 0.4335,
+     "d_hi": -0.002077610425262333,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|ukr|L8",
+     "our_point": 0.19302383061711206,
+     "their_point": 0.193,
+     "d_point": 2.383061711205836e-05,
+     "our_lo": 0.030163741780765075,
+     "their_lo": 0.0274,
+     "d_lo": 0.0027637417807650742,
+     "our_hi": 0.3874191028380956,
+     "their_hi": 0.3868,
+     "d_hi": 0.0006191028380956309,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|deu|L16",
+     "our_point": 0.09483781225075996,
+     "their_point": 0.0948,
+     "d_point": 3.7812250759966526e-05,
+     "our_lo": 0.01147464244906908,
+     "their_lo": 0.011,
+     "d_lo": 0.00047464244906908135,
+     "our_hi": 0.1804623388390436,
+     "their_hi": 0.18,
+     "d_hi": 0.00046233883904361894,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    },
+    {
+     "key": "ntrex|b|deu|L8",
+     "our_point": 0.08901377633781156,
+     "their_point": 0.089,
+     "d_point": 1.377633781156351e-05,
+     "our_lo": 0.013280884015911066,
+     "their_lo": 0.0114,
+     "d_lo": 0.0018808840159110652,
+     "our_hi": 0.16036985684811242,
+     "their_hi": 0.1609,
+     "d_hi": -0.0005301431518875688,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено"
+    }
+   ]
+  },
+  "delta_points": {
+   "n_compared": 100,
+   "max_abs_delta": 4.968306749986162e-05,
+   "median_abs_delta": 2.1131069839093464e-05,
+   "rows": []
+  },
+  "lstar": {
+   "mismatches": {},
+   "n_models": 5
+  },
+  "verdicts_json": {
+   "B1": [
+    {
+     "corpus": "flores",
+     "variant": "a",
+     "our_point": 0.2197141178282047,
+     "their_point": 0.2197141178282047,
+     "our_lo": 0.07617412705398757,
+     "their_lo": 0.07710048351534812,
+     "our_hi": 0.38082092959956465,
+     "their_hi": 0.38206014774869657,
+     "our_t_lo": -0.014316767024061428,
+     "their_t_lo": -0.014283049852925778,
+     "our_t_hi": 0.45374500268047085,
+     "their_t_hi": 0.4537112855093352,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено",
+     "our_verdict_t": "невизначено",
+     "their_verdict_t": "невизначено"
+    },
+    {
+     "corpus": "flores",
+     "variant": "b",
+     "our_point": 0.184785223605399,
+     "their_point": 0.184785223605399,
+     "our_lo": 0.04825197963296135,
+     "their_lo": 0.0493729432192092,
+     "our_hi": 0.333425346147481,
+     "their_hi": 0.33311859878916367,
+     "our_t_lo": -0.03175108410349581,
+     "their_t_lo": -0.03171988740162157,
+     "our_t_hi": 0.4013215313142938,
+     "their_t_hi": 0.4012903346124196,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено",
+     "our_verdict_t": "невизначено",
+     "their_verdict_t": "невизначено"
+    },
+    {
+     "corpus": "ntrex",
+     "variant": "a",
+     "our_point": 0.19636480607789747,
+     "their_point": 0.19636480607789747,
+     "our_lo": 0.02272684250097593,
+     "their_lo": 0.023360255169286005,
+     "our_hi": 0.3798873354831783,
+     "their_hi": 0.3830959110390733,
+     "our_t_lo": -0.07390343247955672,
+     "their_t_lo": -0.07386449453998645,
+     "our_t_hi": 0.46663304463535166,
+     "their_t_hi": 0.4665941066957814,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено",
+     "our_verdict_t": "невизначено",
+     "their_verdict_t": "невизначено"
+    },
+    {
+     "corpus": "ntrex",
+     "variant": "b",
+     "our_point": 0.2405831681054278,
+     "their_point": 0.2405831681054278,
+     "our_lo": 0.06122279730994094,
+     "their_lo": 0.06060849818099576,
+     "our_hi": 0.43142238957473766,
+     "their_hi": 0.4335092662455558,
+     "our_t_lo": -0.0384471424149711,
+     "their_t_lo": -0.03840694211090534,
+     "our_t_hi": 0.5196134786258266,
+     "their_t_hi": 0.5195732783217609,
+     "our_verdict": "підтверджено",
+     "their_verdict": "підтверджено",
+     "our_verdict_t": "невизначено",
+     "their_verdict_t": "невизначено"
+    }
+   ],
+   "B2": [
+    {
+     "corpus": "flores",
+     "variant": "a",
+     "our_point": -0.037949886371155456,
+     "their_point": -0.03794988637115537,
+     "our_lo": -0.11694878067822545,
+     "their_lo": -0.11766828274230849,
+     "our_hi": 0.04303825743693241,
+     "their_hi": 0.04341248714984792,
+     "our_t_lo": -0.14288642962996914,
+     "their_t_lo": -0.14287131126903274,
+     "our_t_hi": 0.06698665688765823,
+     "their_t_hi": 0.06697153852672201,
+     "our_verdict": "підтверджено (допуск більший за сам ефект)",
+     "their_verdict": "підтверджено (допуск більший за сам ефект)",
+     "our_relative": -0.1727239321090355,
+     "their_relative": -0.1727239321090351
+    },
+    {
+     "corpus": "flores",
+     "variant": "b",
+     "our_point": -0.016158490356262684,
+     "their_point": -0.016158490356262777,
+     "our_lo": -0.11272072147304958,
+     "their_lo": -0.11398437539630815,
+     "our_hi": 0.07216283943174427,
+     "their_hi": 0.07445506489641276,
+     "our_t_lo": -0.14652307847712506,
+     "their_t_lo": -0.1465042966606546,
+     "our_t_hi": 0.1142060977645997,
+     "their_t_hi": 0.11418731594812905,
+     "our_verdict": "підтверджено (допуск більший за сам ефект)",
+     "their_verdict": "підтверджено (допуск більший за сам ефект)",
+     "our_relative": -0.08744471035610756,
+     "their_relative": -0.08744471035610805
+    },
+    {
+     "corpus": "ntrex",
+     "variant": "a",
+     "our_point": -0.024891226133960026,
+     "their_point": -0.024891226133960043,
+     "our_lo": -0.09377137453461648,
+     "their_lo": -0.09239859517701517,
+     "our_hi": 0.02613794174320141,
+     "their_hi": 0.027367369835167316,
+     "our_t_lo": -0.08818371189321647,
+     "their_t_lo": -0.08817459325242132,
+     "our_t_hi": 0.03840125962529642,
+     "their_t_hi": 0.038392140984501236,
+     "our_verdict": "підтверджено (допуск більший за сам ефект)",
+     "their_verdict": "підтверджено (допуск більший за сам ефект)",
+     "our_relative": -0.1267601187357664,
+     "their_relative": -0.12676011873576648
+    },
+    {
+     "corpus": "ntrex",
+     "variant": "b",
+     "our_point": -0.04755933748831573,
+     "their_point": -0.047559337488315735,
+     "our_lo": -0.1415987530127291,
+     "their_lo": -0.1409723522627089,
+     "our_hi": 0.019956980917787255,
+     "their_hi": 0.02084692967241921,
+     "our_t_lo": -0.1487319130259018,
+     "their_t_lo": -0.1487173369452884,
+     "our_t_hi": 0.053613238049270345,
+     "their_t_hi": 0.05359866196865693,
+     "our_verdict": "підтверджено (допуск більший за сам ефект)",
+     "their_verdict": "підтверджено (допуск більший за сам ефект)",
+     "our_relative": -0.19768356141803897,
+     "their_relative": -0.197683561418039
+    }
+   ],
+   "B3": [
+    {
+     "variant": "a",
+     "our": {
+      "share_inside": 1.0,
+      "inside": 5,
+      "of": 5,
+      "inside_before": 2,
+      "nontrivial_inside": 3,
+      "nontrivial_of": 3,
+      "mean_abs_ln_before": 0.3514925344192904,
+      "mean_abs_ln_after": 0.05939375712854409,
+      "verdict": "підтверджено",
+      "verdict_nontrivial": "підтверджено"
+     },
+     "their": {
+      "share_inside": 1.0,
+      "inside": 5,
+      "of": 5,
+      "inside_before": 2,
+      "nontrivial_inside": 3,
+      "nontrivial_of": 3,
+      "mean_abs_ln_before": 0.3514925344192904,
+      "mean_abs_ln_after": 0.05939375712854409,
+      "verdict": "підтверджено"
+     }
+    },
+    {
+     "variant": "b",
+     "our": {
+      "share_inside": 1.0,
+      "inside": 5,
+      "of": 5,
+      "inside_before": 2,
+      "nontrivial_inside": 3,
+      "nontrivial_of": 3,
+      "mean_abs_ln_before": 0.4100022520735842,
+      "mean_abs_ln_after": 0.04182421075224002,
+      "verdict": "підтверджено",
+      "verdict_nontrivial": "підтверджено"
+     },
+     "their": {
+      "share_inside": 1.0,
+      "inside": 5,
+      "of": 5,
+      "inside_before": 2,
+      "nontrivial_inside": 3,
+      "nontrivial_of": 3,
+      "mean_abs_ln_before": 0.4100022520735842,
+      "mean_abs_ln_after": 0.041824210752240035,
+      "verdict": "підтверджено"
+     }
+    }
+   ],
+   "B3_models": [
+    {
+     "model": "eurollm-1.7b",
+     "our_L_star": 17,
+     "their_L_star": 17,
+     "our_delta_flores": 0.12704968306749986,
+     "their_delta_flores": 0.12704968298384234,
+     "before_a_d_point": 0.0,
+     "before_a_d_lo": 0.0005477826013760012,
+     "before_a_d_hi": -0.0007089722160520395,
+     "after_a_d_point": 0.0,
+     "after_a_d_lo": 0.004169028888192261,
+     "after_a_d_hi": 0.00032024381578987793,
+     "before_b_d_point": 0.0,
+     "before_b_d_lo": -0.0016982640906102464,
+     "before_b_d_hi": -0.00024278782631781404,
+     "after_b_d_point": 0.0,
+     "after_b_d_lo": 0.002404847595348203,
+     "after_b_d_hi": 0.0003624599732241496
+    },
+    {
+     "model": "gemma-3-4b-pt",
+     "our_L_star": 16,
+     "their_L_star": 16,
+     "our_delta_flores": 0.0027547462731059014,
+     "their_delta_flores": 0.002754746273478048,
+     "before_a_d_point": -2.220446049250313e-16,
+     "before_a_d_lo": 0.0009076935365356364,
+     "before_a_d_hi": 8.480318954706689e-05,
+     "after_a_d_point": -2.220446049250313e-16,
+     "after_a_d_lo": 0.0009076935365356364,
+     "after_a_d_hi": 8.480318954706689e-05,
+     "before_b_d_point": 2.220446049250313e-16,
+     "before_b_d_lo": -0.0010111461643417252,
+     "before_b_d_hi": -0.0018229157844529276,
+     "after_b_d_point": 2.220446049250313e-16,
+     "after_b_d_lo": -0.0010111461643417252,
+     "after_b_d_hi": -0.0018229157844529276
+    },
+    {
+     "model": "llama-3.2-3b",
+     "our_L_star": 19,
+     "their_L_star": 19,
+     "our_delta_flores": 0.21446069352457986,
+     "their_delta_flores": 0.21446069344283103,
+     "before_a_d_point": -4.440892098500626e-16,
+     "before_a_d_lo": -0.001829251563382872,
+     "before_a_d_hi": 0.007947380174384344,
+     "after_a_d_point": 0.0,
+     "after_a_d_lo": 0.0037789068506040024,
+     "after_a_d_hi": 0.00031486321490703517,
+     "before_b_d_point": 0.0,
+     "before_b_d_lo": 0.0012109671262587884,
+     "before_b_d_hi": 0.006077398014708191,
+     "after_b_d_point": 2.220446049250313e-16,
+     "after_b_d_lo": 0.0024260889421342524,
+     "after_b_d_hi": 0.0015724695631667007
+    },
+    {
+     "model": "qwen3-1.7b",
+     "our_L_star": 19,
+     "their_L_star": 19,
+     "our_delta_flores": 0.2414205452637832,
+     "their_delta_flores": 0.24142054522371215,
+     "before_a_d_point": 4.440892098500626e-16,
+     "before_a_d_lo": 0.005536166017244604,
+     "before_a_d_hi": -0.009662943795294865,
+     "after_a_d_point": 2.220446049250313e-16,
+     "after_a_d_lo": -0.0014215078920083446,
+     "after_a_d_hi": -0.0020086701529453688,
+     "before_b_d_point": 0.0,
+     "before_b_d_lo": -0.00810318439672053,
+     "before_b_d_hi": -0.004649192722334661,
+     "after_b_d_point": 0.0,
+     "after_b_d_lo": -0.004458454910612253,
+     "after_b_d_hi": 0.00011096887006600831
+    },
+    {
+     "model": "smollm3-3b",
+     "our_L_star": 23,
+     "their_L_star": 23,
+     "our_delta_flores": 0.5128849210120547,
+     "their_delta_flores": 0.5128849213126045,
+     "before_a_d_point": 0.0,
+     "before_a_d_lo": 0.00011086814378469256,
+     "before_a_d_hi": -0.006804122633239373,
+     "after_a_d_point": 0.0,
+     "after_a_d_lo": 1.4202328491141891e-05,
+     "after_a_d_hi": -0.0032617265656971206,
+     "before_b_d_point": 0.0,
+     "before_b_d_lo": 0.004271068682173418,
+     "before_b_d_hi": -0.020590750994551765,
+     "after_b_d_point": 0.0,
+     "after_b_d_lo": 0.0027011712709019697,
+     "after_b_d_hi": -0.002222999542359272
+    }
+   ]
+  }
+ }
+}
