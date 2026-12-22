@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-wtiny",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model tinyllama-1.1b --regime fp32 --stage wmt24pp --levels 8,11,16,23,32,64 --extra noq --device cpu --threads 4 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ]
+  ]
+ }
+}

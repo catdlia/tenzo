@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-wg2a",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model gemma-2-2b-it --stage wmt24pp --levels 8,11,16,23,32,64 --extra noq --device cpu --threads 4 --langs eng,bul,ukr,deu"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-wgraa",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model granite-3.3-2b --stage wmt24pp --levels 8,11,16,23,32,64 --extra noq --device cpu --threads 4 --langs eng,ukr,deu,pol"
+   ]
+  ]
+ }
+}
