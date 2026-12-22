@@ -9,12 +9,10 @@
   "need_gpus": 2,
   "lanes": [
    [
-    "--model falcon3-3b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
-    "--model llama-3.2-1b --stage flores --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+    "--model falcon3-3b --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
    ],
    [
-    "--model granite-3.3-2b --stage flores --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
-    "--model phi-4-mini --rows 9 --stage flores --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+    "--model granite-3.3-2b --stage flores --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
    ]
   ]
  }
