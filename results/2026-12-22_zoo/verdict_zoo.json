@@ -50,6 +50,7 @@
   "models_in_table": [
    "apertus-8b",
    "falcon3-7b",
+   "gemma-4-12b",
    "glm-4-9b",
    "granite-3.3-8b",
    "ministral-3-8b",
@@ -58,7 +59,6 @@
    "smollm3-3b"
   ],
   "missing_C_slots": [
-   "gemma-4-12b",
    "phi-4-14b",
    "gemma-4-31b",
    "muse-glimmer-1.5-30b",
@@ -71,14 +71,15 @@
  },
  "summary": {
   "Z1": {
-   "n": 8,
+   "n": 9,
    "inside": 7,
    "outside": 0,
-   "fraction_inside": 0.875,
+   "fraction_inside": 0.7777777777777778,
    "families": [
     "Apertus",
     "BSC Salamandra",
     "GLM",
+    "Gemma",
     "HuggingFace SmolLM",
     "IBM Granite",
     "Mistral",
@@ -86,10 +87,10 @@
     "TII Falcon"
    ],
    "sensitivity_ex_qwen": {
-    "n": 8,
+    "n": 9,
     "inside": 7,
     "outside": 0,
-    "fraction_inside": 0.875
+    "fraction_inside": 0.7777777777777778
    }
   },
   "Z2": {
@@ -113,31 +114,30 @@
    }
   },
   "Z3": {
-   "n": 8,
-   "negative": 8,
+   "n": 9,
+   "negative": 9,
    "fraction_negative": 1.0,
-   "mean": -6.329606031881214,
+   "mean": -5.651516224113297,
    "mean_ci": [
-    -16.227051047514045,
-    -0.47726000411693387
+    -14.550516497314808,
+    -0.43602142071453315
    ],
-   "n_families": 8,
+   "n_families": 9,
    "rot_incapable_excluded": []
   },
   "Z4": {
-   "mean": 0.29061152854467776,
+   "mean": 0.26597678312438594,
    "mean_ci": [
-    -0.1809790640624166,
-    0.8310452472471966
+    -0.16486352357364611,
+    0.7538343578576365
    ],
-   "median": 0.16412326739059652,
-   "n": 8,
-   "n_families": 8
+   "median": 0.06889881976205195,
+   "n": 9,
+   "n_families": 9
   }
  },
  "verdicts": null,
  "missing_C_slots": [
-  "gemma-4-12b",
   "phi-4-14b",
   "gemma-4-31b",
   "muse-glimmer-1.5-30b",
@@ -208,14 +208,14 @@
     "ell": true
    },
    "v1_present": true,
-   "v2lite": "fail",
+   "v2lite": "pass",
    "v2_checks": {
     "v1_en_uk": true,
-    "a_ppl": false,
-    "b_determinism": false,
-    "c_logs": false,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
     "d_gguf": true,
-    "e_hf_ref": false
+    "e_hf_ref": true
    },
    "present": true
   },
@@ -378,5 +378,5 @@
    "present": false
   }
  },
- "n_rows": 704
+ "n_rows": 792
 }

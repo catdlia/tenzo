@@ -173,4 +173,4 @@ llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
 llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
 sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
 [llamacpp_score] f16/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=0
-[llamacpp_score] f16/f16 eng: 32 windows in 25.3 s
+[llamacpp_score] f16/f16 eng: 32 windows in 19.3 s

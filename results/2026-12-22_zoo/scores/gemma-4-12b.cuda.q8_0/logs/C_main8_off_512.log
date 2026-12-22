@@ -1,0 +1,1034 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14911 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_score] 7 languages, longest window 476 ids, n_ctx 512, split_mode=none
+print_info: arch                  = gemma4
+print_info: n_layer               = 48
+print_info: n_layer_all           = 48
+print_info: n_head                = 16
+print_info: n_head_kv             = [8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1]
+print_info: n_swa                 = 1024
+print_info: n_embd_head_k         = 512
+print_info: n_embd_k_gqa          = [2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512]
+print_info: n_embd_head_k_swa     = 256
+print_info: vocab type            = BPE
+print_info: n_vocab               = 262144
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     4.25 MiB
+llama_kv_cache: size =    4.25 MiB (   512 cells,   8 layers,  1/1 seqs), K (q8_0):    2.12 MiB, V (q8_0):    2.12 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB
+llama_kv_cache: size =   85.00 MiB (   512 cells,  40 layers,  1/1 seqs), K (q8_0):   42.50 MiB, V (q8_0):   42.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q8_0/q8_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q8_0/q8_0 bul: 32 windows in 32.6 s
+[llamacpp_score] q8_0/q8_0 ces: 32 windows in 28.8 s
+[llamacpp_score] q8_0/q8_0 deu: 32 windows in 25.5 s
+[llamacpp_score] q8_0/q8_0 ell: 32 windows in 42.9 s
+[llamacpp_score] q8_0/q8_0 pol: 32 windows in 29.1 s
+[llamacpp_score] q8_0/q8_0 tur: 32 windows in 25.7 s
+[llamacpp_score] q8_0/q8_0 ukr: 32 windows in 31.6 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     3.25 MiB
+llama_kv_cache: size =    3.25 MiB (   512 cells,   8 layers,  1/1 seqs), K (q8_0):    2.12 MiB, V (q4_0):    1.12 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =    65.00 MiB
+llama_kv_cache: size =   65.00 MiB (   512 cells,  40 layers,  1/1 seqs), K (q8_0):   42.50 MiB, V (q4_0):   22.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q8_0/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q8_0/q4_0 bul: 32 windows in 32.4 s
+[llamacpp_score] q8_0/q4_0 ces: 32 windows in 28.9 s
+[llamacpp_score] q8_0/q4_0 deu: 32 windows in 25.5 s
+[llamacpp_score] q8_0/q4_0 ell: 32 windows in 42.7 s
+[llamacpp_score] q8_0/q4_0 pol: 32 windows in 29.1 s
+[llamacpp_score] q8_0/q4_0 tur: 32 windows in 25.7 s
+[llamacpp_score] q8_0/q4_0 ukr: 32 windows in 31.5 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     5.12 MiB
+llama_kv_cache: size =    5.12 MiB (   512 cells,   8 layers,  1/1 seqs), K (q4_0):    1.12 MiB, V (f16):    4.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =   102.50 MiB
+llama_kv_cache: size =  102.50 MiB (   512 cells,  40 layers,  1/1 seqs), K (q4_0):   22.50 MiB, V (f16):   80.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q4_0/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q4_0/f16 bul: 32 windows in 32.3 s
+[llamacpp_score] q4_0/f16 ces: 32 windows in 28.7 s
+[llamacpp_score] q4_0/f16 deu: 32 windows in 25.5 s
+[llamacpp_score] q4_0/f16 ell: 32 windows in 42.6 s
+[llamacpp_score] q4_0/f16 pol: 32 windows in 29.1 s
+[llamacpp_score] q4_0/f16 tur: 32 windows in 25.7 s
+[llamacpp_score] q4_0/f16 ukr: 32 windows in 31.6 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     5.12 MiB
+llama_kv_cache: size =    5.12 MiB (   512 cells,   8 layers,  1/1 seqs), K (f16):    4.00 MiB, V (q4_0):    1.12 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =   102.50 MiB
+llama_kv_cache: size =  102.50 MiB (   512 cells,  40 layers,  1/1 seqs), K (f16):   80.00 MiB, V (q4_0):   22.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] f16/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] f16/q4_0 bul: 32 windows in 32.4 s
+[llamacpp_score] f16/q4_0 ces: 32 windows in 28.7 s
+[llamacpp_score] f16/q4_0 deu: 32 windows in 25.5 s
+[llamacpp_score] f16/q4_0 ell: 32 windows in 42.6 s
+[llamacpp_score] f16/q4_0 pol: 32 windows in 29.0 s
+[llamacpp_score] f16/q4_0 tur: 32 windows in 25.6 s
+[llamacpp_score] f16/q4_0 ukr: 32 windows in 31.7 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     2.25 MiB
+llama_kv_cache: size =    2.25 MiB (   512 cells,   8 layers,  1/1 seqs), K (q4_0):    1.12 MiB, V (q4_0):    1.12 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =    45.00 MiB
+llama_kv_cache: size =   45.00 MiB (   512 cells,  40 layers,  1/1 seqs), K (q4_0):   22.50 MiB, V (q4_0):   22.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q4_0/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q4_0/q4_0 bul: 32 windows in 32.4 s
+[llamacpp_score] q4_0/q4_0 ces: 32 windows in 28.8 s
+[llamacpp_score] q4_0/q4_0 deu: 32 windows in 25.5 s
+[llamacpp_score] q4_0/q4_0 ell: 32 windows in 42.7 s
+[llamacpp_score] q4_0/q4_0 pol: 32 windows in 29.1 s
+[llamacpp_score] q4_0/q4_0 tur: 32 windows in 25.8 s
+[llamacpp_score] q4_0/q4_0 ukr: 32 windows in 31.8 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache: layer  26: filtered
+llama_kv_cache: layer  27: filtered
+llama_kv_cache: layer  28: filtered
+llama_kv_cache: layer  30: filtered
+llama_kv_cache: layer  31: filtered
+llama_kv_cache: layer  32: filtered
+llama_kv_cache: layer  33: filtered
+llama_kv_cache: layer  34: filtered
+llama_kv_cache: layer  36: filtered
+llama_kv_cache: layer  37: filtered
+llama_kv_cache: layer  38: filtered
+llama_kv_cache: layer  39: filtered
+llama_kv_cache: layer  40: filtered
+llama_kv_cache: layer  42: filtered
+llama_kv_cache: layer  43: filtered
+llama_kv_cache: layer  44: filtered
+llama_kv_cache: layer  45: filtered
+llama_kv_cache: layer  46: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =     8.00 MiB
+llama_kv_cache: size =    8.00 MiB (   512 cells,   8 layers,  1/1 seqs), K (f16):    4.00 MiB, V (f16):    4.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache: layer  29: filtered
+llama_kv_cache: layer  35: filtered
+llama_kv_cache: layer  41: filtered
+llama_kv_cache: layer  47: filtered
+llama_kv_cache: reusing layers:
+llama_kv_cache: - layer   0: no reuse
+llama_kv_cache: - layer   1: no reuse
+llama_kv_cache: - layer   2: no reuse
+llama_kv_cache: - layer   3: no reuse
+llama_kv_cache: - layer   4: no reuse
+llama_kv_cache: - layer   5: no reuse
+llama_kv_cache: - layer   6: no reuse
+llama_kv_cache: - layer   7: no reuse
+llama_kv_cache: - layer   8: no reuse
+llama_kv_cache: - layer   9: no reuse
+llama_kv_cache: - layer  10: no reuse
+llama_kv_cache: - layer  11: no reuse
+llama_kv_cache: - layer  12: no reuse
+llama_kv_cache: - layer  13: no reuse
+llama_kv_cache: - layer  14: no reuse
+llama_kv_cache: - layer  15: no reuse
+llama_kv_cache: - layer  16: no reuse
+llama_kv_cache: - layer  17: no reuse
+llama_kv_cache: - layer  18: no reuse
+llama_kv_cache: - layer  19: no reuse
+llama_kv_cache: - layer  20: no reuse
+llama_kv_cache: - layer  21: no reuse
+llama_kv_cache: - layer  22: no reuse
+llama_kv_cache: - layer  23: no reuse
+llama_kv_cache: - layer  24: no reuse
+llama_kv_cache: - layer  25: no reuse
+llama_kv_cache: - layer  26: no reuse
+llama_kv_cache: - layer  27: no reuse
+llama_kv_cache: - layer  28: no reuse
+llama_kv_cache: - layer  29: no reuse
+llama_kv_cache: - layer  30: no reuse
+llama_kv_cache: - layer  31: no reuse
+llama_kv_cache: - layer  32: no reuse
+llama_kv_cache: - layer  33: no reuse
+llama_kv_cache: - layer  34: no reuse
+llama_kv_cache: - layer  35: no reuse
+llama_kv_cache: - layer  36: no reuse
+llama_kv_cache: - layer  37: no reuse
+llama_kv_cache: - layer  38: no reuse
+llama_kv_cache: - layer  39: no reuse
+llama_kv_cache: - layer  40: no reuse
+llama_kv_cache: - layer  41: no reuse
+llama_kv_cache: - layer  42: no reuse
+llama_kv_cache: - layer  43: no reuse
+llama_kv_cache: - layer  44: no reuse
+llama_kv_cache: - layer  45: no reuse
+llama_kv_cache: - layer  46: no reuse
+llama_kv_cache: - layer  47: no reuse
+llama_kv_cache:      CUDA0 KV buffer size =   160.00 MiB
+llama_kv_cache: size =  160.00 MiB (   512 cells,  40 layers,  1/1 seqs), K (f16):   80.00 MiB, V (f16):   80.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1973, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] f16/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] f16/f16 bul: 32 windows in 32.4 s
+[llamacpp_score] f16/f16 ces: 32 windows in 28.8 s
+[llamacpp_score] f16/f16 deu: 32 windows in 25.5 s
+[llamacpp_score] f16/f16 ell: 32 windows in 42.7 s
+[llamacpp_score] f16/f16 pol: 32 windows in 29.1 s
+[llamacpp_score] f16/f16 tur: 32 windows in 25.7 s
+[llamacpp_score] f16/f16 ukr: 32 windows in 31.7 s

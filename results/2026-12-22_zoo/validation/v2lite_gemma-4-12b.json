@@ -15,16 +15,89 @@
    ]
   },
   "a_ppl": {
-   "ok": false,
-   "error": "FileNotFoundError(2, 'No such file or directory')"
+   "ok": true,
+   "eng": {
+    "ppl": 14.879013449106154,
+    "bounds": [
+     2.0,
+     50.0
+    ],
+    "all_finite": true,
+    "ok": true
+   },
+   "ukr": {
+    "ppl": 8.621081725445627,
+    "bounds": [
+     2.0,
+     500.0
+    ],
+    "all_finite": true,
+    "ok": true
+   }
   },
   "b_determinism": {
-   "ok": false,
-   "error": "FileNotFoundError(2, 'No such file or directory')"
+   "ok": true,
+   "eng": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   }
   },
   "c_logs": {
-   "ok": false,
-   "error": "ValueError('missing score file /home/illia/CLionProjects/tenzo-zoo/results/2026-12-22_zoo/scores/gemma-4-12b.cuda.q8_0/off/q8_0_q8_0_eng.txt')"
+   "ok": true,
+   "n_files": 88,
+   "fa_on": true,
+   "kvdev_cuda": true,
+   "splits": [
+    2
+   ],
+   "splits_constant": true,
+   "rot_ok": true,
+   "rotation_supported": true,
+   "n_rot_logs": 4,
+   "kv_buffer_pairs": [
+    [
+     "f16",
+     "f16"
+    ],
+    [
+     "f16",
+     "q4_0"
+    ],
+    [
+     "q4_0",
+     "f16"
+    ],
+    [
+     "q4_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q8_0"
+    ]
+   ],
+   "kv_buffer_pairs_complete": true,
+   "f16_on_equals_off": true,
+   "f16_identity": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   }
   },
   "d_gguf": {
    "ok": true,
@@ -36,10 +109,16 @@
    }
   },
   "e_hf_ref": {
-   "ok": false,
-   "error": "FileNotFoundError(2, 'No such file or directory')",
-   "required_architecture": true
+   "ok": true,
+   "eng": {
+    "pooled_ratio_engine_over_hf": 0.9944286150067536,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio_engine_over_hf": 1.000700818258518,
+    "ok": true
+   }
   }
  },
- "status": "fail"
+ "status": "pass"
 }
