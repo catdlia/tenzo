@@ -43,3 +43,25 @@ needlemain() { # needlemain MODEL COND [extra args]: one condition per plan line
   while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
   at $LM tenzo_longm || return 9
   python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set main --conds $2 "${@:3}"; }
+CR=4246d27fd4cc0f581db04315d8e36634e3dbd138      # claude/2026-12-22-critic, order critic_1 (allowed by the coordinator, 23 Dec 00:55)
+NM=results/2026-12-22_critic/code/noise_measure.py
+noise0() { # step 0: tinyllama, two windows, against the CPU numbers committed by the critic; 10 % or nothing runs
+  at $CR tenzo_critic || return 9
+  python $NM --model tinyllama-1.1b --modes out,inj --windows 2 --langs eng,ukr --out /content/noise_check && python - <<'P' && touch /content/noise.ok
+import csv
+def mean(p, k):
+    r = list(csv.DictReader(open(p))); return sum(float(x[k]) for x in r) / sum(int(x["n"]) for x in r)
+bad = 0
+for l in ("eng", "ukr"):
+    for k in ("n4_2", "n3_2"):
+        new, ref = (mean(f"{d}/tinyllama-1.1b/ntrex_{l}.csv", k) for d in ("/content/noise_check", "results/2026-12-22_critic/noise_test"))
+        rel = new / ref - 1; bad += not abs(rel) <= 0.10
+        print(f"NOISE0 {l} {k}: card {new:.5f} cpu {ref:.5f} rel {rel:+.4f}")
+print("NOISE0", "FAIL" if bad else "PASS"); raise SystemExit(bool(bad))
+P
+}
+noise() { # noise MODEL SEED
+  [ -e /content/noise.ok ] || { echo "noise: step 0 has not passed, $1 skipped"; return 8; }
+  at $CR tenzo_critic || return 9
+  python $NM --model $1 --modes inj --seed $2 --out /content/noise/seed$2; local r=$?; clean
+  echo "NOISE $1 seed $2 rc=$r files $(ls /content/noise/seed$2/$1/ntrex_*.csv | wc -l)"; return $r; }

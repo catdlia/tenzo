@@ -10,8 +10,15 @@ needle qwen3-4b
 needle llama-3.2-3b
 wq salamandra-2b
 wq tinyllama-1.1b --regime fp32
+noise0
+noise tinyllama-1.1b 0
+noise granite-3.3-2b 0
 needlemain llama-3.1-8b f16
+noise salamandra-2b 0
+noise gemma-2-2b-it 0
 needlemain llama-3.1-8b q4_0
+noise falcon3-3b 0
+noise phi-4-mini 0
 rotpre granite-3.3-2b
 rotpre phi-4-mini
 rotpre salamandra-2b
