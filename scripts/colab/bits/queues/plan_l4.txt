@@ -1,25 +1,42 @@
 nvidia-smi --query-gpu=name --format=csv,noheader | grep -qE 'L4|T4' || compat
 trio mistral-7b
 trio bielik-7b
-wq granite-3.3-2b
-wq phi-4-mini
-longctx gemma-3-4b-pt
+noise0
+noise tinyllama-1.1b 0
+noise granite-3.3-2b 0
+needlemain llama-3.1-8b f16
+needlemain llama-3.1-8b q4_0
 trio leolm-7b
-wq gemma-2-2b-it
-wq falcon3-3b
-wq salamandra-2b
-wq tinyllama-1.1b --regime fp32
 ntrex krikri-8b
+noise salamandra-2b 0
+noise gemma-2-2b-it 0
+needlemain qwen2.5-7b f16
+needlemain qwen2.5-7b q4_0
 wmt llama-3.1-8b
 wmt pllum-8b
+noise falcon3-3b 0
+noise phi-4-mini 0
+needlemain gemma-3-4b f16
+needlemain gemma-3-4b q4_0
 ntrex gemma-2-9b-it
 ntrex mamaylm-9b
 ntrex bggpt-9b
+longctx gemma-3-4b-pt
 rotpre granite-3.3-2b
 rotpre phi-4-mini
 rotpre salamandra-2b
 flores phi-4-mini
 flores llama-3.2-1b
+needlemain llama-3.1-8b q8_0
+needlemain qwen2.5-7b q8_0
+needlemain gemma-3-4b q8_0
+needlemain llama-3.1-8b q4_0.norot
+needlemain qwen2.5-7b q4_0.norot
+needlemain gemma-3-4b q4_0.norot
+needlemain llama-3.1-8b q5_1
+needlemain qwen2.5-7b q5_1
+needlemain gemma-3-4b q5_1
+needlemain llama-3.1-8b f16,q4_0 --langs en --tokens 4608 --repeat 0
 ntrex granite-3.3-8b
 ntrex qwen3-8b
 ntrex eurollm-9b-it

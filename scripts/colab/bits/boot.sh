@@ -11,7 +11,10 @@ x 90 --env WATCHDOG_S=$T -f $W/vm_watchdog.py | tee /tmp/tenzo-colab-scratch/boo
 x 900 --env COMMIT=$C -f $W/setup2.py | tee /tmp/tenzo-colab-scratch/boot_$S.log | grep -q "SETUP OK" || { echo "SETUP FAILED, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 5; }
 cp $W/queues/$Q /tmp/tenzo-colab-scratch/plan.txt || exit 7
 for f in $W/queues/lib.sh $W/queues/plan_runner.sh $W/compat_check.py /tmp/tenzo-colab-scratch/plan.txt; do timeout 90 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1 & done; wait
+cp ~/tenzo-refs/long-raw/colab/llamacpp_build_t4_7b923e6.tar.gz /tmp/tenzo-colab-scratch/build_t4.tar.gz
+for f in $W/queues/needle_gguf.sh /tmp/tenzo-colab-scratch/build_t4.tar.gz; do timeout 180 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1 & done; wait
 x 90 --env QUEUE=plan_runner -f $W/bits_driver.py
+x 90 --env QUEUE=needle_gguf -f $W/bits_driver.py
 systemctl --user reset-failed colab-collect-$S.service 2>/dev/null
 systemd-run --user --unit=colab-collect-$S --setenv=PATH="$PATH" --property=MemoryMax=1G "$PWD/$W/collect_loop.sh" "$S" 240 plan_runner
 echo "BOOT OK $S $Q $(date +%T)"
