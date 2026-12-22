@@ -136,6 +136,40 @@ SPECS = [
 ]
 
 
+# Extra batch prepared on 22.12 under PLAN_ZOO amendment Z-A1 for the 26.12 run: model cards declare an
+# incomplete subset of the eight ZOO languages.  Kept separate from the pre-registered 26-model ZOO registry.
+EXTRA_SPECS = [
+    dict(slug="granite-3.3-2b", plan_name="Granite 3.3 2B", role="extra26", family="IBM Granite",
+         repo="ibm-granite/granite-3.3-2b-base", bos=None,
+         bos_source="tokenizer_config bos_token '<|endoftext|>' id 0, add_bos_token unset; same Granite rule as "
+                    "Granite-3.3-8B: no BOS (pre-data probe: BOS=0 poisons PPL; V1 --bos -1)"),
+    dict(slug="phi-4-mini", plan_name="Phi-4-mini", role="extra26", family="Microsoft Phi",
+         repo="microsoft/Phi-4-mini-instruct", bos=199999,
+         bos_source="config bos_token_id=199999; tokenizer '<|endoftext|>' id 199999 (add_bos_token=false)",
+         base_weights_available=False, weights_variant="instruct (no base release found on HF)",
+         note="Instruct release only; Phi3ForCausalLM with longrope and partial_rotary_factor=0.75."),
+    dict(slug="aya-expanse-8b", plan_name="Aya-Expanse-8B", role="extra26", family="Cohere Aya",
+         repo="adamo1139/aya-expanse-8b-ungated", official_repo="CohereLabs/aya-expanse-8b",
+         official_gated=True, bos=5,
+         bos_source="config bos_token_id=5; tokenizer '<BOS_TOKEN>' id 5 (add_bos_token=true)",
+         base_weights_available=False, weights_variant="post-trained/chat release (only public weights)",
+         note="Official CohereLabs/aya-expanse-8b is gated=auto; ungated mirror matches all 4 shards."),
+    dict(slug="teuken-7b", plan_name="Teuken-7B", role="extra26", family="openGPT-X Teuken",
+         repo="openGPT-X/Teuken-7B-base-v0.6", bos=1,
+         bos_source="config bos_token_id=1; tokenizer SPTokenizer (tokenizer.model) id 1; SentencePiece NFKC",
+         note="Tokenizer ships tokenizer.model + gptx_tokenizer.py only (no tokenizer.json); NFKC normalization."),
+    dict(slug="falcon-h1-7b", plan_name="Falcon-H1-7B", role="extra26", family="TII Falcon",
+         repo="tiiuae/Falcon-H1-7B-Base", bos=1,
+         bos_source="config bos_token_id=1; tokenizer id 1 ('>>ABSTRACT<<'; tokenizer_config bos_token=null)",
+         note="Hybrid attention + Mamba2 (44 layers, 12 heads, 2 KV heads, head_dim 128)."),
+    dict(slug="mistral-nemo-12b", plan_name="Mistral-Nemo-12B", role="extra26", family="Mistral",
+         repo="mistralai/Mistral-Nemo-Base-2407", bos=1,
+         bos_source="config bos_token_id=1; tokenizer '<s>' id 1 (add_bos_token=true)",
+         ignore_safetensors=["consolidated.safetensors"],
+         note="Base weights; consolidated.safetensors duplicates the 5 shards and is ignored."),
+]
+
+
 def api_model(repo: str) -> dict:
     r = requests.get(f"{API}/{repo}", params={"blobs": True}, timeout=60)
     r.raise_for_status()
@@ -328,14 +362,18 @@ def record_from_config(cfg: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llama-dir", default=str(pathlib.Path.home() / "tenzo-refs" / "llama.cpp"))
-    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--set", choices=("zoo", "extra26"), default="zoo")
     a = ap.parse_args()
     llama = pathlib.Path(a.llama_dir)
     assert llama.is_dir(), llama
+    specs = EXTRA_SPECS if a.set == "extra26" else SPECS
+    if a.out is None:
+        a.out = str(OUT if a.set == "zoo" else OUT.parent / "extra26" / "models.json")
     out_models = {}
     owner_items = []
 
-    for sp in SPECS:
+    for sp in specs:
         repo = sp["repo"]
         j_sel = api_model(repo)
         rev = j_sel["sha"]
@@ -441,19 +479,22 @@ def main() -> int:
         out_models[sp["slug"]] = rec
 
     # Latest gated EuroLLM-22B release: line for the owner (not selected).
-    try:
-        j22 = api_model("utter-project/EuroLLM-22B-2512")
-        owner_items.append(dict(
-            model="EuroLLM-22B (2512 release)", repo="utter-project/EuroLLM-22B-2512",
-            revision=j22.get("sha"), gated=j22.get("gated"),
-            reason="gated=auto; no ungated safetensors mirror found; registry uses ungated official "
-                   "utter-project/EuroLLM-22B-Preview for the large slot"))
-    except Exception as e:  # noqa: BLE001
-        owner_items.append(dict(model="EuroLLM-22B (2512 release)", repo="utter-project/EuroLLM-22B-2512",
-                                reason=f"metadata query failed: {e!r}"))
+    if a.set == "zoo":
+        try:
+            j22 = api_model("utter-project/EuroLLM-22B-2512")
+            owner_items.append(dict(
+                model="EuroLLM-22B (2512 release)", repo="utter-project/EuroLLM-22B-2512",
+                revision=j22.get("sha"), gated=j22.get("gated"),
+                reason="gated=auto; no ungated safetensors mirror found; registry uses ungated official "
+                       "utter-project/EuroLLM-22B-Preview for the large slot"))
+        except Exception as e:  # noqa: BLE001
+            owner_items.append(dict(model="EuroLLM-22B (2512 release)", repo="utter-project/EuroLLM-22B-2512",
+                                    reason=f"metadata query failed: {e!r}"))
 
     out = dict(
-        plan="results/2026-12-22_zoo/PLAN_ZOO.md", created="2026-12-21",
+        plan=("results/2026-12-22_zoo/extra26/PLAN_EXTRA26.md" if a.set == "extra26"
+              else "results/2026-12-22_zoo/PLAN_ZOO.md"),
+        created=("2026-12-22" if a.set == "extra26" else "2026-12-21"),
         llama_cpp_pin=PIN, registry_method=(
             "Public HF API ?blobs=true for revision/shards/license/gated; config.json and tensor names for "
             "layers/KV heads/head_dim/QKV bias/QK-norm; TEXT_MODEL_MAP + conversion registry + llama-arch.cpp "

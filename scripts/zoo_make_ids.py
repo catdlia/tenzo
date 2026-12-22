@@ -85,9 +85,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--roles", default="base,targeted", help="comma separated registry roles")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--registry", default=str(REG))
     a = ap.parse_args()
     out = pathlib.Path(a.out)
-    reg = json.loads(REG.read_text(encoding="utf-8"))
+    reg = json.loads(pathlib.Path(a.registry).read_text(encoding="utf-8"))
     roles = set(a.roles.split(","))
     slugs = [s for s, r in reg["models"].items() if r["role"] in roles]
     # keep the registry order

@@ -1,0 +1,172 @@
+{
+ "slug": "tenzo-zoo-extra26-pair1",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": true,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "granite-3.3-2b",
+    "repo": "ibm-granite/granite-3.3-2b-base",
+    "revision": "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d",
+    "bos": -1,
+    "vocab_rows": 49152,
+    "gpu": "0",
+    "min_free_gb": 24,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00002.safetensors": "e9f76a73e7c5acd6800f70180871ba2fc6086fae577499c1b12eabca92707844",
+     "model-00002-of-00002.safetensors": "5545dacca7749c17635cf103ccfd379a6f145988dbe8f5aae7f9559f45ad68c2"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_eng.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ukr.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_bul.ids",
+        "n_ctx": 768
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ell.ids",
+        "n_ctx": 1280
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_deu.ids",
+     "bul": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_bul.ids",
+     "pol": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_pol.ids",
+     "ces": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ces.ids",
+     "tur": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_tur.ids",
+     "ell": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ell.ids"
+    }
+   },
+   {
+    "name": "phi-4-mini",
+    "repo": "microsoft/Phi-4-mini-instruct",
+    "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "bos": 199999,
+    "vocab_rows": 200064,
+    "gpu": "1",
+    "min_free_gb": 32,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00002.safetensors": "bc703090b63eda16f639fa4de7ac54635c23105ab1da2f6ec4d3403151d38ee6",
+     "model-00002-of-00002.safetensors": "7ff79b9d2d31076bac2663393451f6530f4fc8ca49b09002116c92c373dba983"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ukr.ids",
+     "deu": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_deu.ids",
+     "bul": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_bul.ids",
+     "pol": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_pol.ids",
+     "ces": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ces.ids",
+     "tur": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_tur.ids",
+     "ell": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ell.ids"
+    }
+   }
+  ]
+ }
+}

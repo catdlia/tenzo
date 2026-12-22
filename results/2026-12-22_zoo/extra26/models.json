@@ -1,0 +1,649 @@
+{
+ "plan": "results/2026-12-22_zoo/extra26/PLAN_EXTRA26.md",
+ "created": "2026-12-22",
+ "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+ "registry_method": "Public HF API ?blobs=true for revision/shards/license/gated; config.json and tensor names for layers/KV heads/head_dim/QKV bias/QK-norm; TEXT_MODEL_MAP + conversion registry + llama-arch.cpp for architecture support in the pin; gated repos only through mirrors whose every safetensors shard SHA-256 equals the official LFS digest.",
+ "rotation_rule": "llama.cpp 7b923e6 llama-kv-cache.cpp enables rotation only when n_embd_head_k_all > 0 (uniform across KV layers) and head dim is a multiple of 64; mixed head dims across layers => n_embd_head_k_all=-1, rotation never enabled (n_rot_k=n_rot_v=0).",
+ "families": [
+  "Cohere Aya",
+  "IBM Granite",
+  "Microsoft Phi",
+  "Mistral",
+  "TII Falcon",
+  "openGPT-X Teuken"
+ ],
+ "owner_items": [],
+ "models": {
+  "granite-3.3-2b": {
+   "slug": "granite-3.3-2b",
+   "plan_name": "Granite 3.3 2B",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "IBM Granite",
+   "hf_repo": "ibm-granite/granite-3.3-2b-base",
+   "hf_revision": "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d",
+   "official_hf_repo": "ibm-granite/granite-3.3-2b-base",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": null,
+   "bos_source": "tokenizer_config bos_token '<|endoftext|>' id 0, add_bos_token unset; same Granite rule as Granite-3.3-8B: no BOS (pre-data probe: BOS=0 poisons PPL; V1 --bos -1)",
+   "note": null,
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 4999971168,
+     "sha256": "e9f76a73e7c5acd6800f70180871ba2fc6086fae577499c1b12eabca92707844",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 67121712,
+     "sha256": "5545dacca7749c17635cf103ccfd379a6f145988dbe8f5aae7f9559f45ad68c2",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "e9f76a73e7c5acd6800f70180871ba2fc6086fae577499c1b12eabca92707844",
+    "model-00002-of-00002.safetensors": "5545dacca7749c17635cf103ccfd379a6f145988dbe8f5aae7f9559f45ad68c2"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 2533525504,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "granite",
+   "architectures": [
+    "GraniteForCausalLM"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 8,
+   "head_dim": 64,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    64
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 20480,
+   "kv_bytes_per_token_f16": 81920,
+   "vocab_size": 49152,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "4f435ca5424bd05e2d41eaa4463917ca28e71ca1a6a387916328838fb1f66841",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "GraniteForCausalLM"
+   ],
+   "hf_architecture": "GraniteForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "granite",
+   "conversion_group": "granite",
+   "converter_class": "GraniteModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "f1acb6bb7d8e29489ec9446e8190e838775ad9ee8d4ddcfc6ca51128c8ed66cd",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 49152,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  },
+  "phi-4-mini": {
+   "slug": "phi-4-mini",
+   "plan_name": "Phi-4-mini",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "Microsoft Phi",
+   "hf_repo": "microsoft/Phi-4-mini-instruct",
+   "hf_revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+   "official_hf_repo": "microsoft/Phi-4-mini-instruct",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:mit"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "instruct (no base release found on HF)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 199999,
+   "bos_source": "config bos_token_id=199999; tokenizer '<|endoftext|>' id 199999 (add_bos_token=false)",
+   "note": "Instruct release only; Phi3ForCausalLM with longrope and partial_rotary_factor=0.75.",
+   "shards": {
+    "model-00001-of-00002.safetensors": {
+     "bytes": 4903637712,
+     "sha256": "bc703090b63eda16f639fa4de7ac54635c23105ab1da2f6ec4d3403151d38ee6",
+     "format": "safetensors"
+    },
+    "model-00002-of-00002.safetensors": {
+     "bytes": 2768428504,
+     "sha256": "7ff79b9d2d31076bac2663393451f6530f4fc8ca49b09002116c92c373dba983",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00002.safetensors": "bc703090b63eda16f639fa4de7ac54635c23105ab1da2f6ec4d3403151d38ee6",
+    "model-00002-of-00002.safetensors": "7ff79b9d2d31076bac2663393451f6530f4fc8ca49b09002116c92c373dba983"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 3836021760,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "phi3",
+   "architectures": [
+    "Phi3ForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 200064,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "ac65d86061d3d0d704ee2511fd0eb8713ef19eb6eedba17c3080a4165d5b933b",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "Phi3ForCausalLM"
+   ],
+   "hf_architecture": "Phi3ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "phi3",
+   "conversion_group": "phi",
+   "converter_class": "Phi3MiniModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "fb85311a61bdd02a1401b0532011875b5b9755b3d23767ef1748a751c9fa477d",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 200064,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  },
+  "aya-expanse-8b": {
+   "slug": "aya-expanse-8b",
+   "plan_name": "Aya-Expanse-8B",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "Cohere Aya",
+   "hf_repo": "adamo1139/aya-expanse-8b-ungated",
+   "hf_revision": "871465ab4030a036a24433b5d100d640f5142999",
+   "official_hf_repo": "CohereLabs/aya-expanse-8b",
+   "official_gated": true,
+   "selected_gated": false,
+   "mirror_used": true,
+   "mirror_alt": [],
+   "mirror_verified": true,
+   "license": [
+    "license:cc-by-nc-4.0"
+   ],
+   "base_weights_available": false,
+   "weights_variant": "post-trained/chat release (only public weights)",
+   "fallback_to_instruct": true,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 5,
+   "bos_source": "config bos_token_id=5; tokenizer '<BOS_TOKEN>' id 5 (add_bos_token=true)",
+   "note": "Official CohereLabs/aya-expanse-8b is gated=auto; ungated mirror matches all 4 shards.",
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4915779640,
+     "sha256": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4915824616,
+     "sha256": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999719496,
+     "sha256": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1224771920,
+     "sha256": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+    "model-00002-of-00004.safetensors": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+    "model-00003-of-00004.safetensors": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+    "model-00004-of-00004.safetensors": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 8028033024,
+   "weight_format": [
+    "safetensors"
+   ],
+   "official_hf_revision": "5062468bf9bc0c6035fd64e06274333ec127d980",
+   "official_shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4915779640,
+     "sha256": "4caed059a6c25f86bc9c576c852438b220179a410725e8c6e02a02567bb25811",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4915824616,
+     "sha256": "c98d47d38a411c1f71b6ef21d85890f90f8b215df49ee11679b2f21deb411ddd",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4999719496,
+     "sha256": "d879c402bed6398a700784fade48fd3fc9941d86c621caf0973fedc54b2c8400",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 1224771920,
+     "sha256": "d0510958ff72c271230ddc0c880c49102bcd8dedc6d00ab290cffb51efe335f3",
+     "format": "safetensors"
+    }
+   },
+   "model_type": "cohere",
+   "architectures": [
+    "CohereForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 32768,
+   "kv_bytes_per_token_f16": 131072,
+   "vocab_size": 256000,
+   "max_position_embeddings": 8192,
+   "attention_bias_config": false,
+   "qk_norm_config": false,
+   "config_sha256": "5ae7d71adf97c6f853edb8d82fef9adb3615782ef658709744380e0b49abc6e2",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "CohereForCausalLM"
+   ],
+   "hf_architecture": "CohereForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "command-r",
+   "conversion_group": "command_r",
+   "converter_class": "CommandR2Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "fda8ea62a2abd0afc36df80b4bb4e94f612350ef8f90ec93f7645561cce4c443",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 256000,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  },
+  "teuken-7b": {
+   "slug": "teuken-7b",
+   "plan_name": "Teuken-7B",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "openGPT-X Teuken",
+   "hf_repo": "openGPT-X/Teuken-7B-base-v0.6",
+   "hf_revision": "d1c92bd5fcb00cfe1f87ba3354908a801fe2b291",
+   "official_hf_repo": "openGPT-X/Teuken-7B-base-v0.6",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:cc-by-nc-4.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer SPTokenizer (tokenizer.model) id 1; SentencePiece NFKC",
+   "note": "Tokenizer ships tokenizer.model + gptx_tokenizer.py only (no tokenizer.json); NFKC normalization.",
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 3953218696,
+     "sha256": "e49b3b02d07a560022267d3204c54ffe83271c0ee9ad86a19740b8fbf2208517",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4016220352,
+     "sha256": "2e0ab4079962da2f6fccaf6401956fc7c49837a827c05dffbb89ef4600fd5937",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4016220408,
+     "sha256": "5cf2b55d6bc809517880b12b1fc82188cfe4ced449deec2ad0d8746c68e0afc2",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 2921463160,
+     "sha256": "511bd92d4ef9ec45a793689711e1b45a043b10520d8ea226fdbb3e56657c1aae",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "e49b3b02d07a560022267d3204c54ffe83271c0ee9ad86a19740b8fbf2208517",
+    "model-00002-of-00004.safetensors": "2e0ab4079962da2f6fccaf6401956fc7c49837a827c05dffbb89ef4600fd5937",
+    "model-00003-of-00004.safetensors": "5cf2b55d6bc809517880b12b1fc82188cfe4ced449deec2ad0d8746c68e0afc2",
+    "model-00004-of-00004.safetensors": "511bd92d4ef9ec45a793689711e1b45a043b10520d8ea226fdbb3e56657c1aae"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7453544448,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "llama",
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "n_layer": 32,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 32,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 8192,
+   "kv_bytes_per_token_f16": 32768,
+   "vocab_size": 250880,
+   "max_position_embeddings": 4096,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "02306c0dfcac930f33abafaa47fee7055b71b55d590d6f6b2b392c81f2eb5ad7",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "LlamaForCausalLM"
+   ],
+   "hf_architecture": "LlamaForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "6e9f83772aeb05443bbdaba7064a289066f122fc76e46fa130fb6489ae4f7d36",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 250880,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  },
+  "falcon-h1-7b": {
+   "slug": "falcon-h1-7b",
+   "plan_name": "Falcon-H1-7B",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "TII Falcon",
+   "hf_repo": "tiiuae/Falcon-H1-7B-Base",
+   "hf_revision": "c9a4cbb95c01b1ede39f69eda083d03d8903b8f0",
+   "official_hf_repo": "tiiuae/Falcon-H1-7B-Base",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:other"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer id 1 ('>>ABSTRACT<<'; tokenizer_config bos_token=null)",
+   "note": "Hybrid attention + Mamba2 (44 layers, 12 heads, 2 KV heads, head_dim 128).",
+   "shards": {
+    "model-00001-of-00004.safetensors": {
+     "bytes": 4960316848,
+     "sha256": "f82c1a487fb53be581bc0d673b3e1134e2ff443457036bbabe4c3c0b79dd7b79",
+     "format": "safetensors"
+    },
+    "model-00002-of-00004.safetensors": {
+     "bytes": 4935762112,
+     "sha256": "274bd43c5c263df466f4c9b6c8e764420b0356e361317782d5044c491643ec8a",
+     "format": "safetensors"
+    },
+    "model-00003-of-00004.safetensors": {
+     "bytes": 4476288016,
+     "sha256": "7d34996149981a787e904b7db0cbf5728b969daac1edee5360ef81d2cd6390f4",
+     "format": "safetensors"
+    },
+    "model-00004-of-00004.safetensors": {
+     "bytes": 799015040,
+     "sha256": "d13095442494ba1f3188e72afc65805728164b6953c03f644db716abccc8b771",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00004.safetensors": "f82c1a487fb53be581bc0d673b3e1134e2ff443457036bbabe4c3c0b79dd7b79",
+    "model-00002-of-00004.safetensors": "274bd43c5c263df466f4c9b6c8e764420b0356e361317782d5044c491643ec8a",
+    "model-00003-of-00004.safetensors": "7d34996149981a787e904b7db0cbf5728b969daac1edee5360ef81d2cd6390f4",
+    "model-00004-of-00004.safetensors": "d13095442494ba1f3188e72afc65805728164b6953c03f644db716abccc8b771"
+   },
+   "ignored_duplicate_files": [],
+   "safetensors_params": 7585648736,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "falcon_h1",
+   "architectures": [
+    "FalconH1ForCausalLM"
+   ],
+   "n_layer": 44,
+   "n_kv_head": 2,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 44,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 2
+   },
+   "kv_elems_per_token": 11264,
+   "kv_bytes_per_token_f16": 45056,
+   "vocab_size": 130048,
+   "max_position_embeddings": 262144,
+   "attention_bias_config": false,
+   "qk_norm_config": null,
+   "config_sha256": "a0ed9a14b6a71ed4701b72549eb07e17d5c2a68c223aae09630de4e945c76c05",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "FalconH1ForCausalLM"
+   ],
+   "hf_architecture": "FalconH1ForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "falcon-h1",
+   "conversion_group": "falcon_h1",
+   "converter_class": "FalconH1Model",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "1407ec1f912422734d8b439f29d09069fc7639b37ccb648ac4af722a2e48d57b",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 130048,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  },
+  "mistral-nemo-12b": {
+   "slug": "mistral-nemo-12b",
+   "plan_name": "Mistral-Nemo-12B",
+   "role": "extra26",
+   "plan_order": null,
+   "family": "Mistral",
+   "hf_repo": "mistralai/Mistral-Nemo-Base-2407",
+   "hf_revision": "a4477a2f977929a969745b69bbd62e03043551a5",
+   "official_hf_repo": "mistralai/Mistral-Nemo-Base-2407",
+   "official_gated": false,
+   "selected_gated": false,
+   "mirror_used": false,
+   "mirror_alt": [],
+   "mirror_verified": null,
+   "license": [
+    "license:apache-2.0"
+   ],
+   "base_weights_available": true,
+   "weights_variant": "base",
+   "fallback_to_instruct": false,
+   "descriptive_only": false,
+   "run_on": "kaggle_t4",
+   "active": false,
+   "bos": 1,
+   "bos_source": "config bos_token_id=1; tokenizer '<s>' id 1 (add_bos_token=true)",
+   "note": "Base weights; consolidated.safetensors duplicates the 5 shards and is ignored.",
+   "shards": {
+    "model-00001-of-00005.safetensors": {
+     "bytes": 4865522496,
+     "sha256": "eec5a6769f00db431145e2d23f070c9b52d983ec2cc5c8423e40da457f2e02b9",
+     "format": "safetensors"
+    },
+    "model-00002-of-00005.safetensors": {
+     "bytes": 4907529424,
+     "sha256": "ffa55e7838878f709eb8ed3ce5590fbc1e384a8a3a7024e94837471d0851bfb9",
+     "format": "safetensors"
+    },
+    "model-00003-of-00005.safetensors": {
+     "bytes": 4907529456,
+     "sha256": "0ab376be011eeab6d182d884339c0f08284ee599cfa12c71a9fbd5bc53530326",
+     "format": "safetensors"
+    },
+    "model-00004-of-00005.safetensors": {
+     "bytes": 4907529456,
+     "sha256": "c68d3b30ca0ec5058d171feeb7a4948b9a2b5f9a9b86979ae28bcdfa3dd2deb2",
+     "format": "safetensors"
+    },
+    "model-00005-of-00005.safetensors": {
+     "bytes": 4907496272,
+     "sha256": "9fbf19ab2fab63d26fcfb1a9fbf018088b40d83126954745d8ac067bfec7d735",
+     "format": "safetensors"
+    }
+   },
+   "expected_safetensors_sha256": {
+    "model-00001-of-00005.safetensors": "eec5a6769f00db431145e2d23f070c9b52d983ec2cc5c8423e40da457f2e02b9",
+    "model-00002-of-00005.safetensors": "ffa55e7838878f709eb8ed3ce5590fbc1e384a8a3a7024e94837471d0851bfb9",
+    "model-00003-of-00005.safetensors": "0ab376be011eeab6d182d884339c0f08284ee599cfa12c71a9fbd5bc53530326",
+    "model-00004-of-00005.safetensors": "c68d3b30ca0ec5058d171feeb7a4948b9a2b5f9a9b86979ae28bcdfa3dd2deb2",
+    "model-00005-of-00005.safetensors": "9fbf19ab2fab63d26fcfb1a9fbf018088b40d83126954745d8ac067bfec7d735"
+   },
+   "ignored_duplicate_files": [
+    "consolidated.safetensors"
+   ],
+   "safetensors_params": 12247782400,
+   "weight_format": [
+    "safetensors"
+   ],
+   "model_type": "mistral",
+   "architectures": [
+    "MistralForCausalLM"
+   ],
+   "n_layer": 40,
+   "n_kv_head": 8,
+   "head_dim": 128,
+   "head_dim_global": null,
+   "n_kv_head_global": null,
+   "n_layer_with_kv": 40,
+   "head_dims": [
+    128
+   ],
+   "kv_heads_by_type": {
+    "all": 8
+   },
+   "kv_elems_per_token": 40960,
+   "kv_bytes_per_token_f16": 163840,
+   "vocab_size": 131072,
+   "max_position_embeddings": 131072,
+   "attention_bias_config": null,
+   "qk_norm_config": null,
+   "config_sha256": "8a42669219f4caadedb891be88c34712572573d42b3d02d665d527f92d94ddfe",
+   "head_dim_multiple_of_64": true,
+   "rotation_supported": true,
+   "rotation_note": "head_dim multiple of 64",
+   "hf_architectures": [
+    "MistralForCausalLM"
+   ],
+   "hf_architecture": "MistralForCausalLM",
+   "llama_cpp_pin": "7b923e60af99239b876f33c192b736623ab573cf",
+   "llama_arch": "llama",
+   "conversion_group": "llama",
+   "converter_class": "LlamaModel",
+   "supported_in_pin": true,
+   "tensor_names_sha256": "4fd039858d618d862a13a3d8bd92f0f3331439d371eeaf0137bc45ef1acd4456",
+   "tensor_evidence": {
+    "qkv_bias_examples": [],
+    "qk_norm_examples": []
+   },
+   "qkv_bias": false,
+   "qk_norm": false,
+   "vocab_rows": 131072,
+   "vocab_rows_source": "output/lm_head/embedding tensor shape"
+  }
+ }
+}

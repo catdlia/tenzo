@@ -28,21 +28,24 @@ MIN_FREE = {
 }
 
 
-def model_entry(slug: str, gpu: str) -> dict:
-    rec = REG["models"][slug]
-    im = IDS["models"][slug]
+def model_entry(slug: str, gpu: str, reg: dict | None = None, ids: dict | None = None,
+                ids_prefix: str = "results/2026-12-22_zoo/ids", min_free_gb: int | None = None) -> dict:
+    reg = REG if reg is None else reg
+    ids = IDS if ids is None else ids
+    rec = reg["models"][slug]
+    im = ids["models"][slug]
     langs = []
     v1 = {}
     for code in LANGS:
         pl = im["per_lang"][code]
-        path = f"results/2026-12-22_zoo/ids/{pl['file']}"
+        path = f"{ids_prefix}/{pl['file']}"
         langs.append(dict(lang=pl["short"], ids=path, n_ctx=int(pl["n_ctx"])))
         v1[pl["short"]] = path
     m = dict(
         name=slug, repo=rec["hf_repo"], revision=rec["hf_revision"],
         bos=rec["bos"] if rec["bos"] is not None else -1,
         vocab_rows=rec["vocab_rows"], gpu=gpu,
-        min_free_gb=MIN_FREE.get(slug, 40), weights=["Q8_0"],
+        min_free_gb=min_free_gb if min_free_gb is not None else MIN_FREE.get(slug, 40), weights=["Q8_0"],
         expected_safetensors_sha256=rec.get("expected_safetensors_sha256") or {},
         ignore_patterns=rec.get("ignored_duplicate_files") or [],
         rotation_supported=bool(rec["rotation_supported"]),

@@ -1,0 +1,92 @@
+{
+ "slug": "tenzo-zoo-extra26-hfref",
+ "timeout_s": 28800,
+ "gpu": false,
+ "template": "notebooks/kaggle_zoo_hfref.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "models": [
+   {
+    "name": "granite-3.3-2b",
+    "repo": "ibm-granite/granite-3.3-2b-base",
+    "revision": "c15dc681f4b2aeb4e576cdaae5434edfc17ed14d",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_granite-3.3-2b_ukr.ids"
+    }
+   },
+   {
+    "name": "phi-4-mini",
+    "repo": "microsoft/Phi-4-mini-instruct",
+    "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_phi-4-mini_ukr.ids"
+    }
+   },
+   {
+    "name": "aya-expanse-8b",
+    "repo": "adamo1139/aya-expanse-8b-ungated",
+    "revision": "871465ab4030a036a24433b5d100d640f5142999",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_aya-expanse-8b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_aya-expanse-8b_ukr.ids"
+    }
+   },
+   {
+    "name": "teuken-7b",
+    "repo": "openGPT-X/Teuken-7B-base-v0.6",
+    "revision": "d1c92bd5fcb00cfe1f87ba3354908a801fe2b291",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_teuken-7b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_teuken-7b_ukr.ids"
+    }
+   },
+   {
+    "name": "falcon-h1-7b",
+    "repo": "tiiuae/Falcon-H1-7B-Base",
+    "revision": "c9a4cbb95c01b1ede39f69eda083d03d8903b8f0",
+    "dtype": "legacy32",
+    "schemes": [
+     "fp"
+    ],
+    "max_windows": 2,
+    "chunk": 8,
+    "threads": 4,
+    "ids": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ukr.ids"
+    }
+   }
+  ]
+ }
+}

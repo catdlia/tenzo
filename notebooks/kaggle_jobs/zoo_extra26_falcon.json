@@ -1,0 +1,98 @@
+{
+ "slug": "tenzo-zoo-extra26-falcon",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": false,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "falcon-h1-7b",
+    "repo": "tiiuae/Falcon-H1-7B-Base",
+    "revision": "c9a4cbb95c01b1ede39f69eda083d03d8903b8f0",
+    "bos": 1,
+    "vocab_rows": 130048,
+    "gpu": "0",
+    "min_free_gb": 44,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00004.safetensors": "f82c1a487fb53be581bc0d673b3e1134e2ff443457036bbabe4c3c0b79dd7b79",
+     "model-00002-of-00004.safetensors": "274bd43c5c263df466f4c9b6c8e764420b0356e361317782d5044c491643ec8a",
+     "model-00003-of-00004.safetensors": "7d34996149981a787e904b7db0cbf5728b969daac1edee5360ef81d2cd6390f4",
+     "model-00004-of-00004.safetensors": "d13095442494ba1f3188e72afc65805728164b6953c03f644db716abccc8b771"
+    },
+    "ignore_patterns": [],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_eng.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ell.ids",
+        "n_ctx": 768
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_deu.ids",
+     "bul": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_bul.ids",
+     "pol": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_pol.ids",
+     "ces": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ces.ids",
+     "tur": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_tur.ids",
+     "ell": "results/2026-12-22_zoo/extra26/ids/flores32zoo_falcon-h1-7b_ell.ids"
+    }
+   }
+  ]
+ }
+}

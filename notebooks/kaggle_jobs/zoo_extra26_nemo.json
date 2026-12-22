@@ -1,0 +1,102 @@
+{
+ "slug": "tenzo-zoo-extra26-nemo",
+ "timeout_s": 28800,
+ "gpu": true,
+ "template": "notebooks/kaggle_zoo_run.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-texts"
+ ],
+ "kernel_sources": [
+  "catdlia/tenzo-realkv-build"
+ ],
+ "parallel": false,
+ "config": {
+  "mode": "cuda",
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "models": [
+   {
+    "name": "mistral-nemo-12b",
+    "repo": "mistralai/Mistral-Nemo-Base-2407",
+    "revision": "a4477a2f977929a969745b69bbd62e03043551a5",
+    "bos": 1,
+    "vocab_rows": 131072,
+    "gpu": "0,1",
+    "min_free_gb": 58,
+    "weights": [
+     "Q8_0"
+    ],
+    "expected_safetensors_sha256": {
+     "model-00001-of-00005.safetensors": "eec5a6769f00db431145e2d23f070c9b52d983ec2cc5c8423e40da457f2e02b9",
+     "model-00002-of-00005.safetensors": "ffa55e7838878f709eb8ed3ce5590fbc1e384a8a3a7024e94837471d0851bfb9",
+     "model-00003-of-00005.safetensors": "0ab376be011eeab6d182d884339c0f08284ee599cfa12c71a9fbd5bc53530326",
+     "model-00004-of-00005.safetensors": "c68d3b30ca0ec5058d171feeb7a4948b9a2b5f9a9b86979ae28bcdfa3dd2deb2",
+     "model-00005-of-00005.safetensors": "9fbf19ab2fab63d26fcfb1a9fbf018088b40d83126954745d8ac067bfec7d735"
+    },
+    "ignore_patterns": [
+     "consolidated.safetensors"
+    ],
+    "rotation_supported": true,
+    "tasks": [
+     {
+      "task": "C_main8",
+      "grid": "C",
+      "langs": [
+       {
+        "lang": "eng",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_eng.ids",
+        "n_ctx": 256
+       },
+       {
+        "lang": "ukr",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ukr.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "deu",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_deu.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "bul",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_bul.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "pol",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_pol.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ces",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ces.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "tur",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_tur.ids",
+        "n_ctx": 512
+       },
+       {
+        "lang": "ell",
+        "ids": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ell.ids",
+        "n_ctx": 512
+       }
+      ]
+     }
+    ],
+    "v1_langs": {
+     "eng": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_eng.ids",
+     "ukr": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ukr.ids",
+     "deu": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_deu.ids",
+     "bul": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_bul.ids",
+     "pol": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_pol.ids",
+     "ces": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ces.ids",
+     "tur": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_tur.ids",
+     "ell": "results/2026-12-22_zoo/extra26/ids/flores32zoo_mistral-nemo-12b_ell.ids"
+    },
+    "split_mode": "layer"
+   }
+  ]
+ }
+}
