@@ -1,10 +1,10 @@
-# STATE: черга Colab, стан на 22.12 20:00 EET
+# STATE: черга Colab, стан на 22.12 20:11 EET
 
 Оновлюється щогодини і після кожної події. Гілка `claude/2026-12-19-colab`. Агент cloud (з 17:21).
 
 ## Units
 
-- Витрачено на проєкт = 57.58 + (540.67 − баланс). О 19:50 баланс 529.63, отже **68.62 із 300**.
+- Витрачено на проєкт = 57.58 + (540.67 − баланс). О 20:11 баланс 529.20, отже **69.05 із 300**.
 - **Нижня межа балансу 298.25** (стеля власника); `alloc.sh` не бере карту при балансі нижче 313.
 - Ціни: L4 2.73, T4 1.32 units/год. Розподіл решти: BITS 45, fix 40, long 60, critic 10, далі резерв.
 
@@ -20,16 +20,14 @@
 
 ## Черга на T4 (`plan_t4.txt`, на машині; змінюється на ходу)
 
-1. **Зараз:** core_3, контроль на вагах (wq, b551507): granite-3.3-2b, далі phi-4-mini.
-2. fix_3 і fix_4: qwen3-1.7b, `kv_alloc_run.py`, 26ed020, до 5 год.
-3. Решта core_3: gemma-2-2b-it, falcon3-3b, salamandra-2b, tinyllama-1.1b.
-4. core_2 (`--rot-pre 1`), FLORES для phi-4-mini і llama-3.2-1b.
+1. **Зараз:** core_3, контроль на вагах (wq, b551507): granite-3.3-2b (близько 50 хв на модель), далі phi-4-mini, gemma-2-2b-it, falcon3-3b, salamandra-2b, tinyllama-1.1b.
+2. core_2 (`--rot-pre 1`), FLORES для phi-4-mini і llama-3.2-1b.
 
-**fix і long переходять на окрему машину з L4 у Google Cloud** (`cloud_vm.txt`), я нею не керую. long_3 тут не запускаю; fix зніму з плану, щойно прийде `cloud_fix_cancel.txt`. Перший пілот long зупинився на своєму гейті, нічого не виміряно; правило гейта long змінив поправкою L-A3 до даних.
+**fix і long переходять на окрему машину з L4 у Google Cloud** (`cloud_vm.txt`), я нею не керую. long_3 тут не запускаю; fix_3 і fix_4 знято з плану о 20:11 на прохання fix, не запускались. Перший пілот long зупинився на своєму гейті, нічого не виміряно; правило гейта long змінив поправкою L-A3 до даних.
 
 ## Черга на L4 чи A100 (`d2`, коли дадуть)
 
-Черга `plan_l4.txt`: mistral-7b і bielik-7b (NTREX і WMT24++, core_4), потім замовлення fix і core_3, leolm-7b, krikri-8b (NTREX), llama-3.1-8b і pllum-8b (WMT24++), Gemma-2-9B трійка, granite-3.3-8b, qwen3-8b, eurollm-9b-it. Llama-3.1-8B на NTREX уже зробив core (`sup7`). Трійка Mistral повернулась до мене: на Kaggle бракує квоти. L4 пробую між замовленнями.
+Черга `plan_l4.txt`: mistral-7b і bielik-7b (NTREX і WMT24++, core_4), потім core_3, leolm-7b, krikri-8b (NTREX), llama-3.1-8b і pllum-8b (WMT24++), Gemma-2-9B трійка, granite-3.3-8b, qwen3-8b, eurollm-9b-it. Llama-3.1-8B на NTREX уже зробив core (`sup7`). Трійка Mistral повернулась до мене: на Kaggle бракує квоти. L4 пробую між замовленнями.
 
 ## Зроблено
 
