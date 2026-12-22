@@ -1,20 +1,32 @@
-# sourced by the queue files of the second generation (setup2.py checked the commit out already)
-cd ${TENZO:-/content/tenzo}
-trap 'echo "rc=$? end" > /content/bits_markers/$(basename "$0" .sh).done' EXIT   # whatever happens, the collector sees the end
-export PYTHONPATH=python HF_HOME=/content/hf OUT=/content/bits PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# functions for the plan lines (plan_runner.sh sources this before every line)
+B=b551507d6ee74450305530b76934a45b98acfc6c      # claude/2026-12-22-bits; the ntrex and wmt24pp stages measure the same as at 7639d9c / 67e7914
+export HF_HOME=/content/hf OUT=/content/bits PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=python
 G="--no-lstar --levels 8,11,16,23,32,64"
 LG=eng,ukr,deu,pol,ces,bul,tur,ell
-# run TAG args...: first with ROWS (default 9), after a failure once more with --rows 5 (finished pairs are skipped)
+at() { # at COMMIT NAME: own clone per order, cd into it
+  [ -d /content/$2/.git ] || git clone -q --filter=blob:none https://github.com/catdlia/tenzo.git /content/$2
+  git -C /content/$2 fetch -q origin; git -C /content/$2 checkout -q $1 && cd /content/$2 && [ "$(git rev-parse HEAD)" = "$1" ]; }
+clean() { rm -rf $HF_HOME/hub/models--*; }
+# run TAG args...: with ROWS (default 9), after a failure once more with --rows 5 (finished pairs are skipped)
 run() {
+  at $B tenzo || return 9
   local tag=$1; shift
   python scripts/bits_measure.py --out $OUT --rows ${ROWS:-9} "$@"; local rc=$?
   if [ $rc -ne 0 ]; then echo "RETRY rows 5: $tag rc=$rc"; python scripts/bits_measure.py --out $OUT --rows 5 "$@"; rc=$?; fi
-  echo "rc=$rc $tag" > /content/bits_markers/$tag.done
+  echo "rc=$rc $tag" > /content/bits_markers/$tag.done; return $rc
 }
-clean() { rm -rf $HF_HOME/hub/models--*; }
-compat() { # gate of a new card type: 0.03 bit
+ntrex() { run $1-ntrex --model $1 --stage ntrex $G --extra noq,q4_0 --langs $LG; local r=$?; clean; return $r; }
+wmt() { ROWS=5 run $1-wmt --model $1 --stage wmt24pp $G --extra noq --langs $LG; local r=$?; clean; return $r; }
+trio() { ROWS=5 run $1-trio --model $1 --stage ntrex,wmt24pp $G --extra noq,q4_0 --langs $LG; local r=$?; clean; return $r; }      # order core_4
+wq() { OUT=/content/wq run $1-wq --model $1 --stage wq --eager-windows 0 $G --langs $LG "${@:2}"; local r=$?; clean; return $r; }      # order core_3
+rotpre() { run $1-rotpre1 --model $1 --stage ntrex --no-lstar --levels 8,16,32 --extra noq --eager-windows 0 --rot-pre 1 --langs $LG; local r=$?; clean; return $r; }   # order core_2
+flores() { run $1-flores --model $1 --stage flores $G --extra noq,q4_0 --langs $LG; local r=$?; clean; return $r; }
+fix() { # fix COMMIT MODEL SECONDS: order fix_3; exit 3 = time is up, 4 = stopped at G2
+  at $1 tenzo_fix || return 9
+  KV_DEADLINE=$(($(date +%s)+$3)) python scripts/kv_alloc_run.py --model $2 --out /content/fix; local r=$?; clean
+  echo "rc=$r fix $2" > /content/bits_markers/fix-$2.done; return $r; }
+compat() { # gate of a new card type: 0.03 bit; a failure ends the whole plan
+  at $B tenzo || return 9
   python scripts/bits_measure.py --model llama-3.2-3b --langs eng,ukr --stage ntrex --no-lstar --levels 8,16,32 --extra noq --out /content/compat
-  COMPAT_DIR=/content/compat python /content/queues/compat_check.py; local rc=$?
-  echo "rc=$rc compat" > /content/bits_markers/compat.done; clean
-  [ $rc -eq 0 ] || { echo "COMPAT FAILED: nothing is measured on this card"; exit 1; }
-}
+  COMPAT_DIR=/content/compat python /content/queues/compat_check.py; local r=$?; clean
+  [ $r -eq 0 ] || { echo "COMPAT FAILED: nothing is measured on this card"; touch /content/plan.stop; }; return $r; }

@@ -1,0 +1,25 @@
+nvidia-smi --query-gpu=name --format=csv,noheader | grep -qE 'L4|T4' || compat
+trio mistral-7b
+trio bielik-7b
+fix 4d2ca4e5fabed54910891ffc856f4795cf0deb37 qwen3-1.7b 12600
+wq granite-3.3-2b
+wq phi-4-mini
+trio leolm-7b
+wq gemma-2-2b-it
+wq falcon3-3b
+wq salamandra-2b
+wq tinyllama-1.1b --regime fp32
+ntrex krikri-8b
+wmt llama-3.1-8b
+wmt pllum-8b
+ntrex gemma-2-9b-it
+ntrex mamaylm-9b
+ntrex bggpt-9b
+rotpre granite-3.3-2b
+rotpre phi-4-mini
+rotpre salamandra-2b
+flores phi-4-mini
+flores llama-3.2-1b
+ntrex granite-3.3-8b
+ntrex qwen3-8b
+ntrex eurollm-9b-it

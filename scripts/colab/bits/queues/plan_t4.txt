@@ -1,0 +1,12 @@
+wq granite-3.3-2b
+wq phi-4-mini
+fix 4d2ca4e5fabed54910891ffc856f4795cf0deb37 qwen3-1.7b 18000
+wq gemma-2-2b-it
+wq falcon3-3b
+wq salamandra-2b
+wq tinyllama-1.1b --regime fp32
+rotpre granite-3.3-2b
+rotpre phi-4-mini
+rotpre salamandra-2b
+flores phi-4-mini
+flores llama-3.2-1b
