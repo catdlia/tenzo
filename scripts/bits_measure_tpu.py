@@ -177,6 +177,12 @@ class TpuRunner:
 
     def __init__(self, model_id_or_dir, dtype="legacy32", revision=None, local_files_only=False, chip=None, log=print):
         os.environ.setdefault("PJRT_DEVICE", "TPU")
+        torch.set_float32_matmul_precision("highest")
+        try:
+            torch.backends.cuda.matmul.allow_tf32 = False
+            torch.backends.cudnn.allow_tf32 = False
+        except Exception:
+            pass
         import torch_xla
         import torch_xla.core.xla_model as xm
         from transformers import AutoConfig, AutoModelForCausalLM
@@ -184,12 +190,6 @@ class TpuRunner:
         self.model_id = str(model_id_or_dir)
         assert dtype in ("legacy32", "fp32"), dtype
         self.regime = dtype
-        torch.set_float32_matmul_precision("highest")
-        try:
-            torch.backends.cuda.matmul.allow_tf32 = False
-            torch.backends.cudnn.allow_tf32 = False
-        except Exception:
-            pass
         if chip is None:
             chip = os.environ.get("TENZO_TPU_CHIP")
         self.device = xm.xla_device(int(chip)) if chip not in (None, "") else xm.xla_device()
