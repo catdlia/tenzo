@@ -1,0 +1,31 @@
+INFO:hf-to-gguf:Loading model: gemma-3-1b-pt
+INFO:numexpr.utils:NumExpr defaulting to 4 threads.
+INFO:hf-to-gguf:Model architecture: Gemma3ForCausalLM
+INFO:hf-to-gguf:gguf: loading model weight map from 'model.safetensors.index.json'
+INFO:hf-to-gguf:gguf: indexing model part 'model-00001-of-00002.safetensors'
+Traceback (most recent call last):
+  File "/tmp/llama.cpp/convert_hf_to_gguf.py", line 342, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/llama.cpp/convert_hf_to_gguf.py", line 314, in main
+    model_instance = model_class(dir_model, output_type, fname_out,
+                                 is_big_endian=args.bigendian, use_temp_file=args.use_temp_file,
+    ...<11 lines>...
+                                 ple_only=args.ple_only, no_ple=args.no_ple,
+                                 )
+  File "/tmp/llama.cpp/conversion/base.py", line 1919, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/llama.cpp/conversion/base.py", line 179, in __init__
+    self.model_tensors = self.index_tensors(remote_hf_model_id=remote_hf_model_id)
+                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/llama.cpp/conversion/base.py", line 250, in index_tensors
+    return self.index_local_tensors("model" if not self.is_mistral_format else "consolidated")
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/llama.cpp/conversion/base.py", line 287, in index_local_tensors
+    ctx = cast(ContextManager[Any], gguf.utility.SafetensorsLocal(self.dir_model / part_name))
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/llama.cpp/gguf-py/gguf/utility.py", line 301, in __init__
+    with open(filename, "rb") as f:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/hf_models/gemma-3-1b-pt/model-00001-of-00002.safetensors'

@@ -14,3 +14,4 @@ s1v_2,catdlia/tenzo-survey-e13-s1v-2,2026-12-22,1402.5,0.3896,7.0657,S1-V NTREX 
 s1v_3,catdlia/tenzo-survey-e13-s1v-3,2026-12-22,1313.2,0.3648,7.4305,S1-V NTREX 32 windows x 8 main langs x 3 configs (2xT4 parallel): eurollm-1.7b + llama-3.1-8b; all gates pass, +48 rows (160 total, 6/6 G models)
 s_enuk_1,catdlia/tenzo-survey-e13-s-enuk-1,2026-12-22,627.3,0.1742,7.6047,set-S EN+UK grid C (2xT4 parallel): qwen3-0.6b-base + llama-3.2-1b; all gates pass; +44 rows (1532 total, 8 models)
 s_enuk_2,catdlia/tenzo-survey-e13-s-enuk-2,2026-12-22,806.2,0.2239,7.8286,set-S EN+UK grid C (2xT4 parallel): qwen3-4b-base + smollm2-1.7b; all gates pass; +44 rows (1576 total, 10 models)
+s_enuk_3,catdlia/tenzo-survey-e13-s-enuk-3,2026-12-22,536.5,0.1490,7.9776,set-S EN+UK grid C (2xT4 parallel): olmo-2-0425-1b complete all gates pass (+22 rows, 1598 total, 11 models); gemma-3-1b-pt failed before data in convert (stale model.safetensors.index.json in unsloth mirror; fixed in s_enuk_3b)
