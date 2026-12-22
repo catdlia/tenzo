@@ -1,0 +1,16 @@
+{
+ "slug": "tenzo-bits-sup7",
+ "timeout_s": 9000,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model llama-3.1-8b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ]
+  ]
+ }
+}

@@ -18,7 +18,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = ROOT / "results/2026-12-22_bits"
-NWS = dict(flores=32, ntrex=32, flores48=48)
+NWS = dict(flores=32, ntrex=32, flores48=48, wmt24pp=32)
 B, SEED, NW, FIRST = 10000, 0, 32, 8     # FIRST: variant (b) drops the first 8 scored positions
 TARGETS = (16, 8, 4)
 SUMS = ("n", "kl", "dh", "ek", "ev", "top1", "nfp", "nq")

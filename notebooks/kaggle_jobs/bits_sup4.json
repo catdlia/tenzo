@@ -1,6 +1,6 @@
 {
  "slug": "tenzo-bits-sup4",
- "timeout_s": 36000,
+ "timeout_s": 12000,
  "gpu": true,
  "template": "notebooks/kaggle_bits.py",
  "dataset_sources": [],
@@ -10,9 +10,7 @@
   "lanes": [
    [
     "--model mistral-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
-    "--model bielik-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
-    "--model leolm-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
-    "--model teuken-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+    "--model bielik-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
    ]
   ]
  }

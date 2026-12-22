@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-bits-sup5",
+ "timeout_s": 12000,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model leolm-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model teuken-7b --split --rows 5 --stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ]
+  ]
+ }
+}

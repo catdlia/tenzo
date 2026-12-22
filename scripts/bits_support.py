@@ -24,9 +24,10 @@ CARD_NAME = {"granite-3.3-2b": "Granite-3.3-2B", "granite-3.3-8b": "Granite-3.3-
 SEEN = {(m, x) for m in ("smollm3-3b", "llama-3.2-3b", "gemma-3-4b-pt", "eurollm-1.7b", "qwen3-1.7b") for x in ("ukr", "deu")} | {("qwen2.5-0.5b", "ukr")}
 
 
-def delta16(m, corpus, lang, C, per_text=False):
-    """[draws] delta at KL_EN(L=16), rotation 0, the common grid; clipped to the measured range [-1, 2]. Second value: the point is outside the grid."""
-    n, kl = A.SUMS.index("n"), A.SUMS.index("kl")
+def delta16(m, corpus, lang, C, per_text=False, by="kl"):
+    """[draws] delta at KL_EN(L=16), rotation 0, the common grid; clipped to the measured range [-1, 2]. Second value: the point is outside the grid.
+    by="top1": the share of tokens whose most likely next token changed, in place of KL per token."""
+    n, kl = A.SUMS.index("n"), A.SUMS.index(by)
     S = lambda g, L: m.S.get((corpus, "a", g, "", f"u{L}"))
     lv = [L for L in GRID if S(lang, L) is not None]
     en = (C @ S("eng", 16)[kl]) / (C @ S("eng", 16)[n])
@@ -250,8 +251,8 @@ def labels():
 
 def main():
     rng = np.random.default_rng(SEED)
-    CC = dict(flores=A.draws(rng), ntrex=A.draws(rng))
-    chars = json.loads((OUT / "ids_meta.json").read_text())["chars"]
+    CC = dict(flores=A.draws(rng), ntrex=A.draws(rng), wmt24pp=A.draws(rng))
+    chars = {**json.loads((OUT / "ids_meta.json").read_text())["chars"], **json.loads((OUT / "wmt24pp/ids_meta.json").read_text())["chars"]}
     ms = {}
     for d in sorted([*(A.RES / "data").glob("*/windows.csv"), *(OUT / "data").glob("*/windows.csv")]):
         if ".rot" in d.parent.name or (d.parent.name.startswith("olmo") and "legacy" in d.parent.name):
@@ -259,8 +260,9 @@ def main():
         m = A.Model(d.parent)
         ms[m.name] = m
     SI = {k: A.SUMS.index(k) for k in A.SUMS}
-    V, tab, D = dict(models=sorted(ms)), [], {(c, v): {} for c in CC for v in ("a", "b", "noise")}
-    tok, nll, tokf, nllf = {}, {}, {}, {}
+    V, tab, D = dict(models=sorted(ms)), [], {(c, v): {} for c in CC for v in ("a", "b", "noise", "sens", "top1")}
+    TOK, NLL, parts = {c: {} for c in CC}, {c: {} for c in CC}, []
+    tok, nll = TOK["ntrex"], NLL["ntrex"]
     for name, m in ms.items():
         for c, C in CC.items():
             if (c, "a", "eng", "", "u16") not in m.S:
@@ -274,25 +276,32 @@ def main():
                 D[c, "b"].setdefault(name, {})[x] = delta16b(m, c, x, C)
                 noise = 0.5 * np.log2((1 - m.p2[c, x]) / (1 - m.p2[c, "eng"])) if (c, x) in m.p2 and (c, "eng") in m.p2 else np.nan
                 D[c, "noise"].setdefault(name, {})[x] = d - noise
+                D[c, "sens"].setdefault(name, {})[x] = np.full_like(d, noise)
+                t1, tx = delta16(m, c, x, C, by="top1")
+                D[c, "top1"].setdefault(name, {})[x] = t1
+                qr, qt = A.ci(d - noise), A.ci(t1)
+                parts.append([c, name, m.family, x, f"{d[0]:.4f}", f"{noise:.4f}", *(f"{qr[i]:.4f}" for i in ("point", "lo", "hi")), *(f"{qt[i]:.4f}" for i in ("point", "lo", "hi")), int(tx),
+                              *(f"{s[SI['top1']].sum() / s[SI['n']].sum():.5f}" for s in (en, xx))])
                 tc = np.log(xx[SI["n"]].sum() / sum(chars[c][x])) - np.log(en[SI["n"]].sum() / sum(chars[c]["eng"]))
                 nc = np.log(xx[SI["nfp"]].sum() / sum(chars[c][x])) - np.log(en[SI["nfp"]].sum() / sum(chars[c]["eng"]))
-                t, u = (tok, nll) if c == "ntrex" else (tokf, nllf)
-                t.setdefault(name, {})[x], u.setdefault(name, {})[x] = tc, nc
+                TOK[c].setdefault(name, {})[x], NLL[c].setdefault(name, {})[x] = tc, nc
                 k = lambda s: s[SI["kl"]].sum() / s[SI["n"]].sum()
                 q = A.ci(d)
                 tab.append([c, name, m.family, x, *(f"{q[i]:.4f}" for i in ("point", "lo", "hi")), int(ex), f"{D[c, 'b'][name][x][0]:.4f}", f"{noise:.4f}", f"{delta16(m, c, x, C[:1], True)[0][0]:.4f}", f"{k(en):.6g}", f"{k(xx):.6g}", f"{tc:.4f}", f"{nc:.4f}", int((name, x) in SEEN)])
     A.write_csv(OUT / "delta.csv", ["corpus", "model", "family", "lang", "delta", "lo", "hi", "outside_grid", "delta_aligned_positions", "delta_equal_logit_noise", "delta_same_text", "kl16_eng", "kl16_lang", "ln_tokens_per_char_vs_eng", "ln_nll_per_char_vs_eng", "seen_before_rules"], tab)
+    A.write_csv(OUT / "parts.csv", ["corpus", "model", "family", "lang", "delta", "sensitivity_part", "rest", "rest_lo", "rest_hi", "delta_top1", "delta_top1_lo", "delta_top1_hi", "top1_outside_grid", "top1_changed_eng_L16", "top1_changed_lang_L16"], parts)
     card = labels()
     lab = {m: {x: int(v) for x, v in card[CARD_NAME[m]].items()} for m in ms if CARD_NAME.get(m) in card and "?" not in card[CARD_NAME[m]].values()}
     fam = {m: ms[m].family for m in ms}
     full = lambda DD: [m for m in DD if m in lab and all(x in DD[m] for x in LANGS)]
     Da = D["ntrex", "a"]
-    V["D1"] = {v: d1(D["ntrex", v], lab, fam) for v in ("a", "b", "noise")}
-    V["D1_language_adjusted"] = {v: coef(D["ntrex", v], full(D["ntrex", v]), fam, [lab], ["declared"], True) for v in ("a", "b", "noise") if len(full(D["ntrex", v])) >= 3}
+    V["D1"] = {v: d1(D["ntrex", v], lab, fam) for v in ("a", "b", "noise", "top1")}
+    V["D1_language_adjusted"] = {v: coef(D["ntrex", v], full(D["ntrex", v]), fam, [lab], ["declared"], True) for v in ("a", "b", "noise", "top1") if len(full(D["ntrex", v])) >= 3}
     V["D1_without_seen_models"] = d1({m: v for m, v in Da.items() if m not in ("smollm3-3b", "llama-3.2-3b")}, lab, fam)
     V["D1_new_languages_only"] = d1(Da, lab, fam, langs=("ces", "pol", "bul", "tur", "ell"))
     pairs = [(r["base"], r["adapted"], {v: k for k, v in CARD.items()}[r["lang"]], tuple({v: k for k, v in CARD.items()}[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
-    V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise")}
+    V["D2"] = {v: d2(D["ntrex", v], pairs, fam) for v in ("a", "b", "noise", "sens", "top1")}
+    V["D2_wmt24pp"] = {v: d2(D["wmt24pp", v], pairs, fam) for v in ("a", "noise", "top1")}
     adapted = {p[1] for p in pairs}
     ok = lambda m: m not in adapted and not m.startswith("qwen2.5")
     V["D3"] = dict(new=d3(D["flores", "a"], Da, lambda m, x: ok(m) and (m, x) not in SEEN), seen=d3(D["flores", "a"], Da, lambda m, x: ok(m) and (m, x) in SEEN), all=d3(D["flores", "a"], Da, lambda m, x: ok(m)),
@@ -305,7 +314,8 @@ def main():
                        R1_aligned=coef(D["ntrex", "b"], f, fam, [lab, tok], ["declared", "tokens"]), r_declared_tokens=r, VIF=1 / (1 - r * r), r_declared_nll=float(np.corrcoef(within(lab), within(nll))[0, 1]))
         c = V["D4"]["R1"]["declared"]
         V["D4"]["verdict"] = "не розділити" if V["D4"]["VIF"] > 5 else "підтверджено" if c["hi"] < 0 else "спростовано" if c["lo"] > 0 else "невизначено"
-    V["D6"] = dict(ntrex=d6(Da, nll, tok, fam, adapted), noise_removed=d6(D["ntrex", "noise"], nll, tok, fam, adapted), flores=d6(D["flores", "a"], nllf, tokf, fam, adapted))
+    six = lambda c, v: d6(D[c, v], NLL[c], TOK[c], fam, adapted)
+    V["D6"] = dict(ntrex=six("ntrex", "a"), noise_removed=six("ntrex", "noise"), sensitivity_part=six("ntrex", "sens"), top1=six("ntrex", "top1"), flores=six("flores", "a"), wmt24pp=six("wmt24pp", "a"), wmt24pp_top1=six("wmt24pp", "top1"))
     pts = {m: [v[0] for v in d.values()] for m, d in Da.items()}
     V["D5"] = dict(share_positive=float(np.mean([x > 0 for m, p in pts.items() if m not in adapted for x in p])), pairs=sum(len(p) for m, p in pts.items() if m not in adapted), by_model={m: f"{sum(x > 0 for x in p)}/{len(p)}" for m, p in pts.items()})
     (OUT / "verdicts.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
@@ -313,6 +323,10 @@ def main():
     adj = V["D1_language_adjusted"].get("a")
     print("D1 —", r and (r["verdict"], {k: round(r[k], 3) for k in ("point", "lo", "hi", "p_perm")}, {k: round(x, 2) for k, x in r["by_model"].items()}), "| (b):", V["D1"]["b"] and V["D1"]["b"]["verdict"], "| noise removed:", V["D1"]["noise"] and V["D1"]["noise"]["verdict"])
     print("   language-adjusted declared:", adj and {k: round(x, 3) for k, x in adj["declared"].items()}, "->", "картка відокремлена від мови" if adj and holds(adj["declared"]) else "не відокремлено від самої мови", adj and (adj["models"], adj["families"]))
+    r = V["D1"]["top1"]
+    print("D1 top-1 —", r and (r["verdict"], {k: round(r[k], 3) for k in ("point", "lo", "hi", "p_perm")}))
+    for k, r in [*((f"ntrex {v}", V["D2"][v]) for v in ("b", "noise", "sens", "top1")), *((f"wmt24pp {v}", V["D2_wmt24pp"][v]) for v in V["D2_wmt24pp"])]:
+        print("D2", k, "—", r and (r["verdict"], "did", {i: round(r["did"][i], 3) for i in ("point", "lo", "hi")}, "drop", {i: round(r["drop"][i], 3) for i in ("point", "lo", "hi")}))
     r = V["D2"]["a"]
     print("D2 —", r and (r["verdict"], {k: round(r["did"][k], 3) for k in ("point", "lo", "hi")}, {k: (round(x["base"], 2), round(x["adapted"], 2), round(x["did"]["point"], 2)) for k, x in r["by_pair"].items()}))
     for k, r in V["D3"].items():

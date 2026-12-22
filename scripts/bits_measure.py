@@ -251,7 +251,7 @@ class Meter:
 def read_ids(corpus, group, lang, limit):
     p = IDS / f"{corpus}_{group}_{lang}.ids"
     if not p.exists():
-        p = IDS.parents[1] / "2026-12-22_support/ids" / p.name
+        p = IDS.parents[1] / "2026-12-22_support" / ("wmt24pp/ids" if corpus == "wmt24pp" else "ids") / p.name
     raw = p.read_bytes()
     meta = json.loads((p.parents[1] / "ids_meta.json").read_text())["groups"][group]
     assert hashlib.sha256(raw).hexdigest() == meta["files"][p.name]["sha256"], p.name
@@ -324,7 +324,7 @@ def main():
     ap.add_argument("--model", required=True, choices=list(MODELS))
     ap.add_argument("--model-dir", help="local directory with the weights instead of the Hub")
     ap.add_argument("--langs", default=",".join(LANGS))
-    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only)")
+    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only), wmt24pp")
     ap.add_argument("--levels", default=",".join(map(str, LEVELS)))
     ap.add_argument("--extra", default="noq,q4_0,q8_0,kivi2,kivi4", help="schemes besides u<L>")
     ap.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
@@ -363,7 +363,7 @@ def main():
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
     stages = a.stage.split(",")
-    assert set(stages) <= {"flores", "ntrex", "flores48"}, stages
+    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -412,6 +412,9 @@ def main():
             log("L*", {k: v["L"] for k, v in star.items()})
         for lang in langs:
             do("ntrex", lang, ["fp", "noq"] + [f"u{L}" for L in sorted({*NTREX_LEVELS, star[lang]["L"]})] + ["q4_0"])
+    if "wmt24pp" in stages:             # third corpus of the support study (amendment D-A4), the grid of --levels
+        for lang in langs:
+            do("wmt24pp", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
     if "flores48" in stages:
         for lang in ("eng", "ukr"):
             do("flores48", lang, ["fp"] + [f"u{L}" for L in (levels if a.rot_seed else NTREX_LEVELS)] + (extra if a.rot_seed else ["noq", "q4_0"]))
