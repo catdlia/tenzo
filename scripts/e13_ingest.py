@@ -90,15 +90,14 @@ def main() -> int:
                       elapsed_s=km.get("elapsed_s"),
                       gpu_session_hours=round(float(km.get("elapsed_s") or 0) / 3600.0, 4),
                       models=sorted(km.get("results", {})))
-        meta["kernels"].append(kernel)
+        # keep the top-level E13 ledger/total in sync for both the main run and separate subdirectories (S1-V)
+        top = load_meta(RUN) if a.subdir else meta
+        prev_h = sum(float(k.get("gpu_session_hours") or 0) for k in top.get("kernels", []) if k.get("tag") == a.tag)
+        top["kernels"] = [k for k in top.get("kernels", []) if k.get("tag") != a.tag] + [kernel]
+        top["total_gpu_session_hours"] = round(
+            float(top.get("total_gpu_session_hours") or 0) - prev_h + float(kernel["gpu_session_hours"] or 0), 4)
         if a.subdir:
-            # keep the top-level E13 ledger/total in sync with separate run subdirectories (e.g. S1-V)
-            top = load_meta(RUN)
-            prev_tags = [k for k in top.get("kernels", []) if k.get("tag") == a.tag]
-            prev_h = sum(float(k.get("gpu_session_hours") or 0) for k in prev_tags)
-            top["kernels"] = [k for k in top.get("kernels", []) if k.get("tag") != a.tag] + [kernel]
-            top["total_gpu_session_hours"] = round(
-                float(top.get("total_gpu_session_hours") or 0) - prev_h + float(kernel["gpu_session_hours"] or 0), 4)
+            meta["kernels"].append(kernel)
             save_meta(top)
         print(f"ingested {a.tag}: {n_scores} score files, {n_val} validation files, {len(km.get('results', {}))} models, "
               f"{kernel['gpu_session_hours']} GPU-h")
