@@ -179,13 +179,13 @@ Allowed wording: "for quantized weights, larger losses were reported for languag
 - Whether the Quechua study has appeared as a paper.
 - "Equal Tokens, Unequal Losses" is still not opened.
 
-## Full reading of 2026-12-22 (17:30) for the plan "pattern -> consequence -> cure -> tool"
+## Full reading of 2026-12-22 (17:20) for the plan "pattern -> consequence -> cure -> tool"
 
-Read: the whole main text of the six works named by the coordinator (appendices by word search only), plus the main results of 2505.20276 and the abstract, method outline and calibration parts of KVmix and MultiAlloc.
+Read: the whole main text of the six works named by the coordinator (appendices by word search only, except appendix F of KVTuner, which was read), plus the main results of 2505.20276 and the abstract, method outline and calibration parts of KVmix and MultiAlloc.
 
 | work | what was measured | languages | bits | cache or weights | how we differ, in one sentence |
 |---|---|---|---|---|---|
-| **KVTuner**, 2502.04420v5, ICML 2025 | per-layer key/value bit pairs found by offline search on GSM8K; accuracy on GSM8K, GPQA, 20 LongBench tasks; word perplexity on wikitext | no language comparison; no word on multilingual data | 2, 4, 8 per layer; mean 3.25 to 5.96 | cache | It states that layer sensitivity is "the model property and independent of input prompts", shown on prompts of one data set (GSM8K); whether it holds between languages is not asked there. |
+| **KVTuner**, 2502.04420v5, ICML 2025 | per-layer key/value bit pairs found by offline search on GSM8K; accuracy on GSM8K, GPQA, 20 LongBench tasks; word perplexity on wikitext | no language comparison; no word on multilingual data | 2, 4, 8 per layer; mean 3.25 to 5.96 | cache | It states that layer sensitivity is "independent of the input prompts and even domains", shown for three models on 20 prompts each of two data sets (GSM8K and the multi-turn set multiturn-softage; section 4.5 and appendix F); it gives no analysis by language. |
 | **Calibrating Beyond English**, 2601.18306v1, EACL 2026 | perplexity change when the calibration set changes language, equal token budget; XNLI, XStoryCloze, Global MMLU | en, fr, sw, zh, xh, st, zu, yo, ig, ha; no Slavic | 4 | weights (GPTQ, AWQ, Any4) | It changes the calibration text of weights; we measure the cache, where our formats need no calibration text, and ask how many bits a language needs. |
 | **Waskito et al.**, 2026.findings-aacl.9 | GPTQ and two mixed-precision variants, calibration in the target or another language; perplexity on parallel FLORES+ devtest, seven tasks | en, ta, id, sw, zh; relatives by perplexity; no Slavic | 2, 3, 4 | weights | Mixed precision there is a means to a better 2-bit model at the same budget; it does not compare how many bits languages need, and it does not touch the cache. |
 | **Marie & Fujita**, 2508.20893v1 | COMET of translation, both directions, 55 languages; tables for six | ja, fr, **pl**, bn, ml, zu in tables | 4, 2 | weights | They say "the worse the baseline score of a language, the more it suffers", for translation quality and weights; "Future research should incorporate activation and KV cache quantization". |
@@ -206,6 +206,6 @@ Read: the whole main text of the six works named by the coordinator (appendices 
 1. **ONERULER compares languages at an equal number of *tokens*, not at equal text** (their choice (2); the other setting is in their appendix D, rank agreement tau = 0.82). A language with more tokens per character therefore sees *less text*. "Polish is first, English sixth" (88 % and 83.9 %) is the mean of six models at 64K and 128K. It is not a statement about the small models we run; for Qwen2.5-7B and Llama-3.1-8B they report mixed-language answers "almost exclusively for Polish".
 2. **Two views exist on layer plans:** independent of the prompt (KVTuner) or partly dependent on the task (MultiAlloc). Transfer from English to Slavic languages is a direct test between them. Either outcome is publishable.
 3. **Nobody we found** asks whether a cache plan chosen on English holds for another language, or measures a quantized cache by language against length. Search of today: 4 web searches and 4 arXiv API queries. A search cannot prove absence; "first" stays forbidden.
-4. For KVTuner the sentence "independent of input prompts" must be quoted with its scope (prompts of GSM8K).
+4. For KVTuner the sentence "independent of input prompts" must be quoted with its scope: two data sets, three models, error of the attention output, not of the final prediction. Their searched plans were also tested on 20 LongBench data sets with one averaged score; LongBench has English and Chinese tasks, so "no analysis by language" is the safe wording, not "English only".
 
-Not verified: appendices of the six works; PM-KVQ (Liu et al., 2026), named by MultiAlloc as another layer-wise method, was not opened.
+Not verified: the other appendices of the six works; PM-KVQ (Liu et al., 2026), named by MultiAlloc as another layer-wise method, was not opened.
