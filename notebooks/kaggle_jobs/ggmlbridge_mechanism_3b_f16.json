@@ -1,0 +1,21 @@
+{
+ "slug": "tenzo-mechanism-3b-f16-engine",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_3b_f16.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "llama_tag": "v1.2.0",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "model": {
+   "name": "qwen2.5-3b",
+   "repo": "Qwen/Qwen2.5-3B",
+   "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+   "ids": {
+    "en": "results/2026-11-24_agent2/H3/flores_qwen_en.ids",
+    "uk": "results/2026-11-24_agent2/H3/flores_qwen_uk.ids"
+   }
+  }
+ }
+}

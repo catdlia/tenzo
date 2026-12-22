@@ -1,0 +1,12 @@
+{
+ "slug": "tenzo-mechanism-block7-qwen3-mean",
+ "timeout_s": 21600,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block7_qwen3_mean.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "device": "cpu", "dtype": "legacy32", "threads": 4, "chunk": 8, "with_greek": true,
+  "model": {"name": "qwen3-1.7b"}
+ }
+}
