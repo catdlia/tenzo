@@ -1,0 +1,35 @@
+document,number,printed,recomputed,match
+THESES,D6 slope,0.69 0.46 0.89,0.6924 0.4567 0.9157,NO
+THESES,"D6 slope, language constants",0.88 0.46 1.07,0.8762 0.4358 1.0662,NO
+THESES,D6 without tokens,0.33 -0.01 0.55,0.3288 -0.0115 0.5675,yes
+THESES,D6 minus delta_noise,0.37,0.3665,yes
+THESES,"D6 minus delta_noise, language constants",0.42,0.4184,yes
+THESES,"slope, 3 old families, tokens in, delta",0.7,0.7033,yes
+THESES,"slope, 3 old families, tokens in, delta_noise",0.39,0.3880,yes
+THESES,"slope, 3 old families, tokens in, rest",0.32,0.3153,yes
+THESES,"slope, 3 old families, tokens out, delta",0.52,0.5236,yes
+THESES,"slope, 3 old families, tokens out, delta_noise",0.14,0.1393,yes
+THESES,"slope, 3 old families, tokens out, rest",0.38,0.3843,yes
+THESES,"level, 4 families, delta",0.35 0.17 0.48,0.3477 0.1686 0.5028,yes
+THESES,"level, 4 families, delta_noise",-0.05 -0.09 -0.02,-0.0547 -0.0934 -0.0104,yes
+THESES,"level, 4 families, rest",0.4 0.2 0.57,0.4024 0.2154 0.5711,yes
+THESES,"delta_noise below zero, cells of 28",23,23.0000,yes
+THESES,"same text, 11 families",0.68 0.55 0.79,0.6785 0.5454 0.8044,yes
+THESES,"same text, cells below zero of 84",0,0.0000,yes
+THESES,of it tokens,0.47,0.4687,yes
+THESES,labelled 'per token (delta)': +0.21,0.21,0.2476,NO
+THESES,+0.21 as same text minus token arithmetic,0.21,0.2098,yes
+OBJECTIONS,Falcon3 ukr,-0.12,-0.1168,yes
+OBJECTIONS,Falcon3 bul,-0.16,-0.1563,yes
+OBJECTIONS,Falcon3 ell,-0.2,-0.1975,yes
+THESES,"D2 drop, 2 pairs",0.12 -0.08 0.34,0.1167 -0.0785 0.3402,yes
+outline,SmolLM3 UK,0.52,0.5152,yes
+outline,SmolLM3 DE,-0.07,-0.0716,yes
+outline,"UK bits factor, median, 10 models",1.06,1.0577,yes
+outline,"UK tokens factor, median, 10 models",1.76,1.7629,yes
+OBJECTIONS,"UK together, median, 10 models",1.94,1.9387,yes
+outline,"UK bits factor, median, 13 models measured now",1.06,1.0462,NO
+outline,"UK tokens factor, median, 13 models measured now",1.76,1.7629,yes
+OBJECTIONS,"UK together, median, 13 models measured now",1.94,1.8875,NO
+outline,"B1 UK pool, 6 models",0.2,0.1949,NO
+outline,B1 UK pool without SmolLM3,0.13,0.1288,yes
