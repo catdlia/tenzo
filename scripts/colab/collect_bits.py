@@ -12,10 +12,13 @@ import shutil
 ap = argparse.ArgumentParser()
 ap.add_argument("--src", required=True)
 ap.add_argument("--run", default="results/2026-12-22_bits_colab")
+ap.add_argument("--only", default="", help="copy only this directory name (skip the rest); keeps refusals local")
 a = ap.parse_args()
 src, run = pathlib.Path(a.src), pathlib.Path(a.run)
 n = 0
 for d in sorted(p for p in src.iterdir() if p.is_dir() and "." in p.name):
+    if a.only and d.name != a.only:
+        continue
     dst = run / "bits" / d.name
     assert not dst.exists(), f"{dst} exists: refusing to overwrite"
     for f in sorted(d.rglob("*")):
