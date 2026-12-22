@@ -1,0 +1,124 @@
+{
+ "model": "apertus-8b",
+ "checks": {
+  "v1_en_uk": {
+   "ok": true,
+   "passed_langs": [
+    "eng",
+    "ukr",
+    "deu",
+    "bul",
+    "pol",
+    "ces",
+    "tur",
+    "ell"
+   ]
+  },
+  "a_ppl": {
+   "ok": true,
+   "eng": {
+    "ppl": 14.42287058066168,
+    "bounds": [
+     2.0,
+     50.0
+    ],
+    "all_finite": true,
+    "ok": true
+   },
+   "ukr": {
+    "ppl": 6.324461511664131,
+    "bounds": [
+     2.0,
+     500.0
+    ],
+    "all_finite": true,
+    "ok": true
+   }
+  },
+  "b_determinism": {
+   "ok": true,
+   "eng": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   }
+  },
+  "c_logs": {
+   "ok": true,
+   "n_files": 88,
+   "fa_on": true,
+   "kvdev_cuda": true,
+   "splits": [
+    2
+   ],
+   "splits_constant": true,
+   "rot_ok": true,
+   "rotation_supported": true,
+   "n_rot_logs": 4,
+   "kv_buffer_pairs": [
+    [
+     "f16",
+     "f16"
+    ],
+    [
+     "f16",
+     "q4_0"
+    ],
+    [
+     "q4_0",
+     "f16"
+    ],
+    [
+     "q4_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q8_0"
+    ]
+   ],
+   "kv_buffer_pairs_complete": true,
+   "f16_on_equals_off": true,
+   "f16_identity": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   }
+  },
+  "d_gguf": {
+   "ok": true,
+   "sha256": "3a2ec71bef4408c8bae5ecd09432ac546a1e98431b775521c3dffc1f0ca0335a",
+   "n_tensors": 324,
+   "types": {
+    "Q8_0": 194,
+    "F32": 130
+   }
+  },
+  "e_hf_ref": {
+   "ok": true,
+   "eng": {
+    "pooled_ratio_engine_over_hf": 1.004774030885749,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio_engine_over_hf": 1.0032464769728562,
+    "ok": true
+   }
+  }
+ },
+ "status": "pass"
+}

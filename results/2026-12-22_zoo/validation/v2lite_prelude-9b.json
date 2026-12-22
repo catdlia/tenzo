@@ -1,0 +1,118 @@
+{
+ "model": "prelude-9b",
+ "checks": {
+  "v1_en_uk": {
+   "ok": true,
+   "passed_langs": [
+    "eng",
+    "ukr",
+    "deu",
+    "bul",
+    "pol",
+    "ces",
+    "tur",
+    "ell"
+   ]
+  },
+  "a_ppl": {
+   "ok": true,
+   "eng": {
+    "ppl": 15.130888648428957,
+    "bounds": [
+     2.0,
+     50.0
+    ],
+    "all_finite": true,
+    "ok": true
+   },
+   "ukr": {
+    "ppl": 9.260615892876478,
+    "bounds": [
+     2.0,
+     500.0
+    ],
+    "all_finite": true,
+    "ok": true
+   }
+  },
+  "b_determinism": {
+   "ok": true,
+   "eng": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   },
+   "ukr": {
+    "pooled_ratio": 1.0,
+    "max_abs_window_dNLL": 0.0,
+    "ok": true
+   }
+  },
+  "c_logs": {
+   "ok": true,
+   "n_files": 88,
+   "fa_on": true,
+   "kvdev_cuda": true,
+   "splits": [
+    2
+   ],
+   "splits_constant": true,
+   "rot_ok": true,
+   "rotation_supported": true,
+   "n_rot_logs": 4,
+   "kv_buffer_pairs": [
+    [
+     "f16",
+     "f16"
+    ],
+    [
+     "f16",
+     "q4_0"
+    ],
+    [
+     "q4_0",
+     "f16"
+    ],
+    [
+     "q4_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q4_0"
+    ],
+    [
+     "q8_0",
+     "q8_0"
+    ]
+   ],
+   "kv_buffer_pairs_complete": true,
+   "f16_on_equals_off": true,
+   "f16_identity": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   }
+  },
+  "d_gguf": {
+   "ok": true,
+   "sha256": "f73b41209ecfbd3535ddedeeeb0f5c7b29e3b938557c2fd381ea3dba4ee7235f",
+   "n_tensors": 399,
+   "types": {
+    "Q8_0": 254,
+    "F32": 145
+   }
+  },
+  "e_hf_ref": {
+   "ok": true,
+   "required_architecture": false,
+   "note": "architecture already present in earlier project results"
+  }
+ },
+ "status": "pass"
+}

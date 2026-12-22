@@ -48,15 +48,15 @@
    "qwen3.8-27b"
   ],
   "models_in_table": [
+   "apertus-8b",
    "falcon3-7b",
    "granite-3.3-8b",
    "ministral-3-8b",
+   "prelude-9b",
    "salamandra-7b",
    "smollm3-3b"
   ],
   "missing_C_slots": [
-   "prelude-9b",
-   "apertus-8b",
    "gemma-4-12b",
    "glm-4-9b",
    "phi-4-14b",
@@ -71,63 +71,74 @@
  },
  "summary": {
   "Z1": {
-   "n": 5,
-   "inside": 5,
+   "n": 7,
+   "inside": 6,
    "outside": 0,
-   "fraction_inside": 1.0,
+   "fraction_inside": 0.8571428571428571,
    "families": [
+    "Apertus",
     "BSC Salamandra",
     "HuggingFace SmolLM",
     "IBM Granite",
     "Mistral",
+    "OpenEuroLLM",
     "TII Falcon"
    ],
    "sensitivity_ex_qwen": {
-    "n": 5,
-    "inside": 5,
+    "n": 7,
+    "inside": 6,
     "outside": 0,
-    "fraction_inside": 1.0
+    "fraction_inside": 0.8571428571428571
    }
   },
   "Z2": {
-   "collapse": [],
+   "collapse": [
+    {
+     "model": "apertus-8b",
+     "family": "Apertus",
+     "role": "base",
+     "rel_EN": 20.24597104579382,
+     "rel_EN_lo": 18.36575384633024,
+     "rel_EN_hi": 22.236160323744087
+    }
+   ],
    "prediction": {
     "qwen2_1.5b_measured": false,
     "qwen2_1.5b_collapses": null,
-    "base_collapse_models": [],
+    "base_collapse_models": [
+     "apertus-8b"
+    ],
     "base_no_collapse": false
    }
   },
   "Z3": {
-   "n": 5,
-   "negative": 5,
+   "n": 7,
+   "negative": 7,
    "fraction_negative": 1.0,
-   "mean": -1.9171768519596888,
+   "mean": -7.116172808558441,
    "mean_ci": [
-    -4.671738240002893,
-    -0.24674093186942145
+    -18.423990400465822,
+    -0.421887228641964
    ],
-   "n_families": 5,
+   "n_families": 7,
    "rot_incapable_excluded": [
     "gemma-4-12b",
     "gemma-4-31b"
    ]
   },
   "Z4": {
-   "mean": 0.32188591083184304,
+   "mean": 0.44342197865738736,
    "mean_ci": [
-    0.020943555983460392,
-    0.6445574987857936
+    0.0038228395008456095,
+    0.9752438179802336
    ],
    "median": 0.3316145043946056,
-   "n": 5,
-   "n_families": 5
+   "n": 7,
+   "n_families": 7
   }
  },
  "verdicts": null,
  "missing_C_slots": [
-  "prelude-9b",
-  "apertus-8b",
   "gemma-4-12b",
   "glm-4-9b",
   "phi-4-14b",
@@ -143,14 +154,50 @@
  "large_rows": 0,
  "gates": {
   "prelude-9b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   },
   "apertus-8b": {
-   "v1": null,
-   "v2lite": "missing",
-   "present": false
+   "v1": {
+    "eng": true,
+    "ukr": true,
+    "deu": true,
+    "bul": true,
+    "pol": true,
+    "ces": true,
+    "tur": true,
+    "ell": true
+   },
+   "v1_present": true,
+   "v2lite": "pass",
+   "v2_checks": {
+    "v1_en_uk": true,
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "present": true
   },
   "gemma-4-12b": {
    "v1": null,
@@ -298,5 +345,5 @@
    "present": false
   }
  },
- "n_rows": 440
+ "n_rows": 616
 }
