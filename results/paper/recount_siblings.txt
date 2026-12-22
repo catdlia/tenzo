@@ -1,4 +1,4 @@
-bits a6a46bd
+bits b551507
 taught UK: mamaylm-gemma-3-4b-it-v1.0 | taught BG: bggpt-gemma-3-4b-it
 DE: BgGPT minus MamayLM +0.014 [-0.082, +0.116] 
 CS: BgGPT minus MamayLM -0.034 [-0.131, +0.064] 
@@ -7,3 +7,14 @@ BG: BgGPT minus MamayLM -0.229 [-0.324, -0.130] (taught in BgGPT)
 UK: BgGPT minus MamayLM +0.262 [+0.174, +0.346] (taught in MamayLM)
 TR: BgGPT minus MamayLM +0.054 [-0.037, +0.153] 
 mean advantage of the taught language +0.245 [+0.206, +0.285]
+== wmt24pp
+bits b551507
+taught UK: mamaylm-gemma-3-4b-it-v1.0 | taught BG: bggpt-gemma-3-4b-it
+DE: BgGPT minus MamayLM -0.046 [-0.146, +0.037] 
+CS: BgGPT minus MamayLM +0.006 [-0.050, +0.064] 
+PL: BgGPT minus MamayLM +0.001 [-0.075, +0.079] 
+BG: BgGPT minus MamayLM -0.234 [-0.308, -0.159] (taught in BgGPT)
+UK: BgGPT minus MamayLM +0.246 [+0.185, +0.308] (taught in MamayLM)
+TR: BgGPT minus MamayLM +0.056 [-0.007, +0.127] 
+EL: BgGPT minus MamayLM +0.018 [-0.055, +0.094] 
+mean advantage of the taught language +0.240 [+0.204, +0.276]
