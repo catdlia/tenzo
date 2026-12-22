@@ -1,0 +1,9 @@
+left out, fewer than seven languages: ['falcon3-3b-base', 'gemma-3-4b-it']
+== all test models: 2 models, families ['Gemma-2', 'TinyLlama']
+  gemma-2-2b-it: MAE {'origin': 0.085, 'intercept': 0.083, 'median': 0.103, 'zero': 0.243} dearest CS, guessed CS; DE +0.25/+0.08 CS +0.39/+0.31 PL +0.33/+0.22 BG +0.23/+0.24 UK +0.18/+0.22 TR +0.30/+0.25 EL +0.02/+0.16
+  tinyllama-1.1b-intermediate-step-1431k-3t: MAE {'origin': 0.058, 'intercept': 0.05, 'median': 0.132, 'zero': 0.317} dearest EL, guessed EL; DE +0.27/+0.14 CS +0.36/+0.35 PL +0.34/+0.26 BG +0.32/+0.32 UK +0.22/+0.28 TR +0.32/+0.42 EL +0.39/+0.42
+  mean over families {'origin': 0.072, 'intercept': 0.066, 'median': 0.117, 'zero': 0.28} upper bound of difference to median -0.018; dearest language right in 2 of 2; verdict: interim, exact
+== new families only: 2 models, families ['Gemma-2', 'TinyLlama']
+  gemma-2-2b-it: MAE {'origin': 0.085, 'intercept': 0.083, 'median': 0.103, 'zero': 0.243} dearest CS, guessed CS; DE +0.25/+0.08 CS +0.39/+0.31 PL +0.33/+0.22 BG +0.23/+0.24 UK +0.18/+0.22 TR +0.30/+0.25 EL +0.02/+0.16
+  tinyllama-1.1b-intermediate-step-1431k-3t: MAE {'origin': 0.058, 'intercept': 0.05, 'median': 0.132, 'zero': 0.317} dearest EL, guessed EL; DE +0.27/+0.14 CS +0.36/+0.35 PL +0.34/+0.26 BG +0.32/+0.32 UK +0.22/+0.28 TR +0.32/+0.42 EL +0.39/+0.42
+  mean over families {'origin': 0.072, 'intercept': 0.066, 'median': 0.117, 'zero': 0.28} upper bound of difference to median -0.018; dearest language right in 2 of 2; verdict: interim, exact
