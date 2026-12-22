@@ -1,0 +1,58 @@
+{
+ "eurollm-1.7b.legacy32": {
+  "premium_ukr": [
+   0.031,
+   -0.031,
+   0.028
+  ],
+  "spread": 0.062
+ },
+ "gemma-3-4b-pt.legacy32": {
+  "premium_ukr": [
+   -0.084,
+   -0.051,
+   -0.105
+  ],
+  "spread": 0.054
+ },
+ "granite-3.3-2b.legacy32": {
+  "premium_ukr": [
+   0.572,
+   0.545
+  ],
+  "spread": 0.027
+ },
+ "llama-3.2-3b.legacy32": {
+  "premium_ukr": [
+   0.203,
+   0.224,
+   0.279
+  ],
+  "spread": 0.076
+ },
+ "olmo-2-1b.fp32": {
+  "premium_ukr": [
+   0.201,
+   0.231,
+   0.164
+  ],
+  "spread": 0.067
+ },
+ "qwen3-1.7b.legacy32": {
+  "premium_ukr": [
+   0.214,
+   0.239,
+   0.281
+  ],
+  "spread": 0.067
+ },
+ "smollm3-3b.legacy32": {
+  "premium_ukr": [
+   0.557,
+   0.495,
+   0.532
+  ],
+  "spread": 0.062
+ },
+ "pooled_sd": 0.032
+}
