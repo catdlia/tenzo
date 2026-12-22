@@ -138,7 +138,8 @@ def main():
         t = open(log, errors="replace").read()
         types = set(re.findall(r"K \((\w+)\):.*?V \((\w+)\):", t))
         off = "attention rotation force disabled" in t
-        assert types == {(kv, kv)} and off == cond.endswith(".norot"), (types, off, cond)          # G-E2
+        nrot = {int(x) for x in re.findall(r"n_rot_k = (\d+)", t)}
+        assert types == {(kv, kv)} and off == cond.endswith(".norot") and bool(nrot - {0}) == (kv != "f16" and not off) and not (0 in nrot and nrot != {0}), (types, off, nrot, cond)   # G-E2
         m = re.search(r"\[llamacpp_needle\].*prefix_s=([\d.]+) total_s=([\d.]+)", t)
         keep = [x for x in t.splitlines() if re.search(r"llamacpp_needle|rot|flash_attn|KV buffer|size = .*cells|n_ctx |n_ubatch|splits|offloaded|print_info: (arch|n_swa)", x)]
         log.write_text("\n".join(keep[:80]) + "\n")
