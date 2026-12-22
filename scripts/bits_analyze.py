@@ -114,9 +114,24 @@ class Model:
         for r in csv.DictReader(open(d / "bins.csv")):
             a = self.bins.setdefault((r["variant"], r["lang"], r["scheme"]), np.zeros((2, NW, 10)))
             a[:, int(r["window"]), int(r["bin"])] = float(r["n"]), float(r["kl"])
+        self._average_rotations(d)
         self.star = json.loads((d / "lstar.json").read_text()) if (d / "lstar.json").exists() else {}
         self.levels = sorted(int(k[4][1:]) for k in self.S if k[:3] == ("flores", "a", "eng") and k[4][0] == "u")
         self.noise256 = False
+
+    def _average_rotations(self, d):
+        """Amendment B-A1: levels measured with several rotations get the mean of their window sums (languages that have every replicate only)."""
+        self.A, self.binsA, self.rep = dict(self.S), dict(self.bins), set()
+        reps = [Model(x) for x in sorted(d.parent.glob(d.name + ".rot*")) if ".rot" not in d.name]
+        self.n_rot = 1 + len(reps)
+        if reps:
+            common = set.intersection(*(set(x.S) for x in reps)) & set(self.S)
+            self.rep = {k[2] for k in common if k[2] != "eng" and k[4] == "u16"}
+            for k in common:
+                if k[4][0] == "u" and (k[2] in self.rep or k[2] == "eng"):
+                    self.A[k] = np.mean([x.S[k] for x in (self, *reps)], 0)
+            for k in set.intersection(*(set(x.bins) for x in reps)) & set(self.bins):
+                self.binsA[k] = np.mean([x.bins[k] for x in (self, *reps)], 0)
 
     def key(self, corpus, var, lang, other):
         """variant b: both sides of the (EN, other) pair are cut to the same positions."""
@@ -126,7 +141,7 @@ class Model:
         return (corpus, "a", lang, "", "u16") in self.S
 
     def mean(self, corpus, var, lang, other, scheme, C, col="kl", per="n"):
-        s = self.S[(*self.key(corpus, var, lang, other), scheme)]
+        s = (self.A if other in self.rep else self.S)[(*self.key(corpus, var, lang, other), scheme)]
         return (C @ s[SUMS.index(col)]) / (C @ s[SUMS.index(per)])
 
     def curve(self, var, lang, other, C, corpus="flores", levels=None):
@@ -145,7 +160,7 @@ class Model:
         cn = {s: C @ n[s][:, keep] for s in n}
         w = sum(cn[s] / cn[s].sum(-1, keepdims=True) for s in n)
         w /= w.sum(-1, keepdims=True)
-        cur = {s: np.stack([(w * (C @ self.bins[var, s, f"u{x}"][1][:, keep]) / np.maximum(cn[s], 1e-9)).sum(-1) for x in lv], -1) for s in n}
+        cur = {s: np.stack([(w * (C @ self.binsA[var, s, f"u{x}"][1][:, keep]) / np.maximum(cn[s], 1e-9)).sum(-1) for x in lv], -1) for s in n}
         drop = 1 - sum(n[s][:, keep].sum() for s in n) / sum(n[s].sum() for s in n)
         return delta(lv, cur["eng"], cur["ukr"], target)[0], drop
 
@@ -434,7 +449,7 @@ def analyze(models, out, words, say=print):
         res["verdict"] = both(res["a"]["verdict"], res["b"]["verdict"])
         V[tag] = res
     for m in models:
-        V["models"][m.name] = dict(family=m.family, pool=m.pool, gates_ok=m.ok, noise256=m.noise256)
+        V["models"][m.name] = dict(family=m.family, pool=m.pool, gates_ok=m.ok, noise256=m.noise256, rotations=m.n_rot)
     (out / "verdicts.json").write_text(json.dumps(V, indent=1, ensure_ascii=False, default=float) + "\n")
     for k, v in V.items():
         if isinstance(v, dict) and "verdict" in v:
@@ -532,7 +547,7 @@ def main():
             print("reduced", p.parent.name)
         return
     words = json.loads((RES / "ids_meta.json").read_text())["words"]
-    ms = [Model(p.parent) for p in sorted((RES / "data").glob("*/windows.csv"))]
+    ms = [Model(p.parent) for p in sorted((RES / "data").glob("*/windows.csv")) if ".rot" not in p.parent.name and not (p.parent.name.startswith("olmo") and "legacy" in p.parent.name)]
     analyze(ms, RES, words)
 
 

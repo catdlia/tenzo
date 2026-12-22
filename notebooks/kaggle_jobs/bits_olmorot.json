@@ -1,0 +1,16 @@
+{
+ "slug": "tenzo-bits-olmorot",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "lanes": [
+   [
+    "--model olmo-2-1b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 1 --device cpu --threads 4 --regime fp32",
+    "--model olmo-2-1b --stage flores --langs eng,ukr --levels 8,11,16,23,32 --eager-windows 0 --extra noq --rot-seed 2 --device cpu --threads 4 --regime fp32"
+   ]
+  ]
+ }
+}
