@@ -31,6 +31,7 @@ compat() { # gate of a new card type: 0.03 bit; a failure ends the whole plan
   COMPAT_DIR=/content/compat python /content/queues/compat_check.py; local r=$?; clean
   [ $r -eq 0 ] || { echo "COMPAT FAILED: nothing is measured on this card"; touch /content/plan.stop; }; return $r; }
 L=88c9b45c0d353205845a15599ff0f3b6478836f9      # claude/2026-12-22-long, order long_4
+LM=5c03e84b7038387dd19878b804f37b371b0f10f5      # long_5, the main part
 needle() { # needle MODEL: screening; waits for the background build (needle_build.sh)
   while pgrep -f 'long_engine.py.*--stage build' >/dev/null; do sleep 20; done
   while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
@@ -38,3 +39,7 @@ needle() { # needle MODEL: screening; waits for the background build (needle_bui
   python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set screen --conds f16; local r=$?
   echo "rc=$r needle $1" > /content/bits_markers/needle-$1.done; return $r; }
 longctx() { at $L tenzo_long || return 9; python scripts/long_measure.py --model $1 --ntrex /content/ntrex --out /content/long; local r=$?; clean; return $r; }   # L4 or A100 only (TF32)
+needlemain() { # needlemain MODEL COND [extra args]: one condition per plan line, so other orders can go between them
+  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
+  at $LM tenzo_longm || return 9
+  python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set main --conds $2 "${@:3}"; }
