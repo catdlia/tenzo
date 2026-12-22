@@ -172,6 +172,7 @@ class KiviHook(MainHook):
 
 
 # ---------------------------------------------------------------- measurement
+ISO = [0.0004 * 4 ** i for i in range(5)]      # ||noise||^2 / ||h||^2: one bit apart
 ROW_KEYS = ("kl", "lp", "top1", "dh_rel", "var", "ek", "ev")
 FP_KEYS = ("lp_fp", "ent", "gap", "p2")
 
@@ -202,7 +203,13 @@ class Meter:
         """dict of arrays: ROW_KEYS [len(rows) - 1, n - 1], FP_KEYS [n - 1]; position i predicts token i + 1. Row 0 is fp."""
         assert rows[0] == "fp"
         hook.reset()
-        h = self.hidden(seq, rows, hook)[:, :-1].float()
+        iso = [float(r[3:]) for r in rows if r.startswith("iso")]    # stage iso: no cache error at all, equal noise put on the last hidden state
+        assert not iso or len(iso) == len(rows) - 1, rows
+        h = self.hidden(seq, rows[:1] if iso else rows, hook)[:, :-1].float()
+        if iso:
+            g = torch.randn(len(iso), *h.shape[1:], generator=torch.Generator().manual_seed(sum(seq) % 2 ** 31)).to(h.device)
+            g = g * (h.norm(dim=-1, keepdim=True) / g.norm(dim=-1, keepdim=True)) * torch.tensor(iso, device=h.device).sqrt().view(-1, 1, 1)
+            h = torch.cat([h, h + g])
         self.h_fp = h[0]
         n = len(seq) - 1
         tgt = torch.tensor(seq[1:], device=h.device)[:, None]
@@ -210,7 +217,8 @@ class Meter:
         f = {k: torch.zeros(n, dtype=torch.float64, device=h.device) for k in FP_KEYS}
         h2 = h[0].double().pow(2).sum(-1)
         q["dh_rel"] = (h[1:].double() - h[0].double()).pow(2).sum(-1) / h2
-        q["ek"], q["ev"] = (hook.ek / hook.calls)[1:, :-1].to(h.device), (hook.ev / hook.calls)[1:, :-1].to(h.device)
+        if not iso:
+            q["ek"], q["ev"] = (hook.ek / hook.calls)[1:, :-1].to(h.device), (hook.ev / hook.calls)[1:, :-1].to(h.device)
         for a in range(0, n, self.chunk):
             s = slice(a, min(a + self.chunk, n))
             z0 = self.logits(h[0, s])
@@ -279,7 +287,7 @@ def atomic(path, write):
 
 def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log):
     """batches: [(rows, hook)]. Writes <corpus>_<lang>.npz / .csv."""
-    seqs, off = read_ids(corpus, group, lang, limit)
+    seqs, off = read_ids(corpus.removesuffix("iso"), group, lang, limit)
     names = [r for rows, _ in batches for r in rows[1:]]
     acc, t0, eag = [], time.time(), []
     for wi, seq in enumerate(seqs):
@@ -331,7 +339,7 @@ def main():
     ap.add_argument("--model", required=True, choices=list(MODELS))
     ap.add_argument("--model-dir", help="local directory with the weights instead of the Hub")
     ap.add_argument("--langs", default=",".join(LANGS))
-    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only), wmt24pp")
+    ap.add_argument("--stage", default="flores,ntrex", help="comma list of flores (grid), ntrex (after L* of rule B3), flores48 (EN and UK only), wmt24pp, iso (equal noise on the last hidden state)")
     ap.add_argument("--levels", default=",".join(map(str, LEVELS)))
     ap.add_argument("--extra", default="noq,q4_0,q8_0,kivi2,kivi4", help="schemes besides u<L>")
     ap.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
@@ -370,7 +378,7 @@ def main():
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
     stages = a.stage.split(",")
-    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp"}, stages
+    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -419,6 +427,9 @@ def main():
             log("L*", {k: v["L"] for k, v in star.items()})
         for lang in langs:
             do("ntrex", lang, ["fp", "noq"] + [f"u{L}" for L in sorted({*NTREX_LEVELS, star[lang]["L"]})] + ["q4_0"])
+    if "iso" in stages:                 # amendment D-A5: equal relative noise on the last hidden state of NTREX windows
+        for lang in langs:
+            do("ntrexiso", lang, ["fp"] + [f"iso{e:g}" for e in ISO])
     if "wmt24pp" in stages:             # third corpus of the support study (amendment D-A4), the grid of --levels
         for lang in langs:
             do("wmt24pp", lang, ["fp"] + [f"u{L}" for L in levels] + extra)

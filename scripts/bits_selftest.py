@@ -65,6 +65,9 @@ def main():
                 with torch.no_grad():
                     w = me.window(seq, rows, B.MainHook(rows, "cpu"))
                     w2 = me.window(seq, ["fp", "kivi2", "kivi4"], B.KiviHook(["fp", "kivi2", "kivi4"], "cpu"))
+                    iso = ["fp"] + [f"iso{e:g}" for e in B.ISO]
+                    wi = me.window(seq, iso, B.MainHook(iso, "cpu"))
+                    assert np.allclose(wi["dh_rel"], np.array(B.ISO)[:, None], rtol=1e-3) and np.allclose(wi["lp_fp"], w["lp_fp"], atol=1e-4) and (np.diff(wi["kl"].mean(1)) > 0).all()
                     # each row of the batch against the repository's one-scheme runner
                     dm = {}
                     for i, s in ((3, "S8"), (7, q4)):

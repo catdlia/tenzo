@@ -1,0 +1,23 @@
+{
+ "slug": "tenzo-bits-sup9",
+ "timeout_s": 3000,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model granite-3.3-2b --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model falcon3-3b --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model tinyllama-1.1b --regime fp32 --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ],
+   [
+    "--model phi-4-mini --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model gemma-2-2b-it --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell",
+    "--model salamandra-2b --stage iso --eager-windows 0 --langs eng,ukr,deu,pol,ces,bul,tur,ell"
+   ]
+  ]
+ }
+}
