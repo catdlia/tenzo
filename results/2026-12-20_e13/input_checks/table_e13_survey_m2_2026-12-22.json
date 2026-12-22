@@ -1,0 +1,453 @@
+{
+ "file": "results/2026-12-20_e13_gpu/table_e13_survey.csv",
+ "sha256": "788667d81ec3d83735d2257438f9db7a8f3c0825cf833d93471c154607951f7e",
+ "n_rows": 744,
+ "n_columns": 29,
+ "header": [
+  "source",
+  "model",
+  "hf_repo",
+  "hf_revision",
+  "weights",
+  "device",
+  "engine_commit",
+  "rot",
+  "K",
+  "V",
+  "lang",
+  "n_windows",
+  "n_tokens",
+  "n_chars",
+  "nll_base",
+  "nll",
+  "rel",
+  "rel_lo",
+  "rel_hi",
+  "dnll_char",
+  "dnll_char_lo",
+  "dnll_char_hi",
+  "R",
+  "R_lo",
+  "R_hi",
+  "bytes_per_token",
+  "v1",
+  "v2lite",
+  "n_ctx"
+ ],
+ "format": {
+  "expected_columns": [
+   "source",
+   "model",
+   "hf_repo",
+   "hf_revision",
+   "weights",
+   "device",
+   "engine_commit",
+   "rot",
+   "K",
+   "V",
+   "lang",
+   "n_windows",
+   "n_tokens",
+   "n_chars",
+   "nll_base",
+   "nll",
+   "rel",
+   "rel_lo",
+   "rel_hi",
+   "dnll_char",
+   "dnll_char_lo",
+   "dnll_char_hi",
+   "R",
+   "R_lo",
+   "R_hi",
+   "bytes_per_token",
+   "v1",
+   "v2lite",
+   "n_ctx"
+  ],
+  "missing_columns": [],
+  "extra_columns": [],
+  "order_matches_section6_plus_n_ctx": true
+ },
+ "duplicates": 0,
+ "models": [
+  "llama-3.2-3b",
+  "qwen2.5-1.5b",
+  "qwen3-1.7b-base"
+ ],
+ "weights": [
+  "Q8_0"
+ ],
+ "devices": [
+  "cuda: CUDA0"
+ ],
+ "sources": [
+  "e13_survey"
+ ],
+ "languages": [
+  "bul",
+  "ces",
+  "deu",
+  "ell",
+  "eng",
+  "pol",
+  "tur",
+  "ukr"
+ ],
+ "n_configs": 31,
+ "gates": {
+  "v1_pass": 744,
+  "v1_fail": 0,
+  "v2lite_pass": 744,
+  "v2lite_pass_inherited": 0,
+  "v2lite_fail": 0,
+  "all_rows_pass_both": true
+ },
+ "nll_units": {
+  "median_nll_base_over_n_tokens": 2.438986693892256,
+  "detected": "pooled",
+  "expected_per_a3_3": "pooled"
+ },
+ "arithmetic": {
+  "rel_from_nll_mismatches": 0,
+  "dnll_char_from_nll_mismatches": 0,
+  "ci_order_violations": 0,
+  "R_mismatches": 0
+ },
+ "bytes_per_token": {
+  "formula_mismatches": 0,
+  "examples": []
+ },
+ "n_ctx_rule": {
+  "a1_meta": "results/2026-12-20_e13/ids_meta.json",
+  "checks": [],
+  "n_rejected": 0,
+  "rejected_reasons": [],
+  "n_accepted_missing_n_ctx_legacy": 0,
+  "unchecked_models": [],
+  "n_ctx_by_lang": {
+   "bul": [
+    512
+   ],
+   "ces": [
+    512
+   ],
+   "deu": [
+    512
+   ],
+   "ell": [
+    512,
+    1280
+   ],
+   "eng": [
+    256
+   ],
+   "pol": [
+    512
+   ],
+   "tur": [
+    512
+   ],
+   "ukr": [
+    512
+   ]
+  },
+  "two_nctx_check_verified_via": "kernel_meta_m1.json results.qwen2.5-1.5b.nctx_check (same T4 device)",
+  "note": "CSV n_ctx equals A1 per model/language (qwen: eng 256, main6 512, ell 1280; llama3: eng 256, rest 512); n_ctx_rule rejected 0 rows; A3.1 f16/f16 EN 256-vs-1280 check is passed on the same T4 device in kernel_meta_m1.json (ratio 1.0, passed=true)"
+ },
+ "kv_bytes_check": {
+  "pairs_in_csv": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q4_0"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "f16",
+    "q8_0"
+   ],
+   [
+    "q4_0",
+    "f16"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q4_0",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q8_0"
+   ],
+   [
+    "q5_1",
+    "f16"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q5_1"
+   ],
+   [
+    "q5_1",
+    "q8_0"
+   ],
+   [
+    "q8_0",
+    "f16"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ],
+   [
+    "q8_0",
+    "q8_0"
+   ]
+  ],
+  "missing_match_true_pairs": [],
+  "all_pairs_covered": true
+ },
+ "coverage": {
+  "llama-3.2-3b": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 31,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [],
+   "n_expected_cells": 248,
+   "n_present_cells": 248,
+   "complete_for_registry_set": true,
+   "n_present_cells_outside_expected": 0
+  },
+  "qwen2.5-1.5b": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 31,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [],
+   "n_expected_cells": 248,
+   "n_present_cells": 248,
+   "complete_for_registry_set": true,
+   "n_present_cells_outside_expected": 0
+  },
+  "qwen3-1.7b-base": {
+   "sets": [
+    "G",
+    "S"
+   ],
+   "expected_grid": "G",
+   "expected_n_configs": 31,
+   "n_configs": 31,
+   "expected_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "present_languages": [
+    "bul",
+    "ces",
+    "deu",
+    "ell",
+    "eng",
+    "pol",
+    "tur",
+    "ukr"
+   ],
+   "missing_languages": [],
+   "missing_configs": [],
+   "n_expected_cells": 248,
+   "n_present_cells": 248,
+   "complete_for_registry_set": true,
+   "n_present_cells_outside_expected": 0
+  }
+ },
+ "gates_json": {
+  "file": "results/2026-12-20_e13_gpu/gates_summary.json",
+  "sha256": "12eaa2881677e8f68d1a82d1347088e6b5a8cf2d3b270b609bef13ccf4fba934",
+  "models": {
+   "qwen2.5-1.5b": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 16,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {
+     "a_ppl": true,
+     "b_determinism": true,
+     "c_logs": true,
+     "d_gguf": true,
+     "e_hf_ref": true
+    }
+   },
+   "qwen3-1.7b-base": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 16,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {
+     "a_ppl": true,
+     "b_determinism": true,
+     "c_logs": true,
+     "d_gguf": true,
+     "e_hf_ref": true
+    }
+   },
+   "llama-3.2-3b": {
+    "v1_all_langs_true": true,
+    "v1_n_languages": 16,
+    "v2lite_status": "pass",
+    "v2_checks_all_ok": true,
+    "v2_checks": {
+     "a_ppl": true,
+     "b_determinism": true,
+     "c_logs": true,
+     "d_gguf": true,
+     "e_hf_ref": true
+    }
+   }
+  },
+  "v1_all_pass": true,
+  "v2lite_all_pass": true,
+  "v2lite_all_checks_ok": true
+ },
+ "validation_json": {
+  "file": "results/2026-12-20_e13_gpu/validation/v2lite_qwen3-1.7b-base.json",
+  "sha256": "90166fbcb5a8893c48eefe9139f2130e8dbe8339d8137cc74fc929c2bf0ba1f0",
+  "model": "qwen3-1.7b-base",
+  "status": "pass",
+  "checks": {
+   "a_ppl": true,
+   "b_determinism": true,
+   "c_logs": true,
+   "d_gguf": true,
+   "e_hf_ref": true
+  },
+  "all_checks_ok": true
+ },
+ "input_branch": "agent2/2026-12-20-e13",
+ "input_commit": "d58d60ecdbcdef165eb3122b3d9c06be36692e01",
+ "input_branch_head_at_check": "d58d60ecdbcdef165eb3122b3d9c06be36692e01",
+ "checked_at": "2026-12-22 03:03 EET",
+ "verdicts": "none: data incomplete (set G 3 of 6 models on G_main complete; set S 5 of 17 models on grid C main complete); coverage and integrity checks only",
+ "kv_bytes_source": {
+  "file": "results/2026-12-20_e13_gpu/kv_bytes_check.csv",
+  "sha256": "1132607fc01988d07ab21b76e3baaf22a87d9ef880f14cae7c7f93337e0764bc",
+  "rows": 263,
+  "all_match": true
+ },
+ "validation_jsons": [
+  {
+   "file": "results/2026-12-20_e13_gpu/validation/v2lite_qwen3-1.7b-base.json",
+   "sha256": "90166fbcb5a8893c48eefe9139f2130e8dbe8339d8137cc74fc929c2bf0ba1f0",
+   "model": "qwen3-1.7b-base",
+   "status": "pass",
+   "checks": {
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "ppl": {
+    "eng": 19.771214110595473,
+    "ukr": 5.973675683964353
+   },
+   "hf_ratio": {
+    "eng": 1.0003087088729523,
+    "ukr": 1.0039662391944517
+   }
+  },
+  {
+   "file": "results/2026-12-20_e13_gpu/validation/v2lite_llama-3.2-3b.json",
+   "sha256": "4ba1eb3a2ce1b6c94f856dade169ed9abf0cdaa84045330a0831aefa01f45b40",
+   "model": "llama-3.2-3b",
+   "status": "pass",
+   "checks": {
+    "a_ppl": true,
+    "b_determinism": true,
+    "c_logs": true,
+    "d_gguf": true,
+    "e_hf_ref": true
+   },
+   "ppl": {
+    "eng": 16.265067880310458,
+    "ukr": 10.977902245999
+   },
+   "hf_ratio": {
+    "eng": 0.9986934449090187,
+    "ukr": 0.9988112482324816
+   }
+  }
+ ]
+}
