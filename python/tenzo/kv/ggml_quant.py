@@ -35,7 +35,7 @@ import torch
 from . import schemes
 
 QK = 32
-TYPES = ("f16", "q8_0", "q4_0")
+TYPES = ("f16", "q8_0", "q4_0", "q5_0")
 
 
 def _blocks(x: torch.Tensor) -> torch.Tensor:
@@ -63,6 +63,16 @@ def ggml_q4_0(x: torch.Tensor) -> torch.Tensor:
     return ((q - 8.0) * _fp16(d)).reshape(x.shape)
 
 
+def ggml_q5_0(x: torch.Tensor) -> torch.Tensor:
+    """quantize_row_q5_0_ref: q4_0 with 32 levels (d = max / -16, code min(31, trunc(x * id + 16.5)))."""
+    x = x.float()
+    b = _blocks(x)
+    d = b.gather(-1, b.abs().argmax(-1, keepdim=True)) / -16.0
+    inv = torch.where(d != 0, d.new_full(d.shape, 1.0) / d, torch.zeros_like(d))
+    q = torch.trunc(b * inv + 16.5).clamp(max=31.0)
+    return ((q - 16.0) * _fp16(d)).reshape(x.shape)
+
+
 def ggml_q8_0(x: torch.Tensor) -> torch.Tensor:
     x = x.float()
     b = _blocks(x)
@@ -74,7 +84,7 @@ def ggml_q8_0(x: torch.Tensor) -> torch.Tensor:
     return (q * _fp16(d)).reshape(x.shape)
 
 
-QUANT = {"f16": ggml_f16, "q8_0": ggml_q8_0, "q4_0": ggml_q4_0}
+QUANT = {"f16": ggml_f16, "q8_0": ggml_q8_0, "q4_0": ggml_q4_0, "q5_0": ggml_q5_0}
 
 
 def norm_perm(d: int) -> tuple[torch.Tensor, torch.Tensor]:

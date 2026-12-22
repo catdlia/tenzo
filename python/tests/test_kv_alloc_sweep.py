@@ -1,0 +1,47 @@
+"""scripts/kv_alloc_measure.py on tiny random models (CPU, no downloads): the sweep that starts at a later layer equals the full forward,
+the same level everywhere equals the `u<L>` scheme of bits_measure.py, level 0 everywhere changes nothing."""
+import pathlib
+import sys
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+transformers = pytest.importorskip("transformers")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
+import bits_measure as bm  # noqa: E402
+import kv_alloc_measure as m  # noqa: E402
+
+SIZES = dict(vocab_size=200, hidden_size=128, intermediate_size=192, num_hidden_layers=3, num_attention_heads=4, num_key_value_heads=2, head_dim=64,
+             max_position_embeddings=256, bos_token_id=1, eos_token_id=2, pad_token_id=0)
+ARCHS = {
+    "llama": (transformers.LlamaConfig, {}),
+    "qwen3": (transformers.Qwen3Config, {}),
+    "granite": (transformers.GraniteConfig, dict(logits_scaling=2.0, residual_multiplier=0.5)),
+    "gemma2": (transformers.Gemma2Config, dict(sliding_window=16, layer_types=["sliding_attention", "full_attention", "sliding_attention"])),
+}
+
+
+@pytest.fixture(params=ARCHS)
+def sweeper(request, tmp_path):
+    cls, kw = ARCHS[request.param]
+    torch.manual_seed(0)
+    transformers.AutoModelForCausalLM.from_config(cls(**SIZES, **kw)).save_pretrained(tmp_path)
+    return m.Sweeper(bm.HFRunner(tmp_path, "cpu", "fp32", 2, local_files_only=True, log=lambda s: None), 32)
+
+
+def test_sweep(sweeper):
+    seq = [1] + torch.randint(3, 200, (60,), generator=torch.Generator().manual_seed(1)).tolist()
+    names = ["fp", "u4", "u16"]
+    with torch.no_grad():
+        old = sweeper.meter.window(seq, names, bm.MainHook(names, "cpu"))["kl"][:, 1:].sum(-1)
+        sweeper.fp(seq)
+        t = [np.full((3, 2), 4), np.full((3, 2), 16), np.zeros((3, 2), int)] + list(m.sens_tables(3, (2, 8)).values())
+        new, n = sweeper.kl_sums(t, 1, 4)
+        full, _ = sweeper.kl_sums(t, 1, 5, start=0)
+    assert n == len(seq) - 2
+    assert np.allclose(new[:2], old, rtol=1e-4)
+    assert abs(new[2]) < 1e-9 * n
+    assert (new[3:] > 1e-9 * n).all()
+    assert np.allclose(new, full, rtol=1e-3, atol=1e-9 * n)

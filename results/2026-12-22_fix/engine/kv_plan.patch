@@ -1,0 +1,111 @@
+--- a/src/llama-kv-cache.cpp	2026-12-22 17:33:30.755652837 +0200
++++ b/src/llama-kv-cache.cpp	2026-12-22 17:33:47.108888689 +0200
+@@ -9,8 +9,10 @@
+ #include <cassert>
+ #include <cmath>
+ #include <cstring>
++#include <fstream>
+ #include <limits>
+ #include <map>
++#include <sstream>
+ #include <stdexcept>
+ #include <unordered_map>
+ 
+@@ -62,6 +64,73 @@
+ // llama_kv_cache
+ //
+ 
++// LLAMA_KV_PLAN: text file with one line "<layer> <type K> <type V>" for every layer; '#' starts a comment.
++// Only block-quantized types: the attention rotation is one switch for the whole cache and is on only for quantized types.
++static std::vector<std::pair<ggml_type, ggml_type>> llama_kv_plan_load(const llama_hparams & hparams, ggml_type type_k, ggml_type type_v) {
++    std::vector<std::pair<ggml_type, ggml_type>> plan;
++
++    const char * path = getenv("LLAMA_KV_PLAN");
++    if (path == nullptr || path[0] == '\0') {
++        return plan;
++    }
++
++    const auto fail = [&](const std::string & what) {
++        throw std::runtime_error(std::string("LLAMA_KV_PLAN ") + path + ": " + what);
++    };
++
++    if (!ggml_is_quantized(type_k) || !ggml_is_quantized(type_v)) {
++        fail("needs quantized -ctk and -ctv, they switch on flash attention and the attention rotation");
++    }
++
++    const auto parse = [&](const std::string & name) {
++        for (const ggml_type type : { GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_IQ4_NL, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1, GGML_TYPE_Q8_0 }) {
++            if (name == ggml_type_name(type)) {
++                return type;
++            }
++        }
++        fail("unsupported type '" + name + "'");
++        return GGML_TYPE_COUNT;
++    };
++
++    std::ifstream file(path);
++    if (!file) {
++        fail("cannot open");
++    }
++
++    const uint32_t n_layer = hparams.n_layer();
++    plan.assign(n_layer, { GGML_TYPE_COUNT, GGML_TYPE_COUNT });
++
++    std::string line;
++    while (std::getline(file, line)) {
++        std::istringstream in(line.substr(0, line.find('#')));
++        std::string sl, sk, sv, rest;
++        if (!(in >> sl)) {
++            continue;
++        }
++        if (!(in >> sk >> sv) || (in >> rest) || sl.size() > 6 || sl.find_first_not_of("0123456789") != std::string::npos) {
++            fail("bad line '" + line + "'");
++        }
++        const uint32_t il = std::stoul(sl);
++        if (il >= n_layer || plan[il].first != GGML_TYPE_COUNT) {
++            fail("layer out of range or repeated: " + sl);
++        }
++        plan[il] = { parse(sk), parse(sv) };
++        if (hparams.n_embd_head_k(il) % ggml_blck_size(plan[il].first) != 0 || hparams.n_embd_head_v(il) % ggml_blck_size(plan[il].second) != 0) {
++            fail("block size does not divide the head size in layer " + sl);
++        }
++    }
++
++    for (uint32_t il = 0; il < n_layer; il++) {
++        if (plan[il].first == GGML_TYPE_COUNT) {
++            fail("no line for layer " + std::to_string(il));
++        }
++    }
++
++    LLAMA_LOG_INFO("%s: per-layer cache types from %s (%u layers)\n", __func__, path, n_layer);
++
++    return plan;
++}
++
+ llama_kv_cache::llama_kv_cache(
+         const llama_model & model,
+                      bool   no_alloc,
+@@ -162,6 +231,8 @@
+ 
+     const bool is_mla = hparams.is_mla();
+ 
++    const auto plan = llama_kv_plan_load(hparams, type_k, type_v);
++
+     for (uint32_t il = 0; il < n_layer; il++) {
+         if (!hparams.has_kv(il)) {
+             LLAMA_LOG_DEBUG("%s: layer %3d: does not have KV cache\n", __func__, il);
+@@ -230,8 +301,12 @@
+         const bool has_k = true;
+         const bool has_v = !is_mla;
+ 
+-        ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, type_k, n_embd_k_gqa, kv_size, n_stream) : nullptr;
+-        ggml_tensor * v = has_v ? ggml_new_tensor_3d(ctx, type_v, n_embd_v_gqa, kv_size, n_stream) : nullptr;
++        // per-layer types of the plan, if there is one
++        const ggml_type type_k_il = plan.empty() ? type_k : plan.at(il).first;
++        const ggml_type type_v_il = plan.empty() ? type_v : plan.at(il).second;
++
++        ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, type_k_il, n_embd_k_gqa, kv_size, n_stream) : nullptr;
++        ggml_tensor * v = has_v ? ggml_new_tensor_3d(ctx, type_v_il, n_embd_v_gqa, kv_size, n_stream) : nullptr;
+ 
+         has_k && ggml_format_name(k, "cache_%sk_l%d", name_tag, il);
+         has_v && ggml_format_name(v, "cache_%sv_l%d", name_tag, il);
