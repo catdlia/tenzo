@@ -1,0 +1,209 @@
+{
+ "model": "gemma-2-2b-it",
+ "family": "Gemma-2",
+ "pool": 0,
+ "repo": "unsloth/gemma-2-2b-it",
+ "revision": "457f2e15bf550c227ce6ad86e2ec108d3e42c106",
+ "ids_group": "gemma2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 149.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.801816803341353e-05,
+   "eager_mean_kl": 2.439536401334463e-11,
+   "npz_sha256": "e012c30ad52230d4879e02cc5eb42ca39c7a962cbde17a66f1518307ff3ef03f",
+   "peak_gb": 8.73,
+   "device": "Tesla T4"
+  },
+  "ntrex_ukr": {
+   "seconds": 258.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.1884635608345775e-05,
+   "eager_mean_kl": 2.1726261046917473e-11,
+   "npz_sha256": "ee87f61960fb4e88835882064c062789ce0e2e4adfff9856fb40884d7793d476",
+   "peak_gb": 10.2,
+   "device": "Tesla T4"
+  },
+  "ntrex_deu": {
+   "seconds": 183.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 3.792800058022294e-05,
+   "eager_mean_kl": 2.7860437247153284e-11,
+   "npz_sha256": "9c751ae5a189307d0e1c775a5a8bfc5def221703ea7778cc7fff74805a67927f",
+   "peak_gb": 10.2,
+   "device": "Tesla T4"
+  },
+  "ntrex_pol": {
+   "seconds": 251.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 6.180992002047248e-05,
+   "eager_mean_kl": 2.7466798794826722e-11,
+   "npz_sha256": "94ff92a02296bd936cca3d1b8ad98ac3bffded33acc15c3d35eac993a6d688d7",
+   "peak_gb": 11.11,
+   "device": "Tesla T4"
+  },
+  "ntrex_ces": {
+   "seconds": 224.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 6.260388203216394e-05,
+   "eager_mean_kl": 2.6633111451534198e-11,
+   "npz_sha256": "ea8b1e622ab9394bbee54373d3d1de6535f89a4779536c3bdd697f40b9e5a474",
+   "peak_gb": 11.11,
+   "device": "Tesla T4"
+  },
+  "ntrex_bul": {
+   "seconds": 257.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.597933277723399e-05,
+   "eager_mean_kl": 2.072087647019416e-11,
+   "npz_sha256": "f37b2373fc11993873c2e628b564d7caff6c14f65d4f307dabff72c7b1f39e45",
+   "peak_gb": 11.11,
+   "device": "Tesla T4"
+  },
+  "ntrex_tur": {
+   "seconds": 210.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.7227674471628234e-05,
+   "eager_mean_kl": 3.9311898735699666e-11,
+   "npz_sha256": "e2ae78817b31cc89bea77c86e0f79ba100a65e41916c38a67ff15a33ea2ae237",
+   "peak_gb": 11.11,
+   "device": "Tesla T4"
+  },
+  "ntrex_ell": {
+   "seconds": 338.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.0924099791238575e-05,
+   "eager_mean_kl": 2.851382955169871e-11,
+   "npz_sha256": "960f989712320b30764c1206070e2efaeb793cd513cadf5e24913a8c53571d45",
+   "peak_gb": 11.94,
+   "device": "Tesla T4"
+  }
+ },
+ "info": {
+  "model": "unsloth/gemma-2-2b-it",
+  "revision": "457f2e15bf550c227ce6ad86e2ec108d3e42c106",
+  "model_type": "gemma2",
+  "layers": 26,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "gemma-2-2b-it",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "perturb": 0
+ }
+}
