@@ -209,6 +209,40 @@ def d6(D, nll, tok, fam, adapted):
     return r
 
 
+LATIN, OTHER = ("deu", "ces", "pol", "tur"), ("bul", "ukr", "ell")
+
+
+def d6_extra(D, nll, tok, ms, fam):
+    """Description after the data (core_6): is D6 carried by the token coefficient, and does it hold inside one script? The rule itself is d6()."""
+    def slope(sel, w, langs, cols):
+        y = np.concatenate([(lambda v: v - v.mean())(np.array([D[m][x][w] for x in langs])) for m in sel])          # model constants removed
+        X = np.concatenate([(lambda v: v - v.mean(0))(np.array([[c[m][x] for c in cols] for x in langs], float)) for m in sel])
+        c, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
+        return c if rank == X.shape[1] else np.full(len(cols), np.nan)
+    units = {}
+    for m in ms:
+        units.setdefault(fam[m], []).append(m)
+    out = {}
+    for g, langs in (("all", LANGS), ("latin", LATIN), ("non_latin", OTHER)):
+        a, b = (cluster_boot(units, lambda sel, w: slope(sel, w, langs, cols)) for cols in ([nll], [nll, tok]))
+        x, z = (np.concatenate([(lambda v: v - v.mean())(np.array([c[m][l] for l in langs])) for m in ms]) for c in (nll, tok))
+        r = float(np.corrcoef(x, z)[0, 1])
+        out[g] = dict(nll_only=A.ci(a[:, 0]), nll_with_tokens=A.ci(b[:, 0]), tokens=A.ci(b[:, 1]), r_within_model=r, vif=1 / (1 - r * r), nll_only_by_model={m: float(slope([m], 0, langs, [nll])[0]) for m in ms},
+                      vif_by_model={m: float(1 / (1 - np.corrcoef([nll[m][l] for l in langs], [tok[m][l] for l in langs])[0, 1] ** 2)) for m in ms})
+    return out
+
+
+def own_kl(ms, pairs, C, corpus):
+    """KL per token at L=16, adapted over base, each language by itself (no division by English); description after the data (core_6)."""
+    kl, n = A.SUMS.index("kl"), A.SUMS.index("n")
+    f = lambda m, x: (C @ ms[m].S[corpus, "a", x, "", "u16"][kl]) / (C @ ms[m].S[corpus, "a", x, "", "u16"][n])
+    out = {}
+    for b, a, x, _ in pairs:
+        if b in ms and a in ms:
+            out[f"{b} -> {a}"] = dict(lang=x, ratio={g: A.ci(f(a, g) / f(b, g)) for g in ("eng", *LANGS) if all((corpus, "a", g, "", "u16") in ms[m].S for m in (a, b))})
+    return out
+
+
 def selftest_d6(rng):
     """Six new families. NLL = language part + model part. Delta follows the NLL, only the language, or nothing."""
     ms = [f"m{i}" for i in range(6)]
@@ -344,6 +378,9 @@ def main():
         c = V["D4"]["R1"]["declared"]
         V["D4"]["verdict"] = "не розділити" if V["D4"]["VIF"] > 5 else "підтверджено" if c["hi"] < 0 else "спростовано" if c["lo"] > 0 else "невизначено"
     six = lambda c, v: d6(D[c, v], NLL[c], TOK[c], fam, adapted)
+    sel6 = lambda c: [m for m in D[c, "a"] if fam[m] not in {fam[o] for o in SEEN_FAMILY_OF if o in fam} and m not in {p[1] for p in pairs} and not m.startswith("qwen2.5") and all(x in D[c, "a"][m] for x in LANGS)]
+    V["D6_extra"] = d6_extra(D["ntrex", "a"], nll, tok, sel6("ntrex"), fam)
+    V["D2_own_kl"] = {c: own_kl(ms, pairs, CC[c], c) for c in ("ntrex", "wmt24pp")}
     V["D6"] = dict(ntrex=six("ntrex", "a"), noise_removed=six("ntrex", "noise"), sensitivity_part=six("ntrex", "sens"), top1=six("ntrex", "top1"), flores=six("flores", "a"), wmt24pp=six("wmt24pp", "a"), wmt24pp_top1=six("wmt24pp", "top1"))
     pts = {m: [v[0] for v in d.values()] for m, d in Da.items()}
     V["D5"] = dict(share_positive=float(np.mean([x > 0 for m, p in pts.items() if m not in adapted for x in p])), pairs=sum(len(p) for m, p in pts.items() if m not in adapted), by_model={m: f"{sum(x > 0 for x in p)}/{len(p)}" for m, p in pts.items()})
@@ -365,6 +402,12 @@ def main():
     if "D4" in V:
         print("D4 —", V["D4"]["verdict"], {k: {n: [round(x[i], 3) for i in ("point", "lo", "hi")] for n, x in V["D4"][k].items() if isinstance(x, dict)} for k in ("R1", "R2", "R3")}, "VIF", round(V["D4"]["VIF"], 2), "r(card, NLL)", round(V["D4"]["r_declared_nll"], 2))
     print("D5 —", V["D5"])
+    i3 = lambda q: "{point:+.2f} [{lo:+.2f}, {hi:+.2f}]".format(**q)
+    for k, r in V["D6_extra"].items():
+        print("D6 extra", k, "NLL alone", i3(r["nll_only"]), "| with tokens", i3(r["nll_with_tokens"]), "tokens", i3(r["tokens"]), f"| VIF {r['vif']:.2f} r {r['r_within_model']:+.2f}", {m: (round(x, 2), round(r["vif_by_model"][m], 1)) for m, x in r["nll_only_by_model"].items()})
+    for c, o in V["D2_own_kl"].items():
+        for k, r in o.items():
+            print("own KL", c, k, r["lang"], {g: i3(q).replace("+", "") for g, q in r["ratio"].items()})
     for k, r in V["D6"].items():
         print("D6", k, "—", r and (r["verdict"], r["models"], {i: round(x, 3) for i, x in r["nll"].items()}, "without family", {i: round(x, 2) for i, x in r["without_family"].items()}))
 
