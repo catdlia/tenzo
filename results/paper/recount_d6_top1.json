@@ -1,0 +1,154 @@
+{
+ "ref": "01f6fcd7b6359b7f27cad6db841c691c22e87e84",
+ "ntrex_verdict_models": {
+  "models": [
+   "granite-3.3-2b-base",
+   "phi-4-mini-instruct",
+   "salamandra-2b"
+  ],
+  "families": [
+   "Granite",
+   "Phi",
+   "Salamandra"
+  ],
+  "plain": {
+   "coef": 1.1585370605488583,
+   "lo": 1.0151406731361716,
+   "hi": 1.315677823541183,
+   "undefined": 0.0,
+   "without_family": {
+    "Granite": 1.0329287576805872,
+    "Phi": 1.137689961849423,
+    "Salamandra": 1.304594693064516
+   }
+  },
+  "language_constants": {
+   "coef": 1.5583878937841484,
+   "lo": 1.4426191149828025,
+   "hi": 2.51458134958454,
+   "undefined": 0.112,
+   "without_family": {
+    "Granite": 2.5145813495845255,
+    "Phi": 1.5934556015945904,
+    "Salamandra": 1.4426191149827938
+   }
+  },
+  "verdict": "interim: confirmed",
+  "may_say_knows_worse": true,
+  "per_model": [
+   1.3156778235411812,
+   1.2667973777861536,
+   1.0945436801797273
+  ],
+  "noise_removed": {
+   "plain": {
+    "coef": 0.7705528095159103,
+    "lo": 0.6665725426047382,
+    "hi": 0.8782787863429693,
+    "undefined": 0.0,
+    "without_family": {
+     "Granite": 0.6797455842129004,
+     "Phi": 0.7485178219080599,
+     "Salamandra": 0.8585576745693654
+    }
+   },
+   "language_constants": {
+    "coef": 1.0240339253747874,
+    "lo": 0.874844672985879,
+    "hi": 1.8885058654027511,
+    "undefined": 0.112,
+    "without_family": {
+     "Granite": 1.8885058654027418,
+     "Phi": 1.0282116518004223,
+     "Salamandra": 0.8748446729858698
+    }
+   }
+  },
+  "span": {
+   "granite-3.3-2b-base": 0.6465037752632767,
+   "phi-4-mini-instruct": 0.3078838116455209,
+   "salamandra-2b": 0.27169389478339223
+  },
+  "span_median": 0.3078838116455209
+ },
+ "ntrex_seen_models_exploratory": {
+  "models": [
+   "llama-3.2-1b"
+  ]
+ },
+ "flores_verdict_models": {
+  "models": [
+   "salamandra-2b"
+  ]
+ },
+ "flores_seen_models_exploratory": {
+  "models": [
+   "eurollm-1.7b",
+   "gemma-3-4b-pt",
+   "llama-3.2-3b",
+   "olmo-2-0425-1b",
+   "qwen3-1.7b-base",
+   "smollm3-3b-base"
+  ],
+  "families": [
+   "EuroLLM",
+   "Gemma-3",
+   "Llama-3",
+   "OLMo-2",
+   "Qwen3",
+   "SmolLM3"
+  ],
+  "plain": {
+   "coef": 1.1558996563013413,
+   "lo": 0.6352879851026448,
+   "hi": 1.3708599152317982,
+   "undefined": 0.0,
+   "without_family": {
+    "EuroLLM": 1.1816017323040897,
+    "Gemma-3": 1.1692769598815473,
+    "Llama-3": 1.1277486284783265,
+    "OLMo-2": 1.2587524150840472,
+    "Qwen3": 1.232335638257131,
+    "SmolLM3": 0.8126205864930137
+   }
+  },
+  "language_constants": {
+   "coef": 1.5250083870391944,
+   "lo": 0.7618778614963702,
+   "hi": 2.7093636590338726,
+   "undefined": 0.0,
+   "without_family": {
+    "EuroLLM": 1.512137858000196,
+    "Gemma-3": 1.4835852549073374,
+    "Llama-3": 1.547058532820331,
+    "OLMo-2": 1.729489392435845,
+    "Qwen3": 1.562140929527507,
+    "SmolLM3": 1.032207954016002
+   }
+  },
+  "verdict": "none, exploratory",
+  "per_model": [
+   0.5632134316700069,
+   0.7241947605443579,
+   1.6516565225227022,
+   0.8908842832443128,
+   0.5785328527264373,
+   1.3994815736298072
+  ],
+  "span": {
+   "eurollm-1.7b": -0.0180097470960785,
+   "gemma-3-4b-pt": -0.15559532052994074,
+   "llama-3.2-3b": 0.1551533554116613,
+   "olmo-2-0425-1b": 0.11688799162348218,
+   "qwen3-1.7b-base": 0.033259915220866354,
+   "smollm3-3b-base": 0.9352455869458947
+  },
+  "span_median": 0.07507395342217427
+ },
+ "wmt24pp_verdict_models": {
+  "models": []
+ },
+ "wmt24pp_seen_models_exploratory": {
+  "models": []
+ }
+}

@@ -68,11 +68,11 @@ def noise(ref):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--ref", default="origin/claude/2026-12-22-bits"); a.add_argument("--out", default="results/paper/recount_d6.json"); a.add_argument("--selftest", action="store_true"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--ref", default="origin/claude/2026-12-22-bits"); a.add_argument("--out", default="results/paper/recount_d6.json"); a.add_argument("--selftest", action="store_true"); a.add_argument("--measure", default="kl", choices=["kl", "top1"]); a = a.parse_args(); S.MEASURE = a.measure
     if a.selftest: return selftest()
-    ref = git("rev-parse", a.ref).strip(); M = S.load(ref); B = nll(ref); P2 = noise(ref); ch = json.loads(git("show", f"{ref}:results/2026-12-22_support/ids_meta.json"))["chars"]
+    ref = git("rev-parse", a.ref).strip(); M = S.load(ref); B = nll(ref); P2 = noise(ref); ch = json.loads(git("show", f"{ref}:results/2026-12-22_support/ids_meta.json"))["chars"]; ch = {**ch, **json.loads(git("show", f"{ref}:results/2026-12-22_support/wmt24pp/ids_meta.json"))["chars"]}
     adapted = {S.norm(r["adapted_repo"]) for r in csv.DictReader(open(ROOT / "results/paper/ADAPT_PAIRS.csv"))}; res = dict(ref=ref)
-    for c in ("ntrex", "flores"):
+    for c in ("ntrex", "flores", "wmt24pp"):
         C = {l: float(np.sum(v)) for l, v in ch[c].items()}
         def table(ms):
             z = [[(S.bits(M[m], c, g, ONE)[0], np.log(B[m, c, g][0] / C[g] / (B[m, c, "eng"][0] / C["eng"])), np.log(B[m, c, g][1] / C[g] / (B[m, c, "eng"][1] / C["eng"]))) for g in S.LANGS.values()] for m in ms]; return np.array(z).transpose(2, 0, 1)
