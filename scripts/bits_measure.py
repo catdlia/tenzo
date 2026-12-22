@@ -354,17 +354,17 @@ def main():
     if a.stage in ("ntrex", "all"):
         # rule B3: L* of every language from the FLORES point estimate, on disk before any NTREX window is read
         star_p = out / "lstar.json"
-        if not star_p.exists():
+        star = json.loads(star_p.read_text()) if star_p.exists() else {}
+        new = [x for x in langs if x not in star]          # a resumed run may add languages; existing entries never change
+        if new:
             bits = np.log2(levels)
             en = curve(out, "flores", "eng", levels)
-            star = {}
-            for lang in langs:
+            for lang in new:
                 b, ex = b_at(en[levels.index(16)], bits, np.log(curve(out, "flores", lang, levels)))
                 d = float(b) - 4.0
                 star[lang] = dict(delta=d, extrapolated=bool(ex), L=min(256, max(3, round(16 * 2 ** d))))
             atomic(star_p, lambda f: f.write((json.dumps(star, indent=1) + "\n").encode()))
             log("L*", {k: v["L"] for k, v in star.items()})
-        star = json.loads(star_p.read_text())
         for lang in langs:
             do("ntrex", lang, ["fp", "noq"] + [f"u{L}" for L in sorted({*NTREX_LEVELS, star[lang]["L"]})] + ["q4_0"])
     log("ALL DONE")

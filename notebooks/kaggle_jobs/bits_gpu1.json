@@ -1,0 +1,24 @@
+{
+ "slug": "tenzo-bits-gpu1",
+ "timeout_s": 14400,
+ "gpu": true,
+ "template": "notebooks/kaggle_bits.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "lanes": [
+   [
+    "--model gemma-3-4b-pt --rows 9 --langs eng,ukr,deu",
+    "--model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --langs eng,ukr,deu",
+    "--model qwen3-1.7b --langs eng,ukr,deu"
+   ],
+   [
+    "--model llama-3.2-3b --langs eng,ukr,deu",
+    "--model smollm3-3b --langs eng,ukr,deu"
+   ]
+  ]
+ }
+}
