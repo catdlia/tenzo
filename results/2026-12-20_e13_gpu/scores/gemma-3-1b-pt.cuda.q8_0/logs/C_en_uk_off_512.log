@@ -1,0 +1,278 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 14911 MiB):
+  Device 0: Tesla T4, compute capability 7.5, VMM: no, VRAM: 14911 MiB
+[llamacpp_score] 1 languages, longest window 353 ids, n_ctx 512, split_mode=none
+print_info: arch                  = gemma3
+print_info: n_layer               = 26
+print_info: n_layer_all           = 26
+print_info: n_head                = 4
+print_info: n_head_kv             = 1
+print_info: n_swa                 = 512
+print_info: n_embd_head_k         = 256
+print_info: n_embd_k_gqa          = 256
+print_info: n_embd_head_k_swa     = 256
+print_info: vocab type            = SPM
+print_info: n_vocab               = 262144
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     1.07 MiB
+llama_kv_cache: size =    1.06 MiB (   512 cells,   4 layers,  1/1 seqs), K (q8_0):    0.53 MiB, V (q8_0):    0.53 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     5.86 MiB
+llama_kv_cache: size =    5.84 MiB (   512 cells,  22 layers,  1/1 seqs), K (q8_0):    2.92 MiB, V (q8_0):    2.92 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q8_0/q8_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q8_0/q8_0 ukr: 32 windows in 15.8 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     0.81 MiB
+llama_kv_cache: size =    0.81 MiB (   512 cells,   4 layers,  1/1 seqs), K (q8_0):    0.53 MiB, V (q4_0):    0.28 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     4.48 MiB
+llama_kv_cache: size =    4.47 MiB (   512 cells,  22 layers,  1/1 seqs), K (q8_0):    2.92 MiB, V (q4_0):    1.55 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q8_0/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q8_0/q4_0 ukr: 32 windows in 15.7 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     1.28 MiB
+llama_kv_cache: size =    1.28 MiB (   512 cells,   4 layers,  1/1 seqs), K (q4_0):    0.28 MiB, V (f16):    1.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     7.05 MiB
+llama_kv_cache: size =    7.05 MiB (   512 cells,  22 layers,  1/1 seqs), K (q4_0):    1.55 MiB, V (f16):    5.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q4_0/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q4_0/f16 ukr: 32 windows in 15.5 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     1.28 MiB
+llama_kv_cache: size =    1.28 MiB (   512 cells,   4 layers,  1/1 seqs), K (f16):    1.00 MiB, V (q4_0):    0.28 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     7.05 MiB
+llama_kv_cache: size =    7.05 MiB (   512 cells,  22 layers,  1/1 seqs), K (f16):    5.50 MiB, V (q4_0):    1.55 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] f16/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] f16/q4_0 ukr: 32 windows in 15.6 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     0.56 MiB
+llama_kv_cache: size =    0.56 MiB (   512 cells,   4 layers,  1/1 seqs), K (q4_0):    0.28 MiB, V (q4_0):    0.28 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     3.10 MiB
+llama_kv_cache: size =    3.09 MiB (   512 cells,  22 layers,  1/1 seqs), K (q4_0):    1.55 MiB, V (q4_0):    1.55 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] q4_0/q4_0 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] q4_0/q4_0 ukr: 32 windows in 15.5 s
+llama_context: n_ctx                 = 512
+llama_context: n_ctx_seq             = 512
+llama_context: n_ubatch              = 512
+llama_context: flash_attn            = enabled
+llama_context: n_ctx_seq (512) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache: layer   0: filtered
+llama_kv_cache: layer   1: filtered
+llama_kv_cache: layer   2: filtered
+llama_kv_cache: layer   3: filtered
+llama_kv_cache: layer   4: filtered
+llama_kv_cache: layer   6: filtered
+llama_kv_cache: layer   7: filtered
+llama_kv_cache: layer   8: filtered
+llama_kv_cache: layer   9: filtered
+llama_kv_cache: layer  10: filtered
+llama_kv_cache: layer  12: filtered
+llama_kv_cache: layer  13: filtered
+llama_kv_cache: layer  14: filtered
+llama_kv_cache: layer  15: filtered
+llama_kv_cache: layer  16: filtered
+llama_kv_cache: layer  18: filtered
+llama_kv_cache: layer  19: filtered
+llama_kv_cache: layer  20: filtered
+llama_kv_cache: layer  21: filtered
+llama_kv_cache: layer  22: filtered
+llama_kv_cache: layer  24: filtered
+llama_kv_cache: layer  25: filtered
+llama_kv_cache:      CUDA0 KV buffer size =     2.00 MiB
+llama_kv_cache: size =    2.00 MiB (   512 cells,   4 layers,  1/1 seqs), K (f16):    1.00 MiB, V (f16):    1.00 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+llama_kv_cache: layer   5: filtered
+llama_kv_cache: layer  11: filtered
+llama_kv_cache: layer  17: filtered
+llama_kv_cache: layer  23: filtered
+llama_kv_cache:      CUDA0 KV buffer size =    11.00 MiB
+llama_kv_cache: size =   11.00 MiB (   512 cells,  22 layers,  1/1 seqs), K (f16):    5.50 MiB, V (f16):    5.50 MiB
+llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+sched_reserve: graph: nodes = 1050, splits = 2, input objects = 4, input tensors = 13
+[llamacpp_score] f16/f16 graph_splits=2 kv_buffer=CUDA0 n_rot_k=0 n_rot_v=0 rot_disabled=1
+[llamacpp_score] f16/f16 ukr: 32 windows in 15.6 s

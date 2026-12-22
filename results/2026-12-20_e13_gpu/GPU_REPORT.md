@@ -13,8 +13,9 @@
 - S1-V підготовка: ids/meta (40 файлів) і список конфігів A4 закомічені E13 у `origin/claude/2026-12-20-e13@54e536c`; копія `results/2026-12-20_e13/s1v/`, сирий NTREX-датасет `catdlia/tenzo-e13-ntrex` (поза git), шаблон `notebooks/kaggle_e13_s1v_run.py`, job-спеки `survey_e13_s1v_1..3.json`, `scripts/e13_ingest.py --subdir s1v` і `scripts/e13_s1v_table.py`. S1-V іде **до** набору S × EN+UK за A3.5/A4.
 - **Набір S, EN+UK × сітка C — 1/3 ядер:** `catdlia/tenzo-survey-e13-s-enuk-1` (Qwen3-0.6B-Base + Llama-3.2-1B на 2×T4): 627.3 с = **0.1742 GPU-год**; обидві моделі V1 16/16 pass, V2-lite `pass`, усі rot/FA/CUDA/splits/`f16/f16` on=off гейти (6 пар сітки C); +44 рядки (по 22 на модель), таблиця **1532 рядки, 8 моделей**; `kv_bytes_check.csv` 481 блок, 481/481 match, 16 типів (K,V) покрито, нові моделі 6/6 пар сітки C.
 - **Набір S, EN+UK × сітка C — 2/3 ядер:** `catdlia/tenzo-survey-e13-s-enuk-2` (Qwen3-4B-Base + SmolLM2-1.7B на 2×T4): 806.2 с = **0.2239 GPU-год**; обидві моделі V1 16/16 pass, V2-lite `pass`, усі rot/FA/CUDA/splits/`f16/f16` on=off гейти (6 пар сітки C); +44 рядки, таблиця **1576 рядків, 10 моделей**; `kv_bytes_check.csv` 533 блоки, 533/533 match, 16 типів (K,V). Третє ядро `s_enuk_3` (Gemma-3-1B-PT + OLMo-2-0425-1B) запущено.
-- **Набір S, EN+UK × сітка C — `s_enuk_3` частково:** `catdlia/tenzo-survey-e13-s-enuk-3` (Gemma-3-1B-PT + OLMo-2-0425-1B): 536.5 с = **0.1490 GPU-год**; **OLMo-2-0425-1B** COMPLETE усі гейти pass (+22 рядки; таблиця **1598 рядків, 11 моделей**; `kv_bytes_check.csv` 559 блоків, 559/559 match, 16 типів (K,V)); **Gemma-3-1B-PT** впала до даних у `convert_hf_to_gguf.py`: у дзеркалі `unsloth/gemma-3-1b-pt` лежить застарілий `model.safetensors.index.json` на 2 шарди, а фактичний файл — один `model.safetensors` (sha256 `ee5250f6…`); виправлено `ignore_patterns` у job-генераторі, retry-ядро `s_enuk_3b` (лише Gemma-3-1B-PT) підготовлено.
-- Далі (порядок A3.5/A4): запустити `s_enuk_3b` (Gemma-3-1B-PT), потім розширені G, решта S, японська.
+- **Набір S, EN+UK × сітка C — `s_enuk_3` частково:** `catdlia/tenzo-survey-e13-s-enuk-3` (Gemma-3-1B-PT + OLMo-2-0425-1B): 536.5 с = **0.1490 GPU-год**; **OLMo-2-0425-1B** COMPLETE усі гейти pass (+22 рядки; таблиця **1598 рядків, 11 моделей**; `kv_bytes_check.csv` 559 блоків, 559/559 match, 16 типів (K,V)); **Gemma-3-1B-PT** впала до даних у `convert_hf_to_gguf.py`: у дзеркалі `unsloth/gemma-3-1b-pt` лежить застарілий `model.safetensors.index.json` на 2 шарди, а фактичний файл — один `model.safetensors` (sha256 `ee5250f6…`); виправлено `ignore_patterns` у job-генераторі, retry-ядро `s_enuk_3b` (лише Gemma-3-1B-PT) завершено нижче.
+- **Набір S, EN+UK × сітка C — повний 6/6 моделей, 1620 рядків.** Retry `catdlia/tenzo-survey-e13-s-enuk-3b` (Gemma-3-1B-PT, `ignore_patterns` проти застарілого індексу): 527.1 с = **0.1464 GPU-год**; V1 16/16 pass, V2-lite `pass` (EN PPL 20.0971, UK 12.7733; HF legacy32 EN 1.000127, UK 1.000246; GGUF sha `2d28bf6c…`), усі rot/FA/CUDA/splits/`f16/f16` on=off/детермінізм гейти, KV 6/6 пар сітки C; +22 рядки. `table_e13_survey.csv` — **1620 рядків, 12 моделей** (6 G × 248 + 6 S × 22), усі `v2lite=pass`; `kv_bytes_check.csv` 585 блоків, 585/585 match, 16 типів (K,V).
+- Далі (порядок A3.5/A4): розширені 7 мов × сітка C на наборі G (`ext_g_1..3`; `ext_g_1` чекає GPU-слот), решта S, японська.
 - Вердикти S1–S4 не рахуються (це координатор); у звіті лише гейти, витрати й описові порівняння.
 
 ## Витрати GPU (оновлюється після кожного ядра)
@@ -36,6 +37,7 @@
 | `tenzo-survey-e13-s-enuk-1` | 22.12 | 627.3 | 0.1742 | 7.6047 | set-S EN+UK × C, Qwen3-0.6B-Base + Llama-3.2-1B, 2×T4 parallel, +44 рядки; усі гейти pass |
 | `tenzo-survey-e13-s-enuk-2` | 22.12 | 806.2 | 0.2239 | 7.8286 | set-S EN+UK × C, Qwen3-4B-Base + SmolLM2-1.7B, 2×T4 parallel, +44 рядки; усі гейти pass |
 | `tenzo-survey-e13-s-enuk-3` | 22.12 | 536.5 | 0.1490 | 7.9776 | set-S EN+UK × C: OLMo-2-0425-1B complete (+22 рядки); Gemma-3-1B-PT failed before data (stale index in mirror; fixed, retry s_enuk_3b) |
+| `tenzo-survey-e13-s-enuk-3b` | 22.12 | 527.1 | 0.1464 | 8.1240 | set-S EN+UK × C retry, Gemma-3-1B-PT, +22 рядки; S EN+UK повний 6/6, 1620 рядків, 12 моделей |
 
 Тижнева квота акаунта (45 год, оновлення 26.12): за `kaggle quota` на 06:29 EET використано 23.10 год, лишилось 21.90 год; бюджет E13 ≤ 60 GPU-год (A3.4), оцінка решти — у S-A2 (разом ≈20–27 GPU-год).
 
@@ -108,7 +110,8 @@
 
 - **OLMo-2-0425-1B:** V1 16/16 pass (`detok_raw_exact=32/32` для всіх мов), V2-lite `pass`: EN PPL 20.1176, UK 13.2109; HF-еталон fp32 engine/HF EN 1.000842, UK 0.998736; GGUF Q8_0 sha256 `aa9526cc…`, audit `{Q8_0:114, F32:65}`; детермінізм 1.0/0.0; `f16/f16` on=off побайтово (n_ctx 256/768); rot on/off 5/6 пар × 2 кошики, `graph_splits=2`, `fa=1`, `kvdev=CUDA0`, KV-буфери 6/6 пар сітки C.
 - **Gemma-3-1B-PT:** помилка до даних у конвертації: `FileNotFoundError: .../gemma-3-1b-pt/model-00001-of-00002.safetensors`. Причина: у дзеркалі `unsloth/gemma-3-1b-pt@34a98bf3` є застарілий `model.safetensors.index.json`, який посилається на два шарди, тоді як фактичний файл ваг — один `model.safetensors` (sha256 `ee5250f6…`, збігається з `survey_models.json`). Виправлено: job-генератор додає `ignore_patterns=["model.safetensors.index.json"]` для цієї моделі; створено retry-ядерце `tenzo-survey-e13-s-enuk-3b` (лише Gemma-3-1B-PT). Рядків Gemma немає.
-- **Таблиця:** `table_e13_survey.csv` — **1598 рядків, 11 моделей** (6 G × 248 + 5 S × 22); `kv_bytes_check.csv`: 559 блоків, 559/559 match, 16 типів (K,V) покрито (OLMo 6/6 пар сітки C).
+- **Таблиця (після s_enuk_3):** `table_e13_survey.csv` — **1598 рядків, 11 моделей** (6 G × 248 + 5 S × 22); `kv_bytes_check.csv`: 559 блоків, 559/559 match, 16 типів (K,V) покрито (OLMo 6/6 пар сітки C).
+- **s_enuk_3b (retry Gemma-3-1B-PT) COMPLETE:** `catdlia/tenzo-survey-e13-s-enuk-3b`, 527.1 с = 0.1464 GPU-год; V1 16/16 pass (`detok_raw_exact=32/32`), V2-lite `pass`: EN PPL 20.0971, UK 12.7733; HF-еталон legacy32 engine/HF EN 1.000127, UK 1.000246; GGUF Q8_0 sha256 `2d28bf6c…`, audit `{F32:157, Q8_0:183}`; детермінізм 1.0/0.0; `f16/f16` on=off побайтово (n_ctx 256/512); rot on/off 5/6 пар × 2 кошики, `graph_splits=2`, `fa=1`, `kvdev=CUDA0`, KV-буфери 6/6 пар сітки C. Таблиця — **1620 рядків, 12 моделей**; `kv_bytes_check.csv`: 585 блоків, 585/585 match, 16 типів (K,V).
 
 ## 4. Стан ядер
 
@@ -125,8 +128,8 @@
 - `tenzo-survey-e13-s-enuk-1`: COMPLETE (0.1742 GPU-год): Qwen3-0.6B-Base + Llama-3.2-1B, grid C × EN/UK, +44 рядки (1532 усього).
 - `tenzo-survey-e13-s-enuk-2`: COMPLETE (0.2239 GPU-год): Qwen3-4B-Base + SmolLM2-1.7B, grid C × EN/UK, +44 рядки (1576 усього).
 - `tenzo-survey-e13-s-enuk-3`: ERROR (0.1490 GPU-год): OLMo-2-0425-1B COMPLETE (+22 рядки, 1598 усього), Gemma-3-1B-PT failed before data in convert (stale index in mirror; fixed).
-- `tenzo-survey-e13-s-enuk-3b`: retry Gemma-3-1B-PT alone, підготовлено; push чекає GPU-слот.
-- Далі: `s_enuk_3b`, потім розширені G, решта S, японська.
+- `tenzo-survey-e13-s-enuk-3b`: COMPLETE (0.1464 GPU-год), retry Gemma-3-1B-PT alone (+22 рядки); S EN+UK повний 6/6, 1620 рядків / 12 моделей.
+- Далі: розширені G (`ext_g_1..3`; `ext_g_1` push заблоковано лімітом 2 GPU-сесій акаунта), решта S, японська.
 
 ## 5. Що не заявляється
 
