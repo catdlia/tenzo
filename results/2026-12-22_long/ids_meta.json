@@ -1,0 +1,432 @@
+{
+ "qwen_nobos": {
+  "bos": null,
+  "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "langs": {
+   "eng": {
+    "tokens_mean": {
+     "A256": 260.5,
+     "A512": 519.7,
+     "A1024": 1040.1,
+     "A2048": 2078.2,
+     "A4096": 4158.4,
+     "F4096": 4168.9,
+     "P4096": 260.5,
+     "block": 214.7
+    },
+    "longest": 4457,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "359cb5ea508d34984b821dd296b8e5acdee51012bde331500f421904be8cb6fe"
+   },
+   "ukr": {
+    "tokens_mean": {
+     "A256": 646.2,
+     "A512": 1304.9,
+     "A1024": 2603.0,
+     "A2048": 5254.7,
+     "A4096": 10479.9,
+     "F4096": 10503.2,
+     "P4096": 646.2,
+     "block": 535.0
+    },
+    "longest": 11975,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "4750243ecbdd5ef70eacd69ba33fb36efc11747b3a654ea15164f6e27179719d"
+   },
+   "pol": {
+    "tokens_mean": {
+     "A256": 481.9,
+     "A512": 966.4,
+     "A1024": 1927.7,
+     "A2048": 3834.8,
+     "A4096": 7670.5,
+     "F4096": 7745.6,
+     "P4096": 481.9,
+     "block": 390.1
+    },
+    "longest": 9110,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "b42ed2a428aff0cf90c925fdc91a3c9eafb29cbc6003373336bb211f92ad49af"
+   },
+   "ces": {
+    "tokens_mean": {
+     "A256": 528.8,
+     "A512": 1052.9,
+     "A1024": 2097.5,
+     "A2048": 4200.7,
+     "A4096": 8398.2,
+     "F4096": 8403.9,
+     "P4096": 528.8,
+     "block": 425.6
+    },
+    "longest": 9204,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "eacd672d0ce1973ad5619fcd4e71bf4c0295db2f642e51eefed611802aed0cb3"
+   },
+   "deu": {
+    "tokens_mean": {
+     "A256": 400.5,
+     "A512": 802.6,
+     "A1024": 1612.1,
+     "A2048": 3213.6,
+     "A4096": 6411.1,
+     "F4096": 6412.3,
+     "P4096": 400.5,
+     "block": 328.2
+    },
+    "longest": 7134,
+    "windows_changed_by_nfc": 2,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "bdc97e67349e21f12aeb0cda07afdc8fbd39f7367b1f7dfe52ca59e1fff440a5"
+   }
+  }
+ },
+ "llama3": {
+  "bos": 128000,
+  "tokenizer_json_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b",
+  "langs": {
+   "eng": {
+    "tokens_mean": {
+     "A256": 257.3,
+     "A512": 512.3,
+     "A1024": 1024.8,
+     "A2048": 2047.7,
+     "A4096": 4097.8,
+     "F4096": 4098.3,
+     "P4096": 257.3,
+     "block": 211.8
+    },
+    "longest": 4352,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "057969532ae1b8219a3e662fc8fdcb65abf77d4169ca71b8a5ebb26a7c83977f"
+   },
+   "ukr": {
+    "tokens_mean": {
+     "A256": 428.2,
+     "A512": 861.2,
+     "A1024": 1725.2,
+     "A2048": 3483.7,
+     "A4096": 6937.2,
+     "F4096": 7000.7,
+     "P4096": 428.2,
+     "block": 350.3
+    },
+    "longest": 7826,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "889f7197b0f71ac2c1cff4b325e9889cf5430ec09647f773fc8b861638021646"
+   },
+   "pol": {
+    "tokens_mean": {
+     "A256": 503.1,
+     "A512": 1005.0,
+     "A1024": 2002.5,
+     "A2048": 3985.8,
+     "A4096": 7980.5,
+     "F4096": 8017.4,
+     "P4096": 503.1,
+     "block": 407.5
+    },
+    "longest": 9239,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "e87dadb98d55d42fe3571fcf65260b948bdbd4bcc63394bfe66a1f4215e17231"
+   },
+   "ces": {
+    "tokens_mean": {
+     "A256": 381.1,
+     "A512": 761.8,
+     "A1024": 1521.6,
+     "A2048": 3044.2,
+     "A4096": 6082.6,
+     "F4096": 6119.2,
+     "P4096": 381.1,
+     "block": 310.0
+    },
+    "longest": 6753,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "6abe0977e008afef0680a9818b8d80c61c1f0fd2bdee2b68c6e5dd51e1cf05e5"
+   },
+   "deu": {
+    "tokens_mean": {
+     "A256": 400.9,
+     "A512": 802.9,
+     "A1024": 1611.6,
+     "A2048": 3211.7,
+     "A4096": 6406.8,
+     "F4096": 6394.5,
+     "P4096": 400.9,
+     "block": 328.0
+    },
+    "longest": 7138,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "75426b04ffa99359dd5db2af7c5e01dde5546c19ccfbd9a1ce50e905b94d92c4"
+   }
+  }
+ },
+ "gemma3": {
+  "bos": 2,
+  "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+  "langs": {
+   "eng": {
+    "tokens_mean": {
+     "A256": 261.3,
+     "A512": 520.0,
+     "A1024": 1040.8,
+     "A2048": 2080.5,
+     "A4096": 4164.8,
+     "F4096": 4168.5,
+     "P4096": 261.3,
+     "block": 214.2
+    },
+    "longest": 4467,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "d334db20f4a0c4247fd5200a96d218202e4fea049e0cdb0a0dbbd356a64172cf"
+   },
+   "ukr": {
+    "tokens_mean": {
+     "A256": 424.1,
+     "A512": 851.2,
+     "A1024": 1700.5,
+     "A2048": 3427.8,
+     "A4096": 6843.4,
+     "F4096": 6906.8,
+     "P4096": 424.1,
+     "block": 346.5
+    },
+    "longest": 7697,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "91cfad880796e01db6a8af1a1d0af3c2e54273af7e7cc48ce81ed7cd2f61f55b"
+   },
+   "pol": {
+    "tokens_mean": {
+     "A256": 419.8,
+     "A512": 838.5,
+     "A1024": 1668.9,
+     "A2048": 3313.0,
+     "A4096": 6621.9,
+     "F4096": 6806.8,
+     "P4096": 419.8,
+     "block": 333.9
+    },
+    "longest": 8499,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "fdab8f7994fc282fd1dc44ea20ef84ff36a403e1f14244d3d1f54b9907b795d8"
+   },
+   "ces": {
+    "tokens_mean": {
+     "A256": 397.8,
+     "A512": 791.0,
+     "A1024": 1578.1,
+     "A2048": 3154.7,
+     "A4096": 6314.2,
+     "F4096": 6380.3,
+     "P4096": 397.8,
+     "block": 318.2
+    },
+    "longest": 7236,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "1f1d4bb18855f1b1dd63839a98cbcbe662dc16e3487286d913ce92d882ede14b"
+   },
+   "deu": {
+    "tokens_mean": {
+     "A256": 340.1,
+     "A512": 680.2,
+     "A1024": 1362.5,
+     "A2048": 2719.4,
+     "A4096": 5424.1,
+     "F4096": 5450.3,
+     "P4096": 340.1,
+     "block": 276.9
+    },
+    "longest": 6068,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "c21791656ee152937f1cb22114ded4cd6b8703e05a359ef0e2780d38000edf31"
+   }
+  }
+ },
+ "smollm3": {
+  "bos": null,
+  "tokenizer_json_sha256": "ab4da6b2aa68247e9c0fa9b97fc7fcc796505038d01f7e144522a65ce0dbd2e5",
+  "langs": {
+   "eng": {
+    "tokens_mean": {
+     "A256": 256.3,
+     "A512": 511.3,
+     "A1024": 1023.8,
+     "A2048": 2046.7,
+     "A4096": 4096.8,
+     "F4096": 4097.3,
+     "P4096": 256.3,
+     "block": 211.8
+    },
+    "longest": 4351,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "3b5cdb86bd4bf3b7c477029839959eb3967ad626ee89e265a7f2063ba3e12a74"
+   },
+   "ukr": {
+    "tokens_mean": {
+     "A256": 427.2,
+     "A512": 860.2,
+     "A1024": 1724.2,
+     "A2048": 3482.7,
+     "A4096": 6936.2,
+     "F4096": 6999.7,
+     "P4096": 427.2,
+     "block": 350.3
+    },
+    "longest": 7825,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "9ef77ad0ca345544763d40e30e86dc8b40c4988a9fa846286d346192ea2163ee"
+   },
+   "pol": {
+    "tokens_mean": {
+     "A256": 502.1,
+     "A512": 1004.0,
+     "A1024": 2001.5,
+     "A2048": 3984.8,
+     "A4096": 7979.5,
+     "F4096": 8016.4,
+     "P4096": 502.1,
+     "block": 407.5
+    },
+    "longest": 9238,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "f36ff5e9397c583ffc387ddf58a20b72183a4c2270d5861c87ce616c559b753f"
+   },
+   "ces": {
+    "tokens_mean": {
+     "A256": 380.1,
+     "A512": 760.8,
+     "A1024": 1520.6,
+     "A2048": 3043.2,
+     "A4096": 6081.6,
+     "F4096": 6118.2,
+     "P4096": 380.1,
+     "block": 310.0
+    },
+    "longest": 6752,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "de1d2c1467dcc2cd45c4030224ac2c7cdb1ea5f86db3ec3a0ee29b9fd8a7a31b"
+   },
+   "deu": {
+    "tokens_mean": {
+     "A256": 399.9,
+     "A512": 801.9,
+     "A1024": 1610.6,
+     "A2048": 3210.7,
+     "A4096": 6405.8,
+     "F4096": 6393.5,
+     "P4096": 399.9,
+     "block": 328.0
+    },
+    "longest": 7137,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 32,
+    "sha256": "40028e790ca691d397a47b638f0e48d827e71e2707bb00a10261c95ddb1b5132"
+   }
+  }
+ },
+ "granite": {
+  "bos": null,
+  "tokenizer_json_sha256": "d3b4df07a0ce3940b15c77e2ea17ab5627ca0c4bf982d2eb37966aea0a81c918",
+  "langs": {
+   "eng": {
+    "tokens_mean": {
+     "A256": 314.2,
+     "A512": 632.1,
+     "A1024": 1265.7,
+     "A2048": 2532.5,
+     "A4096": 5055.0,
+     "F4096": 5085.0,
+     "P4096": 314.2,
+     "block": 258.1
+    },
+    "longest": 5631,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 0,
+    "sha256": "391616e51eb78851719b15d820313155bf1e81a41766990c14ae689b5b9b18de"
+   },
+   "ukr": {
+    "tokens_mean": {
+     "A256": 769.8,
+     "A512": 1554.1,
+     "A1024": 3107.3,
+     "A2048": 6259.7,
+     "A4096": 12486.3,
+     "F4096": 12498.8,
+     "P4096": 769.8,
+     "block": 636.9
+    },
+    "longest": 14450,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 0,
+    "sha256": "f8b97ffb8c9e855ad71ca0c8a0540458da28d5a51e31127401f6238d3c4fe4c2"
+   },
+   "pol": {
+    "tokens_mean": {
+     "A256": 599.4,
+     "A512": 1205.0,
+     "A1024": 2397.8,
+     "A2048": 4769.3,
+     "A4096": 9551.8,
+     "F4096": 9581.0,
+     "P4096": 599.4,
+     "block": 488.2
+    },
+    "longest": 11047,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 0,
+    "sha256": "728df740b2c45471e23edc591f22719d8c78fb8ba23ca6b57e6f26a076eea30e"
+   },
+   "ces": {
+    "tokens_mean": {
+     "A256": 541.8,
+     "A512": 1083.9,
+     "A1024": 2157.1,
+     "A2048": 4321.5,
+     "A4096": 8642.5,
+     "F4096": 8653.6,
+     "P4096": 541.8,
+     "block": 437.3
+    },
+    "longest": 9456,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 0,
+    "sha256": "68179b99315666abfbbec9d1594c579808cca6f8837b51ed9e26e5ddcf8ec25f"
+   },
+   "deu": {
+    "tokens_mean": {
+     "A256": 505.8,
+     "A512": 1016.1,
+     "A1024": 2036.1,
+     "A2048": 4063.5,
+     "A4096": 8109.2,
+     "F4096": 8087.0,
+     "P4096": 505.8,
+     "block": 414.8
+    },
+    "longest": 9071,
+    "windows_changed_by_nfc": 0,
+    "same_as_whole_text_encoding": 0,
+    "sha256": "64431d83184309067a33f9f2a2cb3a50644d7c9bb6dc9a8ea97a3f3940cf6a15"
+   }
+  }
+ }
+}
