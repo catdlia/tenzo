@@ -73,7 +73,9 @@ def m(slug: str, tasks: list[tuple[str, str, list[str]]], gpu: str = "0", extra:
 def job(slug: str, models: list[dict], timeout_s: int = 43200, parallel: bool = True,
         dataset_sources: list[str] | None = None, kernel_sources: list[str] | None = None,
         template: str = "notebooks/kaggle_e13_survey_run.py") -> dict:
-    ds = [TEXTS_DS] if dataset_sources is None else dataset_sources
+    ds = [TEXTS_DS] if dataset_sources is None else list(dataset_sources)
+    if any(m.get("local_model_dir") for m in models) and EUROLLM_DS not in ds:
+        ds.append(EUROLLM_DS)
     return dict(slug=slug, timeout_s=timeout_s, gpu=True, template=template,
                 dataset_sources=ds, kernel_sources=[BUILD] if kernel_sources is None else kernel_sources,
                 parallel=parallel,
@@ -98,7 +100,7 @@ def make_g_rest() -> None:
     for name, slug, models in [
         ("survey_e13_m2_g2", "tenzo-survey-e13-m2", [("qwen3-1.7b-base", "0"), ("llama-3.2-3b", "1")]),
         ("survey_e13_m3_g2", "tenzo-survey-e13-m3", [("gemma-3-4b-pt", "0"), ("eurollm-1.7b", "1")]),
-        ("survey_e13_m4_g1", "tenzo-survey-e13-m4", [("llama-3.1-8b", "0")]),
+        ("survey_e13_m4_g2", "tenzo-survey-e13-m4", [("eurollm-1.7b", "0"), ("llama-3.1-8b", "1")]),
     ]:
         specs = [m(s, [("G_main", "G", MAIN)], gpu=g) for s, g in models]
         write(name + ".json", job(slug, specs, timeout_s=43200, parallel=len(specs) > 1))

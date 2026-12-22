@@ -4,7 +4,8 @@
  "gpu": true,
  "template": "notebooks/kaggle_e13_survey_run.py",
  "dataset_sources": [
-  "catdlia/tenzo-e13-texts"
+  "catdlia/tenzo-e13-texts",
+  "catdlia/tenzo-e13-eurollm"
  ],
  "kernel_sources": [
   "catdlia/tenzo-e13-build"
