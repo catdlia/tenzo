@@ -1,11 +1,13 @@
-fix 1bd62c6 1 models 1 families: llama-3.2-1b
+check G_llama-3.2-1b_ntrex.csv 55 values, largest difference 5e-05
+fix 4f9ec64 1 models 1 families: llama-3.2-1b
 L2 four Slavic  G of the English plan    +0.374 [+nan, +nan]
 L2 four Slavic    minus split            +0.129 [+nan, +nan]
 L2 four Slavic    minus random           +0.242 [+nan, +nan]
 L2 seven        G of the English plan    +0.380 [+nan, +nan]
 L2 seven          minus split            +0.120 [+nan, +nan]
 L2 seven          minus random           +0.235 [+nan, +nan]
-L3 median of G minus premium: {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.018}
-L4 share of the own plan kept, median over models: {'ukr': 0.759, 'pol': 0.924, 'ces': 0.959, 'bul': 0.736} | beside: mean over seven languages first 0.851
+L3 median of G minus premium: {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017}
+L4 share of the own plan kept, median over models: {'ukr': 0.759, 'pol': 0.924, 'ces': 0.959, 'bul': 0.736} | beside: mean over languages first 0.851
 beside: gain of the languages minus gain of English +0.058 [+nan, +nan] (does the gap close?)
 {'L2': False, 'L3': np.True_, 'L4': False, 'L5': False} INTERIM: no verdict
+llama-3.2-1b (7 languages) minus premium +0.040 [-0.022, +0.095], minus split +0.120 [+0.097, +0.146]
