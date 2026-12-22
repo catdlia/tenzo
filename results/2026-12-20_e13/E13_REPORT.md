@@ -51,7 +51,7 @@ S1/S2 і відкриті питання.
 | Перевірка CSV (`qwen2.5-3b`, `0.5b`, зведений, `table_e13_survey` m1–m4) | **пройдено (m4: 1488 рядків, 6 моделей, G 6/6)** | `3fd6fae`, `721fce9`, `48f9338`, `19ee5b5`, `61e88aa`, `6a63818` |
 | `kv_bytes_check.csv` покриття пар сітки G | **16/16 (609 блоків, усі match=True)** | `61e88aa`, `6a63818` |
 | Розвідувальний UK/EN ratio 4-bit (`ratio_4bit/`) | **зроблено (exploratory, без вердиктів)** | `67edc07` |
-| Незалежний delta-аналізатор bits + синтетика (`bits_check/`) | **зроблено; B1–B3 interim (5 моделей, обертання 0–2, 48 вікон) + звірка** | `c1eaa49`, `df78f88` + цим комітом |
+| Незалежний delta-аналізатор bits + синтетика (`bits_check/`) | **зроблено; B1–B3 interim (5 моделей, обертання 0–2, 48 вікон) + звірка** | `c1eaa49`, `df78f88`, `3912fed` |
 | S1/S2 на повному G (6 моделей, 8 основних мов) | **обчислено: S1 «невизначено» (4 порушення, всі Qwen); S2 «Стабільний» (21 пара, 15 stable)** | `54e536c` |
 | S1-V список конфігів (A4) | **зафіксовано до NTREX: 6 моделей, 4/3/3/4/3/3 конфігів** | `54e536c` |
 | S3/S4 на реальних даних | **не обчислювалися (набір S 8/17 неповний)** | — |
@@ -577,4 +577,4 @@ S1/S2 і відкриті питання.
 - `6a63818` — `input_checks/table_e13_survey_m4_2026-12-22.json`, `kv_bytes_check.csv` (+100 блоків survey m4 → 609 блоків, 16/16 пар), оновлення `E13_REPORT.md` (перевірка survey m4 1488 рядків, 6 моделей; G_main 6/6 повний, S 8/17; без вердиктів S1–S4/S1-V).
 - `54e536c` — `analysis/{s1_s2_result.json,s1_cells_set_G.csv,s2_pairs.csv,s2_sensitivity_G_plus_T54_pairs.csv}`, `s1v/configs.json` (A4 list до NTREX), оновлення `E13_REPORT.md` §3.4a/4/5: перші вердикти E13 на повному G — S1 «невизначено» (4 порушення, усі Qwen), S2 «Стабільний» (21 пара, 15 stable; чутливість G+T54 розвідувально «невизначено»); S3/S4 не обчислено (S 8/17).
 - `cb501d8` — оновлення `E13_REPORT.md` про survey `ed9d2ea` (S1-V jobs, заморожені configs/meta).
-- (цей коміт) — `scripts/e13_bits_check.py` адаптер обертань 1–2 і 48 вікон (лише дані/output bits, код не читався), `bits_check/b1_b3_results.json` (B1–B3 + KL-only metric_32_vs_48 на 5 моделях, interim), `bits_check/synthetic_test.json` (self-test pass), оновлення `bits_check/REPORT.md` і `E13_REPORT.md` §3.6: B1 NTREX +0.2087 [+0.0332,+0.3943], B2 підтверджено 4/4, B3 без змін; звірка 108 delta точок ≤4.97e-5, B1 19/20 (межа deu L8).
+- `3912fed` — `scripts/e13_bits_check.py` адаптер обертань 1–2 і 48 вікон (лише дані/output bits, код не читався), `bits_check/b1_b3_results.json` (B1–B3 + KL-only metric_32_vs_48 на 5 моделях, interim), `bits_check/synthetic_test.json` (self-test pass), оновлення `bits_check/REPORT.md` і `E13_REPORT.md` §3.6: B1 NTREX +0.2087 [+0.0332,+0.3943], B2 підтверджено 4/4, B3 без змін; звірка 108 delta точок ≤4.97e-5, B1 19/20 (межа deu L8).
