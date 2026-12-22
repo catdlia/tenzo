@@ -1,4 +1,4 @@
-ref c1f891e
+ref 3111e8e
 
 1) delta_UK(16) by rotation: r0 r1 r2 | spread | mean of three curves
 ntrex gemma-3-4b-pt -0.051 -0.055 -0.059 | 0.008 | -0.053
@@ -23,18 +23,30 @@ ntrex b without gemma-3-4b-pt +0.317 [+0.159,+0.493]
 ntrex b without llama-3.2-3b +0.236 [+0.029,+0.470]
 ntrex b without qwen3-1.7b +0.243 [+0.030,+0.474]
 ntrex b without smollm3-3b +0.171 [+0.028,+0.310]
-flores a without None +0.222 [+0.066,+0.388]
-flores a without eurollm-1.7b +0.245 [+0.050,+0.441]
-flores a without gemma-3-4b-pt +0.283 [+0.156,+0.443]
-flores a without llama-3.2-3b +0.212 [+0.030,+0.424]
-flores a without qwen3-1.7b +0.220 [+0.031,+0.428]
-flores a without smollm3-3b +0.148 [+0.028,+0.256]
-flores b without None +0.189 [+0.042,+0.340]
-flores b without eurollm-1.7b +0.207 [+0.020,+0.386]
-flores b without gemma-3-4b-pt +0.250 [+0.136,+0.390]
-flores b without llama-3.2-3b +0.184 [+0.006,+0.376]
-flores b without qwen3-1.7b +0.183 [+0.005,+0.376]
-flores b without smollm3-3b +0.123 [-0.001,+0.227]
+flores a without None +0.215 [+0.085,+0.358]
+flores a without eurollm-1.7b +0.233 [+0.079,+0.393]
+flores a without gemma-3-4b-pt +0.263 [+0.150,+0.400]
+flores a without llama-3.2-3b +0.206 [+0.055,+0.377]
+flores a without olmo-2-1b +0.222 [+0.066,+0.388]
+flores a without qwen3-1.7b +0.213 [+0.058,+0.385]
+flores a without smollm3-3b +0.155 [+0.051,+0.251]
+flores b without None +0.202 [+0.071,+0.338]
+flores b without eurollm-1.7b +0.219 [+0.065,+0.366]
+flores b without gemma-3-4b-pt +0.254 [+0.152,+0.370]
+flores b without llama-3.2-3b +0.201 [+0.046,+0.357]
+flores b without olmo-2-1b +0.189 [+0.042,+0.340]
+flores b without qwen3-1.7b +0.200 [+0.047,+0.357]
+flores b without smollm3-3b +0.152 [+0.036,+0.261]
+
+2b) Ukrainian minus German at L=16, rotation 0 for both
+ntrex a without None n=5 +0.116 [-0.072,+0.368]
+ntrex a without smollm3-3b n=4 -0.002 [-0.110,+0.092]
+ntrex b without None n=5 +0.146 [-0.053,+0.403]
+ntrex b without smollm3-3b n=4 +0.026 [-0.094,+0.127]
+flores a without None n=6 +0.155 [+0.005,+0.349]
+flores a without smollm3-3b n=5 +0.065 [-0.025,+0.136]
+flores b without None n=6 +0.148 [-0.004,+0.326]
+flores b without smollm3-3b n=5 +0.068 [-0.038,+0.164]
 
 3) D = ln(KL_UK/KL_EN) on 32 windows minus on 48; agrees if the interval holds 0 and |D| <= ln 1.25 = 0.223
 a gemma-3-4b-pt ggml:q4_0:q4_0 KL ratio UK/EN on 32: 0.880, on 48: 0.957 D -0.085 [-0.184,+0.021] AGREES

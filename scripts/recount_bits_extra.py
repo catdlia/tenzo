@@ -1,5 +1,5 @@
 """Exploratory and secondary checks on the bits data; uses recount_bits.py. Run from the repository root.
-1) delta(16) by rotation; 2) B1 without SmolLM3; 3) KL agreement between FLORES-32 and 48 other windows (B-A2, item 7)."""
+1) delta(16) by rotation; 2b) Ukrainian minus German; 2) B1 without SmolLM3; 3) KL agreement between FLORES-32 and 48 other windows (B-A2, item 7)."""
 import sys; sys.path.insert(0, "scripts")
 import numpy as np, collections, csv, io, recount_bits as rb
 ref = rb.git("rev-parse", "origin/claude/2026-12-22-bits").strip(); M = rb.load(ref); print("ref", ref[:7])
@@ -23,13 +23,21 @@ for c in ("ntrex", "flores"):
 print("\n2) B1 without one family (three rotations where they exist)")
 for c in ("ntrex", "flores"):
     for v in "ab":
-        ms = [m for m in M if M[m]["pool"]]; P, B = [], []
+        ms = [m for m in M if M[m]["pool"] and (c, v, "ukr", "" if v == "a" else "ukr", "u16") in M[m]["T"]]; P, B = [], []
         for m in ms:
             T = rb.table(M[m], c, v, "ukr", 16); P.append(rb.delta(T, c, v, "ukr", 16, one)[0][0]); B.append(rb.delta(T, c, v, "ukr", 16, W)[0])
         P, B = np.array(P), np.stack(B)
         for drop in [None, *ms]:
             k = [i for i, m in enumerate(ms) if m != drop]; i = np.random.default_rng(1).integers(0, len(k), (10000, len(k)))
             print(c, v, "without", drop, "%+.3f" % P[k].mean(), q(np.take_along_axis(B[k].T, i, 1).mean(1)))
+print("\n2b) Ukrainian minus German at L=16, rotation 0 for both")
+for c in ("ntrex", "flores"):
+    for v in "ab":
+        ms = [m for m in M if M[m]["pool"] and (c, v, "deu", "" if v == "a" else "deu", "u16") in M[m]["T"]]
+        P = np.array([np.subtract(*[rb.delta(M[m]["T"], c, v, l, 16, one)[0][0] for l in ("ukr", "deu")]) for m in ms]); B = np.stack([np.subtract(*[rb.delta(M[m]["T"], c, v, l, 16, W)[0] for l in ("ukr", "deu")]) for m in ms])
+        for drop in (None, "smollm3-3b.legacy32"):
+            k = [i for i, m in enumerate(ms) if m != drop]; i = np.random.default_rng(1).integers(0, len(k), (10000, len(k)))
+            print(c, v, "without", drop, "n=%d" % len(k), "%+.3f" % P[k].mean(), q(np.take_along_axis(B[k].T, i, 1).mean(1)))
 print("\n3) D = ln(KL_UK/KL_EN) on 32 windows minus on 48; agrees if the interval holds 0 and |D| <= ln 1.25 = %.3f" % np.log(1.25))
 def lr(T, c, v, s, w):
     e = "" if v == "a" else "ukr"

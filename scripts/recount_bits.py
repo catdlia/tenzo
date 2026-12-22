@@ -42,7 +42,7 @@ def load(ref):
         name = d.split("/")[-1]
         if name[:-1].endswith(".rot"):
             rots[name[:-5]][name[-1]] = T; continue
-        out[name] = dict(family=meta["family"], pool=meta["pool"], T=T, lstar=json.loads(git("show", f"{ref}:{d}/lstar.json")))
+        out[name] = dict(family=meta["family"], pool=meta["pool"], T=T, lstar=json.loads(git("show", f"{ref}:{d}/lstar.json")) if f"{d}/lstar.json" in names else {})
     for m in out:  # mean of the window sums over three rotations, only where all three exist
         r = rots.get(m, {}); T = out[m]["T"]; out[m]["T3"] = None
         if len(r) == 2:
@@ -79,13 +79,15 @@ def main():
     ap.add_argument("--mixed", action="store_true", help="keep rotation-0 points outside L=8..32 on the averaged curve"); a = ap.parse_args()
     ref = git("rev-parse", a.ref).strip(); M = load(ref); rng = np.random.default_rng(0)
     W = np.stack([np.bincount(r, minlength=32) for r in rng.integers(0, 32, (N, 32))]).astype(float); one = np.ones((1, 32))
-    pool = [m for m in M if M[m]["pool"]]; fams = sorted({M[m]["family"] for m in pool})
-    F = np.stack([np.bincount(r, minlength=len(fams)) for r in rng.integers(0, len(fams), (N, len(fams)))]).astype(float)
-    res = dict(ref=ref, three_rotations=[m for m in pool if M[m]["T3"]], models=pool, families=fams, delta={}, pool={}, b2={}, b3={}); bs = {}
+    healthy = [m for m in M if M[m]["pool"]]
+    has = lambda m, c, l: all((c, v, x, "" if v == "a" else l, "u16") in M[m]["T"] for v in "ab" for x in (l, "eng"))
+    res = dict(ref=ref, three_rotations=[m for m in healthy if M[m]["T3"]], models=healthy, delta={}, pool={}, b2={}, b3={}); bs = {}
     ci = lambda v: [float(q) for q in np.nanpercentile(v, [2.5, 97.5])]
     for corpus in GRID:
         for var in "ab":
             for lang in ("ukr", "deu"):
+                pool = [m for m in healthy if has(m, corpus, lang)]; fams = sorted({M[m]["family"] for m in pool})  # models with data for this corpus and language
+                F = np.stack([np.bincount(r, minlength=len(fams)) for r in np.random.default_rng(2).integers(0, len(fams), (N, len(fams)))]).astype(float)
                 for tgt in ((16, 8, 4) if corpus == "flores" else (16, 8)):
                     k = f"{corpus}.{var}.{lang}.{tgt}"; P, Bt = [], []
                     for m in pool:
@@ -97,14 +99,14 @@ def main():
                     h = tdist.ppf(.975, len(fams) - 1) * fm.std(ddof=1) / len(fams) ** .5
                     share = float((P > 0).mean())
                     v = "refuted" if hi < .1 else "confirmed" if lo > 0 and share >= .75 else "inconclusive"
-                    res["pool"][k] = dict(delta=float(fm.mean()), lo=lo, hi=hi, t_lo=float(fm.mean() - h), t_hi=float(fm.mean() + h), share_pos=share, b1=v if tgt == 16 else None,
+                    res["pool"][k] = dict(n_models=len(pool), n_families=len(fams), delta=float(fm.mean()), lo=lo, hi=hi, t_lo=float(fm.mean() - h), t_hi=float(fm.mean() + h), share_pos=share, b1=v if tgt == 16 else None,
                                           loo={f: float(np.delete(fm, i).mean()) for i, f in enumerate(fams)})
                 k = f"{corpus}.{var}.{lang}"; d = bs[k + ".8"][1] - bs[k + ".16"][1]; lo, hi = ci(d)
                 res["b2"][k] = dict(diff=float((bs[k + ".8"][0] - bs[k + ".16"][0]).mean()), lo=lo, hi=hi, verdict="confirmed" if lo >= -.25 and hi <= .25 else "refuted" if lo > .25 or hi < -.25 else "inconclusive")
     for lang in ("ukr", "deu"):
         for var in "ab":
             rows = {}
-            for m in pool:
+            for m in [m for m in healthy if has(m, "ntrex", lang) and M[m]["lstar"]]:
                 T = M[m]["T"]; d = delta(T, "flores", "a", lang, 16, one)[0][0]; Ls = int(np.clip(round(16 * 2 ** d), 3, 256)); ep = "" if var == "a" else lang
                 r = lambda s, l, p: T["ntrex", var, l, p, s][:, 1].sum() / T["ntrex", var, l, p, s][:, 0].sum()
                 have = ("ntrex", var, lang, ep, f"u{Ls}") in T
@@ -112,11 +114,11 @@ def main():
             ok = [.8 <= x["after"] <= 1.25 for x in rows.values() if x["after"]]; need = [x for x in rows.values() if not .8 <= x["before"] <= 1.25]
             s = np.mean(ok); res["b3"][f"{lang}.{var}"] = dict(rows=rows, n_ok=int(sum(ok)), n=len(ok), n_needed=len(need), verdict="confirmed" if s >= 2 / 3 else "refuted" if s < 1 / 3 else "inconclusive")
     (ROOT / a.out).write_text(json.dumps(res, indent=1) + "\n")
-    print(ref[:7], pool, fams)
+    print(ref[:7], healthy)
     for k, v in res["pool"].items():
-        print(f"{k:18s} {v['delta']:+.3f} [{v['lo']:+.3f},{v['hi']:+.3f}] t[{v['t_lo']:+.3f},{v['t_hi']:+.3f}] pos {v['share_pos']:.2f} {v['b1'] or ''}")
+        print(f"{k:18s} {v['delta']:+.3f} [{v['lo']:+.3f},{v['hi']:+.3f}] t[{v['t_lo']:+.3f},{v['t_hi']:+.3f}] pos {v['share_pos']:.2f} {v['b1'] or ''} n={v['n_models']}")
     for k in ("ntrex.a.ukr.16", "flores.a.ukr.16"):
-        print(k, {m: [round(z, 3) for z in res["delta"][f"{m}|{k}"]] for m in pool}, "loo", {f: round(x, 3) for f, x in res["pool"][k]["loo"].items()})
+        print(k, {m: [round(z, 3) for z in res["delta"][f"{m}|{k}"]] for m in healthy if f"{m}|{k}" in res["delta"]}, "loo", {f: round(x, 3) for f, x in res["pool"][k]["loo"].items()})
     for k, v in res["b2"].items():
         print("B2", k, v)
     for k, v in res["b3"].items():

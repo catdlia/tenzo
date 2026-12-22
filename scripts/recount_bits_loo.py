@@ -1,7 +1,7 @@
-"""Exploratory: B1 without one family, and Ukrainian minus German; uses recount_bits.py. Run from the repository root."""
+"""Exploratory, for the first interim commit ab3843f (5 models) only; later data: recount_bits_extra.py. B1 without one family, and Ukrainian minus German; uses recount_bits.py. Run from the repository root."""
 import sys; sys.path.insert(0,'scripts')
 import numpy as np, recount_bits as rb
-ref=rb.git("rev-parse","origin/claude/2026-12-22-bits").strip(); M=rb.load(ref); rng=np.random.default_rng(0)
+ref=rb.git("rev-parse","ab3843f").strip(); M=rb.load(ref); rng=np.random.default_rng(0)
 W=np.stack([np.bincount(r,minlength=32) for r in rng.integers(0,32,(10000,32))]).astype(float); one=np.ones((1,32)); ms=sorted(M)
 for c in ("ntrex","flores"):
   for v in "ab":
