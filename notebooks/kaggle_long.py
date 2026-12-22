@@ -54,7 +54,7 @@ def lane(i, jobs):
             hits = sorted(glob.glob(f"/kaggle/input/**/{slug}/**/config.json", recursive=True))
             say("model dir", argv[j], "->", hits)
             argv[j] = os.path.dirname(hits[0]) if hits else argv[j]
-        cmd = [sys.executable, f"{SRC}/scripts/{CONFIG.get("script", "bits_measure.py")}", *argv, "--out", f"{OUT}/bits"]
+        cmd = [sys.executable, f"{SRC}/scripts/" + CONFIG.get("script", "bits_measure.py"), *argv, "--out", f"{OUT}/bits"]
         say("lane", i, "+", args)
         t = time.time()
         log = f"{OUT}/log_{i}_{model}.txt"

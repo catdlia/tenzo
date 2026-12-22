@@ -1,0 +1,22 @@
+{
+ "slug": "tenzo-long-smoke",
+ "timeout_s": 10000,
+ "gpu": false,
+ "template": "notebooks/kaggle_long.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "script": "long_measure.py",
+  "lanes": [
+   [
+    "--model qwen3-0.6b --device cpu --threads 2 --windows 0:1 --gate-windows 1 --langs eng,ukr --arms A256,A512,F4096,P4096"
+   ],
+   [
+    "--model gemma-3-1b-pt --device cpu --threads 2 --windows 0:1 --gate-windows 1 --langs eng,ukr --arms A256,A512,F4096,P4096"
+   ],
+   [
+    "--model granite-3.3-2b --device cpu --threads 2 --windows 0:1 --gate-windows 1 --langs eng --arms A256,A512,P4096"
+   ]
+  ]
+ }
+}
