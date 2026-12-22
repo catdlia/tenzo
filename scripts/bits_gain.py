@@ -13,6 +13,7 @@ import numpy as np
 
 import bits_analyze as A
 import bits_support as B
+import bits_weights as W
 
 I = {k: A.SUMS.index(k) for k in ("kl", "dh", "n", "nfp")}
 KEYS = ("eng", *B.LANGS)
@@ -83,6 +84,15 @@ def main():
         uk = np.mean([d[m]["ukr"] for m in r["by_model"]], 0)
         V[f"{u} {part}"] = dict(slope=r["nll"], tokens=r["tokens"], slope_language_adjusted=r.get("with_language", {}).get("nll"), without_family=r["without_family"], level=A.ci(lev), level_ukr=A.ci(uk), models=r["models"])
         print(f"{u:4s} {part:24s} slope {f(r['nll'])} | with languages {f(r['with_language']['nll']) if 'with_language' in r else '—'} | level {f(A.ci(lev))} UK {f(A.ci(uk))} | {r['models']} models")
+    if ("u16", "equal_noise") in D:                              # description after the data (paper, 22.12): the mean level hides the models
+        N = D["u16", "equal_noise"]
+        sel = sorted(N)
+        T = lambda d: np.stack([[d[m][x] for x in B.LANGS] for m in sel])
+        t, e = T(D["u16", "total"]), T(N)
+        V["equal_noise by model"] = o = dict(models=sel, levels_over_families=W.levels({"cache": t, "noise": e, "cache_minus_noise": t - e}), order=W.order(t, e))
+        print("level over families", {k: f(v) for k, v in o["levels_over_families"].items()}, "| mean r", f(o["order"]))
+        for i, m in enumerate(sel):
+            print(f"  {m:16s} level cache {o['levels_over_families']['cache']['by_model'][i]:+.2f} noise {o['levels_over_families']['noise']['by_model'][i]:+.2f} | r {o['order']['by_model'][i]:+.2f} spearman {o['order']['spearman'][i]:+.2f}")
     for b, a, l in pairs:
         if b in ms and a in ms:
             x = {v: k for k, v in B.CARD.items()}[l]

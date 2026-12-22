@@ -35,6 +35,18 @@ def order(W, K, seed=B.SEED + 6):
     return dict(point=float(r[:, 0].mean()), lo=float(lo), hi=float(hi), by_model=r[:, 0].tolist(), spearman=rho.tolist())
 
 
+def levels(P, seed=B.SEED + 7):
+    """P: {name: [models, languages, draws]}, one model per family. Mean over languages of each model, and the mean over models with a bootstrap over models, then windows (same draws for every name)."""
+    n, _, nd = next(iter(P.values())).shape
+    pick = np.random.default_rng(seed).integers(0, n, (nd - 1, n))
+    out = {}
+    for k, v in P.items():
+        m = v.mean(1)
+        lo, hi = np.nanpercentile(m[pick, np.arange(1, nd)[:, None]].mean(-1), [2.5, 97.5])
+        out[k] = dict(point=float(m[:, 0].mean()), lo=float(lo), hi=float(hi), by_model=m[:, 0].tolist())
+    return out
+
+
 def verdict(o, slope):
     """The rule of D-A6. slope: result of B.d6 on delta_weights."""
     if o["hi"] < 0.5 or slope["nll"]["hi"] * np.log(2) < 0.05:
@@ -97,7 +109,7 @@ def main():
     h = np.array([[half[m][x] for x in B.LANGS] for m in ms])
     split = float(np.mean([corr(h[:, :, i], h[:, :, i + 1]).mean() for i in (0, 2)]))
     V = dict(models=ms, order=o, slope=slope, verdict=verdict(o, slope), r_without_language_means=float(corr(res(a).ravel(), res(b).ravel())), r_different_windows=split,
-             level_weights=A.ci(T(Dw).mean((0, 1))), level_cache=A.ci(T(Dk).mean((0, 1))), level_ukr={k: A.ci(np.mean([D[m]["ukr"] for m in ms], 0)) for k, D in (("weights", Dw), ("cache", Dk))})
+             levels_over_families=levels({"weights": T(Dw), "cache": T(Dk), "cache_minus_weights": T(Dk) - T(Dw)}), level_weights=A.ci(T(Dw).mean((0, 1))), level_cache=A.ci(T(Dk).mean((0, 1))), level_ukr={k: A.ci(np.mean([D[m]["ukr"] for m in ms], 0)) for k, D in (("weights", Dw), ("cache", Dk))})
     (B.OUT / "weights.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({k: v for k, v in V.items() if k != "slope"}, ensure_ascii=False, indent=1), "slope", slope["nll"], slope["without_family"], slope.get("with_language", {}).get("nll"))
 
