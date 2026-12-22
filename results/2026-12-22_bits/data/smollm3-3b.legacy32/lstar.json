@@ -13,5 +13,15 @@
   "delta": -0.08777122454094677,
   "extrapolated": false,
   "L": 15
+ },
+ "pol": {
+  "delta": 0.4497704363144157,
+  "extrapolated": false,
+  "L": 22
+ },
+ "ces": {
+  "delta": 0.5689919046016003,
+  "extrapolated": false,
+  "L": 24
  }
 }

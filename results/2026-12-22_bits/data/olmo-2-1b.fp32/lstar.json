@@ -1,0 +1,17 @@
+{
+ "deu": {
+  "delta": 0.05346547135290969,
+  "extrapolated": false,
+  "L": 17
+ },
+ "pol": {
+  "delta": 0.20100893329322744,
+  "extrapolated": false,
+  "L": 18
+ },
+ "ces": {
+  "delta": 0.18564040705136353,
+  "extrapolated": false,
+  "L": 18
+ }
+}
