@@ -1,0 +1,5 @@
+model,weights,device,lang,X,c_en,c_en_K,c_en_V,c_en_rot,c_l,c_l_K,c_l_V,c_l_rot,flores_rel_L_at_c_en_lo,ntrex_group_missing,ntrex_en_evaluated,ntrex_rel_L_at_c_en_lo,ntrex_reproduced,ntrex_c_l_evaluated,ntrex_rel_L_at_c_l_hi,ntrex_c_l_upper_le_X
+qwen2.5-1.5b,q8_0,cuda: cuda0,ell,0.5,q8_0/q4_0 rot-on,q8_0,q4_0,on,f16/q5_1 rot-on,f16,q5_1,on,0.6328764755742181,False,True,0.7111299009273985,True,True,0.22443923502896976,True
+qwen3-1.7b-base,q8_0,cuda: cuda0,bul,1.0,q5_1/q4_0 rot-on,q5_1,q4_0,on,q8_0/q4_0 rot-on,q8_0,q4_0,on,1.4235054767045359,False,True,1.0723683874504124,True,True,0.2259299705291136,True
+qwen3-1.7b-base,q8_0,cuda: cuda0,ell,1.0,q5_1/q4_0 rot-on,q5_1,q4_0,on,q8_0/q4_0 rot-on,q8_0,q4_0,on,2.4106605348265466,False,True,2.0551479173824827,True,True,0.26926956260213103,True
+qwen3-1.7b-base,q8_0,cuda: cuda0,ell,2.0,q5_1/q4_0 rot-on,q5_1,q4_0,on,q8_0/q4_0 rot-on,q8_0,q4_0,on,2.4106605348265466,False,True,2.0551479173824827,True,True,0.26926956260213103,True

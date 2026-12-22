@@ -1,0 +1,233 @@
+{
+ "plan": {
+  "path": "results/2026-12-20_e13/PLAN.md",
+  "commit": "8842de22abc7d238a9a4a1ffe8a433332d63bd1e",
+  "sha256": "3f8aea8b41b2939702abc57e1eb73649011730dac2e2286a39e124561ea325b4",
+  "amendments": "A1-A4 (A4 = S1-V rule)"
+ },
+ "scope": "E13 S1-V (amendment A4): held-out NTREX-128 check of S1 FLORES violation cells, full set G. S3/S4 remain not computed (set S 8/17 incomplete); full verdict_e13.json not created.",
+ "inputs": {
+  "flores": {
+   "file": "results/2026-12-20_e13_gpu/table_e13_survey.csv",
+   "branch": "agent2/2026-12-20-e13",
+   "commit": "87e78c66bb44d4c1e556749cf996874c9c16f1e1",
+   "sha256": "0b6f32e4b34fc6b5e8a0e6b9df9c0d7268539c6c6a378ef9ccf18f148715df14",
+   "rows": 1488
+  },
+  "ntrex": {
+   "file": "results/2026-12-20_e13_gpu/s1v/table_e13_s1v.csv",
+   "branch": "agent2/2026-12-20-e13",
+   "commit": "87e78c66bb44d4c1e556749cf996874c9c16f1e1",
+   "sha256": "093b6c2661254e82bc87633aaf95c5f30c5c863fce0334f86d880425db99ac26",
+   "rows": 160
+  },
+  "s1v_configs": "results/2026-12-20_e13/s1v/configs.json (frozen at 54e536c; configs used here match all 6 models)",
+  "a1_meta_flores": "results/2026-12-20_e13/ids_meta.json",
+  "a1_meta_ntrex": "results/2026-12-20_e13/s1v/meta.json"
+ },
+ "evaluation": {
+  "models": [
+   "qwen2.5-1.5b",
+   "qwen3-1.7b-base",
+   "llama-3.2-3b",
+   "gemma-3-4b-pt",
+   "eurollm-1.7b",
+   "llama-3.1-8b"
+  ],
+  "languages": [
+   "eng",
+   "deu",
+   "ukr",
+   "bul",
+   "pol",
+   "ces",
+   "tur",
+   "ell"
+  ],
+  "xs": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "weights_filter": "Q8_0",
+  "flores_gate_info": {
+   "n_rows_input": 1488,
+   "n_rows_weights_match": 1488,
+   "n_rows_pass_gates": 1488,
+   "weights_filter": "Q8_0",
+   "failed_v1": 0,
+   "failed_v2lite": 0,
+   "n_v2lite_inherited": 0,
+   "n_ctx_rule": {
+    "enabled": true,
+    "checks": [],
+    "rejected": [],
+    "accepted_missing_n_ctx_legacy": 0,
+    "unchecked_models": []
+   },
+   "models_input": [
+    "eurollm-1.7b",
+    "gemma-3-4b-pt",
+    "llama-3.1-8b",
+    "llama-3.2-3b",
+    "qwen2.5-1.5b",
+    "qwen3-1.7b-base"
+   ]
+  },
+  "ntrex_gate_info": {
+   "n_rows_input": 160,
+   "n_rows_weights_match": 160,
+   "n_rows_pass_gates": 160,
+   "weights_filter": "Q8_0",
+   "failed_v1": 0,
+   "failed_v2lite": 0,
+   "n_v2lite_inherited": 0,
+   "n_ctx_rule": {
+    "enabled": true,
+    "checks": [],
+    "rejected": [],
+    "accepted_missing_n_ctx_legacy": 0,
+    "unchecked_models": []
+   },
+   "models_input": [
+    "eurollm-1.7b",
+    "gemma-3-4b-pt",
+    "llama-3.1-8b",
+    "llama-3.2-3b",
+    "qwen2.5-1.5b",
+    "qwen3-1.7b-base"
+   ]
+  },
+  "flores_kv_pairs_checked": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q4_0"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "f16",
+    "q8_0"
+   ],
+   [
+    "q4_0",
+    "f16"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q4_0",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q8_0"
+   ],
+   [
+    "q5_1",
+    "f16"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q5_1"
+   ],
+   [
+    "q5_1",
+    "q8_0"
+   ],
+   [
+    "q8_0",
+    "f16"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ],
+   [
+    "q8_0",
+    "q8_0"
+   ]
+  ],
+  "ntrex_kv_pairs_checked": [
+   [
+    "f16",
+    "f16"
+   ],
+   [
+    "f16",
+    "q5_1"
+   ],
+   [
+    "q4_0",
+    "q4_0"
+   ],
+   [
+    "q5_1",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q4_0"
+   ],
+   [
+    "q8_0",
+    "q5_1"
+   ]
+  ],
+  "ntrex_configs_per_model": {
+   "eurollm-1.7b": 3,
+   "gemma-3-4b-pt": 4,
+   "llama-3.1-8b": 3,
+   "llama-3.2-3b": 3,
+   "qwen2.5-1.5b": 4,
+   "qwen3-1.7b-base": 3
+  }
+ },
+ "S1V": {
+  "verdict": "невизначено",
+  "has_verdict": true,
+  "n_flores_violation_cells": 4,
+  "n_reproduced": 4,
+  "reproduced_share": 1.0,
+  "families_with_reproduction": [
+   "qwen"
+  ],
+  "enough_for_reproduced": false,
+  "ntrex_en_complete": true,
+  "n_ntrex_en_evaluated": 4,
+  "n_ntrex_c_l_evaluated": 4,
+  "descriptive_c_l_upper_le_X": {
+   "count": 4,
+   "share_of_violation_cells": 1.0,
+   "share_of_evaluated_c_l_cells": 1.0
+  },
+  "flores_s1_verdict": "невизначено",
+  "flores_s1_complete": true,
+  "warnings": []
+ },
+ "outputs": {
+  "S1V_cells": "results/2026-12-20_e13/analysis/s1v_cells.csv"
+ },
+ "notes": [
+  "S1-V verdict by A4 is indeterminate: all 4 FLORES violation cells (qwen2.5-1.5b|ell X=0.5; qwen3-1.7b-base|bul X=1.0; qwen3-1.7b-base|ell X=1.0 and X=2.0) satisfy NTREX lower 95% CI rel_L(c_EN) > X (4/4 reproduced), but all 4 belong to one model family (Qwen; qwen2.5 and qwen3 count as one family per PLAN section 8), while A4 requires at least two families for \"reproduced\". \"Not reproduced\" requires zero reproduced; so verdict is indeterminate.",
+  "Descriptive A4: all 4 violation cells have NTREX upper 95% CI rel_L(c_L) <= X (4/4), so the target-specific configuration keeps within the threshold on NTREX for these cells.",
+  "The S1-V configs were frozen before NTREX data: results/2026-12-20_e13/s1v/configs.json committed at 54e536c and copied by survey at ed9d2ea; all 6 model config sets in the NTREX CSV match the frozen list exactly.",
+  "S3 and S4 not computed (full set S requires 17 models; currently 8/17 on grid C main). S1/S2 results in analysis/s1_s2_result.json are unchanged."
+ ]
+}
