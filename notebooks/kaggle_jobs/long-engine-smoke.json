@@ -1,0 +1,6 @@
+{
+ "slug": "tenzo-long-engine-smoke", "timeout_s": 14000, "gpu": false, "template": "notebooks/kaggle_cmds.py", "dataset_sources": [], "kernel_sources": [],
+ "config": {"cmds": [
+  "python {SRC}/scripts/long_engine.py --cpu --work /tmp/w --out {OUT}/needle --model qwen3-0.6b --set screen --tokens 2048 --contexts 3 --repeat 2 --conds f16,q4_0,q4_0.norot,q8_0,q5_1"
+ ]}
+}
