@@ -1,0 +1,32 @@
+ntrex a UK all +0.196 [+0.022,+0.383] median +0.183
+ntrex a UK without eurollm-1.7b.legacy32 +0.232 [+0.024,+0.436] median +0.231
+ntrex a UK without gemma-3-4b-pt.legacy32 +0.258 [+0.091,+0.439] median +0.231
+ntrex a UK without llama-3.2-3b.legacy32 +0.176 [-0.016,+0.408] median +0.119
+ntrex a UK without qwen3-1.7b.legacy32 +0.200 [-0.011,+0.426] median +0.167
+ntrex a UK without smollm3-3b.legacy32 +0.117 [-0.017,+0.261] median +0.119
+ntrex a UK-DE all +0.116 [-0.072,+0.368] median +0.063
+ntrex a UK-DE without smollm3-3b.legacy32 -0.002 [-0.110,+0.092] median +0.024
+ntrex b UK all +0.241 [+0.062,+0.436] median +0.234
+ntrex b UK without eurollm-1.7b.legacy32 +0.273 [+0.057,+0.491] median +0.268
+ntrex b UK without gemma-3-4b-pt.legacy32 +0.306 [+0.137,+0.495] median +0.268
+ntrex b UK without llama-3.2-3b.legacy32 +0.225 [+0.021,+0.467] median +0.172
+ntrex b UK without qwen3-1.7b.legacy32 +0.242 [+0.027,+0.479] median +0.205
+ntrex b UK without smollm3-3b.legacy32 +0.156 [+0.018,+0.298] median +0.172
+ntrex b UK-DE all +0.146 [-0.053,+0.403] median +0.106
+ntrex b UK-DE without smollm3-3b.legacy32 +0.026 [-0.094,+0.127] median +0.067
+flores a UK all +0.220 [+0.077,+0.382] median +0.214
+flores a UK without eurollm-1.7b.legacy32 +0.243 [+0.063,+0.435] median +0.228
+flores a UK without gemma-3-4b-pt.legacy32 +0.274 [+0.143,+0.441] median +0.228
+flores a UK without llama-3.2-3b.legacy32 +0.221 [+0.049,+0.427] median +0.184
+flores a UK without qwen3-1.7b.legacy32 +0.214 [+0.046,+0.425] median +0.171
+flores a UK without smollm3-3b.legacy32 +0.146 [+0.044,+0.246] median +0.171
+flores a UK-DE all +0.159 [-0.015,+0.394] median +0.098
+flores a UK-DE without smollm3-3b.legacy32 +0.048 [-0.050,+0.133] median +0.073
+flores b UK all +0.185 [+0.049,+0.333] median +0.159
+flores b UK without eurollm-1.7b.legacy32 +0.201 [+0.030,+0.380] median +0.189
+flores b UK without gemma-3-4b-pt.legacy32 +0.237 [+0.118,+0.387] median +0.189
+flores b UK without llama-3.2-3b.legacy32 +0.191 [+0.025,+0.377] median +0.170
+flores b UK without qwen3-1.7b.legacy32 +0.176 [+0.018,+0.370] median +0.139
+flores b UK without smollm3-3b.legacy32 +0.118 [+0.016,+0.220] median +0.139
+flores b UK-DE all +0.137 [-0.033,+0.354] median +0.111
+flores b UK-DE without smollm3-3b.legacy32 +0.036 [-0.072,+0.130] median +0.070
