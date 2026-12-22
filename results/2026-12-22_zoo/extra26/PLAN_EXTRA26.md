@@ -40,5 +40,5 @@ GPU-пауза до 26.12 діє: тут лише реєстр, ids і спец�
 | [zoo_extra26_hfref.json](../../../notebooks/kaggle_jobs/zoo_extra26_hfref.json) | `tenzo-zoo-extra26-hfref` | CPU (0 GPU-квот): 5 моделей без Nemo | `f16/f16` база проти HF на вікнах 0–1 EN/UK; архітектури Mistral/Llama для Nemo вже перевірено раніше |
 
 Усі GPU-ядра мають `template=notebooks/kaggle_zoo_run.py`, `dataset_sources=["catdlia/tenzo-e13-texts"]`,
-`kernel_sources=["catdlia/tenzo-realkv-build"]`, `timeout_s=28800`; після запуску результати зливаються
-наявним інгестором у окремі теки цього блоку. Числа й вердикти — після 26.12.
+`kernel_sources=["catdlia/tenzo-realkv-build"]`, `timeout_s=28800`; після запуску з 26.12 результати
+зливаються окремим кроком у цей блок (поточний `zoo_ingest.py` пише в основну теку ZOO). Числа й вердикти — після 26.12.
