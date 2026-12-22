@@ -1,0 +1,3 @@
+effect 0.6     mean coefficient +0.59; confirmed 100%; may say 'knows worse' 100%
+no effect      mean coefficient -0.00; confirmed 5%; may say 'knows worse' 0%
+language only  mean coefficient +0.31; confirmed 92%; may say 'knows worse' 5%
