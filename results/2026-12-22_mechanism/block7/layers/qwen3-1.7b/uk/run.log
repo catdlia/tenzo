@@ -1,0 +1,106 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen3-1.7B regime=legacy32 device=cpu device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:05<00:05,  5.59s/it]Fetching 2 files: 100%|██████████| 2/2 [00:23<00:00, 12.68s/it]Fetching 2 files: 100%|██████████| 2/2 [00:23<00:00, 11.62s/it]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  80%|████████  | 249/311 [00:00<00:00, 2471.19it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2639.28it/s]
+[b7-layers] qwen3-1.7b uk layers=28 dtype=legacy32 device=cpu n_windows=16
+[run] qwen3-1.7b ggml:f16:f16 uk: 16 windows (chunk=8)
+  qwen3-1.7b ggml:f16:f16 uk   8/16 t=107s
+  qwen3-1.7b ggml:f16:f16 uk  16/16 t=215s
+[run] qwen3-1.7b mech:q4_0:f16:A0:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:A0:on uk   8/16 t=334s
+  qwen3-1.7b mech:q4_0:f16:A0:on uk  16/16 t=445s
+[run] qwen3-1.7b mech:q4_0:f16:L0:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L0:on uk   8/16 t=556s
+  qwen3-1.7b mech:q4_0:f16:L0:on uk  16/16 t=667s
+[run] qwen3-1.7b mech:q4_0:f16:L1:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L1:on uk   8/16 t=778s
+  qwen3-1.7b mech:q4_0:f16:L1:on uk  16/16 t=888s
+[run] qwen3-1.7b mech:q4_0:f16:L2:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L2:on uk   8/16 t=996s
+  qwen3-1.7b mech:q4_0:f16:L2:on uk  16/16 t=1105s
+[run] qwen3-1.7b mech:q4_0:f16:L3:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L3:on uk   8/16 t=1212s
+  qwen3-1.7b mech:q4_0:f16:L3:on uk  16/16 t=1321s
+[run] qwen3-1.7b mech:q4_0:f16:L4:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L4:on uk   8/16 t=1430s
+  qwen3-1.7b mech:q4_0:f16:L4:on uk  16/16 t=1538s
+[run] qwen3-1.7b mech:q4_0:f16:L5:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L5:on uk   8/16 t=1646s
+  qwen3-1.7b mech:q4_0:f16:L5:on uk  16/16 t=1756s
+[run] qwen3-1.7b mech:q4_0:f16:L6:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L6:on uk   8/16 t=1865s
+  qwen3-1.7b mech:q4_0:f16:L6:on uk  16/16 t=1974s
+[run] qwen3-1.7b mech:q4_0:f16:L7:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L7:on uk   8/16 t=2084s
+  qwen3-1.7b mech:q4_0:f16:L7:on uk  16/16 t=2193s
+[run] qwen3-1.7b mech:q4_0:f16:L8:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L8:on uk   8/16 t=2300s
+  qwen3-1.7b mech:q4_0:f16:L8:on uk  16/16 t=2411s
+[run] qwen3-1.7b mech:q4_0:f16:L9:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L9:on uk   8/16 t=2521s
+  qwen3-1.7b mech:q4_0:f16:L9:on uk  16/16 t=2631s
+[run] qwen3-1.7b mech:q4_0:f16:L10:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L10:on uk   8/16 t=2740s
+  qwen3-1.7b mech:q4_0:f16:L10:on uk  16/16 t=2849s
+[run] qwen3-1.7b mech:q4_0:f16:L11:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L11:on uk   8/16 t=2958s
+  qwen3-1.7b mech:q4_0:f16:L11:on uk  16/16 t=3068s
+[run] qwen3-1.7b mech:q4_0:f16:L12:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L12:on uk   8/16 t=3176s
+  qwen3-1.7b mech:q4_0:f16:L12:on uk  16/16 t=3288s
+[run] qwen3-1.7b mech:q4_0:f16:L13:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L13:on uk   8/16 t=3403s
+  qwen3-1.7b mech:q4_0:f16:L13:on uk  16/16 t=3512s
+[run] qwen3-1.7b mech:q4_0:f16:L14:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L14:on uk   8/16 t=3620s
+  qwen3-1.7b mech:q4_0:f16:L14:on uk  16/16 t=3730s
+[run] qwen3-1.7b mech:q4_0:f16:L15:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L15:on uk   8/16 t=3838s
+  qwen3-1.7b mech:q4_0:f16:L15:on uk  16/16 t=3946s
+[run] qwen3-1.7b mech:q4_0:f16:L16:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L16:on uk   8/16 t=4054s
+  qwen3-1.7b mech:q4_0:f16:L16:on uk  16/16 t=4169s
+[run] qwen3-1.7b mech:q4_0:f16:L17:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L17:on uk   8/16 t=4280s
+  qwen3-1.7b mech:q4_0:f16:L17:on uk  16/16 t=4389s
+[run] qwen3-1.7b mech:q4_0:f16:L18:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L18:on uk   8/16 t=4497s
+  qwen3-1.7b mech:q4_0:f16:L18:on uk  16/16 t=4607s
+[run] qwen3-1.7b mech:q4_0:f16:L19:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L19:on uk   8/16 t=4717s
+  qwen3-1.7b mech:q4_0:f16:L19:on uk  16/16 t=4826s
+[run] qwen3-1.7b mech:q4_0:f16:L20:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L20:on uk   8/16 t=4935s
+  qwen3-1.7b mech:q4_0:f16:L20:on uk  16/16 t=5044s
+[run] qwen3-1.7b mech:q4_0:f16:L21:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L21:on uk   8/16 t=5152s
+  qwen3-1.7b mech:q4_0:f16:L21:on uk  16/16 t=5262s
+[run] qwen3-1.7b mech:q4_0:f16:L22:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L22:on uk   8/16 t=5371s
+  qwen3-1.7b mech:q4_0:f16:L22:on uk  16/16 t=5481s
+[run] qwen3-1.7b mech:q4_0:f16:L23:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L23:on uk   8/16 t=5590s
+  qwen3-1.7b mech:q4_0:f16:L23:on uk  16/16 t=5699s
+[run] qwen3-1.7b mech:q4_0:f16:L24:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L24:on uk   8/16 t=5808s
+  qwen3-1.7b mech:q4_0:f16:L24:on uk  16/16 t=5918s
+[run] qwen3-1.7b mech:q4_0:f16:L25:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L25:on uk   8/16 t=6026s
+  qwen3-1.7b mech:q4_0:f16:L25:on uk  16/16 t=6135s
+[run] qwen3-1.7b mech:q4_0:f16:L26:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L26:on uk   8/16 t=6243s
+  qwen3-1.7b mech:q4_0:f16:L26:on uk  16/16 t=6353s
+[run] qwen3-1.7b mech:q4_0:f16:L27:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:L27:on uk   8/16 t=6462s
+  qwen3-1.7b mech:q4_0:f16:L27:on uk  16/16 t=6571s
+[b7-layers] top3 [0, 1, 5] Q schemes ['mech:q4_0:f16:Q0:on', 'mech:q4_0:f16:Q0-1:on', 'mech:q4_0:f16:Q0-1-5:on']
+[run] qwen3-1.7b mech:q4_0:f16:Q0:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:Q0:on uk   8/16 t=110s
+  qwen3-1.7b mech:q4_0:f16:Q0:on uk  16/16 t=223s
+[run] qwen3-1.7b mech:q4_0:f16:Q0-1:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:Q0-1:on uk   8/16 t=335s
+  qwen3-1.7b mech:q4_0:f16:Q0-1:on uk  16/16 t=447s
+[run] qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk: 16 windows (chunk=8)
+  qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk   8/16 t=558s
+  qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk  16/16 t=670s
+[b7-layers] done qwen3-1.7b uk in 7294.7s

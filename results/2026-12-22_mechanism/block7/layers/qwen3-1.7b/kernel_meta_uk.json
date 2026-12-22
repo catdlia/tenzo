@@ -1,0 +1,23 @@
+{
+ "config": {
+  "commit": "c3466dea011e106177ff78f117a97d43b67778cc",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "device": "cpu",
+  "dtype": "legacy32",
+  "threads": 4,
+  "chunk": 8,
+  "model": {
+   "name": "qwen3-1.7b",
+   "lang": "uk"
+  }
+ },
+ "results": {
+  "rc": 0,
+  "out_dir": "/kaggle/working/block7/layers/qwen3-1.7b/uk"
+ },
+ "tail": "826s\n[run] qwen3-1.7b mech:q4_0:f16:L20:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L20:on uk   8/16 t=4935s\n  qwen3-1.7b mech:q4_0:f16:L20:on uk  16/16 t=5044s\n[run] qwen3-1.7b mech:q4_0:f16:L21:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L21:on uk   8/16 t=5152s\n  qwen3-1.7b mech:q4_0:f16:L21:on uk  16/16 t=5262s\n[run] qwen3-1.7b mech:q4_0:f16:L22:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L22:on uk   8/16 t=5371s\n  qwen3-1.7b mech:q4_0:f16:L22:on uk  16/16 t=5481s\n[run] qwen3-1.7b mech:q4_0:f16:L23:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L23:on uk   8/16 t=5590s\n  qwen3-1.7b mech:q4_0:f16:L23:on uk  16/16 t=5699s\n[run] qwen3-1.7b mech:q4_0:f16:L24:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L24:on uk   8/16 t=5808s\n  qwen3-1.7b mech:q4_0:f16:L24:on uk  16/16 t=5918s\n[run] qwen3-1.7b mech:q4_0:f16:L25:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L25:on uk   8/16 t=6026s\n  qwen3-1.7b mech:q4_0:f16:L25:on uk  16/16 t=6135s\n[run] qwen3-1.7b mech:q4_0:f16:L26:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L26:on uk   8/16 t=6243s\n  qwen3-1.7b mech:q4_0:f16:L26:on uk  16/16 t=6353s\n[run] qwen3-1.7b mech:q4_0:f16:L27:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:L27:on uk   8/16 t=6462s\n  qwen3-1.7b mech:q4_0:f16:L27:on uk  16/16 t=6571s\n[b7-layers] top3 [0, 1, 5] Q schemes ['mech:q4_0:f16:Q0:on', 'mech:q4_0:f16:Q0-1:on', 'mech:q4_0:f16:Q0-1-5:on']\n[run] qwen3-1.7b mech:q4_0:f16:Q0:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:Q0:on uk   8/16 t=110s\n  qwen3-1.7b mech:q4_0:f16:Q0:on uk  16/16 t=223s\n[run] qwen3-1.7b mech:q4_0:f16:Q0-1:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:Q0-1:on uk   8/16 t=335s\n  qwen3-1.7b mech:q4_0:f16:Q0-1:on uk  16/16 t=447s\n[run] qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk: 16 windows (chunk=8)\n  qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk   8/16 t=558s\n  qwen3-1.7b mech:q4_0:f16:Q0-1-5:on uk  16/16 t=670s\n[b7-layers] done qwen3-1.7b uk in 7294.7s\n",
+ "elapsed_s": 7353.1
+}

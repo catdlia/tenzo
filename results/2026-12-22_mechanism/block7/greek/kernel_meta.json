@@ -1,0 +1,17 @@
+{
+ "config": {
+  "commit": "deb392247d6f74477adb2aefdf512e45a04a264f",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "device": "cpu",
+  "dtype": "legacy32",
+  "threads": 4,
+  "n_windows": 16,
+  "langs": "en,el"
+ },
+ "rc": 0,
+ "tail": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n[tenzo.kv] loading Qwen/Qwen3-1.7B regime=legacy32 device=cpu device_map=None\n\nFetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]\nFetching 2 files:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:05<00:05,  5.63s/it]\nFetching 2 files: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:24<00:00, 13.26s/it]\nFetching 2 files: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:24<00:00, 12.11s/it]\n\nLoading weights:   0%|          | 0/311 [00:00<?, ?it/s]\nLoading weights:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 203/311 [00:00<00:00, 2018.27it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 311/311 [00:00<00:00, 2096.06it/s]\n[b7-greek] en: 16 windows, 2948 tokens\n[b7-greek] en done t=283s\n[b7-greek] el: 16 windows, 14673 tokens\n[b7-greek] el done t=1484s\n[b7-greek] done in 1484.4s\n",
+ "elapsed_s": 1551.4
+}

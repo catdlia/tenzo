@@ -1,0 +1,9 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen3-1.7B regime=legacy32 device=cpu device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:05<00:05,  5.63s/it]Fetching 2 files: 100%|██████████| 2/2 [00:24<00:00, 13.26s/it]Fetching 2 files: 100%|██████████| 2/2 [00:24<00:00, 12.11s/it]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  65%|██████▌   | 203/311 [00:00<00:00, 2018.27it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2096.06it/s]
+[b7-greek] en: 16 windows, 2948 tokens
+[b7-greek] en done t=283s
+[b7-greek] el: 16 windows, 14673 tokens
+[b7-greek] el done t=1484s
+[b7-greek] done in 1484.4s

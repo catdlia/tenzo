@@ -1,0 +1,29 @@
+{
+ "config": {
+  "model": "qwen3-1.7b",
+  "out": "/kaggle/working/block7/greek",
+  "device": "cpu",
+  "dtype": "legacy32",
+  "threads": 4,
+  "n_windows": 16,
+  "langs": "en,el"
+ },
+ "elapsed_s": 1484.4,
+ "info": {
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "model_type": "qwen3",
+  "layers": 28,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false
+ }
+}
