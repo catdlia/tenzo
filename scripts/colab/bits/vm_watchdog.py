@@ -2,6 +2,9 @@
 Prints the child's own log after 3 s, so that a child that died at once is seen (the first version, used until
 22 Dec 17:31, died on a format string and never guarded anything).
 
+Tested 22 Dec 18:11 on a CPU session: 30 s after arming the machine was unassigned. The child then logs
+FAILED AttributeError (no notebook to notify): harmless, it is raised after the backend has answered 200.
+
     colab exec -s <session> --timeout 60 --env WATCHDOG_S=23400 -f vm_watchdog.py
 """
 import os
