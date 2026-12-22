@@ -1,0 +1,11 @@
+{
+ "slug": "tenzo-mechanism-block7-qwen3-greek",
+ "timeout_s": 14400,
+ "gpu": false,
+ "template": "notebooks/kaggle_mechanism_block7_greek.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "device": "cpu", "dtype": "legacy32", "threads": 4, "n_windows": 16, "langs": "en,el"
+ }
+}

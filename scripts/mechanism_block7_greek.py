@@ -22,6 +22,16 @@ from tenzo.kv.data import read_ids  # noqa: E402
 from tenzo.kv.mechanism import MechanismRunner  # noqa: E402
 
 
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    return str(o)
+
+
 def ranks(a):
     a = np.asarray(a, float)
     o = np.argsort(a, kind="mergesort"); r = np.empty(len(a)); sa = a[o]; i = 0
@@ -185,7 +195,7 @@ def main() -> int:
                                  token_R_median=(row["token_R_att"] or {}).get("median"),
                                  pearson_R_vs_abspos=row["pearson_R_vs_abspos"],
                                  spearman_R_vs_relpos=row["spearman_R_vs_relpos"]))
-        (out / "greek_diag.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+        (out / "greek_diag.json").write_text(json.dumps(result, indent=1, default=_json_default) + "\n", encoding="utf-8")
         print(f"[b7-greek] {lang} done t={time.time() - t0:.0f}s", flush=True)
     if csv_rows:
         with open(out / "greek_diag_layers.csv", "w", newline="", encoding="utf-8") as f:

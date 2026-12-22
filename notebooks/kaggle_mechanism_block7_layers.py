@@ -36,6 +36,10 @@ os.makedirs(out_dir, exist_ok=True)
 cmd = [sys.executable, f"{SRC}/scripts/mechanism_block7_layers.py", "--model", m["name"], "--lang", m["lang"],
        "--out", out_dir, "--device", CONFIG.get("device", "cpu"), "--dtype", CONFIG.get("dtype", "legacy32"),
        "--threads", str(CONFIG.get("threads", 4)), "--chunk", str(CONFIG.get("chunk", 8))]
+if CONFIG.get("layer_start") is not None:
+    cmd += ["--layer-start", str(CONFIG["layer_start"])]
+if CONFIG.get("layer_end") is not None:
+    cmd += ["--layer-end", str(CONFIG["layer_end"])]
 if CONFIG.get("device_map"):
     cmd += ["--device-map", str(CONFIG["device_map"])]
 log = f"{out_dir}/run.log"
