@@ -1,0 +1,193 @@
+{
+ "model": "mamaylm-4b",
+ "family": "Gemma-3",
+ "pool": 0,
+ "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+ "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+ "ids_group": "gemma3",
+ "runs": {
+  "wmt24pp_eng": {
+   "seconds": 185.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.1042374386558436e-05,
+   "eager_mean_kl": 2.444385708303918e-11,
+   "npz_sha256": "67458bf719d8f895d23aaa95b0b7b1f21a25a92357ebcc870a621703229bc533",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_ukr": {
+   "seconds": 294.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.940478856945262e-05,
+   "eager_mean_kl": 2.1220081458579862e-11,
+   "npz_sha256": "59785028ccae9006d152d0dbecebfbaec8bd60de82f45d5619d842a9212aaa0d",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_deu": {
+   "seconds": 245.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.1956206330008285e-05,
+   "eager_mean_kl": 2.1423072015231276e-11,
+   "npz_sha256": "04785070302cbfcb7c3eca8c5ef53e37f8e7ec5e61693df168cd9bfcb1d416c9",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_pol": {
+   "seconds": 283.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.2677553519231424e-05,
+   "eager_mean_kl": 2.338158021091288e-11,
+   "npz_sha256": "02e0a2ec23ff1a257c06c004647d3d17ebd655181134c05382e7ffbff5a48735",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_ces": {
+   "seconds": 282.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 7.953552000028452e-05,
+   "eager_mean_kl": 2.825832163883604e-11,
+   "npz_sha256": "7a197b8985ae4ee51c5f89d229e5c42138e780c3a4906821c0a355450badd5e0",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_bul": {
+   "seconds": 289.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.364227698263392e-05,
+   "eager_mean_kl": 2.6327275692120325e-11,
+   "npz_sha256": "e3ffd584c6a82ce598a49272f28bb93b0c5712264ff72e587c6c29d0c52c2348",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_tur": {
+   "seconds": 249.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.790984101430638e-05,
+   "eager_mean_kl": 2.4114440374363223e-11,
+   "npz_sha256": "7bed930d0bf01ea511914f2ca92cf0b8e1eb519465883ce36cfa52895a43c391",
+   "peak_gb": 11.29
+  },
+  "wmt24pp_ell": {
+   "seconds": 365.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.00011027040970912338,
+   "eager_mean_kl": 2.6253064626041295e-11,
+   "npz_sha256": "cd500ec263afda2a5572d440dcc7b840214033548b39f26d4fd580c59a6f34c6",
+   "peak_gb": 11.29
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+  "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+  "model_type": "gemma3",
+  "layers": 34,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 1,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "mamaylm-4b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 9,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "perturb": 0
+ }
+}
