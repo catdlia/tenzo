@@ -14,12 +14,14 @@ import subprocess
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True)
+ap.add_argument("--variant", default="", help="directory suffix, e.g. .rot1 / .rot2 for the rotation runs")
 ap.add_argument("--session", default="c5b")
 ap.add_argument("--out", default=str(pathlib.Path.home() / "tenzo-refs/bits-raw/_colab/bits"))
 ap.add_argument("--keep", default="/tmp/opencode/bits_dl")
 a = ap.parse_args()
-vm_dir = f"/content/bits/{a.model}.legacy32"
-dst = pathlib.Path(a.keep) / f"{a.model}.legacy32"
+dirname = f"{a.model}.legacy32{a.variant}"
+vm_dir = f"/content/bits/{dirname}"
+dst = pathlib.Path(a.keep) / dirname
 dst.mkdir(parents=True, exist_ok=True)
 
 
@@ -57,10 +59,10 @@ for run, v in sorted(meta.get("runs", {}).items()):
         missing.append((run, "sha mismatch"))
         continue
     got += 1
-print(f"{a.model}: {got} pairs downloaded and sha-verified; {len(missing)} missing",
+print(f"{dirname}: {got} pairs downloaded and sha-verified; {len(missing)} missing",
       [m[0] for m in missing])
 if not missing and len(meta.get("runs", {})) > 0:
-    full = pathlib.Path(a.out) / f"{a.model}.legacy32"
+    full = pathlib.Path(a.out) / dirname
     full.mkdir(parents=True, exist_ok=True)
     for f in dst.iterdir():
         pathlib.Path(full, f.name).write_bytes(f.read_bytes())
