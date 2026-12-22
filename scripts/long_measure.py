@@ -47,6 +47,23 @@ def linear_attention(module, query, key, value, attention_mask, dropout=0.0, sca
     return o.transpose(1, 2).contiguous(), None
 
 
+COMPARE = None      # a list: linear_attention also runs the old matrix code on the same quantized K, V and appends the relative difference of every layer
+
+
+def both(module, query, key, value, attention_mask, **kw):
+    """Gate G-L1 (amendment L-A3): old and new attention code on identical inputs of a layer, largest relative difference over the rows."""
+    state = module._tenzo_kv
+    k, v = state.hook(key.float(), value.float(), module.layer_idx)
+    hook, state.hook = state.hook, None
+    new = linear_attention(module, query, k.to(query.dtype), v.to(query.dtype), attention_mask, **kw)[0]
+    T, inf = query.shape[2], torch.finfo(query.dtype).min
+    keep = torch.ones(T, T, dtype=torch.bool, device=query.device).tril()[None, None] if attention_mask is None else attention_mask
+    old = att.attention_forward(module, query, k.to(query.dtype), v.to(query.dtype), torch.zeros(keep.shape, dtype=query.dtype, device=query.device).masked_fill(~keep, inf), **kw)[0]
+    state.hook = hook
+    COMPARE.append(float(((new - old).double().pow(2).sum((1, 2)) / old.double().pow(2).sum((1, 2))).sqrt().max()))
+    return new, None
+
+
 def use(linear):
     from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS, eager_mask, sdpa_mask
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
@@ -121,21 +138,27 @@ def gates(m, arms, nb, full):
 
     m.block(ids, arms["P4096"][1], nb, ["fp"], bm.MainHook(["fp"], m.r.device))
     g["kl_fp_shifted"] = kl(h_new, m.lp0_last)
-    if max(abs(g["rel_u16"]), abs(g["rel_q4_0"])) > 0.01:      # amendment L-A1.7: against two replicates with a relative 1e-7 noise on the embeddings
-        reps = []
-        emb = m.r.model.get_input_embeddings()
-        for seed in (1, 2):
-            gen = torch.Generator().manual_seed(seed)
-            hh = emb.register_forward_hook(lambda mod, i, o: o * (1 + 1e-7 * torch.randn(o.shape[1:], generator=gen).to(o.device)))
-            x, _ = measure(m, ids, 0, nb, ["u16", "q4_0"], full, 2)
-            hh.remove()
-            reps.append([float(x["kl"][j].sum() / new["kl"][j].sum() - 1) for j in (0, 1)])
-        g["replicates_rel"] = reps
+    global COMPARE
+    from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+    COMPARE = []
+    ALL_ATTENTION_FUNCTIONS.register(att.ATTN_NAME, both)
+    measure(m, ids, 0, nb, ["u16", "q4_0"], full, 2)
+    ALL_ATTENTION_FUNCTIONS.register(att.ATTN_NAME, linear_attention)
+    g["layers_compared"], g["layer_rel_max"], COMPARE = len(COMPARE), max(COMPARE), None
+    reps, emb = [], m.r.model.get_input_embeddings()          # numerical replicates: a relative 1e-7 noise on the embeddings
+    for seed in range(1, 9):
+        gen = torch.Generator().manual_seed(seed)
+        hh = emb.register_forward_hook(lambda mod, i, o: o * (1 + 1e-7 * torch.randn(o.shape[1:], generator=gen).to(o.device)))
+        x, _ = measure(m, ids, 0, nb, ["u16", "q4_0"], full, 2)
+        hh.remove()
+        reps.append([float(x["kl"][j].sum() / new["kl"][j].sum() - 1) for j in (0, 1)])
+    g["replicates_rel"], g["replicate_sd"] = reps, [float(np.std([x[j] for x in reps] + [0.0], ddof=1)) for j in (0, 1)]
     u32a, _ = measure(m, ids, 0, nb, ["u32"], full, 1)
     g["shift_over_u32"] = g["kl_fp_shifted"] / float(u32a["kl"].mean())
     r, _ = measure(m, *arms["A4096"], nb, ["u32", "noq"], full, 2)
     g["noq_over_u32"] = float(r["kl"][1].sum() / r["kl"][0].sum())
-    g["ok"] = bool(all(abs(g[k]) <= max([0.01] + [abs(x[j]) for x in g.get("replicates_rel", [])]) for j, k in enumerate(("rel_u16", "rel_q4_0"))) and abs(g["eager_mean_kl"]) <= 1e-8
+    g["ok"] = bool(g["layer_rel_max"] <= 1e-5 and g["layers_compared"] == m.r.config.get_text_config().num_hidden_layers
+                   and all(abs(g[k]) <= max(0.01, 4 * g["replicate_sd"][j]) for j, k in enumerate(("rel_u16", "rel_q4_0"))) and abs(g["eager_mean_kl"]) <= 1e-8
                    and abs(g["shift_over_u32"]) <= 0.01 and g["noq_over_u32"] <= 0.01)
     return g
 
