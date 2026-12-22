@@ -40,6 +40,23 @@ def main():
     assert torch.equal(r["k"][1:2], want) and torch.equal(r["k"][0], k[0]) and torch.equal(r["v"][2, :, :64], schemes.uniform_asym(k[2, :, :64], 4)) and torch.equal(r["v"][:, :, 64:], k[:3, :, 64:])
     m = r["alt_mask"]
     assert m[30, 0] and not m[31, 0] and not m[31, 31] and m[32, 32] and not m[69, 63] and m[69, 64]
+    # --rot-pre: orthonormal, and its errors are independent of rotation 0, unlike --rot-seed
+    y = torch.randn(1, 1, 4000, 64) * torch.linspace(.3, 3, 64)
+    n16 = torch.tensor([15.]).view(1, 1, 1, 1, 1)
+    def err():
+        R = B.rotation(y)
+        assert (R @ R.T - torch.eye(64)).abs().max() < 1e-5
+        z = y @ R
+        return (B.uniform_levels(z.reshape(*z.shape[:-1], 2, 32), n16[0]).reshape(z.shape) @ R.T - y).flatten()
+    e0 = err()
+    B.ROT_SEED = 1
+    e1 = err()
+    B.ROT_SEED, B.ROT_PRE = 0, 1
+    e2 = err()
+    B.ROT_PRE = 0
+    c = [float(torch.corrcoef(torch.stack([e0, e]))[0, 1]) for e in (e1, e2)]
+    print("correlation of the quantization errors with rotation 0: --rot-seed 1 %.3f, --rot-pre 1 %.3f" % tuple(c), "sizes", [round(float(e.pow(2).mean()), 6) for e in (e0, e1, e2)])
+    assert abs(c[1]) < 0.02
     # b_at: exact on a straight line, extrapolation flagged, largest crossing
     b = np.log2([4, 8, 16, 32])
     b0, ex = B.b_at(np.exp(-2 * 3.3), b, -2 * b)

@@ -35,7 +35,15 @@ G = 32
 ROT_SEED = 0     # --rot-seed: signs of the randomized Hadamard rotation of u<L> and noq
 
 
+ROT_PRE = 0      # --rot-pre: seed of diag(signs) * H, signs BEFORE the Hadamard matrix. In schemes.hadamard they stand after it, so other seeds
+                 # only flip the sign of already mixed channels and their quantization errors stay correlated
+
+
 def rotation(x):
+    if ROT_PRE:
+        h = schemes.hadamard(0, x.shape[-1]) * schemes.hadamard(0, x.shape[-1])[:1].sign()   # H without its signs
+        s = torch.randint(0, 2, (x.shape[-1],), generator=torch.Generator().manual_seed(ROT_PRE)).float() * 2 - 1
+        return (h * s[:, None]).to(x)
     return schemes.hadamard_like(x) if ROT_SEED == 0 else schemes.hadamard(ROT_SEED, x.shape[-1]).to(x)
 
 
@@ -352,14 +360,15 @@ def main():
     ap.add_argument("--eager-windows", type=int, default=2, help="windows per language compared with HF eager (gate G6)")
     ap.add_argument("--rot-seed", type=int, default=0, help="replicate with another rotation (amendment B-A1)")
     ap.add_argument("--no-lstar", action="store_true", help="NTREX on the grid of --levels and --extra, no L* (second study)")
+    ap.add_argument("--rot-pre", type=int, default=0, help="replicate with signs before the Hadamard matrix, which really mixes other channels (after the note of the critic)")
     ap.add_argument("--perturb", type=int, default=0, help="replicate: seed of a relative 1e-7 noise on the input embeddings (amendment B-A1)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     repo, rev, group, family, pool = MODELS[a.model]
-    global ROT_SEED
-    ROT_SEED = a.rot_seed
-    out = pathlib.Path(a.out) / (f"{a.model}.{a.regime}" + (f".rot{a.rot_seed}" if a.rot_seed else "") + (f".eps{a.perturb}" if a.perturb else ""))
+    global ROT_SEED, ROT_PRE
+    ROT_SEED, ROT_PRE = a.rot_seed, a.rot_pre
+    out = pathlib.Path(a.out) / (f"{a.model}.{a.regime}" + (f".rot{a.rot_seed}" if a.rot_seed else "") + (f".rotpre{a.rot_pre}" if a.rot_pre else "") + (f".eps{a.perturb}" if a.perturb else ""))
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
@@ -408,7 +417,7 @@ def main():
     if "flores" in stages:
         for lang in langs:
             do("flores", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
-    if "ntrex" in stages and (a.rot_seed or a.no_lstar):            # replicates: no L*, the grid of --levels
+    if "ntrex" in stages and (a.rot_seed or a.rot_pre or a.no_lstar):            # replicates: no L*, the grid of --levels
         for lang in langs:
             do("ntrex", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
     elif "ntrex" in stages:

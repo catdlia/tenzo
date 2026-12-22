@@ -128,7 +128,7 @@ class Model:
     def _average_rotations(self, d):
         """Amendment B-A1: levels measured with several rotations get the mean of their window sums (languages that have every replicate only)."""
         self.A, self.binsA, self.rep = dict(self.S), dict(self.bins), set()
-        reps = [Model(x) for x in sorted(d.parent.glob(d.name + ".rot*")) if ".rot" not in d.name]
+        reps = [Model(x) for x in sorted(d.parent.glob(d.name + ".rot[0-9]*")) if ".rot" not in d.name]
         self.n_rot = 1 + len(reps)
         for x in reps:
             self.p2 = {**x.p2, **self.p2}
