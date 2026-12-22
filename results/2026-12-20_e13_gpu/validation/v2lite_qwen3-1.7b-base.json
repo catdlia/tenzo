@@ -37,7 +37,7 @@
   },
   "c_logs": {
    "ok": true,
-   "n_files": 248,
+   "n_files": 325,
    "fa_on": true,
    "kvdev_cuda": true,
    "splits": [
@@ -46,6 +46,94 @@
    "splits_constant": true,
    "rot_ok": true,
    "rot_logs": {
+    "C_ext7_off_1024.log": {
+     "ok": true,
+     "n_rot_k": [
+      0
+     ],
+     "n_rot_v": [
+      0
+     ],
+     "force_disabled": 1
+    },
+    "C_ext7_off_1280.log": {
+     "ok": true,
+     "n_rot_k": [
+      0
+     ],
+     "n_rot_v": [
+      0
+     ],
+     "force_disabled": 1
+    },
+    "C_ext7_off_512.log": {
+     "ok": true,
+     "n_rot_k": [
+      0
+     ],
+     "n_rot_v": [
+      0
+     ],
+     "force_disabled": 1
+    },
+    "C_ext7_off_768.log": {
+     "ok": true,
+     "n_rot_k": [
+      0
+     ],
+     "n_rot_v": [
+      0
+     ],
+     "force_disabled": 1
+    },
+    "C_ext7_on_1024.log": {
+     "ok": true,
+     "n_rot_k": [
+      0,
+      128
+     ],
+     "n_rot_v": [
+      0,
+      64
+     ],
+     "force_disabled": 0
+    },
+    "C_ext7_on_1280.log": {
+     "ok": true,
+     "n_rot_k": [
+      0,
+      128
+     ],
+     "n_rot_v": [
+      0,
+      64
+     ],
+     "force_disabled": 0
+    },
+    "C_ext7_on_512.log": {
+     "ok": true,
+     "n_rot_k": [
+      0,
+      128
+     ],
+     "n_rot_v": [
+      0,
+      64
+     ],
+     "force_disabled": 0
+    },
+    "C_ext7_on_768.log": {
+     "ok": true,
+     "n_rot_k": [
+      0,
+      128
+     ],
+     "n_rot_v": [
+      0,
+      64
+     ],
+     "force_disabled": 0
+    },
     "G_main_off_1280.log": {
      "ok": true,
      "n_rot_k": [
@@ -248,14 +336,21 @@
    "kv_buffer_pairs_complete": true,
    "f16_on_equals_off": true,
    "f16_identity": {
+    "arb": true,
     "bul": true,
     "ces": true,
     "deu": true,
     "ell": true,
     "eng": true,
+    "fin": true,
+    "fra": true,
+    "hin": true,
+    "kat": true,
+    "kaz": true,
     "pol": true,
     "tur": true,
-    "ukr": true
+    "ukr": true,
+    "zho": true
    }
   },
   "d_gguf": {
