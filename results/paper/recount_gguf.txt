@@ -1,0 +1,25 @@
+bits 4970c4f4 6 models ['Falcon3', 'Gemma-2', 'Granite', 'Phi', 'Salamandra', 'TinyLlama']
+gates: NLL against Hugging Face within 0.137 %; order Q8_0 < Q4_K_M < Q2_K broken in []
+Q8_0    mean r +0.428 [+0.160, +0.712] level +0.231 below zero 13 of 42 | falcon3- +0.99 gemma-2- +0.76 granite- +0.15 phi-4-mi +0.17 salamand +0.35 tinyllam +0.14
+Q6_K    mean r +0.491 [+0.286, +0.708] level +0.195 below zero 15 of 42 | falcon3- +0.98 gemma-2- +0.46 granite- +0.33 phi-4-mi +0.35 salamand +0.61 tinyllam +0.22
+Q5_K_M  mean r +0.695 [+0.433, +0.899] level +0.225 below zero 8 of 42 | falcon3- +0.98 gemma-2- +0.68 granite- +0.88 phi-4-mi +0.51 salamand +0.94 tinyllam +0.18
+Q4_K_M  mean r +0.792 [+0.539, +0.934] level +0.272 below zero 5 of 42 | falcon3- +0.98 gemma-2- +0.88 granite- +0.88 phi-4-mi +0.82 salamand +0.94 tinyllam +0.25
+Q3_K_M  mean r +0.852 [+0.630, +0.963] level +0.317 below zero 4 of 42 | falcon3- +0.97 gemma-2- +0.98 granite- +0.89 phi-4-mi +0.95 salamand +0.95 tinyllam +0.37
+Q2_K    mean r +0.707 [+0.352, +0.958] level +0.374 below zero 3 of 42 | falcon3- +0.98 gemma-2- +0.94 granite- +0.48 phi-4-mi +0.95 salamand +0.95 tinyllam -0.07
+
+Q4_K_M: rank correlation positive in 6 of 6; different windows +0.769; slope +0.93 [+0.81, +1.12], without a family 0.86 to 1.00
+RULE: confirmed
+TinyLlama without Greek +0.83; mean of six without Greek +0.852
+Fisher z, t interval over models 0.880 [0.571, 0.971]; format of one model against the cache of others +0.415
+  falcon3-3b-base        DE +0.18 CS +0.33 PL +0.34 BG -0.14 UK -0.03 TR +0.30 EL -0.14
+  gemma-2-2b-it          DE +0.34 CS +0.53 PL +0.42 BG +0.47 UK +0.41 TR +0.46 EL +0.15
+  granite-3.3-2b-base    DE +0.03 CS +0.24 PL +0.48 BG +0.38 UK +0.39 TR +0.51 EL +0.17
+  phi-4-mini-instruct    DE -0.02 CS +0.23 PL +0.24 BG +0.04 UK -0.15 TR +0.26 EL +0.07
+  salamandra-2b          DE +0.13 CS +0.27 PL +0.27 BG +0.17 UK +0.18 TR +0.62 EL +0.07
+  tinyllama-1.1b-interme DE +0.35 CS +0.53 PL +0.53 BG +0.51 UK +0.38 TR +0.59 EL +0.33
+same text, Q8_0    KL against English x2.63 [1.79, 3.87], UK x2.51, below 1 in 1 of 42
+same text, Q6_K    KL against English x2.50 [1.61, 3.70], UK x2.47, below 1 in 4 of 42
+same text, Q5_K_M  KL against English x2.61 [1.89, 3.44], UK x2.64, below 1 in 1 of 42
+same text, Q4_K_M  KL against English x2.78 [2.25, 3.44], UK x2.71, below 1 in 0 of 42
+same text, Q3_K_M  KL against English x2.97 [2.27, 3.75], UK x2.87, below 1 in 0 of 42
+same text, Q2_K    KL against English x3.21 [2.51, 3.99], UK x3.16, below 1 in 0 of 42
