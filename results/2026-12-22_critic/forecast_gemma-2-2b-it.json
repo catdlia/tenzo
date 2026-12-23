@@ -1,0 +1,11 @@
+{
+ "model": "gemma-2-2b-it",
+ "p": 0.031,
+ "band_english": [
+  -0.069,
+  0.131
+ ],
+ "slavic": "g < 0.15",
+ "computed": "2026-12-23T04:05",
+ "test_files_present": []
+}
