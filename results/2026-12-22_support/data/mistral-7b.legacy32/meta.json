@@ -1,0 +1,370 @@
+{
+ "model": "mistral-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "mistralai/Mistral-7B-v0.1",
+ "revision": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+ "ids_group": "mistral",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 165.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 1.8549839099435417e-05,
+   "eager_mean_kl": 8.113521665638667e-12,
+   "npz_sha256": "dbaec761e71e00424734bbc4ef3a4b10b1f9df4fa5576bd1fb375c98a66cbe4c",
+   "peak_gb": 15.42,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ukr": {
+   "seconds": 309.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.53958649906383e-05,
+   "eager_mean_kl": 2.023127223309581e-11,
+   "npz_sha256": "516dd70a380262131db661a1f56773107c2ca87685f79faa6d83c4a7bb01fad3",
+   "peak_gb": 15.82,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_deu": {
+   "seconds": 245.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.451653869301907e-05,
+   "eager_mean_kl": 1.59357618604442e-11,
+   "npz_sha256": "480242d300b8fa87efa51c2209b9092d565e075c38952f681575c18c1f6536e0",
+   "peak_gb": 15.82,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_pol": {
+   "seconds": 316.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.406049982064175e-05,
+   "eager_mean_kl": 1.9179875478494236e-11,
+   "npz_sha256": "cb01ef672a484ad84c6eda425e6d74fd3745123e98892556c1a1c94063230255",
+   "peak_gb": 15.96,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ces": {
+   "seconds": 281.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 6.713813540937252e-05,
+   "eager_mean_kl": 2.266360943110369e-11,
+   "npz_sha256": "264de9687748678d5a40a0136add05bbea30020ec99e845fb01744902b23eba0",
+   "peak_gb": 15.96,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_bul": {
+   "seconds": 310.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.2479816103456756e-05,
+   "eager_mean_kl": 2.0804857584572143e-11,
+   "npz_sha256": "151a9b196c64ee38f7b5cc902deb01af99ef3e559f83b6f3afb778b6cd83eb52",
+   "peak_gb": 15.96,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_tur": {
+   "seconds": 337.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 9.875294313488325e-05,
+   "eager_mean_kl": 2.414373445311309e-11,
+   "npz_sha256": "137c94893f5a2aa63106a6017f2e78d66a6af1af18c88a15dee411234cb93c4e",
+   "peak_gb": 15.96,
+   "device": "NVIDIA L4"
+  },
+  "ntrex_ell": {
+   "seconds": 778.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 6.297914856112641e-05,
+   "eager_mean_kl": 2.0271314996069472e-11,
+   "npz_sha256": "f2e1768ac7dfb39f6d167ed7dddbd0268b8e49f7b2157499943afd933bee4658",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_eng": {
+   "seconds": 172.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 2.463863076584971e-05,
+   "eager_mean_kl": 7.185614471541771e-12,
+   "npz_sha256": "dac6b4818634c3ebd2186dbe835fe4e06f09809ed00a397279d60ee4870f9a6e",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ukr": {
+   "seconds": 333.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.576892032615021e-05,
+   "eager_mean_kl": 1.6335811046998985e-11,
+   "npz_sha256": "1ce2fb6982ad67b718aba09f1ef2142ac7e2f18997b804953a23c0ad677cb972",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_deu": {
+   "seconds": 271.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.708160972770713e-05,
+   "eager_mean_kl": 1.5576634796365044e-11,
+   "npz_sha256": "b532b0244e814e428d5a007f7473aa6e569cb2fe413d0b82923b5e62b502c9df",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_pol": {
+   "seconds": 340.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.879457627986582e-05,
+   "eager_mean_kl": 1.6288680869914285e-11,
+   "npz_sha256": "70023148620f8b85b4a48048579c2b64a4a75073ecd7e010ebf29628b13ac02b",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ces": {
+   "seconds": 319.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.6896901714822405e-05,
+   "eager_mean_kl": 1.7524751981490966e-11,
+   "npz_sha256": "ea753de275e761bb595ce1a3c82a2a66659967c0d291baa6497139b0a98bf444",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_bul": {
+   "seconds": 321.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.869517539596302e-05,
+   "eager_mean_kl": 1.9070238457494397e-11,
+   "npz_sha256": "10c7f7a0472cb1d92f30e0d077293c77ae9a64be6fec52120c811a7851c3a4f2",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_tur": {
+   "seconds": 377.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.886258862242144e-05,
+   "eager_mean_kl": 2.3079637409369682e-11,
+   "npz_sha256": "e62ea46900f058f7a5eb2a8890b9164730a6169b5fa0d55c2080db4929c8244f",
+   "peak_gb": 18.6,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ell": {
+   "seconds": 829.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 6.840222021065046e-05,
+   "eager_mean_kl": 2.0897588253465362e-11,
+   "npz_sha256": "432ef69f7ed9de0ac77ea43b096ccee69ff02e44a5ea8fef93620de74d637852",
+   "peak_gb": 21.37,
+   "device": "NVIDIA L4"
+  }
+ },
+ "info": {
+  "model": "mistralai/Mistral-7B-v0.1",
+  "revision": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "mistral-7b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "ntrex,wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

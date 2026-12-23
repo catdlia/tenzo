@@ -237,6 +237,78 @@
    "eager_mean_kl": 3.0980830445204864e-12,
    "npz_sha256": "dbdac60bdd4e60021d583b393432190248f9dfee258e3ba3b5c80db8296a4a67",
    "device": "cpu"
+  },
+  "wmt24pp_pol": {
+   "seconds": 5785.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.436299794477236e-05,
+   "eager_mean_kl": 3.259115278023275e-12,
+   "npz_sha256": "9ee7c947f9a0c1e25f0427e8b85f2fe9083642d82f459e698e2e1f0f8dfba1f3",
+   "device": "cpu"
+  },
+  "wmt24pp_ces": {
+   "seconds": 5701.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.0206018202250107e-05,
+   "eager_mean_kl": 3.962715082104036e-12,
+   "npz_sha256": "2aeec1ede2521d3abddfd4e2eab05302b68f7e6cb7da744544db5723ddf32424",
+   "device": "cpu"
+  },
+  "wmt24pp_tur": {
+   "seconds": 5296.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.4824680170111293e-05,
+   "eager_mean_kl": 4.101900653832135e-12,
+   "npz_sha256": "8bdaac371b4a34767f2af7720031970ec00c8559c3872b07a3e7a3ebdc4df3cf",
+   "device": "cpu"
+  },
+  "wmt24pp_ell": {
+   "seconds": 8247.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.4307780698885608e-05,
+   "eager_mean_kl": 2.8823288533412907e-12,
+   "npz_sha256": "5546ca60365090858154c7a31e1d9abc793d4dfbba6b0def165c112a95676383",
+   "device": "cpu"
   }
  },
  "info": {
