@@ -19,6 +19,27 @@ I = {k: A.SUMS.index(k) for k in ("kl", "dh", "n", "nfp")}
 KEYS = ("eng", *B.LANGS)
 
 
+def equal_noise(d, m, C):
+    """{language: [draws]} extra bits when every language gets the same relative noise on its last hidden state (D-A5); d: a directory with ntrexiso_<lang>.csv."""
+    S = {}
+    for x in KEYS:
+        w = {}
+        for r in csv.DictReader(open(d / f"ntrexiso_{x}.csv")):
+            w.setdefault(float(r["scheme"][3:]), []).append((float(r["kl_sum"]), int(r["n"])))
+        S[x] = {k: np.array(v, float).T for k, v in w.items()}
+    eps = sorted(S["eng"])
+    bits = np.array([-0.5 * np.log2(k) for k in eps[::-1]])
+    curve = lambda x: np.log(np.stack([(C @ S[x][k][0]) / (C @ S[x][k][1]) for k in eps[::-1]], -1))
+    s = m.S["ntrex", "a", "eng", "", "u16"]
+    at = -0.5 * np.log2((C @ s[I["dh"]]) / (C @ s[I["n"]]))               # the noise that English really gets at L=16
+    ye = curve("eng")
+    j = np.clip(np.searchsorted(bits, at) - 1, 0, len(bits) - 2)
+    w0 = (at - bits[j]) / (bits[j + 1] - bits[j])
+    r_ = np.arange(len(C))
+    ref = np.exp(ye[r_, j] * (1 - w0) + ye[r_, j + 1] * w0)
+    return {x: np.clip(A.b_at(ref, bits, curve(x))[0] - at, -1, 2) for x in B.LANGS}
+
+
 def main():
     rng = np.random.default_rng(B.SEED)
     A.draws(rng)
@@ -51,24 +72,9 @@ def main():
             n = p.parent.name.rsplit(".", 1)[0]                # the names have dots of their own (granite-3.3-2b.legacy32)
             if n not in ms:
                 raise SystemExit(f"{p.parent.name}: no windows.csv of this model")
-            S = {}
-            for x in KEYS:
-                w = {}
-                for r in csv.DictReader(open(p.parent / f"ntrexiso_{x}.csv")):
-                    w.setdefault(float(r["scheme"][3:]), []).append((float(r["kl_sum"]), int(r["n"])))
-                S[x] = {k: np.array(v, float).T for k, v in w.items()}
-            eps = sorted(S["eng"])
-            bits = np.array([-0.5 * np.log2(k) for k in eps[::-1]])
-            curve = lambda x: np.log(np.stack([(C @ S[x][k][0]) / (C @ S[x][k][1]) for k in eps[::-1]], -1))
-            at = -0.5 * np.log2(mean(ms[n].S["ntrex", "a", "eng", "", "u16"], "dh"))         # the noise that English really gets at L=16
-            ye = curve("eng")
-            j = np.clip(np.searchsorted(bits, at) - 1, 0, len(bits) - 2)
-            w0 = (at - bits[j]) / (bits[j + 1] - bits[j])
-            r_ = np.arange(len(C))
-            ref = np.exp(ye[r_, j] * (1 - w0) + ye[r_, j + 1] * w0)
+            iso = equal_noise(p.parent, ms[n], C)
             for x in B.LANGS:
-                b, ex = A.b_at(ref, bits, curve(x))
-                v = np.clip(b - at, -1, 2)
+                v = iso[x]
                 D.setdefault(("u16", "equal_noise"), {}).setdefault(n, {})[x] = v
                 D.setdefault(("u16", "total_minus_equal_noise"), {}).setdefault(n, {})[x] = D["u16", "total"][n][x] - v
                 q = A.ci(v)
