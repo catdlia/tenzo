@@ -107,6 +107,7 @@ def analyse(data, models, C, noise=None, say=print):
              verdict=verdict(o, slope, cr) if set(ms) == set(SIX) else f"вердикту немає: {len(ms)} моделей із 6",
              r_without_language_means=float(W.corr(res(M[:, :, 0]).ravel(), res(K[:, :, 0]).ravel())),
              by_format={q: dict(order=W.order(T(D[q]), K), level=W.levels({"f": T(D[q])})["f"]) for q in FORMATS},
+             r_without_language={m: {x: float(W.corr(np.delete(M[i, :, 0], j), np.delete(K[i, :, 0], j))) for j, x in enumerate(B.LANGS)} for i, m in enumerate(ms)},  # description; the forecast of 23.12
              bits_per_weight=dict(order=W.order(T(bpw_delta), K), level=W.levels({"f": T(bpw_delta)})["f"]),
              levels={k: v for k, v in W.levels({"format": M, "cache_half_log": T(cache_half)}).items()})
     if noise and set(ms) <= set(noise):
@@ -120,6 +121,7 @@ def analyse(data, models, C, noise=None, say=print):
     for q in FORMATS:
         say(f"  {q:7s} r {f(V['by_format'][q]['order'])} level {f(V['by_format'][q]['level'])}")
     say("  bits per weight: r", f(V["bits_per_weight"]["order"]), "level", f(V["bits_per_weight"]["level"]), "| levels", {k: f(v) for k, v in V["levels"].items()})
+    say("  r without one language", {m: {x: round(v, 2) for x, v in d.items()} for m, d in V["r_without_language"].items()})
     if "against_equal_noise" in V:
         say("  r of the format minus r of equal noise", f(V["against_equal_noise"]["r_format_minus_r_noise"]))
     return V, rows
