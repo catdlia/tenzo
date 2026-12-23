@@ -6,6 +6,8 @@
     python scripts/long_engine.py --work /content/w --out /content/needle --model qwen2.5-7b --set main --conds f16,q4_0,q8_0     # main, 100 contexts
 
 Conditions: f16, q8_0, q5_1, q4_0 (rotation on, the default) and the same with .norot (LLAMA_ATTN_ROT_DISABLE=1). For git: OUT/<model>.<set>.<tokens>/{scores.csv,run.json,*.key.json}.
+Conditions plan-NAME (amendment L-A5): per-layer cache types from results/2026-12-22_long/engine/plans/<model>.NAME.plan; they need --plan-engine, a separate build with the
+kv_plan.patch of the "fix" experiment plus one log line per layer that prints the types of the allocated tensors.
 Generated ids stay in OUT/.../raw (not for git: a model may quote the book).
 """
 import argparse
@@ -31,6 +33,9 @@ MODELS = {   # name: (repo, revision)
     "llama-3.2-3b": ("unsloth/Llama-3.2-3B-Instruct", "006f5dcd1393c3add266de40994ba96225e9689d"),
     "qwen3-0.6b": ("Qwen/Qwen3-0.6B", "c1899de289a04d12100db370d81485cdf75e47ca"),     # smoke only
 }
+ENGINE = ROOT / "results/2026-12-22_long/engine"
+QUANTS = ("q4_0", "q5_0", "q8_0")                    # types a plan may use
+BITS = dict(f16=16, q8_0=8.5, q5_1=6, q5_0=5.5, q4_0=4.5)   # stored bits per number, scales included
 T0 = time.time()
 
 
@@ -57,16 +62,36 @@ def checkout(url, commit, dst):
     assert subprocess.run(["git", "-C", str(dst), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() == commit
 
 
-def build(w, cuda):
+def patch(src):
+    f = src / "src/llama-kv-cache.cpp"
+    if "LLAMA_KV_PLAN" not in f.read_text():
+        sh(["git", "-C", src, "apply", ENGINE / "kv_plan.patch"])
+    t, at = f.read_text(), '        has_v && ggml_format_name(v, "cache_%sv_l%d", name_tag, il);\n'
+    if "kv_types:" not in t:
+        assert t.count(at) == 1
+        f.write_text(t.replace(at, at + '        LLAMA_LOG_INFO("kv_types: %u %s %s %zu %zu\\n", il, ggml_type_name(k->type), ggml_type_name(v->type), ggml_nbytes(k), ggml_nbytes(v));\n'))
+
+
+def read_plan(model, name):
+    rows = [x.split("#")[0].split() for x in open(ENGINE / f"plans/{model}.{name}.plan")]
+    return {int(x[0]): (x[1], x[2]) for x in rows if x}
+
+
+def build(w, cuda, plan=False):
     checkout("https://github.com/ggml-org/llama.cpp", PIN, w / "llama.cpp")
-    exe = w / "build/llamacpp_needle"
+    src, bld = w / "llama.cpp", w / "build"
+    if plan:
+        src, bld = w / "llama.cpp_plan", w / "build_plan"
+        checkout("https://github.com/ggml-org/llama.cpp", PIN, src)
+        patch(src)
+    exe = bld / "llamacpp_needle"
     if exe.exists():
         return
-    flags = ["-DCMAKE_BUILD_TYPE=Release", f"-DLLAMA_CPP_DIR={w / 'llama.cpp'}", "-DGGML_NATIVE=ON"]
+    flags = ["-DCMAKE_BUILD_TYPE=Release", f"-DLLAMA_CPP_DIR={src}", "-DGGML_NATIVE=ON"]
     if cuda:      # `native` = the card of this machine
-        flags += ["-DGGML_CUDA=ON", "-DGGML_CUDA_FA_QUANTS=f16-f16,q8_0-q8_0,q4_0-q4_0,q5_1-q5_1", "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=native"]
-    sh(["cmake", "-S", ROOT / "tools/llamacpp_score", "-B", w / "build", *flags], w / "cmake.log")
-    sh(["cmake", "--build", w / "build", "--target", "llamacpp_needle", "-j", os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", os.cpu_count())], w / "build.log")
+        flags += ["-DGGML_CUDA=ON", "-DGGML_CUDA_FA_QUANTS=" + ",".join(["f16-f16"] + ([f"{k}-{v}" for k in QUANTS for v in QUANTS] if plan else ["q8_0-q8_0", "q4_0-q4_0", "q5_1-q5_1"])), "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=native"]
+    sh(["cmake", "-S", ROOT / "tools/llamacpp_score", "-B", bld, *flags], w / f"cmake_{bld.name}.log")
+    sh(["cmake", "--build", bld, "--target", "llamacpp_needle", "-j", os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", os.cpu_count())], w / f"{bld.name}.log")
     say("built")
 
 
@@ -97,11 +122,12 @@ def main():
     ap.add_argument("--tokens", type=int, default=8192)
     ap.add_argument("--contexts", type=int, default=0, help="default: 30 for screen, 100 for main")
     ap.add_argument("--cpu", action="store_true")
+    ap.add_argument("--plan-engine", action="store_true", help="build and use the engine with per-layer cache types")
     ap.add_argument("--repeat", type=int, default=5, help="gate G-E1: contexts of the first language answered twice at f16")
     a = ap.parse_args()
     w = pathlib.Path(a.work).resolve()
     w.mkdir(parents=True, exist_ok=True)
-    build(w, not a.cpu)
+    build(w, not a.cpu, a.plan_engine)
     if a.stage == "build":
         return
     checkout("https://github.com/mungg/OneRuler", ORULER, w / "oneruler")
@@ -112,6 +138,7 @@ def main():
     raw = out / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     langs, conds = a.langs.split(","), a.conds.split(",")
+    assert a.plan_engine or not any(c.startswith("plan-") for c in conds), "plan conditions need --plan-engine"
     tool = [sys.executable, ROOT / "scripts/long_needle.py"]
     common = ["--oneruler", root, "--tokenizer", w / f"hf/{a.model}"]
     sh([*tool, "selftest", "--oneruler", root])
@@ -128,28 +155,62 @@ def main():
     rp = out / "run.json"
     run = json.loads(rp.read_text()) if rp.exists() else dict(model=a.model, repo=MODELS[a.model][0], revision=MODELS[a.model][1], llama_cpp=PIN, set=a.set, tokens=a.tokens, contexts=n, runs={})
     run["gguf_sha256"] = run.get("gguf_sha256") or hashlib.file_digest(open(model, "rb"), "sha256").hexdigest()
+    assert run.setdefault("plan_engine", a.plan_engine) == a.plan_engine, "one output directory, one engine"
     run["gpu"] = subprocess.run("nvidia-smi --query-gpu=name --format=csv,noheader", shell=True, capture_output=True, text=True).stdout.strip()
 
     def go(lang, cond, tsv, extra=()):
         log = tsv.with_suffix(".log")
         env = {"LLAMA_ATTN_ROT_DISABLE": "1"} if cond.endswith(".norot") else {}
-        kv = cond.split(".")[0]
-        sh([w / "build/llamacpp_needle", "--model", model, "--in", raw / f"{lang}.txt", "--out", tsv, "--kv", kv, "--n-gpu-layers", 0 if a.cpu else 999, "--threads", os.cpu_count(), *extra], log, env)
+        kv, plan = cond.split(".")[0], None
+        if cond.startswith("plan-"):              # the context is opened as q8_0 (flash attention and rotation on), the plan sets the types
+            kv, plan = "q8_0", read_plan(a.model, cond[5:])
+            env["LLAMA_KV_PLAN"] = str(ENGINE / f"plans/{a.model}.{cond[5:]}.plan")
+        sh([w / ("build_plan" if a.plan_engine else "build") / "llamacpp_needle", "--model", model, "--in", raw / f"{lang}.txt", "--out", tsv, "--kv", kv, "--n-gpu-layers", 0 if a.cpu else 999, "--threads", os.cpu_count(), *extra], log, env)
         t = open(log, errors="replace").read()
         types = set(re.findall(r"K \((\w+)\):.*?V \((\w+)\):", t))
         off = "attention rotation force disabled" in t
         nrot = {int(x) for x in re.findall(r"n_rot_k = (\d+)", t)}
-        assert types == {(kv, kv)} and off == cond.endswith(".norot") and bool(nrot - {0}) == (kv != "f16" and not off) and not (0 in nrot and nrot != {0}), (types, off, nrot, cond)   # G-E2
+        size = {}
+        if a.plan_engine:                         # types and bytes of the tensors that were really allocated
+            real = {int(x[0]): x[1:] for x in re.findall(r"kv_types: (\d+) (\w+) (\w+) (\d+) (\d+)", t)}
+            want = plan or {i: (kv, kv) for i in real}
+            assert real and {i: tuple(x[:2]) for i, x in real.items()} == want, (cond, real)
+            assert ("per-layer cache types from" in t) == bool(plan)
+            size = dict(cache_mib=round(sum(int(z) for x in real.values() for z in x[2:]) / 2**20, 2),
+                        bits=round(sum(int(z) * 1.0 for x in real.values() for z in x[2:]) / sum(int(z) / BITS[y] for x in real.values() for y, z in zip(x[:2], x[2:])), 4),
+                        types=" ".join(f"{i}:{x[0]}/{x[1]}" for i, x in sorted(real.items())))
+        assert types == {("plan", "plan") if plan else (kv, kv)} and off == cond.endswith(".norot") and bool(nrot - {0}) == (kv != "f16" and not off) and not (0 in nrot and nrot != {0}), (types, off, nrot, cond)   # G-E2
         m = re.search(r"\[llamacpp_needle\].*prefix_s=([\d.]+) total_s=([\d.]+)", t)
         keep = [x for x in t.splitlines() if re.search(r"llamacpp_needle|rot|flash_attn|KV buffer|size = .*cells|n_ctx |n_ubatch|splits|offloaded|print_info: (arch|n_swa)", x)]
         log.write_text("\n".join(keep[:80]) + "\n")
-        return dict(prefix_s=float(m[1]), total_s=float(m[2]), rotation="off" if off else "on" if kv != "f16" else "none", splits=sorted(set(re.findall(r"splits = (\d+)", t))))
+        return dict(prefix_s=float(m[1]), total_s=float(m[2]), rotation="off" if off else "on" if kv != "f16" else "none", splits=sorted(set(re.findall(r"splits = (\d+)", t))), **size)
+
+    def gate_plan():
+        """G-E5: a plan that says q4_0 everywhere must answer exactly as the uniform q4_0; otherwise no plan condition is run."""
+        u = raw / f"{langs[0]}_q4_0.tsv"
+        assert u.exists(), "run q4_0 before the plan conditions"
+        if "G-E5" not in run:
+            t = raw / f"repeat_{langs[0]}_plan-all4.tsv"
+            go(langs[0], "plan-all4", t, ["--max-contexts", max(1, a.repeat)])
+            A, B = u.read_text().splitlines(), t.read_text().splitlines()
+            run["G-E5"] = dict(contexts=max(1, a.repeat), identical=len(B) > 1 and A[:len(B)] == B)
+            rp.write_text(json.dumps(run, indent=1) + "\n")
+            say("G-E5", run["G-E5"])
+        if not run["G-E5"]["identical"]:
+            raise SystemExit("G-E5 FAILED: the per-layer engine does not reproduce the uniform q4_0")
 
     for cond in conds:                          # condition by condition, so a killed session leaves whole conditions
+        if cond.startswith("plan-"):
+            gate_plan()
         for l in langs:
             tsv = raw / f"{l}_{cond}.tsv"
             if not tsv.exists():
-                run["runs"][f"{l}_{cond}"] = go(l, cond, tsv)
+                got = go(l, cond, tsv)
+                ref = run["runs"].get(f"{l}_q4_0")
+                if a.plan_engine and ref and cond != "f16" and got["splits"] != ref["splits"]:       # a pair of types without a CUDA kernel would silently run on the CPU
+                    os.replace(tsv, tsv.with_suffix(".bad"))
+                    raise SystemExit(f"graph splits of {cond} {got['splits']} differ from q4_0 {ref['splits']}")
+                run["runs"][f"{l}_{cond}"] = got
                 say(l, cond, run["runs"][f"{l}_{cond}"])
                 rp.write_text(json.dumps(run, indent=1) + "\n")
     if "G-E1" not in run and "f16" in conds and a.repeat:

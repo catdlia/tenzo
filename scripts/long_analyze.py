@@ -16,7 +16,6 @@ LANGS = ("ukr", "pol", "ces", "deu")
 ARMS = ("A256", "A512", "A1024", "A2048", "A4096", "F4096", "P4096")
 LV = ("u8", "u16", "u32", "u64")
 BITS = np.array([3.0, 4.0, 5.0, 6.0])
-A = ARMS[:5]
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365}
 NB = 10000
 
@@ -43,13 +42,19 @@ def bits_at(target, y):
     return BITS[i[..., 0]] + (t - y0) / (y1 - y0)
 
 
+def arms(C):
+    """Arms that were measured: A512 and A2048 may be dropped for time (PLAN, section 5)."""
+    return [a for a in ARMS if ("eng", a, "u16") in C]
+
+
 def stats(C, idx, same_text=False):
     """idx [B, W] window numbers -> {('delta', lang, arm): [B], ('lnkl', lang, arm): [B]}"""
     def kl(lang, arm, s):
         a = C[lang, arm, s]
         return a[idx, 0].sum(1) / a[idx, 1].sum(1)
-    out = {}
-    for arm in ARMS:
+    out, have = {}, arms(C)
+    A = [a for a in have if a in ARMS[:5]]
+    for arm in have:
         en = kl("eng", arm, "u16")
         out["lnkl", "eng", arm] = np.log(en)
         for x in LANGS:
@@ -113,15 +118,15 @@ def analyze(D, seed=0):
         s, st = stats(C, idx), stats(C, idx, True)
         q = lambda v: [float(v[0]), *map(float, np.percentile(v[1:], [2.5, 97.5]))]
         mean = lambda S, a, b: np.mean([S["delta", x, a] - S["delta", x, b] for x in LANGS], 0)
-        r = dict(delta={x: {a: q(s["delta", x, a]) for a in ARMS} for x in LANGS}, delta_same_text={x: {a: q(st["delta", x, a]) for a in ARMS} for x in LANGS},
-                 lnkl={x: {a: float(s["lnkl", x, a][0]) for a in ARMS} for x in ("eng",) + LANGS},
+        r = dict(delta={x: {a: q(s["delta", x, a]) for a in arms(C)} for x in LANGS}, delta_same_text={x: {a: q(st["delta", x, a]) for a in arms(C)} for x in LANGS},
+                 lnkl={x: {a: float(s["lnkl", x, a][0]) for a in arms(C)} for x in ("eng",) + LANGS},
                  change={k: q(mean(s, *ab)) for k, ab in PARTS.items()}, change_same_text={k: q(mean(st, *ab)) for k, ab in PARTS.items()},
                  lnkl_change={x: {k: q(s["lnkl", x, a] - s["lnkl", x, b]) for k, (a, b) in PARTS.items()} for x in ("eng",) + LANGS})
-        r["fp"] = {x: {a: [float(-C[x, a, "u16"][:, 2].sum() / C[x, a, "u16"][:, 1].sum()), float(C[x, a, "u16"][:, 3].sum() / C[x, a, "u16"][:, 1].sum())] for a in ARMS} for x in ("eng",) + LANGS}
+        r["fp"] = {x: {a: [float(-C[x, a, "u16"][:, 2].sum() / C[x, a, "u16"][:, 1].sum()), float(C[x, a, "u16"][:, 3].sum() / C[x, a, "u16"][:, 1].sum())] for a in arms(C)} for x in ("eng",) + LANGS}
         boots[m], boots_t[m] = mean(s, "A4096", "A256"), np.mean([s["d1t", x] for x in LANGS], 0)
         r["d1t"], r["d1t_octaves"] = q(boots_t[m]), {x: round(float(s["octaves", x]), 2) for x in LANGS}
-        r["extrapolated"] = float(np.mean([not -1 <= s["delta", x, a][0] <= 2 for x in LANGS for a in ARMS]))
-        r["monotone"] = all((np.array([C[x, a, l][:, 0].sum() for l in LV])[:-1] > np.array([C[x, a, l][:, 0].sum() for l in LV])[1:]).all() for x in ("eng",) + LANGS for a in ARMS)
+        r["extrapolated"] = float(np.mean([not -1 <= s["delta", x, a][0] <= 2 for x in LANGS for a in arms(C)]))
+        r["monotone"] = all((np.array([C[x, a, l][:, 0].sum() for l in LV])[:-1] > np.array([C[x, a, l][:, 0].sum() for l in LV])[1:]).all() for x in ("eng",) + LANGS for a in arms(C))
         res["models"][m] = pt[m] = r
     ms = list(pt)
     if len(ms) > 1:
@@ -166,6 +171,9 @@ def selftest():
     # one law of KL against tokens for all languages: delta at equal content grows, at equal tokens it does not
     r = analyze({f"m{i}": fake(0.0, 0.0, 0.05) for i in range(5)})
     assert r["L1"]["total"]["mean"] > 0.2 and abs(r["D1T"]["mean"]) < 1e-9, (r["L1"]["total"], r["D1T"])
+    C, w = fake(0.2, 0.3)
+    r = analyze({"m": ({k: v for k, v in C.items() if k[1] not in ("A512", "A2048")}, w)})
+    assert abs(r["models"]["m"]["change"]["total"][0] - 0.2) < 1e-9 and "A512" not in r["models"]["m"]["delta"]["ukr"]
     print("selftest ok")
 
 
@@ -184,7 +192,7 @@ def main():
     for m, x in r["models"].items():
         print(m, "windows", r["windows"][m], "monotone", x["monotone"])
         for l in LANGS:
-            print("  delta", l, " ".join(f"{a}:{x['delta'][l][a][0]:+.2f}" for a in ARMS), "| same text", " ".join(f"{a}:{x['delta_same_text'][l][a][0]:+.2f}" for a in ("A256", "A4096")))
+            print("  delta", l, " ".join(f"{a}:{x['delta'][l][a][0]:+.2f}" for a in x["delta"]["ukr"]), "| same text", " ".join(f"{a}:{x['delta_same_text'][l][a][0]:+.2f}" for a in ("A256", "A4096")))
         print("  KL16 growth", {l: round(float(np.exp(v["total"][0])), 2) for l, v in x["lnkl_change"].items()}, "| change of delta", {k: [round(z, 3) for z in v] for k, v in x["change"].items()})
     print(json.dumps({k: r[k] for k in ("L1", "L1_documents", "D1T", "D1T_documents", "L1_same_text", "verdict") if k in r}, indent=1))
 

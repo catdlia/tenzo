@@ -1,0 +1,6 @@
+{
+ "slug": "tenzo-long-cure-smoke", "timeout_s": 14000, "gpu": false, "template": "notebooks/kaggle_cmds.py", "dataset_sources": [], "kernel_sources": [],
+ "config": {"cmds": [
+  "python {SRC}/scripts/long_engine.py --cpu --plan-engine --work /tmp/w --out {OUT}/needle --model qwen3-0.6b --set screen --tokens 2048 --contexts 2 --repeat 2 --langs en,uk --conds f16,q4_0,q5_0,plan-k0,plan-mix"
+ ]}
+}

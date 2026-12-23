@@ -26,7 +26,7 @@ static std::string g_log;
 static void log_cb(enum ggml_log_level, const char *text, void *) { g_log += text; fputs(text, stderr); }
 
 static ggml_type parse_type(const std::string &s) {
-    static const std::map<std::string, ggml_type> m = {{"f16", GGML_TYPE_F16}, {"q8_0", GGML_TYPE_Q8_0}, {"q5_1", GGML_TYPE_Q5_1}, {"q4_0", GGML_TYPE_Q4_0}};
+    static const std::map<std::string, ggml_type> m = {{"f16", GGML_TYPE_F16}, {"q8_0", GGML_TYPE_Q8_0}, {"q5_1", GGML_TYPE_Q5_1}, {"q5_0", GGML_TYPE_Q5_0}, {"q4_0", GGML_TYPE_Q4_0}};
     auto it = m.find(s);
     if (it == m.end()) { fprintf(stderr, "unknown cache type %s\n", s.c_str()); exit(2); }
     return it->second;
