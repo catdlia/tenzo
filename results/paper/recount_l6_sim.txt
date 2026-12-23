@@ -1,0 +1,6 @@
+ntrex eng 16 windows; E minus q5_0: -0.012 [-0.095, +0.070] | schemes E q4_0 q5_0 q8_0
+ntrex ukr 16 windows; E minus q5_0: +0.065 [-0.014, +0.150] | schemes E q4_0 q5_0 q8_0
+ntrex pol 16 windows; E minus q5_0: +0.004 [-0.083, +0.096] | schemes E q4_0 q5_0 q8_0
+flores eng 32 windows; E minus q5_0: -0.014 [-0.070, +0.044] | schemes E q4_0 q5_0 q8_0
+flores ukr 32 windows; E minus q5_0: -0.025 [-0.170, +0.076] | schemes E q4_0 q5_0 q8_0
+flores pol 32 windows; E minus q5_0: +0.011 [-0.048, +0.066] | schemes E q4_0 q5_0 q8_0
