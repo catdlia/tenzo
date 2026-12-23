@@ -15,7 +15,7 @@ p = json.load(open(sys.argv[1]))["*"]
 for n in ("E", "K0"):
     open(f"{sys.argv[2]}_{n}.plan", "w").write("".join(f"{i} {k} {v}\n" for i, (k, v) in enumerate(zip(p[n]["K"], p[n]["V"]))))
 PY
-  for c in "ntrex 16:32" "flores 0:32"; do set -- $c; I=$T/results/2026-12-22_bits/ids; IDS=""
+  for c in "ntrex 16:32" "flores 0:32"; do set -- $c; [ -f $O/${m}_$1.csv ] && continue; I=$T/results/2026-12-22_bits/ids; IDS=""
     for l in eng ukr pol ces; do IDS="$IDS --ids $l=$I/$1_qwen_nobos_$l.ids"; done
     ~/fix/bld/kv_plan_kl --model $m-f16.gguf $IDS --windows $2 --skip 0 --threads 2 --ngl 99 --config q4_0=q4_0 --config q5_0=q5_0 --config E=@$O/${m}_E.plan --config K0=@$O/${m}_K0.plan \
       --out $O/${m}_$1.csv 2> $O/${m}_$1.log; say $m engine-kl $1 exit $?
