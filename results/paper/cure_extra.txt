@@ -1,0 +1,43 @@
+fix e6fbb58
+== ntrex eurollm-1.7b gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
+  eurollm-1.7b     G English plan / own plan / share: ukr +0.076/+0.100/0.76  pol +0.051/+0.106/0.48  ces -0.002/+0.036/-0.06  bul +0.000/+0.092/0.00 | gain in ln KL: eng +0.005, Slavic +0.047
+  gemma-2-2b-it    G English plan / own plan / share: ukr -0.067/+0.020/-3.30  pol +0.009/+0.064/0.14  ces -0.058/-0.016/3.62  bul -0.004/+0.091/-0.04 | gain in ln KL: eng +0.001, Slavic -0.046
+  granite-3.3-2b   G English plan / own plan / share: ukr +0.767/+0.842/0.91  pol +0.684/+0.775/0.88  ces +0.613/+0.631/0.97  bul +0.739/+0.795/0.93 | gain in ln KL: eng +0.910, Slavic +1.058
+  llama-3.2-1b     G English plan / own plan / share: ukr +0.342/+0.450/0.76  pol +0.414/+0.447/0.92  ces +0.391/+0.407/0.96  bul +0.350/+0.476/0.74 | gain in ln KL: eng +0.486, Slavic +0.549
+  qwen3-1.7b       G English plan / own plan / share: ukr +1.302/+1.394/0.93  pol +1.231/+1.340/0.92  ces +1.220/+1.271/0.96  bul +1.380/+1.448/0.95 | gain in ln KL: eng +1.816, Slavic +2.120
+  salamandra-2b    G English plan / own plan / share: ukr +0.154/+0.207/0.74  pol +0.150/+0.160/0.94  ces +0.191/+0.226/0.84  bul +0.173/+0.201/0.86 | gain in ln KL: eng +0.278, Slavic +0.246
+  ln KL English plan minus own: +0.090 t [+0.064, +0.116], 6 models, signs + in 6 | +0.077 +0.105 +0.091 +0.103 +0.116 +0.047
+  ln KL mix without the language minus own: 1 model(s), not judged [np.float64(0.02445391785697315)]
+  ln KL mix without the language minus English plan: 1 model(s), not judged [np.float64(-0.07881360343970367)]
+  models with K0: gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
+  Slavic ln KL K0@5 minus E@5: +0.324 t [+0.068, +0.579], 5 models, signs + in 5 | +0.080 +0.435 +0.196 +0.608 +0.299
+  Slavic ln KL K0@5 minus splitE@5: -0.037 t [-0.251, +0.177], 5 models, signs + in 3 | +0.112 -0.007 +0.007 -0.334 +0.036
+  Slavic ln KL E@5 minus splitE@5: -0.361 t [-0.816, +0.094], 5 models, signs + in 1 | +0.032 -0.442 -0.190 -0.942 -0.262
+  Slavic ln KL K0@5 minus u16: -0.477 t [-1.305, +0.351], 5 models, signs + in 2 | +0.112 -0.648 -0.357 -1.535 +0.044
+  Slavic ln KL E@5 minus u16: -0.801 t [-1.864, +0.263], 5 models, signs + in 1 | +0.032 -1.084 -0.554 -2.143 -0.255
+  English ln KL K0@5 minus E@5: +0.172 t [+0.015, +0.328], 5 models, signs + in 5 | +0.058 +0.041 +0.161 +0.286 +0.314
+  English ln KL K0@5 minus splitE@5: -0.040 t [-0.310, +0.231], 5 models, signs + in 3 | +0.057 -0.003 +0.091 -0.423 +0.081
+  English ln KL E@5 minus splitE@5: -0.211 t [-0.574, +0.151], 5 models, signs + in 0 | -0.001 -0.043 -0.070 -0.709 -0.233
+  English ln KL K0@5 minus u16: -0.531 t [-1.383, +0.321], 5 models, signs + in 2 | +0.057 -0.840 -0.315 -1.576 +0.020
+  English ln KL E@5 minus u16: -0.703 t [-1.599, +0.194], 5 models, signs + in 0 | -0.001 -0.880 -0.476 -1.862 -0.294
+== flores eurollm-1.7b gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
+  eurollm-1.7b     G English plan / own plan / share: ukr +0.044/+0.099/0.45  pol +0.025/+0.018/1.38  ces +0.048/+0.040/1.22  bul +0.019/+0.073/0.27 | gain in ln KL: eng +0.049, Slavic +0.050
+  gemma-2-2b-it    G English plan / own plan / share: ukr -0.024/+0.060/-0.39  pol -0.023/+0.033/-0.71  ces -0.031/+0.052/-0.59  bul -0.036/+0.051/-0.69 | gain in ln KL: eng +0.036, Slavic -0.043
+  granite-3.3-2b   G English plan / own plan / share: ukr +0.803/+0.893/0.90  pol +0.732/+0.801/0.91  ces +0.679/+0.697/0.97  bul +0.743/+0.816/0.91 | gain in ln KL: eng +0.778, Slavic +1.113
+  llama-3.2-1b     G English plan / own plan / share: ukr +0.374/+0.438/0.85  pol +0.435/+0.503/0.87  ces +0.390/+0.422/0.92  bul +0.374/+0.459/0.81 | gain in ln KL: eng +0.547, Slavic +0.605
+  qwen3-1.7b       G English plan / own plan / share: ukr +1.352/+1.424/0.95  pol +1.226/+1.283/0.96  ces +1.194/+1.275/0.94  bul +1.292/+1.388/0.93 | gain in ln KL: eng +1.753, Slavic +2.161
+  salamandra-2b    G English plan / own plan / share: ukr +0.189/+0.205/0.92  pol +0.160/+0.204/0.79  ces +0.178/+0.164/1.09  bul +0.214/+0.247/0.87 | gain in ln KL: eng +0.251, Slavic +0.279
+  ln KL English plan minus own: +0.080 t [+0.040, +0.120], 6 models, signs + in 6 | +0.034 +0.114 +0.094 +0.096 +0.112 +0.030
+  ln KL mix without the language minus own: 1 model(s), not judged [np.float64(0.0056979976802469245)]
+  ln KL mix without the language minus English plan: 1 model(s), not judged [np.float64(-0.09044157876909709)]
+  models with K0: gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
+  Slavic ln KL K0@5 minus E@5: +0.337 t [+0.093, +0.580], 5 models, signs + in 5 | +0.116 +0.443 +0.217 +0.616 +0.291
+  Slavic ln KL K0@5 minus splitE@5: -0.028 t [-0.239, +0.182], 5 models, signs + in 3 | +0.132 -0.004 +0.021 -0.317 +0.027
+  Slavic ln KL E@5 minus splitE@5: -0.365 t [-0.809, +0.080], 5 models, signs + in 1 | +0.016 -0.447 -0.196 -0.932 -0.265
+  Slavic ln KL K0@5 minus u16: -0.485 t [-1.316, +0.346], 5 models, signs + in 2 | +0.132 -0.658 -0.370 -1.542 +0.015
+  Slavic ln KL E@5 minus u16: -0.821 t [-1.882, +0.239], 5 models, signs + in 1 | +0.016 -1.101 -0.587 -2.158 -0.276
+  English ln KL K0@5 minus E@5: +0.202 t [+0.032, +0.373], 5 models, signs + in 5 | +0.042 +0.084 +0.217 +0.358 +0.310
+  English ln KL K0@5 minus splitE@5: -0.012 t [-0.156, +0.131], 5 models, signs + in 3 | +0.015 -0.051 +0.101 -0.192 +0.066
+  English ln KL E@5 minus splitE@5: -0.215 t [-0.467, +0.037], 5 models, signs + in 0 | -0.028 -0.135 -0.116 -0.550 -0.244
+  English ln KL K0@5 minus u16: -0.481 t [-1.221, +0.258], 5 models, signs + in 2 | +0.015 -0.763 -0.342 -1.369 +0.054
+  English ln KL E@5 minus u16: -0.683 t [-1.503, +0.136], 5 models, signs + in 0 | -0.028 -0.847 -0.559 -1.727 -0.256

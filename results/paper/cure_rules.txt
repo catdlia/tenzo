@@ -2,24 +2,30 @@ check G_eurollm-1.7b_ntrex.csv 47 values, largest difference 5e-05
 check G_llama-3.2-1b_ntrex.csv 55 values, largest difference 5e-05
 check G_qwen3-1.7b_ntrex.csv 47 values, largest difference 5e-05
 check G_salamandra-2b_ntrex.csv 47 values, largest difference 5e-05
-fix ef91e57 4 models 4 families: eurollm-1.7b llama-3.2-1b qwen3-1.7b salamandra-2b
-L2 four Slavic  G of the English plan    mean of families +0.464 [+0.099, +1.004]
-L2 four Slavic    minus split            mean of families +0.230 [+0.065, +0.477]
-L2 four Slavic    minus random           mean of families +0.370 [+0.108, +0.803]
+fix ecd5c6d 6 models 6 families: eurollm-1.7b gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
+L2 four Slavic  G of the English plan    mean of families +0.421 [+0.091, +0.826]
+L2 four Slavic    minus split            mean of families +0.194 [+0.056, +0.369]
+L2 four Slavic    minus random           mean of families +0.367 [+0.136, +0.661]
 L3 median of G minus premium: {'ukr': 0.066, 'pol': 0.086, 'ces': 0.026, 'bul': 0.062}
-L4 share of the own plan kept, median over models: {'ukr': 0.762, 'pol': 0.922, 'ces': 0.901, 'bul': 0.799} | beside: mean over languages first 0.841
-beside: gain of the languages minus gain of English +0.059 [-0.004, +0.140] (does the gap close?)
+L4 share of the own plan kept, median over models: {'ukr': 0.762, 'pol': 0.9, 'ces': 0.959, 'bul': 0.799} | beside: mean over languages first 0.841
+beside: gain of the languages minus gain of English +0.052 [-0.003, +0.112] (does the gap close?)
 {'L2': True, 'L3': np.True_, 'L4': False, 'L5': True} 
-eurollm-1.7b: G of the English plan +0.031, surcharge per token +0.062 [-0.016, +0.135] NOT ESTABLISHED: L3 is met almost for free
-eurollm-1.7b (4 languages) minus premium -0.030 [-0.103, +0.057], minus split +0.031 [+0.009, +0.055]; ln KL gap to English 0.09 -> 0.05, change [-0.126, +0.048]
-llama-3.2-1b: G of the English plan +0.374, surcharge per token +0.346 [+0.282, +0.418] 
-llama-3.2-1b (4 languages) minus premium +0.029 [-0.038, +0.086], minus split +0.129 [+0.099, +0.160]; ln KL gap to English 0.51 -> 0.44, change [-0.145, +0.016]
-qwen3-1.7b: G of the English plan +1.283, surcharge per token +0.235 [+0.038, +0.438] 
-qwen3-1.7b (4 languages) minus premium +1.047 [+0.860, +1.236], minus split +0.593 [+0.562, +0.619]; ln KL gap to English 0.40 -> 0.10, change [-0.630, -0.048]
-salamandra-2b: G of the English plan +0.167, surcharge per token +0.075 [-0.018, +0.155] NOT ESTABLISHED: L3 is met almost for free
-salamandra-2b (4 languages) minus premium +0.092 [+0.008, +0.199], minus split +0.167 [+0.135, +0.200]; ln KL gap to English 0.11 -> 0.14, change [-0.094, +0.183]
-without EuroLLM: G of the English plan minus split, four Slavic +0.297; median G minus premium {'ukr': 0.099, 'pol': 0.086, 'ces': 0.04, 'bul': 0.141} share {'ukr': 0.759, 'pol': 0.924, 'ces': 0.959, 'bul': 0.862}
-without Llama-3: G of the English plan minus split, four Slavic +0.264; median G minus premium {'ukr': 0.099, 'pol': 0.086, 'ces': 0.04, 'bul': 0.141} share {'ukr': 0.765, 'pol': 0.919, 'ces': 0.843, 'bul': 0.862}
-without Qwen3: G of the English plan minus split, four Slavic +0.109; median G minus premium {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017} share {'ukr': 0.759, 'pol': 0.924, 'ces': 0.843, 'bul': 0.736}
-without Salamandra: G of the English plan minus split, four Slavic +0.251; median G minus premium {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017} share {'ukr': 0.765, 'pol': 0.919, 'ces': 0.959, 'bul': 0.736}
-beside, added after three models, not a rule: L3 only for models with an established surcharge ['llama-3.2-1b', 'qwen3-1.7b'] {'ukr': 0.558, 'pol': 0.533, 'ces': 0.506, 'bul': 0.555}
+eurollm-1.7b: G of the English plan +0.031, surcharge per token +0.062 [-0.018, +0.131] NOT ESTABLISHED: L3 is met almost for free
+eurollm-1.7b (4 languages) minus premium -0.030 [-0.099, +0.059], minus split +0.031 [+0.009, +0.055]; ln KL gap to English 0.09 -> 0.05, change [-0.127, +0.043]
+gemma-2-2b-it: G of the English plan -0.030, surcharge per token +0.284 [+0.180, +0.380] 
+gemma-2-2b-it (4 languages) minus premium -0.313 [-0.407, -0.213], minus split -0.030 [-0.050, -0.009]; ln KL gap to English 0.41 -> 0.46, change [-0.074, +0.167]
+granite-3.3-2b: G of the English plan +0.701, surcharge per token +0.474 [+0.361, +0.595] 
+granite-3.3-2b (4 languages) minus premium +0.227 [+0.115, +0.332], minus split +0.276 [+0.254, +0.298]; ln KL gap to English 0.71 -> 0.57, change [-0.254, -0.040]
+llama-3.2-1b: G of the English plan +0.374, surcharge per token +0.346 [+0.279, +0.411] 
+llama-3.2-1b (4 languages) minus premium +0.029 [-0.033, +0.090], minus split +0.129 [+0.099, +0.160]; ln KL gap to English 0.51 -> 0.44, change [-0.149, +0.011]
+qwen3-1.7b: G of the English plan +1.283, surcharge per token +0.235 [+0.050, +0.424] 
+qwen3-1.7b (4 languages) minus premium +1.047 [+0.870, +1.231], minus split +0.593 [+0.563, +0.618]; ln KL gap to English 0.40 -> 0.10, change [-0.605, -0.049]
+salamandra-2b: G of the English plan +0.167, surcharge per token +0.075 [-0.013, +0.157] NOT ESTABLISHED: L3 is met almost for free
+salamandra-2b (4 languages) minus premium +0.092 [+0.006, +0.196], minus split +0.167 [+0.135, +0.199]; ln KL gap to English 0.11 -> 0.14, change [-0.102, +0.175]
+without EuroLLM: G of the English plan minus split, four Slavic +0.227; median G minus premium {'ukr': 0.099, 'pol': 0.086, 'ces': 0.04, 'bul': 0.141} share {'ukr': 0.759, 'pol': 0.919, 'ces': 0.96, 'bul': 0.862}
+without Gemma-2: G of the English plan minus split, four Slavic +0.239; median G minus premium {'ukr': 0.099, 'pol': 0.086, 'ces': 0.04, 'bul': 0.141} share {'ukr': 0.765, 'pol': 0.919, 'ces': 0.959, 'bul': 0.862}
+without Granite: G of the English plan minus split, four Slavic +0.178; median G minus premium {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017} share {'ukr': 0.759, 'pol': 0.919, 'ces': 0.959, 'bul': 0.736}
+without Llama-3: G of the English plan minus split, four Slavic +0.207; median G minus premium {'ukr': 0.099, 'pol': 0.086, 'ces': 0.04, 'bul': 0.141} share {'ukr': 0.765, 'pol': 0.882, 'ces': 0.96, 'bul': 0.862}
+without Qwen3: G of the English plan minus split, four Slavic +0.115; median G minus premium {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017} share {'ukr': 0.759, 'pol': 0.882, 'ces': 0.959, 'bul': 0.736}
+without Salamandra: G of the English plan minus split, four Slavic +0.200; median G minus premium {'ukr': 0.034, 'pol': 0.086, 'ces': 0.012, 'bul': -0.017} share {'ukr': 0.765, 'pol': 0.882, 'ces': 0.96, 'bul': 0.736}
+beside, added after three models, not a rule: L3 only for models with an established surcharge ['gemma-2-2b-it', 'granite-3.3-2b', 'llama-3.2-1b', 'qwen3-1.7b'] {'ukr': 0.117, 'pol': 0.091, 'ces': 0.196, 'bul': 0.106}
