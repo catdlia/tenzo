@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Spare path for amendment D-A7 (results/2026-12-22_support/PLAN.md of the branch bits, section 12) on Modal: real llama.cpp weight formats, five models, KL against f16.
 
-The code is that of commit b218050, unchanged but for two flags of the build: a container may start on another processor than the build, so x86-64-v3 stands in place of `native`; the graphics card is
-named (L4 = 89) because the build has no card. Source: git archive of b218050 in ~/tenzo-big-raw/gguf_src.
+The code is that of commit 2bc5b36 (C++ as in b218050; the binary in the volume was built from it), unchanged but for two flags of the build: a container may start on another processor than the build, so x86-64-v3 stands in place of `native`; the graphics card is
+named (L4 = 89) because the build has no card. Source: git archive in ~/tenzo-big-raw/gguf_src.
 
     modal run --detach scripts/gguf_modal.py::build                                CPU: llama.cpp and the tool -> volume, tokenizers of all models checked
     modal run --detach scripts/gguf_modal.py::prepare --model salamandra-2b        CPU: download, f16, six formats -> volume
@@ -94,7 +94,7 @@ def prepare(model: str):
 
 
 @app.function(gpu="L4", cpu=CORES, memory=(16384, 32768), timeout=7200, **KW)
-def kl(model: str, groups: int = 2, langs: str = "", max_windows: int = 0, out: str = "out"):
+def kl(model: str, groups: int = 2, langs: str = "", max_windows: int = 0, out: str = "out", cublas: str = "auto"):
     t0 = time.time()
     assert (V / "gguf" / model / "READY").exists(), "prepare first"
     restore()
@@ -110,7 +110,7 @@ def kl(model: str, groups: int = 2, langs: str = "", max_windows: int = 0, out: 
     threading.Thread(target=saver, daemon=True).start()
     # os.cpu_count() names the processors of the whole host, not the share of this container
     go = f"import os, runpy, sys; os.cpu_count = lambda: {2 * CORES}; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
-    cmd = [sys.executable, "-c", go, f"{R}/scripts/gguf_kl.py", "run", "--work", W, "--model", model, "--out", V / out, "--cuda", "--keep", "--groups", groups, "--max-windows", max_windows, *(["--langs", langs] if langs else [])]
+    cmd = [sys.executable, "-c", go, f"{R}/scripts/gguf_kl.py", "run", "--work", W, "--model", model, "--out", V / out, "--cuda", "--keep", "--groups", groups, "--max-windows", max_windows, "--cublas-compute", cublas, *(["--langs", langs] if langs else [])]
     try:
         subprocess.run(list(map(str, cmd)), check=True)
     finally:
