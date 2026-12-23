@@ -1,13 +1,14 @@
 noise0
 noise tinyllama-1.1b 0
 noise granite-3.3-2b 0
+[ -e /content/gguf.built ] || noise salamandra-2b 0
 ggufpassed 0
 ggufkl salamandra-2b 3
 ggufkl gemma-2-2b-it 3
 ggufkl granite-3.3-2b 3
 ggufkl falcon3-3b 6
 ggufkl phi-4-mini 6
-noise salamandra-2b 0
+[ -e /content/noise/seed0/salamandra-2b/ntrex_ell.csv ] || noise salamandra-2b 0
 noise gemma-2-2b-it 0
 noise falcon3-3b 0
 noise phi-4-mini 0
