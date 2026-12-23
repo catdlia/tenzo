@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-fix-low-2",
+ "timeout_s": 42500,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "script": "kv_alloc_low.py",
+  "work_s": 41500,
+  "lanes": [
+   [
+    "sens --model qwen3-4b --part 8:16 --rows 6"
+   ]
+  ]
+ }
+}

@@ -90,3 +90,15 @@ def test_far_plans_use_no_slavic_language():
     for x in ("ukr", "pol", "ces", "bul"):
         eq[x] = eq["eng"]
     assert p.build_far(eq)["*"] == a["*"]
+
+
+def test_low_plan_is_not_larger_than_the_recipe():
+    import kv_alloc_low as low
+
+    t = np.ones((8, 3)) * [0.02, 0.01, 0.001]
+    t[0] = [1.0, 0.9, 0.0]
+    plan, promise = low.choose(t)                 # everything is in the keys of layer 0 and only q8_0 repairs them: the recipe itself
+    assert plan == dict(K=["q8_0", "q4_0", "q4_0", "q4_0"], V=["q4_0"] * 4) and abs(promise) < 1e-12
+    t[0] = [1.0, 0.1, 0.09]                       # q5_0 is nearly as good: three more elements for the same bytes
+    plan, promise = low.choose(t)
+    assert sorted(plan["K"] + plan["V"]) == ["q4_0"] * 4 + ["q5_0"] * 4 and plan["K"][0] == "q5_0" and promise > 0
