@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-gguftiny",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build",
+   "vocab",
+   "run --model tinyllama-1.1b"
+  ]
+ }
+}
