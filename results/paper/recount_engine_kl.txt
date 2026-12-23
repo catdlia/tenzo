@@ -1,0 +1,5 @@
+== qwen3-1.7b_ntrex.csv ref=f16 kv_mib=84 n_ctx=768 n_vocab=151936 q4_0 kv_mib=23.62 q5_0 kv_mib=28.88 E kv_mib=28.88 K0 kv_mib=24
+  eng 16 windows q4_0 0.1724 q5_0 0.0345 E 0.0082 K0 0.0664 | ln E/q5_0 -1.44 [-1.76, -1.11], better in 16 of 16; ln K0/q4_0 -0.95 [-1.16, -0.75], better in 16 of 16
+  ukr 16 windows q4_0 0.2533 q5_0 0.0364 E 0.0070 K0 0.0754 | ln E/q5_0 -1.65 [-1.76, -1.53], better in 16 of 16; ln K0/q4_0 -1.21 [-1.29, -1.15], better in 16 of 16
+  pol 16 windows q4_0 0.3314 q5_0 0.0387 E 0.0085 K0 0.1026 | ln E/q5_0 -1.51 [-1.64, -1.41], better in 16 of 16; ln K0/q4_0 -1.17 [-1.30, -1.05], better in 16 of 16
+  ces 16 windows q4_0 0.2755 q5_0 0.0346 E 0.0085 K0 0.0912 | ln E/q5_0 -1.41 [-1.49, -1.34], better in 16 of 16; ln K0/q4_0 -1.11 [-1.17, -1.03], better in 16 of 16
