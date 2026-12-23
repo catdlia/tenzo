@@ -144,7 +144,9 @@ def main():
             for (m, x), i in info.items() if m not in SMALL]
     A.write_csv(OUT / "delta.csv", ["model", "lang", "delta", "lo", "hi", "outside_grid", "delta_aligned_positions", "delta_equal_logit_noise", "delta_same_text", "kl16_eng", "kl16_lang", "ln_tokens_per_char_vs_eng", "ln_nll_per_char_vs_eng"], rows)
     six = [m for m in SIX if m in full]
-    V = dict(models=six)
+    miss = {m: "немає" if m not in D else f"неповна: {sorted(D[m])}" for m in (*SIX, *SMALL) if m not in full}
+    print("ЧОГО НЕМАЄ АБО НЕПОВНЕ:", miss or "нічого")
+    V = dict(models=six, missing_or_incomplete=miss)
     if len(six) >= 3:
         V["V1_slope"], V["V1_slope_noise_removed"] = slope_rule(D, nll, tok, six, True), slope_rule(N, nll, tok, six)
         V["V1_nll_spread"] = {m: float(np.std([nll[m][x] for x in L])) for m in six}
@@ -210,10 +212,11 @@ def selftest(reps=60):
     draws = 401
     sd = float((sys.argv[2:] or ["0.12"])[0])
     for shrink in (1.0, 0.5):                              # large models know the languages twice better: half of the spread of ln NLL
-        for tag, b, bt, lang, lev, g in (("nothing, level 0", 0, 0, 0, 0.0, 0), ("tokens change", 0, 0, 0, 0.2, -0.3), ("nothing, level 0.2", 0, 0, 0, 0.2, 0), ("language only", 0, 0, 1, 0.2, 0), ("tokens only", 0, -0.3, 0, 0.2, 0), ("slope 0.35", 0.35, -0.3, 0, 0.2, 0), ("slope 0.69", 0.69, -0.4, 0, 0.2, 0)):
+        for tag, b, bt, lang, lev, g in (("nothing, level 0", 0, 0, 0, 0.0, 0), ("tokens change", 0, 0, 0, 0.2, -0.3), ("languages change", 0, 0, 2, 0.2, 0), ("nothing, level 0.2", 0, 0, 0, 0.2, 0), ("language only", 0, 0, 1, 0.2, 0), ("tokens only", 0, -0.3, 0, 0.2, 0), ("slope 0.35", 0.35, -0.3, 0, 0.2, 0), ("slope 0.69", 0.69, -0.4, 0, 0.2, 0)):
             out = []
             for _ in range(reps):
                 D, nll, tok = {}, {}, {}
+                moved = dict(zip(L, rng.normal(0, 0.1, 7)))          # lang 2: the change with size has a part common to the language in every pair
                 for m in (*SIX, *small_names):
                     src = donor.get(m, m)
                     s = shrink if m in SIX else 1.0
@@ -221,7 +224,7 @@ def selftest(reps=60):
                     tok[m] = tok0[src]
                     base = lev + rng.normal(0, sd)
                     k = np.mean(list(nll[m].values())); t = np.mean(list(tok[m].values()))
-                    D[m] = {x: base + b * (nll[m][x] - k) + (bt + g * (m in SIX)) * (tok[m][x] - t) + lang * bias[x] + rng.normal(0, 0.09) + np.r_[0, rng.normal(0, 0.03, draws - 1)] for x in L}
+                    D[m] = {x: base + b * (nll[m][x] - k) + (bt + g * (m in SIX)) * (tok[m][x] - t) + (lang == 1) * bias[x] + (lang == 2 and m in SIX) * moved[x] + rng.normal(0, 0.09) + np.r_[0, rng.normal(0, 0.03, draws - 1)] for x in L}
                 r = quick(D, nll, tok)
                 lv = level_rule(D, SIX)["verdict"]
                 cm = compare(D, nll, tok, PAIRS)
