@@ -108,6 +108,7 @@ def build_engine(paths):
         best = [types[j] for j in alloc.allocate(t, list(ENGINE.values()), ENGINE_BUDGET, unit=0.5)]
         out["E" if lang == "eng" else f"X_{lang}"] = dict(K=best[:layers], V=best[layers:])
     out.update({x: dict(K=[x] * layers, V=[x] * layers) for x in types})
+    out["K0"] = dict(K=["q8_0"] + ["q4_0"] * (layers - 1), V=["q4_0"] * layers)      # the simple recipe
     return out
 
 

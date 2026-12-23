@@ -81,6 +81,7 @@ MODELS = {
     # architecture checks only (gate G7), never in a result
     "gemma-2-2b": ("unsloth/gemma-2-2b", "25319945f7fd83b8b903e12081777b7eef2ba993", "gemma2", "check", 0),
     "gemma-3-1b-pt": ("unsloth/gemma-3-1b-pt", "34a98bf3eaecc08c699516f625eb5e56e4c5d99d", "gemma3", "check", 0),
+    "qwen3-4b": ("Qwen/Qwen3-4B", "1cfa9a7208912126459214e8b04321603b3df60c", "qwen_nobos", "check", 0),     # the instruction model of scripts/long_engine.py
     "qwen3-0.6b": ("Qwen/Qwen3-0.6B-Base", "da87bfb608c14b7cf20ba1ce41287e8de496c0cd", "qwen_nobos", "check", 0),
 }
 NORM_ROPE = ("llama", "smollm3", "granite", "mistral")  # architectures whose llama.cpp cache has the permuted channel order (LlamaModel converter)

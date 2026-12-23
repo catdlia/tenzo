@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--rows", type=int, default=16)
     ap.add_argument("--sens-langs", default=LANGS, help="languages with a plan of their own; L6 needs only eng")
+    ap.add_argument("--test-langs", default=LANGS)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -36,7 +37,7 @@ def main():
     plans = P.build_engine({x: d / f"engine_sens_ntrex_{x}.csv" for x in a.sens_langs.split(",")})
     (d / "engine_plans.json").write_text(json.dumps({"*": plans}) + "\n")
     for corpus, windows in (("ntrex", "16:32"), ("flores", "0:32")):
-        measure("plans", "--plans", str(d / "engine_plans.json"), "--tag", "engine_test", "--corpus", corpus, "--windows", windows, "--langs", LANGS)
+        measure("plans", "--plans", str(d / "engine_plans.json"), "--tag", "engine_test", "--corpus", corpus, "--windows", windows, "--langs", a.test_langs)
 
 
 if __name__ == "__main__":

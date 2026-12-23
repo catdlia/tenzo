@@ -14,6 +14,14 @@ for m in qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do   # first sta
   say $m first start
   $P tenzo/scripts/kv_alloc_run.py --model $m --first --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m first exit $?
 done
+for m in qwen3-0.6b qwen3-4b; do                                       # F-T13: is the damage in the keys of layer 0 a trait of the family; plan of llama.cpp types for `long`
+  [ -f $O/$m/engine.done ] && continue
+  R=12; [ $m = qwen3-4b ] && R=6
+  say $m engine start
+  $P tenzo/scripts/kv_alloc_engine.py --model $m --sens-langs eng --test-langs eng,ukr,pol,ces --rows $R --out $O >> logs/$m.txt 2>&1 \
+    && $P tenzo/scripts/kv_alloc_measure.py sens --model $m --tag sens16 --levels 16 --langs eng,ukr --rows $R --out $O >> logs/$m.txt 2>&1 && touch $O/$m/engine.done
+  say $m engine exit $?
+done
 for mode in stop fallback; do for m in llama-3.2-1b qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do
   grep -q '"done": true' $O/$m/status.json 2>/dev/null && continue
   say $m $mode start
