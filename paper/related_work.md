@@ -223,3 +223,7 @@ Not verified: the other appendices of the six works; PM-KVQ (Liu et al., 2026), 
 | Estimating Silenced Tokens, 2611.29536 (Nov 2026) | word search | quantized output layer silences mostly non-Latin tokens | the cache; Slavic pairs | a mechanism for weights only; our weight test leaves the output head untouched |
 
 Not opened: "Equal Tokens, Unequal Losses" (OpenReview).
+
+## Quick check of 2026-12-23: adapted model against its base under quantization
+
+Two more web searches. No work found that compares several adapted models with their bases under quantization by language; the nearest stay Marie & Fujita (2508.20893) and 2610.18343, one adapted model each, both for weights. A search cannot prove absence. A workshop paper on biomedical encoders reports that specialised checkpoints are more robust to quantization noise (seen only in a search summary, not opened).
