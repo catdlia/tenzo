@@ -66,14 +66,18 @@ noise() { # noise MODEL SEED
   at $CR tenzo_critic || return 9
   python $NM --model $1 --modes inj --seed $2 --out /content/noise/seed$2; local r=$?; clean
   echo "NOISE $1 seed $2 rc=$r files $(ls /content/noise/seed$2/$1/ntrex_*.csv | wc -l)"; return $r; }
-GK=b21805024da99af2e4f41389568c394333682cd0      # claude/2026-12-22-bits, orders core_5, core_6, core_11, core_12 (real llama.cpp formats)
-ggufrun() { # MODEL [GROUPS]: one model within what is left of the 6 h ceiling (order core_13; the T4)
+GK=2bc5b369bcf0924d9755187c92a24226fa3ed170      # claude/2026-12-22-bits, orders core_5, 6, 11, 12, 16 (real llama.cpp formats; since b218050 only gguf_kl.py changed)
+ggufrun() { # MODEL GROUPS [f32]: one model within what is left of the 6 h ceiling (orders core_13, core_15, core_16; the T4)
   at $GK tenzo_gguf || return 9
-  local t=$SECONDS left=$((21600 - $(cat /content/gguf.used 2>/dev/null || echo 0)))
+  local t=$SECONDS left=$((21600 - $(cat /content/gguf.used 2>/dev/null || echo 0))) o=/content/gguf_kl2 r g
+  [ "$3" = f32 ] && o=/content/gguf_f32
   [ $left -gt 300 ] || { echo "GGUF6H ceiling reached, $1 not run"; return 7; }
-  PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out /content/gguf_kl2 --cuda --groups ${2:-2}; local r=$?
-  echo $((21600 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"
-  python -c "import json,sys; g=json.load(open('/content/gguf_kl2/$1.cuda/meta.json'))['gates']; print('GGUFGATE', 'PASS' if g['pass'] is True else 'FAIL', '$1', g); sys.exit(g['pass'] is not True)" || { rm -f /content/gguf.ok; return 1; }      # order core_12: a failed gate stops the rest
+  PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out $o --cuda --groups ${2:-2} --keep --cublas-compute ${3:-auto}; r=$?
+  echo $((21600 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 ${3:-auto} rc=$r used $(cat /content/gguf.used) s"
+  python -c "import json,sys; m=json.load(open('$o/$1.cuda/meta.json')); g=m['gates']; print('GGUFGATE', 'PASS' if g['pass'] is True else 'FAIL', '$1', m['cublas_compute'], g); sys.exit(0 if g['pass'] is True else 1 if g['finite'] else 3)"; g=$?
+  if [ $g -eq 3 ] && [ "$3" != f32 ]; then echo "GGUFNAN $1: once more with f32 arithmetic, own directory (order core_16)"; ggufrun $1 $2 f32; return $?; fi
+  rm -rf /content/wg/$1
+  [ $g -eq 0 ] || { rm -f /content/gguf.ok; return 1; }      # order core_12: any other failed gate stops the rest
   return $r; }
 ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
   at $GK tenzo_gguf || return 9
@@ -91,7 +95,7 @@ print("GGUFPILOT", "PASS" if ok else "FAIL", "gates", m["gates"]["pass"], "secon
 P
 }
 ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }
-  while [ ! -e /content/gguf.built ] && pgrep -f "cpu_builds.sh|gguf_build.sh" >/dev/null; do sleep 5; done; ggufrun $1 $2; }
+  while [ ! -e /content/gguf.built ] && pgrep -f "cpu_builds.sh|gguf_build.sh" >/dev/null; do sleep 5; done; ggufrun $1 $2 $3; }
 ggufpassed() { echo $1 > /content/gguf.used; touch /content/gguf.ok; }      # the pilot passed on n2 (23 Dec 04:23, L4, db7e0ad); $1 = seconds of the 4 h ceiling already used
 nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every failure, finished pairs are skipped; only the batching changes
   at $B tenzo || return 9
@@ -127,9 +131,11 @@ P
 cureresume() { pkill -CONT -f 'build_plan|plan-engine|llama.cpp_plan'; echo "cure build resumed"; }      # it was paused so that D-A7 has both cores
 prep() { # prep MODEL...: makes the GGUF files of the next D-A7 models on the CPU beside the GPU work, by the order's own functions and paths
   setsid nohup bash /content/queues/prep.sh "$@" > /content/prep.log 2>&1 & sleep 1; echo "prep started: $*"; }
+prep2() { # prep2 MODEL...: the same after the running prep has ended
+  setsid nohup bash /content/queues/prep2.sh "$@" > /content/prep2.log 2>&1 & sleep 1; echo "prep2 started: $*"; }
 until_ready() { # until_ready MODEL COMMAND...: other work on the card until the files of MODEL are ready, then the card is given back
   local m=$1; shift
-  busy() { [ ! -e /content/wg/$m/ready ] && [ -e /content/gguf.ok ] && pgrep -f queues/prep.sh >/dev/null; }
+  busy() { [ ! -e /content/wg/$m/ready ] && [ -e /content/gguf.ok ] && pgrep -f queues/prep >/dev/null; }
   busy || { echo "until_ready: no need to wait for $m"; return 0; }
   setsid bash -c '. /content/queues/lib.sh; "$@"' _ "$@" & local p=$!
   while kill -0 $p 2>/dev/null && busy; do sleep 3; done

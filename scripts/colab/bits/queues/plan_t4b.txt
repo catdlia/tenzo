@@ -16,8 +16,15 @@ until_ready falcon3-3b wqsib mamaylm-4b
 ggufkl falcon3-3b 6
 until_ready phi-4-mini wqsib mamaylm-4b
 ggufkl phi-4-mini 6
-cureresume
 wqsib mamaylm-4b
+until_ready falcon3-3b wqsib  mamaylm-4b
+ggufkl  falcon3-3b 6
+prep2 granite-3.3-2b
+until_ready phi-4-mini wqsib  mamaylm-4b
+ggufkl  phi-4-mini 6
+until_ready granite-3.3-2b wqsib  mamaylm-4b
+ggufkl granite-3.3-2b 3 f32
+wqsib  mamaylm-4b
 wqsib bggpt-4b
 [ -e /content/noise/seed0/salamandra-2b/ntrex_ell.csv ] || noise salamandra-2b 0
 noise gemma-2-2b-it 0
@@ -45,8 +52,3 @@ needlemain qwen2.5-7b q5_1
 needlemain gemma-3-4b q5_1
 wmt phi-4-mini
 wmt falcon3-3b
-cure f16
-cure q4_0
-cure q5_0
-cure plan-k0
-cure plan-k18
