@@ -1,4 +1,4 @@
-big c963172
+big 81c339d
 Falcon3  per token +0.439 [+0.319, +0.542] same text +1.204 | deu +0.42/+0.81 ces +0.54/+1.07 pol +0.40/+1.04 bul +0.48/+1.54 ukr +0.56/+1.62 tur +0.45/+1.00 ell +0.23/+1.36 | forecast error 0.090, constant 0.186: 0.253, dearest ukr guessed bul
 OLMo2    per token +0.290 [+0.198, +0.380] same text +0.916 | deu +0.18/+0.47 ces +0.41/+0.92 pol +0.40/+0.92 bul +0.29/+0.98 ukr +0.34/+1.13 tur +0.38/+0.85 ell +0.02/+1.13 | forecast error 0.104, constant 0.186: 0.153, dearest ces guessed ces
 Nemo     per token +0.177 [+0.031, +0.319] same text +0.546 | deu -0.11/+0.06 ces +0.33/+0.63 pol +0.23/+0.63 bul +0.29/+0.72 ukr +0.01/+0.47 tur +0.32/+0.59 ell +0.16/+0.73 | forecast error 0.069, constant 0.186: 0.133, dearest ces guessed ces
@@ -15,3 +15,4 @@ mamaylm-12b against gemma-3-12b-it: ukr surcharge -0.009 -> -0.177; KL at 16 lev
 pllum-12b against nemo-12b: pol surcharge +0.234 -> -0.960; KL at 16 levels after / before {'eng': 3.85, 'deu': 5.33, 'ces': 3.68, 'pol': 0.94, 'bul': 3.94, 'ukr': 2.63, 'tur': 4.5, 'ell': 7.88}
 27B (not in V1-V4) per token -0.234 [-0.417, -0.066] same text +0.028 | deu -0.17/-0.04 ces -0.21/+0.04 pol -0.26/+0.05 bul -0.25/+0.04 ukr -0.24/+0.03 tur -0.20/-0.03 ell -0.31/+0.11 | forecast error 0.358, constant 0.186: 0.420, dearest deu guessed ces
 Gemma-3 by size, same text, mean of seven, interval over windows: {'4B': '+0.373 [+0.310, +0.434]', '12B': '+0.185 [+0.040, +0.329]', '27B': '+0.028 [-0.164, +0.255]'} | KL per token of English at 16 levels {'4B': 0.008, '12B': 0.0092, '27B': 0.0256} mean of seven {'4B': 0.0081, '12B': 0.0073, '27B': 0.016}
+27B without window 16 in all languages, after the data: per token -0.121 [-0.200, -0.048] same text +0.176 [+0.066, +0.280]

@@ -6,13 +6,13 @@ from recount_bits import git, crossing
 import recount_d6 as R
 R.NB = 2000; REF = sys.argv[1] if len(sys.argv) > 1 else "origin/claude/2026-12-23-big"; D = "results/2026-12-23_big"; L = ("deu", "ces", "pol", "bul", "ukr", "tur", "ell"); LV = (8, 11, 16, 23, 32, 64); rng = np.random.default_rng(0); T5 = {4: 3.182, 6: 2.571}
 C = {l: float(np.sum(v)) for l, v in json.loads(git("show", "origin/claude/2026-12-22-bits:results/2026-12-22_support/ids_meta.json"))["chars"]["ntrex"].items()}
-def model(d):
+def model(d, drop=None):
     W = {}; B = {}
     for r in csv.DictReader(io.StringIO(git("show", f"{REF}:{D}/{d}/windows.csv"))):
         if r["corpus"] == "ntrex" and r["variant"] == "a" and not r["partner"] and r["scheme"][0] == "u": W.setdefault((r["lang"], r["scheme"]), {})[int(r["window"])] = (float(r["n"]), float(r["kl"]))
     for r in csv.DictReader(io.StringIO(git("show", f"{REF}:{D}/{d}/tokens_summary.csv"))):
         if r["corpus"] == "ntrex" and r["scheme"] == "u16": B[r["lang"]] = (float(r["nll_fp"]), float(r["n"]))
-    A = {k: np.array([v[i] for i in range(32)]) for k, v in W.items()}; lv = [x for x in LV if ("eng", f"u{x}") in A]; ix = np.vstack([np.arange(32), rng.integers(0, 32, (2000, 32))]); o = {}
+    A = {k: np.array([v[i] for i in range(32)]) for k, v in W.items()}; lv = [x for x in LV if ("eng", f"u{x}") in A]; keep = np.array([i for i in range(32) if i != drop]); ix = np.vstack([keep, keep[rng.integers(0, len(keep), (2000, len(keep)))]]); o = {}
     for text in (0, 1):
         f = lambda l, x: np.log(A[l, f"u{x}"][ix, 1].sum(1) / (1 if text else A[l, f"u{x}"][ix, 0].sum(1))); e = f("eng", 16)
         o[text] = np.array([crossing(np.log2(lv), np.stack([f(l, x) for x in lv], 1), e)[0] - 4 for l in L])   # 7 x (1 + repeats)
@@ -31,3 +31,4 @@ for a, b, l in (("gemma-3-12b-it", "mamaylm-12b", "ukr"), ("nemo-12b", "pllum-12
 m = model("data/gemma-3-27b-pt.legacy32"); d, e = m[0][:, 0], .552 * m["P"]; b = np.nanpercentile(m[0].mean(0), [2.5, 97.5])   # V5, one model, description only
 print(f"27B (not in V1-V4) per token {d.mean():+.3f} [{b[0]:+.3f}, {b[1]:+.3f}] same text {m[1][:, 0].mean():+.3f} |", " ".join(f"{l} {x:+.2f}/{y:+.2f}" for l, x, y in zip(L, d, m[1][:, 0])), f"| forecast error {abs(e - d).mean():.3f}, constant 0.186: {abs(d - .186).mean():.3f}, dearest {L[d.argmax()]} guessed {L[e.argmax()]}")
 print("Gemma-3 by size, same text, mean of seven, interval over windows:", {k: "{:+.3f} [{:+.3f}, {:+.3f}]".format(z[1][:, 0].mean(), *np.nanpercentile(z[1].mean(0), [2.5, 97.5])) for k, z in (("4B", S["Gemma3"]), ("12B", M["Gemma3"]), ("27B", m))}, "| KL per token of English at 16 levels", {k: round(float(z["KL"]["eng"]), 4) for k, z in (("4B", S["Gemma3"]), ("12B", M["Gemma3"]), ("27B", m))}, "mean of seven", {k: round(float(np.mean([z["KL"][l] for l in L])), 4) for k, z in (("4B", S["Gemma3"]), ("12B", M["Gemma3"]), ("27B", m))})
+z = model("data/gemma-3-27b-pt.legacy32", 16); print("27B without window 16 in all languages, after the data:", *(f"{n} {z[t][:, 0].mean():+.3f} [{np.nanpercentile(z[t].mean(0), 2.5):+.3f}, {np.nanpercentile(z[t].mean(0), 97.5):+.3f}]" for t, n in ((0, "per token"), (1, "same text"))))
