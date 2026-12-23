@@ -1,0 +1,20 @@
+seen EuroLLM     eurollm-1.7b                               worst CS best DE difference +0.017
+new  Falcon3     falcon3-3b-base                            worst UK best DE difference -0.228
+new  Gemma-2     gemma-2-2b-it                              worst CS best DE difference +0.145
+new  Gemma-2     gemma-2-9b-it                              worst CS best DE difference +0.131
+seen Gemma-3     gemma-3-12b-pt                             worst CS best DE difference -0.019
+seen Gemma-3     gemma-3-4b-it                              worst CS best DE difference +0.231
+seen Gemma-3     gemma-3-4b-pt                              worst CS best DE difference +0.031
+new  Granite     granite-3.3-2b-base                        worst UK best DE difference +0.432
+seen Llama-3     llama-3.1-8b                               worst CS best DE difference +0.149
+seen Llama-3     llama-3.2-1b                               worst BG best DE difference +0.051
+seen Llama-3     llama-3.2-3b                               worst CS best DE difference +0.164
+new  Mistral     mistral-7b-v0.1                            worst EL best DE difference +0.100
+seen OLMo-2      olmo-2-0425-1b                             worst CS best DE difference +0.107
+new  Phi         phi-4-mini-instruct                        worst CS best DE difference +0.280
+seen Qwen3       qwen3-1.7b-base                            worst CS best DE difference +0.066
+seen Qwen3       qwen3-14b-base                             worst CS best DE difference +0.041
+new  Salamandra  salamandra-2b                              worst TR best DE difference +0.238
+seen SmolLM3     smollm3-3b-base                            worst CS best DE difference +0.772
+new  TinyLlama   tinyllama-1.1b-intermediate-step-1431k-3t  worst EL best DE difference +0.119
+median over 8 new models +0.138; threshold 0.25: NOT met

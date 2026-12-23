@@ -30,7 +30,7 @@
 | Curve (8) | log KL against log2 L, linear between neighbouring levels, only the common levels listed above |
 | Crossing (21) | the last crossing from above. Outside the measured range the end segment is continued and the cell is flagged; the surcharge is clipped to [-1, 2] |
 | Surcharge | bits of the language minus 4. Same text: the English target is multiplied by the ratio of scored tokens, English to the language |
-| Rotations used | surcharge tables, D1, D2, D6 and both figures: rotation 0 only. Pool of B1 (Ukrainian +0.120 [-0.04, +0.31], nine models, undetermined): English and Ukrainian are means over three sign vectors, seeds 0, 1, 2, in six models; Gemma-3-12B, Qwen3-14B and Llama-3.1-8B and the other languages as far as measured use rotation 0 |
+| Rotations used | surcharge tables, D1, D2, D6 and both figures: rotation 0 only. Pool of B1 (Ukrainian +0.136 [-0.01, +0.30], twelve models, undetermined): English and Ukrainian are means over three sign vectors, seeds 0, 1, 2, in six models; the five models of the big branch (Gemma-3-12B, Qwen3-14B, the Gemma-2-9B trio) and Llama-3.1-8B and the other languages as far as measured use rotation 0 |
 | Intervals | 10,000 bootstrap draws: families, then windows (the same windows for all models and languages) for means; 2,000 draws for regressions. **Exception: the whiskers of Figure 1 resample families only** |
 | **Other quantities** | |
 | Error of K, V (26) | squared norm of the error over squared norm of the row's own K (or V), summed over heads and channels for one token; plain mean over layers; start token excluded. The reference is the row's own K, already changed by lower layers, so this is the rounding error added at each layer, not the drift from the unquantized cache |
@@ -62,5 +62,5 @@
 | 23.12, 03:18 | правило 8 сторінок Б1-Б4 | прийнято о 13:57, до чисел D-A7; Л4 вже було не виконано | одна з двох гілок Б3 на той час уже закрита |
 | 23.12 | Л4 «зберігає 80 %» не казало, як зводити мови | суворе читання записано після першої моделі | м'якше читання дало б «виконано» (0.84), суворе «не виконано» |
 | 23.12, 13:42 | прогноз C8 до вимірів | для Granite зроблено після виміру, до відкриття файлів | справді наперед лише Gemma-2 |
-| 23.12, 13:45 | гейт між картами 0.03 біта (моделі 10-14 млрд) | вийшло 0.032, міряли далі | різниці менші за 0.03 біта між картами не тлумачити |
+| 23.12, 13:45 | гейт між картами 0.03 біта (моделі 10-14 млрд) | вийшло 0.032, міряли далі; пізніше на 9B між картами знайдено до 0.11 | числа з різних карт в одному порівнянні не ставити |
 | 22.12 | прогноз доплати з NLL | не справдився на шести моделях | подати як невдачу |

@@ -1,0 +1,11 @@
+big b9429ff
+== ntrex
+  UK cheaper in MamayLM +0.542 [+0.409, +0.687] | BG cheaper in BgGPT +0.450 [+0.299, +0.578] | mean +0.496 [+0.442, +0.548] | rule: REPEATED
+  other languages, BgGPT minus MamayLM {'deu': 0.049, 'ces': 0.062, 'pol': 0.04, 'tur': -0.545, 'ell': -0.06}
+  mamaylm-9b against the base, ukr: surcharge falls by +0.210 [+0.089, +0.340]; KL at 16 levels after / before {'eng': 1.17, 'deu': 1.37, 'ces': 1.52, 'pol': 1.45, 'bul': 1.57, 'ukr': 0.84, 'tur': 1.81, 'ell': 2.36}
+  bggpt-9b against the base, bul: surcharge falls by +0.244 [+0.153, +0.353]; KL at 16 levels after / before {'eng': 1.02, 'deu': 1.32, 'ces': 1.49, 'pol': 1.57, 'bul': 0.73, 'ukr': 1.63, 'tur': 1.58, 'ell': 2.05}
+== wmt24pp
+  UK cheaper in MamayLM +0.393 [+0.349, +0.443] | BG cheaper in BgGPT +0.586 [+0.465, +0.692] | mean +0.490 [+0.430, +0.542] | rule: REPEATED
+  other languages, BgGPT minus MamayLM {'deu': -0.045, 'ces': -0.102, 'pol': -0.053, 'tur': -0.06, 'ell': -0.138}
+  mamaylm-9b against the base, ukr: surcharge falls by +0.167 [+0.012, +0.564]; KL at 16 levels after / before {'eng': 0.94, 'deu': 1.21, 'ces': 1.49, 'pol': 1.42, 'bul': 1.53, 'ukr': 0.82, 'tur': 1.64, 'ell': 1.82}
+  bggpt-9b against the base, bul: surcharge falls by +0.165 [+0.068, +0.252]; KL at 16 levels after / before {'eng': 0.91, 'deu': 1.08, 'ces': 1.32, 'pol': 1.32, 'bul': 0.72, 'ukr': 1.49, 'tur': 1.44, 'ell': 1.42}
