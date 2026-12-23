@@ -1,23 +1,15 @@
 nvidia-smi --query-gpu=name --format=csv,noheader | grep -qE 'L4|T4' || compat
-trio mistral-7b
-ggufpilot
+noise0
+noise tinyllama-1.1b 0
+ggufpassed 2300
 ggufkl salamandra-2b
 ggufkl gemma-2-2b-it
 ggufkl granite-3.3-2b
 ggufkl falcon3-3b
 ggufkl phi-4-mini
 nine2 mamaylm-9b
-ggufpilot core_11
-ggufkl  salamandra-2b
-ggufkl  gemma-2-2b-it
-ggufkl  granite-3.3-2b
-ggufkl  falcon3-3b
-ggufkl  phi-4-mini
-nine2  mamaylm-9b
 nine2 bggpt-9b
 nine2 gemma-2-9b-it
-noise0
-noise tinyllama-1.1b 0
 noise granite-3.3-2b 0
 noise salamandra-2b 0
 noise gemma-2-2b-it 0
@@ -51,7 +43,6 @@ needlemain gemma-3-4b q4_0.norot
 needlemain llama-3.1-8b q5_1
 needlemain qwen2.5-7b q5_1
 needlemain gemma-3-4b q5_1
-needlemain llama-3.1-8b f16,q4_0 --langs en --tokens 4608 --repeat 0
 ntrex granite-3.3-8b
 ntrex qwen3-8b
 ntrex eurollm-9b-it

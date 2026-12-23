@@ -34,13 +34,13 @@ L=88c9b45c0d353205845a15599ff0f3b6478836f9      # claude/2026-12-22-long, order 
 LM=5c03e84b7038387dd19878b804f37b371b0f10f5      # long_5, the main part
 needle() { # needle MODEL: screening; waits for the background build (needle_build.sh)
   while pgrep -f 'long_engine.py.*--stage build' >/dev/null; do sleep 20; done
-  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
+  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 10; done
   at $L tenzo_long || return 9
   python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set screen --conds f16; local r=$?
   echo "rc=$r needle $1" > /content/bits_markers/needle-$1.done; return $r; }
 longctx() { at $L tenzo_long || return 9; python scripts/long_measure.py --model $1 --ntrex /content/ntrex --out /content/long; local r=$?; clean; return $r; }   # L4 or A100 only (TF32)
 needlemain() { # needlemain MODEL COND [extra args]: one condition per plan line, so other orders can go between them
-  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f needle_gguf.sh >/dev/null; do sleep 10; done
+  while [ ! -e /content/w/gguf/$1-q8_0.gguf ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 10; done
   at $LM tenzo_longm || return 9
   python scripts/long_engine.py --work /content/w --out /content/needle --model $1 --set main --conds $2 "${@:3}"; }
 CR=4246d27fd4cc0f581db04315d8e36634e3dbd138      # claude/2026-12-22-critic, order critic_1 (allowed by the coordinator, 23 Dec 00:55)
@@ -74,7 +74,7 @@ ggufrun() { # MODEL: one model within what is left of the 4 h ceiling
   echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"; return $r; }
 ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
   at $GK tenzo_gguf || return 9
-  while pgrep -f queues/gguf_build.sh >/dev/null; do sleep 5; done
+  while [ ! -e /content/gguf.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done
   local t=$SECONDS
   PYTHONPATH=$PWD/scripts:$PWD/python python scripts/gguf_kl.py build --work /content/wg --cuda || return 1
   echo $(($(cat /content/gguf.used 2>/dev/null || echo 0) + SECONDS - t)) > /content/gguf.used
@@ -87,7 +87,9 @@ ok = m["gates"]["pass"] is True and need <= 14400
 print("GGUFPILOT", "PASS" if ok else "FAIL", "gates", m["gates"]["pass"], "seconds", s, "forecast", round(need)); raise SystemExit(not ok)
 P
 }
-ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }; ggufrun $1; }
+ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }
+  while [ ! -e /content/gguf.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done; ggufrun $1; }
+ggufpassed() { echo $1 > /content/gguf.used; touch /content/gguf.ok; }      # the pilot passed on n2 (23 Dec 04:23, L4, same commit); $1 = seconds of the 4 h ceiling already used
 nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every failure, finished pairs are skipped; only the batching changes
   at $B tenzo || return 9
   local r=1 c
@@ -99,7 +101,7 @@ nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
 wqsib() { OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # order core_9, own directory
 LC=2d6f307d7ab0ec7c6058f7218e46e544ee679c92      # claude/2026-12-22-long, order long_7 (engine with per-layer cache types)
 cure() { # cure CONDITION: Qwen3-4B, in the order of the letter; q4_0 before any plan-*
-  while pgrep -f queues/cure_build.sh >/dev/null; do sleep 5; done
+  while [ ! -e /content/cure.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done
   at $LC tenzo_cure || return 9
   python scripts/long_engine.py --plan-engine --work /content/w --out /content/cure --model qwen3-4b --set main --conds $1; local r=$?; clean
   echo "CURE $1 rc=$r"; return $r; }
