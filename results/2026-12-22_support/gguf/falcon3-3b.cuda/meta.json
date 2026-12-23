@@ -1,0 +1,138 @@
+{
+ "model": "falcon3-3b",
+ "repo": "tiiuae/Falcon3-3B-Base",
+ "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+ "family": "Falcon3",
+ "ids_group": "falcon3",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 0,
+ "groups": 6,
+ "cublas_compute": "auto",
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 156,
+    "F32": 45
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16",
+    "output.weight": "F16"
+   },
+   "tied": false
+  },
+  "Q8_0": {
+   "types": {
+    "Q8_0": 156,
+    "F32": 45
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "output.weight": "Q8_0",
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": false
+  },
+  "Q6_K": {
+   "types": {
+    "Q6_K": 156,
+    "F32": 45
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": false
+  },
+  "Q5_K_M": {
+   "types": {
+    "Q6_K": 21,
+    "F32": 45,
+    "Q5_K": 135
+   },
+   "bits_per_weight": 5.736111111111111,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q5_K"
+   },
+   "tied": false
+  },
+  "Q4_K_M": {
+   "types": {
+    "Q6_K": 21,
+    "F32": 45,
+    "Q4_K": 135
+   },
+   "bits_per_weight": 4.958333333333333,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q4_K"
+   },
+   "tied": false
+  },
+  "Q3_K_M": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 45,
+    "Q3_K": 89,
+    "Q4_K": 63,
+    "Q5_K": 3
+   },
+   "bits_per_weight": 4.1342592592592595,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q3_K"
+   },
+   "tied": false
+  },
+  "Q2_K": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 45,
+    "Q2_K": 89,
+    "Q3_K": 66
+   },
+   "bits_per_weight": 3.342714424951267,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q2_K"
+   },
+   "tied": false
+  }
+ },
+ "seconds": {
+  "files": 117.4,
+  "kl": 3512.0
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -7.90826834968783e-05,
+   "ukr": 0.0002093677936698679,
+   "deu": 4.011764150413377e-05,
+   "pol": 0.0001567569435807492,
+   "ces": 0.00010561461275870876,
+   "bul": 0.00022845399415927226,
+   "tur": -4.506179864238735e-05,
+   "ell": 0.00017636993980163496
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": -3.1241675912951905e-13,
+  "finite": true,
+  "pass": true
+ }
+}

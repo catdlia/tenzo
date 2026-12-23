@@ -1,0 +1,131 @@
+{
+ "model": "phi-4-mini",
+ "repo": "microsoft/Phi-4-mini-instruct",
+ "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+ "family": "Phi",
+ "ids_group": "phi4mini",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 6,
+ "cublas_compute": "auto",
+ "formats": {
+  "F16": {
+   "types": {
+    "F32": 67,
+    "F16": 129
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q8_0": {
+   "types": {
+    "F32": 67,
+    "Q8_0": 129
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": true
+  },
+  "Q6_K": {
+   "types": {
+    "F32": 67,
+    "Q6_K": 129
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q5_K_M": {
+   "types": {
+    "F32": 67,
+    "Q6_K": 33,
+    "Q5_K": 96
+   },
+   "bits_per_weight": 5.851480010251153,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 67,
+    "Q6_K": 33,
+    "Q4_K": 96
+   },
+   "bits_per_weight": 5.18228472578165,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q3_K_M": {
+   "types": {
+    "F32": 67,
+    "Q6_K": 1,
+    "Q4_K": 92,
+    "Q5_K": 4,
+    "Q3_K": 32
+   },
+   "bits_per_weight": 4.40565735520246,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q2_K": {
+   "types": {
+    "F32": 67,
+    "Q6_K": 1,
+    "Q3_K": 96,
+    "Q2_K": 32
+   },
+   "bits_per_weight": 3.597046386468478,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 157.3,
+  "kl": 2790.5
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": 0.0013691680366261227,
+   "ukr": 0.00021060212215440188,
+   "deu": 0.0006245094801964335,
+   "pol": 0.0003097371688636219,
+   "ces": 0.0005805771001137217,
+   "bul": 0.0004690012114949571,
+   "tur": 0.0003539590587586794,
+   "ell": 0.0004128934104699056
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": 1.3187007041892684e-11,
+  "finite": true,
+  "pass": true
+ }
+}

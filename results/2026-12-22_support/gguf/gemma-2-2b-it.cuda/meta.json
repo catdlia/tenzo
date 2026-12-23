@@ -1,0 +1,129 @@
+{
+ "model": "gemma-2-2b-it",
+ "repo": "unsloth/gemma-2-2b-it",
+ "revision": "457f2e15bf550c227ce6ad86e2ec108d3e42c106",
+ "family": "Gemma-2",
+ "ids_group": "gemma2",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 3,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 183,
+    "F32": 105
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q8_0": {
+   "types": {
+    "F32": 105,
+    "Q8_0": 183
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": true
+  },
+  "Q6_K": {
+   "types": {
+    "F32": 105,
+    "Q6_K": 183
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q5_K_M": {
+   "types": {
+    "F32": 105,
+    "Q6_K": 27,
+    "Q5_K": 156
+   },
+   "bits_per_weight": 5.864395306859206,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 105,
+    "Q6_K": 27,
+    "Q4_K": 156
+   },
+   "bits_per_weight": 5.20735559566787,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q3_K_M": {
+   "types": {
+    "F32": 105,
+    "Q6_K": 1,
+    "Q3_K": 104,
+    "Q4_K": 75,
+    "Q5_K": 3
+   },
+   "bits_per_weight": 4.4517148014440435,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q2_K": {
+   "types": {
+    "F32": 105,
+    "Q6_K": 1,
+    "Q2_K": 104,
+    "Q3_K": 78
+   },
+   "bits_per_weight": 3.742215703971119,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 149.1,
+  "kl": 2228.2
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": 3.5132349001765206e-05,
+   "ukr": 9.751373791289097e-05,
+   "deu": 0.0001286285099204587,
+   "pol": 0.00019246059492861178,
+   "ces": 3.624006393820878e-05,
+   "bul": 7.337649683258896e-05,
+   "tur": -0.00012553576324447757,
+   "ell": -2.1956757195296106e-05
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": 1.795008586213953e-12,
+  "pass": true
+ }
+}

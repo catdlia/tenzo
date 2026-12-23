@@ -1,0 +1,144 @@
+{
+ "model": "salamandra-2b",
+ "repo": "BSC-LT/salamandra-2b",
+ "revision": "f3a6092c93948fea08ab618388d7b78c40ad63df",
+ "family": "Salamandra",
+ "ids_group": "salamandra",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 3,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 170,
+    "F32": 49
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "output.weight": "F16",
+    "token_embd.weight": "F16"
+   },
+   "tied": false
+  },
+  "Q8_0": {
+   "types": {
+    "Q8_0": 170,
+    "F32": 49
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "output.weight": "Q8_0",
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": false
+  },
+  "Q6_K": {
+   "types": {
+    "Q6_K": 146,
+    "F32": 49,
+    "Q8_0": 24
+   },
+   "bits_per_weight": 6.792403443462075,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": false
+  },
+  "Q5_K_M": {
+   "types": {
+    "Q6_K": 13,
+    "F32": 49,
+    "Q5_K": 133,
+    "Q8_0": 12,
+    "Q5_1": 12
+   },
+   "bits_per_weight": 5.978594695207073,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q5_K"
+   },
+   "tied": false
+  },
+  "Q4_K_M": {
+   "types": {
+    "Q6_K": 13,
+    "F32": 49,
+    "Q4_K": 133,
+    "Q8_0": 12,
+    "Q5_0": 12
+   },
+   "bits_per_weight": 5.322591903210796,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q4_K"
+   },
+   "tied": false
+  },
+  "Q3_K_M": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 49,
+    "Q3_K": 97,
+    "Q4_K": 46,
+    "Q5_K": 2,
+    "Q5_1": 1,
+    "Q5_0": 23
+   },
+   "bits_per_weight": 4.510440902745463,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q3_K"
+   },
+   "tied": false
+  },
+  "Q2_K": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 49,
+    "Q2_K": 97,
+    "Q3_K": 48,
+    "Q4_0": 24
+   },
+   "bits_per_weight": 3.83620288506282,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q2_K"
+   },
+   "tied": false
+  }
+ },
+ "seconds": {
+  "files": 1478.8,
+  "kl": 1444.6
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": 3.4502363186472707e-05,
+   "ukr": 0.0002397786044163741,
+   "deu": 0.00019470203670146624,
+   "pol": 2.935888020316746e-05,
+   "ces": 0.00022917008942990869,
+   "bul": 0.00015919138825881696,
+   "tur": 1.4222031095023624e-06,
+   "ell": 0.00024772541890172306
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": -1.3860024239420454e-12,
+  "pass": true
+ }
+}
