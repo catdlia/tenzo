@@ -1,0 +1,5 @@
+{"what": "fetch llama-3.2-3b,gemma-3-4b-pt,olmo-2-1b,pllum-8b", "seconds": 127, "usd_estimate": 0.004, "at": "2026-12-23 01:41:24"}
+{"what": "gates", "seconds": 624, "usd_estimate": 0.411, "at": "2026-12-23 01:52:24"}
+{"what": "diagnose pllum-8b eng,pol eps0", "seconds": 165, "usd_estimate": 0.109, "at": "2026-12-23 01:55:45"}
+{"what": "diagnose pllum-8b eng,pol eps1", "seconds": 163, "usd_estimate": 0.107, "at": "2026-12-23 01:58:37"}
+{"what": "gemma-3-12b-pt eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1035, "usd_estimate": 0.719, "at": "2026-12-23 12:00:22"}
