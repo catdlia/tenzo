@@ -1,0 +1,4 @@
+model,corpus,lang,p2_mean,npz_sha256
+eurollm-1.7b,ntrex,deu,0.401215,5e8c1a74d4708f47056828d7f3e479e0f8749e94d4065d0faf358ce7a2f40e3c
+llama-3.2-3b,ntrex,deu,0.472251,13de68a138cf9ebb1bea18cfbb7d4663fac737ffd10e43c39cec2b220cdb7675
+smollm3-3b,ntrex,deu,0.506744,f1e9b0ad9c7c67f19dda1666abefb4725aca94a48ae3559c41dda37a77eb5340
