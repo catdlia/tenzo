@@ -1,0 +1,9 @@
+{
+ "slug": "tenzo-fix-tool",
+ "timeout_s": 30000,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix_tool.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {}
+}

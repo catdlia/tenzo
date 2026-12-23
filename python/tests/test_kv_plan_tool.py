@@ -23,7 +23,7 @@ def write(path, levels, layers=4):
 def test_plan_from_tables(tmp_path):
     for x in ("ukr", "pol"):
         write(tmp_path / f"sens_ntrex_{x}.csv", alloc.MEASURED)
-    plan.main(["--langs", "uk,pl", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+    plan.main(["--langs", "uk,pl", "--target", "sim", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
     p = json.loads((tmp_path / "o/plan.json").read_text())
     assert p["bits_per_element"] <= 5 and p["uniform"] == 16 and p["llama_cpp"] is None and len(p["K"]) == len(p["V"]) == 4
     assert sum(r["plan"] for r in p["predicted_kl"].values()) <= sum(r["uniform"] for r in p["predicted_kl"].values())
@@ -34,14 +34,15 @@ def test_says_when_a_plan_will_not_help(tmp_path, capsys):
         w = csv.writer(f)
         w.writerow(plan.FIELDS)
         w.writerows(["ntrex", "x", f"{k}{i}:{lv}", 0, 100, 4.0 ** -j] for k in "KV" for i in range(4) for j, lv in enumerate(alloc.MEASURED))      # all layers alike
-    plan.main(["--langs", "en", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
-    assert "almost nothing" in capsys.readouterr().out
+    plan.main(["--langs", "en", "--target", "sim", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+    out = capsys.readouterr().out
+    assert "will hardly help" in out and "English only" in out
 
 
 def test_engine_plan_and_refusals(tmp_path):
     write(tmp_path / "engine_sens_ntrex_eng.csv", plan.ENGINE)
-    args = ["--langs", "en", "--target", "llamacpp", "--sens", str(tmp_path), "--out", str(tmp_path / "o")]
-    plan.main([*args, "--budget", "5.5"])
+    args = ["--langs", "en", "--sens", str(tmp_path), "--out", str(tmp_path / "o")]
+    plan.main(args)
     p = json.loads((tmp_path / "o/plan.json").read_text())
     rows = [x.split() for x in (tmp_path / "o/llama.plan").read_text().splitlines()]
     assert [r[0] for r in rows] == ["0", "1", "2", "3"] and {t for r in rows for t in r[1:]} <= set(plan.ENGINE)
@@ -50,9 +51,9 @@ def test_engine_plan_and_refusals(tmp_path):
     with pytest.raises(SystemExit, match="4.5"):
         plan.main([*args, "--budget", "4"])
     with pytest.raises(SystemExit, match="no sensitivities"):
-        plan.main(["--langs", "en", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+        plan.main(["--langs", "en", "--target", "sim", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
     with pytest.raises(SystemExit, match="--text"):
-        plan.main(["--langs", "en", "--budget", "5", "--model", "m", "--out", str(tmp_path / "o")])
+        plan.main(["--model", "m", "--out", str(tmp_path / "o")])
 
 
 def test_size_equals_the_engine_log():
@@ -62,20 +63,31 @@ def test_size_equals_the_engine_log():
     assert plan.cache_mib(c, 16, 512) == 48 and plan.cache_mib(c, 5.5, 512) == 16.5
 
 
-@pytest.mark.parametrize("target,budget", [("sim", 5), ("llamacpp", 5.5)])
-def test_measuring_a_tiny_model(tmp_path, target, budget):
+@pytest.mark.parametrize("target", ["llamacpp", "sim"])
+def test_the_whole_command_on_a_tiny_model(tmp_path, target, capsys):
     torch = pytest.importorskip("torch")
     tr = pytest.importorskip("transformers")
-    from tenzo.kv.runners import HFRunner
+    from tokenizers import Tokenizer, models, pre_tokenizers
 
+    tok = Tokenizer(models.WordLevel({"<u>": 0, "<s>": 1, **{f"w{i}": i + 2 for i in range(190)}}, unk_token="<u>"))
+    tok.pre_tokenizer = pre_tokenizers.Whitespace()
+    tr.PreTrainedTokenizerFast(tokenizer_object=tok, bos_token="<s>", unk_token="<u>").save_pretrained(tmp_path / "m")
     torch.manual_seed(0)
-    tr.AutoModelForCausalLM.from_config(tr.LlamaConfig(vocab_size=200, hidden_size=128, intermediate_size=192, num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2, head_dim=64,
+    tr.AutoModelForCausalLM.from_config(tr.Qwen3Config(vocab_size=200, hidden_size=128, intermediate_size=192, num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2, head_dim=64,
                                                        max_position_embeddings=128)).save_pretrained(tmp_path / "m")
-    m = plan.Measure(HFRunner(tmp_path / "m", "cpu", "fp32", 2, local_files_only=True, log=lambda s: None))
-    windows = {x: [[1, *RNG.integers(3, 200, 30).tolist()] for _ in range(4)] for x in ("uk", "pl")}
-    p = plan.run(["uk", "pl"], budget, target, tmp_path / "o", measure=m, windows=windows, count=2)
-    assert set(p["measured_kl"]) == {"uk", "pl"} and all(r["windows"] == 2 and r["plan"] > 0 and r["uniform"] > 0 for r in p["measured_kl"].values())
-    again = plan.run(["uk", "pl"], budget, target, tmp_path / "o2", sens=tmp_path / "o")         # the files it writes are the files it reads
+    for x in ("uk", "tr", "en"):
+        (tmp_path / f"{x}.txt").write_text(" ".join(f"w{i}" for i in RNG.integers(0, 190, 200)))
+    plan.main(["--model", str(tmp_path / "m"), *[y for x in ("uk", "tr", "en") for y in ("--text", f"{x}={tmp_path / x}.txt")], "--target", target, "--windows", "4", "--check", "2",
+               "--length", "32", "--out", str(tmp_path / "o")])
+    out = capsys.readouterr().out
+    assert out.index("FORECAST") < out.index("PLAN:") < out.index("CHECK")
+    p = json.loads((tmp_path / "o/plan.json").read_text())
+    assert set(p["measured_kl"]) == {"uk", "tr", "en"} and all(r["windows"] == 2 and r["plan"] > 0 for r in p["measured_kl"].values())
+    rows = list(csv.DictReader(open(tmp_path / f"o/sens_{target}.csv")))
+    assert [next(r["lang"] for r in rows if r["window"] == str(w)) for w in range(4)] == ["uk", "tr", "en", "uk"]
+    assert (tmp_path / "o/llama.plan").exists() == (target == "llamacpp")
+    plan.main(["--sens", str(tmp_path / "o"), "--target", target, "--out", str(tmp_path / "o2")])                        # the file it writes is the file it reads
+    again = json.loads((tmp_path / "o2/plan.json").read_text())
     assert (again["K"], again["V"]) == (p["K"], p["V"])
 
 

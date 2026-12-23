@@ -1,50 +1,50 @@
-# Bits of the KV cache per layer: `tenzo.kv.plan`
+# `tenzo.kv.plan`: KV-cache bits per layer, and whether they are worth it
 
-The tool measures how much every layer suffers from compressing its keys (K) and its values (V), then splits a memory budget between them.
-It is a research tool: the plan is chosen by an exact algorithm, but from an approximation (single layers added up), so look at the measured KL before you use it.
+Some models lose most of their quality to a few layers of the compressed KV cache; giving those layers more bits and the rest fewer costs no memory. In other
+models the damage is spread evenly and there is nothing to gain. This tool measures your model on your texts, tells you which case it is, and writes a plan for llama.cpp.
 
-## Try it without a model
-
-Sensitivities of Qwen3-1.7B are in the repository. From its root:
+## Use
 
 ```
-pip install -e .
-python -m tenzo.kv.plan --langs uk,pl --budget 5 --sens results/2026-12-22_fix/data/qwen3-1.7b --out plan_dir
+git clone https://github.com/catdlia/tenzo.git && cd tenzo && pip install -e .
+python -m tenzo.kv.plan --model Qwen/Qwen3-0.6B-Base --text en=en.txt --text uk=uk.txt --text tr=tr.txt --out plan_dir
 ```
 
-It prints the levels of K and V for every layer and writes `plan_dir/plan.json`. The KL in this mode is a prediction, not a measurement.
+Texts are plain UTF-8, about 5000 tokens each with three languages. The tool compresses one layer at a time, prints `FORECAST` (will a plan help?), writes
+`plan_dir/llama.plan`, then runs the plan and the uniform q5_0 cache of the same size on windows it has not used (`CHECK`). Add `--device cuda` if you have a GPU.
 
-## Your own model and texts
+**Calibrate on several languages.** Windows take them in turn, so more languages cost no more time. In five of five models (four Slavic test languages, 5 bits,
+simulator) a mixture without the test language beat a plan from English, by about 8 % of KL, and matched a plan from the test language itself.
+
+## Run the plan in llama.cpp
+
+Stock llama.cpp has one cache type for all layers. Our patch adds a plan file (`<layer> <type of K> <type of V>` per line):
 
 ```
-python -m tenzo.kv.plan --model Qwen/Qwen3-1.7B-Base --langs uk,pl --budget 5 --text uk=uk.txt --text pl=pl.txt --device cuda --out plan_dir
+git clone https://github.com/ggml-org/llama.cpp.git && git -C llama.cpp checkout 7b923e60af99239b876f33c192b736623ab573cf
+git -C llama.cpp apply ../results/2026-12-22_fix/engine/kv_plan.patch
+cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build llama.cpp/build --target llama-server -j
+LLAMA_KV_PLAN=plan_dir/llama.plan llama.cpp/build/bin/llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0
 ```
 
-- Every text gives 32 windows of 512 tokens, about 16 thousand tokens: 16 to measure, the next 16 to check. `--windows` and `--length` change that.
-- The report then has the measured KL of the plan and of the uniform cache on the 16 windows the plan has not seen. If the plan is not better, the tool says so.
-- The tool also prints how much less KL the added-up layers promise. In the first four models at 5 bits this put the models in the right order: a large promise
-  meant a large gain, and where it was 6 % (EuroLLM-1.7B, English) the plan gave nothing. Below 10 % it warns you; that limit was set after seeing these models.
-- One plan is made for all languages of `--langs`.
-- Measuring needs a checkout of the repository (it runs `scripts/kv_alloc_measure.py`). A GPU is advised.
+The log must say `per-layer cache types from ...`. For CUDA add `-DGGML_CUDA=ON -DGGML_CUDA_FA_ALL_QUANTS=ON`. Without `LLAMA_KV_PLAN` the cache is the stock one.
 
-## Budget
+## When it will not help
 
-Bits per cache element, with the scale and the minimum of every group of 32 included.
+EuroLLM-1.7B, from sensitivities stored in this repository (no model needed):
 
-| Target | Types | Bits |
-|---|---|---|
-| `sim` (default) | 2, 4, 8, 16, 32, 64, 256 levels | 2, 3, 4, 5, 6, 7, 9 |
-| `llamacpp` | q4_0, q5_0, q8_0 | 4.5, 5.5, 8.5 |
+```
+python -m tenzo.kv.plan --langs en --sens results/2026-12-22_fix/data/eurollm-1.7b --out plan_eurollm
+FORECAST: a plan will hardly help this model (1% less KL than uniform q5_0). Use the uniform cache.
+```
 
-- Below 5 bits do not trust the prediction. In our check adding up single layers failed at 3 bits in all four models tested so far, and at 4 bits in two of them.
-- llama.cpp has no cache type below 4.5 bits, so `--target llamacpp --budget 4` is refused.
+That is what happened: inside llama.cpp the plan was no better than q5_0 (ln KL +0.06 [-0.02, 0.15] Ukrainian, +0.01 [-0.08, 0.09] Polish; plus is worse).
+Gemma-2-2B gained nothing either (5 bits, simulator), and there a plan from English was slightly worse than uniform. With the same command Qwen3-0.6B gets a forecast of 80 %, and
+inside llama.cpp its plan had 5 to 9 times less KL than q5_0 (four languages, one corpus).
 
-## llama.cpp
+## Limits
 
-`--target llamacpp` writes `llama.plan`, one line per layer: `<layer> <type of K> <type of V>`, and prints the command. Stock llama.cpp cannot read it. Apply
-`results/2026-12-22_fix/engine/kv_plan.patch` to commit 7b923e6 and build. On EuroLLM-1.7B (four windows, CPU) the patched build without a plan gave the same
-numbers as the stock one, and a mixed plan took the promised 18.50 MiB.
-
-## What is known so far
-
-Interim results are in `results/2026-12-22_fix/first/FIRST.md`. The gain depends strongly on the model.
+- The forecast adds up single layers. It ranked six models correctly at 5 bits, but the 10 % limit was set after the first four of them.
+- Below 5 bits (`--target sim` only) the sum often fails. llama.cpp has no cache type below 4.5 bits, and such budgets are refused.
+- KL to the uncompressed model is not answer quality, and `CHECK` runs in our simulator, not in llama.cpp.
+- Windows are 512 tokens; longer contexts were not measured. Measuring needs this repository, not only the installed package.

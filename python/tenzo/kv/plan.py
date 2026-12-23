@@ -1,12 +1,10 @@
-"""Which bits for which layer: a plan of the KV cache for one model, a set of languages and a memory budget.
+"""Which bits for which layer: a plan of the KV cache for one model, chosen on your texts, and a forecast whether a plan is worth it at all.
 
-    python -m tenzo.kv.plan --model Qwen/Qwen3-1.7B-Base --langs uk,pl --budget 5 --text uk=uk.txt --text pl=pl.txt --out plan_dir
-    python -m tenzo.kv.plan --langs uk,pl --budget 5 --sens results/2026-12-22_fix/data/qwen3-1.7b --out plan_dir
+    python -m tenzo.kv.plan --model Qwen/Qwen3-0.6B-Base --text en=en.txt --text uk=uk.txt --text tr=tr.txt --out plan_dir
 
-The first form loads the model, measures every layer (K and V apart) on the first --windows windows of every text and checks the plan on the next ones.
-The second starts from sensitivities that were already measured and needs no model. Budget: bits per cache element, scale and minimum included
-(uniform 16 levels = 5). --target llamacpp plans with the cache types q4_0, q5_0, q8_0 (4.5, 5.5, 8.5 bits) for the patched engine of
-results/2026-12-22_fix/engine and prints the command. See docs/KV_PLAN.md.
+Loads the model, compresses one layer at a time (K and V apart) on windows that take the languages in turn, says how much a plan can gain, writes
+plan_dir/llama.plan for the patched llama.cpp (LLAMA_KV_PLAN) and compares the plan with the uniform cache on windows it has not seen.
+With --sens DIR it starts from sensitivities that were already measured and needs no model. See docs/KV_PLAN.md.
 """
 from __future__ import annotations
 
@@ -15,6 +13,7 @@ import csv
 import json
 import pathlib
 import sys
+import time
 
 import numpy as np
 
@@ -103,14 +102,18 @@ class Measure:
                 out.append(self.sweep.kl(tables, 1, self.rows).sum(-1))
         return np.array(out), [len(s) - 2 for s in seqs]
 
-    def sensitivities(self, seqs, lang, path, target):
-        tables = self.m.sens_tables(self.sweep.n_layers, options(target)[0])
-        kl, n = self.kl(seqs, list(tables.values()))
+    def sensitivities(self, seqs, path, target):
+        """seqs: [(language, window)]; the CSV numbers the windows through all languages"""
+        tables, start = self.m.sens_tables(self.sweep.n_layers, options(target)[0]), time.time()
         tmp = path.with_suffix(".tmp")
         with open(tmp, "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(FIELDS)
-            w.writerows(["text", lang, name, i, n[i], f"{kl[i, j]:.10g}"] for j, name in enumerate(tables) for i in range(len(seqs)))
+            for i, (lang, seq) in enumerate(seqs):
+                kl, n = self.kl([seq], list(tables.values()))
+                w.writerows(["text", lang, name, i, n[0], f"{kl[0, j]:.10g}"] for j, name in enumerate(tables))
+                done = time.time() - start
+                print(f"measured window {i + 1} of {len(seqs)} ({lang}), about {done / (i + 1) * (len(seqs) - i - 1) / 60:.0f} min left", flush=True)
         tmp.rename(path)
 
     def check(self, seqs, plan):
@@ -121,89 +124,111 @@ class Measure:
         return dict(plan=float(a), uniform=float(b), windows=len(seqs), windows_plan_better=int((kl[:, 0] < kl[:, 1]).sum()))
 
 
-def run(langs, budget, target, out, sens=None, measure=None, windows=None, count=16):
-    """windows: {lang: calibration windows followed by check windows}; without `measure` the CSV of `sens` are used."""
-    out.mkdir(parents=True, exist_ok=True)
-    tables = {}
+def turns(windows, count):
+    """The first `count` calibration windows, languages in turn: the same amount of text whatever the number of languages."""
+    langs = list(windows)
+    return [(langs[i % len(langs)], windows[langs[i % len(langs)]][i // len(langs)]) for i in range(count)]
+
+
+def saved(sens, langs, target):
+    """{name: table} from a directory: a run of this tool, or files of scripts/kv_alloc_measure.py per language."""
+    own = sens / f"sens_{target}.csv"
+    if own.exists():
+        return {"calibration": read_table(own, target)}
+    if not langs:
+        raise SystemExit(f"{sens}: give --langs, the sensitivities here are kept per language")
+    prefix, tables = "engine_sens" if target == "llamacpp" else "sens", {}
     for x in langs:
-        if measure:
-            path = out / f"sens_{target}_{x}.csv"
-            measure.sensitivities(windows[x][:count], x, path, target)
-        else:
-            path = next((p for p in (sens / f"sens_ntrex_{CODES.get(x, x)}.csv", sens / f"engine_sens_ntrex_{CODES.get(x, x)}.csv", sens / f"sens_{target}_{x}.csv")
-                         if p.exists() and (target == "llamacpp") == (p.name.startswith(("engine", "sens_llamacpp")))), None)
-            if path is None:
-                raise SystemExit(f"{sens}: no sensitivities of '{x}' for --target {target}")
+        path = sens / f"{prefix}_ntrex_{CODES.get(x, x)}.csv"
+        if not path.exists():
+            raise SystemExit(f"{sens}: no sensitivities of '{x}' for --target {target}")
         tables[x] = read_table(path, target)
     if len({t.shape for t in tables.values()}) > 1:
         raise SystemExit("the sensitivities come from models with different numbers of layers")
-    plan = dict(langs=langs, budget=budget, target=target, **make(tables, budget, target))
-    if measure:
-        plan["measured_kl"] = {x: measure.check(windows[x][count:], plan) for x in langs}
-    return plan
+    return tables
+
+
+def forecast(plan):
+    """Share of KL the plan should remove, from single layers added up; known before the plan itself is run."""
+    return float(1 - np.exp(np.mean([np.log(r["plan"] / r["uniform"]) for r in plan["predicted_kl"].values()])))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m tenzo.kv.plan", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", help="Hugging Face id or a local directory; with --sens only its config is read, for the size")
-    ap.add_argument("--langs", required=True, help="comma list, for example uk,pl; one plan for all of them")
-    ap.add_argument("--budget", type=float, required=True, help="bits per cache element, overhead included")
-    ap.add_argument("--target", choices=("sim", "llamacpp"), default="sim")
-    ap.add_argument("--sens", type=pathlib.Path, help="directory with measured sensitivities; the model is not loaded")
-    ap.add_argument("--text", action="append", default=[], metavar="LANG=FILE", help="plain text of a language, UTF-8")
-    ap.add_argument("--windows", type=int, default=16, help="calibration windows of each language; as many again are used for the check")
+    ap.add_argument("--text", action="append", default=[], metavar="LANG=FILE", help="plain text of a language, UTF-8; several languages are better than one")
+    ap.add_argument("--out", type=pathlib.Path, required=True)
+    ap.add_argument("--target", choices=("llamacpp", "sim"), default="llamacpp", help="llamacpp: q4_0, q5_0, q8_0; sim: 2 to 256 uniform levels, simulator only")
+    ap.add_argument("--budget", type=float, help="bits per cache element, overhead included; default 5.5 (= q5_0) for llamacpp, 5 (= 16 levels) for sim")
+    ap.add_argument("--windows", type=int, default=16, help="calibration windows, all languages together")
+    ap.add_argument("--check", type=int, default=4, help="held-out windows of each language for the comparison with the uniform cache; 0 = skip it")
     ap.add_argument("--length", type=int, default=512, help="tokens in a window")
     ap.add_argument("--n-ctx", type=int, default=8192, help="context for the size of the cache")
     ap.add_argument("--device", default="cpu")
-    ap.add_argument("--rows", type=int, default=8)
-    ap.add_argument("--out", type=pathlib.Path, required=True)
+    ap.add_argument("--rows", type=int, default=8, help="caches computed at once; lower it if memory is short")
+    ap.add_argument("--sens", type=pathlib.Path, help="directory with measured sensitivities; the model is not loaded")
+    ap.add_argument("--langs", default="", help="with --sens: which languages to use, for example uk,pl")
     a = ap.parse_args(argv)
-    langs = [x for x in a.langs.split(",") if x]
-    make_check = options(a.target)[2]
-    if a.budget < min(make_check):          # before any measuring
-        make({"": np.zeros((2, len(make_check)))}, a.budget, a.target)
+    budget = a.budget or {"llamacpp": 5.5, "sim": 5}[a.target]
+    prices = options(a.target)[2]
+    if budget < min(prices):          # refuse before any measuring
+        make({"": np.zeros((2, len(prices)))}, budget, a.target)
+    a.out.mkdir(parents=True, exist_ok=True)
+    measure, langs = None, [x for x in a.langs.split(",") if x]
     if a.sens:
-        plan = run(langs, a.budget, a.target, a.out, sens=a.sens)
+        tables = saved(a.sens, langs, a.target)
     else:
         text = dict(x.split("=", 1) for x in a.text)
-        if not a.model or set(langs) - set(text):
-            raise SystemExit("without --sens give --model and --text LANG=FILE for: " + ", ".join(x for x in langs if x not in text))
+        if not a.model or not text:
+            raise SystemExit("give --model and at least one --text LANG=FILE, or --sens")
         from transformers import AutoTokenizer
 
         from .runners import HFRunner
 
-        tok = AutoTokenizer.from_pretrained(a.model)
-        windows = {x: read_windows(tok, text[x], 2 * a.windows, a.length) for x in langs}
-        plan = run(langs, a.budget, a.target, a.out, measure=Measure(HFRunner(a.model, a.device, "legacy32"), a.rows), windows=windows, count=a.windows)
-    plan["share_of_f16"] = plan["bits_per_element"] / 16
+        langs, tok = list(text), AutoTokenizer.from_pretrained(a.model)
+        each = -(-a.windows // len(langs))
+        windows = {x: read_windows(tok, text[x], each + a.check, a.length) for x in langs}
+        measure = Measure(HFRunner(a.model, a.device, "legacy32"), a.rows)
+        path = a.out / f"sens_{a.target}.csv"
+        measure.sensitivities(turns(windows, a.windows), path, a.target)
+        tables = {"calibration": read_table(path, a.target)}
+
+    plan = dict(langs=langs, budget=budget, target=a.target, **make(tables, budget, a.target))
+    plan["forecast"], plan["share_of_f16"] = forecast(plan), plan["bits_per_element"] / 16
     if a.model:
         from transformers import AutoConfig
 
         cfg = AutoConfig.from_pretrained(a.model)
         plan.update(model=a.model, n_ctx=a.n_ctx, cache_mib=cache_mib(cfg, plan["bits_per_element"], a.n_ctx), cache_mib_f16=cache_mib(cfg, 16, a.n_ctx))
+    plan["llama_cpp"] = None
     if a.target == "llamacpp":
         f = a.out / "llama.plan"
         f.write_text("".join(f"{i} {k} {v}\n" for i, (k, v) in enumerate(zip(plan["K"], plan["V"]))))
         plan["llama_cpp"] = f"LLAMA_KV_PLAN={f} llama-server -m MODEL.gguf -c {a.n_ctx} -fa on -ctk q8_0 -ctv q8_0"
-    else:
-        plan["llama_cpp"] = None
-    (a.out / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
+    save = lambda: (a.out / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
+    save()
 
-    print(f"{plan['bits_per_element']:.2f} bits per element, {plan['share_of_f16']:.0%} of f16"
+    uniform = f"uniform {plan['uniform']}{'' if a.target == 'llamacpp' else ' levels'}"
+    if plan["forecast"] < SMALL:
+        print(f"FORECAST: a plan will hardly help this model ({plan['forecast']:.0%} less KL than {uniform}). Use the uniform cache.")
+    else:
+        print(f"FORECAST: a plan should help ({plan['forecast']:.0%} less KL than {uniform} at the same size, by adding up single layers).")
+    if a.target == "sim" and budget < 5:
+        print("Below 5 bits adding up single layers often fails: do not rely on this forecast.")
+    if langs == ["en"]:
+        print("Calibrated on English only: in five of five models a mixture of languages gave a better plan for other languages.")
+    print(f"PLAN: {plan['bits_per_element']:.2f} bits per element, {plan['share_of_f16']:.0%} of f16"
           + (f", {plan['cache_mib']:.0f} MiB instead of {plan['cache_mib_f16']:.0f} at {a.n_ctx} tokens" if a.model else ""))
     print("K:", *plan["K"])
     print("V:", *plan["V"])
-    key = "measured_kl" if "measured_kl" in plan else "predicted_kl"
-    print("KL per token,", "measured on held-out windows:" if key == "measured_kl" else "predicted by adding up single layers (not measured):")
-    for x, r in plan[key].items():
-        print(f"  {x}: plan {r['plan']:.4f}, uniform {plan['uniform']} {r['uniform']:.4f}")
-        if key == "measured_kl" and r["plan"] >= r["uniform"]:
-            print(f"  {x}: the plan is NOT better than the uniform cache here, use the uniform one")
-    promised = 1 - np.exp(np.mean([np.log(r["plan"] / r["uniform"]) for r in plan["predicted_kl"].values()]))
-    print(f"adding up single layers promises {promised:.0%} less KL than the uniform cache" + ("; expect almost nothing from a plan for this model" if promised < SMALL else ""))
-    if a.target == "sim" and a.budget < 5:
-        print("below 5 bits the sum of single layers is a poor guide (it failed our check at 3 bits in every model): trust only a measured KL")
-    print(plan["llama_cpp"] or "no llama.cpp command: these levels exist only in the simulator; --target llamacpp gives q4_0, q5_0, q8_0 from 4.5 bits")
+    print("RUN:", plan["llama_cpp"] or "these levels exist only in the simulator; --target llamacpp writes a plan for the engine")
+    if measure and a.check:
+        plan["measured_kl"] = {x: measure.check(windows[x][each:], plan) for x in langs}
+        save()
+        print("CHECK: KL per token on windows the plan has not seen (simulator)")
+        for x, r in plan["measured_kl"].items():
+            print(f"  {x}: plan {r['plan']:.4f}, {uniform} {r['uniform']:.4f}, plan better in {r['windows_plan_better']} of {r['windows']} windows"
+                  + ("" if r["plan"] < r["uniform"] else "  <- NOT better, use the uniform cache"))
 
 
 if __name__ == "__main__":
