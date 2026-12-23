@@ -101,7 +101,7 @@ nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every fa
     [ $r -eq 0 ] && break; echo "RETRY after rows $3 chunk $4: $1 $2 rc=$r"; done
   echo "rc=$r $1-$2" > /content/bits_markers/$1-$2.done; return $r; }
 nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
-wqsib() { OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # order core_9, own directory
+wqsib() { B=ea584b1742cc55aff45f887a9444fcbbf77714f0 OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # orders core_9, core_14 (only the image encoder is left out), own directory
 LC=2d6f307d7ab0ec7c6058f7218e46e544ee679c92      # claude/2026-12-22-long, order long_7 (engine with per-layer cache types)
 cure() { # cure CONDITION: Qwen3-4B, in the order of the letter; q4_0 before any plan-*
   cureresume

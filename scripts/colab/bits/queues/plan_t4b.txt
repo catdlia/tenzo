@@ -10,11 +10,11 @@ prep gemma-2-2b-it granite-3.3-2b falcon3-3b phi-4-mini
 until_ready gemma-2-2b-it wqsib mamaylm-4b
 until_ready gemma-2-2b-it rotpre granite-3.3-2b
 ggufkl gemma-2-2b-it 3
-until_ready granite-3.3-2b rotpre granite-3.3-2b
+until_ready granite-3.3-2b wqsib mamaylm-4b
 ggufkl granite-3.3-2b 3
-until_ready falcon3-3b rotpre phi-4-mini
+until_ready falcon3-3b wqsib mamaylm-4b
 ggufkl falcon3-3b 6
-until_ready phi-4-mini rotpre salamandra-2b
+until_ready phi-4-mini wqsib mamaylm-4b
 ggufkl phi-4-mini 6
 cureresume
 wqsib mamaylm-4b
