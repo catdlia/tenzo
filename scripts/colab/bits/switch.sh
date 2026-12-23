@@ -11,7 +11,7 @@ for i in $(seq 60); do
 done
 grep -aF "$4" $t | grep -a '^PLAN END' | tail -1; cp $t $L
 systemctl --user stop colab-collect-$O.service
-maps="--map /content/noise=$HOME/tenzo-refs/critic-raw/noise --map /content/noise_check=$HOME/tenzo-refs/critic-raw/noise_check --map /content/needle=$HOME/tenzo-refs/long-raw/colab/needle --map /content/wq=$HOME/tenzo-refs/bits-raw/_colab_wq/bits"
+maps="--map /content/gguf_kl=$HOME/tenzo-refs/bits-raw/_colab_gguf --map /content/noise=$HOME/tenzo-refs/critic-raw/noise --map /content/noise_check=$HOME/tenzo-refs/critic-raw/noise_check --map /content/needle=$HOME/tenzo-refs/long-raw/colab/needle --map /content/wq=$HOME/tenzo-refs/bits-raw/_colab_wq/bits"
 for i in 1 2 3; do timeout 600 python3 $W/collect_tree.py --session $O $maps && ok=1 && break; sleep 5; done
 [ -n "$ok" ] || { echo "not everything collected: $O stays alive"; systemd-run --user --unit=colab-collect-$O --setenv=PATH="$PATH" $PWD/$W/collect_loop.sh $O 240 plan_runner; exit 2; }
 timeout 90 colab stop -s $O </dev/null | tail -1; systemctl --user stop "colab-wd*-$O.timer"

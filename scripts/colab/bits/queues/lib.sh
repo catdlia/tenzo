@@ -65,3 +65,25 @@ noise() { # noise MODEL SEED
   at $CR tenzo_critic || return 9
   python $NM --model $1 --modes inj --seed $2 --out /content/noise/seed$2; local r=$?; clean
   echo "NOISE $1 seed $2 rc=$r files $(ls /content/noise/seed$2/$1/ntrex_*.csv | wc -l)"; return $r; }
+GK=dc1a9debe088f316a9559b087bd5ac9f62d08dfb      # claude/2026-12-22-bits, orders core_5 and core_6 (real llama.cpp formats)
+ggufrun() { # MODEL: one model within what is left of the 4 h ceiling
+  at $GK tenzo_gguf || return 9
+  local t=$SECONDS left=$((14400 - $(cat /content/gguf.used 2>/dev/null || echo 0)))
+  [ $left -gt 300 ] || { echo "GGUF4H ceiling reached, $1 not run"; return 7; }
+  PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out /content/gguf_kl --cuda --groups 2; local r=$?
+  echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"; return $r; }
+ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
+  at $GK tenzo_gguf || return 9
+  local t=$SECONDS
+  PYTHONPATH=$PWD/scripts:$PWD/python python scripts/gguf_kl.py build --work /content/wg --cuda || return 1
+  echo $((SECONDS - t)) > /content/gguf.used
+  ggufrun tinyllama-1.1b || return 1
+  python - <<'P' && touch /content/gguf.ok
+import json
+m = json.load(open("/content/gguf_kl/tinyllama-1.1b.cuda/meta.json")); s = m["seconds"]; used = int(open("/content/gguf.used").read())
+need = used + 5 * s["kl"] + 5 * 2.5 * s["files"]      # core: kl x 5; files: five models about 2.5 times larger
+ok = m["gates"]["pass"] is True and need <= 14400
+print("GGUFPILOT", "PASS" if ok else "FAIL", "gates", m["gates"]["pass"], "seconds", s, "forecast", round(need)); raise SystemExit(not ok)
+P
+}
+ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }; ggufrun $1; }

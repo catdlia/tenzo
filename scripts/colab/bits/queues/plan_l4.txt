@@ -7,6 +7,12 @@ noise granite-3.3-2b 0
 needlemain llama-3.1-8b f16
 needlemain llama-3.1-8b q4_0
 trio leolm-7b
+ggufpilot
+ggufkl salamandra-2b
+ggufkl gemma-2-2b-it
+ggufkl granite-3.3-2b
+ggufkl falcon3-3b
+ggufkl phi-4-mini
 ntrex krikri-8b
 noise salamandra-2b 0
 noise gemma-2-2b-it 0
