@@ -1,0 +1,11 @@
+{
+ "slug": "tenzo-long-build75",
+ "timeout_s": 28000,
+ "gpu": false,
+ "kernel_sources": [],
+ "config": {
+  "mode": "build"
+ },
+ "template": "notebooks/kaggle_engine.py",
+ "dataset_sources": []
+}

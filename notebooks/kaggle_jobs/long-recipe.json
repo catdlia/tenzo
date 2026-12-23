@@ -1,0 +1,23 @@
+{
+ "slug": "tenzo-long-recipe",
+ "timeout_s": 42000,
+ "gpu": true,
+ "kernel_sources": [
+  "catdlia/tenzo-long-build75"
+ ],
+ "config": {
+  "mode": "run",
+  "langs": [
+   "en,pl",
+   "uk,cs"
+  ],
+  "runs": [
+   {
+    "args": "--model llama-3.1-8b --set main --contexts 100",
+    "conds": "f16,q4_0,plan-k0,plan-k16,q5_0"
+   }
+  ]
+ },
+ "template": "notebooks/kaggle_engine.py",
+ "dataset_sources": []
+}
