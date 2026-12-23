@@ -80,3 +80,13 @@ def test_mix_plans_have_equal_volume_and_leave_the_target_out():
     assert a["ukr"]["Xq@5"] != b["ukr"]["Xq@5"]
     same = p.build_mix({x: eq["eng"] for x in p.FIRST})
     assert same["*"]["Mq@5"] == same["*"]["E@5"] == same["ukr"]["Nq@5"]
+
+
+def test_far_plans_use_no_slavic_language():
+    rng = np.random.default_rng(5)
+    eq = {x: fake(rng, i) for i, x in enumerate(p.LANGS)}
+    a = p.build_far(eq)
+    assert a["*"]["E@5"] == p.build_mix(eq)["*"]["E@5"] and a["ukr"] == {"Xq@5": p.build_mix(eq)["ukr"]["Xq@5"]}
+    for x in ("ukr", "pol", "ces", "bul"):
+        eq[x] = eq["eng"]
+    assert p.build_far(eq)["*"] == a["*"]

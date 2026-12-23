@@ -162,6 +162,19 @@ def build_mix(eq, b=REMEDY):
     return out
 
 
+def build_far(eq, b=REMEDY):
+    """F-T16: plans without any Slavic language, volume as in build_mix. Ld, Lt, Le = German, Turkish, Greek alone; W4 = eng, deu, tur, ell by turns; W3 = the same without English."""
+    n = eq["eng"][0].shape[1]
+
+    def plan(langs):
+        pick = [langs[w % len(langs)] for w in range(16)]
+        return as_plan(alloc.allocate(table(np.stack([eq[x][0][w] for w, x in enumerate(pick)]), np.array([eq[x][1][w] for w, x in enumerate(pick)]), range(16)), PRICES, b))
+
+    names = {"E": ["eng"], "Ld": ["deu"], "Lt": ["tur"], "Le": ["ell"], "W4": ["eng", "deu", "tur", "ell"], "W3": ["deu", "tur", "ell"]}
+    out = {"*": {f"u{2 ** (b - 1)}": as_plan([PRICES.index(b)] * n), **{f"{k}@{b}": plan(v) for k, v in names.items()}}}
+    return {**out, **{x: {f"Xq@{b}": plan([x])} for x in ("ukr", "pol", "ces", "bul")}}
+
+
 def shuffled(own, r, b, x):
     """The own plan with its layers shuffled, K and V apart: same bits, wrong places."""
     rng, n = np.random.default_rng([r, b, LANGS.index(x)]), len(own)
