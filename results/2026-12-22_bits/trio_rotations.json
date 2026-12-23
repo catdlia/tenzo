@@ -1,0 +1,258 @@
+{
+ "rot0": {
+  "delta": {
+   "gemma-2-9b-it": {
+    "ukr": 0.1879,
+    "pol": 0.393,
+    "bul": 0.2455
+   },
+   "mamaylm-9b": {
+    "ukr": -0.0224,
+    "pol": 0.4391,
+    "bul": 0.4514
+   },
+   "bggpt-9b": {
+    "ukr": 0.5199,
+    "pol": 0.4788,
+    "bul": 0.0016
+   }
+  },
+  "siblings_ukr": {
+   "point": 0.5423,
+   "lo": 0.4071,
+   "hi": 0.6902
+  },
+  "siblings_bul": {
+   "point": 0.4498,
+   "lo": 0.2981,
+   "hi": 0.5759
+  },
+  "siblings_mean": {
+   "point": 0.496,
+   "lo": 0.4405,
+   "hi": 0.5488
+  },
+  "B4_mamaylm_ukr": {
+   "point": -0.2102,
+   "lo": -0.3414,
+   "hi": -0.0884
+  },
+  "B4_mamaylm_pol": {
+   "point": 0.0461,
+   "lo": -0.2089,
+   "hi": 0.2595
+  },
+  "B4_mamaylm_ukr_minus_pol": {
+   "point": -0.2564,
+   "lo": -0.4277,
+   "hi": -0.0275
+  },
+  "B4_bggpt_bul": {
+   "point": -0.2439,
+   "lo": -0.3534,
+   "hi": -0.1511
+  },
+  "B4_bggpt_pol": {
+   "point": 0.0858,
+   "lo": -0.1272,
+   "hi": 0.2389
+  },
+  "B4_bggpt_bul_minus_pol": {
+   "point": -0.3297,
+   "lo": -0.4873,
+   "hi": -0.1174
+  }
+ },
+ "rotpre1": {
+  "delta": {
+   "gemma-2-9b-it": {
+    "ukr": 0.1562,
+    "pol": 0.2828,
+    "bul": 0.195
+   },
+   "mamaylm-9b": {
+    "ukr": -0.0282,
+    "pol": 0.4825,
+    "bul": 0.4509
+   },
+   "bggpt-9b": {
+    "ukr": 0.4656,
+    "pol": 0.6396,
+    "bul": -0.0034
+   }
+  },
+  "siblings_ukr": {
+   "point": 0.4938,
+   "lo": 0.3632,
+   "hi": 0.6136
+  },
+  "siblings_bul": {
+   "point": 0.4543,
+   "lo": 0.3485,
+   "hi": 0.5809
+  },
+  "siblings_mean": {
+   "point": 0.474,
+   "lo": 0.4255,
+   "hi": 0.5267
+  },
+  "B4_mamaylm_ukr": {
+   "point": -0.1844,
+   "lo": -0.3023,
+   "hi": -0.049
+  },
+  "B4_mamaylm_pol": {
+   "point": 0.1997,
+   "lo": 0.061,
+   "hi": 0.3538
+  },
+  "B4_mamaylm_ukr_minus_pol": {
+   "point": -0.3841,
+   "lo": -0.5076,
+   "hi": -0.2598
+  },
+  "B4_bggpt_bul": {
+   "point": -0.1984,
+   "lo": -0.3024,
+   "hi": -0.1056
+  },
+  "B4_bggpt_pol": {
+   "point": 0.3569,
+   "lo": 0.1276,
+   "hi": 0.5217
+  },
+  "B4_bggpt_bul_minus_pol": {
+   "point": -0.5553,
+   "lo": -0.6843,
+   "hi": -0.3652
+  }
+ },
+ "rotpre2": {
+  "delta": {
+   "gemma-2-9b-it": {
+    "ukr": 0.17,
+    "pol": 0.2252,
+    "bul": 0.2387
+   },
+   "mamaylm-9b": {
+    "ukr": -0.0339,
+    "pol": 0.4681,
+    "bul": 0.4709
+   },
+   "bggpt-9b": {
+    "ukr": 0.4756,
+    "pol": 0.5938,
+    "bul": -0.0211
+   }
+  },
+  "siblings_ukr": {
+   "point": 0.5095,
+   "lo": 0.4086,
+   "hi": 0.6139
+  },
+  "siblings_bul": {
+   "point": 0.492,
+   "lo": 0.3997,
+   "hi": 0.5869
+  },
+  "siblings_mean": {
+   "point": 0.5008,
+   "lo": 0.4518,
+   "hi": 0.5566
+  },
+  "B4_mamaylm_ukr": {
+   "point": -0.2039,
+   "lo": -0.337,
+   "hi": -0.0692
+  },
+  "B4_mamaylm_pol": {
+   "point": 0.2429,
+   "lo": 0.1083,
+   "hi": 0.3736
+  },
+  "B4_mamaylm_ukr_minus_pol": {
+   "point": -0.4468,
+   "lo": -0.5387,
+   "hi": -0.3524
+  },
+  "B4_bggpt_bul": {
+   "point": -0.2598,
+   "lo": -0.3814,
+   "hi": -0.1306
+  },
+  "B4_bggpt_pol": {
+   "point": 0.3686,
+   "lo": 0.1884,
+   "hi": 0.5373
+  },
+  "B4_bggpt_bul_minus_pol": {
+   "point": -0.6284,
+   "lo": -0.758,
+   "hi": -0.4754
+  }
+ },
+ "mean_of_three": {
+  "delta": {
+   "gemma-2-9b-it": {
+    "ukr": 0.1716,
+    "pol": 0.2917,
+    "bul": 0.2253
+   },
+   "mamaylm-9b": {
+    "ukr": -0.028,
+    "pol": 0.4634,
+    "bul": 0.458
+   },
+   "bggpt-9b": {
+    "ukr": 0.487,
+    "pol": 0.5845,
+    "bul": -0.0078
+   }
+  },
+  "siblings_ukr": {
+   "point": 0.5149,
+   "lo": 0.4208,
+   "hi": 0.6184
+  },
+  "siblings_bul": {
+   "point": 0.4658,
+   "lo": 0.3621,
+   "hi": 0.5575
+  },
+  "siblings_mean": {
+   "point": 0.4904,
+   "lo": 0.4495,
+   "hi": 0.5337
+  },
+  "B4_mamaylm_ukr": {
+   "point": -0.1996,
+   "lo": -0.3124,
+   "hi": -0.0934
+  },
+  "B4_mamaylm_pol": {
+   "point": 0.1717,
+   "lo": 0.0141,
+   "hi": 0.3101
+  },
+  "B4_mamaylm_ukr_minus_pol": {
+   "point": -0.3713,
+   "lo": -0.4704,
+   "hi": -0.2426
+  },
+  "B4_bggpt_bul": {
+   "point": -0.2331,
+   "lo": -0.3201,
+   "hi": -0.1441
+  },
+  "B4_bggpt_pol": {
+   "point": 0.2928,
+   "lo": 0.1161,
+   "hi": 0.4478
+  },
+  "B4_bggpt_bul_minus_pol": {
+   "point": -0.5259,
+   "lo": -0.6497,
+   "hi": -0.3756
+  }
+ }
+}
