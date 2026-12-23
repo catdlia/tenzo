@@ -19,7 +19,7 @@ for m in llama-3.2-1b qwen3-1.7b salamandra-2b; do                    # the simp
   say $m simple start
   $P tenzo/scripts/kv_alloc_run.py --model $m --simple --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m simple exit $?
 done
-for m in qwen3-0.6b qwen3-4b; do                                       # F-T13: is the damage in the keys of layer 0 a trait of the family; plan of llama.cpp types for `long`
+for m in qwen3-1.7b qwen3-4b qwen3-0.6b; do                                       # F-T13: is the damage in the keys of layer 0 a trait of the family; plan of llama.cpp types for `long`
   [ -f $O/$m/engine.done ] && continue
   R=12; [ $m = qwen3-4b ] && R=6
   say $m engine start
