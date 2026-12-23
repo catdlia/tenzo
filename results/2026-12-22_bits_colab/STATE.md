@@ -1,10 +1,10 @@
-# STATE: черга Colab, стан на 23.12 21:52 EET
+# STATE: черга Colab, стан на 23.12 22:21 EET
 
 Оновлюється щогодини і після кожної події. Гілка `claude/2026-12-19-colab`. Агент cloud (з 17:21).
 
 ## Units
 
-- Витрачено на проєкт = 57.58 + (540.67 − баланс). О 21:48 баланс 503.88, отже **94.37 із 300**.
+- Витрачено на проєкт = 57.58 + (540.67 − баланс). О 22:19 баланс 503.22, отже **95.03 із 300**.
 - **Нижня межа балансу 298.25** (стеля власника); `alloc.sh` не бере карту при балансі нижче 313.
 - Ціни: L4 2.73, T4 1.32 units/год. Розподіл решти: BITS 45, fix 40, long 60, critic 10, далі резерв.
 
@@ -20,8 +20,8 @@
 
 ## Черга на T4 (`plan_t4b.txt`, на машині)
 
-1. **D-A7 (core_12), головне.** tinyllama (L4), **salamandra, gemma-2, falcon3 і phi-4-mini (T4) здано, гейти PASS**. **granite НЕ пройшла** (база F16 дає NaN у bul, вікно 28; core_cloud_14.txt; core дав виправлення: арифметика f32, 2bc5b36). Granite f32 іде з 21:41; кінець орієнтовно 23:00. Процесор готує файли наступної моделі, поки картка рахує (`queues/prep.sh`); у паузах картка веде core_9. Запасний: big на Modal, якщо T4 помре.
-2. core_9: контроль на вагах mamaylm-4b (англійська готова), bggpt-4b.
+1. **D-A7 (core_12) ГОТОВО о 22:13, 6 з 6, гейти PASS**: tinyllama (L4), salamandra, gemma-2, falcon3, phi-4-mini, granite (T4). Granite спершу дала NaN у базі F16 (bul, вікно 28), перерахована наново з арифметикою f32 (core_16, 2bc5b36). Сирі файли: `~/tenzo-refs/bits-raw/_colab_gguf`; перевірка копії: `scripts/colab/bits/check_gguf_run.py`.
+2. **Зараз:** core_9, контроль на вагах: mamaylm-4b (англійська готова), потім bggpt-4b.
 3. critic: gemma-2, falcon3, phi-4-mini (tinyllama, granite, salamandra готові).
 4. core_2 (granite rotpre1: 7 мов із 8; phi-4-mini, salamandra), FLORES. core_8 (WMT24++ phi-4-mini, falcon3-3b) віддано big о 21:05. long_7 скасовано.
 
