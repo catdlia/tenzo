@@ -1,0 +1,202 @@
+{
+ "model": "falcon3-3b",
+ "family": "Falcon3",
+ "pool": 0,
+ "repo": "tiiuae/Falcon3-3B-Base",
+ "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+ "ids_group": "falcon3",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 22.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.150965986264964e-05,
+   "eager_mean_kl": 1.820359378712781e-11,
+   "npz_sha256": "78e6490e9dbeddea5b5b9ebde75616814afe7c4089fa96e891abe504e1e2744c",
+   "peak_gb": 8.15
+  },
+  "ntrex_ell": {
+   "seconds": 107.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.2945561424877496e-05,
+   "eager_mean_kl": 2.626408354664514e-11,
+   "npz_sha256": "0e7b32d860b7e69d1ecc5704e9f4a85395012f089e5f3f4bc28ba6bac924814c",
+   "peak_gb": 10.24
+  },
+  "ntrex_ukr": {
+   "seconds": 96.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.0847456519065304e-05,
+   "eager_mean_kl": 2.698336765469652e-11,
+   "npz_sha256": "40ea222c2b8856e497adcaec7b11b2429149eee25284d5d1f151e777fea840d2",
+   "peak_gb": 10.24
+  },
+  "ntrex_deu": {
+   "seconds": 38.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.75577272184735e-05,
+   "eager_mean_kl": 2.1034649324011537e-11,
+   "npz_sha256": "42de0975d3a20bafb613f6675687c1537ec6943ff83e399e248486495c801ea4",
+   "peak_gb": 10.24
+  },
+  "ntrex_pol": {
+   "seconds": 52.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 5.821195589561512e-05,
+   "eager_mean_kl": 4.236145065365993e-11,
+   "npz_sha256": "f26d7ca15e23eaeed2ff6854cd1c7d43fbdd313283045e3a90dd9ea71f2b23e0",
+   "peak_gb": 10.24
+  },
+  "ntrex_ces": {
+   "seconds": 46.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 7.890542284538782e-05,
+   "eager_mean_kl": 4.626005034348525e-11,
+   "npz_sha256": "ec6e266ed77202105e284a57a89df0594ca2651e518ade9f80ae7d2d1072d294",
+   "peak_gb": 10.24
+  },
+  "ntrex_bul": {
+   "seconds": 91.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.8175908611503004e-05,
+   "eager_mean_kl": 2.9102000803757904e-11,
+   "npz_sha256": "ddd50a3599effbf3c95a675e054ef60585326f04b58bec7a9c24eb6fae98ed88",
+   "peak_gb": 10.24
+  },
+  "ntrex_tur": {
+   "seconds": 47.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.2525434738927004e-05,
+   "eager_mean_kl": 3.9330601848641774e-11,
+   "npz_sha256": "2cd86974fca1eebb46c5c9dcd009dc8445f470bf8ae8ca23a3603397f45f50d9",
+   "peak_gb": 10.24
+  }
+ },
+ "info": {
+  "model": "tiiuae/Falcon3-3B-Base",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 22,
+  "heads": 12,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 4,
+  "torch": "2.9.1+cu128",
+  "transformers": "5.14.1",
+  "numpy": "2.5.5",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L40S"
+  ],
+  "cuda": "12.8"
+ },
+ "args": {
+  "model": "falcon3-3b",
+  "langs": "eng,ell,ukr,deu,pol,ces,bul,tur",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "model": "olmo-2-1b",
+ "family": "OLMo-2",
+ "pool": 1,
+ "repo": "allenai/OLMo-2-0425-1B",
+ "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+ "ids_group": "olmo2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 12.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 2.5597172160551906e-05,
+   "eager_mean_kl": 1.065491210833443e-11,
+   "npz_sha256": "228c04985c0478b0818a6927bea990969fdb3c0ac728986e53669abf283527a3",
+   "peak_gb": 4.02
+  },
+  "ntrex_ell": {
+   "seconds": 59.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.365333690570239e-05,
+   "eager_mean_kl": 2.5827941266871158e-11,
+   "npz_sha256": "1191a2f0b69ed2d6cef980ef0f3a243c70528252742641a6f05e502f52a1a027",
+   "peak_gb": 6.18
+  },
+  "ntrex_ukr": {
+   "seconds": 34.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 8.318436022669573e-05,
+   "eager_mean_kl": 3.513783832268736e-11,
+   "npz_sha256": "658809322b6d52b356e93534177bd51aa13b4667674899208e66cb788fa8adb7",
+   "peak_gb": 6.18
+  },
+  "ntrex_deu": {
+   "seconds": 18.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.682494565955153e-05,
+   "eager_mean_kl": 3.272426719701348e-11,
+   "npz_sha256": "f1d16a1e65514ecc14535c23e86d00aa49ea44219e874f557b7ae69bff9c3504",
+   "peak_gb": 6.18
+  },
+  "ntrex_pol": {
+   "seconds": 24.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.14003654398698e-05,
+   "eager_mean_kl": 2.8857626465784993e-11,
+   "npz_sha256": "35ac9d7d917e4baef48d2a7417af76efcf62bd2bc17a4b7b29ee49e60a958566",
+   "peak_gb": 6.18
+  },
+  "ntrex_ces": {
+   "seconds": 23.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.5627060477903e-05,
+   "eager_mean_kl": 4.420844159748462e-11,
+   "npz_sha256": "f5b4c3fe87520d9df2a154f3566d5d5d0417c5642d9f10850b293faedbd88bf8",
+   "peak_gb": 6.18
+  },
+  "ntrex_bul": {
+   "seconds": 32.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.4905169445618185e-05,
+   "eager_mean_kl": 3.256230570602391e-11,
+   "npz_sha256": "db12f0a3bb29dffdb89df0c85853e70ab42ced9fb3215690c5daa83c6666022e",
+   "peak_gb": 6.18
+  },
+  "ntrex_tur": {
+   "seconds": 21.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 0.00019207808383914227,
+   "eager_mean_kl": 6.829488345600121e-11,
+   "npz_sha256": "ac3a4def5572004e9fd7e2f145dc0194fc9f6f14d35f649b4343c4afadbbf360",
+   "peak_gb": 6.18
+  }
+ },
+ "info": {
+  "model": "allenai/OLMo-2-0425-1B",
+  "revision": null,
+  "model_type": "olmo2",
+  "layers": 16,
+  "heads": 16,
+  "kv_heads": 16,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 4,
+  "torch": "2.9.1+cu128",
+  "transformers": "5.14.1",
+  "numpy": "2.5.5",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L40S"
+  ],
+  "cuda": "12.8"
+ },
+ "args": {
+  "model": "olmo-2-1b",
+  "langs": "eng,ell,ukr,deu,pol,ces,bul,tur",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
