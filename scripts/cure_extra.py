@@ -22,6 +22,9 @@ for C, win in (("ntrex", range(16, 32)), ("flores", range(32))):
     for m in ms: print(f"  {m:16s} G English plan / own plan / share:", "  ".join(f"{l} {g(m, l, 'E@5'):+.3f}/{g(m, l, 'X@5'):+.3f}/{g(m, l, 'E@5') / g(m, l, 'X@5'):.2f}" for l in SL), f"| gain in ln KL: eng {lk('first', m, 'eng', 'u16') - lk('first', m, 'eng', 'E@5'):+.3f}, Slavic {np.mean([lk('first', m, l, 'u16') - lk('first', m, l, 'E@5') for l in SL]):+.3f}")
     av = lambda k, a, b, S=SL: [np.mean([lk(k, m, l, a) - lk(k, m, l, b) for l in S]) for m in sorted({m for m, l in W[k] if all((m, x) in W[k] and {a, b} <= set(W[k][m, x]) for x in S)})]
     ti("ln KL English plan minus own", av("first", "E@5", "X@5")); ti("ln KL mix without the language minus own", av("first", "N@5", "X@5")); ti("ln KL mix without the language minus English plan", av("first", "N@5", "E@5"))
+    half = lambda m, l: np.mean([lk("first", m, l, f"E{i}@5") - lk("first", m, l, f"X{i}@5") for i in (1, 2)]); H = [m for m in ms if all({"E1@5", "E2@5", "X1@5", "X2@5"} <= set(W["first"][m, l]) for l in SL)]
+    ti("EQUAL CALIBRATION VOLUME (halves), ln KL English plan minus own", [np.mean([half(m, l) for l in SL]) for m in H])
+    for l in SL: ti(f"  the same, {l}", [half(m, l) for m in H])
     print("  models with K0:", *sorted({m for m, l in W["simple"]}))
     for S, n in ((SL, "Slavic"), (("eng",), "English")):
         for a, b in (("K0@5", "E@5"), ("K0@5", "splitE@5"), ("E@5", "splitE@5"), ("K0@5", "u16"), ("E@5", "u16")): ti(f"{n} ln KL {a} minus {b}", av("simple", a, b, S))

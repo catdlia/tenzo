@@ -1,4 +1,4 @@
-fix e6fbb58
+fix 69bde24
 == ntrex eurollm-1.7b gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
   eurollm-1.7b     G English plan / own plan / share: ukr +0.076/+0.100/0.76  pol +0.051/+0.106/0.48  ces -0.002/+0.036/-0.06  bul +0.000/+0.092/0.00 | gain in ln KL: eng +0.005, Slavic +0.047
   gemma-2-2b-it    G English plan / own plan / share: ukr -0.067/+0.020/-3.30  pol +0.009/+0.064/0.14  ces -0.058/-0.016/3.62  bul -0.004/+0.091/-0.04 | gain in ln KL: eng +0.001, Slavic -0.046
@@ -9,6 +9,11 @@ fix e6fbb58
   ln KL English plan minus own: +0.090 t [+0.064, +0.116], 6 models, signs + in 6 | +0.077 +0.105 +0.091 +0.103 +0.116 +0.047
   ln KL mix without the language minus own: 1 model(s), not judged [np.float64(0.02445391785697315)]
   ln KL mix without the language minus English plan: 1 model(s), not judged [np.float64(-0.07881360343970367)]
+  EQUAL CALIBRATION VOLUME (halves), ln KL English plan minus own: +0.085 t [+0.071, +0.100], 6 models, signs + in 6 | +0.084 +0.096 +0.090 +0.074 +0.103 +0.065
+    the same, ukr: +0.105 t [+0.084, +0.126], 6 models, signs + in 6 | +0.089 +0.116 +0.126 +0.107 +0.118 +0.074
+    the same, pol: +0.077 t [+0.025, +0.129], 6 models, signs + in 6 | +0.035 +0.079 +0.131 +0.049 +0.142 +0.027
+    the same, ces: +0.049 t [+0.018, +0.080], 6 models, signs + in 6 | +0.078 +0.082 +0.016 +0.013 +0.056 +0.048
+    the same, bul: +0.110 t [+0.091, +0.129], 6 models, signs + in 6 | +0.136 +0.105 +0.087 +0.125 +0.096 +0.112
   models with K0: gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
   Slavic ln KL K0@5 minus E@5: +0.324 t [+0.068, +0.579], 5 models, signs + in 5 | +0.080 +0.435 +0.196 +0.608 +0.299
   Slavic ln KL K0@5 minus splitE@5: -0.037 t [-0.251, +0.177], 5 models, signs + in 3 | +0.112 -0.007 +0.007 -0.334 +0.036
@@ -30,6 +35,11 @@ fix e6fbb58
   ln KL English plan minus own: +0.080 t [+0.040, +0.120], 6 models, signs + in 6 | +0.034 +0.114 +0.094 +0.096 +0.112 +0.030
   ln KL mix without the language minus own: 1 model(s), not judged [np.float64(0.0056979976802469245)]
   ln KL mix without the language minus English plan: 1 model(s), not judged [np.float64(-0.09044157876909709)]
+  EQUAL CALIBRATION VOLUME (halves), ln KL English plan minus own: +0.074 t [+0.037, +0.111], 6 models, signs + in 6 | +0.056 +0.114 +0.088 +0.061 +0.105 +0.020
+    the same, ukr: +0.098 t [+0.050, +0.145], 6 models, signs + in 6 | +0.150 +0.123 +0.116 +0.091 +0.089 +0.018
+    the same, pol: +0.066 t [+0.028, +0.105], 6 models, signs + in 5 | -0.002 +0.082 +0.105 +0.072 +0.079 +0.061
+    the same, ces: +0.046 t [-0.028, +0.121], 6 models, signs + in 4 | -0.017 +0.146 +0.018 -0.017 +0.124 +0.022
+    the same, bul: +0.086 t [+0.030, +0.141], 6 models, signs + in 5 | +0.091 +0.104 +0.115 +0.097 +0.127 -0.019
   models with K0: gemma-2-2b-it granite-3.3-2b llama-3.2-1b qwen3-1.7b salamandra-2b
   Slavic ln KL K0@5 minus E@5: +0.337 t [+0.093, +0.580], 5 models, signs + in 5 | +0.116 +0.443 +0.217 +0.616 +0.291
   Slavic ln KL K0@5 minus splitE@5: -0.028 t [-0.239, +0.182], 5 models, signs + in 3 | +0.132 -0.004 +0.021 -0.317 +0.027
