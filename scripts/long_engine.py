@@ -158,7 +158,10 @@ def main():
     run = json.loads(rp.read_text()) if rp.exists() else dict(model=a.model, repo=MODELS[a.model][0], revision=MODELS[a.model][1], llama_cpp=PIN, set=a.set, tokens=a.tokens, contexts=n, runs={})
     run["gguf_sha256"] = run.get("gguf_sha256") or hashlib.file_digest(open(model, "rb"), "sha256").hexdigest()
     assert run.setdefault("plan_engine", a.plan_engine) == a.plan_engine, "one output directory, one engine"
+    before = run.get("gpu")
     run["gpu"] = subprocess.run("nvidia-smi --query-gpu=name --format=csv,noheader", shell=True, capture_output=True, text=True).stdout.strip()
+    if a.plan_engine and run["runs"] and before != run["gpu"]:
+        raise SystemExit(f"this directory was measured on {before}, not on {run['gpu']}: one comparison, one kind of card")
 
     def go(lang, cond, tsv, extra=()):
         log = tsv.with_suffix(".log")

@@ -18,7 +18,7 @@ import modal
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 R, W = "/root/tenzo", "/tmp/w"
-PRICE = dict(l4=0.000222, core=0.0000131, gib=0.00000222)      # USD per second, the higher of the two prices seen for the L4; compare with `modal billing summary`
+PRICE = dict(l4=0.000222, a10=0.000306, core=0.0000131, gib=0.00000222)      # USD per second, the higher of the two prices seen for the L4; compare with `modal billing summary`
 MODEL = "qwen3-4b"
 
 app = modal.App("tenzo-long")
@@ -28,7 +28,7 @@ image = (modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu24.04", setup
             "RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev git g++ make cmake ca-certificates && ln -s python3 /usr/bin/python"])
          .pip_install("torch==2.9.1", index_url="https://download.pytorch.org/whl/cpu")
          .pip_install("transformers==5.14.1", "numpy", "sentencepiece", "protobuf", "pyyaml", "tqdm", "huggingface_hub", "hf_xet", "pandas", "wonderwords")
-         .env(dict(HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_DISABLE_PROGRESS_BARS="1", PYTHONUNBUFFERED="1", LONG_NATIVE="OFF", LONG_CUDA_ARCH="89")))
+         .env(dict(HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_DISABLE_PROGRESS_BARS="1", PYTHONUNBUFFERED="1", LONG_NATIVE="OFF", LONG_CUDA_ARCH="86;89", LONG_CARD=os.environ.get("LONG_CARD", "L4"))))
 if modal.is_local():
     for f in ("long_engine.py", "long_needle.py"):
         image = image.add_local_file(HERE / "scripts" / f, f"{R}/scripts/{f}")
@@ -65,7 +65,7 @@ def spend(what, t0, rate):
 
 
 def restore():
-    subprocess.run(["tar", "xf", "/vol/work.tar", "-C", "/"], check=True)
+    subprocess.run(["tar", "xf", "/vol/work_86_89.tar", "-C", "/"], check=True)
     for d in ("gguf", "hf"):
         if not os.path.exists(f"{W}/{d}"):
             os.symlink(f"/vol/{d}", f"{W}/{d}")
@@ -77,11 +77,11 @@ def prepare():
     for d in ("gguf", "hf", "cure", "pilot"):
         os.makedirs(f"/vol/{d}", exist_ok=True)
     try:
-        if not os.path.exists("/vol/work.tar"):
+        if not os.path.exists("/vol/work_86_89.tar"):
             engine(["--out", "/vol/cure", "--stage", "build"], "build", CMAKE_BUILD_PARALLEL_LEVEL="28", LDFLAGS="-Wl,--allow-shlib-undefined")      # libcuda.so.1 belongs to the driver, a machine without a card has none
             print("build", round(time.time() - t0), "s", flush=True)
             subprocess.run(["tar", "cf", "/tmp/work.tar", "--exclude=*.o", "--exclude=*.a", "tmp/w"], cwd="/", check=True)
-            subprocess.run(["cp", "/tmp/work.tar", "/vol/work.tar"], check=True)
+            subprocess.run(["cp", "/tmp/work.tar", "/vol/work_86_89.tar"], check=True)
             vol.commit()
             for d in ("gguf", "hf"):
                 os.symlink(f"/vol/{d}", f"{W}/{d}")
@@ -93,8 +93,9 @@ def prepare():
         spend("prepare", t0, 16 * PRICE["core"] + 32 * PRICE["gib"])
 
 
-GPU = dict(gpu="L4", cpu=2, memory=10240)
-RATE = PRICE["l4"] + 2 * PRICE["core"] + 10 * PRICE["gib"]
+CARD = os.environ.get("LONG_CARD", "L4")          # L4 (architecture 89) or A10 (86); every condition on the same kind
+GPU = dict(gpu=CARD, cpu=2, memory=10240)
+RATE = PRICE[CARD.lower()] + 2 * PRICE["core"] + 10 * PRICE["gib"]
 
 
 @app.function(**GPU, **KW)
