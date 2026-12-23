@@ -1,0 +1,419 @@
+{
+ "gates": {
+  "falcon3-3b": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 0.00022845662949033674,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": -3.1241675912951905e-13,
+   "Q4_K_M tied head": false,
+   "pass": true
+  },
+  "gemma-2-2b-it": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 0.0001924578224568041,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": 1.795008586213953e-12,
+   "Q4_K_M tied head": true,
+   "pass": true
+  },
+  "granite-3.3-2b": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 2.051715665540854e-05,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": 2.779776409056467e-12,
+   "Q4_K_M tied head": true,
+   "pass": true
+  },
+  "phi-4-mini": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 0.0013691684053023234,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": 1.3187007041892684e-11,
+   "Q4_K_M tied head": true,
+   "pass": true
+  },
+  "salamandra-2b": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 0.00024772464140565553,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": -1.3860024239420454e-12,
+   "Q4_K_M tied head": false,
+   "pass": true
+  },
+  "tinyllama-1.1b": {
+   "32 windows, same tokens": true,
+   "self KL per token, max": 0.0,
+   "NLL against HF, max": 0.00015811121574182962,
+   "Q8 < Q4 < Q2 everywhere": true,
+   "neighbours out of order": 0,
+   "numpy KL (author's)": -3.325117958752344e-13,
+   "Q4_K_M tied head": false,
+   "pass": true
+  }
+ },
+ "Q4_K_M": {
+  "verdict": "підтверджено",
+  "r": [
+   0.792,
+   0.545,
+   0.934
+  ],
+  "by_model": {
+   "falcon3-3b": 0.982,
+   "gemma-2-2b-it": 0.878,
+   "granite-3.3-2b": 0.877,
+   "phi-4-mini": 0.822,
+   "salamandra-2b": 0.943,
+   "tinyllama-1.1b": 0.249
+  },
+  "spearman": {
+   "falcon3-3b": 0.929,
+   "gemma-2-2b-it": 0.679,
+   "granite-3.3-2b": 0.75,
+   "phi-4-mini": 0.857,
+   "salamandra-2b": 0.893,
+   "tinyllama-1.1b": 0.071
+  },
+  "slope": [
+   0.931,
+   0.8,
+   1.144
+  ],
+  "without_family": [
+   0.886,
+   0.938,
+   1.005,
+   0.916,
+   0.859,
+   0.978
+  ],
+  "different_windows": 0.769,
+  "r_without_language_means": 0.818,
+  "r_without_greek": {
+   "falcon3-3b": 0.976,
+   "gemma-2-2b-it": 0.583,
+   "granite-3.3-2b": 0.913,
+   "phi-4-mini": 0.854,
+   "salamandra-2b": 0.955,
+   "tinyllama-1.1b": 0.832
+  },
+  "level": [
+   0.272,
+   0.162,
+   0.386
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.118,
+   "gemma-2-2b-it": 0.397,
+   "granite-3.3-2b": 0.314,
+   "phi-4-mini": 0.097,
+   "salamandra-2b": 0.243,
+   "tinyllama-1.1b": 0.46
+  }
+ },
+ "Q8_0": {
+  "r": [
+   0.428,
+   0.151,
+   0.717
+  ],
+  "by_model": {
+   "falcon3-3b": 0.991,
+   "gemma-2-2b-it": 0.764,
+   "granite-3.3-2b": 0.149,
+   "phi-4-mini": 0.172,
+   "salamandra-2b": 0.354,
+   "tinyllama-1.1b": 0.139
+  },
+  "spearman": {
+   "falcon3-3b": 0.964,
+   "gemma-2-2b-it": 0.536,
+   "granite-3.3-2b": 0.179,
+   "phi-4-mini": 0.107,
+   "salamandra-2b": 0.0,
+   "tinyllama-1.1b": 0.071
+  },
+  "slope": [
+   0.561,
+   0.413,
+   0.821
+  ],
+  "without_family": [
+   0.553,
+   0.502,
+   0.584,
+   0.571,
+   0.562,
+   0.631
+  ],
+  "different_windows": 0.404,
+  "r_without_language_means": 0.086,
+  "r_without_greek": {
+   "falcon3-3b": 0.987,
+   "gemma-2-2b-it": 0.209,
+   "granite-3.3-2b": 0.149,
+   "phi-4-mini": 0.273,
+   "salamandra-2b": -0.785,
+   "tinyllama-1.1b": 0.664
+  },
+  "level": [
+   0.231,
+   -0.066,
+   0.541
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.02,
+   "gemma-2-2b-it": 0.83,
+   "granite-3.3-2b": -0.21,
+   "phi-4-mini": -0.18,
+   "salamandra-2b": 0.407,
+   "tinyllama-1.1b": 0.519
+  }
+ },
+ "Q6_K": {
+  "r": [
+   0.491,
+   0.283,
+   0.712
+  ],
+  "by_model": {
+   "falcon3-3b": 0.976,
+   "gemma-2-2b-it": 0.463,
+   "granite-3.3-2b": 0.331,
+   "phi-4-mini": 0.346,
+   "salamandra-2b": 0.613,
+   "tinyllama-1.1b": 0.219
+  },
+  "spearman": {
+   "falcon3-3b": 0.786,
+   "gemma-2-2b-it": 0.0,
+   "granite-3.3-2b": 0.393,
+   "phi-4-mini": 0.5,
+   "salamandra-2b": 0.25,
+   "tinyllama-1.1b": 0.107
+  },
+  "slope": [
+   0.585,
+   0.46,
+   0.846
+  ],
+  "without_family": [
+   0.554,
+   0.538,
+   0.665,
+   0.566,
+   0.6,
+   0.627
+  ],
+  "different_windows": 0.467,
+  "r_without_language_means": 0.2,
+  "r_without_greek": {
+   "falcon3-3b": 0.966,
+   "gemma-2-2b-it": -0.331,
+   "granite-3.3-2b": 0.406,
+   "phi-4-mini": 0.432,
+   "salamandra-2b": 0.2,
+   "tinyllama-1.1b": 0.718
+  },
+  "level": [
+   0.195,
+   -0.104,
+   0.496
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.049,
+   "gemma-2-2b-it": 0.739,
+   "granite-3.3-2b": -0.098,
+   "phi-4-mini": -0.372,
+   "salamandra-2b": 0.328,
+   "tinyllama-1.1b": 0.524
+  }
+ },
+ "Q5_K_M": {
+  "r": [
+   0.695,
+   0.443,
+   0.898
+  ],
+  "by_model": {
+   "falcon3-3b": 0.978,
+   "gemma-2-2b-it": 0.681,
+   "granite-3.3-2b": 0.876,
+   "phi-4-mini": 0.508,
+   "salamandra-2b": 0.944,
+   "tinyllama-1.1b": 0.184
+  },
+  "spearman": {
+   "falcon3-3b": 0.786,
+   "gemma-2-2b-it": 0.429,
+   "granite-3.3-2b": 0.786,
+   "phi-4-mini": 0.5,
+   "salamandra-2b": 0.821,
+   "tinyllama-1.1b": 0.036
+  },
+  "slope": [
+   0.808,
+   0.7,
+   0.977
+  ],
+  "without_family": [
+   0.761,
+   0.786,
+   0.853,
+   0.801,
+   0.8,
+   0.852
+  ],
+  "different_windows": 0.673,
+  "r_without_language_means": 0.624,
+  "r_without_greek": {
+   "falcon3-3b": 0.968,
+   "gemma-2-2b-it": 0.053,
+   "granite-3.3-2b": 0.934,
+   "phi-4-mini": 0.563,
+   "salamandra-2b": 0.91,
+   "tinyllama-1.1b": 0.803
+  },
+  "level": [
+   0.225,
+   0.025,
+   0.419
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.079,
+   "gemma-2-2b-it": 0.555,
+   "granite-3.3-2b": 0.176,
+   "phi-4-mini": -0.191,
+   "salamandra-2b": 0.266,
+   "tinyllama-1.1b": 0.465
+  }
+ },
+ "Q3_K_M": {
+  "r": [
+   0.852,
+   0.63,
+   0.964
+  ],
+  "by_model": {
+   "falcon3-3b": 0.973,
+   "gemma-2-2b-it": 0.978,
+   "granite-3.3-2b": 0.889,
+   "phi-4-mini": 0.951,
+   "salamandra-2b": 0.949,
+   "tinyllama-1.1b": 0.368
+  },
+  "spearman": {
+   "falcon3-3b": 0.786,
+   "gemma-2-2b-it": 0.929,
+   "granite-3.3-2b": 0.75,
+   "phi-4-mini": 0.964,
+   "salamandra-2b": 0.893,
+   "tinyllama-1.1b": 0.107
+  },
+  "slope": [
+   0.888,
+   0.742,
+   1.123
+  ],
+  "without_family": [
+   0.827,
+   0.885,
+   0.961,
+   0.853,
+   0.849,
+   0.954
+  ],
+  "different_windows": 0.833,
+  "r_without_language_means": 0.893,
+  "r_without_greek": {
+   "falcon3-3b": 0.965,
+   "gemma-2-2b-it": 0.936,
+   "granite-3.3-2b": 0.911,
+   "phi-4-mini": 0.951,
+   "salamandra-2b": 0.938,
+   "tinyllama-1.1b": 0.904
+  },
+  "level": [
+   0.317,
+   0.192,
+   0.441
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.123,
+   "gemma-2-2b-it": 0.387,
+   "granite-3.3-2b": 0.472,
+   "phi-4-mini": 0.257,
+   "salamandra-2b": 0.156,
+   "tinyllama-1.1b": 0.508
+  }
+ },
+ "Q2_K": {
+  "r": [
+   0.707,
+   0.348,
+   0.959
+  ],
+  "by_model": {
+   "falcon3-3b": 0.983,
+   "gemma-2-2b-it": 0.938,
+   "granite-3.3-2b": 0.482,
+   "phi-4-mini": 0.954,
+   "salamandra-2b": 0.953,
+   "tinyllama-1.1b": -0.068
+  },
+  "spearman": {
+   "falcon3-3b": 0.75,
+   "gemma-2-2b-it": 0.821,
+   "granite-3.3-2b": 0.607,
+   "phi-4-mini": 0.964,
+   "salamandra-2b": 0.821,
+   "tinyllama-1.1b": -0.107
+  },
+  "slope": [
+   0.641,
+   0.412,
+   0.957
+  ],
+  "without_family": [
+   0.577,
+   0.644,
+   0.819,
+   0.575,
+   0.577,
+   0.674
+  ],
+  "different_windows": 0.69,
+  "r_without_language_means": 0.651,
+  "r_without_greek": {
+   "falcon3-3b": 0.979,
+   "gemma-2-2b-it": 0.878,
+   "granite-3.3-2b": 0.823,
+   "phi-4-mini": 0.953,
+   "salamandra-2b": 0.967,
+   "tinyllama-1.1b": 0.591
+  },
+  "level": [
+   0.374,
+   0.235,
+   0.505
+  ],
+  "level_by_model": {
+   "falcon3-3b": 0.113,
+   "gemma-2-2b-it": 0.42,
+   "granite-3.3-2b": 0.46,
+   "phi-4-mini": 0.411,
+   "salamandra-2b": 0.236,
+   "tinyllama-1.1b": 0.603
+  }
+ }
+}
