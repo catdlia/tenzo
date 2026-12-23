@@ -29,7 +29,8 @@ def analyze(M, mib=None, seed=0):
     ci = lambda v, a: [round(float(z), 4) for z in (v[0], *np.percentile(v[1:], [50 * a, 100 - 50 * a]))]
     conds = {c for _, c in M}
     res = dict(contexts=n, accuracy={l: {c: round(float(x[l, c].mean()), 4) for c in sorted(conds)} for l in LANGS},
-               parts={w: {l: {c: round(float(M[l, c][i].mean()), 4) for c in sorted(conds)} for l in LANGS} for i, w in enumerate(("mk", "mv", "none", "gold_lp_per_token"))}, pairs={}, share_returned={})
+               parts={w: {l: {c: round(float(M[l, c][i].mean()), 4) for c in sorted(conds)} for l in LANGS} for i, w in enumerate(("mk", "mv", "none", "gold_lp_per_token"))}, pairs={}, share_returned={},
+               kept_by_language={c: {l: ci((x[l, c][idx].mean(1) / x[l, "f16"][idx].mean(1)), 0.05 / 4) for l in LANGS} for c in sorted(conds - {"f16"})})
     for name, (a, b) in PAIRS.items():
         if not {a, b} <= conds:
             continue

@@ -59,13 +59,17 @@ def analyze(M, mk_only=(), seed=0):
     for c in conds:
         r = res["conditions"][c] = {}
         drop = {(m, l, w): acc(m, l, "f16", w) - acc(m, l, c, w) for m in M for l in LANGS for w in ("main", "none", "lp")}
-        ld = {(m, l): logit(acc(m, l, "f16")) - logit(acc(m, l, c)) for m in M for l in LANGS}
+        ld = {(m, l): np.mean([logit(acc(m, l, "f16", w)) - logit(acc(m, l, c, w)) for w in (("mk",) if m in mk_only else ("mk", "mv"))], 0) for m in M for l in LANGS}   # MK and MV apart (L-A6)
         r["delta"] = ci(-np.mean([drop[m, l, "main"] for m in M for l in LANGS], 0))
         r["delta_none"] = ci(-np.mean([drop[m, l, "none"] for m in M for l in LANGS], 0))
         r["delta_gold_lp_per_token"] = ci(-np.mean([drop[m, l, "lp"] for m in M for l in LANGS], 0))
         gam = lambda f: np.mean([np.mean([f[m, l] for l in SLAVIC], 0) - f[m, "en"] for m in M], 0)
         r["gamma"] = ci(gam({(m, l): drop[m, l, "main"] for m in M for l in LANGS}))
         r["gamma_logit"] = ci(gam(ld))
+        kept = {(m, l): acc(m, l, c) / acc(m, l, "f16") for m in M for l in LANGS}          # share of the accuracy that is kept (L-A6)
+        r["gamma_share"] = ci(-gam(kept))
+        r["kept_by_language"] = {l: ci(np.mean([kept[m, l] for m in M], 0)) for l in LANGS}
+        r["kept"] = ci(np.mean([kept[m, l] for m in M for l in LANGS], 0))
         r["gamma_gold_lp"] = ci(gam({(m, l): drop[m, l, "lp"] for m in M for l in LANGS}))
         r["by_language"] = {l: ci(-np.mean([drop[m, l, "main"] for m in M], 0)) for l in LANGS}
         r["by_model"] = {m: ci(-np.mean([drop[m, l, "main"] for l in LANGS], 0)) for m in M}
@@ -74,7 +78,10 @@ def analyze(M, mk_only=(), seed=0):
         r["changed_answers"] = int(changed)
         d, g, gl = r["delta"], r["gamma"], r["gamma_logit"]
         r["L3_rule"] = "confirmed" if d[2] < 0 and d[0] <= -0.02 else "drop below 2 points" if d[1] > -0.02 else "undetermined"
-        r["L4_rule"] = ("confirmed" if gl[1] > 0 else "depends on the scale") if g[1] > 0 and g[0] >= 0.02 else "difference below 2 points" if g[2] < 0.02 else "undetermined"
+        gs = r["gamma_share"]
+        r["L4_rule"] = ("not judged: at the floor" if r["kept"][0] < 0.25 else
+                        ("confirmed" if gl[1] > 0 and gs[1] > 0 else "depends on the scale") if g[1] > 0 and g[0] >= 0.02 else
+                        ("difference below 2 points" if gs[2] < 0.025 else "depends on the scale") if g[2] < 0.02 else "undetermined")
         r["unchanged_within_2_points"] = bool(-0.02 < d[1] and d[2] < 0.02)
         r["excludes_zero"] = dict(delta=bool(d[1] > 0 or d[2] < 0), gamma=bool(g[1] > 0 or g[2] < 0))
     res["verdict"] = dict(L3=res["conditions"].get("q4_0", {}).get("L3_rule"), L4=res["conditions"].get("q4_0", {}).get("L4_rule"),
@@ -107,6 +114,9 @@ def selftest():
     uneven = {l: (0.97, 0.93) if l == "en" else (0.7, 0.45) for l in LANGS}         # the same latent shift, different baselines: must not be called confirmed
     r = analyze(fake(uneven, lambda l, c: 0.35 if c == "q4_0" else 0.0))
     assert r["conditions"]["q4_0"]["gamma"][0] > 0.02 and r["verdict"]["L4"] != "confirmed", r["conditions"]["q4_0"]
+    low = {l: (0.9, 0.8) if l == "en" else (0.6, 0.45) for l in LANGS}
+    r = analyze(fake(low, lambda l, c: 9.0 if c == "q4_0" else 0.0))                 # everything is lost: the points favour the lower baseline, no verdict
+    assert r["conditions"]["q4_0"]["gamma"][2] < -0.1 and r["verdict"]["L4"].startswith("not judged")
     print("selftest ok")
 
 
