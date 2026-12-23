@@ -13,19 +13,21 @@ import numpy as np
 import kv_alloc_gains as G
 import kv_alloc_verdicts as V
 
-PAIRS = [("Nq", "E"), ("Mq", "E"), ("N", "E"), ("Xq", "E"), ("Nq", "Xq"), ("Mq", "Xq"), ("N", "Xq")]
+PAIRS = {"mix": [("Nq", "E"), ("Mq", "E"), ("N", "E"), ("Xq", "E"), ("Nq", "Xq"), ("Mq", "Xq"), ("N", "Xq")],
+         "far": [(p, q) for q in ("E", "Xq") for p in ("W4", "W3", "Ld", "Lt", "Le")] + [("Xq", "E")]}      # F-T16: plans without Slavic languages
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=pathlib.Path, required=True)
+    ap.add_argument("--tag", choices=PAIRS, default="mix", help="mix: F-T15, far: F-T16")
     a = ap.parse_args()
     rng = np.random.default_rng(0)
     for corpus in ("ntrex", "flores"):
-        models = sorted(d.name for d in a.data.iterdir() if all((d / f"mix_{corpus}_{x}.csv").exists() for x in V.SLAV))
-        data = {m: {x: G.read(a.data / m / f"mix_{corpus}_{x}.csv") for x in V.SLAV} for m in models}
+        models = sorted(d.name for d in a.data.iterdir() if all((d / f"{a.tag}_{corpus}_{x}.csv").exists() for x in V.SLAV))
+        data = {m: {x: G.read(a.data / m / f"{a.tag}_{corpus}_{x}.csv") for x in V.SLAV} for m in models}
         print(f"== {corpus}, {len(models)} models: {', '.join(models)}")
-        for p, q in PAIRS:
+        for p, q in PAIRS[a.tag]:
             cells, means = [], []
             for m in models:
                 n = len(data[m]["ukr"]["u16"])
