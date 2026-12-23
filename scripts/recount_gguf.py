@@ -34,3 +34,18 @@ z = np.arctanh(r); h = 2.571 * z.std(ddof=1) / 6 ** .5; print(f"Fisher z, t inte
 for m, v in zip(ms, g): print(f"  {m[:22]:22s}", " ".join(f"{l} {x:+.2f}" for l, x in zip(G, v)))
 for f in F:   # same text: KL summed over the parallel windows, against English
     t = np.array([[np.log(X[m][k, f][:, 1].sum() / X[m]["eng", f][:, 1].sum()) for k in K] for m in ms]); b = q(t.mean(1)[rng.integers(0, 6, (10000, 6))].mean(1)); print(f"same text, {f:7s} KL against English x{np.exp(t.mean()):.2f} [{np.exp(b[0]):.2f}, {np.exp(b[1]):.2f}], UK x{np.exp(t[:, G.index('UK')].mean()):.2f}, below 1 in {(t < 0).sum()} of 42")
+P2 = R.noise(ref); ns = np.array([[.5 * np.log2((1 - P2[m, "ntrex", k]) / (1 - P2[m, "ntrex", "eng"])) for k in K] for m in ms])  # output sensitivity, no window noise
+rn = cor(ns, c); d = cor(np.stack([dg(m, "Q4_K_M", W) for m in ms]), cb) - np.stack([cor(ns[i][None], cb[i]) for i in range(6)]); lo, hi = q(np.take_along_axis(d, pick, 0).mean(0))
+print(f"order beyond output sensitivity: r(noise, cache) {rn.mean():+.3f}; r(Q4_K_M, cache) minus it {(r - rn).mean():+.3f} [{lo:+.3f}, {hi:+.3f}] |", " ".join(f"{m[:8]} {v:+.2f}" for m, v in zip(ms, r - rn)))
+D0 = "results/2026-12-22_req/core_3"; CO = "origin/claude/2026-12-19-colab"; WT = {}
+for f in git("ls-tree", "-r", "--name-only", CO, D0).split():
+    if f.endswith(".csv"):
+        m = S.norm(json.loads(git("show", f"{CO}:{f.rsplit('/', 1)[0]}/meta.json"))["repo"])
+        for x in csv.DictReader(io.StringIO(git("show", f"{CO}:{f}"))):
+            if x["scheme"] == "w16": WT[m, x["lang"]] = WT.get((m, x["lang"]), 0) + float(x["kl_sum"])
+print("\nTABLE 1, same text, KL (sum over the parallel windows) against English = 1; geometric mean of seven languages | r against the cache")
+col = [("tokens", lambda m, l: B[m, "ntrex", l][1]), ("cache, 16 levels", lambda m, l: M[m]["T"]["ntrex", l, 16][:, 1].sum()), ("weights, 16 levels", lambda m, l: WT[m, l]), ("Q4_K_M", lambda m, l: X[m][l, "Q4_K_M"][:, 1].sum())]
+V = {n: np.array([[np.log(f(m, k) / f(m, "eng")) for k in K] for m in ms]) for n, f in col}
+for i, m in enumerate(ms): print(f"  {m[:22]:22s}", " | ".join(f"{n} x{np.exp(v[i].mean()):.2f}" for n, v in V.items()), f"| r {r[i]:+.2f}")
+ii = rng.integers(0, 6, (10000, 6))
+for n, v in V.items(): b = np.exp(q(v.mean(1)[ii].mean(1))); print(f"  six models, {n:18s} x{np.exp(v.mean()):.2f} [{b[0]:.2f}, {b[1]:.2f}]; UK x{np.exp(v[:, G.index('UK')].mean()):.2f}; below 1 in {(v < 0).sum()} of 42")

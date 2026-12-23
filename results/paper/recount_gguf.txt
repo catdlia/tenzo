@@ -23,3 +23,16 @@ same text, Q5_K_M  KL against English x2.61 [1.89, 3.44], UK x2.64, below 1 in 1
 same text, Q4_K_M  KL against English x2.78 [2.25, 3.44], UK x2.71, below 1 in 0 of 42
 same text, Q3_K_M  KL against English x2.97 [2.27, 3.75], UK x2.87, below 1 in 0 of 42
 same text, Q2_K    KL against English x3.21 [2.51, 3.99], UK x3.16, below 1 in 0 of 42
+order beyond output sensitivity: r(noise, cache) +0.408; r(Q4_K_M, cache) minus it +0.384 [+0.171, +0.597] | falcon3- +0.09 gemma-2- +0.62 granite- +0.10 phi-4-mi +0.24 salamand +0.53 tinyllam +0.73
+
+TABLE 1, same text, KL (sum over the parallel windows) against English = 1; geometric mean of seven languages | r against the cache
+  falcon3-3b-base        tokens x2.99 | cache, 16 levels x3.05 | weights, 16 levels x3.24 | Q4_K_M x3.52 | r +0.98
+  gemma-2-2b-it          tokens x1.65 | cache, 16 levels x2.38 | weights, 16 levels x2.57 | Q4_K_M x2.85 | r +0.88
+  granite-3.3-2b-base    tokens x2.13 | cache, 16 levels x4.29 | weights, 16 levels x3.66 | Q4_K_M x3.30 | r +0.88
+  phi-4-mini-instruct    tokens x1.71 | cache, 16 levels x3.64 | weights, 16 levels x2.70 | Q4_K_M x1.95 | r +0.82
+  salamandra-2b          tokens x1.36 | cache, 16 levels x1.54 | weights, 16 levels x1.75 | Q4_K_M x1.90 | r +0.94
+  tinyllama-1.1b-interme tokens x2.00 | cache, 16 levels x3.23 | weights, 16 levels x4.38 | Q4_K_M x3.78 | r +0.25
+  six models, tokens             x1.91 [1.59, 2.34]; UK x2.07; below 1 in 0 of 42
+  six models, cache, 16 levels   x2.88 [2.16, 3.66]; UK x2.88; below 1 in 0 of 42
+  six models, weights, 16 levels x2.93 [2.30, 3.66]; UK x2.85; below 1 in 0 of 42
+  six models, Q4_K_M             x2.78 [2.24, 3.41]; UK x2.71; below 1 in 0 of 42
