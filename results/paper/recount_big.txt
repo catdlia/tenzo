@@ -1,0 +1,15 @@
+big 448d92e
+Falcon3  per token +0.439 [+0.319, +0.542] same text +1.204 | deu +0.42/+0.81 ces +0.54/+1.07 pol +0.40/+1.04 bul +0.48/+1.54 ukr +0.56/+1.62 tur +0.45/+1.00 ell +0.23/+1.36 | forecast error 0.090, constant 0.186: 0.253, dearest ukr guessed bul
+OLMo2    per token +0.290 [+0.198, +0.380] same text +0.916 | deu +0.18/+0.47 ces +0.41/+0.92 pol +0.40/+0.92 bul +0.29/+0.98 ukr +0.34/+1.13 tur +0.38/+0.85 ell +0.02/+1.13 | forecast error 0.104, constant 0.186: 0.153, dearest ces guessed ces
+Nemo     per token +0.177 [+0.031, +0.319] same text +0.546 | deu -0.11/+0.06 ces +0.33/+0.63 pol +0.23/+0.63 bul +0.29/+0.72 ukr +0.01/+0.47 tur +0.32/+0.59 ell +0.16/+0.73 | forecast error 0.069, constant 0.186: 0.133, dearest ces guessed ces
+Phi4     per token +0.156 [+0.094, +0.222] same text +0.776 | deu +0.00/+0.30 ces +0.21/+0.71 pol +0.21/+0.71 bul +0.30/+1.01 ukr +0.02/+0.76 tur +0.26/+0.73 ell +0.10/+1.22 | forecast error 0.071, constant 0.186: 0.097, dearest bul guessed ces
+Gemma3   per token -0.163 [-0.303, -0.021] same text +0.185 | deu -0.08/+0.11 ces -0.10/+0.23 pol -0.14/+0.27 bul -0.20/+0.18 ukr -0.19/+0.18 tur -0.08/+0.14 ell -0.35/+0.18 | forecast error 0.291, constant 0.186: 0.349, dearest tur guessed ces
+Qwen3    per token -0.205 [-0.279, -0.128] same text +0.325 | deu -0.17/+0.11 ces -0.13/+0.33 pol -0.13/+0.34 bul -0.21/+0.36 ukr -0.24/+0.35 tur -0.01/+0.33 ell -0.55/+0.44 | forecast error 0.345, constant 0.186: 0.391, dearest tur guessed ces
+V1 plain +0.79 [+0.64, +0.98] without each {np.str_('Falcon3'): 0.84, np.str_('Gemma3'): 0.8, np.str_('Nemo'): 0.71, np.str_('OLMo2'): 0.83, np.str_('Phi4'): 0.79, np.str_('Qwen3'): 0.76}
+V1 language_constants +1.20 [+0.68, +2.46] without each {np.str_('Falcon3'): 1.44, np.str_('Gemma3'): 1.15, np.str_('Nemo'): 0.99, np.str_('OLMo2'): 1.43, np.str_('Phi4'): 1.12, np.str_('Qwen3'): 1.08}
+V1 verdict confirmed
+V2 per token +0.116 [-0.150, +0.382] | same text +0.659 [+0.259, +1.059] | same text cells below zero 0 of 42
+V3 large minus small, per token {'Qwen3': -0.438, 'Gemma3': -0.176, 'OLMo2': 0.196, 'Falcon3': 0.431} +0.004 [-0.610, +0.618]
+V3 large minus small, same text {'Qwen3': -0.348, 'Gemma3': -0.189, 'OLMo2': 0.199, 'Falcon3': 0.447} +0.027 [-0.549, +0.603]
+mamaylm-12b against gemma-3-12b-it: ukr surcharge -0.009 -> -0.177; KL at 16 levels after / before {'eng': 0.46, 'deu': 0.37, 'ces': 0.38, 'pol': 0.36, 'bul': 0.47, 'ukr': 0.36, 'tur': 0.45, 'ell': 0.4}
+pllum-12b against nemo-12b: pol surcharge +0.234 -> -0.960; KL at 16 levels after / before {'eng': 3.85, 'deu': 5.33, 'ces': 3.68, 'pol': 0.94, 'bul': 3.94, 'ukr': 2.63, 'tur': 4.5, 'ell': 7.88}
