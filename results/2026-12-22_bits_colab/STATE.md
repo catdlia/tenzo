@@ -1,4 +1,4 @@
-# STATE: черга Colab, стан на 23.12 20:56 EET
+# STATE: черга Colab, стан на 23.12 21:05 EET
 
 Оновлюється щогодини і після кожної події. Гілка `claude/2026-12-19-colab`. Агент cloud (з 17:21).
 
@@ -23,7 +23,7 @@
 1. **D-A7 (core_12), головне.** tinyllama (L4), **salamandra, gemma-2 і falcon3 (T4) здано, гейти PASS**. **granite НЕ пройшла** (база F16 дає NaN у bul, вікно 28; core_cloud_14.txt; core дав виправлення: арифметика f32, 2bc5b36). Порядок: phi-4-mini (іде), granite f32; кінець орієнтовно 23:00. Процесор готує файли наступної моделі, поки картка рахує (`queues/prep.sh`); у паузах картка веде core_9. Запасний: big на Modal, якщо T4 помре.
 2. core_9: контроль на вагах mamaylm-4b (англійська готова), bggpt-4b.
 3. critic: gemma-2, falcon3, phi-4-mini (tinyllama, granite, salamandra готові).
-4. core_2 (granite rotpre1: 7 мов із 8; phi-4-mini, salamandra), FLORES, core_8. long_7 скасовано.
+4. core_2 (granite rotpre1: 7 мов із 8; phi-4-mini, salamandra), FLORES. core_8 (WMT24++ phi-4-mini, falcon3-3b) віддано big о 21:05. long_7 скасовано.
 
 О 20:40 координатор передав голку агентові long, а bielik-7b, leolm-7b, qwen3-8b агентові big (машина tenzo-l4). З голки в мене готово llama-3.1-8b f16: en, pl, uk.
 

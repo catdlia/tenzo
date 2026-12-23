@@ -25,5 +25,3 @@ flores phi-4-mini
 flores llama-3.2-1b
 ntrex granite-3.3-8b
 ntrex eurollm-9b-it
-wmt phi-4-mini
-wmt falcon3-3b
