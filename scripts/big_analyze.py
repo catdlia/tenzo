@@ -109,7 +109,7 @@ def compare(D, nll, tok, pairs):
     return r
 
 
-def load(names, dirs):
+def load(names, dirs, sub="data"):
     rng = np.random.default_rng(S.SEED)
     A.draws(rng)
     C = A.draws(rng)                                                              # the NTREX draws of bits_support.main
@@ -117,7 +117,7 @@ def load(names, dirs):
     D, N, same, nll, tok, info = {}, {}, {}, {}, {}, {}
     I = {k: A.SUMS.index(k) for k in A.SUMS}
     for name in names:
-        d = next((p for q in dirs for p in sorted((q / "data").glob(f"{name}.*32")) if (p / "windows.csv").exists()), None)
+        d = next((p for q in dirs for p in sorted((q / sub).glob(f"{name}.*32")) if (p / "windows.csv").exists()), None)
         if d is None:
             continue
         m = A.Model(d)
@@ -153,7 +153,16 @@ def main():
         V["V2_level"], V["V2_level_same_text"] = level_rule(D, six), level_rule(same, six)
     pr = [p for p in PAIRS if p[0] in full and p[1] in full]
     if len(pr) >= 2:
-        V["V3_V4_small_vs_large"] = compare(D, nll, tok, pr)
+        V["V3_V4_small_from_other_cards"] = compare(D, nll, tok, pr)
+        E = load(SMALL, [OUT], "data_small")                                       # amendment V-2: the small models again on the card of the large ones
+        if all(len(E[0].get(p[0], {})) == 7 for p in pr):
+            merge = lambda big, sm: {**big, **sm}
+            DD, NN, TT = merge(D, E[0]), merge(nll, E[3]), merge(tok, E[4])
+            V["V3_V4_small_vs_large"] = compare(DD, NN, TT, pr)
+            V["small_shift_between_cards"] = {m: {x: float(E[0][m][x][0] - D[m][x][0]) for x in L} for m in E[0]}
+            D, nll, tok = DD, NN, TT
+        else:
+            print("МАЛІ НА L40S: неповні, головного V3/V4 немає")
         if len(pr) == 4:
             V["V3_V4_without_olmo"] = compare(D, nll, tok, [p for p in pr if p[1] != "olmo-2-13b"])      # its small model was measured in fp32
     V["V5_forecast"] = {m: dict(mean_abs_error=float(np.mean([abs(FORECAST * nll[m][x] - D[m][x][0]) for x in L])), always_median=float(np.mean([abs(0.186 - D[m][x][0]) for x in L])),
@@ -168,7 +177,7 @@ def reduce(raw):
     """RAW/<model>.legacy32 -> data/ of this study, only for its own models and only if the gate of the model holds (PLAN.md, section 4). bits_analyze.py reduce would write into the closed studies."""
     for d in sorted(pathlib.Path(raw).glob("*.legacy32")):
         name = d.name.rsplit(".", 1)[0]
-        if name not in ALLOWED or not all((d / f"ntrex_{x}.npz").exists() for x in ("eng", *L)):
+        if name not in {*ALLOWED, *SMALL} or not all((d / f"ntrex_{x}.npz").exists() for x in ("eng", *L)):
             print("skipped", name)
             continue
         bad, runs = [], json.loads((d / "meta.json").read_text())["runs"]
@@ -184,7 +193,7 @@ def reduce(raw):
         if bad:
             print("GATE FAILED", name, bad)
             continue
-        A.reduce_model(d, OUT / "data" / d.name)
+        A.reduce_model(d, OUT / ("data_small" if name in SMALL else "data") / d.name)
         print("GATE PASS", name)
 
 
