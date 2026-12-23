@@ -54,7 +54,7 @@ def lane(i, jobs):
             hits = sorted(glob.glob(f"/kaggle/input/**/{slug}/**/config.json", recursive=True))
             say("model dir", argv[j], "->", hits)
             argv[j] = os.path.dirname(hits[0]) if hits else argv[j]
-        cmd = [sys.executable, f"{SRC}/scripts/" + CONFIG.get("script", "bits_measure.py"), *argv, "--out", f"{OUT}/bits"]
+        cmd = [sys.executable, f"{SRC}/scripts/" + CONFIG.get("script", "bits_measure.py"), *argv, "--out", f"{OUT}/bits{i}" if CONFIG.get("lane_dirs") else f"{OUT}/bits"]      # lane_dirs: two lanes with parts of one model
         say("lane", i, "+", args)
         t = time.time()
         log = f"{OUT}/log_{i}_{model}.txt"
@@ -71,6 +71,7 @@ def lane(i, jobs):
 ts = [threading.Thread(target=lane, args=(i, jobs)) for i, jobs in enumerate(CONFIG["lanes"])]
 [t.start() for t in ts]
 [t.join() for t in ts]
-for p in sorted(glob.glob(f"{OUT}/bits/*/meta.json")):
-    say(p, {k: (v["seconds"], v["eager_max_abs_dlp"], v.get("eager_mean_kl"), v.get("peak_gb")) for k, v in json.load(open(p))["runs"].items()})
+for p in sorted(glob.glob(f"{OUT}/bits*/*/meta.json")):
+    m = json.load(open(p))
+    say(p, "peak", m.get("peak_gb"), {k: v["ok"] for k, v in m.get("gates", {}).items()}, len(m.get("seconds", {})), "pieces")
 sys.exit(0 if all(r["exit"] == 0 for r in RES) else 1)

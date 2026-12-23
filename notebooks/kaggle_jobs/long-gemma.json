@@ -1,0 +1,21 @@
+{
+ "slug": "tenzo-long-gemma",
+ "timeout_s": 42000,
+ "gpu": true,
+ "template": "notebooks/kaggle_long.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "script": "long_measure.py",
+  "need_gpus": 2,
+  "lane_dirs": true,
+  "lanes": [
+   [
+    "--model gemma-3-4b-pt --no-tf32 --windows 0:12"
+   ],
+   [
+    "--model gemma-3-4b-pt --no-tf32 --windows 12:24 --gate-windows 13"
+   ]
+  ]
+ }
+}
