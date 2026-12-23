@@ -25,7 +25,7 @@ app = modal.App("tenzo-long")
 vol = modal.Volume.from_name("tenzo-long", create_if_missing=True)
 image = (modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu24.04", setup_dockerfile_commands=[
             "ENV PIP_BREAK_SYSTEM_PACKAGES=1 DEBIAN_FRONTEND=noninteractive",
-            "RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev git g++ make cmake ca-certificates"])
+            "RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev git g++ make cmake ca-certificates && ln -s python3 /usr/bin/python"])
          .pip_install("torch==2.9.1", index_url="https://download.pytorch.org/whl/cpu")
          .pip_install("transformers==5.14.1", "numpy", "sentencepiece", "protobuf", "pyyaml", "tqdm", "huggingface_hub", "hf_xet", "pandas", "wonderwords")
          .env(dict(HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_DISABLE_PROGRESS_BARS="1", PYTHONUNBUFFERED="1", LONG_NATIVE="OFF", LONG_CUDA_ARCH="89")))
@@ -78,7 +78,7 @@ def prepare():
         os.makedirs(f"/vol/{d}", exist_ok=True)
     try:
         if not os.path.exists("/vol/work.tar"):
-            engine(["--out", "/vol/cure", "--stage", "build"], "build", CMAKE_BUILD_PARALLEL_LEVEL="28")
+            engine(["--out", "/vol/cure", "--stage", "build"], "build", CMAKE_BUILD_PARALLEL_LEVEL="28", LDFLAGS="-Wl,--allow-shlib-undefined")      # libcuda.so.1 belongs to the driver, a machine without a card has none
             print("build", round(time.time() - t0), "s", flush=True)
             subprocess.run(["tar", "cf", "/tmp/work.tar", "--exclude=*.o", "--exclude=*.a", "tmp/w"], cwd="/", check=True)
             subprocess.run(["cp", "/tmp/work.tar", "/vol/work.tar"], check=True)
