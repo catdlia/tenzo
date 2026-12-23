@@ -1,11 +1,12 @@
 // llamacpp_kl: KL(p_f16 || p_format) per token over the whole vocabulary, for several GGUF files of one model, in one pass of the f16 weights.
 //
 //   llamacpp_kl --base F16.gguf --quant Q8_0=FILE [--quant ...] --ids LANG=FILE [--ids ...] --out DIR
-//               [--threads N] [--n-gpu-layers N] [--chunk N] [--max-windows N] [--self-windows N] [--dump DIR]
+//               [--threads N] [--n-gpu-layers N] [--chunk N] [--max-windows N] [--self-windows N] [--skip N] [--dump DIR]
 //
 // Writes DIR/ntrexgguf_<lang>.csv: scheme,window,n,kl_sum,nfp,nq,top1 (sums over the scored tokens of a window; nfp, nq: NLL under the
 // f16 and under the format; top1: tokens whose most likely next token changed). A finished language is skipped on restart.
-// - ids are fed as they are, one window per line; a window of n ids scores n-1 tokens;
+// - ids are fed as they are, one window per line; a window of n ids predicts n-1 tokens; the first --skip predictions are
+//   fed but not scored (1 when the window starts with BOS: the context then holds no text yet, the rule of bits_measure.py);
 // - the KV cache is f16 and flash attention is OFF for every file: one attention path everywhere. The engine also rounds the activations
 //   to 8 bits when it multiplies by quantised weights, so a format means weights + activations as the engine runs them;
 // - windows go through the cache in chunks of --chunk tokens, the same for every file;
@@ -54,7 +55,7 @@ static double log_softmax(const float *z, int nv, std::vector<double> &out) {
 int main(int argc, char **argv) {
     std::string base, outdir, dump;
     Pairs quants, ids;
-    int threads = 4, ngl = 0, chunk = 256, max_windows = 0, self_windows = 2;
+    int threads = 4, ngl = 0, chunk = 256, max_windows = 0, self_windows = 2, skip = 0;
     for (int i = 1; i < argc; i++) {
         const std::string k = argv[i];
         if (i + 1 >= argc) die("missing value of " + k);
@@ -69,6 +70,7 @@ int main(int argc, char **argv) {
         else if (k == "--n-gpu-layers") ngl = atoi(v.c_str());
         else if (k == "--chunk") chunk = atoi(v.c_str());
         else if (k == "--max-windows") max_windows = atoi(v.c_str());
+        else if (k == "--skip") skip = atoi(v.c_str());
         else if (k == "--self-windows") self_windows = atoi(v.c_str());
         else die("unknown argument " + k);
     }
@@ -85,7 +87,7 @@ int main(int argc, char **argv) {
             std::istringstream is(line);
             std::vector<llama_token> w;
             for (long v; is >> v;) w.push_back((llama_token)v);
-            if (w.size() < 2) die("window with fewer than 2 ids in " + p.second);
+            if ((int)w.size() < 2 + skip) die("window too short in " + p.second);
             longest = std::max(longest, w.size());
             wins.back().push_back(std::move(w));
         }
@@ -133,7 +135,7 @@ int main(int argc, char **argv) {
         for (size_t w = 0; w < nw; w++) {
             const auto &s = wins[li][w];
             const int n = (int)s.size() - 1;
-            tokens += n;
+            tokens += n - skip;
             std::vector<double> kl(nets.size(), 0), nll(nets.size(), 0);
             std::vector<long> top(nets.size(), 0);
             for (auto &net : nets) llama_memory_clear(llama_get_memory(net.ctx), true);
@@ -165,7 +167,7 @@ int main(int argc, char **argv) {
                 {
                     std::vector<double> p(nv), q(nv);
                     #pragma omp for schedule(static)
-                    for (int i = 0; i < m; i++) {
+                    for (int i = std::max(0, skip - at); i < m; i++) {
                         const int target = s[at + i + 1];
                         const float *zp = z[0] + (size_t)i * nv;
                         const auto best = std::max_element(zp, zp + nv) - zp;
@@ -193,7 +195,7 @@ int main(int argc, char **argv) {
             for (size_t k = 1; k < nets.size(); k++) {
                 if (k == 1 && (int)w >= self_windows) continue;
                 char row[256];
-                snprintf(row, sizeof row, "%s,%zu,%d,%.12g,%.9f,%.9f,%ld\n", nets[k].name.c_str(), w, n, kl[k], nll[0], nll[k], top[k]);
+                snprintf(row, sizeof row, "%s,%zu,%d,%.12g,%.9f,%.9f,%ld\n", nets[k].name.c_str(), w, n - skip, kl[k], nll[0], nll[k], top[k]);
                 body += row;
             }
         }

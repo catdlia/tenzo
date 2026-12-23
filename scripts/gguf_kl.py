@@ -106,12 +106,12 @@ def read_sums(path):
     return out
 
 
-def dump_kl(d, ids, name, nv):
+def dump_kl(d, ids, name, nv, skip):
     """KL of window 0 from the raw logits, by numpy: a check that does not share code with the C++ tool."""
     n = len(ids) - 1
     z = [np.fromfile(d / f"{k}.f32", np.float32).reshape(n, nv) for k in ("f16", name)]
     tot = 0.0
-    for i in range(n):
+    for i in range(skip, n):
         p, q = (v[i].astype(np.float64) for v in z)
         p, q = p - np.logaddexp.reduce(p), q - np.logaddexp.reduce(q)
         tot += float((np.exp(p) * (p - q)).sum())
@@ -127,8 +127,10 @@ def run(a):
     langs = a.langs.split(",")
     ids = {x: SUP / f"ids/ntrex_{group}_{x}.ids" for x in langs}
     ids = {x: p if p.exists() else ROOT / f"results/2026-12-22_bits/ids/{p.name}" for x, p in ids.items()}
+    from bits_measure import read_ids
+    skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
     log = dst / "log.txt"
-    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, groups=a.groups, formats={}, seconds={})
+    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, formats={}, seconds={})
     t = time.time()
     f16 = w / "f16.gguf"
     if not f16.exists():
@@ -151,7 +153,7 @@ def run(a):
     for g, qs in enumerate(parts):
         (dst / f"g{g}").mkdir(exist_ok=True)
         dump.mkdir(exist_ok=True)
-        cmd = [a.work / "b_kl/llamacpp_kl", "--base", f16, "--out", dst / f"g{g}", "--threads", os.cpu_count(), "--n-gpu-layers", 999 if a.cuda else 0, "--max-windows", a.max_windows]
+        cmd = [a.work / "b_kl/llamacpp_kl", "--base", f16, "--out", dst / f"g{g}", "--threads", os.cpu_count(), "--n-gpu-layers", 999 if a.cuda else 0, "--max-windows", a.max_windows, "--skip", skip]
         cmd += sum([["--quant", f"{q}={w / f'{q}.gguf'}"] for q in qs], []) + sum([["--ids", f"{x}={p}"] for x, p in ids.items()], [])
         cmd += ["--dump", dump] if "Q4_K_M" in qs and not (dst / f"g{g}/ntrexgguf_{langs[0]}.csv").exists() else []
         sh(cmd, log)
@@ -170,22 +172,24 @@ def run(a):
                 for i, v in sorted(rows[k].items()):
                     f.write(f"{k},{i},{v['n']:.0f},{v['kl_sum']:.12g},{v['nfp']:.9f},{v['nq']:.9f},{v['top1']:.0f}\n")
 
-    ref = {}                                                            # NLL of the same windows under HF, from the committed cache study
+    ref_n, ref = {}, {}                                                            # NLL of the same windows under HF, from the committed cache study
     for d in sorted((SUP / "data").glob(f"{a.model}.*/windows.csv")):
         if ".rot" not in d.parent.name:
             for r in csv.DictReader(open(d)):
                 if r["corpus"] == "ntrex" and r["variant"] == "a" and r["scheme"] == "fp":
                     ref[r["lang"], int(r["window"])] = float(r["nfp"])
+                    ref_n[r["lang"], int(r["window"])] = int(r["n"])
     per = lambda x, k: sum(v["kl_sum"] for v in S[x][k].values()) / sum(v["n"] for v in S[x][k].values())
     G = dict(self_kl_per_token=max(abs(v["kl_sum"]) / v["n"] for x in langs for v in S[x]["self"].values()),
+             same_tokens=all(v["n"] == ref_n[x, i] for x in langs for q in FORMATS for i, v in S[x][q].items()),
              nll_against_hf={x: sum(v["nfp"] for v in S[x]["Q8_0"].values()) / sum(ref[x, i] for i in S[x]["Q8_0"]) - 1 for x in langs},
              order_ok={x: per(x, "Q8_0") < per(x, "Q4_K_M") < per(x, "Q2_K") for x in langs},
              neighbours_out_of_order=[(x, p, q) for x in langs for p, q in zip(FORMATS, FORMATS[1:]) if per(x, p) >= per(x, q)])
     if (dump / "Q4_K_M.f32").exists():
         first = list(map(int, open(ids[langs[0]]).readline().split()))
         nv = (dump / "f16.f32").stat().st_size // 4 // (len(first) - 1)
-        G["numpy_kl_window0_relative"] = dump_kl(dump, first, "Q4_K_M", nv) / S[langs[0]]["Q4_K_M"][0]["kl_sum"] - 1
-    G["pass"] = bool(G["self_kl_per_token"] <= (1e-6 if a.cuda else 0) and max(map(abs, G["nll_against_hf"].values())) <= 0.005 and all(G["order_ok"].values())
+        G["numpy_kl_window0_relative"] = dump_kl(dump, first, "Q4_K_M", nv, skip) / S[langs[0]]["Q4_K_M"][0]["kl_sum"] - 1
+    G["pass"] = bool(G["same_tokens"] and G["self_kl_per_token"] <= (1e-6 if a.cuda else 0) and max(map(abs, G["nll_against_hf"].values())) <= 0.005 and all(G["order_ok"].values())
                      and abs(G.get("numpy_kl_window0_relative", np.nan)) <= 1e-6)
     meta["gates"] = G
     (dst / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
