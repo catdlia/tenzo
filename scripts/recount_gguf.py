@@ -49,3 +49,10 @@ V = {n: np.array([[np.log(f(m, k) / f(m, "eng")) for k in K] for m in ms]) for n
 for i, m in enumerate(ms): print(f"  {m[:22]:22s}", " | ".join(f"{n} x{np.exp(v[i].mean()):.2f}" for n, v in V.items()), f"| r {r[i]:+.2f}")
 ii = rng.integers(0, 6, (10000, 6))
 for n, v in V.items(): b = np.exp(q(v.mean(1)[ii].mean(1))); print(f"  six models, {n:18s} x{np.exp(v.mean()):.2f} [{b[0]:.2f}, {b[1]:.2f}]; UK x{np.exp(v[:, G.index('UK')].mean()):.2f}; below 1 in {(v < 0).sum()} of 42")
+print("\nmargin of the rule, Q4_K_M: mean r without one model or one language [lower limit above 0.5 needed]")
+Wg = np.stack([dg(m, "Q4_K_M", W) for m in ms])
+def lim(rows, cols):
+    b = cor(Wg[rows][:, :, cols], cb[rows][:, :, cols]); pk = np.random.default_rng(1).integers(0, len(rows), (len(rows), 4000)); return cor(g[rows][:, cols], c[rows][:, cols]).mean(), *q(np.take_along_axis(b, pk, 0).mean(0))
+for i, m in enumerate(ms): print("  without", m[:14], "{:+.2f} [{:+.2f}, {:+.2f}]".format(*lim([j for j in range(6) if j != i], list(range(7)))))
+for i, l in enumerate(G): print("  without", l, "{:+.2f} [{:+.2f}, {:+.2f}]".format(*lim(list(range(6)), [j for j in range(7) if j != i])))
+print("rank correlation by model", rho.round(2), "| share of ln KL explained by tokens alone, table 1:", " ".join(f"{n} {V['tokens'].mean() / v.mean():.2f}" for n, v in V.items() if n != "tokens"))
