@@ -3,3 +3,4 @@
 {"what": "diagnose pllum-8b eng,pol eps0", "seconds": 165, "usd_estimate": 0.109, "at": "2026-12-23 01:55:45"}
 {"what": "diagnose pllum-8b eng,pol eps1", "seconds": 163, "usd_estimate": 0.107, "at": "2026-12-23 01:58:37"}
 {"what": "gemma-3-12b-pt eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1035, "usd_estimate": 0.719, "at": "2026-12-23 12:00:22"}
+{"what": "qwen3-14b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1435, "usd_estimate": 0.996, "at": "2026-12-23 12:25:26"}
