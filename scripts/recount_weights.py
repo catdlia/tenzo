@@ -32,3 +32,9 @@ print("\nbeside: r on different windows (even / odd)", two.mean().round(3), two.
 oth = np.array([np.mean([cor(w[i], c[j]) for j in range(6) if j != i]) for i in range(6)]); print("beside: weights of one model against the cache of OTHER models", oth.mean().round(3), oth.round(2))
 lv = q((w - c).mean(1)[rng.integers(0, 6, (10000, 6))].mean(1)); print(f"level: weights {w.mean():+.3f}, cache {c.mean():+.3f}, difference {(w - c).mean():+.3f} families [{lv[0]:+.3f}, {lv[1]:+.3f}]")
 for i, m in enumerate(ms): print(f"  {m[:22]:22s} r {r[i]:+.2f} rank {rho[i]:+.2f} level {w[i].mean():+.2f}/{c[i].mean():+.2f} | weights", " ".join(f"{l} {v:+.2f}" for l, v in zip(G, w[i])), "| cache", " ".join(f"{v:+.2f}" for v in c[i]))
+def text_bits(X, m, k):   # bits for the same KL per TEXT (sum over the parallel windows) as English at 16 levels, minus 4
+    LV = (8, 11, 16, 23, 32, 64); f = lambda l, L: np.log(X[m]["T"]["ntrex", l, L][:, 1].sum()); y = [f(k, L) for L in LV]; t = f("eng", 16); x = np.log2(LV)
+    j = next((i for i in range(5) if y[i] >= t >= y[i + 1]), 4 if t < y[-1] else 0); return x[j] + (y[j] - t) * (x[j + 1] - x[j]) / (y[j] - y[j + 1]) - 4
+print("\nsame TEXT, bits, not used for r (both sides share the tokens, r would be inflated)")
+for n, Z in (("weights", WT), ("cache", M)):
+    V = np.array([[text_bits(Z, m, k) for k in K] for m in ms]); b = q(V.mean(1)[rng.integers(0, 6, (10000, 6))].mean(1)); print(f"  {n:8s} mean {V.mean():+.3f} families [{b[0]:+.3f}, {b[1]:+.3f}]; cells below zero {(V < 0).sum()} of 42 |", " ".join(f"{l} {v:+.2f}" for l, v in zip(G, V.mean(0))))

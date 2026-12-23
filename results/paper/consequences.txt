@@ -7,24 +7,24 @@
   UK n=11: bits x1.05 [0.97, 1.14], tokens x1.76, together x1.99 [1.27, 4.43]
   TR n=5: bits x1.10 [1.03, 1.17], tokens x1.71, together x1.92 [1.55, 2.29]
   EL n=5: bits x1.08 [0.95, 1.14], tokens x2.27, together x2.50 [1.36, 4.84]
-== ntrex: changed top choice, q4_0/q4_0 with engine rotation: per 100 tokens (per 100 words)
-  granite-3.3-2b-base    EN 9.6 (15.1)  DE 9.9 (23.9)  CS 11.6 (34.5)  PL 15.9 (51.6)  BG 16.3 (56.0)  UK 15.7 (66.5)  TR 16.7 (54.5)  EL 12.2 (70.1)
-  llama-3.2-1b           EN 10.8 (13.5)  DE 12.8 (24.4)  CS 14.6 (31.5)  PL 12.1 (33.0)  BG 13.4 (34.9)  UK 12.3 (30.2)  TR 15.6 (33.6)  EL 12.3 (31.2)
-  phi-4-mini-instruct    EN 7.3 (9.1)  DE 9.2 (14.6)  CS 10.3 (23.2)  PL 9.3 (23.0)  BG 10.4 (22.6)  UK 8.1 (20.5)  TR 11.4 (25.0)  EL 11.0 (26.8)
-  salamandra-2b          EN 8.1 (11.2)  DE 10.0 (15.9)  CS 9.6 (17.2)  PL 9.4 (18.9)  BG 9.2 (15.1)  UK 9.2 (17.8)  TR 10.9 (38.2)  EL 7.7 (13.3)
-  eurollm-1.7b           EN 6.2 (8.5)  DE 7.0 (11.3)  CS 6.2 (13.4)  PL 5.9 (13.1)  UK 6.0 (13.9)
-  gemma-3-4b-pt          EN 5.3 (6.7)  DE 5.4 (8.8)  CS 5.6 (12.6)  PL 4.9 (11.9)  UK 4.8 (11.6)
-  llama-3.2-3b           EN 6.0 (7.5)  DE 6.9 (13.2)  CS 7.8 (16.8)  PL 6.2 (17.0)  UK 7.4 (18.0)
-  olmo-2-0425-1b         EN 7.6 (9.5)  DE 9.2 (17.6)  CS 10.7 (30.9)  PL 10.7 (29.9)  UK 9.4 (39.4)
-  qwen3-1.7b-base        EN 20.3 (25.7)  DE 22.0 (41.8)  CS 23.0 (66.1)  PL 24.3 (64.8)  UK 20.2 (72.4)
-  smollm3-3b-base        EN 4.8 (5.9)  DE 4.6 (8.7)  CS 9.0 (19.3)  PL 7.3 (19.9)  UK 7.4 (18.2)
-  DE minus EN, median over 10 models: +1.31 per 100 tokens, +5.59 per 100 words; window interval above zero in 5, below in 0
-  CS minus EN, median over 10 models: +2.38 per 100 tokens, +13.75 per 100 words; window interval above zero in 8, below in 0
-  PL minus EN, median over 10 models: +1.68 per 100 tokens, +13.92 per 100 words; window interval above zero in 7, below in 0
-  BG minus EN, median over 4 models: +2.88 per 100 tokens, +17.41 per 100 words; window interval above zero in 4, below in 0
-  UK minus EN, median over 10 models: +1.24 per 100 tokens, +11.84 per 100 words; window interval above zero in 6, below in 0
-  TR minus EN, median over 4 models: +4.43 per 100 tokens, +23.56 per 100 words; window interval above zero in 4, below in 0
-  EL minus EN, median over 4 models: +2.03 per 100 tokens, +17.73 per 100 words; window interval above zero in 3, below in 0
+== ntrex: changed top choice, q4_0/q4_0 with engine rotation: per 100 tokens (per 100 English words of the same text)
+  granite-3.3-2b-base    EN 9.6 (15.1)  DE 9.9 (24.5)  CS 11.6 (30.8)  PL 15.9 (48.7)  BG 16.3 (59.1)  UK 15.7 (60.0)  TR 16.7 (44.9)  EL 12.2 (78.0)
+  llama-3.2-1b           EN 10.8 (13.5)  DE 12.8 (24.9)  CS 14.6 (28.1)  PL 12.1 (31.1)  BG 13.4 (36.8)  UK 12.3 (27.2)  TR 15.6 (27.6)  EL 12.3 (34.8)
+  phi-4-mini-instruct    EN 7.3 (9.1)  DE 9.2 (14.9)  CS 10.3 (20.7)  PL 9.3 (21.7)  BG 10.4 (23.8)  UK 8.1 (18.5)  TR 11.4 (20.5)  EL 11.0 (29.9)
+  salamandra-2b          EN 8.1 (11.2)  DE 10.0 (16.2)  CS 9.6 (15.3)  PL 9.4 (17.8)  BG 9.2 (15.9)  UK 9.2 (16.0)  TR 10.9 (31.4)  EL 7.7 (14.8)
+  eurollm-1.7b           EN 6.2 (8.5)  DE 7.0 (11.6)  CS 6.2 (12.0)  PL 5.9 (12.4)  UK 6.0 (12.5)
+  gemma-3-4b-pt          EN 5.3 (6.7)  DE 5.4 (9.0)  CS 5.6 (11.3)  PL 4.9 (11.2)  UK 4.8 (10.5)
+  llama-3.2-3b           EN 6.0 (7.5)  DE 6.9 (13.5)  CS 7.8 (15.0)  PL 6.2 (16.0)  UK 7.4 (16.2)
+  olmo-2-0425-1b         EN 7.6 (9.5)  DE 9.2 (18.0)  CS 10.7 (27.6)  PL 10.7 (28.2)  UK 9.4 (35.5)
+  qwen3-1.7b-base        EN 20.3 (25.7)  DE 22.0 (42.7)  CS 23.0 (59.0)  PL 24.3 (61.1)  UK 20.2 (65.2)
+  smollm3-3b-base        EN 4.8 (5.9)  DE 4.6 (8.9)  CS 9.0 (17.3)  PL 7.3 (18.8)  UK 7.4 (16.4)
+  DE minus EN, median over 10 models: +1.31 per 100 tokens, +5.90 per 100 English words of the same text; window interval above zero in 5, below in 0
+  CS minus EN, median over 10 models: +2.38 per 100 tokens, +11.45 per 100 English words of the same text; window interval above zero in 8, below in 0
+  PL minus EN, median over 10 models: +1.68 per 100 tokens, +12.71 per 100 English words of the same text; window interval above zero in 7, below in 0
+  BG minus EN, median over 4 models: +2.88 per 100 tokens, +18.98 per 100 English words of the same text; window interval above zero in 4, below in 0
+  UK minus EN, median over 10 models: +1.24 per 100 tokens, +9.92 per 100 English words of the same text; window interval above zero in 6, below in 0
+  TR minus EN, median over 4 models: +4.43 per 100 tokens, +17.19 per 100 English words of the same text; window interval above zero in 4, below in 0
+  EL minus EN, median over 4 models: +2.03 per 100 tokens, +21.02 per 100 English words of the same text; window interval above zero in 3, below in 0
 
 == flores: memory for the same KL per token as English at 16 levels (4 bits); median over models [min, max]; rotation 0 only
   DE n=7: bits x1.02 [0.98, 1.04], tokens x1.57, together x1.56 [1.22, 1.62]
@@ -34,18 +34,18 @@
   UK n=7: bits x1.05 [1.00, 1.13], tokens x1.69, together x1.78 [1.23, 3.16]
   TR n=7: bits x1.06 [1.04, 1.15], tokens x1.40, together x1.61 [1.33, 2.27]
   EL n=7: bits x1.00 [0.98, 1.08], tokens x2.27, together x2.23 [1.38, 5.32]
-== flores: changed top choice, q4_0/q4_0 with engine rotation: per 100 tokens (per 100 words)
-  salamandra-2b          EN 8.3 (11.5)  DE 9.7 (15.9)  CS 10.4 (17.8)  PL 9.6 (17.2)  BG 9.3 (15.5)  UK 9.6 (17.8)  TR 11.4 (40.9)  EL 9.1 (15.7)
-  eurollm-1.7b           EN 5.4 (7.4)  DE 6.4 (10.7)  CS 6.4 (13.1)  PL 6.7 (12.3)  BG 6.2 (12.0)  UK 6.3 (14.2)  TR 7.0 (15.0)  EL 6.3 (13.8)
-  gemma-3-4b-pt          EN 5.4 (6.9)  DE 6.3 (10.6)  CS 5.3 (11.3)  PL 5.2 (11.1)  BG 5.3 (11.0)  UK 5.5 (12.9)  TR 6.6 (13.9)  EL 4.9 (12.5)
-  llama-3.2-3b           EN 6.1 (7.7)  DE 6.7 (13.2)  CS 7.4 (15.6)  PL 6.5 (17.1)  BG 7.8 (20.3)  UK 8.3 (19.7)  TR 9.2 (19.8)  EL 7.6 (19.5)
-  olmo-2-0425-1b         EN 7.0 (8.9)  DE 9.5 (18.8)  CS 10.8 (31.4)  PL 10.5 (27.9)  BG 10.5 (35.2)  UK 10.0 (42.6)  TR 11.0 (32.6)  EL 7.1 (41.3)
-  qwen3-1.7b-base        EN 22.5 (29.0)  DE 23.9 (47.5)  CS 23.5 (68.4)  PL 26.1 (65.6)  BG 24.2 (69.4)  UK 22.3 (81.4)  TR 29.7 (75.3)  EL 28.1 (160.4)
-  smollm3-3b-base        EN 5.1 (6.4)  DE 4.8 (9.5)  CS 9.4 (19.9)  PL 8.0 (21.1)  BG 8.1 (21.1)  UK 8.5 (20.3)  TR 10.4 (22.5)  EL 4.8 (12.4)
-  DE minus EN, median over 7 models: +1.00 per 100 tokens, +4.41 per 100 words; window interval above zero in 4, below in 0
-  CS minus EN, median over 7 models: +1.28 per 100 tokens, +7.92 per 100 words; window interval above zero in 5, below in 0
-  PL minus EN, median over 7 models: +1.37 per 100 tokens, +9.37 per 100 words; window interval above zero in 5, below in 0
-  BG minus EN, median over 7 models: +1.68 per 100 tokens, +12.65 per 100 words; window interval above zero in 4, below in 0
-  UK minus EN, median over 7 models: +1.30 per 100 tokens, +12.06 per 100 words; window interval above zero in 4, below in 0
-  TR minus EN, median over 7 models: +3.19 per 100 tokens, +16.10 per 100 words; window interval above zero in 7, below in 0
-  EL minus EN, median over 7 models: +0.81 per 100 tokens, +6.41 per 100 words; window interval above zero in 2, below in 0
+== flores: changed top choice, q4_0/q4_0 with engine rotation: per 100 tokens (per 100 English words of the same text)
+  salamandra-2b          EN 8.3 (11.5)  DE 9.7 (16.2)  CS 10.4 (15.8)  PL 9.6 (15.7)  BG 9.3 (15.5)  UK 9.6 (16.0)  TR 11.4 (33.3)  EL 9.1 (17.5)
+  eurollm-1.7b           EN 5.4 (7.4)  DE 6.4 (10.9)  CS 6.4 (11.6)  PL 6.7 (11.3)  BG 6.2 (12.1)  UK 6.3 (12.7)  TR 7.0 (12.2)  EL 6.3 (15.3)
+  gemma-3-4b-pt          EN 5.4 (6.9)  DE 6.3 (10.7)  CS 5.3 (10.1)  PL 5.2 (10.2)  BG 5.3 (11.1)  UK 5.5 (11.6)  TR 6.6 (11.3)  EL 4.9 (13.9)
+  llama-3.2-3b           EN 6.1 (7.7)  DE 6.7 (13.4)  CS 7.4 (13.9)  PL 6.5 (15.6)  BG 7.8 (20.4)  UK 8.3 (17.7)  TR 9.2 (16.1)  EL 7.6 (21.6)
+  olmo-2-0425-1b         EN 7.0 (8.9)  DE 9.5 (19.1)  CS 10.8 (27.9)  PL 10.5 (25.6)  BG 10.5 (35.3)  UK 10.0 (38.2)  TR 11.0 (26.5)  EL 7.1 (45.8)
+  qwen3-1.7b-base        EN 22.5 (29.0)  DE 23.9 (48.1)  CS 23.5 (60.8)  PL 26.1 (60.0)  BG 24.2 (69.5)  UK 22.3 (72.9)  TR 29.7 (61.2)  EL 28.1 (177.9)
+  smollm3-3b-base        EN 5.1 (6.4)  DE 4.8 (9.7)  CS 9.4 (17.7)  PL 8.0 (19.3)  BG 8.1 (21.1)  UK 8.5 (18.2)  TR 10.4 (18.3)  EL 4.8 (13.8)
+  DE minus EN, median over 7 models: +1.00 per 100 tokens, +4.64 per 100 English words of the same text; window interval above zero in 4, below in 0
+  CS minus EN, median over 7 models: +1.28 per 100 tokens, +6.20 per 100 English words of the same text; window interval above zero in 5, below in 0
+  PL minus EN, median over 7 models: +1.37 per 100 tokens, +7.92 per 100 English words of the same text; window interval above zero in 5, below in 0
+  BG minus EN, median over 7 models: +1.68 per 100 tokens, +12.69 per 100 English words of the same text; window interval above zero in 4, below in 0
+  UK minus EN, median over 7 models: +1.30 per 100 tokens, +10.01 per 100 English words of the same text; window interval above zero in 4, below in 0
+  TR minus EN, median over 7 models: +3.19 per 100 tokens, +11.88 per 100 English words of the same text; window interval above zero in 7, below in 0
+  EL minus EN, median over 7 models: +0.81 per 100 tokens, +7.92 per 100 English words of the same text; window interval above zero in 2, below in 0

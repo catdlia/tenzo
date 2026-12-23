@@ -37,17 +37,20 @@ print("fix", git("rev-parse", "--short", ref).strip(), len(ms), "models", len(U)
 rnd = lambda m, l: np.mean([G[m, l, f"R{i}"] for i in range(3)]); L2 = []
 for n, S in (("four Slavic", SL), *([("seven", ALL)] if seven else [])):
     for t, f in (("G of the English plan", lambda m: np.mean([G[m, l, "E"] for l in S])), ("  minus split", lambda m: np.mean([G[m, l, "E"] - G[m, l, "split"] for l in S])), ("  minus random", lambda m: np.mean([G[m, l, "E"] - rnd(m, l) for l in S]))):
-        a, lo, hi = ci(f); L2.append(lo > 0); print(f"L2 {n:12s} {t:24s} {a:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+        a, lo, hi = ci(f); L2.append(lo > 0); print(f"L2 {n:12s} {t:24s} mean of families {a:+.3f} " + (f"lowest / highest family {lo:+.3f} / {hi:+.3f}, not an interval; do not print in the paper" if len(U) < 4 else f"[{lo:+.3f}, {hi:+.3f}]"))
 ok["L2"] = all(L2); d = {l: np.median([G[m, l, "E"] - P[m, l] for m in ms]) for l in SL}; ok["L3"] = sum(v >= 0 for v in d.values()) >= 3; print("L3 median of G minus premium:", {l: round(float(v), 3) for l, v in d.items()})
 q = {l: np.median([G[m, l, "E"] / G[m, l, "X"] for m in ms]) for l in SL}; ok["L4"] = all(v >= .8 for v in q.values()); print("L4 share of the own plan kept, median over models:", {l: round(float(v), 3) for l, v in q.items()}, "| beside: mean over languages first", round(float(np.median([np.mean([G[m, l, "E"] for l in AVG]) / np.mean([G[m, l, "X"] for l in AVG]) for m in ms])), 3))
 ok["L5"] = len(ms) >= 4 and len(U) >= 3; en = ci(lambda m: np.mean([G[m, l, "E"] for l in AVG]) - G[m, "eng", "E"]); print(f"beside: gain of the languages minus gain of English {en[0]:+.3f} [{en[1]:+.3f}, {en[2]:+.3f}] (does the gap close?)")
 print(ok, "" if ok["L5"] else "INTERIM: no verdict")
+EST = []
 for m in ms:   # one model: interval over windows (paired), G of the English plan minus premium and minus split
     bs = rng.integers(WIN[0], WIN[-1] + 1, (1000, len(WIN))); v = []
     for idx in bs:
-        en = lk(m, "eng", "u16", idx); g = [bits(m, l, lk(m, l, "E@5", idx), idx) for l in AVG]; gap = [np.mean([lk(m, l, k, idx) for l in AVG]) - lk(m, "eng", k, idx) for k in ("u16", "E@5")]; v.append((np.mean(g) - np.mean([bits(m, l, en, idx) for l in AVG]), np.mean(g) - np.mean([bits(m, l, lk(m, l, "split@5", idx), idx) for l in AVG]), gap[1] - gap[0]))
+        en = lk(m, "eng", "u16", idx); g = [bits(m, l, lk(m, l, "E@5", idx), idx) for l in AVG]; gap = [np.mean([lk(m, l, k, idx) for l in AVG]) - lk(m, "eng", k, idx) for k in ("u16", "E@5")]; pr = np.mean([bits(m, l, en, idx) for l in AVG]); v.append((np.mean(g) - np.mean([bits(m, l, en, idx) for l in AVG]), np.mean(g) - np.mean([bits(m, l, lk(m, l, "split@5", idx), idx) for l in AVG]), gap[1] - gap[0], pr))
     g0, g1 = [np.mean([lk(m, l, k, WIN) for l in AVG]) - lk(m, "eng", k, WIN) for k in ("u16", "E@5")]
+    PR = np.percentile([x[3] for x in v], [2.5, 97.5]); p0 = np.mean([P[m, l] for l in AVG]); EST += [m] if PR[0] > 0 else []; print(f"{m}: G of the English plan {np.mean([G[m, l, 'E'] for l in AVG]):+.3f}, surcharge per token {p0:+.3f} [{PR[0]:+.3f}, {PR[1]:+.3f}]", "" if PR[0] > 0 else "NOT ESTABLISHED: L3 is met almost for free")
     q = np.percentile(np.array(v), [2.5, 97.5], axis=0); e = np.mean([G[m, l, "E"] for l in AVG]); print(f"{m} ({len(AVG)} languages) minus premium {e - np.mean([P[m, l] for l in AVG]):+.3f} [{q[0,0]:+.3f}, {q[1,0]:+.3f}], minus split {e - np.mean([G[m, l, 'split'] for l in AVG]):+.3f} [{q[0,1]:+.3f}, {q[1,1]:+.3f}]; ln KL gap to English {g0:.2f} -> {g1:.2f}, change [{q[0,2]:+.3f}, {q[1,2]:+.3f}]")
 if len(U) > 2:   # does one family carry the result?
     for u in U:
         r = [m for m, g in zip(ms, fam) if g != u]; print(f"without {u}: G of the English plan minus split, four Slavic {np.mean([np.mean([G[m, l, 'E'] - G[m, l, 'split'] for l in SL]) for m in r]):+.3f}; median G minus premium", {l: round(float(np.median([G[m, l, 'E'] - P[m, l] for m in r])), 3) for l in SL}, "share", {l: round(float(np.median([G[m, l, 'E'] / G[m, l, 'X'] for m in r])), 3) for l in SL})
+print("beside, added after three models, not a rule: L3 only for models with an established surcharge", EST, {l: round(float(np.median([G[m, l, "E"] - P[m, l] for m in EST])), 3) for l in SL} if EST else None)

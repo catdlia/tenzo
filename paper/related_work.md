@@ -209,3 +209,17 @@ Read: the whole main text of the six works named by the coordinator (appendices 
 4. For KVTuner the sentence "independent of input prompts" must be quoted with its scope: two data sets, three models, error of the attention output, not of the final prediction. Their searched plans were also tested on 20 LongBench data sets with one averaged score; LongBench has English and Chinese tasks, so "no analysis by language" is the safe wording, not "English only".
 
 Not verified: the other appendices of the six works; PM-KVQ (Liu et al., 2026), named by MultiAlloc as another layer-wise method, was not opened.
+
+## Novelty check of 2026-12-23: do languages suffer alike from compressed weights and a compressed cache?
+
+**No work found that compares the two by language.** 6 web searches, 10 arXiv API queries; a search cannot prove absence, "first" stays forbidden.
+
+| work | opened | what it has | what it lacks | against us |
+|---|---|---|---|---|
+| UniComp, 2602.09130v6 (28 Aug 2026) | multilingual part, appendix B.2, tables 10, 11, 14 | 8 ways to compress **weights** (pruning, quantization, distillation), Llama-3.1-8B and Qwen-2.5-7B, Global-MMLU-Lite by language | the cache; no comparison of language orders between methods | "no consistent additional degradation on low-resource languages" |
+| KV Pareto, 2512.01953 (Dec 2025) | word search in the full text | weights and cache together | no language, no "multilingual" | |
+| Mekala et al., 2505.20276v3 | word search | 26 languages, several weight formats | the cache | which group loses most changes with the weight format |
+| 2610.18343 (Oct 2026) | abstract and search summary today; full-text word search on 22.12 | GPTQ and AWQ, Bavarian, German, English | the cache | GPTQ and AWQ disagree on which language loses more |
+| Estimating Silenced Tokens, 2611.29536 (Nov 2026) | word search | quantized output layer silences mostly non-Latin tokens | the cache; Slavic pairs | a mechanism for weights only; our weight test leaves the output head untouched |
+
+Not opened: "Equal Tokens, Unequal Losses" (OpenReview).
