@@ -11,3 +11,4 @@ gemma-3-12b-it -> mamaylm-12b ukr: base -0.009 adapted -0.177 drop 0.168 (0.053,
 nemo-12b -> pllum-12b pol: base 0.234 adapted -0.960 drop 1.195 (0.893, 1.356) did 1.389 (1.19, 1.499) | draws of the adapted model at the edge -1: 0.349, not clipped (-1.206, -0.677)
    KL per token at 16 levels, adapted / base: {'eng': 3.85, 'bul': 3.94, 'ces': 3.68, 'deu': 5.33, 'ell': 7.88, 'pol': 0.94, 'tur': 4.5, 'ukr': 2.63} | largest share of one window in the English KL of the adapted model: 0.18
    drop without each window: 1.086 ... 1.252
+V5 gemma-3-27b-pt: delta {'bul': -0.2496, 'ces': -0.2061, 'deu': -0.1724, 'ell': -0.3065, 'pol': -0.2614, 'tur': -0.1955, 'ukr': -0.2432} mean -0.234 forecast error 0.358

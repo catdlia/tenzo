@@ -129,3 +129,6 @@ for b, a, x in (("gemma-3-12b-it", "mamaylm-12b", "ukr"), ("nemo-12b", "pllum-12
     print("   KL per token at 16 levels, adapted / base:", {l: round(float(k(ta, l) / k(tb, l)), 2) for l in ["eng", *LG]}, "| largest share of one window in the English KL of the adapted model: %.2f" % (ta["eng"][0][3].max() / ta["eng"][0][3].sum()))
     q = [(delta(tb, w)[j] - delta(ta, w)[j]) for w in (1.0 - np.eye(32))]
     print("   drop without each window: %.3f ... %.3f" % (min(q), max(q)))
+for m in ("gemma-3-27b-pt",):
+    d = delta(read(bits / f"{m}.legacy32"), one)
+    print(f"V5 {m}: delta", dict(zip(LG, d.round(4).tolist())), "mean %.3f" % d.mean(), "forecast error %.3f" % np.mean(abs(0.552 * (lambda t: np.array([np.log(t[x][2].sum() / sum(chars[x])) - np.log(t["eng"][2].sum() / sum(chars["eng"])) for x in LG]))(read(bits / f"{m}.legacy32")) - d)))

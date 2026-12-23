@@ -422,9 +422,27 @@
    "dearest_language_named": false,
    "label": "вкладається"
   },
+  "gemma-3-12b-it": {
+   "mean_abs_error": 0.1225284311571158,
+   "always_median": 0.15945973179834141,
+   "dearest_language_named": false,
+   "label": "груба"
+  },
   "gemma-3-12b-pt": {
    "mean_abs_error": 0.29082903921682063,
    "always_median": 0.3489320091035789,
+   "dearest_language_named": false,
+   "label": "груба"
+  },
+  "gemma-3-27b-pt": {
+   "mean_abs_error": 0.35847572805307537,
+   "always_median": 0.4195129091894278,
+   "dearest_language_named": false,
+   "label": "груба"
+  },
+  "mamaylm-12b": {
+   "mean_abs_error": 0.18717780045908375,
+   "always_median": 0.250586324304717,
    "dearest_language_named": false,
    "label": "груба"
   },
@@ -445,6 +463,12 @@
    "always_median": 0.09677390380145187,
    "dearest_language_named": false,
    "label": "вкладається"
+  },
+  "pllum-12b": {
+   "mean_abs_error": 0.317687851559097,
+   "always_median": 0.3814922735345216,
+   "dearest_language_named": false,
+   "label": "груба"
   },
   "qwen3-14b": {
    "mean_abs_error": 0.34478127993427515,
