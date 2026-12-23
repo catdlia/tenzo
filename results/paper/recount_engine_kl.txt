@@ -1,23 +1,31 @@
+== eurollm-1.7b_flores.csv ref=f16 kv_mib=48 n_ctx=512 n_vocab=128000 q4_0 kv_mib=13.5 q5_0 kv_mib=16.5 E kv_mib=16.5 K0 kv_mib=13.75
+  eng 32 windows q4_0 0.0119 q5_0 0.0029 E 0.0029 K0 0.0115 | ln E/q5_0 +0.02 [-0.03, +0.07], better in 11 of 32; ln K0/q4_0 -0.03 [-0.08, +0.01], better in 17 of 32
+  ukr 32 windows q4_0 0.0141 q5_0 0.0036 E 0.0037 K0 0.0141 | ln E/q5_0 +0.04 [-0.03, +0.10], better in 8 of 32; ln K0/q4_0 +0.00 [-0.06, +0.06], better in 19 of 32
+  pol 32 windows q4_0 0.0136 q5_0 0.0033 E 0.0035 K0 0.0136 | ln E/q5_0 +0.04 [-0.01, +0.10], better in 13 of 32; ln K0/q4_0 -0.00 [-0.05, +0.04], better in 16 of 32
+== eurollm-1.7b_ntrex.csv ref=f16 kv_mib=48 n_ctx=512 n_vocab=128000 q4_0 kv_mib=13.5 q5_0 kv_mib=16.5 E kv_mib=16.5 K0 kv_mib=13.75
+  eng 16 windows q4_0 0.0142 q5_0 0.0035 E 0.0034 K0 0.0134 | ln E/q5_0 -0.03 [-0.12, +0.05], better in 8 of 16; ln K0/q4_0 -0.06 [-0.15, +0.03], better in 10 of 16
+  ukr 16 windows q4_0 0.0142 q5_0 0.0035 E 0.0037 K0 0.0142 | ln E/q5_0 +0.06 [-0.02, +0.15], better in 4 of 16; ln K0/q4_0 -0.00 [-0.05, +0.05], better in 9 of 16
+  pol 16 windows q4_0 0.0153 q5_0 0.0036 E 0.0036 K0 0.0140 | ln E/q5_0 +0.01 [-0.09, +0.09], better in 10 of 16; ln K0/q4_0 -0.09 [-0.13, -0.04], better in 14 of 16
 == qwen3-0.6b_ntrex.csv ref=f16 kv_mib=84 n_ctx=768 n_vocab=151936 q4_0 kv_mib=23.62 q5_0 kv_mib=28.88 E kv_mib=28.88 K0 kv_mib=24
-  eng 16 windows q4_0 0.8445 q5_0 0.0705 E 0.0134 K0 0.1284 | ln E/q5_0 -1.66 [-1.86, -1.44], better in 16 of 16; ln K0/q4_0 -1.88 [-2.06, -1.72], better in 16 of 16
+  eng 16 windows q4_0 0.8445 q5_0 0.0705 E 0.0134 K0 0.1284 | ln E/q5_0 -1.66 [-1.85, -1.45], better in 16 of 16; ln K0/q4_0 -1.88 [-2.06, -1.72], better in 16 of 16
   ukr 16 windows q4_0 1.1283 q5_0 0.1287 E 0.0144 K0 0.1564 | ln E/q5_0 -2.19 [-2.29, -2.09], better in 16 of 16; ln K0/q4_0 -1.98 [-2.06, -1.89], better in 16 of 16
-  pol 16 windows q4_0 1.4898 q5_0 0.1472 E 0.0163 K0 0.1814 | ln E/q5_0 -2.20 [-2.28, -2.11], better in 16 of 16; ln K0/q4_0 -2.11 [-2.26, -1.97], better in 16 of 16
+  pol 16 windows q4_0 1.4898 q5_0 0.1472 E 0.0163 K0 0.1814 | ln E/q5_0 -2.20 [-2.28, -2.11], better in 16 of 16; ln K0/q4_0 -2.11 [-2.26, -1.96], better in 16 of 16
   ces 16 windows q4_0 1.1542 q5_0 0.1230 E 0.0152 K0 0.1719 | ln E/q5_0 -2.09 [-2.17, -2.02], better in 16 of 16; ln K0/q4_0 -1.90 [-2.01, -1.80], better in 16 of 16
 == qwen3-1.7b_flores.csv ref=f16 kv_mib=56 n_ctx=512 n_vocab=151936 q4_0 kv_mib=15.75 q5_0 kv_mib=19.25 E kv_mib=19.25 K0 kv_mib=16
-  eng 32 windows q4_0 0.2339 q5_0 0.0295 E 0.0091 K0 0.0735 | ln E/q5_0 -1.17 [-1.26, -1.08], better in 32 of 32; ln K0/q4_0 -1.16 [-1.39, -0.95], better in 32 of 32
-  ukr 32 windows q4_0 0.2752 q5_0 0.0368 E 0.0069 K0 0.0797 | ln E/q5_0 -1.67 [-1.76, -1.58], better in 32 of 32; ln K0/q4_0 -1.24 [-1.31, -1.17], better in 32 of 32
-  pol 32 windows q4_0 0.3300 q5_0 0.0412 E 0.0089 K0 0.0958 | ln E/q5_0 -1.53 [-1.64, -1.43], better in 32 of 32; ln K0/q4_0 -1.24 [-1.40, -1.10], better in 32 of 32
-  ces 32 windows q4_0 0.2776 q5_0 0.0375 E 0.0085 K0 0.0910 | ln E/q5_0 -1.48 [-1.56, -1.41], better in 32 of 32; ln K0/q4_0 -1.12 [-1.19, -1.04], better in 32 of 32
+  eng 32 windows q4_0 0.2339 q5_0 0.0295 E 0.0091 K0 0.0735 | ln E/q5_0 -1.17 [-1.26, -1.08], better in 32 of 32; ln K0/q4_0 -1.16 [-1.40, -0.95], better in 32 of 32
+  ukr 32 windows q4_0 0.2752 q5_0 0.0368 E 0.0069 K0 0.0797 | ln E/q5_0 -1.67 [-1.77, -1.58], better in 32 of 32; ln K0/q4_0 -1.24 [-1.31, -1.17], better in 32 of 32
+  pol 32 windows q4_0 0.3300 q5_0 0.0412 E 0.0089 K0 0.0958 | ln E/q5_0 -1.53 [-1.63, -1.43], better in 32 of 32; ln K0/q4_0 -1.24 [-1.40, -1.10], better in 32 of 32
+  ces 32 windows q4_0 0.2776 q5_0 0.0375 E 0.0085 K0 0.0910 | ln E/q5_0 -1.48 [-1.55, -1.41], better in 32 of 32; ln K0/q4_0 -1.12 [-1.19, -1.04], better in 32 of 32
 == qwen3-1.7b_ntrex.csv ref=f16 kv_mib=84 n_ctx=768 n_vocab=151936 q4_0 kv_mib=23.62 q5_0 kv_mib=28.88 E kv_mib=28.88 K0 kv_mib=24
-  eng 16 windows q4_0 0.1724 q5_0 0.0345 E 0.0082 K0 0.0664 | ln E/q5_0 -1.44 [-1.76, -1.12], better in 16 of 16; ln K0/q4_0 -0.95 [-1.16, -0.76], better in 16 of 16
+  eng 16 windows q4_0 0.1724 q5_0 0.0345 E 0.0082 K0 0.0664 | ln E/q5_0 -1.44 [-1.76, -1.11], better in 16 of 16; ln K0/q4_0 -0.95 [-1.16, -0.76], better in 16 of 16
   ukr 16 windows q4_0 0.2533 q5_0 0.0364 E 0.0070 K0 0.0754 | ln E/q5_0 -1.65 [-1.76, -1.53], better in 16 of 16; ln K0/q4_0 -1.21 [-1.29, -1.15], better in 16 of 16
-  pol 16 windows q4_0 0.3314 q5_0 0.0387 E 0.0085 K0 0.1026 | ln E/q5_0 -1.51 [-1.64, -1.41], better in 16 of 16; ln K0/q4_0 -1.17 [-1.30, -1.05], better in 16 of 16
-  ces 16 windows q4_0 0.2755 q5_0 0.0346 E 0.0085 K0 0.0912 | ln E/q5_0 -1.41 [-1.48, -1.34], better in 16 of 16; ln K0/q4_0 -1.11 [-1.17, -1.03], better in 16 of 16
+  pol 16 windows q4_0 0.3314 q5_0 0.0387 E 0.0085 K0 0.1026 | ln E/q5_0 -1.51 [-1.64, -1.41], better in 16 of 16; ln K0/q4_0 -1.17 [-1.30, -1.06], better in 16 of 16
+  ces 16 windows q4_0 0.2755 q5_0 0.0346 E 0.0085 K0 0.0912 | ln E/q5_0 -1.41 [-1.48, -1.33], better in 16 of 16; ln K0/q4_0 -1.11 [-1.17, -1.03], better in 16 of 16
 == qwen3-4b_flores.csv ref=f16 kv_mib=72 n_ctx=512 n_vocab=151936 q4_0 kv_mib=20.25 q5_0 kv_mib=24.75 E kv_mib=24.75 K0 kv_mib=20.5
-  eng 32 windows q4_0 0.0686 q5_0 0.0185 E 0.0106 K0 0.0524 | ln E/q5_0 -0.56 [-0.72, -0.41], better in 32 of 32; ln K0/q4_0 -0.27 [-0.39, -0.14], better in 29 of 32
+  eng 32 windows q4_0 0.0686 q5_0 0.0185 E 0.0106 K0 0.0524 | ln E/q5_0 -0.56 [-0.71, -0.42], better in 32 of 32; ln K0/q4_0 -0.27 [-0.39, -0.14], better in 29 of 32
   ukr 32 windows q4_0 0.0735 q5_0 0.0178 E 0.0092 K0 0.0425 | ln E/q5_0 -0.66 [-0.74, -0.58], better in 32 of 32; ln K0/q4_0 -0.55 [-0.63, -0.47], better in 32 of 32
-  pol 32 windows q4_0 0.0814 q5_0 0.0199 E 0.0103 K0 0.0460 | ln E/q5_0 -0.66 [-0.74, -0.57], better in 32 of 32; ln K0/q4_0 -0.57 [-0.65, -0.49], better in 32 of 32
-  ces 32 windows q4_0 0.0754 q5_0 0.0187 E 0.0103 K0 0.0462 | ln E/q5_0 -0.59 [-0.83, -0.42], better in 32 of 32; ln K0/q4_0 -0.49 [-0.58, -0.40], better in 31 of 32
+  pol 32 windows q4_0 0.0814 q5_0 0.0199 E 0.0103 K0 0.0460 | ln E/q5_0 -0.66 [-0.74, -0.58], better in 32 of 32; ln K0/q4_0 -0.57 [-0.65, -0.49], better in 32 of 32
+  ces 32 windows q4_0 0.0754 q5_0 0.0187 E 0.0103 K0 0.0462 | ln E/q5_0 -0.59 [-0.81, -0.42], better in 32 of 32; ln K0/q4_0 -0.49 [-0.58, -0.41], better in 31 of 32
 == qwen3-4b_ntrex.csv ref=f16 kv_mib=108 n_ctx=768 n_vocab=151936 q4_0 kv_mib=30.38 q5_0 kv_mib=37.12 E kv_mib=37.12 K0 kv_mib=30.75
   eng 16 windows q4_0 0.0623 q5_0 0.0142 E 0.0094 K0 0.0401 | ln E/q5_0 -0.41 [-0.54, -0.29], better in 16 of 16; ln K0/q4_0 -0.44 [-0.58, -0.33], better in 15 of 16
   ukr 16 windows q4_0 0.0708 q5_0 0.0163 E 0.0080 K0 0.0373 | ln E/q5_0 -0.71 [-0.90, -0.55], better in 16 of 16; ln K0/q4_0 -0.64 [-0.74, -0.54], better in 16 of 16
