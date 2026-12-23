@@ -96,3 +96,4 @@ nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every fa
     [ $r -eq 0 ] && break; echo "RETRY after rows $3 chunk $4: $1 $2 rc=$r"; done
   echo "rc=$r $1-$2" > /content/bits_markers/$1-$2.done; return $r; }
 nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
+wqsib() { OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # order core_9, own directory
