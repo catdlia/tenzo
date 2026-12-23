@@ -43,3 +43,6 @@ each language: mean, family 95 % interval, t interval, bootstrap interval correc
   per_token UK +0.170 [+0.068, +0.284] t [+0.044, +0.296] corrected [+0.036, +0.327] models below zero 4 of 19
   per_token TR +0.307 [+0.210, +0.413] t [+0.189, +0.425] corrected [+0.180, +0.453] models below zero 2 of 19
   per_token EL +0.080 [-0.041, +0.216] t [-0.071, +0.231] corrected [-0.078, +0.269] models below zero 8 of 19
+per token by family {'EuroLLM': 0.05, 'Falcon3': 0.01, 'Gemma-2': 0.25, 'Gemma-3': 0.06, 'Granite': 0.45, 'Llama-3': 0.22, 'Mistral': 0.19, 'OLMo-2': 0.14, 'Phi': 0.52, 'Qwen3': 0.01, 'Salamandra': 0.08, 'SmolLM3': 0.38, 'TinyLlama': 0.32} | below 0.1: 5 of 13
+per_token: smallest lower limit without one language and one family +0.086 (without TR, Granite), above zero in 91 of 91
+rest: smallest lower limit without one language and one family +0.045 (without TR, Granite), above zero in 91 of 91

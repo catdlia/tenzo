@@ -24,3 +24,7 @@ for k in ("total", "rest", "per_token"):
     for l in L:
         f = pool(k, (l,)); b = f[ix].mean(1); h = T.ppf(.975, len(U) - 1) * f.std(ddof=1) / len(U) ** .5; q = np.percentile(b, [2.5, 97.5, 100 * .025 / 7, 100 - 100 * .025 / 7])
         print(f"  {k:9s} {l} {f.mean():+.3f} [{q[0]:+.3f}, {q[1]:+.3f}] t [{f.mean() - h:+.3f}, {f.mean() + h:+.3f}] corrected [{q[2]:+.3f}, {q[3]:+.3f}] models below zero {sum(float(r[k]) < 0 for r in M if r['lang'] == l)} of {len(ms)}")
+f = pool("per_token", L); print("per token by family", {u: round(float(v), 2) for u, v in zip(U, f)}, "| below 0.1:", int((f < .1).sum()), "of", len(U))
+def low(k, ls, keep): g = pool(k, ls)[keep]; i = np.random.default_rng(1).integers(0, len(g), (4000, len(g))); return np.percentile(g[i].mean(1), 2.5)
+for k in ("per_token", "rest"):
+    w = [(low(k, tuple(x for x in L if x != l), np.array([u != o for u in U])), l, o) for l in L for o in U]; print(f"{k}: smallest lower limit without one language and one family {min(w)[0]:+.3f} (without {min(w)[1]}, {min(w)[2]}), above zero in {sum(x[0] > 0 for x in w)} of {len(w)}")
