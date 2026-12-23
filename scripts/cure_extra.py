@@ -25,6 +25,7 @@ for C, win in (("ntrex", range(16, 32)), ("flores", range(32))):
     half = lambda m, l: np.mean([lk("first", m, l, f"E{i}@5") - lk("first", m, l, f"X{i}@5") for i in (1, 2)]); H = [m for m in ms if all({"E1@5", "E2@5", "X1@5", "X2@5"} <= set(W["first"][m, l]) for l in SL)]
     ti("EQUAL CALIBRATION VOLUME (halves), ln KL English plan minus own", [np.mean([half(m, l) for l in SL]) for m in H])
     for l in SL: ti(f"  the same, {l}", [half(m, l) for m in H])
+    ti("the same in BITS, own plan minus English plan", [np.mean([g(m, l, f"X{i}@5") - g(m, l, f"E{i}@5") for l in SL for i in (1, 2)]) for m in H])
     print("  models with K0:", *sorted({m for m, l in W["simple"]}))
     for S, n in ((SL, "Slavic"), (("eng",), "English")):
         for a, b in (("K0@5", "E@5"), ("K0@5", "splitE@5"), ("E@5", "splitE@5"), ("K0@5", "u16"), ("E@5", "u16")): ti(f"{n} ln KL {a} minus {b}", av("simple", a, b, S))

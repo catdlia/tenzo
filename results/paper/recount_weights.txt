@@ -1,4 +1,4 @@
-weights 668a821 cache dc931d6 6 models 6 families
+weights 850ac38 cache b218050 6 models 6 families
 
 1. order: mean r +0.863 [+0.644, +0.972]; rank correlation positive in 6 of 6
 2. slope on ln NLL per character: weights +0.89 [+0.74, +1.06] | cache +0.69 [+0.46, +0.89] 
@@ -7,6 +7,7 @@ weights 668a821 cache dc931d6 6 models 6 families
 RULE: confirmed
 
 beside: r on different windows (even / odd) 0.842 [0.98 0.97 0.94 0.94 0.86 0.36]
+beside: r through Fisher z, t interval over models 0.942 [0.742, 0.988]
 beside: r after removing the mean of each language 0.848 [0.97 0.81 0.98 0.88 0.71 0.74]
 beside: weights of one model against the cache of OTHER models 0.374 [0.37 0.36 0.15 0.44 0.33 0.59]
 level: weights +0.297, cache +0.270, difference +0.026 families [-0.062, +0.108]
