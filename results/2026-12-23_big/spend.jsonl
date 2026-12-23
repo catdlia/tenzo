@@ -5,7 +5,19 @@
 {"what": "gemma-3-12b-pt eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1035, "usd_estimate": 0.719, "at": "2026-12-23 12:00:22"}
 {"what": "qwen3-14b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1435, "usd_estimate": 0.996, "at": "2026-12-23 12:25:26"}
 {"what": "nemo-12b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 943, "usd_estimate": 0.655, "at": "2026-12-23 12:41:49"}
-{"what": "olmo-2-13b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1488, "usd_estimate": 1.033, "at": "2026-12-23 13:07:39"}
-{"what": "phi-4-14b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1514, "usd_estimate": 1.051, "at": "2026-12-23 13:33:27"}
-{"what": "falcon3-10b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1314, "usd_estimate": 0.912, "at": "2026-12-23 13:55:51"}
-{"what": "gemma-3-27b-pt eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 2108, "usd_estimate": 1.463, "at": "2026-12-23 14:33:03"}
+{"what": "fetch gemma-3-27b-pt,gemma-3-12b-it,mamaylm-12b,pllum-12b,qwen3-14b", "seconds": 798, "usd_estimate": 0.028, "at": "2026-12-23 12:56:28"}
+{"what": "diagnose gemma-3-12b-it eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 5, "usd_estimate": 0.003, "at": "2026-12-23 12:56:49"}
+{"what": "diagnose gemma-3-12b-it eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 4, "usd_estimate": 0.003, "at": "2026-12-23 12:57:10"}
+{"what": "diagnose mamaylm-12b eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 4, "usd_estimate": 0.003, "at": "2026-12-23 12:57:31"}
+{"what": "diagnose mamaylm-12b eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 4, "usd_estimate": 0.003, "at": "2026-12-23 12:57:43"}
+{"what": "diagnose pllum-12b eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 7, "usd_estimate": 0.004, "at": "2026-12-23 12:57:59"}
+{"what": "layers qwen3-1.7b", "seconds": 193, "usd_estimate": 0.134, "at": "2026-12-23 13:02:13"}
+{"what": "diagnose gemma-3-12b-it eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 979, "usd_estimate": 0.645, "at": "2026-12-23 13:18:41"}
+{"what": "diagnose mamaylm-12b eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 1034, "usd_estimate": 0.681, "at": "2026-12-23 13:36:03"}
+{"what": "diagnose pllum-12b eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 914, "usd_estimate": 0.602, "at": "2026-12-23 13:51:27"}
+{"what": "trio gemma-2-9b-it ntrex eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 746, "usd_estimate": 0.492, "at": "2026-12-23 14:04:18"}
+{"what": "trio mamaylm-9b ntrex eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 688, "usd_estimate": 0.453, "at": "2026-12-23 14:15:59"}
+{"what": "trio bggpt-9b ntrex eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 708, "usd_estimate": 0.466, "at": "2026-12-23 14:27:58"}
+{"what": "trio gemma-2-9b-it wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 677, "usd_estimate": 0.446, "at": "2026-12-23 14:39:25"}
+{"what": "trio mamaylm-9b wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 705, "usd_estimate": 0.465, "at": "2026-12-23 14:51:21"}
+{"what": "trio bggpt-9b wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 700, "usd_estimate": 0.461, "at": "2026-12-23 15:03:14"}

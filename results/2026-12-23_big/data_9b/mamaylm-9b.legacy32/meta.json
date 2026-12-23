@@ -1,0 +1,338 @@
+{
+ "model": "mamaylm-9b",
+ "family": "Gemma-2",
+ "pool": 1,
+ "repo": "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1",
+ "revision": "c6f0a6d999c433b2a2d727e95c288255c157c303",
+ "ids_group": "gemma2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 48.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.051377269207677e-05,
+   "eager_mean_kl": 4.7299760588273865e-12,
+   "npz_sha256": "0807db3d92d80ee7f271e562dc7355b196320a1f02361e3766d118cf4a65ef2c",
+   "peak_gb": 22.15
+  },
+  "ntrex_ell": {
+   "seconds": 114.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.896101544384692e-05,
+   "eager_mean_kl": 1.8883821474577527e-11,
+   "npz_sha256": "ce6c8125d7e45521bdbfa80de716be76338d7a55e3a4221d3be09eaab290c6c1",
+   "peak_gb": 22.15
+  },
+  "ntrex_ukr": {
+   "seconds": 84.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.284318599254931e-05,
+   "eager_mean_kl": 6.174080608296694e-12,
+   "npz_sha256": "caa2c6593835ded7abe1ef32b5dc9f26392c2119259f15b47c3501b1004785b9",
+   "peak_gb": 22.15
+  },
+  "ntrex_deu": {
+   "seconds": 61.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.862160018375249e-05,
+   "eager_mean_kl": 1.1213415748501772e-11,
+   "npz_sha256": "7d46538777e465107513af04836a4cf962f9252739a49fb197ee6a680d943cc1",
+   "peak_gb": 22.15
+  },
+  "ntrex_pol": {
+   "seconds": 82.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.3923928972990893e-05,
+   "eager_mean_kl": 1.118453146630913e-11,
+   "npz_sha256": "6c68c7eda4d654182cbe21e6bbf016b4c172daa7c13c5699aa1aa973f2fe9925",
+   "peak_gb": 22.15
+  },
+  "ntrex_ces": {
+   "seconds": 74.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.0586209861869236e-05,
+   "eager_mean_kl": 1.4965429627022562e-11,
+   "npz_sha256": "da9fbc96fb45d29f0db163a95f25df380a8b855150bde60a2afed882551661b1",
+   "peak_gb": 22.15
+  },
+  "ntrex_bul": {
+   "seconds": 84.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.149572147995386e-05,
+   "eager_mean_kl": 1.1058242287629632e-11,
+   "npz_sha256": "889f42b1af227e490bfd36563803dfcff45b243e74f051273cd518cf33b42cc2",
+   "peak_gb": 22.15
+  },
+  "ntrex_tur": {
+   "seconds": 69.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.93177902592501e-05,
+   "eager_mean_kl": 1.1941132227700221e-11,
+   "npz_sha256": "6ee18ecc3568def8b7ff11cef8132cae3cb521a65718c4f9587a8b1d94f3318c",
+   "peak_gb": 22.15
+  },
+  "wmt24pp_eng": {
+   "seconds": 54.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.4272919051094846e-05,
+   "eager_mean_kl": 4.606684161619843e-12,
+   "npz_sha256": "f5159f8f0af6da0aac60b2a712af9bea01cd2eb27dda6f07950e241549155570",
+   "peak_gb": 22.15
+  },
+  "wmt24pp_ell": {
+   "seconds": 119.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.005871193970336e-05,
+   "eager_mean_kl": 2.0037732443351992e-11,
+   "npz_sha256": "63c89c20abe43c0db16e89632c96ea73c9cb2eb1a359d65ce1b09db5612e502e",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_ukr": {
+   "seconds": 94.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.0928106308382155e-05,
+   "eager_mean_kl": 4.5881174022554155e-12,
+   "npz_sha256": "a75c702e6c09eb4bf1892991e1b66c26caf66ac0e43006d502ac3bb3e08101fd",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_deu": {
+   "seconds": 72.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.2916272603978882e-05,
+   "eager_mean_kl": 8.113323113876468e-12,
+   "npz_sha256": "581a5658af785f3901be28fbf12f6ae6891bcaed900ac41d0847eddd14ff3572",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_pol": {
+   "seconds": 85.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.9878261499073346e-05,
+   "eager_mean_kl": 9.254482792329853e-12,
+   "npz_sha256": "ba6d06f782844d4244dcccbbb3b693faec2873745b7d42352d4b04e05e1e8576",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_ces": {
+   "seconds": 84.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 9.457473657104032e-05,
+   "eager_mean_kl": 1.2316104815031133e-11,
+   "npz_sha256": "e395d6e6a93d133d3ca52203b5214d566b44648a3afbb9f93d6d064ee4c1b9d6",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_bul": {
+   "seconds": 89.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.145604926846346e-05,
+   "eager_mean_kl": 9.569768889410742e-12,
+   "npz_sha256": "ef0123caa4b556925c281cf07e52cbcb555414cbe2affb32232f05ecd80916de",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_tur": {
+   "seconds": 79.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.196316959108714e-05,
+   "eager_mean_kl": 1.1901381208618584e-11,
+   "npz_sha256": "c9904d9abd6e4fb264e1fb05f0fbb60f6222d65636e963b87e4aee520b17df57",
+   "peak_gb": 22.21
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1",
+  "revision": null,
+  "model_type": "gemma2",
+  "layers": 42,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 4,
+  "torch": "2.9.1+cu128",
+  "transformers": "5.14.1",
+  "numpy": "2.5.5",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L40S"
+  ],
+  "cuda": "12.8"
+ },
+ "args": {
+  "model": "mamaylm-9b",
+  "langs": "eng,ell,ukr,deu,pol,ces,bul,tur",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
