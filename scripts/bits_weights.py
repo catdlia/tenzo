@@ -88,7 +88,7 @@ def siblings(root, size="4b"):
         D[n] = {x: np.clip(A.b_at(S["eng"][:, 2], np.log2(GRID), np.log(S[x]))[0] - 4, -1, 2) for x in langs}
     o = B.siblings(D, [("base", m, "ukr", {"ukr"}), ("base", b, "bul", {"bul"})])
     (q,) = o.values()
-    v = "повторено" if min(q["ukr"]["lo"], q["bul"]["lo"]) > 0 else "не повторено" if q["mean"]["hi"] < 0.12 else "невизначено"
+    v = "не повторено" if q["mean"]["hi"] < 0.12 else "повторено" if min(q["ukr"]["lo"], q["bul"]["lo"]) > 0 else "невизначено"     # the stricter outcome first: a small effect can meet both thresholds
     out = dict(verdict=v, **q, deltas={n: {x: A.ci(d) for x, d in e.items()} for n, e in D.items()})
     (B.OUT / ("weights_siblings.json" if size == "4b" else f"weights_siblings_{size}.json")).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(v, q)
