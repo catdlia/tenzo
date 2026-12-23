@@ -1,0 +1,549 @@
+{
+ "groups": {
+  "nemo": {
+   "tokenizer_json_sha256": "e11c71726323d33da7b8d6f6f269f1988931c0a52b7122bcdd8c05042974e0db",
+   "bos": 1,
+   "tokenizer_of": "nemo-12b",
+   "files": {
+    "ntrex_nemo_eng.ids": {
+     "sha256": "be8bb47a3f148cf194a7b14b472f44ea47950a1e1ad4c6d85686c3964c63ca8f",
+     "tokens": 6427,
+     "max_tokens": 233
+    },
+    "ntrex_nemo_ukr.ids": {
+     "sha256": "07de486c22cf1431ad35e9b67c902efee7b390f8e304018b53ffbd2f8aaca1d2",
+     "tokens": 11486,
+     "max_tokens": 438
+    },
+    "ntrex_nemo_deu.ids": {
+     "sha256": "d5becf617af637f1c3ac0284651e89984eee0be72a7244a43b5d135e9953401a",
+     "tokens": 8265,
+     "max_tokens": 341
+    },
+    "ntrex_nemo_pol.ids": {
+     "sha256": "586bae72781f27164dd6087428beeea87062affbd389ed57f9c7ce1e8185cb5d",
+     "tokens": 11300,
+     "max_tokens": 488
+    },
+    "ntrex_nemo_ces.ids": {
+     "sha256": "0a6629a84665069a2753f722d0ce1f519df20b4e9786fca94db7311a534f95a1",
+     "tokens": 10038,
+     "max_tokens": 388
+    },
+    "ntrex_nemo_bul.ids": {
+     "sha256": "200ea989a12769662b04d81bbae6a2254325faa879159acc9bb94b83f2f4fcca",
+     "tokens": 11156,
+     "max_tokens": 427
+    },
+    "ntrex_nemo_tur.ids": {
+     "sha256": "e912a36c16a832898b629794533e2835c82a8c5040abe7cbdc7e5beb018b2c04",
+     "tokens": 9534,
+     "max_tokens": 375
+    },
+    "ntrex_nemo_ell.ids": {
+     "sha256": "7bae87b3ba73d64fd3654253e1ff809900373af04e107e67f2878b5c768ddebf",
+     "tokens": 13639,
+     "max_tokens": 522
+    }
+   }
+  },
+  "phi4": {
+   "tokenizer_json_sha256": "9f38d05d9d25756bb2f181ab5a0cebcd59e638df10336fc7ed1010f7296d0298",
+   "bos": 100257,
+   "tokenizer_of": "phi-4-14b",
+   "files": {
+    "ntrex_phi4_eng.ids": {
+     "sha256": "17d57c721d3a97b17808dc4320857dc594c69136598cca3215e7057cf6d29a78",
+     "tokens": 6230,
+     "max_tokens": 224
+    },
+    "ntrex_phi4_ukr.ids": {
+     "sha256": "eb88e4ad174d4ff0ab74e7b381d0617be8a9e09417ef1f02ad408f394e40752b",
+     "tokens": 18596,
+     "max_tokens": 716
+    },
+    "ntrex_phi4_deu.ids": {
+     "sha256": "4d507d3a96c7149f093a19b9a6efd75b8a35b350084fff6fd407569fd24036fa",
+     "tokens": 9672,
+     "max_tokens": 409
+    },
+    "ntrex_phi4_pol.ids": {
+     "sha256": "3bfd32e2c9b8bd2e19e4fb3d41a1f6fa54778a2e23d834785efb26b433d2b0db",
+     "tokens": 13059,
+     "max_tokens": 566
+    },
+    "ntrex_phi4_ces.ids": {
+     "sha256": "5b168b6f8e7d9846ebdde80a463a4543764205e7eb4c1a529775eaecbd898bff",
+     "tokens": 12733,
+     "max_tokens": 511
+    },
+    "ntrex_phi4_bul.ids": {
+     "sha256": "1ff7a95764499332fd82217b6b2b4daf23e8007bad1a5ee129ad526490b907e1",
+     "tokens": 17255,
+     "max_tokens": 657
+    },
+    "ntrex_phi4_tur.ids": {
+     "sha256": "a1d913bb0b81f18cd3c4837023d56c072e7849bfec43429729134f2809648862",
+     "tokens": 11784,
+     "max_tokens": 449
+    },
+    "ntrex_phi4_ell.ids": {
+     "sha256": "d2c041fa81a302a4060fa83bc4f0e3b25a992a6c425a4938b571773a12d61925",
+     "tokens": 31308,
+     "max_tokens": 1234
+    }
+   }
+  },
+  "mistral_small": {
+   "tokenizer_json_sha256": "b76085f9923309d873994d444989f7eb6ec074b06f25b58f1e8d7b7741070949",
+   "bos": 1,
+   "tokenizer_of": "mistral-small-24b",
+   "files": {
+    "ntrex_mistral_small_eng.ids": {
+     "sha256": "be8bb47a3f148cf194a7b14b472f44ea47950a1e1ad4c6d85686c3964c63ca8f",
+     "tokens": 6427,
+     "max_tokens": 233
+    },
+    "ntrex_mistral_small_ukr.ids": {
+     "sha256": "07de486c22cf1431ad35e9b67c902efee7b390f8e304018b53ffbd2f8aaca1d2",
+     "tokens": 11486,
+     "max_tokens": 438
+    },
+    "ntrex_mistral_small_deu.ids": {
+     "sha256": "d5becf617af637f1c3ac0284651e89984eee0be72a7244a43b5d135e9953401a",
+     "tokens": 8265,
+     "max_tokens": 341
+    },
+    "ntrex_mistral_small_pol.ids": {
+     "sha256": "586bae72781f27164dd6087428beeea87062affbd389ed57f9c7ce1e8185cb5d",
+     "tokens": 11300,
+     "max_tokens": 488
+    },
+    "ntrex_mistral_small_ces.ids": {
+     "sha256": "0a6629a84665069a2753f722d0ce1f519df20b4e9786fca94db7311a534f95a1",
+     "tokens": 10038,
+     "max_tokens": 388
+    },
+    "ntrex_mistral_small_bul.ids": {
+     "sha256": "200ea989a12769662b04d81bbae6a2254325faa879159acc9bb94b83f2f4fcca",
+     "tokens": 11156,
+     "max_tokens": 427
+    },
+    "ntrex_mistral_small_tur.ids": {
+     "sha256": "509645e9c391ed1e8fda59c90fc610e592c0ead744022d857758508f3229dfac",
+     "tokens": 9601,
+     "max_tokens": 378
+    },
+    "ntrex_mistral_small_ell.ids": {
+     "sha256": "7bae87b3ba73d64fd3654253e1ff809900373af04e107e67f2878b5c768ddebf",
+     "tokens": 13639,
+     "max_tokens": 522
+    }
+   }
+  }
+ },
+ "checks": {
+  "gemma-3-12b-pt": {
+   "group": "gemma3",
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "gemma-3-12b-it": {
+   "group": "gemma3",
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "mamaylm-12b": {
+   "group": "gemma3",
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "gemma-3-27b-pt": {
+   "group": "gemma3",
+   "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "qwen3-14b": {
+   "group": "qwen_nobos",
+   "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "falcon3-10b": {
+   "group": "falcon3",
+   "tokenizer_json_sha256": "96c1b62711ea59cb36cf4ab46cc551fc64b2168ac0a288448026088fb9ec7f4a",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "olmo-2-13b": {
+   "group": "olmo2",
+   "tokenizer_json_sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "pllum-12b": {
+   "group": "nemo",
+   "tokenizer_json_sha256": "b0240ce510f08e6c2041724e9043e33be9d251d1e4a4d94eb68cd47b954b61d2",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  },
+  "phi-4-unsloth": {
+   "group": "phi4",
+   "tokenizer_json_sha256": "dd21124d96954e8a185367ef6b14bc09639855d4674cf4c5b0e0eb346651afc4",
+   "windows_with_other_ids": {
+    "eng": 0,
+    "ukr": 0,
+    "deu": 0,
+    "pol": 0,
+    "ces": 0,
+    "bul": 0,
+    "tur": 0,
+    "ell": 0
+   }
+  }
+ },
+ "chars": {
+  "ntrex": {
+   "eng": [
+    1043,
+    933,
+    1015,
+    894,
+    968,
+    911,
+    943,
+    982,
+    884,
+    861,
+    1002,
+    890,
+    890,
+    917,
+    874,
+    947,
+    1027,
+    863,
+    857,
+    867,
+    951,
+    875,
+    883,
+    852,
+    866,
+    1023,
+    1022,
+    891,
+    878,
+    948,
+    889,
+    856
+   ],
+   "ukr": [
+    1029,
+    930,
+    1160,
+    919,
+    929,
+    973,
+    920,
+    976,
+    849,
+    982,
+    1155,
+    995,
+    867,
+    1114,
+    873,
+    921,
+    1072,
+    921,
+    838,
+    845,
+    970,
+    872,
+    915,
+    906,
+    929,
+    1177,
+    977,
+    995,
+    923,
+    1057,
+    1015,
+    1054
+   ],
+   "deu": [
+    1445,
+    1122,
+    1254,
+    1076,
+    1061,
+    1060,
+    1102,
+    1123,
+    1040,
+    1072,
+    1292,
+    1094,
+    1116,
+    1094,
+    1037,
+    1066,
+    1203,
+    974,
+    996,
+    957,
+    1047,
+    1005,
+    1138,
+    1077,
+    1089,
+    1277,
+    1204,
+    1015,
+    939,
+    1157,
+    1033,
+    1032
+   ],
+   "pol": [
+    1421,
+    1130,
+    1239,
+    1080,
+    1104,
+    1046,
+    1031,
+    1065,
+    913,
+    1021,
+    1153,
+    1158,
+    978,
+    1039,
+    1044,
+    1063,
+    1046,
+    968,
+    954,
+    879,
+    1010,
+    837,
+    1078,
+    1011,
+    1006,
+    1426,
+    1145,
+    1022,
+    861,
+    1131,
+    986,
+    937
+   ],
+   "ces": [
+    1119,
+    912,
+    1106,
+    863,
+    939,
+    816,
+    902,
+    944,
+    853,
+    789,
+    1020,
+    920,
+    837,
+    907,
+    847,
+    891,
+    943,
+    819,
+    803,
+    782,
+    823,
+    830,
+    858,
+    857,
+    842,
+    1124,
+    1013,
+    830,
+    802,
+    980,
+    848,
+    797
+   ],
+   "bul": [
+    1313,
+    961,
+    1137,
+    1026,
+    1082,
+    945,
+    1028,
+    1045,
+    915,
+    975,
+    1215,
+    1030,
+    978,
+    1121,
+    938,
+    1022,
+    1067,
+    924,
+    879,
+    940,
+    937,
+    975,
+    1060,
+    1009,
+    963,
+    1193,
+    1138,
+    1016,
+    934,
+    1060,
+    959,
+    950
+   ],
+   "tur": [
+    1189,
+    1050,
+    1057,
+    943,
+    929,
+    824,
+    1110,
+    1007,
+    951,
+    1006,
+    1108,
+    958,
+    952,
+    984,
+    859,
+    962,
+    1102,
+    859,
+    842,
+    876,
+    868,
+    803,
+    922,
+    948,
+    1124,
+    1289,
+    1046,
+    953,
+    934,
+    1104,
+    916,
+    1048
+   ],
+   "ell": [
+    1366,
+    1082,
+    1263,
+    1120,
+    1093,
+    963,
+    1108,
+    1140,
+    1022,
+    1064,
+    1348,
+    1121,
+    1081,
+    1177,
+    1069,
+    1088,
+    1145,
+    1090,
+    1063,
+    1002,
+    1041,
+    1046,
+    1116,
+    1081,
+    1067,
+    1380,
+    1198,
+    1081,
+    944,
+    1252,
+    1122,
+    941
+   ]
+  }
+ }
+}
