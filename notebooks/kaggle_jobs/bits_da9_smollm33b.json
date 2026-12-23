@@ -8,7 +8,7 @@
  "config": {
   "steps": [
    "build --cuda",
-   "run --model smollm3-3b --cuda --cublas-compute f32 --groups 3 --gpus 0"
+   "run --model smollm3-3b --cuda --cublas-compute f32 --groups 6 --gpus 0"
   ]
  }
 }
