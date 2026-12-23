@@ -207,7 +207,7 @@ def main():
         for l in langs:
             tsv = raw / f"{l}_{cond}.tsv"
             if not tsv.exists():
-                got = go(l, cond, tsv)
+                got = go(l, cond, tsv, ["--max-contexts", n])      # the first n contexts, also when the prompt file holds more
                 ref = run["runs"].get(f"{l}_q4_0")
                 if a.plan_engine and ref and cond != "f16" and got["splits"] != ref["splits"]:       # a pair of types without a CUDA kernel would silently run on the CPU
                     os.replace(tsv, tsv.with_suffix(".bad"))
