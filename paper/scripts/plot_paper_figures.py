@@ -105,7 +105,7 @@ def fig_surcharge():
             fal = q["family"] == "Falcon3"; b.plot(f(q, "rest"), -y + (i / (len(pts) - 1) - .5) * .5, "D" if fal else "o", ms=3.2 if fal else 2.4, mfc=INK if fal else "white", mec=INK, mew=.5, zorder=3)
         b.plot([z, z], [-y - .33, -y + .33], color=INK, lw=1.2, zorder=4)
     b.axvline(0, color=INK, lw=.6, zorder=1); a.set_yticks([-i for i in range(len(L))], L, fontsize=7); a.set_ylim(-len(L) + .45, .55)
-    a.set_xlim(0, 1.15); a.set_xticks([0, .5, 1], ["0", "0.5", "1"]); b.set_xticks([-.3, 0, .3, .6], ["\u22120.3", "0", "0.3", "0.6"]); b.set_xlim(-.36, .76)
+    a.set_xlim(0, 1.15); a.set_xticks([0, .5, 1], ["0", "0.5", "1"]); b.set_xticks([-.6, -.3, 0, .3, .6], ["\u22120.6", "\u22120.3", "0", "0.3", "0.6"]); b.set_xlim(-.78, .76)
     for x in (a, b): x.grid(axis="x", color=GRID, lw=.4); x.set_axisbelow(True)
     a.set_title("same text, family mean", fontsize=7, pad=2); b.set_title("beyond tokens, each model", fontsize=7, pad=2)
     fig.text(.535, .012, "bits per cached number above English", ha="center", fontsize=7)
