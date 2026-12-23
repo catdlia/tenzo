@@ -1,0 +1,13 @@
+V1 NLL 0.789 (0.609, 1.03) tokens -0.316 | with languages 1.200 (0.573, 2.477) | without each: {'falcon3-10b': 0.845, 'gemma-3-12b-pt': 0.798, 'nemo-12b': 0.709, 'olmo-2-13b': 0.829, 'phi-4-14b': 0.79, 'qwen3-14b': 0.757}
+V2 mean 0.116, t interval +-0.266, bootstrap (-0.078, 0.299) {'falcon3-10b': np.float64(0.439), 'gemma-3-12b-pt': np.float64(-0.163), 'nemo-12b': np.float64(0.177), 'olmo-2-13b': np.float64(0.29), 'phi-4-14b': np.float64(0.156), 'qwen3-14b': np.float64(-0.205)}
+V3 level 0.004 +- 0.614 {'falcon3-10b': np.float64(0.431), 'gemma-3-12b-pt': np.float64(-0.176), 'olmo-2-13b': np.float64(0.196), 'qwen3-14b': np.float64(-0.438)}
+V4 beta 1.089 p 0.1389
+V1 without the noise part: NLL 0.390 (0.177, 0.626) | with languages 0.585 (-0.218, 2.063) | without each: {'falcon3-10b': 0.465, 'gemma-3-12b-pt': 0.406, 'nemo-12b': 0.299, 'olmo-2-13b': 0.429, 'phi-4-14b': 0.385, 'qwen3-14b': 0.363}
+V2 same text 0.659 +- 0.400
+V3 change of slope 0.418 +- 0.656
+gemma-3-12b-it -> mamaylm-12b ukr: base -0.009 adapted -0.177 drop 0.168 (0.053, 0.272) did 0.090 (0.018, 0.152) | draws of the adapted model at the edge -1: 0.000, not clipped (-0.331, -0.046)
+   KL per token at 16 levels, adapted / base: {'eng': 0.46, 'bul': 0.47, 'ces': 0.38, 'deu': 0.37, 'ell': 0.4, 'pol': 0.36, 'tur': 0.45, 'ukr': 0.36} | largest share of one window in the English KL of the adapted model: 0.13
+   drop without each window: 0.119 ... 0.183
+nemo-12b -> pllum-12b pol: base 0.234 adapted -0.960 drop 1.195 (0.893, 1.356) did 1.389 (1.19, 1.499) | draws of the adapted model at the edge -1: 0.349, not clipped (-1.206, -0.677)
+   KL per token at 16 levels, adapted / base: {'eng': 3.85, 'bul': 3.94, 'ces': 3.68, 'deu': 5.33, 'ell': 7.88, 'pol': 0.94, 'tur': 4.5, 'ukr': 2.63} | largest share of one window in the English KL of the adapted model: 0.18
+   drop without each window: 1.086 ... 1.252

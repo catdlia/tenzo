@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Second count of V1-V4 of results/2026-12-23_big with none of the code of big_analyze.py, bits_support.py or bits_analyze.py: python scripts/big_recount.py RAW_BITS RAW_DIAG
+"""Second count of V1-V4 and of the numbers beside them of results/2026-12-23_big with none of the code of big_analyze.py, bits_support.py or bits_analyze.py: python scripts/big_recount.py RAW_BITS RAW_DIAG
 Sums straight from the CSV files of the runs, numpy interp for delta, demeaning instead of dummies, own bootstrap with another seed; NTREX character counts from ids_meta.json."""
 import csv
 import itertools
@@ -31,19 +31,20 @@ def read(d):
     return t
 
 
-def delta(t, w):
+def delta(t, w, same_text=False, clip=True):
     c = lambda x: np.log((t[x][0] * w).sum(1) / (t[x][1] * w).sum())
-    e = c("eng")[3]
     out = []
     for x in LG:
         y, b = c(x), np.log2(LV)                    # KL grows along LV
-        assert np.all(np.diff(y) > 0)
-        if y[0] <= e <= y[-1]:
-            v = np.interp(e, y, b)
+        e = c("eng")[3] + (np.log((t["eng"][1] * w).sum() / (t[x][1] * w).sum()) if same_text else 0)
+        up = [i for i in range(5) if y[i] <= e <= y[i + 1]]
+        if up:                                      # a draw of windows may give a curve that is not monotone: the crossing at the largest number of levels
+            i = up[0]
+            v = b[i] + (e - y[i]) * (b[i + 1] - b[i]) / (y[i + 1] - y[i])
         else:
             i = 0 if e < y[0] else -2
             v = b[i] + (e - y[i]) * (b[i + 1] - b[i]) / (y[i + 1] - y[i])
-        out.append(np.clip(v - 4, -1, 2))
+        out.append(np.clip(v - 4, -1, 2) if clip else v - 4)
     return np.array(out)
 
 
@@ -66,7 +67,7 @@ def fit(ms, Dm, lang=False):
 rng = np.random.default_rng(20261223)
 W = rng.multinomial(32, np.full(32, 1 / 32), 1000)
 DB = {m: np.stack([delta(T[m], w) for w in W]) for m in SIX}
-ci = lambda v: tuple(np.round(np.nanpercentile(v, [2.5, 97.5]), 3))
+ci = lambda v: tuple(float(q) for q in np.round(np.nanpercentile(v, [2.5, 97.5]), 3))
 b1, b2, lev = [], [], []
 for i in range(1000):
     s = rng.choice(SIX, 6)
@@ -87,3 +88,44 @@ x = res(np.concatenate([c(N[b] - N[s]) for s, b in PAIR]), tk).reshape(4, 7)
 y = res(np.concatenate([c(D[b] - D[s]) for s, b in PAIR]), tk).reshape(4, 7)
 st = (x * y).sum()
 print("V4 beta %.3f p %.4f" % (st / (x * x).sum(), np.mean([(x * y[:, list(p)]).sum() >= st - 1e-12 for p in itertools.permutations(range(7))])))
+
+# the numbers beside the rules
+def noise(d):
+    q = {}
+    for x in ["eng", *LG]:
+        r = [r for r in csv.DictReader(open(d / f"ntrex_{x}.csv")) if r["scheme"] == "fp"]
+        q[x] = 1 - sum(float(i["p2_sum"]) for i in r) / sum(int(i["n"]) for i in r)
+    return np.array([0.5 * np.log2(q[x] / q["eng"]) for x in LG])
+
+
+Z = {m: noise(bits / f"{m}.legacy32") for m in SIX}
+E = {m: D[m] - Z[m] for m in SIX}
+b1, b2 = [], []
+for i in range(1000):
+    s = rng.choice(SIX, 6)
+    d = {m: DB[m][i] - Z[m] for m in SIX}
+    if len(set(s)) > 1:
+        b1.append(fit(s, d)[0])
+    if len(set(s)) > 2:
+        b2.append(fit(s, d, True)[0])
+print("V1 without the noise part: NLL %.3f" % fit(SIX, E)[0], ci(b1), "| with languages %.3f" % fit(SIX, E, True)[0], ci(b2), "| without each:", {m: round(float(fit([q for q in SIX if q != m], E)[0]), 3) for m in SIX})
+st6 = np.array([delta(T[m], one, True).mean() for m in SIX])
+print("V2 same text %.3f +- %.3f" % (st6.mean(), 2.5706 * st6.std(ddof=1) / 6 ** .5))
+
+
+def change(ps):         # separate fits of the small and of the large group: the same as one regression with interactions
+    return fit([b for _, b in ps], D)[0] - fit([s for s, _ in ps], D)[0]
+
+
+full = change(PAIR); ps = np.array([4 * full - 3 * change([q for q in PAIR if q != p]) for p in PAIR])
+print("V3 change of slope %.3f +- %.3f" % (full, 3.1824 * ps.std(ddof=1) / 2))
+for b, a, x in (("gemma-3-12b-it", "mamaylm-12b", "ukr"), ("nemo-12b", "pllum-12b", "pol")):
+    tb, ta = T.get(b) or read(diag / f"{b}.legacy32"), read(diag / f"{a}.legacy32")
+    j, un = LG.index(x), [i for i, l in enumerate(LG) if l != x and not (x == "pol" and l in ("ces", "bul", "ukr"))]
+    db, da, raw = np.stack([delta(tb, w) for w in (one, *W)]), np.stack([delta(ta, w) for w in (one, *W)]), np.array([delta(ta, w, clip=False)[j] for w in (one, *W)])
+    dr = db - da; did = dr[:, j] - dr[:, un].mean(1)
+    print(f"{b} -> {a} {x}: base %.3f adapted %.3f drop %.3f" % (db[0, j], da[0, j], dr[0, j]), ci(dr[1:, j]), "did %.3f" % did[0], ci(did[1:]), "| draws of the adapted model at the edge -1: %.3f, not clipped" % np.mean(raw[1:] <= -1), ci(raw[1:]))
+    k = lambda t, l: t[l][0][3].sum() / t[l][1].sum()
+    print("   KL per token at 16 levels, adapted / base:", {l: round(float(k(ta, l) / k(tb, l)), 2) for l in ["eng", *LG]}, "| largest share of one window in the English KL of the adapted model: %.2f" % (ta["eng"][0][3].max() / ta["eng"][0][3].sum()))
+    q = [(delta(tb, w)[j] - delta(ta, w)[j]) for w in (1.0 - np.eye(32))]
+    print("   drop without each window: %.3f ... %.3f" % (min(q), max(q)))
