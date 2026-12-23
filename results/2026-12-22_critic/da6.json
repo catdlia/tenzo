@@ -1,0 +1,349 @@
+{
+ "iso_level": {
+  "falcon3-3b": "iso0.0016",
+  "gemma-2-2b-it": "iso0.0016",
+  "granite-3.3-2b": "iso0.0256",
+  "phi-4-mini": "iso0.0016",
+  "salamandra-2b": "iso0.0256",
+  "tinyllama-1.1b": "iso0.0256"
+ },
+ "r_delta": {
+  "mean": [
+   0.863,
+   0.643,
+   0.972
+  ],
+  "by_model": {
+   "falcon3-3b": 0.98,
+   "gemma-2-2b-it": 0.99,
+   "granite-3.3-2b": 0.95,
+   "phi-4-mini": 0.96,
+   "salamandra-2b": 0.88,
+   "tinyllama-1.1b": 0.41
+  }
+ },
+ "r_level16": {
+  "mean": [
+   0.873,
+   0.678,
+   0.964
+  ],
+  "by_model": {
+   "falcon3-3b": 0.98,
+   "gemma-2-2b-it": 0.97,
+   "granite-3.3-2b": 0.92,
+   "phi-4-mini": 0.99,
+   "salamandra-2b": 0.89,
+   "tinyllama-1.1b": 0.5
+  }
+ },
+ "r_iso_cache": {
+  "mean": [
+   0.381,
+   -0.017,
+   0.744
+  ],
+  "by_model": {
+   "falcon3-3b": 0.96,
+   "gemma-2-2b-it": 0.6,
+   "granite-3.3-2b": 0.38,
+   "phi-4-mini": -0.0,
+   "salamandra-2b": 0.8,
+   "tinyllama-1.1b": -0.45
+  }
+ },
+ "r_iso_weights": {
+  "mean": [
+   0.579,
+   0.361,
+   0.769
+  ],
+  "by_model": {
+   "falcon3-3b": 0.93,
+   "gemma-2-2b-it": 0.6,
+   "granite-3.3-2b": 0.61,
+   "phi-4-mini": 0.09,
+   "salamandra-2b": 0.74,
+   "tinyllama-1.1b": 0.51
+  }
+ },
+ "r_iso_deltas": {
+  "cache": {
+   "mean": [
+    0.399,
+    -0.015,
+    0.759
+   ],
+   "by_model": {
+    "falcon3-3b": 0.96,
+    "gemma-2-2b-it": 0.63,
+    "granite-3.3-2b": 0.45,
+    "phi-4-mini": 0.05,
+    "salamandra-2b": 0.8,
+    "tinyllama-1.1b": -0.51
+   }
+  },
+  "weights": {
+   "mean": [
+    0.593,
+    0.411,
+    0.766
+   ],
+   "by_model": {
+    "falcon3-3b": 0.92,
+    "gemma-2-2b-it": 0.59,
+    "granite-3.3-2b": 0.62,
+    "phi-4-mini": 0.21,
+    "salamandra-2b": 0.72,
+    "tinyllama-1.1b": 0.5
+   }
+  }
+ },
+ "other_corpus": {
+  "salamandra-2b": {
+   "weights ntrex ~ cache flores": 0.945,
+   "weights ntrex ~ cache ntrex": 0.883,
+   "cache ntrex ~ cache flores": 0.977
+  },
+  "tinyllama-1.1b": {
+   "weights ntrex ~ cache wmt24pp": 0.176,
+   "weights ntrex ~ cache ntrex": 0.409,
+   "cache ntrex ~ cache wmt24pp": 0.934
+  }
+ },
+ "residual_after_iso": {
+  "mean": [
+   0.88,
+   0.755,
+   0.959
+  ],
+  "by_model": {
+   "falcon3-3b": 0.97,
+   "gemma-2-2b-it": 0.91,
+   "granite-3.3-2b": 0.93,
+   "phi-4-mini": 1.0,
+   "salamandra-2b": 0.83,
+   "tinyllama-1.1b": 0.63
+  },
+  "permutation_p": 4.999750012499375e-05,
+  "full_r_if_residuals_unrelated": [
+   0.104,
+   -0.188,
+   0.395
+  ],
+  "share_of_variance_left": {
+   "cache": 0.882,
+   "weights": 0.792
+  }
+ },
+ "partial_r": {
+  "entropy": {
+   "mean": [
+    0.917,
+    0.736,
+    0.948
+   ],
+   "by_model": {
+    "falcon3-3b": 0.88,
+    "gemma-2-2b-it": 0.95,
+    "granite-3.3-2b": 0.96,
+    "phi-4-mini": 0.98,
+    "salamandra-2b": 0.82,
+    "tinyllama-1.1b": 0.91
+   },
+   "left_cache": 0.75
+  },
+  "sum p^2": {
+   "mean": [
+    0.917,
+    0.794,
+    0.959
+   ],
+   "by_model": {
+    "falcon3-3b": 0.94,
+    "gemma-2-2b-it": 0.93,
+    "granite-3.3-2b": 0.98,
+    "phi-4-mini": 0.99,
+    "salamandra-2b": 0.85,
+    "tinyllama-1.1b": 0.8
+   },
+   "left_cache": 0.71
+  },
+  "NLL per token": {
+   "mean": [
+    0.857,
+    0.591,
+    0.936
+   ],
+   "by_model": {
+    "falcon3-3b": 0.88,
+    "gemma-2-2b-it": 0.58,
+    "granite-3.3-2b": 0.97,
+    "phi-4-mini": 0.99,
+    "salamandra-2b": 0.82,
+    "tinyllama-1.1b": 0.91
+   },
+   "left_cache": 0.68
+  },
+  "NLL per char": {
+   "mean": [
+    0.746,
+    0.442,
+    0.952
+   ],
+   "by_model": {
+    "falcon3-3b": 0.98,
+    "gemma-2-2b-it": 0.97,
+    "granite-3.3-2b": 0.76,
+    "phi-4-mini": 1.0,
+    "salamandra-2b": 0.54,
+    "tinyllama-1.1b": 0.23
+   },
+   "left_cache": 0.73
+  },
+  "tokens per char": {
+   "mean": [
+    0.905,
+    0.77,
+    0.958
+   ],
+   "by_model": {
+    "falcon3-3b": 0.96,
+    "gemma-2-2b-it": 0.92,
+    "granite-3.3-2b": 0.95,
+    "phi-4-mini": 1.0,
+    "salamandra-2b": 0.88,
+    "tinyllama-1.1b": 0.71
+   },
+   "left_cache": 1.0
+  },
+  "uniform noise": {
+   "mean": [
+    0.88,
+    0.755,
+    0.959
+   ],
+   "by_model": {
+    "falcon3-3b": 0.97,
+    "gemma-2-2b-it": 0.91,
+    "granite-3.3-2b": 0.93,
+    "phi-4-mini": 1.0,
+    "salamandra-2b": 0.83,
+    "tinyllama-1.1b": 0.63
+   },
+   "left_cache": 0.88
+  },
+  "entropy + tokens per char": {
+   "mean": [
+    0.848,
+    0.42,
+    0.934
+   ],
+   "by_model": {
+    "falcon3-3b": 0.92,
+    "gemma-2-2b-it": 0.98,
+    "granite-3.3-2b": 0.87,
+    "phi-4-mini": 0.99,
+    "salamandra-2b": 0.47,
+    "tinyllama-1.1b": 0.85
+   },
+   "left_cache": 0.58
+  },
+  "uniform noise + tokens per char": {
+   "mean": [
+    0.867,
+    0.586,
+    0.951
+   ],
+   "by_model": {
+    "falcon3-3b": 0.97,
+    "gemma-2-2b-it": 0.9,
+    "granite-3.3-2b": 0.94,
+    "phi-4-mini": 1.0,
+    "salamandra-2b": 0.78,
+    "tinyllama-1.1b": 0.61
+   },
+   "left_cache": 0.87
+  },
+  "NLL per char + tokens per char": {
+   "mean": [
+    0.709,
+    0.384,
+    0.889
+   ],
+   "by_model": {
+    "falcon3-3b": 0.94,
+    "gemma-2-2b-it": 0.37,
+    "granite-3.3-2b": 0.9,
+    "phi-4-mini": 0.99,
+    "salamandra-2b": 0.22,
+    "tinyllama-1.1b": 0.83
+   },
+   "left_cache": 0.42
+  }
+ },
+ "A_error_of_state": {
+  "mean": [
+   0.962,
+   0.931,
+   0.978
+  ],
+  "by_model": {
+   "falcon3-3b": 0.99,
+   "gemma-2-2b-it": 0.98,
+   "granite-3.3-2b": 0.95,
+   "phi-4-mini": 0.99,
+   "salamandra-2b": 0.92,
+   "tinyllama-1.1b": 0.95
+  }
+ },
+ "C_direction": {
+  "mean": [
+   0.895,
+   0.622,
+   0.956
+  ],
+  "by_model": {
+   "falcon3-3b": 0.83,
+   "gemma-2-2b-it": 0.8,
+   "granite-3.3-2b": 0.98,
+   "phi-4-mini": 1.0,
+   "salamandra-2b": 0.93,
+   "tinyllama-1.1b": 0.83
+  }
+ },
+ "A_plus_C": {
+  "mean": [
+   0.919,
+   0.791,
+   0.972
+  ],
+  "by_model": {
+   "falcon3-3b": 0.91,
+   "gemma-2-2b-it": 0.97,
+   "granite-3.3-2b": 0.98,
+   "phi-4-mini": 1.0,
+   "salamandra-2b": 0.73,
+   "tinyllama-1.1b": 0.92
+  }
+ },
+ "covariance_shares": {
+  "A_cache A_weights": 1.306,
+  "A_cache B_weights": -1.353,
+  "A_cache C_weights": 0.28,
+  "B_cache A_weights": -0.983,
+  "B_cache B_weights": 2.754,
+  "B_cache C_weights": -0.915,
+  "C_cache A_weights": 0.058,
+  "C_cache B_weights": -0.846,
+  "C_cache C_weights": 0.7
+ },
+ "within_model_sd": {
+  "A_cache": 0.229,
+  "B_cache": 0.305,
+  "C_cache": 0.154,
+  "A_weights": 0.206,
+  "B_weights": 0.305,
+  "C_weights": 0.158
+ }
+}
