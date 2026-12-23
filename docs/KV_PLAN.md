@@ -22,6 +22,8 @@ python -m tenzo.kv.plan --model Qwen/Qwen3-1.7B-Base --langs uk,pl --budget 5 --
 
 - Every text gives 32 windows of 512 tokens, about 16 thousand tokens: 16 to measure, the next 16 to check. `--windows` and `--length` change that.
 - The report then has the measured KL of the plan and of the uniform cache on the 16 windows the plan has not seen. If the plan is not better, the tool says so.
+- The tool also prints how much less KL the added-up layers promise. In the first four models at 5 bits this put the models in the right order: a large promise
+  meant a large gain, and where it was 6 % (EuroLLM-1.7B, English) the plan gave nothing. Below 10 % it warns you; that limit was set after seeing these models.
 - One plan is made for all languages of `--langs`.
 - Measuring needs a checkout of the repository (it runs `scripts/kv_alloc_measure.py`). A GPU is advised.
 

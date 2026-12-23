@@ -29,6 +29,15 @@ def test_plan_from_tables(tmp_path):
     assert sum(r["plan"] for r in p["predicted_kl"].values()) <= sum(r["uniform"] for r in p["predicted_kl"].values())
 
 
+def test_says_when_a_plan_will_not_help(tmp_path, capsys):
+    with open(tmp_path / "sens_ntrex_eng.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(plan.FIELDS)
+        w.writerows(["ntrex", "x", f"{k}{i}:{lv}", 0, 100, 4.0 ** -j] for k in "KV" for i in range(4) for j, lv in enumerate(alloc.MEASURED))      # all layers alike
+    plan.main(["--langs", "en", "--budget", "5", "--sens", str(tmp_path), "--out", str(tmp_path / "o")])
+    assert "almost nothing" in capsys.readouterr().out
+
+
 def test_engine_plan_and_refusals(tmp_path):
     write(tmp_path / "engine_sens_ntrex_eng.csv", plan.ENGINE)
     args = ["--langs", "en", "--target", "llamacpp", "--sens", str(tmp_path), "--out", str(tmp_path / "o")]

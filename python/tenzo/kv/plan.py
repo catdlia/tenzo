@@ -23,6 +23,7 @@ from . import alloc
 CODES = {"en": "eng", "uk": "ukr", "de": "deu", "pl": "pol", "cs": "ces", "bg": "bul", "tr": "tur", "el": "ell"}
 ENGINE = {"q4_0": 4.5, "q5_0": 5.5, "q8_0": 8.5}
 SCRIPTS = pathlib.Path(__file__).resolve().parents[3] / "scripts"
+SMALL = 0.1          # chosen after four models: the only one below it (EuroLLM-1.7B, 6 %) gained nothing on English
 FIELDS = ["corpus", "lang", "scheme", "window", "n", "kl_sum"]
 
 
@@ -198,6 +199,8 @@ def main(argv=None):
         print(f"  {x}: plan {r['plan']:.4f}, uniform {plan['uniform']} {r['uniform']:.4f}")
         if key == "measured_kl" and r["plan"] >= r["uniform"]:
             print(f"  {x}: the plan is NOT better than the uniform cache here, use the uniform one")
+    promised = 1 - np.exp(np.mean([np.log(r["plan"] / r["uniform"]) for r in plan["predicted_kl"].values()]))
+    print(f"adding up single layers promises {promised:.0%} less KL than the uniform cache" + ("; expect almost nothing from a plan for this model" if promised < SMALL else ""))
     if a.target == "sim" and a.budget < 5:
         print("below 5 bits the sum of single layers is a poor guide (it failed our check at 3 bits in every model): trust only a measured KL")
     print(plan["llama_cpp"] or "no llama.cpp command: these levels exist only in the simulator; --target llamacpp gives q4_0, q5_0, q8_0 from 4.5 bits")
