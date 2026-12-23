@@ -5,3 +5,4 @@
 {"what": "gemma-3-12b-pt eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1035, "usd_estimate": 0.719, "at": "2026-12-23 12:00:22"}
 {"what": "qwen3-14b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1435, "usd_estimate": 0.996, "at": "2026-12-23 12:25:26"}
 {"what": "nemo-12b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 943, "usd_estimate": 0.655, "at": "2026-12-23 12:41:49"}
+{"what": "olmo-2-13b eng,ell,ukr,deu,pol,ces,bul,tur ntrex", "seconds": 1488, "usd_estimate": 1.033, "at": "2026-12-23 13:07:39"}
