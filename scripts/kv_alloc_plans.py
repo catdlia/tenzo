@@ -145,6 +145,23 @@ def build_simple(sens_eng, b=REMEDY):
     return {"*": {f"splitE@{b}": as_plan(split), f"E@{b}": as_plan(alloc.allocate(t, PRICES, b)), f"K0@{b}": as_plan(p), f"u{2 ** (b - 1)}": as_plan([PRICES.index(b)] * len(p))}}
 
 
+def build_mix(eq, b=REMEDY):
+    """F-T15: plans of equal calibration volume (16 windows, the first n_eng tokens of each; NTREX is parallel, so also the same texts).
+    E = English; Xq = the own language; Mq = window w comes from language w mod 5; Nq = the same without the own language, w mod 4; N = the four other languages in full."""
+    n = eq["eng"][0].shape[1]
+    best = lambda t: as_plan(alloc.allocate(t, PRICES, b))
+
+    def mixed(langs):
+        pick = [langs[w % len(langs)] for w in range(16)]
+        return best(table(np.stack([eq[x][0][w] for w, x in enumerate(pick)]), np.array([eq[x][1][w] for w, x in enumerate(pick)]), range(16)))
+
+    out = {"*": {f"u{2 ** (b - 1)}": as_plan([PRICES.index(b)] * n), f"E@{b}": best(table(*eq["eng"], range(16))), f"Mq@{b}": mixed(FIRST)}}
+    for x in FIRST[1:]:
+        rest = [y for y in FIRST if y != x]
+        out[x] = {f"Xq@{b}": best(table(*eq[x], range(16))), f"Nq@{b}": mixed(rest), f"N@{b}": best(np.mean([table(*eq[y], range(16)) for y in rest], 0))}
+    return out
+
+
 def shuffled(own, r, b, x):
     """The own plan with its layers shuffled, K and V apart: same bits, wrong places."""
     rng, n = np.random.default_rng([r, b, LANGS.index(x)]), len(own)

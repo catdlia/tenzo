@@ -68,3 +68,15 @@ def test_simple_baseline_keeps_the_budget():
     for name, plan in s.items():
         assert np.mean([price[x] for x in plan["K"] + plan["V"]]) <= p.REMEDY + 1e-9, name
     assert s["K0@5"]["K"][0] == max(p.alloc.LEVELS)
+
+
+def test_mix_plans_have_equal_volume_and_leave_the_target_out():
+    rng = np.random.default_rng(4)
+    eq = {x: fake(rng, i) for i, x in enumerate(p.FIRST)}
+    a = p.build_mix(eq)
+    eq["ukr"] = (eq["ukr"][0] * rng.lognormal(0, 1, eq["ukr"][0].shape), eq["ukr"][1])
+    b = p.build_mix(eq)
+    assert a["*"]["E@5"] == b["*"]["E@5"] and a["ukr"]["Nq@5"] == b["ukr"]["Nq@5"] and a["ukr"]["N@5"] == b["ukr"]["N@5"]
+    assert a["ukr"]["Xq@5"] != b["ukr"]["Xq@5"]
+    same = p.build_mix({x: eq["eng"] for x in p.FIRST})
+    assert same["*"]["Mq@5"] == same["*"]["E@5"] == same["ukr"]["Nq@5"]
