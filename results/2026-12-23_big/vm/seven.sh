@@ -1,11 +1,11 @@
 #!/bin/bash
-# tenzo-l4, 24 Dec: Bielik-7B, LeoLM-7B, Qwen3-8B (order of core cloud_req_core_4). Own directory ~/big: tenzo/ (git archive), hf/, out/, logs/, marks/. Usage, in tmux: seven.sh card | main | extra
+# tenzo-l4, 24 Dec: Bielik-7B, LeoLM-7B, Qwen3-8B (order of core cloud_req_core_4). Own directory ~/big: tenzo/ (git archive), hf/, out/, logs/, marks/. Usage, in tmux: seven.sh card | main
 # card: Mistral-7B on NTREX in four languages, compared on the laptop with the rows of the Colab L4 (big_card.py); then touch ~/big/marks/card_ok or card_fail.
-# main: order of core (big_core_7, 23 Dec 20:46); after card_fail the base is measured again here, all languages, both corpora. qwen3-8b is dropped first if time runs out. extra: phi-4-mini and falcon3-3b on
-# WMT24++, only if cloud has not done them. Every finished language is a file, a restart skips it. One retry per step.
+# main: order of core (big_core_7 and big_core_8, 23 Dec 20:46 and 21:07); after card_fail the base is measured again here, all languages, both corpora. qwen3-8b is dropped first if time runs out. phi-4-mini and falcon3-3b on
+# WMT24++ come from the queue of cloud. Every finished language is a file, a restart skips it. One retry per step.
 B=$HOME/big; mkdir -p $B/{hf,out,logs,marks}; cd $B/tenzo/scripts || exit 1
 export PYTHONPATH=$B/tenzo/python HF_HOME=$B/hf PYTHONUNBUFFERED=1 HF_HUB_DISABLE_TELEMETRY=1
-PY=${PY:-$HOME/venv/bin/python}; ALL=eng,ukr,deu,pol,ces,bul,tur,ell
+PY=${PY:-$B/venv/bin/python}; ALL=eng,ukr,deu,pol,ces,bul,tur,ell
 step() { # model corpus languages
   local k=$1.$2.${3//,/_}; [ -f $B/marks/$k ] && return
   for t in 1 2; do echo "$(date +%F_%T) start $k try $t"
@@ -18,8 +18,8 @@ case $1 in
         step bielik-7b ntrex $ALL; step leolm-7b ntrex $ALL
         [ -f $B/marks/card_ok ] || step mistral-7b wmt24pp $ALL
         step bielik-7b wmt24pp $ALL; step leolm-7b wmt24pp $ALL
+        step phi-4-mini wmt24pp $ALL noq; step falcon3-3b wmt24pp $ALL noq
         step qwen3-8b ntrex $ALL;;
-  extra) step phi-4-mini wmt24pp $ALL noq; step falcon3-3b wmt24pp $ALL noq;;
-  *) echo "card | main | extra"; exit 1;;
+  *) echo "card | main"; exit 1;;
 esac
 echo "$(date +%F_%T) SEVEN $1 END"
