@@ -107,3 +107,18 @@ cure() { # cure CONDITION: Qwen3-4B, in the order of the letter; q4_0 before any
   at $LC tenzo_cure || return 9
   python scripts/long_engine.py --plan-engine --work /content/w --out /content/cure --model qwen3-4b --set main --conds $1; local r=$?; clean
   echo "CURE $1 rc=$r"; return $r; }
+fill() { # fill MODEL COND: main needle work while the formats build is not ready; gives the card back at once, finished languages stay
+  setsid bash -c ". /content/queues/lib.sh; needlemain $1 $2" & local p=$!
+  while kill -0 $p 2>/dev/null && [ ! -e /content/gguf.built ]; do sleep 3; done
+  kill -0 $p 2>/dev/null || { wait $p; return $?; }
+  kill -TERM -- -$p; sleep 5; kill -KILL -- -$p 2>/dev/null
+  python - $1 $2 <<'P'      # an answer file of an interrupted language must not look finished
+import glob, json, os, sys
+for d in glob.glob(f"/content/needle/{sys.argv[1]}.main.*/"):
+    runs = json.load(open(d + "run.json"))["runs"] if os.path.exists(d + "run.json") else {}
+    for f in glob.glob(d + f"raw/*_{sys.argv[2]}.tsv"):
+        k = os.path.basename(f)[:-4]
+        if not k.startswith("repeat") and k not in runs: os.remove(f); print("FILL removed the unfinished", k)
+    print("FILL finished languages kept:", sorted(runs))
+P
+}

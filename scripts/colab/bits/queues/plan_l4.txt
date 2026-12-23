@@ -7,9 +7,9 @@ ggufkl gemma-2-2b-it
 ggufkl granite-3.3-2b
 ggufkl falcon3-3b
 ggufkl phi-4-mini
-nine2 mamaylm-9b
-nine2 bggpt-9b
-nine2 gemma-2-9b-it
+trio bielik-7b
+trio leolm-7b
+ntrex qwen3-8b
 noise granite-3.3-2b 0
 noise salamandra-2b 0
 noise gemma-2-2b-it 0
@@ -23,8 +23,6 @@ needlemain gemma-3-4b f16
 needlemain gemma-3-4b q4_0
 wqsib mamaylm-4b
 wqsib bggpt-4b
-trio bielik-7b
-trio leolm-7b
 ntrex krikri-8b
 wmt llama-3.1-8b
 wmt pllum-8b
@@ -44,13 +42,9 @@ needlemain llama-3.1-8b q5_1
 needlemain qwen2.5-7b q5_1
 needlemain gemma-3-4b q5_1
 ntrex granite-3.3-8b
-ntrex qwen3-8b
 ntrex eurollm-9b-it
 wmt phi-4-mini
 wmt falcon3-3b
-nine mamaylm-9b flores; clean
-nine bggpt-9b flores; clean
-nine gemma-2-9b-it flores; clean
 cure f16
 cure q4_0
 cure q5_0
