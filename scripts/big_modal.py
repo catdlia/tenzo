@@ -23,7 +23,7 @@ PRICE = {"gpu": 0.000553, "core": 0.0000131, "gib": 0.00000222}      # L40S, per
 FULL = "--stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0"
 LANGS = "eng,ell,ukr,deu,pol,ces,bul,tur"
 DATA = ["2026-12-22_bits/ids", "2026-12-22_support/ids", "2026-12-23_big/ids", "2026-12-22_bits/data/llama-3.2-3b.legacy32", "2026-12-22_bits/data/gemma-3-4b-pt.legacy32", "2026-12-22_bits/data/olmo-2-1b.fp32",
-        "2026-12-22_support/data/pllum-8b.legacy32"]
+        "2026-12-22_support/data/pllum-8b.legacy32", "2026-12-23_big/ref_layers_qwen3-1.7b"]
 
 app = modal.App("tenzo-big")
 vol = modal.Volume.from_name("tenzo-big", create_if_missing=True)
@@ -31,7 +31,7 @@ image = (modal.Image.debian_slim(python_version="3.12").pip_install("torch==2.9.
          .env(dict(PYTHONPATH=f"{R}/python:{R}/scripts", HF_HUB_DISABLE_TELEMETRY="1", PYTHONUNBUFFERED="1", PYTORCH_ALLOC_CONF="expandable_segments:True")))
 if modal.is_local():
     image = image.add_local_dir(HERE / "python/tenzo", f"{R}/python/tenzo", ignore=["**/__pycache__", "**/*.so"])
-    for f in ("bits_measure.py", "bits_selftest.py", "big_measure.py", "big_selftest.py", "big_gates.py"):
+    for f in ("bits_measure.py", "bits_selftest.py", "big_measure.py", "big_selftest.py", "big_gates.py", "big_layers.py"):
         image = image.add_local_file(HERE / "scripts" / f, f"{R}/scripts/{f}")
     for d in DATA:
         image = image.add_local_dir(HERE / "results" / d, f"{R}/results/{d}")
@@ -148,6 +148,19 @@ def measure(model: str, langs: str = LANGS, args: str = FULL):
         run(["big_measure.py", "--model", model, "--model-dir", str(weights(model)), "--langs", langs, *args.split(), "--out", "/vol/out/bits"], f"/vol/out/logs/{model}.log")
     finally:
         spend(f"{model} {langs} {args.split()[1]}", t0, 40, 4)
+        vol.commit()
+
+
+@app.function(gpu="L40S", cpu=4, memory=(40960, 73728), timeout=7200, **KW)
+def layers(model: str, langs: str = "eng,ukr"):
+    """Row 10: the share of every layer in the damage; qwen3-1.7b is the gate against the numbers of fix."""
+    t0 = time.time()
+    get(model)
+    ref = ["--compare", f"{R}/results/2026-12-23_big/ref_layers_qwen3-1.7b"] if model == "qwen3-1.7b" else []
+    try:
+        run(["big_layers.py", "--model", model, "--model-dir", str(weights(model)), "--langs", langs, *ref, "--out", "/vol/out/layers"], f"/vol/out/logs/layers_{model}.log")
+    finally:
+        spend(f"layers {model}", t0, 40, 4)
         vol.commit()
 
 
