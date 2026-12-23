@@ -1,0 +1,18 @@
+weights 479f033 cache 1ccb3f2 6 models 6 families
+
+1. order: mean r +0.863 [+0.644, +0.972]; rank correlation positive in 6 of 6
+2. slope on ln NLL per character: weights +0.89 [+0.74, +1.06] | cache +0.69 [+0.46, +0.89] 
+   without each family {np.str_('Falcon3'): 0.83, np.str_('Gemma-2'): 0.91, np.str_('Granite'): 0.91, np.str_('Phi'): 0.84, np.str_('Salamandra'): 0.86, np.str_('TinyLlama'): 0.95} 
+   with language constants: weights +0.96 [+0.45, +1.18] | cache +0.88 [+0.46, +1.07]
+RULE: confirmed
+
+beside: r on different windows (even / odd) 0.842 [0.98 0.97 0.94 0.94 0.86 0.36]
+beside: r after removing the mean of each language 0.848 [0.97 0.81 0.98 0.88 0.71 0.74]
+beside: weights of one model against the cache of OTHER models 0.374 [0.37 0.36 0.15 0.44 0.33 0.59]
+level: weights +0.297, cache +0.270, difference +0.026 families [-0.062, +0.108]
+  falcon3-3b-base        r +0.98 rank +0.79 level +0.07/+0.01 | weights DE +0.15 CS +0.26 PL +0.27 BG -0.18 UK -0.14 TR +0.29 EL -0.20 | cache +0.11 +0.17 +0.17 -0.16 -0.12 +0.11 -0.20
+  gemma-2-2b-it          r +0.99 rank +0.96 level +0.29/+0.24 | weights DE +0.29 CS +0.44 PL +0.36 BG +0.29 UK +0.22 TR +0.33 EL +0.12 | cache +0.25 +0.39 +0.33 +0.23 +0.18 +0.30 +0.02
+  granite-3.3-2b-base    r +0.95 rank +0.86 level +0.41/+0.45 | weights DE +0.09 CS +0.28 PL +0.57 BG +0.54 UK +0.52 TR +0.56 EL +0.29 | cache +0.14 +0.31 +0.64 +0.56 +0.58 +0.50 +0.42
+  phi-4-mini-instruct    r +0.96 rank +0.96 level +0.34/+0.52 | weights DE +0.12 CS +0.49 PL +0.42 BG +0.32 UK +0.17 TR +0.50 EL +0.39 | cache +0.31 +0.59 +0.57 +0.56 +0.36 +0.68 +0.57
+  salamandra-2b          r +0.88 rank +0.89 level +0.19/+0.08 | weights DE +0.08 CS +0.20 PL +0.16 BG +0.14 UK +0.15 TR +0.50 EL +0.08 | cache +0.06 +0.15 +0.11 +0.01 +0.03 +0.30 -0.09
+  tinyllama-1.1b-interme r +0.41 rank +0.29 level +0.48/+0.32 | weights DE +0.36 CS +0.55 PL +0.52 BG +0.52 UK +0.43 TR +0.57 EL +0.42 | cache +0.27 +0.36 +0.34 +0.32 +0.22 +0.32 +0.39
