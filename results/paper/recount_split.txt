@@ -1,0 +1,9 @@
+9B mamaylm-9b against IT: ln KL own ukr -0.17, mean of others +0.50; NLL after / before {'deu': 0.959, 'ces': 0.983, 'pol': 0.972, 'bul': 1.028, 'ukr': 0.837, 'tur': 0.988, 'ell': 1.055}
+9B bggpt-9b against IT: ln KL own bul -0.32, mean of others +0.47; NLL after / before {'deu': 0.955, 'ces': 0.981, 'pol': 0.964, 'bul': 0.813, 'ukr': 1.05, 'tur': 0.985, 'ell': 1.043}
+siblings 9B, run .legacy32: UK +0.542 BG +0.450 mean +0.496 {'bggpt-9b': {'ukr': 0.52, 'bul': 0.0, 'pol': 0.48}, 'gemma-2-9b-it': {'ukr': 0.19, 'bul': 0.25, 'pol': 0.39}, 'mamaylm-9b': {'ukr': -0.02, 'bul': 0.45, 'pol': 0.44}}
+siblings 9B, run .legacy32.rotpre1: UK +0.494 BG +0.454 mean +0.474 {'bggpt-9b': {'ukr': 0.47, 'bul': -0.0, 'pol': 0.64}, 'gemma-2-9b-it': {'ukr': 0.16, 'bul': 0.19, 'pol': 0.28}, 'mamaylm-9b': {'ukr': -0.03, 'bul': 0.45, 'pol': 0.48}}
+siblings 9B, run .legacy32.rotpre2: UK +0.509 BG +0.492 mean +0.501 {'bggpt-9b': {'ukr': 0.48, 'bul': -0.02, 'pol': 0.59}, 'gemma-2-9b-it': {'ukr': 0.17, 'bul': 0.24, 'pol': 0.23}, 'mamaylm-9b': {'ukr': -0.03, 'bul': 0.47, 'pol': 0.47}}
+4B mamaylm-gemma-3-4b against it: ln KL own ukr -1.74, mean of others -1.53
+4B bggpt-gemma-3-4b-i against it: ln KL own bul -1.74, mean of others -1.52
+4B mamaylm-gemma-3-4b against pt: ln KL own ukr +0.35, mean of others +0.62
+4B bggpt-gemma-3-4b-i against pt: ln KL own bul +0.28, mean of others +0.64
