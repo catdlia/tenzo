@@ -2,7 +2,7 @@
 """Amendment D-A6: does an error of the weights, with the cache untouched, order the languages of a model as an error of the cache does?
 
     python scripts/bits_weights.py WQ_DIR     WQ_DIR: bits/ of the kernel with --stage wq; writes results/2026-12-22_support/{weights.csv, weights.json}
-    python scripts/bits_weights.py siblings WQ_DIR     MamayLM-4B against BgGPT-4B; writes weights_siblings.json
+    python scripts/bits_weights.py siblings WQ_DIR [9b]     MamayLM-4B against BgGPT-4B (or the 9B pair); writes weights_siblings.json (weights_siblings_9b.json)
     python scripts/bits_weights.py selftest   how often the rule says yes on synthetic deltas
 """
 import csv
@@ -69,13 +69,15 @@ def selftest():
         print(f"{tag}: order part confirmed {yes / 200:.2f}, refuted {no / 200:.2f}")
 
 
-def siblings(root):
-    """Two adaptations of Gemma-3-4B-IT under quantized weights: is the taught language cheaper than in the sibling? Rule of 23.12 in PLAN.md, before the data."""
+def siblings(root, size="4b"):
+    """Two adaptations of one Gemma under quantized weights: is the taught language cheaper than in the sibling? Rules of 23.12 in PLAN.md, before the data. The verdict needs eng, ukr, bul; other languages are printed when both models have them."""
+    m, b = f"mamaylm-{size}", f"bggpt-{size}"
+    langs = [x for x in B.LANGS if x in ("ukr", "bul") or all((pathlib.Path(root) / f"{n}.legacy32/ntrexwq_{x}.csv").exists() for n in (m, b))]
     C = A.draws((lambda g: (A.draws(g), g)[1])(np.random.default_rng(B.SEED)))         # the NTREX draws of main()
     D = {}
-    for n in ("mamaylm-4b", "bggpt-4b"):
+    for n in (m, b):
         S = {}
-        for x in ("eng", *B.LANGS):
+        for x in ("eng", *langs):
             w = {}
             for q in csv.DictReader(open(pathlib.Path(root) / f"{n}.legacy32/ntrexwq_{x}.csv")):
                 w.setdefault(int(q["scheme"][1:]), []).append((float(q["kl_sum"]), int(q["n"])))
@@ -83,12 +85,12 @@ def siblings(root):
             assert all(v[L].shape[1] == C.shape[1] for L in GRID), (n, x)
             S[x] = np.stack([(C @ v[L][0]) / (C @ v[L][1]) for L in GRID], -1)
             assert all(np.diff(S[x][0]) < 0), (n, x, S[x][0])
-        D[n] = {x: np.clip(A.b_at(S["eng"][:, 2], np.log2(GRID), np.log(S[x]))[0] - 4, -1, 2) for x in B.LANGS}
-    o = B.siblings(D, [("gemma-3-4b-it", "mamaylm-4b", "ukr", {"ukr"}), ("gemma-3-4b-it", "bggpt-4b", "bul", {"bul"})])
+        D[n] = {x: np.clip(A.b_at(S["eng"][:, 2], np.log2(GRID), np.log(S[x]))[0] - 4, -1, 2) for x in langs}
+    o = B.siblings(D, [("base", m, "ukr", {"ukr"}), ("base", b, "bul", {"bul"})])
     (q,) = o.values()
     v = "повторено" if min(q["ukr"]["lo"], q["bul"]["lo"]) > 0 else "не повторено" if q["mean"]["hi"] < 0.12 else "невизначено"
     out = dict(verdict=v, **q, deltas={n: {x: A.ci(d) for x, d in e.items()} for n, e in D.items()})
-    (B.OUT / "weights_siblings.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    (B.OUT / ("weights_siblings.json" if size == "4b" else f"weights_siblings_{size}.json")).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(v, q)
 
 
@@ -139,4 +141,4 @@ def main():
 
 
 if __name__ == "__main__":
-    selftest() if sys.argv[1:] == ["selftest"] else siblings(sys.argv[2]) if sys.argv[1] == "siblings" else main()
+    selftest() if sys.argv[1:] == ["selftest"] else siblings(*sys.argv[2:4]) if sys.argv[1] == "siblings" else main()
