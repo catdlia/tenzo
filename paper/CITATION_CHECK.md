@@ -55,3 +55,7 @@ Every entry cited in `latex/main.tex` was opened (arXiv, ACL Anthology, PMLR, pr
 ## Software facts
 
 - Pull request #21038 "llama : rotate activations for better quantization": page opened, shown as merged on 1 Apr 2026.
+
+## Update 2026-12-23
+
+- "Equal Tokens, Unequal Losses" (57mHZnnuEe): opened by the owner. **Anonymous manuscript under review:** just before submission check again whether it has authors, a venue or a new title; until then cite as anonymous, 2026. Numbers were passed on by the coordinator and need a check against the PDF. The file must not go into the repository.

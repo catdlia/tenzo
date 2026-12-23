@@ -14,7 +14,7 @@
 | | Paying Back the Language Surcharge: Layer-Wise KV-Cache Quantization | Л3: план повертає доплату за токен |
 | **В. Загальна закономірність** | **Not Only the Cache: The Same Perturbation Costs More in Some Languages** (раджу) | однаковий шум дає нахил **і** підтверджено на вагах |
 | | Same Error, Larger Loss: Quantization and the Languages a Model Knows Less | те саме; анотація мусить одразу сказати умову про токени |
-| | Equal Noise, Unequal Languages: What Quantization Costs beyond English | те саме. Схожа на «Equal Tokens, Unequal Losses» з OpenReview: перевірити перед вибором |
+| | Equal Noise, Unequal Languages: What Quantization Costs beyond English | те саме. **Не брати:** надто схожа на «Equal Tokens, Unequal Losses», найближчу роботу |
 
 - Слово Slavic у варіантах А і В потрібне хіба що для майстерні: дані про сім мов, чотири з них слов'янські. У Б його вжито, бо перенесення перевіряють і на них; є ще німецька, турецька й грецька.
 - Анотація в кожному варіанті каже: модельований кеш, моделі 1-4 млрд параметрів, за винятком чисел із рушія.

@@ -177,7 +177,7 @@ Allowed wording: "for quantized weights, larger losses were reported for languag
 
 - The two main works were searched by words, not read to the last line. If D becomes the main thesis, read both in full and add 2610.18343, the Quechua study, Choenni & Titov and Ogueji et al. to `references.bib` after a check of the entries.
 - Whether the Quechua study has appeared as a paper.
-- "Equal Tokens, Unequal Losses" is still not opened.
+- "Equal Tokens, Unequal Losses": opened on 23.12, see the end of this file.
 
 ## Full reading of 2026-12-22 (17:20) for the plan "pattern -> consequence -> cure -> tool"
 
@@ -222,8 +222,20 @@ Not verified: the other appendices of the six works; PM-KVQ (Liu et al., 2026), 
 | 2610.18343 (Oct 2026) | abstract and search summary today; full-text word search on 22.12 | GPTQ and AWQ, Bavarian, German, English | the cache | GPTQ and AWQ disagree on which language loses more |
 | Estimating Silenced Tokens, 2611.29536 (Nov 2026) | word search | quantized output layer silences mostly non-Latin tokens | the cache; Slavic pairs | a mechanism for weights only; our weight test leaves the output head untouched |
 
-Not opened: "Equal Tokens, Unequal Losses" (OpenReview).
+"Equal Tokens, Unequal Losses" (OpenReview): opened later on 23.12, see the end of this file.
 
 ## Quick check of 2026-12-23: adapted model against its base under quantization
 
 Two more web searches. No work found that compares several adapted models with their bases under quantization by language; the nearest stay Marie & Fujita (2508.20893) and 2610.18343, one adapted model each, both for weights. A search cannot prove absence. A workshop paper on biomedical encoders reports that specialised checkpoints are more robust to quantization noise (seen only in a search summary, not opened).
+
+## "Equal Tokens, Unequal Losses" (OpenReview 57mHZnnuEe, ARR October 2026, anonymous), 2026-12-23
+
+**Source of these notes:** the owner opened the paper, the coordinator read it (18 pages) and sent a summary. Paper agent has not seen the text; every number below must be checked against the PDF before it is cited.
+
+- **Measured:** token *eviction* only (SnapKV, TOVA, StreamingLLM, Knorm, ChunkKV, KVzip). No quantization, no bits, no weights, no adapted models. Belebele, 16 passages, 5 models of 4-12B. Languages: English, French, Russian, Arabic, Swahili, Hindi, Bengali, Tamil; separately Urdu, Greek, Korean. No Ukrainian, Polish, Czech or Bulgarian.
+- **Fixed budget** (half the length of the English document): other languages lose 27.2 points more [20.6, 34.6] of the benefit of the passage. **Equal share** of each document: -0.7 [-6.9, 5.6], but the mean absolute gap stays 10.6.
+- **Raw accuracy points:** no larger loss for other languages, +1.8 [-1.1, 4.5]. We see the same on our needle task with q4_0 against f16: Slavic minus English -0.7 [-6.9, +5.4] (one model).
+- **How we differ:** there the gap follows the share of tokens that is kept; in our setting every token is kept, and a gap per token still remains, +0.21 bit [+0.12, +0.30] on average over seven languages (19 models). For Ukrainian alone the per-token part is not established.
+- **Advice that adds to theirs:** they ask for a budget given as a share; an equal number of *bits* does not give an equal loss either.
+- **Terms:** use "fertility" and "parity" as they do. Their exact definitions were not passed on: check them in the PDF first.
+- **"The Pitfalls of KV Cache Compression"** (ACL 2026, 2026.acl-long.1926) is already in `references.bib` and checked. It is about eviction and instructions in one prompt, not languages. Worth one clause, not a row.
