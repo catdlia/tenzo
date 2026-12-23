@@ -11,7 +11,7 @@ import threading
 import time
 
 REPO, SRC, OUT, W = "https://github.com/catdlia/tenzo.git", "/tmp/tenzo", "/kaggle/working", "/tmp/w"
-CUDA = ["cuda-nvcc-13-0", "cuda-cudart-dev-13-0", "libcublas-dev-13-0", "cuda-crt-13-0", "libnvptxcompiler-13-0", "cuda-driver-dev-13-0"]
+CUDA = ["cuda-nvcc-13-0", "cuda-cudart-dev-13-0", "libcublas-dev-13-0", "cuda-crt-13-0", "libnvptxcompiler-13-0", "cuda-driver-dev-13-0", "cuda-nvml-dev-13-0"]
 os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1", LONG_CUDA_ARCH="75", LONG_NATIVE="OFF", HF_HUB_DISABLE_PROGRESS_BARS="1")
 T0, RES = time.time(), []
 
