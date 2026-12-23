@@ -199,6 +199,29 @@ def reduce(raw):
         print("GATE PASS", name)
 
 
+def reduce_rotations(raw):
+    """RAW/<model of the trio>.legacy32.rotpre{1,2} -> data_9b/, NTREX in four languages, five levels (request of core, 23 Dec); same gate as reduce. All six or none."""
+    ds = [pathlib.Path(raw) / f"{m}.legacy32.rotpre{r}" for m in TRIO for r in (1, 2)]
+    bad = []
+    for d in ds:
+        runs = json.loads((d / "meta.json").read_text())["runs"]
+        for x in ("eng", "ukr", "pol", "bul"):
+            k, n = {}, {}
+            for r in csv.DictReader(open(d / f"ntrex_{x}.csv")):
+                k[r["scheme"]], n[r["scheme"]] = k.get(r["scheme"], 0) + float(r["kl_sum"]), n.get(r["scheme"], 0) + int(r["n"])
+            y = [k[f"u{q}"] / n[f"u{q}"] for q in (8, 11, 16, 23, 32)]
+            e = runs[f"ntrex_{x}"]
+            ok = e["windows"] == 32 and e["eager_mean_kl"] <= 1e-8 and abs(k["noq"] / k["u16"]) <= 1e-6 and all(np.diff(y) < 0)
+            print(f"{d.name} {x}: eager KL {e['eager_mean_kl']:.1e}, noq/KL16 {k['noq'] / k['u16']:.1e} {'ok' if ok else 'FAIL'}")
+            bad += [] if ok else [(d.name, x)]
+    if bad:
+        print("GATE FAILED", bad)
+        return
+    for d in ds:
+        A.reduce_model(d, OUT / "data_9b" / d.name)
+    print("GATE PASS rotations")
+
+
 def small():
     ms = ["gemma-3-4b-pt", "qwen3-1.7b", "falcon3-3b", "olmo-2-1b", "phi-4-mini"]
     D, N, same, nll, tok, _ = load(ms, [A.RES, S.OUT])

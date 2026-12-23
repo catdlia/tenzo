@@ -21,3 +21,9 @@
 {"what": "trio gemma-2-9b-it wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 677, "usd_estimate": 0.446, "at": "2026-12-23 14:39:25"}
 {"what": "trio mamaylm-9b wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 705, "usd_estimate": 0.465, "at": "2026-12-23 14:51:21"}
 {"what": "trio bggpt-9b wmt24pp eng,ell,ukr,deu,pol,ces,bul,tur eps0", "seconds": 700, "usd_estimate": 0.461, "at": "2026-12-23 15:03:14"}
+{"what": "trio gemma-2-9b-it ntrex eng,ukr,pol,bul eps0", "seconds": 284, "usd_estimate": 0.187, "at": "2026-12-23 15:09:32"}
+{"what": "trio gemma-2-9b-it ntrex eng,ukr,pol,bul eps0", "seconds": 274, "usd_estimate": 0.181, "at": "2026-12-23 15:14:20"}
+{"what": "trio mamaylm-9b ntrex eng,ukr,pol,bul eps0", "seconds": 295, "usd_estimate": 0.194, "at": "2026-12-23 15:19:27"}
+{"what": "trio mamaylm-9b ntrex eng,ukr,pol,bul eps0", "seconds": 297, "usd_estimate": 0.196, "at": "2026-12-23 15:24:37"}
+{"what": "trio bggpt-9b ntrex eng,ukr,pol,bul eps0", "seconds": 291, "usd_estimate": 0.191, "at": "2026-12-23 15:29:47"}
+{"what": "trio bggpt-9b ntrex eng,ukr,pol,bul eps0", "seconds": 299, "usd_estimate": 0.197, "at": "2026-12-23 15:34:58"}
