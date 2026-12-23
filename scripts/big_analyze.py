@@ -22,6 +22,7 @@ L = S.LANGS
 SIX = ("gemma-3-12b-pt", "nemo-12b", "olmo-2-13b", "qwen3-14b", "falcon3-10b", "phi-4-14b")          # frozen; family of each: its own
 PAIRS = (("gemma-3-4b-pt", "gemma-3-12b-pt"), ("qwen3-1.7b", "qwen3-14b"), ("falcon3-3b", "falcon3-10b"), ("olmo-2-1b", "olmo-2-13b"))
 ALLOWED = {*SIX, "gemma-3-27b-pt", "mistral-small-24b", "gemma-3-12b-it", "mamaylm-12b", "pllum-12b"}
+TRIO = ("gemma-2-9b-it", "mamaylm-9b", "bggpt-9b")                                                     # ordered by the coordinator for the rules of core, 23 Dec 15:35; no rule of this study reads them
 SMALL = tuple(p[0] for p in PAIRS)
 PERM = np.array(list(itertools.permutations(range(7))))
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571}
@@ -177,23 +178,24 @@ def reduce(raw):
     """RAW/<model>.legacy32 -> data/ of this study, only for its own models and only if the gate of the model holds (PLAN.md, section 4). bits_analyze.py reduce would write into the closed studies."""
     for d in sorted(pathlib.Path(raw).glob("*.legacy32")):
         name = d.name.rsplit(".", 1)[0]
-        if name not in {*ALLOWED, *SMALL} or not all((d / f"ntrex_{x}.npz").exists() for x in ("eng", *L)):
+        corpora = ["ntrex", *(["wmt24pp"] if name in TRIO else [])]
+        if name not in {*ALLOWED, *SMALL, *TRIO} or not all((d / f"{c}_{x}.npz").exists() for c in corpora for x in ("eng", *L)):
             print("skipped", name)
             continue
         bad, runs = [], json.loads((d / "meta.json").read_text())["runs"]
-        for x in ("eng", *L):
+        for c, x in ((c, x) for c in corpora for x in ("eng", *L)):
             k, n = {}, {}
-            for r in csv.DictReader(open(d / f"ntrex_{x}.csv")):
+            for r in csv.DictReader(open(d / f"{c}_{x}.csv")):
                 k[r["scheme"]], n[r["scheme"]] = k.get(r["scheme"], 0) + float(r["kl_sum"]), n.get(r["scheme"], 0) + int(r["n"])
             y = [k[f"u{q}"] / n[f"u{q}"] for q in S.GRID]
-            e = runs[f"ntrex_{x}"]
+            e = runs[f"{c}_{x}"]
             ok = e["windows"] == 32 and e["eager_mean_kl"] <= 1e-8 and abs(k["noq"] / k["u16"]) <= 1e-6 and all(np.diff(y) < 0)
-            print(f"{name} {x}: eager KL {e['eager_mean_kl']:.1e}, noq/KL16 {k['noq'] / k['u16']:.1e}, KL {y[0]:.4g} ... {y[-1]:.4g} {'ok' if ok else 'FAIL'}")
-            bad += [] if ok else [x]
+            print(f"{name} {c} {x}: eager KL {e['eager_mean_kl']:.1e}, noq/KL16 {k['noq'] / k['u16']:.1e}, KL {y[0]:.4g} ... {y[-1]:.4g} {'ok' if ok else 'FAIL'}")
+            bad += [] if ok else [f"{c} {x}"]
         if bad:
             print("GATE FAILED", name, bad)
             continue
-        A.reduce_model(d, OUT / ("data_small" if name in SMALL else "data") / d.name)
+        A.reduce_model(d, OUT / ("data_small" if name in SMALL else "data_9b" if name in TRIO else "data") / d.name)
         print("GATE PASS", name)
 
 

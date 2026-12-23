@@ -23,7 +23,7 @@ PRICE = {"gpu": 0.000553, "core": 0.0000131, "gib": 0.00000222}      # L40S, per
 FULL = "--stage ntrex --no-lstar --levels 8,11,16,23,32,64 --extra noq,q4_0"
 LANGS = "eng,ell,ukr,deu,pol,ces,bul,tur"
 DATA = ["2026-12-22_bits/ids", "2026-12-22_support/ids", "2026-12-23_big/ids", "2026-12-22_bits/data/llama-3.2-3b.legacy32", "2026-12-22_bits/data/gemma-3-4b-pt.legacy32", "2026-12-22_bits/data/olmo-2-1b.fp32",
-        "2026-12-22_support/data/pllum-8b.legacy32", "2026-12-23_big/ref_layers_qwen3-1.7b"]
+        "2026-12-22_support/data/pllum-8b.legacy32", "2026-12-23_big/ref_layers_qwen3-1.7b", "2026-12-22_support/wmt24pp/ids"]
 
 app = modal.App("tenzo-big")
 vol = modal.Volume.from_name("tenzo-big", create_if_missing=True)
@@ -37,6 +37,7 @@ if modal.is_local():
         image = image.add_local_dir(HERE / "results" / d, f"{R}/results/{d}")
     for s in ("bits", "support"):
         image = image.add_local_file(HERE / f"results/2026-12-22_{s}/ids_meta.json", f"{R}/results/2026-12-22_{s}/ids_meta.json")
+    image = image.add_local_file(HERE / "results/2026-12-22_support/wmt24pp/ids_meta.json", f"{R}/results/2026-12-22_support/wmt24pp/ids_meta.json")
     image = image.add_local_file(HERE / "results/2026-12-23_big/ids_meta.json", f"{R}/results/2026-12-23_big/ids_meta.json")
 KW = dict(image=image, volumes={"/vol": vol}, max_containers=1)
 
@@ -139,14 +140,14 @@ def gates():
 
 
 @app.function(gpu="L40S", cpu=4, memory=(24576, 73728), timeout=3600, **KW)
-def diagnose(model: str, langs: str, perturb: int = 0):
+def diagnose(model: str, langs: str, perturb: int = 0, args: str = FULL, old: bool = False, out: str = "diag"):
     """After a failed gate: the second lane. With perturb: bits_measure.py, relative 1e-7 noise on the embeddings; without: big_measure.py (the runs before 23 Dec 15:00, small models and PLLuM-8B, used bits_measure.py)."""
     t0 = time.time()
     get(model)
     try:
-        run(["bits_measure.py" if perturb else "big_measure.py", "--model", model, "--model-dir", str(weights(model)), "--langs", langs, *FULL.split(), "--perturb", str(perturb), "--out", "/vol/out/diag"], f"/vol/out/logs/diag_{model}_{perturb}.log")
+        run(["bits_measure.py" if perturb or old else "big_measure.py", "--model", model, "--model-dir", str(weights(model)), "--langs", langs, *args.split(), "--perturb", str(perturb), "--out", f"/vol/out/{out}"], f"/vol/out/logs/{out}_{model}_{perturb}.log")
     finally:
-        spend(f"diagnose {model} {langs} eps{perturb}", t0, 24, 4)
+        spend(f"{out} {model} {args.split()[1]} {langs} eps{perturb}", t0, 24, 4)
         vol.commit()
 
 
