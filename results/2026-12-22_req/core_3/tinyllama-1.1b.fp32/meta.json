@@ -1,0 +1,178 @@
+{
+ "model": "tinyllama-1.1b",
+ "family": "TinyLlama",
+ "pool": 0,
+ "repo": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+ "revision": "59f6f375b26bde864a6ca194a9a3044570490064",
+ "ids_group": "llama2",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 114.5,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "fa284bcebe5196c0ea26c389791b559893f83d1dcaa6dff514059eb2afb44d91",
+   "peak_gb": 4.57
+  },
+  "ntrexwq_ukr": {
+   "seconds": 140.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "aed13d809cb46711a85b183ffddc7a0b4e6588f64545b30664f633fffb2abe6a",
+   "peak_gb": 4.61
+  },
+  "ntrexwq_deu": {
+   "seconds": 126.0,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "5dbe2965297729e35ea8ed0ea07f0a4b8ba8b70f3577b480f15165fdc18671e8",
+   "peak_gb": 4.61
+  },
+  "ntrexwq_pol": {
+   "seconds": 143.6,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "bee1a023a8911884997e2d411032f2b184ad7679e293c1aa641b412b4961ab82",
+   "peak_gb": 4.62
+  },
+  "ntrexwq_ces": {
+   "seconds": 136.2,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "aced7dc08a104966012d0e0f97d8a845d99d9db942728751bc5f840ca1b1ee27",
+   "peak_gb": 4.62
+  },
+  "ntrexwq_bul": {
+   "seconds": 143.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "3d02920577b903c629c5e2cff95c5412299ca8ef5ac71b13dbbc7edf5de8dbe9",
+   "peak_gb": 4.62
+  },
+  "ntrexwq_tur": {
+   "seconds": 151.6,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "a26380798c414cf97b58d952f75cb8deb019cfcafee00f4496ec3467138bd540",
+   "peak_gb": 4.64
+  },
+  "ntrexwq_ell": {
+   "seconds": 284.7,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "618e88dbe74a7070964c99efffdbb8146237d9fbb60948bff08953a9e2f20f73",
+   "peak_gb": 5.07
+  }
+ },
+ "info": {
+  "model": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+  "revision": "59f6f375b26bde864a6ca194a9a3044570490064",
+  "model_type": "llama",
+  "layers": 22,
+  "heads": 32,
+  "kv_heads": 4,
+  "head_dim": 64,
+  "regime": "fp32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 1,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "tinyllama-1.1b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "fp32",
+  "device": "cuda",
+  "split": false,
+  "rows": 9,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
