@@ -230,12 +230,12 @@ Two more web searches. No work found that compares several adapted models with t
 
 ## "Equal Tokens, Unequal Losses" (OpenReview 57mHZnnuEe, ARR October 2026, anonymous), 2026-12-23
 
-**Source of these notes:** the owner opened the paper, the coordinator read it (18 pages) and sent a summary. Paper agent has not seen the text; every number below must be checked against the PDF before it is cited.
+**Source of these notes:** the owner opened the paper, the coordinator read it (18 pages) and sent a summary. The coordinator checked all four numbers against the PDF on 23.12, 21:35; the first three are shares of the benefit of the passage, not accuracy. Paper agent has not seen the text.
 
 - **Measured:** token *eviction* only (SnapKV, TOVA, StreamingLLM, Knorm, ChunkKV, KVzip). No quantization, no bits, no weights, no adapted models. Belebele, 16 passages, 5 models of 4-12B. Languages: English, French, Russian, Arabic, Swahili, Hindi, Bengali, Tamil; separately Urdu, Greek, Korean. No Ukrainian, Polish, Czech or Bulgarian.
 - **Fixed budget** (half the length of the English document): other languages lose 27.2 points more [20.6, 34.6] of the benefit of the passage. **Equal share** of each document: -0.7 [-6.9, 5.6], but the mean absolute gap stays 10.6.
 - **Raw accuracy points:** no larger loss for other languages, +1.8 [-1.1, 4.5]. We see the same on our needle task with q4_0 against f16: Slavic minus English -0.7 [-6.9, +5.4] (one model).
-- **How we differ:** there the gap follows the share of tokens that is kept; in our setting every token is kept, and a gap per token still remains, +0.21 bit [+0.12, +0.30] on average over seven languages (19 models). For Ukrainian alone the per-token part is not established.
+- **How we differ:** there the gap follows the share of tokens that is kept; in our setting every token is kept, and a gap per token still remains, +0.21 bit [+0.12, +0.30] on average over seven languages (19 models). For Ukrainian alone the registered test (12 models) is inconclusive, +0.14 [-0.01, +0.30]; all 19 models give +0.17 [+0.07, +0.28], a description on a pool chosen after the data. Their limitations say that they cannot tell whether languages differ beyond the token count: this is the best bridge to our work.
 - **Advice that adds to theirs:** they ask for a budget given as a share; an equal number of *bits* does not give an equal loss either.
-- **Terms:** use "fertility" and "parity" as they do. Their exact definitions were not passed on: check them in the PDF first.
+- **Terms:** use "fertility" and "parity" as they do. Fertility: how many tokens a language needs per unit of text. Parity: tokens of the version in this language divided by tokens of the English version; depends on the tokenizer, after Petrov et al. 2023. Retention: share of the document's tokens kept in the cache. (Paraphrase by the coordinator from the PDF.) Our token part is one half of log2 of parity.
 - **"The Pitfalls of KV Cache Compression"** (ACL 2026, 2026.acl-long.1926) is already in `references.bib` and checked. It is about eviction and instructions in one prompt, not languages. Worth one clause, not a row.
