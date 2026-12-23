@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--on-g2-fail", choices=("stop", "fallback"), default="stop")
     ap.add_argument("--first", action="store_true", help="only budget 5 and the five languages of the criterion L1-L4 (files first_*), then stop")
+    ap.add_argument("--simple", action="store_true", help="only the simple baseline K0 (F-T12), then stop")
     ap.add_argument("--helper", action="store_true", help="second card: the same files from the last language backwards, status.json is left to the main process")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -77,6 +78,9 @@ def main():
         for corpus, windows in (("ntrex", "16:32"), ("flores", "0:32")):
             measure(f"simple_{corpus}", "plans", "--plans", str(d / "simple.json"), "--tag", "simple", "--corpus", corpus, "--windows", windows, "--langs", ",".join(P.FIRST))
 
+    if a.simple:
+        simple()
+        return
     if a.first:
         langs = ",".join(P.FIRST)
         measure("sens_five", "sens", "--langs", langs)

@@ -14,6 +14,11 @@ for m in qwen3-1.7b salamandra-2b gemma-2-2b-it granite-3.3-2b; do   # first sta
   say $m first start
   $P tenzo/scripts/kv_alloc_run.py --model $m --first --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m first exit $?
 done
+for m in llama-3.2-1b qwen3-1.7b salamandra-2b; do                    # the simple baseline of F-T12 for the models that began before it
+  [ -f $O/$m/simple_flores_bul.csv ] && continue
+  say $m simple start
+  $P tenzo/scripts/kv_alloc_run.py --model $m --simple --rows ${ROWS:-12} --out $O >> logs/$m.txt 2>&1; say $m simple exit $?
+done
 for m in qwen3-0.6b qwen3-4b; do                                       # F-T13: is the damage in the keys of layer 0 a trait of the family; plan of llama.cpp types for `long`
   [ -f $O/$m/engine.done ] && continue
   R=12; [ $m = qwen3-4b ] && R=6

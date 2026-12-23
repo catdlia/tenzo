@@ -1,0 +1,11 @@
+salamandra-2b flores 32 windows
+premium    eng +0.000  ukr +0.120  pol +0.130  ces +0.144  bul +0.082 | Slavic mean +0.119 [+0.084, +0.154]
+E          eng +0.176  ukr +0.189  pol +0.160  ces +0.178  bul +0.214 | Slavic mean +0.185 [+0.173, +0.197]
+X          ukr +0.205  pol +0.204  ces +0.164  bul +0.247 | Slavic mean +0.205 [+0.187, +0.222]
+split      eng +0.025  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng +0.007  ukr +0.032  pol +0.036  ces -0.022  bul +0.037 | Slavic mean +0.021 [+0.005, +0.036]
+E-premium  eng +0.176  ukr +0.069  pol +0.031  ces +0.033  bul +0.132 | Slavic mean +0.066 [+0.031, +0.098]
+E-split    eng +0.150  ukr +0.189  pol +0.160  ces +0.178  bul +0.214 | Slavic mean +0.185 [+0.173, +0.197]
+E-R        eng +0.168  ukr +0.157  pol +0.125  ces +0.199  bul +0.177 | Slavic mean +0.165 [+0.150, +0.179]
+X-E        ukr +0.016  pol +0.044  ces -0.014  bul +0.032 | Slavic mean +0.019 [+0.004, +0.034]
+E/X        ukr +0.924  pol +0.786  ces +1.086  bul +0.869 | Slavic mean +0.916 [+0.851, +0.999]

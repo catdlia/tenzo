@@ -1,0 +1,11 @@
+eurollm-1.7b ntrex 16 windows
+premium    eng +0.000  ukr +0.043  pol +0.096  ces +0.065  bul +0.042 | Slavic mean +0.062 [-0.020, +0.135]
+E          eng +0.003  ukr +0.076  pol +0.051  ces -0.002  bul +0.000 | Slavic mean +0.031 [+0.010, +0.054]
+X          ukr +0.100  pol +0.106  ces +0.036  bul +0.092 | Slavic mean +0.084 [+0.061, +0.103]
+split      eng +0.000  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng -0.068  ukr -0.027  pol +0.030  ces -0.080  bul -0.050 | Slavic mean -0.032 [-0.052, -0.010]
+E-premium  eng +0.003  ukr +0.033  pol -0.045  ces -0.067  bul -0.041 | Slavic mean -0.030 [-0.104, +0.054]
+E-split    eng +0.003  ukr +0.076  pol +0.051  ces -0.002  bul +0.000 | Slavic mean +0.031 [+0.010, +0.054]
+E-R        eng +0.071  ukr +0.104  pol +0.021  ces +0.078  bul +0.050 | Slavic mean +0.063 [+0.045, +0.080]
+X-E        ukr +0.023  pol +0.055  ces +0.038  bul +0.092 | Slavic mean +0.052 [+0.032, +0.070]
+E/X        ukr +0.765  pol +0.479  ces -0.060  bul +0.005 | Slavic mean +0.297 [-1.492, +3.205]
