@@ -1,0 +1,338 @@
+{
+ "model": "bggpt-9b",
+ "family": "Gemma-2",
+ "pool": 1,
+ "repo": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+ "revision": "ce97d72567883ef36a5c3effcfa6b17b5840c6e5",
+ "ids_group": "gemma2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 48.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.0288046028937856e-05,
+   "eager_mean_kl": 5.388376900750786e-12,
+   "npz_sha256": "c467fe235f94a9edf6e73fa3da292ed0356332cf5c7c010b167d91b682724bc2",
+   "peak_gb": 22.15
+  },
+  "ntrex_ell": {
+   "seconds": 114.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.00010662621569410002,
+   "eager_mean_kl": 6.119255678397946e-11,
+   "npz_sha256": "04a4fb0df0e89c4b9ff29e318a554ca88294cff58ffa5b51f94ec6bcd81a515f",
+   "peak_gb": 22.15
+  },
+  "ntrex_ukr": {
+   "seconds": 84.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.07557229639599e-05,
+   "eager_mean_kl": 1.0807094079189642e-11,
+   "npz_sha256": "478d7818bbe927a886b95312413484de52986f00dcb69c78b669fb77792e2c04",
+   "peak_gb": 22.15
+  },
+  "ntrex_deu": {
+   "seconds": 61.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.4455023611101865e-05,
+   "eager_mean_kl": 1.2549345303257169e-11,
+   "npz_sha256": "4cb467476aec83ed68bfce9efa552fe0437c495143413ecf9009026dcc2eaacf",
+   "peak_gb": 22.15
+  },
+  "ntrex_pol": {
+   "seconds": 81.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.303446123581466e-05,
+   "eager_mean_kl": 1.0606949326281245e-11,
+   "npz_sha256": "ab35b3b81484f6ae1a1c7c2a6e4ffe1154b6da91597b61009862c32ea3b92140",
+   "peak_gb": 22.15
+  },
+  "ntrex_ces": {
+   "seconds": 74.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.85835754888042e-05,
+   "eager_mean_kl": 1.2343843331683662e-11,
+   "npz_sha256": "1f5e9c59f026a0717c928fab3cc776dd39dcba89df4ab47a5e96ddad98d5b699",
+   "peak_gb": 22.15
+  },
+  "ntrex_bul": {
+   "seconds": 84.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.227249274218025e-05,
+   "eager_mean_kl": 5.489115041121715e-12,
+   "npz_sha256": "bff491a0d5bc70978e7a504260a914125893abc46a0724d5845420f639bca29e",
+   "peak_gb": 22.15
+  },
+  "ntrex_tur": {
+   "seconds": 69.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.177832738820996e-05,
+   "eager_mean_kl": 1.0216716817881313e-11,
+   "npz_sha256": "289bdbb3e84968fbccc91e6747f8dc9b626cf276b37d4547d0209ef4a19f2221",
+   "peak_gb": 22.15
+  },
+  "wmt24pp_eng": {
+   "seconds": 53.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 1.6966084167790996e-05,
+   "eager_mean_kl": 4.981714706465984e-12,
+   "npz_sha256": "b28a67ed183e2224ae078aebefb2efc5d12a8d387381da515ee9668a1eba7f39",
+   "peak_gb": 22.15
+  },
+  "wmt24pp_ell": {
+   "seconds": 117.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.0467625698047414e-05,
+   "eager_mean_kl": 1.7776917257809365e-11,
+   "npz_sha256": "5e0cf97fb478993174753533bd628af65a9c586790b5b8183d3396a04bfd8533",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_ukr": {
+   "seconds": 92.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.129740765655086e-05,
+   "eager_mean_kl": 9.025086395211712e-12,
+   "npz_sha256": "e69ad46e1a537540bab4586c067e831ca12932a0753611a997bd88f61253fe65",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_deu": {
+   "seconds": 70.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.326308007123302e-05,
+   "eager_mean_kl": 7.707413466770226e-12,
+   "npz_sha256": "9ab9fc5aa51820692a86198371f638b04b70f28654dfe5de7d62e15a4c490d08",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_pol": {
+   "seconds": 83.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 3.0167939017999856e-05,
+   "eager_mean_kl": 8.204320843059935e-12,
+   "npz_sha256": "c14d8dd14c5e243eee94c3bc42af3677de105dbd259542b2cc0ecbb4b5aa97f1",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_ces": {
+   "seconds": 83.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.1981956556090836e-05,
+   "eager_mean_kl": 1.1706799089921355e-11,
+   "npz_sha256": "b94cecd48f97a400345955533151990b3e5b3a150a5b69b135b52a4660488933",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_bul": {
+   "seconds": 87.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.451120009538954e-05,
+   "eager_mean_kl": 4.9742288054021405e-12,
+   "npz_sha256": "ed45afe0878ffd4fc907e295234e7d5949a356b8a030cfdc7575d8e27b005543",
+   "peak_gb": 22.21
+  },
+  "wmt24pp_tur": {
+   "seconds": 78.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.629871869741507e-05,
+   "eager_mean_kl": 1.0741424137489045e-11,
+   "npz_sha256": "64a815db9bd6c343f268b495bccbe5480d735454684c1cea698aba30b0b0c123",
+   "peak_gb": 22.21
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+  "revision": null,
+  "model_type": "gemma2",
+  "layers": 42,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 4,
+  "torch": "2.9.1+cu128",
+  "transformers": "5.14.1",
+  "numpy": "2.5.5",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L40S"
+  ],
+  "cuda": "12.8"
+ },
+ "args": {
+  "model": "bggpt-9b",
+  "langs": "eng,ell,ukr,deu,pol,ces,bul,tur",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

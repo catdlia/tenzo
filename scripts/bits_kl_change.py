@@ -8,7 +8,7 @@ import pathlib
 import numpy as np
 
 RES = pathlib.Path(__file__).resolve().parents[1] / "results"
-PAIRS = [("tinyllama-1.1b", "qra-1b", "pol"), ("gemma-3-4b-it", "mamaylm-4b", "ukr"), ("gemma-3-4b-it", "bggpt-4b", "bul"), ("gemma-2-2b-it", "bggpt-2.6b", "bul"), ("llama-3.1-8b", "pllum-8b", "pol")]
+PAIRS = [("tinyllama-1.1b", "qra-1b", "pol"), ("gemma-3-4b-it", "mamaylm-4b", "ukr"), ("gemma-3-4b-it", "bggpt-4b", "bul"), ("gemma-2-2b-it", "bggpt-2.6b", "bul"), ("llama-3.1-8b", "pllum-8b", "pol"), ("gemma-2-9b-it", "mamaylm-9b", "ukr"), ("gemma-2-9b-it", "bggpt-9b", "bul")]
 LANGS = "eng deu ces pol bul ukr tur ell".split()
 
 
