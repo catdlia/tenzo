@@ -87,9 +87,9 @@ def build(w, cuda, plan=False):
     exe = bld / "llamacpp_needle"
     if exe.exists():
         return
-    flags = ["-DCMAKE_BUILD_TYPE=Release", f"-DLLAMA_CPP_DIR={src}", "-DGGML_NATIVE=ON"]
+    flags = ["-DCMAKE_BUILD_TYPE=Release", f"-DLLAMA_CPP_DIR={src}", f"-DGGML_NATIVE={os.environ.get('LONG_NATIVE', 'ON')}"]      # OFF when the build runs on another machine than the measurement
     if cuda:      # `native` = the card of this machine
-        flags += ["-DGGML_CUDA=ON", "-DGGML_CUDA_FA_QUANTS=" + ",".join(["f16-f16"] + ([f"{k}-{v}" for k in QUANTS for v in QUANTS] if plan else ["q8_0-q8_0", "q4_0-q4_0", "q5_1-q5_1"])), "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=native"]
+        flags += ["-DGGML_CUDA=ON", "-DGGML_CUDA_FA_QUANTS=" + ",".join(["f16-f16"] + ([f"{k}-{v}" for k in QUANTS for v in QUANTS] if plan else ["q8_0-q8_0", "q4_0-q4_0", "q5_1-q5_1"])), "-DGGML_CUDA_NCCL=OFF", f"-DCMAKE_CUDA_ARCHITECTURES={os.environ.get('LONG_CUDA_ARCH', 'native')}"]
     sh(["cmake", "-S", ROOT / "tools/llamacpp_score", "-B", bld, *flags], w / f"cmake_{bld.name}.log")
     sh(["cmake", "--build", bld, "--target", "llamacpp_needle", "-j", os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", os.cpu_count())], w / f"{bld.name}.log")
     say("built")
@@ -114,7 +114,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--stage", choices=("build", "all"), default="all")
+    ap.add_argument("--stage", choices=("build", "prep", "all"), default="all")
     ap.add_argument("--model", choices=list(MODELS))
     ap.add_argument("--set", choices=("screen", "main"), default="main", help="the screening contexts have their own seed")
     ap.add_argument("--conds", default="f16,q4_0,q8_0,q4_0.norot,q5_1")
@@ -152,6 +152,8 @@ def main():
         k = json.loads((raw / f"{l}.key.json").read_text())
         k["tokenizer"], k["revision"] = MODELS[a.model]
         (out / f"{l}.key.json").write_text(json.dumps(k).replace('{"id"', '\n{"id"') + "\n")
+    if a.stage == "prep":                       # GGUF and prompts only: no card needed
+        return print("PREP DONE", round(time.time() - T0), "s")
     rp = out / "run.json"
     run = json.loads(rp.read_text()) if rp.exists() else dict(model=a.model, repo=MODELS[a.model][0], revision=MODELS[a.model][1], llama_cpp=PIN, set=a.set, tokens=a.tokens, contexts=n, runs={})
     run["gguf_sha256"] = run.get("gguf_sha256") or hashlib.file_digest(open(model, "rb"), "sha256").hexdigest()
