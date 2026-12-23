@@ -1,5 +1,6 @@
 # functions for the plan lines (plan_runner.sh sources this before every line)
 B=b551507d6ee74450305530b76934a45b98acfc6c      # claude/2026-12-22-bits; the ntrex and wmt24pp stages measure the same as at 7639d9c / 67e7914
+pkill -CONT -f 'pkill -[S]TOP'      # 23 Dec 17:36: my own paused command held the notebook kernel
 export HF_HOME=/content/hf OUT=/content/bits PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=python
 G="--no-lstar --levels 8,11,16,23,32,64"
 LG=eng,ukr,deu,pol,ces,bul,tur,ell
@@ -103,6 +104,7 @@ nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
 wqsib() { OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # order core_9, own directory
 LC=2d6f307d7ab0ec7c6058f7218e46e544ee679c92      # claude/2026-12-22-long, order long_7 (engine with per-layer cache types)
 cure() { # cure CONDITION: Qwen3-4B, in the order of the letter; q4_0 before any plan-*
+  cureresume
   while [ ! -e /content/cure.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done
   at $LC tenzo_cure || return 9
   python scripts/long_engine.py --plan-engine --work /content/w --out /content/cure --model qwen3-4b --set main --conds $1; local r=$?; clean
@@ -122,3 +124,14 @@ for d in glob.glob(f"/content/needle/{sys.argv[1]}.main.*/"):
     print("FILL finished languages kept:", sorted(runs))
 P
 }
+cureresume() { pkill -CONT -f 'build_plan|plan-engine|llama.cpp_plan'; echo "cure build resumed"; }      # it was paused so that D-A7 has both cores
+prep() { # prep MODEL...: makes the GGUF files of the next D-A7 models on the CPU beside the GPU work, by the order's own functions and paths
+  setsid nohup bash /content/queues/prep.sh "$@" > /content/prep.log 2>&1 & sleep 1; echo "prep started: $*"; }
+until_ready() { # until_ready MODEL COMMAND...: other work on the card until the files of MODEL are ready, then the card is given back
+  local m=$1; shift
+  busy() { [ ! -e /content/wg/$m/ready ] && [ -e /content/gguf.ok ] && pgrep -f queues/prep.sh >/dev/null; }
+  busy || { echo "until_ready: no need to wait for $m"; return 0; }
+  setsid bash -c '. /content/queues/lib.sh; "$@"' _ "$@" & local p=$!
+  while kill -0 $p 2>/dev/null && busy; do sleep 3; done
+  if kill -0 $p 2>/dev/null; then kill -TERM -- -$p; sleep 5; kill -KILL -- -$p 2>/dev/null; echo "until_ready: $m is ready, stopped: $*"
+  else wait $p; echo "until_ready: rc=$? $*"; while busy; do sleep 3; done; fi; }
