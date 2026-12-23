@@ -5,11 +5,11 @@
  },
  "sens_first": {
   "exit": 0,
-  "seconds": 12
+  "seconds": 18
  },
  "g2_run": {
   "exit": 0,
-  "seconds": 9
+  "seconds": 7
  },
  "G2": {
   "eng@3": {
@@ -78,19 +78,27 @@
  },
  "sens_rest": {
   "exit": 0,
-  "seconds": 3623
+  "seconds": 7
  },
  "cal": {
   "exit": 0,
-  "seconds": 149
+  "seconds": 7
  },
  "test_ntrex": {
   "exit": 0,
-  "seconds": 718
+  "seconds": 7
  },
  "test_flores": {
   "exit": 0,
-  "seconds": 1340
+  "seconds": 7
+ },
+ "simple_ntrex": {
+  "exit": 0,
+  "seconds": 7
+ },
+ "simple_flores": {
+  "exit": 0,
+  "seconds": 7
  },
  "stopped": "G2 at budgets [3, 4]"
 }

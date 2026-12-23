@@ -5,7 +5,7 @@
  },
  "sens_first": {
   "exit": 0,
-  "seconds": 7
+  "seconds": 23
  },
  "g2_run": {
   "exit": 0,
@@ -88,5 +88,13 @@
   "exit": 0,
   "seconds": 1174
  },
- "first_done": true
+ "first_done": true,
+ "simple_ntrex": {
+  "exit": 0,
+  "seconds": 7
+ },
+ "simple_flores": {
+  "exit": 0,
+  "seconds": 7
+ }
 }
