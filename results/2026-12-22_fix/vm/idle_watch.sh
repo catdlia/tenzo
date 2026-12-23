@@ -4,7 +4,7 @@
 MODE=$1; LOG=~/idle_watch.log; n=0
 while true; do
   gpu=0; for i in 1 2 3; do u=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1); [ "${u:-100}" = 0 ] || gpu=1; sleep 5; done
-  procs=$(ps -u tenzo -o comm= | grep -cE '^(python|cmake|llama|kv_plan|cc1plus|ninja|make)')
+  procs=$(ps -u tenzo -o comm= | grep -cE '^(python|cmake|llama|kv_plan|cc1plus|ninja|make|nvcc|cicc|cudafe|ptxas)')
   load=$(awk '{print ($1 >= 0.5)}' /proc/loadavg)
   keep=$(find ~/keep-alive -mmin -120 2>/dev/null | wc -l)
   if [ $gpu = 0 ] && [ "$procs" = 0 ] && [ "$load" = 0 ] && [ "$keep" = 0 ]; then n=$((n+1)); else n=0; fi
