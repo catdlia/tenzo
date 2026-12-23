@@ -30,8 +30,3 @@ wqsib bggpt-4b
 noise gemma-2-2b-it 0
 noise falcon3-3b 0
 noise phi-4-mini 0
-rotpre granite-3.3-2b
-rotpre phi-4-mini
-rotpre salamandra-2b
-flores phi-4-mini
-flores llama-3.2-1b
