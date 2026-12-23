@@ -65,17 +65,17 @@ def model_row(name):
     return MODELS[name]
 
 
-def fetch(name, dst, patterns):
+def fetch(name, dst, patterns, skip=None):
     from huggingface_hub import snapshot_download
     repo, rev = model_row(name)[:2]
-    snapshot_download(repo, revision=rev, local_dir=dst, allow_patterns=patterns)
+    snapshot_download(repo, revision=rev, local_dir=dst, allow_patterns=patterns, ignore_patterns=skip)
 
 
 def vocab(a):
     bad = []
     for m in SIX:
         d = a.work / f"vocab_{m}"
-        fetch(m, d, TOKENIZER)
+        fetch(m, d, TOKENIZER, ["*.index.json"])                        # an index without its weights stops the converter
         r = subprocess.run([sys.executable, str(a.work / "llama.cpp/convert_hf_to_gguf.py"), str(d), "--vocab-only", "--outfile", str(d / "v.gguf")], capture_output=True, text=True)
         say("vocab", m, "ok" if r.returncode == 0 else "FAILED " + (r.stdout + r.stderr)[-600:])
         bad += [m] * (r.returncode != 0)
