@@ -45,10 +45,14 @@ struct Net {
 
 static double log_softmax(const float *z, int nv, std::vector<double> &out) {
     double mx = z[0], s = 0;
-    for (int v = 1; v < nv; v++) mx = std::max(mx, (double)z[v]);
+    double *o = out.data();
+    #pragma omp simd reduction(max:mx)
+    for (int v = 0; v < nv; v++) mx = std::max(mx, (double)z[v]);
+    #pragma omp simd reduction(+:s)
     for (int v = 0; v < nv; v++) s += std::exp((double)z[v] - mx);
     const double c = mx + std::log(s);
-    for (int v = 0; v < nv; v++) out[v] = (double)z[v] - c;
+    #pragma omp simd
+    for (int v = 0; v < nv; v++) o[v] = (double)z[v] - c;
     return c;
 }
 
@@ -165,7 +169,7 @@ int main(int argc, char **argv) {
                 std::vector<char> tops((size_t)m * nets.size(), 0);
                 #pragma omp parallel num_threads(threads)
                 {
-                    std::vector<double> p(nv), q(nv);
+                    std::vector<double> p(nv), q(nv), e(nv);
                     #pragma omp for schedule(static)
                     for (int i = std::max(0, skip - at); i < m; i++) {
                         const int target = s[at + i + 1];
@@ -173,12 +177,17 @@ int main(int argc, char **argv) {
                         const auto best = std::max_element(zp, zp + nv) - zp;
                         log_softmax(zp, nv, p);
                         lps[(size_t)i * nets.size()] = p[target];
+                        const double *lp = p.data(), *lq = q.data();
+                        double *ep = e.data();
+                        #pragma omp simd
+                        for (int v = 0; v < nv; v++) ep[v] = std::exp(lp[v]);
                         for (size_t k = 1; k < nets.size(); k++) {
                             if (!z[k]) continue;
                             const float *zq = z[k] + (size_t)i * nv;
                             log_softmax(zq, nv, q);
                             double sum = 0;
-                            for (int v = 0; v < nv; v++) sum += std::exp(p[v]) * (p[v] - q[v]);
+                            #pragma omp simd reduction(+:sum)
+                            for (int v = 0; v < nv; v++) sum += ep[v] * (lp[v] - lq[v]);
                             kls[(size_t)i * nets.size() + k] = sum;
                             lps[(size_t)i * nets.size() + k] = q[target];
                             tops[(size_t)i * nets.size() + k] = std::max_element(zq, zq + nv) - zq != best;

@@ -41,3 +41,5 @@ foreach(t llamacpp_score llamacpp_tok llamacpp_kl)
   # llama_context::decode, and the old struct API is the one that every earlier release has too.
   target_compile_options(${t} PRIVATE -Wno-deprecated-declarations)
 endforeach()
+# the softmax over the vocabulary dominates on a host with few cores: vectorized exp (libmvec) in double, checked against numpy by every run
+target_compile_options(llamacpp_kl PRIVATE -O3 -ffast-math -march=native)
