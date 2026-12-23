@@ -1,0 +1,11 @@
+granite-3.3-2b ntrex 16 windows
+premium    eng +0.000  ukr +0.566  pol +0.588  ces +0.232  bul +0.509 | Slavic mean +0.474 [+0.362, +0.585]
+E          eng +0.592  ukr +0.767  pol +0.684  ces +0.613  bul +0.739 | Slavic mean +0.701 [+0.680, +0.721]
+X          ukr +0.842  pol +0.775  ces +0.631  bul +0.795 | Slavic mean +0.761 [+0.740, +0.783]
+split      eng +0.528  ukr +0.421  pol +0.456  ces +0.435  bul +0.388 | Slavic mean +0.425 [+0.410, +0.441]
+R          eng +0.375  ukr +0.087  pol +0.070  ces +0.241  bul +0.017 | Slavic mean +0.104 [+0.091, +0.116]
+E-premium  eng +0.592  ukr +0.201  pol +0.096  ces +0.381  bul +0.230 | Slavic mean +0.227 [+0.119, +0.332]
+E-split    eng +0.065  ukr +0.346  pol +0.228  ces +0.177  bul +0.351 | Slavic mean +0.276 [+0.254, +0.299]
+E-R        eng +0.217  ukr +0.680  pol +0.614  ces +0.372  bul +0.722 | Slavic mean +0.597 [+0.573, +0.623]
+X-E        ukr +0.075  pol +0.092  ces +0.018  bul +0.056 | Slavic mean +0.060 [+0.039, +0.079]
+E/X        ukr +0.911  pol +0.882  ces +0.971  bul +0.929 | Slavic mean +0.923 [+0.900, +0.950]

@@ -1,0 +1,11 @@
+granite-3.3-2b flores 32 windows
+premium    eng +0.000  ukr +0.518  pol +0.534  ces +0.204  bul +0.422 | Slavic mean +0.420 [+0.330, +0.504]
+E          eng +0.506  ukr +0.803  pol +0.732  ces +0.679  bul +0.743 | Slavic mean +0.739 [+0.723, +0.756]
+X          ukr +0.893  pol +0.801  ces +0.697  bul +0.816 | Slavic mean +0.802 [+0.787, +0.817]
+split      eng +0.503  ukr +0.396  pol +0.469  ces +0.539  bul +0.394 | Slavic mean +0.450 [+0.436, +0.464]
+R          eng +0.349  ukr +0.084  pol +0.073  ces +0.294  bul +0.012 | Slavic mean +0.116 [+0.106, +0.127]
+E-premium  eng +0.506  ukr +0.285  pol +0.199  ces +0.475  bul +0.321 | Slavic mean +0.320 [+0.235, +0.408]
+E-split    eng +0.003  ukr +0.407  pol +0.263  ces +0.139  bul +0.349 | Slavic mean +0.290 [+0.273, +0.307]
+E-R        eng +0.156  ukr +0.718  pol +0.659  ces +0.384  bul +0.731 | Slavic mean +0.623 [+0.609, +0.638]
+X-E        ukr +0.091  pol +0.069  ces +0.018  bul +0.073 | Slavic mean +0.063 [+0.048, +0.076]
+E/X        ukr +0.899  pol +0.914  ces +0.974  bul +0.910 | Slavic mean +0.924 [+0.907, +0.942]

@@ -1,0 +1,11 @@
+gemma-2-2b-it flores 32 windows
+premium    eng +0.000  ukr +0.176  pol +0.317  ces +0.371  bul +0.212 | Slavic mean +0.269 [+0.199, +0.340]
+E          eng +0.026  ukr -0.024  pol -0.023  ces -0.031  bul -0.036 | Slavic mean -0.028 [-0.042, -0.014]
+X          ukr +0.060  pol +0.033  ces +0.052  bul +0.051 | Slavic mean +0.049 [+0.025, +0.070]
+split      eng +0.000  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng -0.069  ukr -0.200  pol -0.070  ces -0.182  bul -0.192 | Slavic mean -0.161 [-0.174, -0.147]
+E-premium  eng +0.026  ukr -0.200  pol -0.340  ces -0.402  bul -0.247 | Slavic mean -0.297 [-0.364, -0.228]
+E-split    eng +0.026  ukr -0.024  pol -0.023  ces -0.031  bul -0.036 | Slavic mean -0.028 [-0.042, -0.014]
+E-R        eng +0.094  ukr +0.177  pol +0.047  ces +0.151  bul +0.157 | Slavic mean +0.133 [+0.116, +0.149]
+X-E        ukr +0.083  pol +0.056  ces +0.083  bul +0.087 | Slavic mean +0.077 [+0.057, +0.097]
+E/X        ukr -0.395  pol -0.714  ces -0.585  bul -0.691 | Slavic mean -0.596 [-4.837, +1.615]

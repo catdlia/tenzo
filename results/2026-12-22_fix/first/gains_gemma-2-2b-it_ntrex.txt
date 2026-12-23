@@ -1,0 +1,11 @@
+gemma-2-2b-it ntrex 16 windows
+premium    eng +0.000  ukr +0.142  pol +0.356  ces +0.388  bul +0.248 | Slavic mean +0.284 [+0.182, +0.389]
+E          eng +0.000  ukr -0.067  pol +0.009  ces -0.058  bul -0.004 | Slavic mean -0.030 [-0.052, -0.007]
+X          ukr +0.020  pol +0.064  ces -0.016  bul +0.091 | Slavic mean +0.040 [+0.005, +0.071]
+split      eng +0.000  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng -0.046  ukr -0.227  pol -0.047  ces -0.175  bul -0.176 | Slavic mean -0.156 [-0.170, -0.139]
+E-premium  eng +0.000  ukr -0.209  pol -0.347  ces -0.445  bul -0.252 | Slavic mean -0.313 [-0.416, -0.220]
+E-split    eng +0.000  ukr -0.067  pol +0.009  ces -0.058  bul -0.004 | Slavic mean -0.030 [-0.052, -0.007]
+E-R        eng +0.046  ukr +0.160  pol +0.056  ces +0.118  bul +0.172 | Slavic mean +0.126 [+0.103, +0.147]
+X-E        ukr +0.087  pol +0.055  ces +0.042  bul +0.095 | Slavic mean +0.070 [+0.038, +0.101]
+E/X        ukr -3.296  pol +0.139  ces +3.625  bul -0.044 | Slavic mean +0.106 [-13.486, +10.694]

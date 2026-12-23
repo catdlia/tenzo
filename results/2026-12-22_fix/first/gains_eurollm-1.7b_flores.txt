@@ -1,0 +1,11 @@
+eurollm-1.7b flores 32 windows
+premium    eng +0.000  ukr +0.121  pol +0.064  ces +0.064  bul +0.052 | Slavic mean +0.075 [+0.033, +0.121]
+E          eng +0.033  ukr +0.044  pol +0.025  ces +0.048  bul +0.019 | Slavic mean +0.034 [+0.013, +0.055]
+X          ukr +0.099  pol +0.018  ces +0.040  bul +0.073 | Slavic mean +0.057 [+0.039, +0.076]
+split      eng +0.000  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng -0.038  ukr -0.014  pol -0.051  ces -0.056  bul -0.058 | Slavic mean -0.045 [-0.060, -0.030]
+E-premium  eng +0.033  ukr -0.076  pol -0.039  ces -0.016  bul -0.032 | Slavic mean -0.041 [-0.086, +0.001]
+E-split    eng +0.033  ukr +0.044  pol +0.025  ces +0.048  bul +0.019 | Slavic mean +0.034 [+0.013, +0.055]
+E-R        eng +0.071  ukr +0.059  pol +0.076  ces +0.104  bul +0.078 | Slavic mean +0.079 [+0.060, +0.098]
+X-E        ukr +0.054  pol -0.007  ces -0.009  bul +0.053 | Slavic mean +0.023 [+0.003, +0.044]
+E/X        ukr +0.451  pol +1.382  ces +1.224  bul +0.267 | Slavic mean +0.831 [-3.996, +4.123]
