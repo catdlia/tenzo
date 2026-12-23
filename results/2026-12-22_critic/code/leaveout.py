@@ -6,6 +6,7 @@ import crit as K
 LG = list(K.LANGS); C = K.draws(10000); NB = len(C); D = {}
 FAM = {"eurollm": "EuroLLM", "falcon3": "Falcon3", "gemma-2": "Gemma-2", "gemma-3": "Gemma-3", "granite": "Granite", "llama-3": "Llama-3", "mistral": "Mistral", "olmo-2": "OLMo-2", "phi-4": "Phi", "qwen3": "Qwen3", "salamandra": "Salamandra", "smollm3": "SmolLM3", "tinyllama": "TinyLlama"}
 for f in sorted(pathlib.Path(sys.argv[1]).glob("results/2026-12-22_*/data/*/windows.csv")):
+    if ".rot" in f.parent.name: continue
     m = f.parent.name.split(".legacy32")[0].split(".fp32")[0]; fam = next((v for k, v in FAM.items() if m.startswith(k)), None); t = {}
     if fam is None: continue                                       # adapted models and Qwen2.5 are not in the pool
     for r in csv.DictReader(open(f)):
