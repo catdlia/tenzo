@@ -1,0 +1,11 @@
+salamandra-2b ntrex 16 windows
+premium    eng +0.000  ukr +0.055  pol +0.064  ces +0.151  bul +0.032 | Slavic mean +0.075 [-0.012, +0.156]
+E          eng +0.190  ukr +0.154  pol +0.150  ces +0.191  bul +0.173 | Slavic mean +0.167 [+0.136, +0.201]
+X          ukr +0.207  pol +0.160  ces +0.226  bul +0.201 | Slavic mean +0.199 [+0.178, +0.219]
+split      eng +0.039  ukr +0.000  pol +0.000  ces +0.000  bul +0.000 | Slavic mean +0.000 [+0.000, +0.000]
+R          eng +0.047  ukr +0.008  pol +0.003  ces +0.004  bul +0.017 | Slavic mean +0.008 [-0.015, +0.036]
+E-premium  eng +0.190  ukr +0.099  pol +0.086  ces +0.040  bul +0.141 | Slavic mean +0.092 [+0.004, +0.192]
+E-split    eng +0.151  ukr +0.154  pol +0.150  ces +0.191  bul +0.173 | Slavic mean +0.167 [+0.136, +0.201]
+E-R        eng +0.143  ukr +0.147  pol +0.147  ces +0.187  bul +0.156 | Slavic mean +0.159 [+0.134, +0.188]
+X-E        ukr +0.053  pol +0.010  ces +0.035  bul +0.028 | Slavic mean +0.032 [+0.006, +0.055]
+E/X        ukr +0.743  pol +0.937  ces +0.843  bul +0.862 | Slavic mean +0.846 [+0.725, +1.001]
