@@ -1,0 +1,18 @@
+{
+ "slug": "tenzo-bits-da9-smoke-cpu",
+ "timeout_s": 20000,
+ "gpu": false,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build",
+   "vocab --second",
+   "run --model eurollm-1.7b --groups 3 --langs eng --max-windows 2 --model-dir tenzo-e13-eurollm",
+   "run --model olmo-2-1b --groups 3 --langs eng --max-windows 2"
+  ]
+ }
+}

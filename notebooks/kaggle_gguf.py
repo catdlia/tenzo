@@ -11,6 +11,8 @@ import time
 SRC, OUT, T0, RES = "/tmp/tenzo", "/kaggle/working", time.time(), []
 os.environ.update(PYTHONDONTWRITEBYTECODE="1", HF_HOME="/tmp/hf", PYTHONPATH=f"{SRC}/scripts:{SRC}/python")
 print(subprocess.run("lscpu | grep -E 'Model name|^CPU\\(s\\)'; free -g | sed -n 2p; df -h /tmp | tail -1", shell=True, capture_output=True, text=True).stdout, flush=True)
+print(subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv,noheader", shell=True, capture_output=True, text=True).stdout, flush=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"transformers=={CONFIG['transformers']}"], check=True)
 subprocess.run(["git", "clone", "-q", "--filter=blob:none", "https://github.com/catdlia/tenzo.git", SRC], check=True)
 subprocess.run(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]], check=True)
 for s in CONFIG["steps"]:

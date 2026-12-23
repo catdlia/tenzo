@@ -26,6 +26,7 @@ LLAMA, TAG, COMMIT = "https://github.com/ggml-org/llama.cpp", "v1.2.0", "7b923e6
 FORMATS = ("Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M", "Q3_K_M", "Q2_K")
 LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 SIX = ("tinyllama-1.1b", "salamandra-2b", "gemma-2-2b-it", "granite-3.3-2b", "falcon3-3b", "phi-4-mini")
+SECOND = ("eurollm-1.7b", "olmo-2-1b", "qwen3-1.7b", "smollm3-3b", "llama-3.2-3b", "gemma-3-4b-pt")      # amendment D-A9 (section 14): six other families
 TOKENIZER = ["*.json", "*.model", "*.txt", "*.jinja"]
 T0 = time.time()
 
@@ -73,7 +74,7 @@ def fetch(name, dst, patterns, skip=None):
 
 def vocab(a):
     bad = []
-    for m in SIX:
+    for m in [x for x in SECOND if x != "eurollm-1.7b"] if a.second else SIX:            # EuroLLM is gated: its files come from a dataset (--model-dir)
         d = a.work / f"vocab_{m}"
         fetch(m, d, TOKENIZER, ["*.index.json"])                        # an index without its weights stops the converter
         r = subprocess.run([sys.executable, str(a.work / "llama.cpp/convert_hf_to_gguf.py"), str(d), "--vocab-only", "--outfile", str(d / "v.gguf")], capture_output=True, text=True)
@@ -130,14 +131,18 @@ def run(a):
     from bits_measure import read_ids
     skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
     log = dst / "log.txt"
-    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, cublas_compute=a.cublas_compute, formats={}, seconds={})
+    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, cublas_compute=a.cublas_compute, gpus=a.gpus if a.cuda else None, formats={}, seconds={})
     t = time.time()
     f16 = w / "f16.gguf"
     if not f16.exists():
-        fetch(a.model, w / "hf", ["*.safetensors", *TOKENIZER])
-        sh([sys.executable, ll / "convert_hf_to_gguf.py", w / "hf", "--outtype", "f16", "--outfile", w / "tmp.gguf"], log)
+        src = w / "hf"
+        if a.model_dir:                                                  # the mount point of a dataset differs between Kaggle sessions
+            src, = {p.parent for p in pathlib.Path("/kaggle/input").glob(f"**/{a.model_dir}/**/config.json")}
+        else:
+            fetch(a.model, src, ["*.safetensors", *TOKENIZER])
+        sh([sys.executable, ll / "convert_hf_to_gguf.py", src, "--outtype", "f16", "--outfile", w / "tmp.gguf"], log)
         (w / "tmp.gguf").rename(f16)
-        shutil.rmtree(w / "hf")
+        shutil.rmtree(w / "hf", ignore_errors=True)
     meta["formats"]["F16"] = audit(f16, ll)
     for q in FORMATS:
         if not (w / f"{q}.gguf").exists():
@@ -157,7 +162,7 @@ def run(a):
         cmd += sum([["--quant", f"{q}={w / f'{q}.gguf'}"] for q in qs], []) + sum([["--ids", f"{x}={p}"] for x, p in ids.items()], [])
         cmd += ["--dump", dump] if "Q4_K_M" in qs and not (dst / f"g{g}/ntrexgguf_{langs[0]}.csv").exists() else []
         # f16 weights are multiplied in fp16 on CUDA, results included, so an activation above 65504 overflows; f32 keeps the files and changes only the arithmetic
-        sh(cmd, log, {"GGML_CUDA_CUBLAS_COMPUTE_TYPE": a.cublas_compute} if a.cuda else None)
+        sh(cmd, log, {"GGML_CUDA_CUBLAS_COMPUTE_TYPE": a.cublas_compute, "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": a.gpus} if a.cuda else None)
     meta["seconds"]["kl"] = round(time.time() - t, 1)
 
     # merge the groups; the f16 sums of every group must be those of the first one
@@ -174,7 +179,7 @@ def run(a):
                     f.write(f"{k},{i},{v['n']:.0f},{v['kl_sum']:.12g},{v['nfp']:.9f},{v['nq']:.9f},{v['top1']:.0f}\n")
 
     ref_n, ref = {}, {}                                                            # NLL of the same windows under HF, from the committed cache study
-    for d in sorted((SUP / "data").glob(f"{a.model}.*/windows.csv")):
+    for d in sorted([*(ROOT / "results/2026-12-22_bits/data").glob(f"{a.model}.*/windows.csv"), *(SUP / "data").glob(f"{a.model}.*/windows.csv")]):
         if ".rot" not in d.parent.name:
             for r in csv.DictReader(open(d)):
                 if r["corpus"] == "ntrex" and r["variant"] == "a" and r["scheme"] == "fp":
@@ -206,12 +211,15 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=("build", "vocab", "run"))
     ap.add_argument("--work", type=pathlib.Path, required=True)
     ap.add_argument("--out", type=pathlib.Path)
-    ap.add_argument("--model", choices=SIX)
+    ap.add_argument("--model", choices=SIX + SECOND)
     ap.add_argument("--langs", default=",".join(LANGS))
     ap.add_argument("--cuda", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--groups", type=int, default=1, help="run the formats in N passes, to need less memory")
     ap.add_argument("--cublas-compute", choices=("auto", "f32"), default="auto", help="arithmetic of the f16 products on CUDA; f32 when a model overflows fp16")
+    ap.add_argument("--gpus", default="0", help="cards that llama.cpp may see; with two it splits the layers between them")
+    ap.add_argument("--model-dir", help="slug of an attached Kaggle dataset with the weights, instead of the Hub")
+    ap.add_argument("--second", action="store_true", help="vocab: the six models of D-A9 instead of those of D-A7")
     ap.add_argument("--max-windows", type=int, default=0)
     a = ap.parse_args()
     a.work.mkdir(parents=True, exist_ok=True)

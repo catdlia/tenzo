@@ -2,7 +2,9 @@
 """Amendment D-A7: do the real llama.cpp weight formats order the languages of a model as the compression of the cache does?
 
     python scripts/bits_gguf.py GGUF_DIR [cuda|cpu]    GGUF_DIR: output of scripts/gguf_kl.py (<model>.<device>/); writes results/2026-12-22_support/{gguf.csv, gguf.json}
-    python scripts/bits_gguf.py selftest               the rule on synthetic window sums with a known answer
+    python scripts/bits_gguf.py second GGUF_DIR        amendment D-A9: six other families, their own verdict; writes gguf_second.{csv,json}
+    python scripts/bits_gguf.py all GGUF_DIR           both sets together, a description; writes gguf_all.{csv,json}
+    python scripts/bits_gguf.py selftest [second]      the rule on synthetic window sums with a known answer
 
 Written and committed before any number of this experiment. The verdict needs all six models on one device; fewer are only described.
 """
@@ -17,11 +19,11 @@ import bits_analyze as A
 import bits_gain as G
 import bits_support as B
 import bits_weights as W
-from gguf_kl import FORMATS, SIX
+from gguf_kl import FORMATS, SECOND, SIX
 
 MAIN = "Q4_K_M"
 KEYS = ("eng", *B.LANGS)
-PRECISION = {"tinyllama-1.1b": "fp32"}
+PRECISION = {"tinyllama-1.1b": "fp32", "olmo-2-1b": "fp32"}
 
 
 def half_log(num, den):
@@ -34,6 +36,13 @@ def verdict(o, slope, cross):
         return "спростовано"
     ok = (o["lo"] > 0.5 and sum(v > 0 for v in o["spearman"]) >= 5 and slope["nll"]["lo"] > 0 and min(slope["without_family"].values()) > 0 and cross > 0.5)
     return "підтверджено" if ok else "невизначено"
+
+
+def verdict_second(o, slope, cross):
+    """D-A9: the order alone. The slope is printed and decides nothing: these families are where the dependence on NLL was first seen."""
+    if o["hi"] < 0.5:
+        return "спростовано"
+    return "підтверджено" if o["lo"] > 0.5 and sum(v > 0 for v in o["spearman"]) >= 5 and cross > 0.5 else "невизначено"
 
 
 def r_difference(a, b, k, seed=B.SEED + 6):
@@ -65,7 +74,7 @@ def read(root, dev):
     return out
 
 
-def analyse(data, models, C, noise=None, say=print):
+def analyse(data, models, C, noise=None, say=print, six=SIX, rule=verdict, seen=B.SEEN_FAMILY_OF):
     """data: read(); models: {name: A.Model}; noise: {model: {lang: draws}} of the equal-noise control."""
     ch = json.loads((B.OUT / "ids_meta.json").read_text())["chars"]["ntrex"]
     even = np.zeros((1, C.shape[1]))
@@ -102,9 +111,9 @@ def analyse(data, models, C, noise=None, say=print):
     h = np.array([[cross[m][x] for x in B.LANGS] for m in ms])
     cr = float(np.mean([W.corr(h[:, :, i], h[:, :, i + 1]).mean() for i in (0, 2)]))
     res = lambda v: v - v.mean(1, keepdims=True) - v.mean(0, keepdims=True) + v.mean()
-    slope = B.d6(D[MAIN], nll, tok, fam, set())
+    slope = B.d6(D[MAIN], nll, tok, fam, set(), seen)
     V = dict(models=ms, main=MAIN, tied={m: data[m][1]["formats"][MAIN]["tied"] for m in ms}, order=o, r_different_windows=cr, slope=slope,
-             verdict=verdict(o, slope, cr) if set(ms) == set(SIX) else f"вердикту немає: {len(ms)} моделей із 6",
+             verdict=rule(o, slope, cr) if set(ms) == set(six) else f"вердикту немає: {len(ms)} моделей із 6",
              r_without_language_means=float(W.corr(res(M[:, :, 0]).ravel(), res(K[:, :, 0]).ravel())),
              by_format={q: dict(order=W.order(T(D[q]), K), level=W.levels({"f": T(D[q])})["f"]) for q in FORMATS},
              r_without_language={m: {x: float(W.corr(np.delete(M[i, :, 0], j), np.delete(K[i, :, 0], j))) for j, x in enumerate(B.LANGS)} for i, m in enumerate(ms)},  # description; the forecast of 23.12
@@ -134,12 +143,13 @@ def windows():
 
 
 def cache_models(names):
-    return {n: A.Model(B.OUT / "data" / f"{n}.{PRECISION.get(n, 'legacy32')}") for n in names}
+    where = lambda n: next(p for r in (B.OUT, A.RES) for p in [r / "data" / f"{n}.{PRECISION.get(n, 'legacy32')}"] if p.is_dir())
+    return {n: A.Model(where(n)) for n in names}
 
 
-def selftest():
+def selftest(six=SIX, **kw):
     """Window sums built from the real cache windows of the six models: the same order must be confirmed, a shuffled one must not."""
-    C, models = windows()[:2001], cache_models(SIX)
+    C, models = windows()[:2001], cache_models(six)
     k_, n_ = A.SUMS.index("kl"), A.SUMS.index("n")
     rng = np.random.default_rng(1)
     count = {}
@@ -155,7 +165,7 @@ def selftest():
                     per = s[k_].sum() / s[n_].sum() * own[n_] * rng.lognormal(0, 0.15, own.shape[1])
                     S[x] = {q: np.stack([per * 4.0 ** (i - 3), own[n_]]) for i, q in enumerate(FORMATS)}
                 data[n] = S, dict(formats={q: dict(bits_per_weight=8.0 - i, tied=False) for i, q in enumerate(FORMATS)})
-            V, _ = analyse(data, models, C, say=lambda *a: None)
+            V, _ = analyse(data, models, C, say=lambda *a: None, six=six, **kw)
             count[tag, V["verdict"]] = count.get((tag, V["verdict"]), 0) + 1
             if tag == "same":
                 lev = V["levels"]
@@ -164,18 +174,26 @@ def selftest():
     assert count.get(("same", "підтверджено"), 0) == 5 and count.get(("shuffled", "підтверджено"), 0) <= 1
 
 
-def main():
-    dev = sys.argv[2] if len(sys.argv) > 2 else "cuda"
-    data = read(sys.argv[1], dev)
+def main(root, dev="cuda", name="gguf", **kw):
+    data = read(root, dev)
+    data = {n: v for n, v in data.items() if n in kw.get("six", SIX)}
     if not data:
         raise SystemExit("no model with passed gates")
     C, models = windows(), cache_models(data)
     noise = {n: G.equal_noise(p, models[n], C) for n in data for p in (B.OUT / "iso").glob(f"{n}.*") if p.is_dir()}
-    V, rows = analyse(data, models, C, noise)
+    V, rows = analyse(data, models, C, noise, **kw)
     V["device"] = dev
-    A.write_csv(B.OUT / "gguf.csv", ["model", "family", "lang", "part", "value", "lo", "hi"], rows)
-    (B.OUT / "gguf.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
+    A.write_csv(B.OUT / f"{name}.csv", ["model", "family", "lang", "part", "value", "lo", "hi"], rows)
+    (B.OUT / f"{name}.json").write_text(json.dumps(V, indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
-    selftest() if sys.argv[1:] == ["selftest"] else main()
+    second = dict(six=SECOND, rule=verdict_second, seen=())
+    if sys.argv[1] == "selftest":
+        selftest(**(second if "second" in sys.argv else {}))
+    elif sys.argv[1] == "second":
+        main(sys.argv[2], name="gguf_second", **second)
+    elif sys.argv[1] == "all":                                           # D-A7 and D-A9 together: description only
+        main(sys.argv[2], name="gguf_all", six=SIX + SECOND, rule=lambda *_: "опис, без вердикту", seen=())
+    else:
+        main(*sys.argv[1:3])

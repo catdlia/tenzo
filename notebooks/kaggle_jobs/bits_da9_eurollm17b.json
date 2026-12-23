@@ -1,0 +1,16 @@
+{
+ "slug": "tenzo-bits-da9-eurollm17b",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [
+  "catdlia/tenzo-e13-eurollm"
+ ],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "run --model eurollm-1.7b --cuda --cublas-compute f32 --groups 3 --gpus 0 --model-dir tenzo-e13-eurollm"
+  ]
+ }
+}

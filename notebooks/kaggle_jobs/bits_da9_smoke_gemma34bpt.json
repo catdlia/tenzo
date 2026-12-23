@@ -1,0 +1,14 @@
+{
+ "slug": "tenzo-bits-da9-smoke-gemma34bpt",
+ "timeout_s": 7200,
+ "gpu": true,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "run --model gemma-3-4b-pt --cuda --cublas-compute f32 --groups 6 --gpus 0,1 --langs eng --max-windows 2"
+  ]
+ }
+}

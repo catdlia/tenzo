@@ -1,0 +1,14 @@
+{
+ "slug": "tenzo-bits-da9-smollm33b",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "run --model smollm3-3b --cuda --cublas-compute f32 --groups 3 --gpus 0"
+  ]
+ }
+}

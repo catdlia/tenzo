@@ -201,9 +201,9 @@ def d3(DF, DN, keep):
 SEEN_FAMILY_OF = ("smollm3-3b", "llama-3.2-3b", "gemma-3-4b-pt", "qwen3-1.7b", "olmo-2-1b", "eurollm-1.7b")    # deltas read before rule D6
 
 
-def d6(D, nll, tok, fam, adapted):
+def d6(D, nll, tok, fam, adapted, seen=SEEN_FAMILY_OF):
     """Rule D6 (amendment D-A3): delta ~ model + ln NLL per character + ln tokens per character, only families whose deltas nobody had read when the rule was written."""
-    old = {fam[m] for m in SEEN_FAMILY_OF if m in fam}
+    old = {fam[m] for m in seen if m in fam}
     ms = [m for m in D if fam[m] not in old and m not in adapted and not m.startswith("qwen2.5") and all(x in D[m] for x in LANGS)]
     fams = sorted({fam[m] for m in ms})
     if len(fams) < 2:

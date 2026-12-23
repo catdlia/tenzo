@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-da9-smoke-olmo21b",
+ "timeout_s": 7200,
+ "gpu": true,
+ "template": "notebooks/kaggle_gguf.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "vocab --second",
+   "run --model olmo-2-1b --cuda --cublas-compute f32 --groups 3 --gpus 0 --langs eng --max-windows 2"
+  ]
+ }
+}
