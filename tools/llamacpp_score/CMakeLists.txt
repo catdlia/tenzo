@@ -30,7 +30,7 @@ set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${LLAMA_CPP_DIR} llama.cpp EXCLUDE_FROM_ALL)
 
 find_package(OpenMP COMPONENTS CXX)
-foreach(t llamacpp_score llamacpp_tok)
+foreach(t llamacpp_score llamacpp_tok llamacpp_kl)
   add_executable(${t} ${t}.cpp)
   target_link_libraries(${t} PRIVATE llama ggml)
   if(OpenMP_CXX_FOUND)
