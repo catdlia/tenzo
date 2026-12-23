@@ -67,12 +67,12 @@ noise() { # noise MODEL SEED
   python $NM --model $1 --modes inj --seed $2 --out /content/noise/seed$2; local r=$?; clean
   echo "NOISE $1 seed $2 rc=$r files $(ls /content/noise/seed$2/$1/ntrex_*.csv | wc -l)"; return $r; }
 GK=b21805024da99af2e4f41389568c394333682cd0      # claude/2026-12-22-bits, orders core_5, core_6, core_11, core_12 (real llama.cpp formats)
-ggufrun() { # MODEL [GROUPS]: one model within what is left of the 4 h ceiling
+ggufrun() { # MODEL [GROUPS]: one model within what is left of the 6 h ceiling (order core_13; the T4)
   at $GK tenzo_gguf || return 9
-  local t=$SECONDS left=$((14400 - $(cat /content/gguf.used 2>/dev/null || echo 0)))
-  [ $left -gt 300 ] || { echo "GGUF4H ceiling reached, $1 not run"; return 7; }
+  local t=$SECONDS left=$((21600 - $(cat /content/gguf.used 2>/dev/null || echo 0)))
+  [ $left -gt 300 ] || { echo "GGUF6H ceiling reached, $1 not run"; return 7; }
   PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out /content/gguf_kl2 --cuda --groups ${2:-2}; local r=$?
-  echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"
+  echo $((21600 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"
   python -c "import json,sys; g=json.load(open('/content/gguf_kl2/$1.cuda/meta.json'))['gates']; print('GGUFGATE', 'PASS' if g['pass'] is True else 'FAIL', '$1', g); sys.exit(g['pass'] is not True)" || { rm -f /content/gguf.ok; return 1; }      # order core_12: a failed gate stops the rest
   return $r; }
 ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
