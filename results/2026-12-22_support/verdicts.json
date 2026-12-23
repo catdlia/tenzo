@@ -5,6 +5,7 @@
   "eurollm-1.7b",
   "falcon3-3b",
   "gemma-2-2b-it",
+  "gemma-3-12b-pt",
   "gemma-3-4b-it",
   "gemma-3-4b-pt",
   "granite-3.3-2b",
@@ -20,6 +21,7 @@
   "qwen2.5-0.5b",
   "qwen2.5-1.5b",
   "qwen3-1.7b",
+  "qwen3-14b",
   "salamandra-2b",
   "smollm3-3b",
   "tinyllama-1.1b"
@@ -3320,10 +3322,11 @@
   }
  },
  "D5": {
-  "share_positive": 0.8859649122807017,
-  "pairs": 114,
+  "share_positive": 0.7890625,
+  "pairs": 128,
   "by_model": {
    "eurollm-1.7b": "6/7",
+   "gemma-3-12b-pt": "0/7",
    "gemma-3-4b-pt": "4/7",
    "llama-3.1-8b": "6/7",
    "llama-3.2-3b": "7/7",
@@ -3331,6 +3334,7 @@
    "qwen2.5-0.5b": "1/1",
    "qwen2.5-1.5b": "0/1",
    "qwen3-1.7b": "7/7",
+   "qwen3-14b": "0/7",
    "smollm3-3b": "5/7",
    "bggpt-2.6b": "6/7",
    "bggpt-4b": "6/7",
