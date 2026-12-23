@@ -74,6 +74,7 @@ ggufrun() { # MODEL: one model within what is left of the 4 h ceiling
   echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"; return $r; }
 ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
   at $GK tenzo_gguf || return 9
+  while pgrep -f queues/gguf_build.sh >/dev/null; do sleep 5; done
   local t=$SECONDS
   PYTHONPATH=$PWD/scripts:$PWD/python python scripts/gguf_kl.py build --work /content/wg --cuda || return 1
   echo $((SECONDS - t)) > /content/gguf.used
@@ -87,3 +88,11 @@ print("GGUFPILOT", "PASS" if ok else "FAIL", "gates", m["gates"]["pass"], "secon
 P
 }
 ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }; ggufrun $1; }
+nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every failure, finished pairs are skipped; only the batching changes
+  at $B tenzo || return 9
+  local r=1 c
+  for c in "5 64" "4 32" "3 32" "2 16"; do set -- $1 $2 $c
+    python scripts/bits_measure.py --out $OUT --model $1 --stage $2 $G --extra $([ $2 = wmt24pp ] && echo noq || echo noq,q4_0) --langs eng,ukr,bul,deu,pol,ces,tur,ell --rows $3 --chunk $4; r=$?
+    [ $r -eq 0 ] && break; echo "RETRY after rows $3 chunk $4: $1 $2 rc=$r"; done
+  echo "rc=$r $1-$2" > /content/bits_markers/$1-$2.done; return $r; }
+nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
