@@ -34,10 +34,10 @@ def say(*a):
     print(f"[{time.time() - T0:6.0f}s]", *a, flush=True)
 
 
-def sh(cmd, log):
-    say("+", " ".join(map(str, cmd))[:300])
+def sh(cmd, log, env=None):
+    say("+", " ".join(map(str, cmd))[:300], env or "")
     with open(log, "a") as f:
-        rc = subprocess.run(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT).returncode
+        rc = subprocess.run(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT, env={**os.environ, **(env or {})}).returncode
     if rc:
         print(open(log, errors="replace").read()[-3000:], flush=True)
         raise SystemExit(f"exit {rc}: {cmd[0]} (log {log})")
@@ -130,7 +130,7 @@ def run(a):
     from bits_measure import read_ids
     skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
     log = dst / "log.txt"
-    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, formats={}, seconds={})
+    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, cublas_compute=a.cublas_compute, formats={}, seconds={})
     t = time.time()
     f16 = w / "f16.gguf"
     if not f16.exists():
@@ -156,7 +156,8 @@ def run(a):
         cmd = [a.work / "b_kl/llamacpp_kl", "--base", f16, "--out", dst / f"g{g}", "--threads", os.cpu_count(), "--n-gpu-layers", 999 if a.cuda else 0, "--max-windows", a.max_windows, "--skip", skip]
         cmd += sum([["--quant", f"{q}={w / f'{q}.gguf'}"] for q in qs], []) + sum([["--ids", f"{x}={p}"] for x, p in ids.items()], [])
         cmd += ["--dump", dump] if "Q4_K_M" in qs and not (dst / f"g{g}/ntrexgguf_{langs[0]}.csv").exists() else []
-        sh(cmd, log)
+        # f16 weights are multiplied in fp16 on CUDA, results included, so an activation above 65504 overflows; f32 keeps the files and changes only the arithmetic
+        sh(cmd, log, {"GGML_CUDA_CUBLAS_COMPUTE_TYPE": a.cublas_compute} if a.cuda else None)
     meta["seconds"]["kl"] = round(time.time() - t, 1)
 
     # merge the groups; the f16 sums of every group must be those of the first one
@@ -189,7 +190,8 @@ def run(a):
         first = list(map(int, open(ids[langs[0]]).readline().split()))
         nv = (dump / "f16.f32").stat().st_size // 4 // (len(first) - 1)
         G["numpy_kl_window0_relative"] = dump_kl(dump, first, "Q4_K_M", nv, skip) / S[langs[0]]["Q4_K_M"][0]["kl_sum"] - 1
-    G["pass"] = bool(G["same_tokens"] and G["self_kl_per_token"] <= (1e-6 if a.cuda else 0) and max(map(abs, G["nll_against_hf"].values())) <= 0.005 and all(G["order_ok"].values())
+    G["finite"] = all(np.isfinite([v["kl_sum"], v["nfp"], v["nq"]]).all() for x in langs for k in S[x].values() for v in k.values())
+    G["pass"] = bool(G["finite"] and G["same_tokens"] and G["self_kl_per_token"] <= (1e-6 if a.cuda else 0) and max(map(abs, G["nll_against_hf"].values())) <= 0.005 and all(G["order_ok"].values())
                      and abs(G.get("numpy_kl_window0_relative", np.nan)) <= 1e-6)
     meta["gates"] = G
     (dst / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
@@ -209,6 +211,7 @@ if __name__ == "__main__":
     ap.add_argument("--cuda", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--groups", type=int, default=1, help="run the formats in N passes, to need less memory")
+    ap.add_argument("--cublas-compute", choices=("auto", "f32"), default="auto", help="arithmetic of the f16 products on CUDA; f32 when a model overflows fp16")
     ap.add_argument("--max-windows", type=int, default=0)
     a = ap.parse_args()
     a.work.mkdir(parents=True, exist_ok=True)
