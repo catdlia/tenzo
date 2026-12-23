@@ -65,13 +65,15 @@ noise() { # noise MODEL SEED
   at $CR tenzo_critic || return 9
   python $NM --model $1 --modes inj --seed $2 --out /content/noise/seed$2; local r=$?; clean
   echo "NOISE $1 seed $2 rc=$r files $(ls /content/noise/seed$2/$1/ntrex_*.csv | wc -l)"; return $r; }
-GK=db7e0ad325fea29a26733305d386f53161d24fdc      # claude/2026-12-22-bits, orders core_5, core_6, core_11 (real llama.cpp formats)
-ggufrun() { # MODEL: one model within what is left of the 4 h ceiling
+GK=b21805024da99af2e4f41389568c394333682cd0      # claude/2026-12-22-bits, orders core_5, core_6, core_11, core_12 (real llama.cpp formats)
+ggufrun() { # MODEL [GROUPS]: one model within what is left of the 4 h ceiling
   at $GK tenzo_gguf || return 9
   local t=$SECONDS left=$((14400 - $(cat /content/gguf.used 2>/dev/null || echo 0)))
   [ $left -gt 300 ] || { echo "GGUF4H ceiling reached, $1 not run"; return 7; }
-  PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out /content/gguf_kl2 --cuda --groups 2; local r=$?
-  echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"; return $r; }
+  PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python scripts/gguf_kl.py run --work /content/wg --model $1 --out /content/gguf_kl2 --cuda --groups ${2:-2}; local r=$?
+  echo $((14400 - left + SECONDS - t)) > /content/gguf.used; clean; echo "GGUFKL $1 rc=$r used $(cat /content/gguf.used) s"
+  python -c "import json,sys; g=json.load(open('/content/gguf_kl2/$1.cuda/meta.json'))['gates']; print('GGUFGATE', 'PASS' if g['pass'] is True else 'FAIL', '$1', g); sys.exit(g['pass'] is not True)" || { rm -f /content/gguf.ok; return 1; }      # order core_12: a failed gate stops the rest
+  return $r; }
 ggufpilot() { # build + tinyllama; the other five run only if the gates pass and the forecast fits 4 h
   at $GK tenzo_gguf || return 9
   while [ ! -e /content/gguf.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done
@@ -88,8 +90,8 @@ print("GGUFPILOT", "PASS" if ok else "FAIL", "gates", m["gates"]["pass"], "secon
 P
 }
 ggufkl() { [ -e /content/gguf.ok ] || { echo "ggufkl: the pilot has not passed, $1 skipped"; return 8; }
-  while [ ! -e /content/gguf.built ] && pgrep -f cpu_builds.sh >/dev/null; do sleep 5; done; ggufrun $1; }
-ggufpassed() { echo $1 > /content/gguf.used; touch /content/gguf.ok; }      # the pilot passed on n2 (23 Dec 04:23, L4, same commit); $1 = seconds of the 4 h ceiling already used
+  while [ ! -e /content/gguf.built ] && pgrep -f "cpu_builds.sh|gguf_build.sh" >/dev/null; do sleep 5; done; ggufrun $1 $2; }
+ggufpassed() { echo $1 > /content/gguf.used; touch /content/gguf.ok; }      # the pilot passed on n2 (23 Dec 04:23, L4, db7e0ad); $1 = seconds of the 4 h ceiling already used
 nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every failure, finished pairs are skipped; only the batching changes
   at $B tenzo || return 9
   local r=1 c
