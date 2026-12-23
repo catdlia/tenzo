@@ -1,0 +1,31 @@
+  G1 eng u8        KL 0.0556666 against 0.0554651: +0.00261 bit, n 6165 ok
+  G1 eng u16       KL 0.0108633 against 0.0111596: -0.01941 bit, n 6165 ok
+  G1 eng u32       KL 0.00250678 against 0.00252061: -0.00397 bit, n 6165 ok
+  G1 ukr u8        KL 0.0872084 against 0.0859815: +0.01022 bit, n 10868 ok
+  G1 ukr u16       KL 0.0164939 against 0.0168689: -0.01621 bit, n 10868 ok
+  G1 ukr u32       KL 0.00390781 against 0.00389016: +0.00327 bit, n 10868 ok
+  G2 eng u8        KL 0.0574858 against 0.0574858: +0.00000 share, n 845 ok
+  G2 eng u16       KL 0.011666 against 0.011666: +0.00000 share, n 845 ok
+  G2 eng u32       KL 0.00261349 against 0.00261349: +0.00000 share, n 845 ok
+  G2 eng u11       KL 0.0309306 against 0.0309306: +0.00000 share, n 845 ok
+  G2 eng u23       KL 0.0052783 against 0.0052783: +0.00000 share, n 845 ok
+  G2 eng u64       KL 0.00060626 against 0.00060626: +0.00000 share, n 845 ok
+  G2 eng ggml:q4_0 KL 0.0142188 against 0.0142188: +0.00000 share, n 845 ok
+  G2 ukr u8        KL 0.114373 against 0.114373: +0.00000 share, n 1437 ok
+  G2 ukr u16       KL 0.019562 against 0.019562: +0.00000 share, n 1437 ok
+  G2 ukr u32       KL 0.00367333 against 0.00367333: +0.00000 share, n 1437 ok
+  G2 ukr u11       KL 0.0527479 against 0.0527479: +0.00000 share, n 1437 ok
+  G2 ukr u23       KL 0.00857147 against 0.00857147: +0.00000 share, n 1437 ok
+  G2 ukr u64       KL 0.00104389 against 0.00104389: +0.00000 share, n 1437 ok
+  G2 ukr ggml:q4_0 KL 0.021493 against 0.021493: +0.00000 share, n 1437 ok
+  layers on the card 14 of 28
+  G4 eng u8        KL 0.0409878 against 0.0407194: +0.00474 bit, n 6203 ok
+  G4 eng u16       KL 0.00795424 against 0.00810159: -0.01324 bit, n 6203 ok
+  G4 eng u32       KL 0.00182899 against 0.00181169: +0.00686 bit, n 6203 ok
+  G4 ukr u8        KL 0.0389791 against 0.0395144: -0.00984 bit, n 10634 ok
+  G4 ukr u16       KL 0.00742769 against 0.00744274: -0.00146 bit, n 10634 ok
+  G4 ukr u32       KL 0.00172885 against 0.00173596: -0.00296 bit, n 10634 ok
+  G3 {'ukr': (-0.157, -0.1646, 0.0076), 'pol': (-0.4712, -0.5033, 0.0321)}
+  G5 {'ukr': (0.1092, 0.155, -0.0458), 'ell': (-0.0979, -0.0553, -0.0426)}
+{'G1': 'PASS', 'G2': 'PASS', 'G3': 'FAIL', 'G4': 'PASS', 'G5': 'PASS'}
+GATES FAIL

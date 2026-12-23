@@ -138,6 +138,18 @@ def gates():
         vol.commit()
 
 
+@app.function(gpu="L40S", cpu=4, memory=(24576, 73728), timeout=3600, **KW)
+def diagnose(model: str, langs: str, perturb: int = 0):
+    """After a failed gate: the old code (bits_measure.py, whole model on the card) on this card, optionally with a relative 1e-7 noise on the embeddings."""
+    t0 = time.time()
+    get(model)
+    try:
+        run(["bits_measure.py", "--model", model, "--model-dir", str(weights(model)), "--langs", langs, *FULL.split(), "--perturb", str(perturb), "--out", "/vol/out/diag"], f"/vol/out/logs/diag_{model}_{perturb}.log")
+    finally:
+        spend(f"diagnose {model} {langs} eps{perturb}", t0, 24, 4)
+        vol.commit()
+
+
 @app.function(gpu="L40S", cpu=4, memory=(40960, 73728), timeout=7200, **KW)
 def measure(model: str, langs: str = LANGS, args: str = FULL):
     t0 = time.time()

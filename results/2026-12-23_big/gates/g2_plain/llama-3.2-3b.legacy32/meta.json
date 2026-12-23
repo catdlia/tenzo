@@ -1,0 +1,88 @@
+{
+ "model": "llama-3.2-3b",
+ "family": "Llama-3",
+ "pool": 1,
+ "repo": "unsloth/Llama-3.2-3B",
+ "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+ "ids_group": "llama3",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 3.4,
+   "windows": 4,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.6709548862923214e-05,
+   "eager_mean_kl": 1.9391116523036872e-11,
+   "npz_sha256": "8092ce0c4992d8aa77308c14422869787c977e648cdabae8fcb6d896c5b0e1db",
+   "peak_gb": 8.0
+  },
+  "ntrex_ukr": {
+   "seconds": 5.1,
+   "windows": 4,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.5752620506812605e-05,
+   "eager_mean_kl": 1.7876731170565854e-11,
+   "npz_sha256": "7c373fb44dfac6ec91bed68bebb8dcec873c9efd3156b344f4be7ad17beb29c6",
+   "peak_gb": 8.05
+  }
+ },
+ "info": {
+  "model": "unsloth/Llama-3.2-3B",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 28,
+  "heads": 24,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 4,
+  "torch": "2.9.1+cu128",
+  "transformers": "5.14.1",
+  "numpy": "2.5.5",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L40S"
+  ],
+  "cuda": "12.8"
+ },
+ "args": {
+  "model": "llama-3.2-3b",
+  "langs": "eng,ukr",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 18,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 4,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
