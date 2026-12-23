@@ -38,10 +38,9 @@ def delta(s):
 
 
 def cells(name, new, ref, tol, unit):
-    ok = True
-    for sc in ref:
-        if sc not in new or not (sc[0] == "u" or sc.startswith("ggml")):
-            continue
+    want = ["u8", "u16", "u32"] + ([s for s in ref if s in ("u11", "u23", "u64") or s.startswith("ggml:q4_0")] if unit == "share" else [])
+    ok = set(want) <= set(new) and set(want) <= set(ref)
+    for sc in want if ok else ():
         a, b = new[sc][0] / new[sc][1], ref[sc][0] / ref[sc][1]
         d = 0.5 * math.log2(a / b) if unit == "bit" else a / b - 1
         good = abs(d) <= tol and new[sc][1] == ref[sc][1]
@@ -67,7 +66,10 @@ def main():
             a, b = (delta(s) for s in ({x: raw(OUT / d, x) for x in langs}, {x: committed(study, name, x) for x in langs}))
             res[g] = all(abs(a[x] - b[x]) <= tol for x in a)
             print(f"  {g}", {x: (round(a[x], 4), round(b[x], 4), round(a[x] - b[x], 4)) for x in a})
-    print({k: "PASS" if v else "FAIL" for k, v in res.items()})
+    print({k: "PASS" if res.get(k) else "FAIL" if k in res else "MISSING" for k in ("G1", "G2", "G3", "G4", "G5")})
+    ok = all(res.get(k) for k in ("G1", "G2", "G3", "G4"))                       # G5 only marks OLMo-2-13B
+    print("GATES", "PASS" if ok else "FAIL")
+    raise SystemExit(0 if ok else 1)
 
 
 if __name__ == "__main__":

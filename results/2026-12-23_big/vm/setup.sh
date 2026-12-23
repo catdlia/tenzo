@@ -9,4 +9,5 @@ $P transformers==5.14.1 huggingface_hub hf_xet
 venv/bin/python -c "import torchaudio" 2>/dev/null || $P --no-deps --ignore-installed torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu129 || $P --no-deps --ignore-installed torchaudio==2.9.1
 [ -f /swap ] || { sudo fallocate -l 40G /swap && sudo chmod 600 /swap && sudo mkswap -q /swap && sudo swapon /swap; }   # loading a 27B model needs more than 48 GB for a moment
 venv/bin/python -c "import torch, transformers; print(torch.__version__, transformers.__version__, torch.cuda.get_device_name(0)); from transformers import AutoModelForCausalLM"
+cp -n ~/tenzo/results/2026-12-23_big/vm/queue.txt ~/queue.txt; tmux has -t watch 2>/dev/null || tmux new -d -s watch "bash ~/tenzo/results/2026-12-23_big/vm/idle_watch.sh live"
 free -g | head -3; df -h / | tail -1; uptime -s

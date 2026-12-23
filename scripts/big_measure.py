@@ -58,7 +58,11 @@ class StreamRunner(HFRunner):
             for p in layer.parameters():
                 x = p.data
                 if cuda:
-                    x = x.pin_memory()
+                    try:
+                        x = x.pin_memory()
+                    except RuntimeError as e:                                    # slower copies, same numbers
+                        print("not pinned:", str(e)[:100], flush=True)
+                        cuda = False
                 p.data = torch.empty(0)
                 pars.append((p, x))
             self.store.append(pars)
@@ -119,7 +123,7 @@ class StreamRunner(HFRunner):
         c = self.config.get_text_config()
         torch.cuda.empty_cache()
         free = torch.cuda.mem_get_info()[0] + sum(self.size[:self.resident])
-        need = 4.5 * rows * c.num_attention_heads * tokens ** 2 * 4 + 12 * rows * tokens * c.intermediate_size * 4 + 2 * max(self.size) + 1.5 * GB
+        need = 4.5 * rows * c.num_attention_heads * tokens ** 2 * 4 + 6 * rows * tokens * c.intermediate_size * 4 + 2 * max(self.size) + 1.5 * GB
         return max(0, free - need)
 
 

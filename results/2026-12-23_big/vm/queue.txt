@@ -4,7 +4,6 @@ nemo-12b|
 olmo-2-13b|
 phi-4-14b|
 falcon3-10b|
-gemma-3-27b-pt|
 gemma-3-12b-it|
 mamaylm-12b|
 pllum-12b|
