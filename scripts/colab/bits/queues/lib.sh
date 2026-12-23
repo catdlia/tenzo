@@ -97,3 +97,9 @@ nine() { # MODEL STAGES: 9B on one L4 (order core_7); less memory after every fa
   echo "rc=$r $1-$2" > /content/bits_markers/$1-$2.done; return $r; }
 nine2() { nine $1 ntrex; nine $1 wmt24pp; local r=$?; clean; return $r; }
 wqsib() { OUT=/content/wq_siblings run $1-wqsib --model $1 --stage wq --eager-windows 0 $G --langs $LG; local r=$?; clean; return $r; }      # order core_9, own directory
+LC=2d6f307d7ab0ec7c6058f7218e46e544ee679c92      # claude/2026-12-22-long, order long_7 (engine with per-layer cache types)
+cure() { # cure CONDITION: Qwen3-4B, in the order of the letter; q4_0 before any plan-*
+  while pgrep -f queues/cure_build.sh >/dev/null; do sleep 5; done
+  at $LC tenzo_cure || return 9
+  python scripts/long_engine.py --plan-engine --work /content/w --out /content/cure --model qwen3-4b --set main --conds $1; local r=$?; clean
+  echo "CURE $1 rc=$r"; return $r; }

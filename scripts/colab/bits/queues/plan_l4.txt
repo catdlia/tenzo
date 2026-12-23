@@ -53,3 +53,8 @@ wmt falcon3-3b
 nine mamaylm-9b flores; clean
 nine bggpt-9b flores; clean
 nine gemma-2-9b-it flores; clean
+cure f16
+cure q4_0
+cure q5_0
+cure plan-k0
+cure plan-k18
