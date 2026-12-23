@@ -4,7 +4,7 @@
 
 1. **tenzo-l4**, tmux `bignight`: `vm/night.sh`. Чекає `~/card_free` від long або 09:30, сам перевіряє карту на Mistral-7B (0.03 біта), далі порядок core: Bielik, LeoLM NTREX → WMT24++ → Phi-4-mini, Falcon3-3B WMT24++ → Qwen3-8B. Кінець о 15:30. Журнал: `ssh tenzo-l4 tail ~/big/logs/night.log`; підсумок перевірки карти: `~/big/logs/card_check.txt`. Чекає, доки на карті вільно 17.5 ГБ: якщо в журналі довго «waits», напиши fix.
 2. **Копія на ноутбук**: tmux `tenzo:sync`, раз на 30 хвилин у `~/tenzo-l4-sync/{big,long,fix}`, до 16:30. Журнал `~/tenzo-l4-sync/sync.log`.
-3. **Modal, ваги 9B**: tmux `tenzo:bigwq`, журнал `~/tenzo-big-raw/wq_night.log`. Сам комітить у `wq_9b/`, пише core (`core_big_13`, `core_big_14`), видаляє ваги. Має закінчитися рядком `WQ NIGHT END` і порожнім `live apps`.
+3. **Modal, ваги 9B: зроблено 23.12 о 23:16**, `wq_9b/`, гейти пройдено, core має листи, сховище прибрано. Більше там нічого не запускати.
 
 **Руками, коли корпус моделі повний (8 мов):**
 `PYTHONWARNINGS=ignore ../untitled/.venv/bin/python scripts/big_seven_collect.py ~/tenzo-l4-sync/big/out`
