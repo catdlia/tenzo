@@ -193,7 +193,7 @@ class Meter:
     def install_weight_quantizer(self):
         """Every linear layer but the LM head: rows of the weight in groups of 32 inputs, the grid of u<L> (asymmetric, min-max), no rotation; quantized on the fly in fp32."""
         for name, m in self.r.model.named_modules():
-            if isinstance(m, torch.nn.Linear) and name != "lm_head":
+            if isinstance(m, torch.nn.Linear) and name != "lm_head" and "vision_tower" not in name:     # Gemma-3 carries an image encoder that never runs on text
                 assert m.weight.shape[1] % G == 0, (name, m.weight.shape)
 
                 def fwd(x, m=m):
