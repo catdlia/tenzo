@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-fix-far-sala2",
+ "timeout_s": 42500,
+ "gpu": false,
+ "template": "notebooks/kaggle_fix.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "script": "kv_alloc_measure.py",
+  "work_s": 41500,
+  "lanes": [
+   [
+    "sens --model salamandra-2b --device cpu --threads 4 --rows 8 --langs ell"
+   ]
+  ]
+ }
+}
