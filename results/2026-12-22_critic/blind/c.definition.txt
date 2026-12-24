@@ -1,0 +1,13 @@
+DATA. Each row of windows.csv is one window of text (0..31) of one language, run through one language model whose internal memory was rounded to `levels` levels.
+`n` = number of tokens in the window, `kl` = SUM over the window's tokens of the divergence from the unrounded model (more = worse). Window i is the same text in every language (translations); eng = English.
+Not every model has every number of levels; use those present.
+
+CURVE. For a model and a language, y(L) = ln(loss at L levels) as a function of x = log2(L), linear between neighbouring measured points.
+TARGET. The English loss of the same model at L = 16, defined in the same way.
+b* = the largest x at which the curve of the language crosses the target. If the target lies outside the measured range, extend the end segment in a straight line and report how many such cases there are.
+EXTRA BITS = b* - 4.
+Point value: sum over all 32 windows first, then the logarithm.
+LOSS here = the sum of kl over all 32 windows (loss for the whole text, NOT divided by tokens).
+QUANTITY: REST = EXTRA BITS minus log base 4 of (tokens of the language / tokens of English), tokens summed over all 32 windows; for each of the 7 languages other than English and each model. Mean over the 7 languages; mean over models inside a family; mean over families (equal weight per family).
+INTERVALS, both: (i) 95 % percentile bootstrap that resamples families (at least 10000 draws); (ii) the same, but each draw also resamples the 32 windows (the same windows for all languages, models and levels) and recomputes everything.
+Report also: the mean per language (same weighting), and the number of (model, language) cells below zero.

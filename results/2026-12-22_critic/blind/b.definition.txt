@@ -1,0 +1,12 @@
+DATA. Each row of windows.csv is one window of text (0..31) of one language, run through one language model whose internal memory was rounded to `levels` levels.
+`n` = number of tokens in the window, `kl` = SUM over the window's tokens of the divergence from the unrounded model (more = worse). Window i is the same text in every language (translations); eng = English.
+Not every model has every number of levels; use those present.
+
+CURVE. For a model and a language, y(L) = ln(loss at L levels) as a function of x = log2(L), linear between neighbouring measured points.
+TARGET. The English loss of the same model at L = 16, defined in the same way.
+b* = the largest x at which the curve of the language crosses the target. If the target lies outside the measured range, extend the end segment in a straight line and report how many such cases there are.
+EXTRA BITS = b* - 4.
+Point value: sum over all 32 windows first, then the logarithm.
+QUANTITY: the part of the extra bits that would come from the number of tokens alone. For each model and language: log base 4 of (tokens of the language / tokens of English), tokens summed over all 32 windows (any one number of levels, n does not depend on it - check this). Mean over the 7 languages other than English; mean over models inside a family; mean over families (equal weight per family).
+INTERVAL: 95 % percentile bootstrap that resamples families (at least 10000 draws).
+CHECK OF THE BASE 4: the base assumes that one more bit divides the loss by 4. Measure it: for each model and language the slope of y(L) against x between L = 8 and L = 32, and between 16 and 32 (loss = sum of kl), and report the mean over families of the factor by which one bit divides the loss, with its spread over models. Then give the same quantity with 4 replaced by each model's own measured factor (state which languages and range you used).

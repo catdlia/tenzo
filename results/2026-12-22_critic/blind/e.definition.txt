@@ -1,0 +1,14 @@
+DATA. Each row of windows.csv is one window of text (0..31) of one language, run through one language model whose internal memory was rounded to `levels` levels.
+`n` = number of tokens in the window, `kl` = SUM over the window's tokens of the divergence from the unrounded model (more = worse). Window i is the same text in every language (translations); eng = English.
+Not every model has every number of levels; use those present.
+
+CURVE. For a model and a language, y(L) = ln(loss at L levels) as a function of x = log2(L), linear between neighbouring measured points.
+TARGET. The English loss of the same model at L = 16, defined in the same way.
+b* = the largest x at which the curve of the language crosses the target. If the target lies outside the measured range, extend the end segment in a straight line and report how many such cases there are.
+EXTRA BITS = b* - 4.
+Point value: sum over all 32 windows first, then the logarithm.
+LOSS here = sum of kl over all 32 windows DIVIDED by the sum of n (loss per token).
+SECOND FILE q4.csv: the same models and windows, but the model's WEIGHTS are stored in one fixed 4-bit format, the memory is not rounded; kl = sum over the window as before.
+QUANTITY: for each model, over the 7 languages other than English, c = EXTRA BITS from windows.csv, and g = 0.5 * log2( loss of the language in q4.csv / loss of English in q4.csv ), both limited to [-1, 2]. r = Pearson correlation of g and c over the 7 languages, inside one model. Then the plain mean of r over the 6 models.
+INTERVAL: 95 % percentile bootstrap: each draw resamples the 32 windows (the same for both files, all languages and levels) and resamples the 6 models.
+Report also r for each model, Spearman's rank correlation for each model, and the mean of r when the 32 windows are split into even windows for g and odd windows for c, averaged with the opposite split.

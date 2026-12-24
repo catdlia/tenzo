@@ -1,0 +1,14 @@
+DATA. Each row of windows.csv is one window of text (0..31) of one language, run through one language model whose internal memory was rounded to `levels` levels.
+`n` = number of tokens in the window, `kl` = SUM over the window's tokens of the divergence from the unrounded model (more = worse). Window i is the same text in every language (translations); eng = English.
+Not every model has every number of levels; use those present.
+
+CURVE. For a model and a language, y(L) = ln(loss at L levels) as a function of x = log2(L), linear between neighbouring measured points.
+TARGET. The English loss of the same model at L = 16, defined in the same way.
+b* = the largest x at which the curve of the language crosses the target. If the target lies outside the measured range, extend the end segment in a straight line and report how many such cases there are.
+EXTRA BITS = b* - 4.
+Point value: sum over all 32 windows first, then the logarithm.
+FILES: windows_X.csv and windows_Y.csv, two models that were made from one base model. Model X was further trained on Ukrainian (ukr), model Y on Bulgarian (bul). Here the columns are wider: use only rows with corpus = ntrex, variant = a, empty partner; scheme uL means L levels (ignore other schemes).
+LOSS here = sum of kl over all 32 windows DIVIDED by the sum of n (loss per token).
+QUANTITY: U = EXTRA BITS(ukr, model Y) - EXTRA BITS(ukr, model X); B = EXTRA BITS(bul, model X) - EXTRA BITS(bul, model Y); M = (U + B) / 2.
+INTERVAL: 95 % percentile bootstrap over the 32 windows (at least 10000 draws, the same windows for both models, all languages and all levels).
+Report also the same for corpus = wmt24pp.
