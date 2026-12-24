@@ -17,9 +17,9 @@ POOL_A_DIRS = (
 ).split()
 
 
-def _load_bits_main():
+def _load_b1_pool():
     out, rots = {}, collections.defaultdict(dict)
-    for d in store.list_dirs_with("bits_main/data", "windows.csv"):
+    for d in store.list_dirs_with("cache/b1", "windows.csv"):
         meta = store.read_json(f"{d}/meta.json")
         t_map = collections.defaultdict(dict)
         for r in store.read_csv_rows(f"{d}/windows.csv"):
@@ -220,7 +220,7 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
     all_langs = ("eng", "deu", "ces", "pol", "bul", "ukr", "tur", "ell")
     d_tbl, fam_tbl = {}, {}
     for m in POOL_A_DIRS:
-        rel = next(d for d in (f"bits_support/data/{m}", f"bits_main/data/{m}") if store.exists(f"{d}/windows.csv"))
+        rel = next(d for d in (f"cache/support/{m}", f"cache/b1/{m}") if store.exists(f"{d}/windows.csv"))
         d_tbl[m], fam_tbl[m] = _load_win_table(rel, "ntrex")
 
     def fb(vals, mlist):
@@ -256,7 +256,7 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
 
     for bname in ("falcon3-10b", "olmo-2-13b", "nemo-12b", "phi-4-14b", "gemma-3-27b-pt"):
         key = "gemma-3-27b" if bname == "gemma-3-27b-pt" else bname
-        d_tbl[key], fam_tbl[key] = _load_win_table(f"big/data/{bname}.legacy32", "ntrex")
+        d_tbl[key], fam_tbl[key] = _load_win_table(f"cache/large_models/{bname}.legacy32", "ntrex")
     all24 = list(d_tbl)
     t24, r24 = rest_for(all24, "eng")
     res["A9a"] = dict(models=len(all24), families=len({fam_tbl[m] for m in all24}), total=fb(t24[:, 1:].mean(1), all24), rest=fb(r24[:, 1:].mean(1), all24))
@@ -269,14 +269,14 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
         hi=float(np.mean(vals) + t_crit[len(vals)] * np.std(vals, ddof=1) / len(vals) ** 0.5),
     )
     big_map = dict(Falcon3="falcon3-10b", OLMo2="olmo-2-13b", Nemo="nemo-12b", Phi4="phi-4-14b", Gemma3="gemma-3-12b-pt", Qwen3="qwen3-14b")
-    big_m = {k: _load_big_model(f"big/data/{v}.legacy32") for k, v in big_map.items()}
+    big_m = {k: _load_big_model(f"cache/large_models/{v}.legacy32") for k, v in big_map.items()}
     res["A10"] = {
         **ti([big_m[k][1][:, 0].mean() for k in big_m]),
         "neg_cells": sum(int((big_m[k][1][:, 0] < 0).sum()) for k in big_m),
         "total_cells": 42,
     }
-    m27 = _load_big_model("big/data/gemma-3-27b-pt.legacy32")
-    m27_no16 = _load_big_model("big/data/gemma-3-27b-pt.legacy32", drop=16)
+    m27 = _load_big_model("cache/large_models/gemma-3-27b-pt.legacy32")
+    m27_no16 = _load_big_model("cache/large_models/gemma-3-27b-pt.legacy32", drop=16)
     e16 = m27["eng_kl16"]
     ci27 = lambda v: dict(point=float(v[:, 0].mean()), lo=float(np.nanpercentile(v.mean(0), 2.5)), hi=float(np.nanpercentile(v.mean(0), 97.5)))
     res["A9"] = dict(
@@ -291,8 +291,8 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
         gemma3_27b_no16=ci27(m27_no16[0]),
     )
 
-    # Rule B1 (bits_main)
-    bm = _load_bits_main()
+    # Rule B1 (primary pool)
+    bm = _load_b1_pool()
     rng_b = np.random.default_rng(0)
     w_b = np.stack([np.bincount(r, minlength=32) for r in rng_b.integers(0, 32, (10000, 32))]).astype(float)
     healthy = [m for m in bm if bm[m]["pool"]]

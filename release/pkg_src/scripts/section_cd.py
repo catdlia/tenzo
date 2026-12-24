@@ -17,7 +17,7 @@ def _rank(v):
 
 def _load_sim_weights():
     wt = {}
-    for rel in store.list_files("colab/core_3"):
+    for rel in store.list_files("weights/pool_sim"):
         if not rel.endswith(".csv"):
             continue
         d = rel.rsplit("/", 1)[0]
@@ -86,7 +86,7 @@ def run(models, nll, p2_noise) -> dict:
     fmts = ("Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M", "Q3_K_M", "Q2_K")
     gguf = {}
     failed_granite = None
-    for d in store.list_dirs_with("bits_support/gguf", "meta.json"):
+    for d in store.list_dirs_with("weights/gguf", "meta.json"):
         name = d.split("/")[-1]
         meta = store.read_json(f"{d}/meta.json")
         if "failed" in name:

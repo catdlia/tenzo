@@ -9,7 +9,7 @@ def run() -> dict:
     res = {}
     # --- Section F (needle task, Qwen3-4B, 100 contexts, 4 languages) ---
     s_map = {}
-    for r in store.read_csv_rows("long/scores.csv"):
+    for r in store.read_csv_rows("needle/scores.csv"):
         l, c = r["run"].split("_", 1)
         if r["type"] in ("mk", "mv"):
             s_map.setdefault((l, c, r["type"]), {}).setdefault(int(r["context"]), []).append(float(r["official"]))
@@ -38,7 +38,7 @@ def run() -> dict:
     # --- Section G (per-layer plans: E1 llama.cpp, E2 equal-volume English vs own, E3 mix vs English) ---
     rng = np.random.default_rng(0)
     e1 = {}
-    for rel in store.list_files("fix/engine/kl"):
+    for rel in store.list_files("plans/engine_kl"):
         if not rel.endswith("_ntrex.csv"):
             continue
         model_name = rel.rsplit("/", 1)[1][:-10]
@@ -57,7 +57,7 @@ def run() -> dict:
     res["G_E1"] = e1
 
     sl = ("ukr", "pol", "ces", "bul")
-    all_fix = store.list_files("fix/data")
+    all_fix = store.list_files("plans/sim_data")
     w_first = {}
     w_mix = {}
     for rel in all_fix:

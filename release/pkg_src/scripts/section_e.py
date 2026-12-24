@@ -6,7 +6,7 @@ import metrics_core as core
 
 
 def _load_9b_rows(model_dir: str):
-    return store.read_csv_rows(f"big/data_9b/{model_dir}/windows.csv")
+    return store.read_csv_rows(f"cache/siblings_9b/{model_dir}/windows.csv")
 
 
 def _load_9b_map(rows, corpus):
@@ -19,7 +19,7 @@ def _load_9b_map(rows, corpus):
 
 def _load_9b_nll(model_dir: str):
     out = {}
-    for r in store.read_csv_rows(f"big/data_9b/{model_dir}/tokens_summary.csv"):
+    for r in store.read_csv_rows(f"cache/siblings_9b/{model_dir}/tokens_summary.csv"):
         if r["corpus"] == "ntrex":
             out[r["lang"]] = float(r["nll_fp"])
     return out
@@ -27,7 +27,7 @@ def _load_9b_nll(model_dir: str):
 
 def _read_wq_siblings(model_name: str):
     a = {}
-    for rel in store.list_files("bits_support/wq_siblings"):
+    for rel in store.list_files("weights/siblings_sim"):
         if f"/{model_name}." not in rel or "/ntrexwq_" not in rel:
             continue
         lang = rel.rsplit("_", 1)[1][:-4]
@@ -63,11 +63,11 @@ def _d2(models, corpus, p2_noise=None):
                 p_map[m, corpus, l] = p_val
                 b_map[m, corpus, l] = b_val
     also = {}
-    for r in store.read_csv_rows("bits_support/pairs.csv"):
+    for r in store.read_csv_rows("meta/pairs.csv"):
         also[r["adapted"]] = set(r["other_languages_also_taught"].split())
     taught = lambda repo: {"CS", "BG", "UK"} if "pllum" in repo.lower() else set()
     rows = {}
-    for r in store.read_csv_rows("bits_support/ADAPT_PAIRS.csv"):
+    for r in store.read_csv_rows("meta/ADAPT_PAIRS.csv"):
         b = next((x for x in (core.norm(r["base_repo"]), core.norm(r["base_open_mirror"] or "-")) if x in models), None)
         q = core.norm(r["adapted_repo"])
         l = r["lang"]

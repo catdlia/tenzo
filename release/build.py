@@ -64,6 +64,7 @@ def sanitize_json_obj(obj, drop_keys=()):
 STRIP_CSV_KEEP_COLS = {
     "ADAPT_PAIRS.csv": ("lang", "tier", "base_repo", "base_open_mirror", "adapted_repo", "adapted_revision", "license_adapted", "params_b"),
     "LANG_SUPPORT.csv": ("model", "hf_repo", "card_revision", "family", "list_type", "DE", "CS", "PL", "BG", "UK", "TR", "EL", "usable_D1"),
+    "pairs.csv": ("base", "adapted", "lang", "other_languages_also_taught"),
 }
 
 
@@ -197,22 +198,22 @@ def main() -> int:
     # 2. Export only required per-window numeric sums and sanitized metadata
     data_dir = a.out / "data"
     specs = [
-        (refs["bits"], "results/2026-12-22_support/data", "bits_support/data", keep_support_data),
-        (refs["bits"], "results/2026-12-22_bits/data", "bits_main/data", keep_support_data),
-        (refs["bits"], "results/2026-12-22_support/gguf", "bits_support/gguf", keep_gguf),
-        (refs["bits"], "results/2026-12-22_support/wq_siblings", "bits_support/wq_siblings", keep_wq_siblings),
-        (refs["bits"], "results/2026-12-22_support/ids_meta.json", "bits_support", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/p2_extra.csv", "bits_support", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/pairs.csv", "bits_support", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/ADAPT_PAIRS.csv", "bits_support", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/LANG_SUPPORT.csv", "bits_support", lambda r: True),
-        (refs["big"], "results/2026-12-23_big/data", "big/data", keep_support_data),
-        (refs["big"], "results/2026-12-23_big/data_9b", "big/data_9b", keep_support_data),
-        (refs["colab"], "results/2026-12-22_bits_colab/bits", "colab/bits", keep_colab_bits),
-        (refs["colab"], "results/2026-12-22_req/core_3", "colab/core_3", keep_core_3),
-        (refs["long"], "results/2026-12-22_long/data/cure_qwen3-4b/scores.csv", "long", lambda r: True),
-        (refs["fix"], "results/2026-12-22_fix/engine/kl", "fix/engine/kl", keep_fix_engine_kl),
-        (refs["fix"], "results/2026-12-22_fix/data", "fix/data", keep_fix_data),
+        (refs["bits"], "results/2026-12-22_support/data", "cache/support", keep_support_data),
+        (refs["bits"], "results/2026-12-22_bits/data", "cache/b1", keep_support_data),
+        (refs["bits"], "results/2026-12-22_support/gguf", "weights/gguf", keep_gguf),
+        (refs["bits"], "results/2026-12-22_support/wq_siblings", "weights/siblings_sim", keep_wq_siblings),
+        (refs["bits"], "results/2026-12-22_support/ids_meta.json", "meta", lambda r: True),
+        (refs["bits"], "results/2026-12-22_support/p2_extra.csv", "meta", lambda r: True),
+        (refs["bits"], "results/2026-12-22_support/pairs.csv", "meta", lambda r: True),
+        (refs["bits"], "results/2026-12-22_support/ADAPT_PAIRS.csv", "meta", lambda r: True),
+        (refs["bits"], "results/2026-12-22_support/LANG_SUPPORT.csv", "meta", lambda r: True),
+        (refs["big"], "results/2026-12-23_big/data", "cache/large_models", keep_support_data),
+        (refs["big"], "results/2026-12-23_big/data_9b", "cache/siblings_9b", keep_support_data),
+        (refs["colab"], "results/2026-12-22_bits_colab/bits", "cache/pool_extra", keep_colab_bits),
+        (refs["colab"], "results/2026-12-22_req/core_3", "weights/pool_sim", keep_core_3),
+        (refs["long"], "results/2026-12-22_long/data/cure_qwen3-4b/scores.csv", "needle", lambda r: True),
+        (refs["fix"], "results/2026-12-22_fix/engine/kl", "plans/engine_kl", keep_fix_engine_kl),
+        (refs["fix"], "results/2026-12-22_fix/data", "plans/sim_data", keep_fix_data),
     ]
     total_files = 0
     for ref, gpath, dst_pref, fn in specs:
@@ -220,12 +221,11 @@ def main() -> int:
         total_files += n
     print(f"Exported {total_files} data files into {data_dir}")
 
-    # 3. Record anonymous data manifest (no branch names, no user info, no git URLs)
+    # 3. Record anonymous data manifest (no commit hashes, no branch names, no user info, no git URLs)
     manifest = {
         "schema_version": 1,
         "windows_csv_gzip": compress_csv,
         "data_files": total_files,
-        "source_snapshots": {k: v[:12] for k, v in refs.items()},
     }
     (a.out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

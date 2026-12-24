@@ -8,7 +8,7 @@ K = list(LANGS)
 GRID_FLORES = (3, 4, 5, 6, 8, 11, 16, 23, 32, 64, 256)
 GRID_NTREX = (8, 11, 16, 23, 32)
 ONE = np.ones((1, 32))
-SUPPORT_DIRS = ("bits_support/data", "bits_main/data")
+SUPPORT_DIRS = ("cache/support", "cache/b1")
 
 
 def norm(repo: str) -> str:
@@ -36,9 +36,9 @@ def crossing(x, y, target):
     return b, ext
 
 
-def iter_colab_rows():
-    """Yield (repo, family, corpus, lang, rows) from bundled colab/bits CSVs."""
-    for rel in store.list_files("colab/bits"):
+def iter_pool_extra_rows():
+    """Yield (repo, family, corpus, lang, rows) from bundled cache/pool_extra CSVs."""
+    for rel in store.list_files("cache/pool_extra"):
         d, fn = rel.rsplit("/", 1)
         if not fn.endswith(".csv") or fn.count("_") != 1 or ".rot" in d:
             continue
@@ -47,9 +47,9 @@ def iter_colab_rows():
 
 
 def load_support_models():
-    """Load cache simulator window sums (variant a, rotation 0) across colab + bits."""
+    """Load cache simulator window sums (variant a, rotation 0) across support pools."""
     out = {}
-    for repo, fam, c, l, rows in iter_colab_rows():
+    for repo, fam, c, l, rows in iter_pool_extra_rows():
         t_map = {}
         for r in rows:
             if r["scheme"].startswith("u"):
@@ -85,7 +85,7 @@ def load_support_models():
 def load_nll():
     """Return {(model_norm, corpus, lang): array([sum_nll_fp, sum_n])}."""
     out = {}
-    for repo, _, c, l, rows in iter_colab_rows():
+    for repo, _, c, l, rows in iter_pool_extra_rows():
         v = [(-float(r["lp_fp_sum"]), float(r["n"])) for r in rows if r["scheme"] == "fp"]
         if len(v) == 32:
             out[norm(repo), c, l] = np.sum(v, 0)
@@ -110,7 +110,7 @@ def load_nll():
 def load_p2_noise():
     """Return {(model_norm, corpus, lang): p2_mean}."""
     out = {}
-    for repo, _, c, l, rows in iter_colab_rows():
+    for repo, _, c, l, rows in iter_pool_extra_rows():
         v = [(float(r["p2_sum"]), float(r["n"])) for r in rows if r["scheme"] == "fp"]
         if len(v) == 32:
             q = np.sum(v, 0)
@@ -123,8 +123,8 @@ def load_p2_noise():
             for r in store.read_csv_rows(f"{d}/tokens_summary.csv"):
                 if r["scheme"] == "u16" and r.get("p2_mean"):
                     out.setdefault((m, r["corpus"], r["lang"]), float(r["p2_mean"]))
-    if store.exists("bits_support/p2_extra.csv"):
-        for r in store.read_csv_rows("bits_support/p2_extra.csv"):
+    if store.exists("meta/p2_extra.csv"):
+        for r in store.read_csv_rows("meta/p2_extra.csv"):
             out.setdefault((r["model"], r["corpus"], r["lang"]), float(r["p2_mean"]))
     return out
 
@@ -190,12 +190,12 @@ def d6_fit(d_mat, x_mat, t_mat, fam, nb=2000):
 
 
 def ntrex_chars():
-    return {l: float(np.sum(v)) for l, v in store.read_json("bits_support/ids_meta.json")["chars"]["ntrex"].items()}
+    return {l: float(np.sum(v)) for l, v in store.read_json("meta/ids_meta.json")["chars"]["ntrex"].items()}
 
 
 def pool_a_cells(models, nll):
     chars = ntrex_chars()
-    adapted = {norm(r["adapted_repo"]) for r in store.read_csv_rows("bits_support/ADAPT_PAIRS.csv")}
+    adapted = {norm(r["adapted_repo"]) for r in store.read_csv_rows("meta/ADAPT_PAIRS.csv")}
     out = []
     for m in models:
         if m in adapted or models[m]["family"] == "Qwen2.5":

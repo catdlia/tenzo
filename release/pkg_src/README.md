@@ -25,19 +25,25 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
 
 - `reproduce.py` — single entry point verifying all bundled numbers and generating Figure 1.
 - `expected_numbers.json` — reference values and comparison tolerances for every row of the paper's numbers table.
-- `MANIFEST.json` — anonymous summary of bundled data snapshot hashes and file counts.
+- `MANIFEST.json` — anonymous summary of bundled file counts and compression metadata.
 - `QUANTIZER.md` — one-page specification of the cache and weight quantizer used in the simulator, with numeric check values.
 - `DATA_AND_MODEL_LICENSES.md` — upstream licenses for all evaluation corpora and pretrained models.
 - `LICENSE` — Apache-2.0 license covering the code in this package.
 - `requirements.txt` — minimal Python dependencies (`numpy`, `scipy`, `matplotlib`).
 - `scripts/` — self-contained analysis and plotting modules (`local_store.py`, `metrics_core.py`, `section_ab.py`, `section_cd.py`, `section_e.py`, `section_fg.py`, `plot_fig_surcharge.py`).
 - `data/` — per-window numeric sums (`windows.csv.gz` uses deterministic gzip with empty filename and zero timestamp) and sanitized metadata JSONs.
-  - `data/bits_support/` — 19-model Pool A support study sums, real `llama.cpp` weight-format sums (`gguf/`, including the failed fp16 Granite run and passed fp32 rerun), simulated weight sibling sums (`wq_siblings/`), character counts (`ids_meta.json`), `p2_extra.csv`, `pairs.csv`, `ADAPT_PAIRS.csv`, `LANG_SUPPORT.csv`.
-  - `data/bits_main/` — Rule B1 pool sums (12 healthy models plus rotation replicates).
-  - `data/colab/` — supplementary model sums and simulated weight grid sums (`core_3/`).
-  - `data/big/` — 10–14B models, Gemma-3-27B exception, and 9B sibling trio across three rotations.
-  - `data/long/` — per-answer official accuracy table for the needle retrieval check (`scores.csv`).
-  - `data/fix/` — per-window KL sums for per-layer KV-cache plans (both simulator and `llama.cpp`).
+  - `data/cache/support/` — Pool A support study cache sums.
+  - `data/cache/b1/` — Rule B1 pool sums (12 healthy models plus rotation replicates).
+  - `data/cache/pool_extra/` — supplementary Pool A cache sums.
+  - `data/cache/large_models/` — 10–14B models and the 27B exception.
+  - `data/cache/siblings_9b/` — 9B sibling pair and base across three rotations.
+  - `data/weights/gguf/` — real `llama.cpp` weight-format sums (including the failed fp16 Granite run and passed fp32 rerun).
+  - `data/weights/siblings_sim/` — simulated weight sibling sums.
+  - `data/weights/pool_sim/` — simulated weight grid sums for the 6-model validation pool.
+  - `data/meta/` — character counts (`ids_meta.json`), `p2_extra.csv`, `pairs.csv`, `ADAPT_PAIRS.csv`, `LANG_SUPPORT.csv`.
+  - `data/needle/` — per-answer official accuracy table for the needle retrieval check (`scores.csv`).
+  - `data/plans/engine_kl/` — per-window KL sums for per-layer KV-cache plans measured in `llama.cpp`.
+  - `data/plans/sim_data/` — per-window KL sums for per-layer KV-cache plans measured in the simulator.
 
 ## What Is Not Bundled
 
