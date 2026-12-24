@@ -144,12 +144,12 @@ def translit_variants(token: str) -> set[str]:
 
 
 class ScanContext:
-    def __init__(self, repo: pathlib.Path | None = None):
+    def __init__(self, repo: pathlib.Path | None = None, extra_hostnames: tuple[str, ...] = ()):
         self.repo = repo
         self.commit_prefixes: dict[str, list[str]] = collections.defaultdict(list)
         self.dynamic_patterns: list[tuple[str, re.Pattern, bool, tuple[str, ...]]] = []
         self._load_repo_metadata(repo)
-        self._load_hostnames()
+        self._load_hostnames(extra_hostnames)
         self.all_patterns = list(TEXT_PATTERNS) + list(self.dynamic_patterns)
         self.ipv4_gate = re.compile(r"\.\d{1,3}\.")
 
@@ -212,8 +212,8 @@ class ScanContext:
             stem = w[:-1] if len(w) >= 6 else w
             self.dynamic_patterns.append(("personal_identity_cyr", re.compile(rf"\b{re.escape(stem)}\w*"), True, (stem,)))
 
-    def _load_hostnames(self):
-        hosts = set()
+    def _load_hostnames(self, extra_hostnames: tuple[str, ...] = ()):
+        hosts = {h.strip().lower() for h in extra_hostnames if len(h.strip()) >= 3}
         try:
             hn = socket.gethostname().strip()
             if len(hn) >= 3:
@@ -457,7 +457,8 @@ def _make_png_with_text(text: bytes) -> bytes:
 
 
 def run_selftest(repo: pathlib.Path) -> int:
-    ctx = ScanContext(repo)
+    synth_host = "synth-build-host"
+    ctx = ScanContext(repo, extra_hostnames=(synth_host,))
     assert ctx.commit_prefixes, f"No git commits loaded from {repo}"
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     raw_log = subprocess.run(["git", "-C", str(repo), "log", "--all", "--format=%an\t%ae"], capture_output=True, text=True, check=True).stdout.splitlines()
@@ -468,7 +469,6 @@ def run_selftest(repo: pathlib.Path) -> int:
     )
     lat_email = next(ln.split("\t")[1].strip() for ln in raw_log if "@" in ln and "noreply" not in ln.lower())
     cyr_word = next(iter(sorted(translit_variants(lat_word))), "")
-    host_tok = pathlib.Path("/etc/hostname").read_text(encoding="utf-8").strip() if pathlib.Path("/etc/hostname").is_file() else socket.gethostname().strip()
 
     failures = []
     cases = []
@@ -549,13 +549,12 @@ def run_selftest(repo: pathlib.Path) -> int:
                 (d / "a.txt").write_text(t, encoding="utf-8")
                 return check_dir(d, DEFAULT_MAX_BYTES, ctx)[2]
             expect_caught(nm, "machine_name", _run_m)
-        if host_tok and host_tok.lower() not in ("localhost", "localdomain", "debian", "ubuntu"):
-            def _run_hn():
-                d = root / "c_host"
-                d.mkdir()
-                (d / "a.txt").write_text(f"host={host_tok}\n", encoding="utf-8")
-                return check_dir(d, DEFAULT_MAX_BYTES, ctx)[2]
-            expect_caught("local_hostname", "local_hostname", _run_hn)
+        def _run_hn():
+            d = root / "c_host"
+            d.mkdir()
+            (d / "a.txt").write_text(f"host={synth_host}\n", encoding="utf-8")
+            return check_dir(d, DEFAULT_MAX_BYTES, ctx)[2]
+        expect_caught("local_hostname", "local_hostname", _run_hn)
 
         # 7. Internal branch and dir names
         def _run_br():
@@ -655,6 +654,7 @@ def main():
     ap.add_argument("package_dir", type=pathlib.Path, nargs="?")
     ap.add_argument("--archive", type=pathlib.Path)
     ap.add_argument("--repo", type=pathlib.Path, default=DEFAULT_REPO)
+    ap.add_argument("--extra-hostname", action="append", default=[], help="Additional hostname(s) to reject (repeatable)")
     ap.add_argument("--max-mb", type=float, default=50.0)
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -666,7 +666,7 @@ def main():
     if not a.package_dir.is_dir():
         print(f"ERROR: directory does not exist: {a.package_dir}", file=sys.stderr)
         return 2
-    ctx = ScanContext(a.repo)
+    ctx = ScanContext(a.repo, extra_hostnames=tuple(a.extra_hostname))
     n_files, n_bytes, v_dir = check_dir(a.package_dir, max_bytes, ctx)
     violations = list(v_dir)
     print(f"DIR_FILES_SCANNED: {n_files}")
