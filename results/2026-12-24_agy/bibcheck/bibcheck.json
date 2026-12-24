@@ -1,0 +1,389 @@
+{
+  "paper_commit": "e4727c0c74291115bbf2e34216ca98942a7b3624",
+  "date": "2026-12-24",
+  "total_keys": 29,
+  "accepted_preprints_found": 0,
+  "records": [
+    {
+      "key": "iakovenko-dupont-2025-comparing",
+      "type": "inproceedings",
+      "url": "https://doi.org/10.14428/esann/2025.es2025-190",
+      "status": "збігається (застереження щодо тексту)",
+      "details": "Метадані збігаються з CrossRef (`10.14428/esann/2025.es2025-190`, 2025, с. 663–668; у CrossRef одруківка «proceesdings»). Сторінка ORBi UMONS підтверджує FLORES+, 9 мов включно з українською, LLaMA 2/3.1/3.2; формулу «perplexity per English token count» у L70 із самих метаданих/анотації не видно (повний PDF у цьому прогоні не розбирали).",
+      "contexts": [
+        {
+          "line": 55,
+          "text": "\\item what is known: weights lose more in other languages than in English, also on the same text \\citep{iakovenko-dupont-2025-comparing}"
+        },
+        {
+          "line": 70,
+          "text": "\\item weights by language on the same text, Ukrainian included, perplexity per English token count \\citep{iakovenko-dupont-2025-comparing}: our weights column repeats the direction"
+        }
+      ]
+    },
+    {
+      "key": "anonymous-2026-equal-tokens",
+      "type": "misc",
+      "url": "https://openreview.net/forum?id=57mHZnnuEe",
+      "status": "не перевірено",
+      "details": "OpenReview віддав антибот-сторінку `Verifying your browser | OpenReview` (не обходили). Запис і твердження L68 залишено **не перевірено**.",
+      "contexts": [
+        {
+          "line": 68,
+          "text": "\\item closest: eviction under a fixed token budget \\citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept"
+        }
+      ]
+    },
+    {
+      "key": "song-yoo-2026-pnmix",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2026.emnlp-main.1265/",
+      "status": "збігається (уточнити)",
+      "details": "Метадані збігаються з ACL Anthology (`2026.emnlp-main.1265`, с. 28819–28841), CrossRef і arXiv (`2610.19605`, EMNLP 2026). У L69 («quantized cache by language, but in accuracy») твердження правильне для **Appendix J** (MGSM, `Llama-3.1-8B-Instruct`, точність), але в основній частині статті — лише міркування/код/AIME (доречно уточнити).",
+      "contexts": [
+        {
+          "line": 69,
+          "text": "\\item quantized cache by language, but in accuracy \\citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or together with the weights \\citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible"
+        }
+      ]
+    },
+    {
+      "key": "svamseekar-2026-whopays",
+      "type": "misc",
+      "url": "https://github.com/SVamseekar/whopays",
+      "status": "збігається (уточнити)",
+      "details": "GitHub README і `docs/preprint/AUDIT_DRAFT.md` (статус 2026-12-24) відкрито. L69 («in accuracy») підтверджується: Belebele, Qwen2.5 1.5B/3B, 11 мов; перевіряє і витіснення (256 токенів), і KIVI-подібний 4-бітний кеш (останні 128 токенів у FP16, тому лише 2 % англійських vs 72 % бенгальських / 80 % телугу). Це не рецензована публікація, робочий чернетка в репозиторії.",
+      "contexts": [
+        {
+          "line": 69,
+          "text": "\\item quantized cache by language, but in accuracy \\citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or together with the weights \\citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible"
+        }
+      ]
+    },
+    {
+      "key": "cislabs-2026-mlquantbench",
+      "type": "misc",
+      "url": "https://github.com/Cis-Labs-Hub/ml-quantbench",
+      "status": "НЕ збігається (текст)",
+      "details": "GitHub README відкрито (HTTP 200). Метадані (`Cis Labs`, 2026, GitHub) збігаються, але твердження **L69 («or together with the weights»)** застаріло / неповне: README тепер окремо виділяє ефект **FP8 KV-кешу проти BF16 KV-кешу** на 3 чекпоїнтах (множить non-English KL у `1.019–1.089×`; DiD проти англійської `0.93 [0.81, 1.06]`, `1.11 [0.92, 1.34]`, `0.99 [0.90, 1.08]`).",
+      "contexts": [
+        {
+          "line": 69,
+          "text": "\\item quantized cache by language, but in accuracy \\citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or together with the weights \\citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible"
+        }
+      ]
+    },
+    {
+      "key": "marchisio-etal-2024-quantization",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2024.findings-emnlp.935/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2024.findings-emnlp.935`, с. 15928–15947), CrossRef і arXiv (`2407.03211v2`, Findings of EMNLP 2024) повністю збігаються. L71 («accuracy») підтверджено.",
+      "contexts": [
+        {
+          "line": 71,
+          "text": "\\item weights by language: accuracy \\citep{marchisio-etal-2024-quantization}, translation \\citep{marie-fujita-2025-uneven}, perplexity \\citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are"
+        }
+      ]
+    },
+    {
+      "key": "marie-fujita-2025-uneven",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2508.20893",
+      "status": "збігається",
+      "details": "arXiv `2508.20893v1` (2025-08-28): назва, автори (Benjamin Marie, Atsushi Fujita), рік збігаються. OpenAlex та веб-пошук підтверджують, що станом на 2026-12-24 це препринт (прийняття не знайдено). L71 («translation») підтверджено (55 мов, MT).",
+      "contexts": [
+        {
+          "line": 71,
+          "text": "\\item weights by language: accuracy \\citep{marchisio-etal-2024-quantization}, translation \\citep{marie-fujita-2025-uneven}, perplexity \\citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are"
+        }
+      ]
+    },
+    {
+      "key": "thomas-2026-lcd",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2608.11786",
+      "status": "збігається",
+      "details": "arXiv `2608.11786v1` (2026-08-12): назва, автор (Nirmal Thomas), рік збігаються. Прийняття на конференцію/журнал не знайдено (препринт). L71 («perplexity») підтверджено.",
+      "contexts": [
+        {
+          "line": 71,
+          "text": "\\item weights by language: accuracy \\citep{marchisio-etal-2024-quantization}, translation \\citep{marie-fujita-2025-uneven}, perplexity \\citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are"
+        }
+      ]
+    },
+    {
+      "key": "kholodniak-2026-survive",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2612.23549",
+      "status": "збігається",
+      "details": "arXiv `2612.23549v1` (2026-12-15): назва, автор (Oleksandr Kholodniak), рік збігаються. Прийняття не знайдено (свіжий препринт грудня 2026). L72 («weights, paired questions», GGUF, українська та англійська, 1800 Global-MMLU) підтверджено.",
+      "contexts": [
+        {
+          "line": 72,
+          "text": "\\item closest for Ukrainian and \\qkm{}: weights, paired questions \\citep{kholodniak-2026-survive}"
+        }
+      ]
+    },
+    {
+      "key": "chimoto-etal-2026-calibrating",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2026.eacl-long.223/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2026.eacl-long.223`, с. 4822–4838) і CrossRef повністю збігаються (включно з `LLMs` у множині; на arXiv `2601.18306v1` пропущено `s`). L73 («calibration language: weights») підтверджено (GPTQ/AWQ, 10 мов).",
+      "contexts": [
+        {
+          "line": 73,
+          "text": "\\item calibration language: weights \\citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}"
+        }
+      ]
+    },
+    {
+      "key": "waskito-etal-2026-multilinguality",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2026.findings-aacl.9/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2026.findings-aacl.9`, с. 155–180) і CrossRef повністю збігаються. L73 («calibration language: weights») підтверджено (GPTQ, 5 мовних родин).",
+      "contexts": [
+        {
+          "line": 73,
+          "text": "\\item calibration language: weights \\citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}"
+        }
+      ]
+    },
+    {
+      "key": "li-etal-2025-kvtuner",
+      "type": "inproceedings",
+      "url": "https://proceedings.mlr.press/v267/li25dd.html",
+      "status": "збігається",
+      "details": "PMLR `v267/li25dd.html` (ICML 2025, с. 36451–36485) повністю збігається, включно з порядком авторів `Yao, Yiwu and Liu, Wulong` (на arXiv `2502.04420v5` ці двоє переставлені). L74 («bits of the cache by layer, no comparison of languages») підтверджено.",
+      "contexts": [
+        {
+          "line": 74,
+          "text": "\\item bits of the cache by layer, no comparison of languages \\citep{li-etal-2025-kvtuner}"
+        }
+      ]
+    },
+    {
+      "key": "chen-etal-2026-kvcore",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2602.05929",
+      "status": "збігається (уточнити)",
+      "details": "arXiv `2602.05929v2` (2026-02-05): назва, усі 9 авторів, рік збігаються. OpenAlex показує лише препринт (знайдений KDD-запис `C 2 KV` — інша робота). У тексті архіву: 5 англійських наборів і 15 мов VisR-Bench (в анотації пише «sixteen languages», у підписі рисунка — «five English datasets and fifteen languages»); L75 («low-rank truncation... English hardest; perplexity») узгоджується з темою, але конкретне формулювання «English hardest» в HTML не зустрілось дослівно.",
+      "contexts": [
+        {
+          "line": 75,
+          "text": "\\item opposite sign: low-rank truncation of the cache, English hardest \\citep{chen-etal-2026-kvcore}; perplexity in one model, English from other data sets"
+        }
+      ]
+    },
+    {
+      "key": "mekala-etal-2025-long-context-quantization",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2025.emnlp-main.479/",
+      "status": "збігається (дрібна розбіжність CrossRef)",
+      "details": "ACL Anthology (`2025.emnlp-main.479`, с. 9422–9470) повністю збігається з `references.bib` (у CrossRef сторінки вказані як `9433–9481`, розбіжність на 11 с.). L76 («which resource group loses more changes with the weight format») узгоджується з HTML (розділ про high-/low-resource мови, 5 форматів FP8/GPTQ/AWQ/NF4).",
+      "contexts": [
+        {
+          "line": 76,
+          "text": "\\item which resource group loses more changes with the weight format \\citep{mekala-etal-2025-long-context-quantization}"
+        }
+      ]
+    },
+    {
+      "key": "john-etal-2026-bavarian",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2610.18343",
+      "status": "збігається",
+      "details": "arXiv `2610.18343v2` (2026-10-13): назва, 4 автори, рік збігаються. Прийняття не знайдено (препринт). L77 (адаптована модель `GENBA-10B` проти батьківської, ваги, абсолютні зміни у п. п.) підтверджено.",
+      "contexts": [
+        {
+          "line": 77,
+          "text": "\\item one adapted model against its parent, weights: no protection in \\emph{absolute} accuracy \\citep{john-etal-2026-bavarian}; here the claim is about relative cost, and a part of our effect is also a loss in the other languages; put this work first in its paragraph"
+        }
+      ]
+    },
+    {
+      "key": "petrov-etal-2023-tokenizers",
+      "type": "inproceedings",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2023/file/74bb24dca8334adce292883b4b651eda-Paper-Conference.pdf",
+      "status": "збігається",
+      "details": "CrossRef (`10.52202/075280-1608`, NeurIPS 2023, vol. 36, с. 36963–36990) і arXiv `2305.15425v2` збігаються (arXiv має середній ініціал `Philip H. S. Torr`, CrossRef — `Philip Torr`). L86 (tokenization parity) підтверджено.",
+      "contexts": [
+        {
+          "line": 86,
+          "text": "\\item split: token part $=\\frac{1}{2}\\log_2$ of the token ratio to English (parity, \\citealp{petrov-etal-2023-tokenizers}); the rest is what remains; accounting, not a cause"
+        }
+      ]
+    },
+    {
+      "key": "barrault-etal-2019-findings",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/W19-5301/",
+      "status": "збігається",
+      "details": "ACL Anthology (`W19-5301`, с. 1–61) і CrossRef повністю збігаються (15 авторів). L89 (WMT19 — джерело NTREX) підтверджено.",
+      "contexts": [
+        {
+          "line": 89,
+          "text": "\\item data: 32 parallel windows of NTREX-128 \\citep{barrault-etal-2019-findings,federmann-etal-2022-ntrex}; WMT24++ \\citep{deutsch-etal-2025-wmt24pp} as the second corpus for the siblings; German, Czech, Polish, Bulgarian, Ukrainian, Turkish, Greek against English"
+        }
+      ]
+    },
+    {
+      "key": "federmann-etal-2022-ntrex",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2022.sumeval-1.4/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2022.sumeval-1.4`, с. 21–24) і CrossRef повністю збігаються (3 автори). L89 (NTREX-128) підтверджено.",
+      "contexts": [
+        {
+          "line": 89,
+          "text": "\\item data: 32 parallel windows of NTREX-128 \\citep{barrault-etal-2019-findings,federmann-etal-2022-ntrex}; WMT24++ \\citep{deutsch-etal-2025-wmt24pp} as the second corpus for the siblings; German, Czech, Polish, Bulgarian, Ukrainian, Turkish, Greek against English"
+        }
+      ]
+    },
+    {
+      "key": "deutsch-etal-2025-wmt24pp",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2025.findings-acl.634/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2025.findings-acl.634`, с. 12257–12284) і CrossRef повністю збігаються (17 авторів). L89 (WMT24++) підтверджено.",
+      "contexts": [
+        {
+          "line": 89,
+          "text": "\\item data: 32 parallel windows of NTREX-128 \\citep{barrault-etal-2019-findings,federmann-etal-2022-ntrex}; WMT24++ \\citep{deutsch-etal-2025-wmt24pp} as the second corpus for the siblings; German, Czech, Polish, Bulgarian, Ukrainian, Turkish, Greek against English"
+        }
+      ]
+    },
+    {
+      "key": "alexandrov-etal-2025-mamaylm",
+      "type": "misc",
+      "url": "https://huggingface.co/blog/INSAIT-Institute/mamaylm",
+      "status": "НЕ збігається (версія моделі)",
+      "details": "Блог `huggingface.co/blog/INSAIT-Institute/mamaylm` (23.04.2025, автори Anton Alexandrov, Hanna Yukhymenko, Martin Vechev; сторінка через urllib має JS-обгортку, перевірено веб-пошуком) описує **MamayLM v0.1 на Gemma-2-9B**. У L120 це джерело цитується і для **Gemma-3-4B** (`MamayLM and BgGPT on Gemma-3-4B and Gemma-2-9B`), але MamayLM v1.0 на Gemma-3 (4B/12B) анонсовано **окремим постом у вересні 2025**.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "alexandrov-etal-2024-bggpt",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2412.10893",
+      "status": "збігається",
+      "details": "arXiv `2412.10893v1` (2024-12-14): назва, усі 6 авторів, рік збігаються. Прийняття не знайдено (препринт; зауваження: веб-пошук помилково згадав «2014» у тексті, тоді як arXiv API `published=2024-12-14`). L120 (BgGPT-Gemma-2-9B) підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "gemma-team-2025-gemma3",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2503.19786",
+      "status": "збігається",
+      "details": "arXiv `2503.19786v1` (2025-03-25): назва, перші автори (`Gemma Team`, Kamath, Ferret, Pathak, Vieillard, Merhej, 216 авторів), рік збігаються. Прийняття не знайдено (техзвіт на arXiv). L120 підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "gemma-team-2024-gemma2",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2408.00118",
+      "status": "збігається",
+      "details": "arXiv `2408.00118v3` (2024-07-31): назва, перші автори (`Gemma Team`, Riviere, Pathak, Sessa, Hardin..., 198 авторів), рік збігаються. Прийняття не знайдено (техзвіт на arXiv). L120 підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "ociepa-etal-2025-bielik7b",
+      "type": "article",
+      "url": "https://arxiv.org/abs/2410.18565",
+      "status": "збігається",
+      "details": "arXiv `2410.18565v2` (`jref='Computer Science 26(4) (2025) 131-161'`) і CrossRef (`10.7494/csci.2025.26.4.7689`, vol. 26, no. 4, 2025) збігаються; усі 5 авторів точні. L120 (Bielik 7B) підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "pluster-2023-leolm",
+      "type": "misc",
+      "url": "https://laion.ai/blog/leo-lm/",
+      "status": "збігається",
+      "details": "Блог `https://laion.ai/blog/leo-lm/` відкрито напряму (HTTP 200): «LeoLM: Igniting German-Language LLM Research», автор `Björn Plüster`, дата `28 Sep, 2023`. L120 підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "jiang-etal-2023-mistral",
+      "type": "misc",
+      "url": "https://arxiv.org/abs/2310.06825",
+      "status": "збігається",
+      "details": "arXiv `2310.06825v1` (2023-10-10): назва, перші автори (18 авторів), рік збігаються. OpenAlex показує лише препринт (arXiv/OSF). L120 (Mistral 7B) підтверджено.",
+      "contexts": [
+        {
+          "line": 120,
+          "text": "\\item models: MamayLM and BgGPT \\citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \\citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \\citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \\citep{jiang-etal-2023-mistral}"
+        }
+      ]
+    },
+    {
+      "key": "bojar-etal-2018-findings",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/W18-6401/",
+      "status": "збігається",
+      "details": "ACL Anthology (`W18-6401`, с. 272–303) і CrossRef повністю збігаються (7 авторів). L178 (WMT18) підтверджено.",
+      "contexts": [
+        {
+          "line": 178,
+          "text": "\\item English is the only original in these corpora; checked on texts written in Czech, German, Turkish, Polish and Ukrainian and translated into English \\citep{bojar-etal-2018-findings,barrault-etal-2020-findings,kocmi-etal-2023-findings}, rule written before the data, six models up to 4B: the surcharge does not disappear, $+0.60$ $[0.45, 0.72]$ on the same text and $+0.32$ $[0.24, 0.41]$ per token, against $+0.66$ and $+0.29$ on NTREX for the same models and languages; shown is ``more than half remains'', not equality; do not compare with the mean of the large pool % A12"
+        }
+      ]
+    },
+    {
+      "key": "barrault-etal-2020-findings",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2020.wmt-1.1/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2020.wmt-1.1`, с. 1–55) і CrossRef повністю збігаються (21 автор). L178 (WMT20) підтверджено.",
+      "contexts": [
+        {
+          "line": 178,
+          "text": "\\item English is the only original in these corpora; checked on texts written in Czech, German, Turkish, Polish and Ukrainian and translated into English \\citep{bojar-etal-2018-findings,barrault-etal-2020-findings,kocmi-etal-2023-findings}, rule written before the data, six models up to 4B: the surcharge does not disappear, $+0.60$ $[0.45, 0.72]$ on the same text and $+0.32$ $[0.24, 0.41]$ per token, against $+0.66$ and $+0.29$ on NTREX for the same models and languages; shown is ``more than half remains'', not equality; do not compare with the mean of the large pool % A12"
+        }
+      ]
+    },
+    {
+      "key": "kocmi-etal-2023-findings",
+      "type": "inproceedings",
+      "url": "https://aclanthology.org/2023.wmt-1.1/",
+      "status": "збігається",
+      "details": "ACL Anthology (`2023.wmt-1.1`, с. 1–42) повністю збігається з усіма **22 авторами** (CrossRef пропускає одного автора, показує 21). L178 (WMT23) підтверджено.",
+      "contexts": [
+        {
+          "line": 178,
+          "text": "\\item English is the only original in these corpora; checked on texts written in Czech, German, Turkish, Polish and Ukrainian and translated into English \\citep{bojar-etal-2018-findings,barrault-etal-2020-findings,kocmi-etal-2023-findings}, rule written before the data, six models up to 4B: the surcharge does not disappear, $+0.60$ $[0.45, 0.72]$ on the same text and $+0.32$ $[0.24, 0.41]$ per token, against $+0.66$ and $+0.29$ on NTREX for the same models and languages; shown is ``more than half remains'', not equality; do not compare with the mean of the large pool % A12"
+        }
+      ]
+    }
+  ]
+}
