@@ -175,6 +175,23 @@
    "eager_mean_kl": 3.996111582115233e-11,
    "npz_sha256": "44aadb38ec9fd9673c8d1cf90fd9a4b60990b8bd7f7ed23767e83befe77d7c8a",
    "peak_gb": 14.75
+  },
+  "wmt24pp_deu": {
+   "seconds": 211.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.987259893063367e-05,
+   "eager_mean_kl": 2.0537386341381685e-11,
+   "npz_sha256": "161be49e3676e5867895a150b210876a5a4c380a1f70100fbac3a57fb8095e6a",
+   "peak_gb": 14.75
   }
  },
  "info": {
