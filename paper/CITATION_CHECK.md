@@ -100,4 +100,6 @@ Read by helper agents from the arXiv or Anthology files, a sample of fragments a
 
 **Publication status.** No venue found for Marie & Fujita, Thomas, KV-CoRE (OpenReview lists a withdrawn ICLR 2026 submission, which is not a venue) and 2610.18343: stay arXiv entries. DBLP refused automated access. No public version of "Equal Tokens, Unequal Losses" and no authors found.
 
+**Fresh works (`fresh_2026-12-24.md`):** PN-Mix moved to its Anthology record (EMNLP 2026, pp. 28819-28841); its Table 6 gives accuracy by language, our notes had called it English only. Added 2612.23549 and two GitHub repositories, not peer reviewed.
+
 **`references.bib`:** Mekala et al. moved to the Anthology record; added UniComp, KV Pareto, John et al. (2610.18343), WMT24++ (2025.findings-acl.634) and an anonymous entry for "Equal Tokens". **Still missing** if the models are cited in the appendix: Falcon3, Granite 3.3, Phi-4-mini (2503.01743), Salamandra (2502.08489), SmolLM3, TinyLlama (2401.02385), Llama-PLLuM (2511.03823), Qra.
