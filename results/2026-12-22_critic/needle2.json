@@ -1,0 +1,287 @@
+{
+ "llama-3.1-8b": {
+  "answers scored": 10000,
+  "differs from the official scorer": 0,
+  "accuracy": {
+   "f16": [
+    90.1,
+    87.2,
+    85.2,
+    70.1
+   ],
+   "q5_0": [
+    91.0,
+    84.6,
+    85.1,
+    66.6
+   ],
+   "plan-k16": [
+    89.9,
+    83.9,
+    85.1,
+    66.1
+   ],
+   "plan-k0": [
+    90.8,
+    81.0,
+    84.1,
+    62.4
+   ],
+   "q4_0": [
+    89.9,
+    83.9,
+    85.8,
+    63.2
+   ]
+  },
+  "answers": {
+   "en_q4_0": {
+    "stop": {
+     "eog": 597,
+     "length": 3
+    },
+    "distinct_token_share": 0.8,
+    "answers_with_digits": 506,
+    "gold_ln_p_per_token": -0.091
+   },
+   "pl_q4_0": {
+    "stop": {
+     "eog": 595,
+     "length": 5
+    },
+    "distinct_token_share": 0.71,
+    "answers_with_digits": 487,
+    "gold_ln_p_per_token": -0.249
+   },
+   "uk_q4_0": {
+    "stop": {
+     "eog": 600
+    },
+    "distinct_token_share": 1.0,
+    "answers_with_digits": 530,
+    "gold_ln_p_per_token": -0.876
+   },
+   "cs_q4_0": {
+    "stop": {
+     "eog": 544,
+     "length": 56
+    },
+    "distinct_token_share": 0.73,
+    "answers_with_digits": 461,
+    "gold_ln_p_per_token": -0.165
+   }
+  },
+  "q5_0 - f16": {
+   "bootstrap": [
+    -1.344,
+    -2.875,
+    0.125
+   ],
+   "t": [
+    -1.34,
+    -2.87,
+    0.18
+   ]
+  },
+  "plan-k16 - f16": {
+   "bootstrap": [
+    -1.938,
+    -4.062,
+    0.281
+   ],
+   "t": [
+    -1.94,
+    -4.19,
+    0.31
+   ]
+  },
+  "plan-k0 - f16": {
+   "bootstrap": [
+    -3.625,
+    -5.719,
+    -1.625
+   ],
+   "t": [
+    -3.62,
+    -5.77,
+    -1.48
+   ]
+  },
+  "q4_0 - f16": {
+   "bootstrap": [
+    -2.5,
+    -4.594,
+    -0.375
+   ],
+   "t": [
+    -2.5,
+    -4.7,
+    -0.3
+   ]
+  },
+  "recipe - q4_0": {
+   "bootstrap": [
+    -1.125,
+    -3.562,
+    1.281
+   ],
+   "t": [
+    -1.12,
+    -3.62,
+    1.37
+   ]
+  },
+  "recipe - control": {
+   "bootstrap": [
+    -1.688,
+    -4.062,
+    0.688
+   ],
+   "t": [
+    -1.69,
+    -4.12,
+    0.74
+   ]
+  },
+  "ln p of the right answer: recipe - q4_0, recipe - control, q4_0 - f16": [
+   [
+    0.023,
+    0.013,
+    0.032
+   ],
+   [
+    0.024,
+    0.015,
+    0.034
+   ],
+   [
+    -0.057,
+    -0.066,
+    -0.048
+   ]
+  ]
+ },
+ "qwen2.5-7b": {
+  "answers scored": 4000,
+  "differs from the official scorer": 0,
+  "accuracy": {
+   "f16": [
+    86.0,
+    87.9,
+    77.0,
+    74.4
+   ],
+   "q4_0": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "answers": {
+   "en_f16": {
+    "stop": {
+     "eog": 600
+    },
+    "distinct_token_share": 0.71,
+    "answers_with_digits": 501,
+    "gold_ln_p_per_token": -0.0
+   },
+   "en_q4_0": {
+    "stop": {
+     "length": 594,
+     "eog": 6
+    },
+    "distinct_token_share": 0.06,
+    "answers_with_digits": 400,
+    "gold_ln_p_per_token": -4.574
+   },
+   "pl_f16": {
+    "stop": {
+     "eog": 577,
+     "length": 23
+    },
+    "distinct_token_share": 0.69,
+    "answers_with_digits": 494,
+    "gold_ln_p_per_token": -0.017
+   },
+   "pl_q4_0": {
+    "stop": {
+     "eog": 117,
+     "length": 483
+    },
+    "distinct_token_share": 0.15,
+    "answers_with_digits": 391,
+    "gold_ln_p_per_token": -5.075
+   },
+   "uk_f16": {
+    "stop": {
+     "eog": 600
+    },
+    "distinct_token_share": 0.54,
+    "answers_with_digits": 453,
+    "gold_ln_p_per_token": -0.065
+   },
+   "uk_q4_0": {
+    "stop": {
+     "length": 575,
+     "eog": 25
+    },
+    "distinct_token_share": 0.07,
+    "answers_with_digits": 226,
+    "gold_ln_p_per_token": -4.122
+   },
+   "cs_f16": {
+    "stop": {
+     "eog": 600
+    },
+    "distinct_token_share": 0.67,
+    "answers_with_digits": 486,
+    "gold_ln_p_per_token": -0.035
+   },
+   "cs_q4_0": {
+    "stop": {
+     "length": 576,
+     "eog": 24
+    },
+    "distinct_token_share": 0.11,
+    "answers_with_digits": 373,
+    "gold_ln_p_per_token": -5.091
+   }
+  },
+  "q4_0 - f16": {
+   "bootstrap": [
+    -81.312,
+    -83.75,
+    -78.78
+   ],
+   "t": [
+    -81.31,
+    -83.87,
+    -78.76
+   ]
+  }
+ },
+ "two models": {
+  "L3": [
+   -41.906,
+   -43.531,
+   -40.219
+  ],
+  "L4_points": [
+   -1.625,
+   -4.896,
+   1.73
+  ],
+  "L4_share": [
+   0.02,
+   -0.005,
+   0.046
+  ],
+  "Llama_only_points": [
+   3.0,
+   -1.167,
+   7.25
+  ]
+ }
+}
