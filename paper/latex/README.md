@@ -11,6 +11,8 @@
 
 - `main.tex`: skeleton of the four-page paper (`../outline_4.md`): real figure 1 and table 1, points instead of prose. The earlier long draft: `git show db1d3620:paper/latex/main.tex`.
 - `generated/tab_text_cost.tex`: table 1, `python3 paper/scripts/build_table_text_cost.py` (`--check` compares). Source: `results/paper/recount_gguf.txt`. The other files in `generated/` belong to the earlier draft.
+- `main_8.tex`: skeleton of the eight-page paper (`../outline_8_train.md`, guide `../WRITE_ME.md`): tables 1 and 2, figures 1 and 2, points instead of prose. Table 1: `scripts/sibling_table.py`, then `paper/scripts/build_table_siblings.py`. Check: `lint_paper.py --file main_8.tex`.
+- `figures/fig_who_pays_*.pdf`: drawn in another branch (commit e08ffe6b); its data checked by `scripts/check_fig_who_pays.py`.
 - `figures/`: `python3 paper/scripts/plot_paper_figures.py` from `paper/data/*.csv`; `main.tex` uses only `fig_surcharge`.
 - `pending.tex`: red marks for the authors.
 - `python3 paper/scripts/lint_paper.py`: undefined macros, labels, citations, braces, table columns, identity strings.

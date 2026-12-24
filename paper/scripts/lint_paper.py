@@ -3,6 +3,7 @@
 
     python3 paper/scripts/lint_paper.py             # exit 1 on an error
     python3 paper/scripts/lint_paper.py --numbers   # also list numerals typed in the prose
+    python3 paper/scripts/lint_paper.py --file main_8.tex   # another document in paper/latex
     python3 paper/scripts/lint_paper.py --expand F  # write the text with all macros expanded to F
 """
 import collections
@@ -22,7 +23,8 @@ def inline(t):
     return re.sub(r"\\input\{([^}]+)\}", lambda m: inline(strip((TEX / (m[1] + ("" if m[1].endswith(".tex") else ".tex"))).read_text())), t)
 
 
-raw = (TEX / "main.tex").read_text()
+MAIN = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv else "main.tex"
+raw = (TEX / MAIN).read_text()
 src = inline(strip(raw))
 macros = {}
 i = 0
@@ -38,6 +40,7 @@ body = src[src.index("\\begin{document}"):]
 KNOWN = set("""begin end maketitle section subsection paragraph label ref citep citet textbf textit emph texttt item centering includegraphics columnwidth caption toprule midrule bottomrule
 cmidrule multicolumn small scriptsize setlength tabcolsep bibliography appendix mathrm sum ell cdot frac overline operatorname max min quad text le in pm rho ddagger dagger checkmark mathbf times rel w
 textcolor title author documentclass usepackage log ln citealp""".split())
+KNOWN |= {"subsection", "mathbf", "rlap"}
 used = collections.Counter(re.findall(r"\\([A-Za-z]+)", body))
 for u in used:
     if u not in macros and u not in KNOWN:
@@ -75,7 +78,7 @@ for t in re.findall(r"\\begin\{tabular\}\{((?:[^{}]|\{[^{}]*\})*)\}(.*?)\\end\{t
             if k != n:
                 err.append(f"table row has {k} of {n} columns: {row[:60]}")
 IDENT = r"catdlia|illia|tenzo|kaggle|untitled|/home/|rpi4|\b[0-9a-f]{40}\b|\b\d{1,3}(?:\.\d{1,3}){3}\b|claude/|agent2/"
-for f in [TEX / "main.tex", TEX / "pending.tex", *sorted((TEX / "generated").glob("*.tex"))]:
+for f in [TEX / MAIN, TEX / "pending.tex", *sorted((TEX / "generated").glob("*.tex"))]:
     for n, line in enumerate(f.read_text().splitlines(), 1):
         if re.search(IDENT, line, re.I):
             err.append(f"identity string in {f.name}:{n}: {line[:90]}")

@@ -1,0 +1,511 @@
+{
+ "source": {
+  "bits": "427bed00",
+  "big": "789c3ec1"
+ },
+ "rows": [
+  {
+   "base": "Gemma-3-4B",
+   "kind": "cache",
+   "corpus": "ntrex",
+   "first": "mamaylm-4b",
+   "second": "bggpt-4b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.2615,
+    0.1741,
+    0.3457
+   ],
+   "effect_second": [
+    0.2292,
+    0.1303,
+    0.3236
+   ],
+   "mean": [
+    0.2454,
+    0.2057,
+    0.2852
+   ],
+   "not_taught": {
+    "DE": [
+     0.0141,
+     -0.0816,
+     0.1157
+    ],
+    "CS": [
+     -0.0335,
+     -0.1306,
+     0.0644
+    ],
+    "PL": [
+     0.0186,
+     -0.0671,
+     0.1157
+    ],
+    "TR": [
+     0.0545,
+     -0.0373,
+     0.1533
+    ],
+    "EL": [
+     0.0662,
+     -0.0135,
+     0.1516
+    ]
+   },
+   "placebo": 0.0499,
+   "placebo_pair": [
+    "CS",
+    "EL"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "description, after the data"
+  },
+  {
+   "base": "Gemma-3-4B",
+   "kind": "cache",
+   "corpus": "wmt24pp",
+   "first": "mamaylm-4b",
+   "second": "bggpt-4b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.246,
+    0.1849,
+    0.3084
+   ],
+   "effect_second": [
+    0.2344,
+    0.1593,
+    0.3085
+   ],
+   "mean": [
+    0.2402,
+    0.2037,
+    0.2755
+   ],
+   "not_taught": {
+    "DE": [
+     -0.0457,
+     -0.146,
+     0.0373
+    ],
+    "CS": [
+     0.0062,
+     -0.0502,
+     0.0641
+    ],
+    "PL": [
+     0.0006,
+     -0.0747,
+     0.0785
+    ],
+    "TR": [
+     0.0564,
+     -0.0069,
+     0.1268
+    ],
+    "EL": [
+     0.0183,
+     -0.0551,
+     0.0945
+    ]
+   },
+   "placebo": 0.051,
+   "placebo_pair": [
+    "DE",
+    "TR"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "description, after the data"
+  },
+  {
+   "base": "Gemma-3-4B",
+   "kind": "weights",
+   "corpus": "ntrex",
+   "first": "mamaylm-4b",
+   "second": "bggpt-4b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.2486,
+    0.1883,
+    0.3147
+   ],
+   "effect_second": [
+    0.1796,
+    0.1225,
+    0.2342
+   ],
+   "mean": [
+    0.2141,
+    0.1877,
+    0.2393
+   ],
+   "not_taught": {
+    "DE": [
+     0.0803,
+     0.0409,
+     0.118
+    ],
+    "CS": [
+     0.0597,
+     0.0238,
+     0.0939
+    ],
+    "PL": [
+     0.1042,
+     0.0538,
+     0.1526
+    ],
+    "TR": [
+     0.098,
+     0.0659,
+     0.1315
+    ],
+    "EL": [
+     0.0733,
+     0.0161,
+     0.1292
+    ]
+   },
+   "placebo": 0.0222,
+   "placebo_pair": [
+    "CS",
+    "PL"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Gemma-2-9B",
+   "kind": "cache",
+   "corpus": "ntrex",
+   "first": "mamaylm-9b",
+   "second": "bggpt-9b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.5423,
+    0.4086,
+    0.6867
+   ],
+   "effect_second": [
+    0.4498,
+    0.2992,
+    0.5778
+   ],
+   "mean": [
+    0.496,
+    0.4416,
+    0.5477
+   ],
+   "not_taught": {
+    "DE": [
+     0.0492,
+     -0.0708,
+     0.1846
+    ],
+    "CS": [
+     0.0615,
+     -0.0965,
+     0.2406
+    ],
+    "PL": [
+     0.0397,
+     -0.0868,
+     0.1791
+    ],
+    "TR": [
+     -0.5454,
+     -1.065,
+     0.0367
+    ],
+    "EL": [
+     -0.0603,
+     -0.4013,
+     0.1341
+    ]
+   },
+   "placebo": 0.3034,
+   "placebo_pair": [
+    "CS",
+    "TR"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 0.927,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Gemma-2-9B",
+   "kind": "cache",
+   "corpus": "wmt24pp",
+   "first": "mamaylm-9b",
+   "second": "bggpt-9b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.3929,
+    0.3494,
+    0.4432
+   ],
+   "effect_second": [
+    0.5863,
+    0.465,
+    0.6921
+   ],
+   "mean": [
+    0.4896,
+    0.43,
+    0.5423
+   ],
+   "not_taught": {
+    "DE": [
+     -0.0454,
+     -0.1176,
+     0.0231
+    ],
+    "CS": [
+     -0.102,
+     -0.1766,
+     -0.0223
+    ],
+    "PL": [
+     -0.0531,
+     -0.1548,
+     0.0493
+    ],
+    "TR": [
+     -0.0598,
+     -0.1302,
+     0.0096
+    ],
+    "EL": [
+     -0.1379,
+     -0.2431,
+     0.0005
+    ]
+   },
+   "placebo": 0.0463,
+   "placebo_pair": [
+    "DE",
+    "EL"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Gemma-2-9B",
+   "kind": "weights",
+   "corpus": "ntrex",
+   "first": "mamaylm-9b",
+   "second": "bggpt-9b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.4304,
+    0.3778,
+    0.4825
+   ],
+   "effect_second": [
+    0.4232,
+    0.3624,
+    0.4815
+   ],
+   "mean": [
+    0.4268,
+    0.3944,
+    0.4593
+   ],
+   "not_taught": {
+    "PL": [
+     -0.0199,
+     -0.0799,
+     0.0397
+    ]
+   },
+   "placebo": null,
+   "placebo_pair": null,
+   "placebo_pairs": 0,
+   "share_above": null,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Mistral-7B",
+   "kind": "cache",
+   "corpus": "ntrex",
+   "first": "bielik-7b",
+   "second": "leolm-7b",
+   "taught": [
+    "PL",
+    "DE"
+   ],
+   "effect_first": [
+    1.3568,
+    1.234,
+    1.4719
+   ],
+   "effect_second": [
+    0.6587,
+    0.5387,
+    0.7964
+   ],
+   "mean": [
+    1.0078,
+    0.9462,
+    1.0724
+   ],
+   "not_taught": {
+    "CS": [
+     0.1813,
+     0.0559,
+     0.3208
+    ],
+    "BG": [
+     -0.2936,
+     -0.429,
+     -0.1678
+    ],
+    "UK": [
+     -0.5705,
+     -0.7003,
+     -0.448
+    ],
+    "TR": [
+     0.3197,
+     0.2084,
+     0.4255
+    ],
+    "EL": [
+     -0.2164,
+     -0.3401,
+     -0.0927
+    ]
+   },
+   "placebo": 0.4451,
+   "placebo_pair": [
+    "UK",
+    "TR"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Mistral-7B",
+   "kind": "cache",
+   "corpus": "wmt24pp",
+   "first": "bielik-7b",
+   "second": "leolm-7b",
+   "taught": [
+    "PL",
+    "DE"
+   ],
+   "effect_first": [
+    1.3545,
+    1.2001,
+    1.5061
+   ],
+   "effect_second": [
+    0.485,
+    0.3164,
+    0.6566
+   ],
+   "mean": [
+    0.9198,
+    0.8715,
+    0.9705
+   ],
+   "not_taught": {
+    "CS": [
+     0.3131,
+     0.133,
+     0.5039
+    ],
+    "BG": [
+     -0.2476,
+     -0.4234,
+     -0.0566
+    ],
+    "UK": [
+     -0.3702,
+     -0.5402,
+     -0.1934
+    ],
+    "TR": [
+     0.415,
+     0.253,
+     0.5693
+    ],
+    "EL": [
+     -0.1351,
+     -0.3085,
+     0.017
+    ]
+   },
+   "placebo": 0.3926,
+   "placebo_pair": [
+    "UK",
+    "TR"
+   ],
+   "placebo_pairs": 10,
+   "share_above": 1.0,
+   "rule": "written before the data"
+  },
+  {
+   "base": "Mistral-7B",
+   "kind": "weights",
+   "corpus": "ntrex",
+   "first": "bielik-7b",
+   "second": "leolm-7b",
+   "taught": [
+    "PL",
+    "DE"
+   ],
+   "effect_first": [
+    1.1867,
+    1.0429,
+    1.3284
+   ],
+   "effect_second": [
+    0.4994,
+    0.3907,
+    0.6092
+   ],
+   "mean": [
+    0.843,
+    0.7875,
+    0.8995
+   ],
+   "not_taught": {
+    "UK": [
+     -0.5795,
+     -0.729,
+     -0.4261
+    ]
+   },
+   "placebo": null,
+   "placebo_pair": null,
+   "placebo_pairs": 0,
+   "share_above": null,
+   "rule": "written before the data"
+  }
+ ]
+}
