@@ -1,15 +1,17 @@
 {
-  "description": "Pinned source commits and declarative dataset table for the anonymous reviewer package covering both the 4-page and 8-page paper forms (rows G1-G19).",
+  "description": "Pinned source commits and declarative dataset table for the anonymous reviewer package covering both the 4-page and 8-page paper forms (rows G1-G19 and D-A11/A12).",
   "commits": {
     "bits": "1370bd02f5245550c7411a8cc59a8348de142ffb",
+    "bits_da11": "5159d63dfaa6c06286049e63e9b5df861ac9f08d",
     "big": "52022dc1f8a44d8d38cbc1c783494f992fcf874c",
     "colab": "9d120764b4a17a401261fd3f485561b0277b93d4",
     "long": "bb005540ad8648a4871c757a9453c7640f3ee86b",
     "fix": "8fa76b7b57afa5694b70af1b8cb6846280d2eaaf",
-    "paper": "eb66aafea03c56553d1e324a82b813b072f921d0"
+    "paper": "e4727c0c74291115bbf2e34216ca98942a7b3624"
   },
   "origin_branches": {
     "bits": "origin/claude/2026-12-22-bits",
+    "bits_da11": "origin/claude/2026-12-22-bits",
     "big": "origin/claude/2026-12-23-big",
     "colab": "origin/claude/2026-12-19-colab",
     "long": "origin/claude/2026-12-22-long",
@@ -29,6 +31,7 @@
     {"id": "meta_lang_support", "ref": "bits", "src": "results/2026-12-22_support/LANG_SUPPORT.csv", "dst": "meta", "filter": "all"},
     {"id": "cache_large_models", "ref": "big", "src": "results/2026-12-23_big/data", "dst": "cache/large_models", "filter": "support_data"},
     {"id": "cache_siblings_9b", "ref": "big", "src": "results/2026-12-23_big/data_9b", "dst": "cache/siblings_9b", "filter": "support_data"},
+    {"id": "cache_direction_rev", "ref": "bits_da11", "src": "results/2026-12-22_support/wmtrev/data", "dst": "cache/direction_rev", "filter": "direction_rev"},
     {"id": "cache_pool_extra", "ref": "colab", "src": "results/2026-12-22_bits_colab/bits", "dst": "cache/pool_extra", "filter": "pool_extra"},
     {"id": "weights_pool_sim", "ref": "colab", "src": "results/2026-12-22_req/core_3", "dst": "weights/pool_sim", "filter": "pool_sim"},
     {"id": "needle_scores", "ref": "long", "src": "results/2026-12-22_long/data/cure_qwen3-4b/scores.csv", "dst": "needle", "filter": "all"},

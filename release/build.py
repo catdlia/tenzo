@@ -142,6 +142,11 @@ def keep_fix_engine_kl(rel: str) -> bool:
     return fn.endswith("_ntrex.csv")
 
 
+def keep_direction_rev(rel: str) -> bool:
+    fn = rel.rsplit("/", 1)[-1]
+    return fn == "meta.json" or (fn.endswith(".csv") and (fn.startswith("rev") or fn.startswith("fwd18_")))
+
+
 FILTERS = {
     "all": lambda r: True,
     "support_data": keep_support_data,
@@ -151,6 +156,7 @@ FILTERS = {
     "pool_sim": keep_core_3,
     "plans_engine_kl": keep_fix_engine_kl,
     "plans_sim_data": keep_fix_data,
+    "direction_rev": keep_direction_rev,
 }
 
 

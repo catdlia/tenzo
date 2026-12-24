@@ -37,6 +37,7 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
   - `data/cache/pool_extra/` — supplementary Pool A cache sums.
   - `data/cache/large_models/` — 10–14B models and the 27B exception.
   - `data/cache/siblings_9b/` — 9B sibling pair and base across three rotations.
+  - `data/cache/direction_rev/` — reverse-translation direction control sums (WMT18/20/23, English as translation, numeric window sums only).
   - `data/weights/gguf/` — real `llama.cpp` weight-format sums (including the failed fp16 Granite run and passed fp32 rerun).
   - `data/weights/siblings_sim/` — simulated weight sibling sums.
   - `data/weights/pool_sim/` — simulated weight grid sums for the 6-model validation pool.

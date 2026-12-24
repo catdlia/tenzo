@@ -342,6 +342,9 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
         other_diff_max=float(max(other_diffs)),
     )
 
+    # A12 (D-A11): surcharge when English is the translation (six models <= 4B; CS, DE, TR, PL, UK)
+    res["A12"] = _compute_a12()
+
     # Rule B1 (primary pool)
     bm = _load_b1_pool()
     rng_b = np.random.default_rng(0)
@@ -393,3 +396,149 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
     below = {u: float(v) for u, v in zip(u_fams, fam_pt) if v < 0.1}
     res["B7"] = dict(count=len(below), total=len(u_fams), families=below)
     return res
+
+
+def _draws_a12(rng, b_draws=10000, nw=32):
+    idx = rng.integers(0, nw, (b_draws, nw))
+    c_mat = np.zeros((b_draws + 1, nw))
+    c_mat[0] = 1.0
+    np.add.at(c_mat, (np.repeat(np.arange(1, b_draws + 1), nw), idx.ravel()), 1.0)
+    return c_mat
+
+
+def _compute_a12() -> dict:
+    grid = (8, 11, 16, 23, 32, 64)
+    direction = (
+        ("revces", ("ces",)),
+        ("revdeu", ("deu",)),
+        ("revtur", ("tur",)),
+        ("fwd18", ("ces", "deu", "tur")),
+        ("revpol", ("pol",)),
+        ("revukr", ("ukr",)),
+    )
+    fwd_langs = ("ces", "deu", "tur")
+    x_langs = ("ces", "deu", "tur", "pol", "ukr")
+    six = ("tinyllama-1.1b", "salamandra-2b", "gemma-2-2b-it", "granite-3.3-2b", "falcon3-3b", "phi-4-mini")
+    seed = 11
+
+    rng_d = np.random.default_rng(seed)
+    c_mats = {c: _draws_a12(rng_d) for c, _ in direction}
+    rng_n = np.random.default_rng(0)
+    _draws_a12(rng_n)
+    c_mats["ntrex"] = _draws_a12(rng_n)
+
+    def _load_rev_sums(model_dir: str, corpus: str, lang: str):
+        w = {}
+        for r in store.read_csv_rows(f"{model_dir}/{corpus}_{lang}.csv"):
+            w.setdefault(r["scheme"], {})[int(r["window"])] = (float(r["kl_sum"]), float(r["n"]))
+        out = {lv: np.array([w[f"u{lv}"][i] for i in range(32)]).T for lv in grid}
+        k_sums = [out[lv][0].sum() for lv in grid]
+        assert np.isfinite(k_sums).all() and all(np.diff(k_sums) < 0), (model_dir, corpus, lang)
+        return out
+
+    def _load_ntrex_sums(model_name: str):
+        suffix = "fp32" if model_name == "tinyllama-1.1b" else "legacy32"
+        rel = next(
+            d for d in (f"cache/support/{model_name}.{suffix}", f"cache/b1/{model_name}.{suffix}")
+            if store.exists(f"{d}/windows.csv")
+        )
+        w = collections.defaultdict(dict)
+        for r in store.read_csv_rows(f"{rel}/windows.csv"):
+            if r["corpus"] == "ntrex" and r["variant"] == "a" and not r["partner"] and r["scheme"].startswith("u"):
+                w[r["lang"], int(r["scheme"][1:])][int(r["window"])] = (float(r["kl"]), float(r["n"]))
+        return {k: np.array([v[i] for i in range(32)]).T for k, v in w.items()}
+
+    def _delta_rev(s, e, c_mat, same_text: bool):
+        k = lambda d: np.log(np.stack([(c_mat @ d[lv][0]) / (1.0 if same_text else c_mat @ d[lv][1]) for lv in grid], -1))
+        return np.clip(core.crossing(np.log2(grid), k(s), k(e)[:, 2])[0] - 4.0, -1.0, 2.0)
+
+    def _delta_ntrex(nt, lang: str, c_mat, same_text: bool):
+        lv_ok = [lv for lv in grid if (lang, lv) in nt]
+        en = (c_mat @ nt["eng", 16][0]) / (c_mat @ nt["eng", 16][1])
+        if same_text:
+            en = en * (c_mat @ nt["eng", 16][1]) / (c_mat @ nt[lang, 16][1])
+        y = np.log(np.stack([(c_mat @ nt[lang, lv][0]) / (c_mat @ nt[lang, lv][1]) for lv in lv_ok], -1))
+        return np.clip(core.crossing(np.log2(lv_ok), y, np.log(en))[0] - 4.0, -1.0, 2.0)
+
+    def _ci_a12(arr):
+        b = arr[1:][np.isfinite(arr[1:])]
+        lo, hi = np.percentile(b, [2.5, 97.5])
+        return dict(point=float(arr[0]), lo=float(lo), hi=float(hi))
+
+    rev_dirs = {}
+    for m in six:
+        suffix = "fp32" if m == "tinyllama-1.1b" else "legacy32"
+        rev_dirs[m] = f"cache/direction_rev/{m}.{suffix}"
+    nt_data = {m: _load_ntrex_sums(m) for m in six}
+
+    rev_tok_parts, ntrex_tok_parts = [], []
+    raw_rev = {}
+    for m in six:
+        rt_m, nt_m = [], []
+        for c, xs in direction:
+            e = _load_rev_sums(rev_dirs[m], c, "eng")
+            raw_rev[m, c, "eng"] = e
+            for x in xs:
+                s = _load_rev_sums(rev_dirs[m], c, x)
+                raw_rev[m, c, x] = s
+                if c.startswith("rev"):
+                    rt_m.append(0.5 * np.log2(s[16][1].sum() / e[16][1].sum()))
+        for x in x_langs:
+            nt_m.append(0.5 * np.log2(nt_data[m][x, 16][1].sum() / nt_data[m]["eng", 16][1].sum()))
+        rev_tok_parts.append(float(np.mean(rt_m)))
+        ntrex_tok_parts.append(float(np.mean(nt_m)))
+
+    def _verdict(level, over_half, inside):
+        if level["hi"] < 0:
+            return "mostly_original" if inside["lo"] > 0 else "no_surcharge"
+        if level["lo"] > 0 and over_half["lo"] > 0:
+            return "remains"
+        if over_half["hi"] < 0:
+            return "halved_or_less"
+        return "inconclusive"
+
+    def _summarize(rev, ntrex, fwd, rev18):
+        n, nd = rev.shape
+        pick = np.random.default_rng(seed).integers(0, n, (nd - 1, n))
+        f = lambda v: _ci_a12(np.r_[v[:, 0].mean(), v[pick, np.arange(1, nd)[:, None]].mean(-1)])
+        o = dict(
+            surcharge_when_english_is_the_translation=f(rev),
+            surcharge_ntrex=f(ntrex),
+            rev_minus_half_of_ntrex=f(rev - ntrex / 2.0),
+            rev_minus_ntrex=f(rev - ntrex),
+            wmt18_english_original=f(fwd),
+            wmt18_english_translated=f(rev18),
+            direction_effect_wmt18=f(fwd - rev18),
+        )
+        o["verdict"] = _verdict(o["surcharge_when_english_is_the_translation"], o["rev_minus_half_of_ntrex"], o["direction_effect_wmt18"])
+        return o
+
+    out = {"models": list(six)}
+    for name, same_text in (("same_text", True), ("per_token", False)):
+        t_map = {k: {} for k in ("rev", "ntrex", "fwd")}
+        for m in six:
+            for c, xs in direction:
+                e = raw_rev[m, c, "eng"]
+                kind = "rev" if c.startswith("rev") else "fwd"
+                for x in xs:
+                    t_map[kind].setdefault(m, {})[x] = _delta_rev(raw_rev[m, c, x], e, c_mats[c], same_text)
+            t_map["ntrex"][m] = {x: _delta_ntrex(nt_data[m], x, c_mats["ntrex"], same_text) for x in x_langs}
+        m_avg = lambda k, xs: np.stack([np.mean([t_map[k][m][x] for x in xs], 0) for m in six])
+        v = _summarize(m_avg("rev", x_langs), m_avg("ntrex", x_langs), m_avg("fwd", fwd_langs), m_avg("rev", fwd_langs))
+        v["neg_cells"] = sum(float(t_map["rev"][m][x][0]) < 0.0 for m in six for x in x_langs)
+        v["total_cells"] = len(six) * len(x_langs)
+        v["without_language"] = {
+            x: _summarize(m_avg("rev", [y for y in x_langs if y != x]), m_avg("ntrex", [y for y in x_langs if y != x]), m_avg("fwd", fwd_langs), m_avg("rev", fwd_langs))["verdict"]
+            for x in x_langs
+        }
+        out[name] = v
+
+    rev_tok = float(np.mean(rev_tok_parts))
+    ntrex_tok = float(np.mean(ntrex_tok_parts))
+    out["token_share"] = dict(
+        rev_tokens=rev_tok,
+        ntrex_tokens=ntrex_tok,
+        rev_share=rev_tok / out["same_text"]["surcharge_when_english_is_the_translation"]["point"],
+        ntrex_share=ntrex_tok / out["same_text"]["surcharge_ntrex"]["point"],
+    )
+    return out
