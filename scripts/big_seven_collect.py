@@ -16,6 +16,9 @@ GRID = (8, 11, 16, 23, 32, 64)
 raw = pathlib.Path(sys.argv[1])
 dst = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parents[1] / "results/2026-12-23_big/data_7b"
 for d in sorted(raw.glob("*.legacy32")):
+    if not (d / "meta.json").exists():
+        print(f"{d.name}: nothing yet")
+        continue
     runs, good = json.loads((d / "meta.json").read_text())["runs"], []
     for c in ("ntrex", "wmt24pp"):
         have = [x for x in KEYS if f"{c}_{x}" in runs and (d / f"{c}_{x}.npz").exists() and (d / f"{c}_{x}.csv").exists()]
