@@ -1,0 +1,14 @@
+{
+ "slug": "tenzo-bits-da10-falcon33b",
+ "timeout_s": 14400,
+ "gpu": true,
+ "template": "notebooks/kaggle_da10.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "run --model falcon3-3b --cuda --cublas-compute f32 --gpus 0"
+  ]
+ }
+}

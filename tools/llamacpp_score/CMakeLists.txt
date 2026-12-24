@@ -30,7 +30,7 @@ set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
 add_subdirectory(${LLAMA_CPP_DIR} llama.cpp EXCLUDE_FROM_ALL)
 
 find_package(OpenMP COMPONENTS CXX)
-foreach(t llamacpp_score llamacpp_tok llamacpp_kl)
+foreach(t llamacpp_score llamacpp_tok llamacpp_kl kv_cache_kl)
   add_executable(${t} ${t}.cpp)
   target_link_libraries(${t} PRIVATE llama ggml)
   if(OpenMP_CXX_FOUND)
@@ -43,3 +43,4 @@ foreach(t llamacpp_score llamacpp_tok llamacpp_kl)
 endforeach()
 # the softmax over the vocabulary dominates on a host with few cores: vectorized exp (libmvec) in double, checked against numpy by every run
 target_compile_options(llamacpp_kl PRIVATE -O3 -ffast-math -march=native)
+target_compile_options(kv_cache_kl PRIVATE -O3 -ffast-math -march=native)

@@ -1,0 +1,14 @@
+{
+ "slug": "tenzo-bits-da10-granite332b",
+ "timeout_s": 10800,
+ "gpu": true,
+ "template": "notebooks/kaggle_da10.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "steps": [
+   "build --cuda",
+   "run --model granite-3.3-2b --cuda --cublas-compute f32 --gpus 0"
+  ]
+ }
+}
