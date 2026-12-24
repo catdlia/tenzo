@@ -57,7 +57,15 @@
 
 \section{Related Work}
 \label{sec:related}
-%RELATED%
+\begin{itemize}
+\item closest: eviction under a fixed token budget \citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept
+\item weights by language: accuracy \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: cache, KL and the split are
+\item calibration language: weights \citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}
+\item bits of the cache by layer, no comparison of languages \citep{li-etal-2025-kvtuner}
+\item opposite sign: low-rank truncation of the cache, English hardest \citep{chen-etal-2026-kvcore}; perplexity in one model, English from other data sets
+\item which resource group loses more changes with the weight format \citep{mekala-etal-2025-long-context-quantization}
+\item one adapted model against its parent, weights: no protection from adaptation \citep{john-etal-2026-bavarian}
+\end{itemize}
 
 \section{Measure and Data}
 \label{sec:measure}
@@ -90,6 +98,7 @@
 \item Ukrainian: $+0.64$ $[0.50, 0.80]$ in total % A5
 \item Ukrainian per token: registered rule on 12 models \emph{undetermined}, $+0.14$ $[-0.01, 0.30]$; next to it the description on 19 models, $+0.17$ $[0.07, 0.28]$; name both pools % B1 B4
 \item registered rule per token confirmed for Polish, Czech, Turkish; not for Bulgarian, German, Greek % B2 B3
+\item sign per token also reversed in one of our models, Qwen3-14B ($-0.21$); connect to \citet{chen-etal-2026-kvcore} % paper/against_us.md
 \item not a Slavic effect: Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
 \item six models of 10--14B: $+0.66$ $[0.26, 1.06]$, two of them also in the pool % A10
 \item exception: Gemma-3-27B $+0.03$ $[-0.16, 0.26]$; one model; seen \emph{before} the limit of 14B was written down % A9

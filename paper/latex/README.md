@@ -9,15 +9,15 @@
 
 ## Files
 
-- `main.tex`: the paper. `pending.tex`: results that do not exist yet (E13, new models), printed in red.
-- `generated/`: macros and tables, `python3 paper/scripts/build_paper_assets.py` (`--check` compares). Source: `results/paper/numbers_v2.json`.
-- `figures/`: `python3 paper/scripts/plot_paper_figures.py` from `paper/data/*.csv`.
+- `main.tex`: skeleton of the four-page paper (`../outline_4.md`): real figure 1 and table 1, points instead of prose. The earlier long draft: `git show db1d3620:paper/latex/main.tex`.
+- `generated/tab_text_cost.tex`: table 1, `python3 paper/scripts/build_table_text_cost.py` (`--check` compares). Source: `results/paper/recount_gguf.txt`. The other files in `generated/` belong to the earlier draft.
+- `figures/`: `python3 paper/scripts/plot_paper_figures.py` from `paper/data/*.csv`; `main.tex` uses only `fig_surcharge`.
+- `pending.tex`: red marks for the authors.
 - `python3 paper/scripts/lint_paper.py`: undefined macros, labels, citations, braces, table columns, identity strings.
 
 ## Build
 
-TeX is not installed on the authoring machine, so **the PDF has not been built and the page count is not checked**.
-On a machine with TeX Live (packages: latex-extra, fonts-extra for `inconsolata`):
+Built on 2026-12-24 with pdfTeX from a temporary TinyTeX (packages beyond its base: `inconsolata`, `lineno`, `upquote`); TeX is not installed on the authoring machine. The PDF is not committed.
 
 ```bash
 cd paper/latex && latexmk -pdf main.tex
