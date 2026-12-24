@@ -69,10 +69,30 @@ def selftest():
         print(f"{tag}: order part confirmed {yes / 200:.2f}, refuted {no / 200:.2f}")
 
 
+SIBLINGS = {"4b": ("mamaylm-4b", "bggpt-4b", "ukr", "bul"), "9b": ("mamaylm-9b", "bggpt-9b", "ukr", "bul"), "7b": ("bielik-7b", "leolm-7b", "pol", "deu")}
+
+
+def sibling_verdict(q, x, y):
+    """The stricter outcome first: a small effect can meet both thresholds."""
+    return "не повторено" if q["mean"]["hi"] < 0.12 else "повторено" if min(q[x]["lo"], q[y]["lo"]) > 0 else "невизначено"
+
+
+def siblings_cache():
+    """The same rule for the cache, from verdicts.json of bits_support.py: every pair on both corpora."""
+    V = json.loads((B.OUT / "verdicts.json").read_text())["D2_siblings"]
+    out = {}
+    for size, (m, b, x, y) in SIBLINGS.items():
+        for c in ("ntrex", "wmt24pp"):
+            for q in [r for k, r in V[f"{c} a"].items() if m in k and b in k]:
+                out[f"{size} {c}"] = dict(verdict=sibling_verdict(q, x, y), **q)
+                print(size, c, out[f"{size} {c}"]["verdict"], {k: [round(q[k][i], 3) for i in ("point", "lo", "hi")] for k in (x, y, "mean")})
+    (B.OUT / "cache_siblings.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+
+
 def siblings(root, size="4b"):
-    """Two adaptations of one Gemma under quantized weights: is the taught language cheaper than in the sibling? Rules of 23.12 in PLAN.md, before the data. The verdict needs eng, ukr, bul; other languages are printed when both models have them."""
-    m, b = f"mamaylm-{size}", f"bggpt-{size}"
-    langs = [x for x in B.LANGS if x in ("ukr", "bul") or all((pathlib.Path(root) / f"{n}.legacy32/ntrexwq_{x}.csv").exists() for n in (m, b))]
+    """Two adaptations of one base under quantized weights: is the taught language cheaper than in the sibling? Rules of 23.12 in PLAN.md, before the data. The verdict needs English and the two taught languages; other languages are printed when both models have them."""
+    m, b, one, two = SIBLINGS[size]
+    langs = [x for x in B.LANGS if x in (one, two) or all((pathlib.Path(root) / f"{n}.legacy32/ntrexwq_{x}.csv").exists() for n in (m, b))]
     C = A.draws((lambda g: (A.draws(g), g)[1])(np.random.default_rng(B.SEED)))         # the NTREX draws of main()
     D = {}
     for n in (m, b):
@@ -86,9 +106,9 @@ def siblings(root, size="4b"):
             S[x] = np.stack([(C @ v[L][0]) / (C @ v[L][1]) for L in GRID], -1)
             assert all(np.diff(S[x][0]) < 0), (n, x, S[x][0])
         D[n] = {x: np.clip(A.b_at(S["eng"][:, 2], np.log2(GRID), np.log(S[x]))[0] - 4, -1, 2) for x in langs}
-    o = B.siblings(D, [("base", m, "ukr", {"ukr"}), ("base", b, "bul", {"bul"})])
+    o = B.siblings(D, [("base", m, one, {one}), ("base", b, two, {two})])
     (q,) = o.values()
-    v = "не повторено" if q["mean"]["hi"] < 0.12 else "повторено" if min(q["ukr"]["lo"], q["bul"]["lo"]) > 0 else "невизначено"     # the stricter outcome first: a small effect can meet both thresholds
+    v = sibling_verdict(q, one, two)
     out = dict(verdict=v, **q, deltas={n: {x: A.ci(d) for x, d in e.items()} for n, e in D.items()})
     (B.OUT / ("weights_siblings.json" if size == "4b" else f"weights_siblings_{size}.json")).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(v, q)
@@ -141,4 +161,4 @@ def main():
 
 
 if __name__ == "__main__":
-    selftest() if sys.argv[1:] == ["selftest"] else siblings(*sys.argv[2:4]) if sys.argv[1] == "siblings" else main()
+    selftest() if sys.argv[1:] == ["selftest"] else siblings_cache() if sys.argv[1:] == ["siblings", "cache"] else siblings(*sys.argv[2:4]) if sys.argv[1] == "siblings" else main()
