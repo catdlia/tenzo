@@ -127,8 +127,8 @@
 
 \begin{itemize}
 \item Table~\ref{tab:cost}, first column first: what the number of tokens alone gives
-\item same text, both sides close in size: cache 2.88, weights 2.93, \qkm{} 2.78; description, after the data % G8
-\item simulated weights against cache, order of languages: $r=0.86$ $[0.64, 0.97]$ % V1
+\item same text, both sides close in size (our grid 4 bits plus 1 for scale and minimum; \qkm{} 4.8--5.3 bits per weight, never ``4 bits''): cache 2.88, weights 2.93, \qkm{} 2.78; description, after the data % G8
+\item simulated weights against cache, order of languages, Pearson over seven languages inside a model, mean of six models: $r=0.86$ $[0.64, 0.97]$ % V1
 \item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.54, 0.93]$, five models of six % G1 G2
 \item \emph{thin margin}: threshold 0.5; lower limit 0.47--0.50 without any one of the five models other than TinyLlama, 0.41 without Ukrainian % G10
 \item TinyLlama: 0.25, not explained % G2
@@ -164,7 +164,7 @@
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item cache: simulator; base mode, not dialogue
 \item siblings: under weights our grid and one corpus, no engine format; two of three pairs from one producer; German not separated from Ukrainian, which neither model was taught
-\item cost in KL; on the task no language difference seen, one model
+\item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the five models with both corpora: Polish $+0.78$ on NTREX, $+0.59$ on WMT24++, Czech $+0.71$ and $+0.64$ % A11
 \item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.08, 0.95]$ (grid) and $0.57$ $[0.02, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
 \item causes not shown
