@@ -118,13 +118,13 @@
 \subsection{Cache}
 \begin{itemize}
 \item models: MamayLM and BgGPT \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \citep{jiang-etal-2023-mistral}
-\item simulated cache, not an engine; Table~\ref{tab:siblings}: the first pair is a finding ($0.25$); the rule written because of it is met for the mean of the pair at 9B ($0.50$) and 7B ($1.01$), on both corpora % Ge1-Ge3 Ge13
+\item simulated cache, not an engine; Table~\ref{tab:siblings}: the first pair is a finding ($0.25$); the rule written because of it (lower limit above zero in \emph{both} taught languages) is met at 9B ($0.50$) and 7B ($1.01$), on both corpora; the effect given is the mean of the two % Ge1-Ge3 Ge13
 \item Polish $1.36$ and German $0.66$ are \emph{not} a strong and a weak language: without the English reference $1.02$ and $1.12$; description % Ge15v
 \end{itemize}
 
 \subsection{Weights}
 \begin{itemize}
-\item rule met in all three pairs: $0.21$, $0.43$, $0.84$ % Ge10 Ge11 Ge16
+\item the same rule, both languages above zero, met in all three pairs; means $0.21$, $0.43$, $0.84$ % Ge10 Ge11 Ge16
 \item in the same paragraph: at 7B Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$, more than German ($0.50$); German minus Ukrainian $-0.08$ $[-0.17, 0.02]$; so \emph{the claim rests on the mean of the pair, not on German alone} % Ge17
 \item control written before the data, Czech, Ukrainian and Turkish: the effect is larger than the largest contrast of untaught languages, $0.84$ against $0.48$, difference $0.36$ $[0.31, 0.42]$ % Ge17a
 \item German against the mean of the three: $0.50$ $[0.43, 0.58]$, positive without any one of them; word ``consistent'', not ``shown'': three contrasts only, and the untaught languages scatter as widely ($0.51$) as this effect % Ge17a
@@ -146,7 +146,7 @@
 \item 9B: the same in all three rows, but \emph{against the instruction-tuned base}; the cards name also the pretrained one, not measured, and at 4B this choice changes the sign; the effect between siblings does not depend on it, the base cancels % Ge18
 \item share of the own fall in this measure (as in the figure): at 7B 0.26 and 0.34 on the cache, 0.44 on the weights (at 9B 0.35, 0.39 and 0.40); one sentence on the other measure, the units of Table~\ref{tab:siblings}: 0.34--0.88 and 0.48--0.74, and there the rise in the sibling is not established at 7B on WMT24++, $+0.11$ $[-0.01, 0.23]$; never compare cache in one with weights in the other % Ge18
 \item price for a language nobody taught: under weights the loss in Ukrainian is ten times that of the base in Bielik; description % Ge19
-\item 4B: against the instruction-tuned base all languages fell; against the pretrained base the taught language got \emph{dearer}, less than the others % Ge6
+\item 4B: against the instruction-tuned base all languages fell, the taught ones by $1.26$ and $1.25$; against the pretrained base they got \emph{dearer}, by $0.25$ and $0.20$, less than the others % Ge6
 \item against Mistral-7B exactly one language got cheaper in each adapted model, the taught one; description % Ge15b
 \item confidence of the model: after a correction for output sensitivity the effect is $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B; 19--40\% of it may be a change of confidence; description % Ge15g
 \end{itemize}
