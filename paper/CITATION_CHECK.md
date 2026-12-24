@@ -81,6 +81,7 @@ Read by helper agents from the arXiv or Anthology files, a sample of fragments a
 | Chimoto et al. | EACL 2026; calibration language of weights; equal tokens | section 3.3 | true |
 | | no Slavic languages | section 3.3 (vii) | **inaccurate:** none evaluated, but one mix samples all C4 languages |
 | | a mixture is better than English | tables 2-6 | in direction yes; near zero for AWQ and Any4, reversed for BLOOMZ; their best mix contains the target languages. Average column of table 3 does not match its rows: do not quote it |
+| Waskito et al. | weights, 2-4 bits, five languages, perplexity on parallel FLORES+ | section 3 | true; on 24.12 only setup and data were opened again, the rest is from the reading of 22.12 |
 | KVTuner | ICML 2025; bits per layer; no comparison of languages | tables 5, 7 | true |
 | | mean bits 3.25-5.96 | table 5 | **3.17**-5.96 |
 | | independent of prompts "and even domains", three models, two sets | Fig. 17 caption | two sets are plotted for two models only |

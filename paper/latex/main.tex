@@ -59,7 +59,7 @@
 \label{sec:related}
 \begin{itemize}
 \item closest: eviction under a fixed token budget \citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept
-\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or on different texts \citep{cislabs-2026-mlquantbench}; mostly no larger loss outside English
+\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or on different texts \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
 \item weights by language: accuracy \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: cache, KL and the split are
 \item closest for Ukrainian and \qkm{}: weights, paired questions \citep{kholodniak-2026-survive}
 \item calibration language: weights \citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}
@@ -100,7 +100,7 @@
 \item Ukrainian: $+0.64$ $[0.50, 0.80]$ in total % A5
 \item Ukrainian per token: registered rule on 12 models \emph{undetermined}, $+0.14$ $[-0.01, 0.30]$; next to it the description on 19 models, $+0.17$ $[0.07, 0.28]$; name both pools % B1 B4
 \item registered rule per token confirmed for Polish, Czech, Turkish; not for Bulgarian, German, Greek % B2 B3
-\item sign per token also reversed in one of our models, Qwen3-14B ($-0.21$); connect to \citet{chen-etal-2026-kvcore} % paper/against_us.md
+\item sign per token also reversed in 2 of our 19 models, Qwen3-14B ($-0.21$) and Gemma-3-12B ($-0.16$), and in Gemma-3-27B outside the pool ($-0.23$); connect to \citet{chen-etal-2026-kvcore} % paper/against_us.md
 \item not a Slavic effect: Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
 \item six models of 10--14B: $+0.66$ $[0.26, 1.06]$, two of them also in the pool % A10
 \item exception: Gemma-3-27B $+0.03$ $[-0.16, 0.26]$; one model; seen \emph{before} the limit of 14B was written down % A9
