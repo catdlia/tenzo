@@ -1,4 +1,4 @@
-# STATE: черга Colab, стан на 24.12 18:40 EET
+# STATE: черга Colab, стан на 24.12 19:05 EET
 
 Гілка `claude/2026-12-19-colab`. Агент cloud.
 
@@ -8,6 +8,7 @@
 - **D-A13** (core, `cloud_8_da13`): L4 ще не дали (503 з 16:46), сесія n5 візьметься сама (`colab-after-n4`, спроби ~кожні 8 хв), план `queues/plan_da13.txt`, код 74e6e4d3, межа 20 units (таймер у кожній команді, нова частина не після 18-го unit). Сирі файли `~/tenzo-refs/bits-raw/_colab_da13/{bits,wq}`, `publish_da13.sh`.
 - **D-A14** (core, `cloud_9_da14`): occiglot-7b, код 917b9585, у тій самій L4-сесії ПЕРШИМ рядком плану (core, 17:43: від неї залежить назва статті); межа 6 units; сторожі сесії 34000 с (25.8 units). Сирі файли `~/tenzo-refs/bits-raw/_colab_da14`, у git `core_da14` (`A=... RD=core_da14 publish_da13.sh`). Лист core_cloud_24.
 - **Координатор, 24.12 18:40** (`sent/cloud_11_l4_plan.txt`): Colab L4 просити далі й уночі. **Якщо до 25.12 08:00 L4 не дали, D-A14 (лише її) рахувати на Modal на L4** (не A10, не L40S): спершу справжній рахунок Modal (`modal billing` або як у big), спільна межа агентів $25 за весь час, моя частка ≤ $2.5 і лише якщо разом не більше 25; зразок `scripts/big_modal.py` (claude/2026-12-23-big); без deploy, web endpoints, вибору регіону, nonpreemptible; чекати карту ≤ 40 хв; перед запуском прибрати da14 з черги Colab; перед Occiglot звірити leolm-7b NTREX eng із готовим L4-файлом, не збігся: стоп і лист core; після роботи прибрати Volume. Немає грошей чи карти: нічого не запускати, написати (далі Kaggle з 26.12). Лист `coordinator_cloud_11.txt`.
+- **24.12 18:57 L4 дали: сесія n5** (BOOT OK 19:00:32, D-A14 пішла перша). Сторожі: ноутбуковий спрацює 25.12 04:24. Modal не потрібен, доки D-A14 рахується тут. Якщо таки Modal після 08:00 (core, `sent/cloud_core_modal.txt`): спершу звірка карти leolm-7b NTREX eng і deu (`--out OUT/card`) проти `results/2026-12-22_support/data/leolm-7b.legacy32`: токени кожного вікна однакові, nfp і KL u16 в межах 0.1 %; не збіглося: стоп і лист core.
 - Заглядати не частіше разу на 30 хв; без субагентів; після кожної моделі коміт і push. Наприкінці `coordinator_cloud_4.txt`, `core_cloud_20..24`, `colab sessions` порожній, `touch .agents/run/done/cloud`.
 
 ## Units
