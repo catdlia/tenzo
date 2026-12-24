@@ -59,3 +59,45 @@ Every entry cited in `latex/main.tex` was opened (arXiv, ACL Anthology, PMLR, pr
 ## Update 2026-12-23
 
 - "Equal Tokens, Unequal Losses" (57mHZnnuEe): opened by the owner. **Anonymous manuscript under review:** just before submission check again whether it has authors, a venue or a new title; until then cite as anonymous, 2026. Numbers were passed on by the coordinator and need a check against the PDF. The file must not go into the repository.
+
+## Update 2026-12-24: every claim of `related_short.md` and `outline_4.md` opened again
+
+Read by helper agents from the arXiv or Anthology files, a sample of fragments and numbers found again in the texts by the paper agent. "Points" are percentage points.
+
+| work | our claim | where | verdict |
+|---|---|---|---|
+| Marchisio et al. | EMNLP Findings 2024, pp. 15928-15947 | Anthology page | true |
+| | accuracy by language after weight compression | section 3, tables 3-4 | incomplete: two of the settings also quantize activations; also BLEU, language confusion, judges, humans |
+| | we differ by "the same text" | sections 3.1-3.2 | **false:** FLORES, translated MMLU, MGSM, Belebele are parallel. The difference is the cache, the measure (KL) and the split |
+| | English degrades less than the average of others, two exceptions | table 5 | true; two more exceptions in table A17 |
+| | non-Latin scripts hurt most | abstract, table 8 | only on automatic metrics |
+| Marie & Fujita | translation, 55 languages, 5 models, 4 and 2 bits | abstract, section 4 | true |
+| | an adapted model dropped, no numbers | footnote 11 | true |
+| | cache left in higher precision; named as future work | sections 2, 7, 8 | true |
+| | more loss outside the official training data | section 1 | stated by the authors, weak in their tables; write "low-resource" |
+| Thomas | 3-bit weights, perplexity, one adapter per language | table 1, section 3 | true |
+| | "2-4 times" | abstract against table 1 | table 1 gives 1.19-3.23 |
+| | texts not parallel | section 4 | true for the perplexity texts only |
+| Chimoto et al. | EACL 2026; calibration language of weights; equal tokens | section 3.3 | true |
+| | no Slavic languages | section 3.3 (vii) | **inaccurate:** none evaluated, but one mix samples all C4 languages |
+| | a mixture is better than English | tables 2-6 | in direction yes; near zero for AWQ and Any4, reversed for BLOOMZ; their best mix contains the target languages. Average column of table 3 does not match its rows: do not quote it |
+| KVTuner | ICML 2025; bits per layer; no comparison of languages | tables 5, 7 | true |
+| | mean bits 3.25-5.96 | table 5 | **3.17**-5.96 |
+| | independent of prompts "and even domains", three models, two sets | Fig. 17 caption | two sets are plotted for two models only |
+| KV-CoRE | low rank, no quantization; English highest in six models of seven | table 1 | true |
+| | only a rank, no loss | Fig. 5 | **false:** relative perplexity growth for ten languages, one model |
+| Mekala et al. | 26 languages, weights, long tasks | section 2 | true; now EMNLP 2025, pp. 9422-9470 |
+| | the order of languages depends on the method | Fig. 5a | **our reading, too strong:** shown for resource groups, not for the order; see `against_us.md` |
+| 2610.18343 | GPTQ and AWQ; adapted model against its parent; table 11 numbers | table 11, v2 | true, all six numbers |
+| | 618 questions | section 3.1 | 206 per language |
+| ONERULER | 26 languages, no quantization | section 2 | true |
+| | tau 0.82 from appendix D | footnote 9 | it compares rankings of models, not of languages |
+| UniComp | 8 ways | abstract | seven; now EMNLP 2026 |
+| KV Pareto | weights and cache, no languages | whole text by search | true; now EACL 2026 Industry Track |
+| Borgersen & Goodwin | no difference between English and Norwegian | abstract, section 4 | **false:** no difference between importance-matrix languages |
+| Quechua study | the losses with English calibration | manuscript, FLORES table | true for values of late layers only |
+| "Equal Tokens, Unequal Losses" | all | OpenReview | **not opened** (browser check); numbers come from the owner's copy |
+
+**Publication status.** No venue found for Marie & Fujita, Thomas, KV-CoRE (OpenReview lists a withdrawn ICLR 2026 submission, which is not a venue) and 2610.18343: stay arXiv entries. DBLP refused automated access. No public version of "Equal Tokens, Unequal Losses" and no authors found.
+
+**`references.bib`:** Mekala et al. moved to the Anthology record; added UniComp, KV Pareto, John et al. (2610.18343), WMT24++ (2025.findings-acl.634) and an anonymous entry for "Equal Tokens". **Still missing** if the models are cited in the appendix: Falcon3, Granite 3.3, Phi-4-mini (2503.01743), Salamandra (2502.08489), SmolLM3, TinyLlama (2401.02385), Llama-PLLuM (2511.03823), Qra.
