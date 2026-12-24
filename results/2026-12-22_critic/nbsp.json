@@ -1,0 +1,254 @@
+{
+ "ntrex eng": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 7318,
+  "bits": 0.0
+ },
+ "ntrex deu": {
+  "nbsp": 50,
+  "windows": 24,
+  "last_window": 29,
+  "in_0_22": 39,
+  "tokens": 10054,
+  "bits": 0.005
+ },
+ "ntrex ces": {
+  "nbsp": 334,
+  "windows": 26,
+  "last_window": 25,
+  "in_0_22": 301,
+  "tokens": 12015,
+  "bits": 0.025
+ },
+ "ntrex pol": {
+  "nbsp": 626,
+  "windows": 23,
+  "last_window": 22,
+  "in_0_22": 626,
+  "tokens": 13281,
+  "bits": 0.047
+ },
+ "ntrex bul": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 13275,
+  "bits": 0.0
+ },
+ "ntrex ukr": {
+  "nbsp": 49,
+  "windows": 22,
+  "last_window": 31,
+  "in_0_22": 36,
+  "tokens": 12790,
+  "bits": 0.004
+ },
+ "ntrex tur": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 14864,
+  "bits": 0.0
+ },
+ "ntrex ell": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 34565,
+  "bits": 0.0
+ },
+ "wmt24pp eng": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 7940,
+  "bits": 0.0
+ },
+ "wmt24pp deu": {
+  "nbsp": 49,
+  "windows": 19,
+  "last_window": 29,
+  "in_0_22": 45,
+  "tokens": 11299,
+  "bits": 0.004
+ },
+ "wmt24pp ces": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 13517,
+  "bits": 0.0
+ },
+ "wmt24pp pol": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 14157,
+  "bits": 0.0
+ },
+ "wmt24pp bul": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 13739,
+  "bits": 0.0
+ },
+ "wmt24pp ukr": {
+  "nbsp": 75,
+  "windows": 24,
+  "last_window": 31,
+  "in_0_22": 65,
+  "tokens": 13805,
+  "bits": 0.005
+ },
+ "wmt24pp tur": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 16628,
+  "bits": 0.0
+ },
+ "wmt24pp ell": {
+  "nbsp": 0,
+  "windows": 0,
+  "last_window": null,
+  "in_0_22": 0,
+  "tokens": 36494,
+  "bits": 0.0
+ },
+ "models": [
+  "bggpt-9b",
+  "eurollm-1.7b",
+  "gemma-2-9b-it",
+  "gemma-3-12b-pt",
+  "gemma-3-4b-pt",
+  "llama-3.1-8b",
+  "llama-3.2-3b",
+  "mamaylm-9b",
+  "qwen3-1.7b",
+  "qwen3-14b",
+  "smollm3-3b",
+  "bggpt-2.6b",
+  "bggpt-4b",
+  "falcon3-3b",
+  "gemma-2-2b-it",
+  "gemma-3-4b-it",
+  "granite-3.3-2b",
+  "leolm-7b",
+  "llama-3.2-1b",
+  "mamaylm-4b",
+  "mistral-7b",
+  "phi-4-mini",
+  "pllum-8b",
+  "salamandra-2b"
+ ],
+ "per token": {
+  "each language, 0-22 minus 23-31": {
+   "deu": [
+    -0.027,
+    -0.121,
+    0.048
+   ],
+   "ces": [
+    0.016,
+    -0.094,
+    0.098
+   ],
+   "pol": [
+    0.051,
+    -0.046,
+    0.137
+   ],
+   "bul": [
+    -0.003,
+    -0.091,
+    0.083
+   ],
+   "ukr": [
+    -0.013,
+    -0.104,
+    0.078
+   ],
+   "tur": [
+    0.038,
+    -0.048,
+    0.114
+   ],
+   "ell": [
+    -0.013,
+    -0.109,
+    0.073
+   ]
+  },
+  "pol against five clean languages": [
+   0.054,
+   -0.006,
+   0.112
+  ],
+  "ces against five clean languages": [
+   0.019,
+   -0.032,
+   0.06
+  ]
+ },
+ "same text": {
+  "each language, 0-22 minus 23-31": {
+   "deu": [
+    -0.031,
+    -0.131,
+    0.065
+   ],
+   "ces": [
+    0.025,
+    -0.087,
+    0.132
+   ],
+   "pol": [
+    0.14,
+    0.01,
+    0.239
+   ],
+   "bul": [
+    -0.015,
+    -0.105,
+    0.075
+   ],
+   "ukr": [
+    -0.047,
+    -0.161,
+    0.051
+   ],
+   "tur": [
+    0.006,
+    -0.109,
+    0.103
+   ],
+   "ell": [
+    -0.025,
+    -0.126,
+    0.079
+   ]
+  },
+  "pol against five clean languages": [
+   0.162,
+   0.074,
+   0.224
+  ],
+  "ces against five clean languages": [
+   0.048,
+   -0.007,
+   0.1
+  ]
+ }
+}
