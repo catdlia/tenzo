@@ -1,0 +1,13 @@
+ref 4c567f3a | cells where KL does not fall with the levels: 0
+== SAME TEXT: English is the translation +0.597 [+0.452, +0.722] | NTREX +0.658 [+0.510, +0.794] | rev minus half of NTREX +0.268 [+0.185, +0.352] | rev minus NTREX -0.062 [-0.133, +0.014] | verdict: remains
+   without ces: +0.583 [+0.441, +0.713] remains;   without deu: +0.665 [+0.508, +0.803] remains;   without tur: +0.571 [+0.388, +0.717] remains;   without pol: +0.590 [+0.460, +0.705] remains;   without ukr: +0.575 [+0.458, +0.679] remains;
+   by language, rev / NTREX: ces +0.65/+0.65 deu +0.32/+0.40 tur +0.70/+0.76 pol +0.62/+0.77 ukr +0.68/+0.71
+   by model, rev: tinyllama-1 +0.63 salamandra-2b +0.29 gemma-2-2b-it +0.46 granite-3 +0.71 falcon3-3b +0.77 phi-4-mini +0.72 | cells below zero 0 of 30
+   inside WMT18, CS DE TR: English original +0.639 [+0.528, +0.747], English translation +0.559 [+0.464, +0.654], difference +0.080 [+0.009, +0.145]
+== PER TOKEN: English is the translation +0.324 [+0.242, +0.414] | NTREX +0.291 [+0.169, +0.414] | rev minus half of NTREX +0.179 [+0.137, +0.226] | rev minus NTREX +0.033 [-0.032, +0.102] | verdict: remains
+   without ces: +0.305 [+0.228, +0.387] remains;   without deu: +0.354 [+0.259, +0.456] remains;   without tur: +0.313 [+0.224, +0.402] remains;   without pol: +0.317 [+0.239, +0.414] remains;   without ukr: +0.332 [+0.255, +0.425] remains;
+   by language, rev / NTREX: ces +0.40/+0.33 deu +0.21/+0.19 tur +0.37/+0.37 pol +0.35/+0.36 ukr +0.29/+0.21
+   by model, rev: tinyllama-1 +0.36 salamandra-2b +0.18 gemma-2-2b-it +0.29 granite-3 +0.38 falcon3-3b +0.23 phi-4-mini +0.50 | cells below zero 0 of 30
+   inside WMT18, CS DE TR: English original +0.325 [+0.221, +0.441], English translation +0.326 [+0.246, +0.428], difference -0.002 [-0.067, +0.060]
+rev: tokens +0.287 [+0.183, +0.408], rest on the same text +0.310 [+0.230, +0.402], token share 0.48
+ntrex: tokens +0.393 [+0.297, +0.511], rest on the same text +0.266 [+0.145, +0.390], token share 0.60
