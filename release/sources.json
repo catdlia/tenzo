@@ -1,0 +1,21 @@
+{
+  "description": "Pinned source commits used to assemble the anonymous reviewer package matching paper/numbers_short.md (2026-12-24).",
+  "commits": {
+    "bits": "5a7964e7653b5475ef59fbf044dbd604409f7876",
+    "bits_docs": "c3090a2b7122c9effdafb2a84e66473f9913e14b",
+    "big": "213e881304b96f1dbc56132f5688719a11c1d88b",
+    "colab": "9d120764b4a17a401261fd3f485561b0277b93d4",
+    "long": "bb005540ad8648a4871c757a9453c7640f3ee86b",
+    "fix": "8fa76b7b57afa5694b70af1b8cb6846280d2eaaf",
+    "paper": "583d0eccbd07ace29c4dd4aa9b2e70a2c9e9f21a"
+  },
+  "origin_branches": {
+    "bits": "origin/claude/2026-12-22-bits",
+    "bits_docs": "origin/claude/2026-12-22-bits",
+    "big": "origin/claude/2026-12-23-big",
+    "colab": "origin/claude/2026-12-19-colab",
+    "long": "origin/claude/2026-12-22-long",
+    "fix": "origin/claude/2026-12-22-fix",
+    "paper": "origin/claude/2026-12-22-paper"
+  }
+}

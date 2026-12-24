@@ -1,0 +1,50 @@
+# Anonymous Reproduction Package
+
+This archive contains the analysis code, sanitized per-window numeric sums, and plotting script needed to reproduce the numbers and Figure 1 of the 4-page paper completely offline (CPU only, no network access, no git repository required).
+
+No corpus text, no token IDs, and no model weights are included. Only per-window numeric sums (`n`, `kl`, `nfp`, `top1`, etc.), window indices, character totals, and model metadata are bundled.
+
+## Quick Start (Offline After Installing Packages)
+
+Requires Python 3.10+ and the three packages listed in `requirements.txt` (`numpy`, `scipy`, `matplotlib`).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# After installation, no network access is needed:
+python3 reproduce.py
+```
+
+`reproduce.py` recomputes every bundled metric directly from raw per-window sums in `data/`, regenerates `derived/fig_surcharge.csv`, `derived/fig_kl_bits.csv`, `figures/fig_surcharge.pdf`, and `figures/fig_surcharge.png`, writes `derived/reproduction_report.json`, and prints a comparison table (`ID | Metric | Expected | Got | Match`).
+
+Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstrap resampling).
+
+## Package Layout
+
+- `reproduce.py` — single entry point verifying all bundled numbers and generating Figure 1.
+- `expected_numbers.json` — reference values and comparison tolerances for every row of the paper's numbers table.
+- `MANIFEST.json` — anonymous summary of bundled data snapshot hashes and file counts.
+- `QUANTIZER.md` — one-page specification of the cache and weight quantizer used in the simulator, with numeric check values.
+- `DATA_AND_MODEL_LICENSES.md` — upstream licenses for all evaluation corpora and pretrained models.
+- `LICENSE` — Apache-2.0 license covering the code in this package.
+- `requirements.txt` — minimal Python dependencies (`numpy`, `scipy`, `matplotlib`).
+- `scripts/` — self-contained analysis and plotting modules (`local_store.py`, `metrics_core.py`, `section_ab.py`, `section_cd.py`, `section_e.py`, `section_fg.py`, `plot_fig_surcharge.py`).
+- `data/` — per-window numeric sums (`windows.csv.gz` uses deterministic gzip with empty filename and zero timestamp) and sanitized metadata JSONs.
+  - `data/bits_support/` — 19-model Pool A support study sums, real `llama.cpp` weight-format sums (`gguf/`, including the failed fp16 Granite run and passed fp32 rerun), simulated weight sibling sums (`wq_siblings/`), character counts (`ids_meta.json`), `p2_extra.csv`, `pairs.csv`, `ADAPT_PAIRS.csv`, `LANG_SUPPORT.csv`.
+  - `data/bits_main/` — Rule B1 pool sums (12 healthy models plus rotation replicates).
+  - `data/colab/` — supplementary model sums and simulated weight grid sums (`core_3/`).
+  - `data/big/` — 10–14B models, Gemma-3-27B exception, and 9B sibling trio across three rotations.
+  - `data/long/` — per-answer official accuracy table for the needle retrieval check (`scores.csv`).
+  - `data/fix/` — per-window KL sums for per-layer KV-cache plans (both simulator and `llama.cpp`).
+
+## What Is Not Bundled
+
+- Item `H1` (earlier `flores32` simulator-vs-`llama.cpp` sanity check on three models with `q4_0`/`q8_0`/`f16` KV cache) is marked `UNBUNDLED` in `reproduce.py` because its source per-token text logs come from an earlier measurement archive omitted to keep this package compact.
+- Raw text, token ID files (`.ids`), binned histograms (`bins.csv`), sensitivity matrices (`sens_*.csv`), `.npz` dumps, and model weights/GGUF files are intentionally excluded.
+
+## Licenses
+
+- Code in this package: **Apache-2.0** (`LICENSE`).
+- Third-party corpora and models: see `DATA_AND_MODEL_LICENSES.md`.
