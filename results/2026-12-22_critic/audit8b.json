@@ -1,0 +1,45 @@
+{
+ "24 without Qwen3-8B": {
+  "models": 24,
+  "families": 13,
+  "total": [
+   0.646,
+   0.515,
+   0.771
+  ],
+  "rest": [
+   0.175,
+   0.093,
+   0.253
+  ],
+  "models_below_0_1": {
+   "gemma-3-27b-pt.legacy32": 0.028
+  }
+ },
+ "25 with it": {
+  "models": 25,
+  "families": 13,
+  "total": [
+   0.633,
+   0.494,
+   0.765
+  ],
+  "rest": [
+   0.162,
+   0.059,
+   0.251
+  ],
+  "models_below_0_1": {
+   "qwen3-8b.legacy32": -0.039,
+   "gemma-3-27b-pt.legacy32": 0.028
+  }
+ },
+ "9B NTREX, all": {
+  "placebo": 0.303,
+  "effect": 0.496
+ },
+ "9B NTREX, without window 3": {
+  "placebo": 0.091,
+  "effect": 0.493
+ }
+}
