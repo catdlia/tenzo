@@ -1,0 +1,2596 @@
+{
+ "rule": "of NTREX and WMT24++: documents in file order, one window per document, the first segments until the English side has >= 850 characters, stripped, joined with one space, not truncated.\nA document is skipped when it is shorter or when decode(encode(x)) != x on either side in any of the six tokenizers, so the windows are the same in every model.",
+ "source": "sacrebleu test sets; free for research use, the texts belong to the publishers",
+ "windows": {
+  "revces": {
+   "test_set": "wmt18",
+   "original": "cs",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "blesk.cz.110820",
+     "domain": "news",
+     "sha256": {
+      "ces": "0238ae92ed3fb2836787d87441a51e6b8e8837cbb3913abad41c2be10d6957ab",
+      "eng": "8f2c1a51254cbf6d1058d93a33a925237997d196bf3735ed866ff6ce0927fece"
+     }
+    },
+    {
+     "document": "lidovky.cz.138373",
+     "domain": "news",
+     "sha256": {
+      "ces": "9e8348af47ef06c6f8dcb89cc890c87f5b2b706b8239822e74f139fdcb96792f",
+      "eng": "b0c39977dcf17afa56a7ef636929a9de100b0c99c2318f8069957501384b6892"
+     }
+    },
+    {
+     "document": "blesk.cz.110799",
+     "domain": "news",
+     "sha256": {
+      "ces": "80b44cc6e6202803fb3433d54051703c1cd6562a19c83d2b10dfe6dbc9026042",
+      "eng": "04c3ff4c20786783a92bbd218f115aada506659b51db7df5bb33cd9eb6fad020"
+     }
+    },
+    {
+     "document": "zdn.cz.8019",
+     "domain": "news",
+     "sha256": {
+      "ces": "4130a1fd04f4f9fc89d7d5871af2f24873d4435dc589e2569ffa098a94105c7a",
+      "eng": "901fefb0e82f4234f475dba57292fce14330b1f6b54dda94c6c18faa3d4b3b16"
+     }
+    },
+    {
+     "document": "denik.cz.162848",
+     "domain": "news",
+     "sha256": {
+      "ces": "869a4ce101bfb7d07cddac939f3a1ff7968b7d4eefddd81fa13848cd695c7323",
+      "eng": "7786e3148d7d020860acf7bb9e2c6a4c187695ed05a702f62f2eb88141165f25"
+     }
+    },
+    {
+     "document": "denik.cz.162873",
+     "domain": "news",
+     "sha256": {
+      "ces": "af067ec47b82f9c0ab7083c0b9cbc725067fa5eb8ab05ce78205ab861a3656ff",
+      "eng": "4ae54b1f14759379a85d67132715ef0c38f77a93b753f08f56279ea4333f6119"
+     }
+    },
+    {
+     "document": "zdn.cz.8015",
+     "domain": "news",
+     "sha256": {
+      "ces": "db24726383ba17c8bdf8baed56aa4bae4dd734ebf98d0381548f0763a761d36b",
+      "eng": "26f18ae6fe7c53757e9657ed7ccaf65ec3f0b4ed4d11f40af585d80f5ca47ec3"
+     }
+    },
+    {
+     "document": "tyden.cz.147250",
+     "domain": "news",
+     "sha256": {
+      "ces": "faf46d72689632c2374ddb09ca8acf6b7eeecca27c6eccecb8556b30efaddc46",
+      "eng": "12f13a1f111fa2e825af29111e4511ca2c36620e6d78584d90b0ea7818ddd82c"
+     }
+    },
+    {
+     "document": "tyden.cz.147238",
+     "domain": "news",
+     "sha256": {
+      "ces": "cbc67a8d9686476c79f62517864c1804e885b14f56a4a05b85c6cf4c78748e12",
+      "eng": "032658135a74f994c611de3a23e90c6c5ffa40ef4a4bee50efc55205aa31192c"
+     }
+    },
+    {
+     "document": "blesk.cz.110838",
+     "domain": "news",
+     "sha256": {
+      "ces": "22c60b4546d87a4c80cac465515c75b58e5c0e6c30d3ff2d2be4e5affb009ecb",
+      "eng": "da232ce80235b4c56c1e64951598aeb2b6f4128bfdcb01db93e042ad033bb8a1"
+     }
+    },
+    {
+     "document": "tyden.cz.147254",
+     "domain": "news",
+     "sha256": {
+      "ces": "a6af711f1f0d0beb39cd1df0d06d0e6cb3cd71a71ee145a525bb82e048680cf2",
+      "eng": "9e19fe4ff968ec166767474271f668ec547653ca2d8623e60cd0bcc2ed5b9914"
+     }
+    },
+    {
+     "document": "blesk.cz.110837",
+     "domain": "news",
+     "sha256": {
+      "ces": "413cefe5357bb9ae893c8e6800a90e8c9a9bda5f4311c10aa8a2af3a991cc439",
+      "eng": "7300f3ef4fe54dff4241ef224da3f90e1d1b63b134c9f65d8836b0647b6de1d3"
+     }
+    },
+    {
+     "document": "idnes.cz.293443",
+     "domain": "news",
+     "sha256": {
+      "ces": "c968a97ff873b567d1517deed92cfdff297aab7b8adc35d113ff9f53d79daac9",
+      "eng": "4f2e474e288c1ea86ef20ab2b935f52adccf813e06ef7bf10024ae14e7a95aca"
+     }
+    },
+    {
+     "document": "blesk.cz.110859",
+     "domain": "news",
+     "sha256": {
+      "ces": "18a3527b7725e78e7d9e1473642c7f0e6e5640ad49a20b9938a9c7de51496799",
+      "eng": "7790d51f18277adf02ce56f83d097fc8b0417298416ac6b3bf83ea85e1d4a993"
+     }
+    },
+    {
+     "document": "novinky.cz.79472",
+     "domain": "news",
+     "sha256": {
+      "ces": "2a29ccc8380e0b852f2233157cac89c4e1c8d9bce3a4629c9673920caa0b775d",
+      "eng": "1d101d84a73de6e0af73f2b7ac8a3105a2b520020fb039e8e02365d210a50283"
+     }
+    },
+    {
+     "document": "tyden.cz.147193",
+     "domain": "news",
+     "sha256": {
+      "ces": "4ad7020b45ec90c5d5a018e54a6353221249981ea1363f3c4adf9cd7f7ead08a",
+      "eng": "51bc32b7afad04331227a64fdf7c6605ccf4e659b52efa4829b0c30e235f44a3"
+     }
+    },
+    {
+     "document": "lidovky.cz.138402",
+     "domain": "news",
+     "sha256": {
+      "ces": "647db76417dc64b4b6089d639dfebad2d4ef4bb3013e24f3c93a5ef7ee3467b5",
+      "eng": "8d762139243cc4dad4a204499dfeac6f2597cccbeeb2641b38318f7c7c513ca1"
+     }
+    },
+    {
+     "document": "blesk.cz.110814",
+     "domain": "news",
+     "sha256": {
+      "ces": "e51c32d6e264b12ec2e87cba270825ee66a0ed4b9c970109ed3612a0274f460d",
+      "eng": "c20c1028b966e3de0baefc36961e291ab9cc20b3d4c833080e538163b27dcad8"
+     }
+    },
+    {
+     "document": "blesk.cz.110894",
+     "domain": "news",
+     "sha256": {
+      "ces": "d9d938b4c7e5c1dab433edce5509f38b2fa00250d174b7a9b533e0fae610806d",
+      "eng": "3c3eea3ade6f8fc41e3b0a4963be4bd8a384da04d3af5bb288b495ad1cf0ac7c"
+     }
+    },
+    {
+     "document": "tyden.cz.147249",
+     "domain": "news",
+     "sha256": {
+      "ces": "d5d8ad4530e10d6e4fee8fd891d62fa996b2b2f3fc435477b83be950d5a57a70",
+      "eng": "0a232b23ef4e9ccb43f26b2f433d96145be9ab7e24b2aec25e2927529e23e6f1"
+     }
+    },
+    {
+     "document": "blesk.cz.110825",
+     "domain": "news",
+     "sha256": {
+      "ces": "c5035cc03bfedaa44db11ca512a555c63e8bc194ad0517f2fe79a710a4d3efc3",
+      "eng": "d48d315c4a58525cc0c45200ea52e323a49905f31f0c92b45a93c6770a4f8064"
+     }
+    },
+    {
+     "document": "denik.cz.162852",
+     "domain": "news",
+     "sha256": {
+      "ces": "792c51641ad4666c354852f39328c84f60d9c0e57a836f82825c5600f074ee1c",
+      "eng": "fa48c24292a709d4010a29e3045e4c49651beb7e3942663b9260e2bbde709b50"
+     }
+    },
+    {
+     "document": "idnes.cz.293399",
+     "domain": "news",
+     "sha256": {
+      "ces": "9ac6855ec0b9d53e81ccbf6757aea487a072f3dd395f2aad6fdec8c33e59d5f5",
+      "eng": "12e9d01465739839a94b9401a957f71f77d5b33830cb3cae5c51ccee4ebd50cf"
+     }
+    },
+    {
+     "document": "denik.cz.162854",
+     "domain": "news",
+     "sha256": {
+      "ces": "62724a0468881adf7de55b2b6e3a797c3b221bbed1667862c9a2b0b0cc9266c9",
+      "eng": "dc1fed3bc679483c2581b7685cfddc8487aea13ac41e4f497c4af61564329239"
+     }
+    },
+    {
+     "document": "tyden.cz.147227",
+     "domain": "news",
+     "sha256": {
+      "ces": "e4d96a87a674ee0bf3de753b8421559da645c587b29141974e26e88ec971feb6",
+      "eng": "a979184310c253626fe8aeceed30ca6b997c9c7f56e467574bc653b88add7b92"
+     }
+    },
+    {
+     "document": "idnes.cz.293422",
+     "domain": "news",
+     "sha256": {
+      "ces": "2a7237b8511be3125810481e5098bb8b2dac58ca6ed41e19a1c5f74c641a808f",
+      "eng": "eb644e2c6ecf1791de6bca9f5603e9aefdcbabd242fa30788964cbc047a02cf5"
+     }
+    },
+    {
+     "document": "lidovky.cz.138397",
+     "domain": "news",
+     "sha256": {
+      "ces": "75a46c09055b951c016f6f0f9fe58775320362bdc4f7bb545340fc8e8b88e685",
+      "eng": "b20bed329cc318600a6f046f37b6fbce151a1b37796dec5270bae995f181a3db"
+     }
+    },
+    {
+     "document": "tyden.cz.147240",
+     "domain": "news",
+     "sha256": {
+      "ces": "90338f6ddb08fb07a9c470f16478a57e2520e1258972f617f4c306557f6cde67",
+      "eng": "03f4f65bdb5b301f46eff1475b58c4684a05b752aadedbcaeb032ab8def1cbdc"
+     }
+    },
+    {
+     "document": "blesk.cz.110947",
+     "domain": "news",
+     "sha256": {
+      "ces": "ce027fb184229beaf58721fd1e9148f63488cc430765699f7466828108c152a4",
+      "eng": "9f192c23b84690361ba307b646ac87a603f85ad12027bf5c44fb2c34e497f01a"
+     }
+    },
+    {
+     "document": "blesk.cz.110841",
+     "domain": "news",
+     "sha256": {
+      "ces": "7e3e3a236bb21807cfcd0d26ba29b41fe4d22bc2148f7cbcc211973caca02ccc",
+      "eng": "b90bc488122038c1f266bdb849b99c4831280bbc8f05546ab49ee93d464fc9a7"
+     }
+    },
+    {
+     "document": "reflex.cz.20672",
+     "domain": "news",
+     "sha256": {
+      "ces": "edb4fd1d9d5dae625a81148b7565ebc746c85260311cbe2c3d0d9413f43d432f",
+      "eng": "9a4ca2acbe9ed0eec8efb2fe44b1080cc262a8a5cc76568c020230507a5e3973"
+     }
+    },
+    {
+     "document": "blesk.cz.110939",
+     "domain": "news",
+     "sha256": {
+      "ces": "e8557d70507d9f8f671ae2b81f8449cc08a4cebaba3dca6eb5ba7e8504611df2",
+      "eng": "3c1c4eb693b91bb4027c486ae4246904a7d198a1e10dceb7871a6f7c25cd1398"
+     }
+    }
+   ]
+  },
+  "revdeu": {
+   "test_set": "wmt18",
+   "original": "de",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "merkur-online.de.241396",
+     "domain": "news",
+     "sha256": {
+      "deu": "76dc3f4183b0f55205a82512d213d4e1fb775de766da484b06225ed2c41bf54a",
+      "eng": "1186f2c0acc7ff1f43dc9f1dfea47e223c0a937649b100497a5ce58efe83c79a"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7152926",
+     "domain": "news",
+     "sha256": {
+      "deu": "4ac2a3fc61bafb01d16fcc946b57e43f871129e80ecd029d7fbdc8d2704d5fd9",
+      "eng": "6d1134eaeffe55794386695e1f9562f7fc18bd88515b66f98fdc48bc32f1c14e"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153976",
+     "domain": "news",
+     "sha256": {
+      "deu": "67b35a263fd103abab1fc86547736624085c1f92001b533c20a1080e7b1c6a89",
+      "eng": "7c7e997e59f36dc38c751ba0e5eceb3da8e1ab7978f4547b3007973405beb890"
+     }
+    },
+    {
+     "document": "derstandart.at.238521",
+     "domain": "news",
+     "sha256": {
+      "deu": "66feab44bffb4631f5e03b6cff048f0ef6816f7c0b6514a8c962e51cd291015c",
+      "eng": "fb6f5c5efab5dcc2bfdb6a0695cb739db41ce2351aff9110176a2717ba5a15d4"
+     }
+    },
+    {
+     "document": "n-tv.59352",
+     "domain": "news",
+     "sha256": {
+      "deu": "980a50dca962e3c344497419e2ebb02af5541077ebefe47b42d1f680e1b58096",
+      "eng": "402fa5a7f28821aa36d4a045dbd99ba44e9c9bf70e2c3ffcf67c92a6dfeac2de"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153988",
+     "domain": "news",
+     "sha256": {
+      "deu": "63366160f68041dea1c54bac64ac9bcb31de8d42132241701514cc1983ba4cd7",
+      "eng": "9eb0e76491faf6cd96e503717af30c232e93be444eeaeeeaaf06d33514565b8c"
+     }
+    },
+    {
+     "document": "wz-newsline.de.227615",
+     "domain": "news",
+     "sha256": {
+      "deu": "ae9124a89452f9c6eb0efd64873a098dad5619e23cf422521fca7a9b4043a12c",
+      "eng": "5bea26da3149189ec7f51be9d293d813a79afbdf7cb58d7be5e894c417509e46"
+     }
+    },
+    {
+     "document": "thueringer-allgemeine.de.42107",
+     "domain": "news",
+     "sha256": {
+      "deu": "59922568059d40bfe9f2d4a8c2c5796c0206bed78bd574182e511a16d2297401",
+      "eng": "0b6deb6f5bdcf673e6cc2d73a0ef81b42cd2b1c4dd6af3f407e4ea39fe4659b3"
+     }
+    },
+    {
+     "document": "salzburg.com.135579",
+     "domain": "news",
+     "sha256": {
+      "deu": "84ebb4e671e430c6936f32799355e87055835cf3984b568f5b57937eaff88086",
+      "eng": "43acf0788b0601976dea1008a1f14aadcd6523d815b0bb80171f968d2aea0c66"
+     }
+    },
+    {
+     "document": "wn.de.431118",
+     "domain": "news",
+     "sha256": {
+      "deu": "7cfa46fd239270a7574700126b0ed85ce4654947dfd12df125f88c2f19384981",
+      "eng": "d2192b2499656615437ef1a8ed782c1656dad05b7f47b6088da02e455d6e48c4"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7152934",
+     "domain": "news",
+     "sha256": {
+      "deu": "6f6db24d4033df421acd5544766f3b84ae4fe27e2f96e0295311dd04ac5d5eb6",
+      "eng": "de9fe3a1a77df5f1768a0c8ec8421bf69ec798c6b47db6c4fd394a677a6a3747"
+     }
+    },
+    {
+     "document": "fehmarn24.de.66337",
+     "domain": "news",
+     "sha256": {
+      "deu": "de0f1e92cdad6479930597705e43b6e28d6284df08eda7ee0ca2caf8d0e867a8",
+      "eng": "14fe392d95a042136e4c8671dff635401c39f6cd17aff455f99a26382a349aab"
+     }
+    },
+    {
+     "document": "hna.de.155240",
+     "domain": "news",
+     "sha256": {
+      "deu": "869b63a96fe98df3ab530360eb1c80443c37b6dfdaa0941337e2fae70de28791",
+      "eng": "c49c0d808a7c57f238d9c7fc292e3cb975f2b1d3f1a652a37c8c29ec6b647e4a"
+     }
+    },
+    {
+     "document": "wz-newsline.de.227580",
+     "domain": "news",
+     "sha256": {
+      "deu": "025d166c6106fcf1c5b9a5b63b50d1220aa18a833fb22f08c8d346e3038e345c",
+      "eng": "c052003f6c2eebd57704b6b65a585c39bcf040200ba30dafac87384b116b0a55"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153359",
+     "domain": "news",
+     "sha256": {
+      "deu": "96d324fdcb3199826f23b879f3912bb864e437e7e6049888a623b65859e157eb",
+      "eng": "cd1751e90361e8a15f79ee6f88a652d6e907fd75002f48f234a83f1dd29589b1"
+     }
+    },
+    {
+     "document": "volksfreund.de.29513",
+     "domain": "news",
+     "sha256": {
+      "deu": "373efdd41e82fb0c46061ad475e8fe2cfc0ec18ce46eb3a15f144c15b055e967",
+      "eng": "c7b990c3f4ef804d9052dfc65f562c9734a313be93e83e0fe2c7f13f29749683"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153107",
+     "domain": "news",
+     "sha256": {
+      "deu": "b95ef9635105dd3520f751a62edd3ef2e86ec275f348351c3b801b88abee1601",
+      "eng": "abace7106173b7591e3547dfb115e14642fd44cedf7735a4afe72139ea0cbf1b"
+     }
+    },
+    {
+     "document": "krone.at.150547",
+     "domain": "news",
+     "sha256": {
+      "deu": "ba69ab03b7cb5923930bed9d95c290e1be924c92d0299dd32052ab59c3f400bf",
+      "eng": "c2c529fb3b25ea8a1adac00b21a3e07da5d412faef0c6654f2caa12749ebf5b1"
+     }
+    },
+    {
+     "document": "wz-newsline.de.227508",
+     "domain": "news",
+     "sha256": {
+      "deu": "ee4cea909e574d99fa9cde6366b10fc57e4a17780c867deb89d3bae2ab9fe547",
+      "eng": "027e79b43ece1aab471bb96730c9d539cd9d3b5d2491b24746fe7e7bf8abe176"
+     }
+    },
+    {
+     "document": "haz.de.71703",
+     "domain": "news",
+     "sha256": {
+      "deu": "e5cb7613c5f37633fd6c671e87493fe09ce7d3845bb4a2f37bca0db31ffc1c7e",
+      "eng": "9fcda28b493eecf87aeb9a525b2de2e9981c4f5756be04f89036677ce8286281"
+     }
+    },
+    {
+     "document": "handelsblatt.com.180784",
+     "domain": "news",
+     "sha256": {
+      "deu": "5c2d033fd308fbb1f6755d7d5941295d007be87643b85c02fcc64b6f47d0b732",
+      "eng": "eab0ffb56d1f0f3d9d50a686326b4fa4d8088d3e44d6257662f0d2075dce9034"
+     }
+    },
+    {
+     "document": "paz-online.de.46346",
+     "domain": "news",
+     "sha256": {
+      "deu": "0537487c1454cceba73b14d9103f3f9ebac5f4d3160a8e8d6f131f605b7db9d0",
+      "eng": "2de24a805c2a2ed2c2f38bbbf1ec92f5f4821faeb00455106059a0aeb38929e1"
+     }
+    },
+    {
+     "document": "volksblatt.li.95586",
+     "domain": "news",
+     "sha256": {
+      "deu": "286d914e4470db229f8932f8c31a353bd53e9f529e9f0b1c5a858fbf319c7c6b",
+      "eng": "8671b0f3c26ae9783f070ac976c7a1130684718e8649b846697c16f08d775ed7"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153454",
+     "domain": "news",
+     "sha256": {
+      "deu": "d0186b0b5a86e54086613a4a6bf274ae63a65c5c5a95673b4d99e61e6e3d2525",
+      "eng": "71eea877744e05473fb3bc4343eaf6b8e93b8fb1301854b1d057c100fa6521e4"
+     }
+    },
+    {
+     "document": "welt.168302",
+     "domain": "news",
+     "sha256": {
+      "deu": "29c89f984613ddfa681b7c0ade77847668b89b71d49a4c7a56941753e19dec7a",
+      "eng": "626fad3f4990df77eda49472767ea3cc576cfb979fcc1f9b78968c47a041a8f9"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153589",
+     "domain": "news",
+     "sha256": {
+      "deu": "334fa8c3c765150081ec7aa580d72ab93d8cd0c1c1fb6bf9cf0bf2a48695d89c",
+      "eng": "ccd57d5c8f7c224781e8233eb1d6eafe3c113b0b0cb1b7a24d0fda0d966a5eaa"
+     }
+    },
+    {
+     "document": "oe24.at.145054",
+     "domain": "news",
+     "sha256": {
+      "deu": "b5a3fe4da31abf4b6d76a02333bb8a1586941a5bb2c80aad08a811b3b4eaa83a",
+      "eng": "b98a683207456e9552c7702273961ba02eb087686b07b9ffeb528051202c6ea9"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7152418",
+     "domain": "news",
+     "sha256": {
+      "deu": "7e5e1ba533be870becd8e1a1c55d48a3aa570cd589174af2101ae2d79beda26a",
+      "eng": "e0705d4071a62abc8a33554afec86dc610990871c6b685bfd8c57d5bf9633cf1"
+     }
+    },
+    {
+     "document": "nw-news.de.97259",
+     "domain": "news",
+     "sha256": {
+      "deu": "63cad6695b0234e1ef6f5a9521d01fe61256071134498c79ef4340e1f08cc0b5",
+      "eng": "d95e401e9c8f69093d37f18d63d5024267e72f34266f25bd561e1060deb2fdc9"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153471",
+     "domain": "news",
+     "sha256": {
+      "deu": "95d92e712b7c31660624212ca801d1efacbb2ebd311e2c538436e4fb3abf089b",
+      "eng": "4a99610e598c2583a57bbd63e90e1c4eb1f42a085942601211dcb000082537e8"
+     }
+    },
+    {
+     "document": "wz-newsline.de.227472",
+     "domain": "news",
+     "sha256": {
+      "deu": "a710c9ee33ce85a2d5922cfa295993f7bdacd015d64c6ff0765829ad6a0f4553",
+      "eng": "7d23556d6f6bf5bd596e47afe581ec096f499a9a0dd305dd9e61fd233e856ac5"
+     }
+    },
+    {
+     "document": "schwarzwaelder-bote.de.7153689",
+     "domain": "news",
+     "sha256": {
+      "deu": "01eee32e1188f085889cbc51dc40e592512499f7ce7c431e52649a529c0ac48f",
+      "eng": "c49db169fcf0a21d8f36d9d898d86efadd442a6b240730687c4763ac900e3dc9"
+     }
+    }
+   ]
+  },
+  "revtur": {
+   "test_set": "wmt18",
+   "original": "tr",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "hurriyet.com.tr.98868",
+     "domain": "news",
+     "sha256": {
+      "tur": "13105b62acd09188089df8792f853a0ff3d3b93cb5eefe0733d8205cb0e206a5",
+      "eng": "ce9c5ce61e794faa5bf33a4fa68dce10bf26e56101610111315ea5757b870430"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98836",
+     "domain": "news",
+     "sha256": {
+      "tur": "1f71980293351bfb4b7d30742b1b135102b19269351f35fe1bce4909316ce988",
+      "eng": "54a7e93e2d7eb9cfeee024e164104694c0ea6c2a53af568c079012f4f5ed7dc9"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98797",
+     "domain": "news",
+     "sha256": {
+      "tur": "90917b18008b84c17078c7db6a20e2f080ddfb7fc32630f11d41a5bf711d946d",
+      "eng": "ae235a95935506462692e8f330dbaa92a0fd16e1f618c07eda12050cc5c0efd7"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98860",
+     "domain": "news",
+     "sha256": {
+      "tur": "a7cbcc83c66d06d7ae11503db803f72e6825e1ced4270964af699afa278b0348",
+      "eng": "2ae4927db6822941faf81c2a769f92a264849f2d23668748671cfe168e049627"
+     }
+    },
+    {
+     "document": "sozcu.com.tr.15706",
+     "domain": "news",
+     "sha256": {
+      "tur": "b1af5ac22e97b9676a6b2135aadaa3872d84aa5dc81d455cf55d4183cb0a8d5f",
+      "eng": "32447511df92b81906044c46815a99d142160a2646385fffcba4a3fc02621c5f"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111461",
+     "domain": "news",
+     "sha256": {
+      "tur": "f9b20b8e84493638044a0e9aff5069a2b70e0dab083380d6ae005ca4b07eab69",
+      "eng": "585f670b3400672adcd4adefb8f94dbeab647362f5665f9c1b93754824110402"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111569",
+     "domain": "news",
+     "sha256": {
+      "tur": "b5d2b4318bd6e610bfa17d70665b5b9418cbba369b74e493db3a7578c7379362",
+      "eng": "a0c24ccbd273d37b3f5f3200a6bf5ffe337942a22aaf483f14b4175301bfb803"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111436",
+     "domain": "news",
+     "sha256": {
+      "tur": "98503e7a8aa1bd130056920a6eeabc28fe8cc81cdb5387bb1a14763619c493af",
+      "eng": "6148284a89633687cde707fdae12e5fdd1c6649acd8710bf5e26a854318dc8bd"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98798",
+     "domain": "news",
+     "sha256": {
+      "tur": "89a739d04fe005fcfce1f285fb46c7b42ee2de3c5935dbe80a4c3520a852658c",
+      "eng": "6b9ea535e1ae3f8de8ab4d5ccd577c4c70fcc4fa89f9bb76e77c66e69ca59bb6"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111586",
+     "domain": "news",
+     "sha256": {
+      "tur": "300de627788005b9051a8526e4569570e4a13153b381da631fca27ea3aff46ca",
+      "eng": "f3e756bc96424bcc32c74515c822416ed8fbb7279f31018469c51821ac7ad470"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98848",
+     "domain": "news",
+     "sha256": {
+      "tur": "17fdf486f5c349f22c2820221e1f7ba38447eed5cfd81bbc8e8c8b8c13ce9fb4",
+      "eng": "a412f94587d28d4e1b069dbb6da575b615f7225c8d49fc4800c7b94e76e9220a"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98877",
+     "domain": "news",
+     "sha256": {
+      "tur": "540e0b17cea4f2490b5569c024dfe7b69695b9cca54afb7cdb564daaa79e55cb",
+      "eng": "fb91bc9a470d607d7598587de02a6660b65f54a76243e73e20ab3b8f315a0d38"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98676",
+     "domain": "news",
+     "sha256": {
+      "tur": "e77325555c3d618ce8d27e7c3d4b1b418b4c957addd3ec228477927df100358f",
+      "eng": "4b66de04f109244a8fe6aa8ac5b85944b83f6425fef24e53b08ce607664dd382"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98861",
+     "domain": "news",
+     "sha256": {
+      "tur": "c740fde5cbb9be9c2bb6ad200862cd8928a101c7a1990c2e282783585e4fdc8c",
+      "eng": "e8bdd413bc1ed5863e4f9c1c1d28a649d665b9ac19b5a3e64558901c7d2bfe64"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111510",
+     "domain": "news",
+     "sha256": {
+      "tur": "25a955e0a8303fa85e7fec844d6fc45fa88d1cbc65b9c20829b9671449803e4f",
+      "eng": "6443ab494969432c2f1d47bb6c2b3d779f2be75f378ea496c75032b94acb7c8c"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111541",
+     "domain": "news",
+     "sha256": {
+      "tur": "1069788be464c95e4dec015a9828711bd2d48ba7a13866b011038e5183cc091d",
+      "eng": "4460f5131c876527ae2c6a0d6f6eae31e39909ee39365e09b0d08748bf5aee44"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111433",
+     "domain": "news",
+     "sha256": {
+      "tur": "27a0f8dddf7200f030d55f1ba19be607132c4206023d02a631f4782a75a2fa42",
+      "eng": "11c246e378f43fe5831b7b5923fc4302d4c5eeec30a181d9550b4a715ea8ba0c"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98738",
+     "domain": "news",
+     "sha256": {
+      "tur": "b31236b3bee9853cebd3ba5e41eb0201dd7e56d42677d3efdf02923297b72eb6",
+      "eng": "96f8376c0951bce599bbf2dbe290ff2b5fcdaadaee1a4563a4f3077e356d460d"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98697",
+     "domain": "news",
+     "sha256": {
+      "tur": "78091023b1f89efbd9875ccffac7d8e10344822ebb84d6ec6f672e0e136c2b88",
+      "eng": "eb297a111c210bc2cfe2bf3e372553a0917f462a272be0ce606fa0b0f1920dbe"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111450",
+     "domain": "news",
+     "sha256": {
+      "tur": "2d8c65115d2fa3a4f794f75c0eda56e9ac5dff70eea4846e819d2cd88ce44abd",
+      "eng": "ddc4adea9c992b2b1b447cf17ace48b82cda357ce36b94788359fd944d784b78"
+     }
+    },
+    {
+     "document": "sozcu.com.tr.15693",
+     "domain": "news",
+     "sha256": {
+      "tur": "5c350cf99cc64eefcd89b514379c0299f6c7921a6a2ce97f0392613c9b3c406a",
+      "eng": "8fad90ef6f99c7027dd60405dae2a226fc56117513aa7d87a78b8067f3b8e83e"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111581",
+     "domain": "news",
+     "sha256": {
+      "tur": "e6c715dfa7cc14d1c8a9fac8be1958091451fd0dc8a0dc64031465a6095716ad",
+      "eng": "ced18ad965598b2eb9e8a011d1f5808f385628de92847db4c4a5b60045151cc3"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111455",
+     "domain": "news",
+     "sha256": {
+      "tur": "971b45ac19b7eca74d255436c570bd9f2c3fbd8df99add642d076ce4a2dd0095",
+      "eng": "03dee2726e6a64fb9bf3980af3dc1441cc69ba7b2d0e8e88d1e81434cac90582"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98776",
+     "domain": "news",
+     "sha256": {
+      "tur": "faaa4c203c89ead975e8b3a2df663a75d2b1b24b43adf2eafacddab701430b49",
+      "eng": "613c306ee2e51bae3fea6a7cd9b0a9dd2915b098b8524427c09928cf3a49863d"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111453",
+     "domain": "news",
+     "sha256": {
+      "tur": "46b8e857c03273a49a9e04e99fe43a3eb796aaa74d13ac23a807f2a7a7d84384",
+      "eng": "f6564ad3f171cac4af73eca00901c9164a50acdaffbedd6954cbcb9b7fdd7df3"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111523",
+     "domain": "news",
+     "sha256": {
+      "tur": "fbc7958851620fcfa5a254ebef8ae83924371160e6a2c8c4c3cc386c45109cb4",
+      "eng": "e5d4ceb21091a809dac73bbd8244b56f2342d15b594e48e4f410bbffd22f4b9c"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111488",
+     "domain": "news",
+     "sha256": {
+      "tur": "2accdcfa26b9f248ffa7e598e178906fb34020567907515cd51fb5ba48b6115c",
+      "eng": "75ea7e4b3e91f76345e31057d3a804369457da8f1769b047461f793a7c2f6410"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98857",
+     "domain": "news",
+     "sha256": {
+      "tur": "c21c707d7dcd6bc34ea3422f0f515b5daec0d53165ad0bbbaf181fbcc0204218",
+      "eng": "bbfcbd0c5e16108a6092858a371723d64339a6e4f27ef888091e3252fb5ada63"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111449",
+     "domain": "news",
+     "sha256": {
+      "tur": "c56b9051c7fe1ddc1402e02733c05403fcb6056cd5804a6ecbd4b8b9ea4a65f9",
+      "eng": "fe5de2dd0b379f629c0f409df99c13db74efae98d5e18fe435baa586c9a02968"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111454",
+     "domain": "news",
+     "sha256": {
+      "tur": "0a9ac9d58b36ae340a97e4ae5769b00eca333b13b10e9de3e061b8e9c53f2596",
+      "eng": "626fa20c3ea7813a282b5a28712c5d95223968184ef06881a1227dfbacd4ba2f"
+     }
+    },
+    {
+     "document": "hurriyet.com.tr.98779",
+     "domain": "news",
+     "sha256": {
+      "tur": "c8d42790396d2b602606a046d69ce34371c518f579372f4765d5463224c1bb27",
+      "eng": "151b9650dcdd6f713697cd72f81527714077f74b1bc5432b1964569f4e3bc76a"
+     }
+    },
+    {
+     "document": "sabah.com.tr.111441",
+     "domain": "news",
+     "sha256": {
+      "tur": "a7ee107166b6eef20686212d4d461c91953a09d5a1673f63ad2e1be43d260e19",
+      "eng": "c3e8a8b5ce0f66018f998c4d89f068586ce6f40e95de172577dce077b8662bce"
+     }
+    }
+   ]
+  },
+  "fwd18": {
+   "test_set": "wmt18",
+   "original": "en",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "rt.com.68098",
+     "domain": "news",
+     "sha256": {
+      "ces": "ddcc70e7bc455448f8ad46456b77a23f35585285ceb1895e5b11325363b91983",
+      "deu": "d0ee21ed2e4d863b934ce9e3e8b057d7367046d75e403e9900bc4388cac8dc7e",
+      "tur": "e09f1f4033914c65abc05f19ed9e726e8e7dae5f0e16c54f6ee2fa8d2b4ced6c",
+      "eng": "1d7102a9bff4b9ec1c54554300fb9e491a17e7964f87de4996bda45095250c79"
+     }
+    },
+    {
+     "document": "guardian.181611",
+     "domain": "news",
+     "sha256": {
+      "ces": "48d037a9bacf1dd0fc4306e6c66d96f040f129dd4109cfd4db3d23ffdc61391f",
+      "deu": "7f451d63b825b173bc3129b3ae53ab7cde3c5a3aebd582d17b4233a360c2d8a9",
+      "tur": "89a961417b6029eb9a265c2dbfd7d77ae790baf71392e034dd1ef2a0cae7937a",
+      "eng": "2ba71848326c384f1913431b5ca3f14303bb6d8843c46ba468f9d8205c4a577f"
+     }
+    },
+    {
+     "document": "bbc.310963",
+     "domain": "news",
+     "sha256": {
+      "ces": "061c57de286dffed3b865ae7fbcd93658a48105105fa34c9c58db2a77b4bd1b4",
+      "deu": "1bce29f4f24b8bb0a251cbe1ab353f6d8a0f8151c2da0fd4d54ad63920ab5513",
+      "tur": "2b944e9c16d126b3925919c685c6ba6b583d32ea7ce8099d7009a320093f06cf",
+      "eng": "ae54f81786392116721c55948797b58741b2983e18eadd6a1359800e1982c0ab"
+     }
+    },
+    {
+     "document": "washpost.116881",
+     "domain": "news",
+     "sha256": {
+      "ces": "ca23c49495d08337cb7bf8dbea9aead32904f7b2448d9b1dfbfe26806f0f0bee",
+      "deu": "deab77548bfabf3e54083430b28a2523c9cd133e67f7f7b35f441c50c54501f9",
+      "tur": "f95bf5098b9589ed8530937ca56d0030786694a50483a1baf5280587c8724c22",
+      "eng": "09ff935a424e43eef18dac6877a4b0397fb1db23c3f209452445622bb20aeaad"
+     }
+    },
+    {
+     "document": "scotsman.104228",
+     "domain": "news",
+     "sha256": {
+      "ces": "f584e312c39f0544a23456b92e2b778dc15eb7bd3e26420cf41a5e9fee174c74",
+      "deu": "7962aba01fd51054b8a051112a8a354e2284826a1028431ed5b37047bc44d040",
+      "tur": "855e2675c61845ddec33f353271e5c23502092e1a34c3042bfe993be9db212ee",
+      "eng": "78df1bbfc1bcba178829f8999ddeb12b8cf0b41faf5a798e4052b213df33fd80"
+     }
+    },
+    {
+     "document": "timemagazine.75207",
+     "domain": "news",
+     "sha256": {
+      "ces": "80e7518f249b1ab9d8527a252e6228ac17af5c7cf255a3a2e66f8f3fa85003d7",
+      "deu": "de2904659958205412318e56474300966f5f5d9811aa967bb41f93d62d02775c",
+      "tur": "463ac86adb8b27b44c82a7c39802bce837ff4d753d7343896a55cb1fe5dacfa8",
+      "eng": "16ba33b223635cd2461a0a4f068fc8bdf6085a56ef0c7ebea1d7482c87e6c7bf"
+     }
+    },
+    {
+     "document": "euronews-en.117981",
+     "domain": "news",
+     "sha256": {
+      "ces": "54c7dda1c351aaa9c7cd3ca29ee9205e73e4c2a26bccb16f8f34d582a4e33d2e",
+      "deu": "ea2f1e209dab952e5e89279c6266052a7eb81f1bbca75061ae830f70eeb946b5",
+      "tur": "658f338f33a3bb71cdbaca47b8602143fb2e58b39403dfd9f1c7cce3e2c06240",
+      "eng": "f2b2b2e79093b1ca4d7602b986e57a797628fa5e23b92e409d4f5a6e19b42850"
+     }
+    },
+    {
+     "document": "smh.com.au.242810",
+     "domain": "news",
+     "sha256": {
+      "ces": "d6a019c296fc107e60db362daff7df2b3d05a85d7597631ec91ccb16af41bfdb",
+      "deu": "cf6673d9077dff1006c23c4b21947b2254fe3702926434f6b38d50058cb5727a",
+      "tur": "626fcb193e1dcb06ce7e9f2f7d6b388aed2904169fa26b4142a6eecd4a1ed3f3",
+      "eng": "3a9454e015ee40576880b0da3f6bce41b6c15fb04dd49cbeac04ba970d63e88e"
+     }
+    },
+    {
+     "document": "msnbc.53726",
+     "domain": "news",
+     "sha256": {
+      "ces": "e0b2dae340c029aeae1902a4e2151ac4212e5964b3ac510872ec6f7a63aaac8b",
+      "deu": "0c5862d2d5f57e0746027433d9f32acd68a96cab1ea8f73234f6616480adf300",
+      "tur": "f120c8c5934d63567114c36e20aed689a083b2ce293d648ff98331fd27810b1f",
+      "eng": "d4c6fc214c58b23730a61264387c00ac928ccb0db0c0da64461548ad258b4bf5"
+     }
+    },
+    {
+     "document": "euronews-en.117983",
+     "domain": "news",
+     "sha256": {
+      "ces": "04b087976af3feff7e6e3836d3d6f0c47cbff227dbbb0ee7b137f243c6e183a1",
+      "deu": "28a6bff19127eddf7a83dc87b61e5cf6fdfec2c161a21584542cf91c182aaa30",
+      "tur": "bec40338d4673ace4110601985643baafd117e454cd462fac903e5f99c6a9dae",
+      "eng": "aae7c130ff27c81fe4725d05595161a9b14f6330b330769eda92ecab35222059"
+     }
+    },
+    {
+     "document": "msnbc.53894",
+     "domain": "news",
+     "sha256": {
+      "ces": "a144e16151b49951c73c5b29cd32615a9d25061e665b80fce6d72a3dd4502df9",
+      "deu": "31052123d3fb8f79950a2ccf48faa463fbea5a6355c5f374cb05453806d45d89",
+      "tur": "07b9679c3bad19223f5a123849fb84b67bd33b5fdeb6d3dd158e0799084ff273",
+      "eng": "a286e463f1f732594c2bdbbc68e06f819c225e4d7266dc581505db6c33d0b709"
+     }
+    },
+    {
+     "document": "theglobeandmail.com.62700",
+     "domain": "news",
+     "sha256": {
+      "ces": "889762eca59ff007876053cd4f0a188a6feb61689d5a4b5f720cae2b0d28fff6",
+      "deu": "fbc07851ce89f748fd0895e15fe95f68f75516d977559a79762780bb6604fc6c",
+      "tur": "19f0f36d297ff6d6bc8f6ffc61d4e773b3207aa33b04946b161845acc2ec1b27",
+      "eng": "d64a4185e17ec2e4991fed6643d4596ac0a9ddf5002119a03b71ebb0f8dee029"
+     }
+    },
+    {
+     "document": "bbc.310870",
+     "domain": "news",
+     "sha256": {
+      "ces": "4022ca8db944bfb515f68ef7e6dd5c0ddee49e36643085bf0129fa47de915959",
+      "deu": "feab7e1d67afc3e5cf35ee6107dbea0151723057cc40617befb23dfefdedf45b",
+      "tur": "848b1a600f28c71316cb6a785b3024e4f6d30b4b93c33ddea01418cd3beabe17",
+      "eng": "b347ca7f39bf0a0ed992f973cd3344b21ae2ce367b6b9182614262f1b944639b"
+     }
+    },
+    {
+     "document": "reuters.196698",
+     "domain": "news",
+     "sha256": {
+      "ces": "ba33210c31e6a882c45ca413ce294fa41826ca8622b6598f9c67bebc1cfb39bd",
+      "deu": "5e66e1c0d247ecb64664ddadfde9b7cd1b3531b2f3f0343e3da15bccb00e9041",
+      "tur": "afd278d16a81b8781cc2dfc9f2a643333a436f599d6000f9ad64f1bb2c0a545f",
+      "eng": "9c7219c157ebc44f078f8fcc7a533e817bfc37eb16825f4ff6ec3db6e2da6445"
+     }
+    },
+    {
+     "document": "latimes.231739",
+     "domain": "news",
+     "sha256": {
+      "ces": "4a1692274bd819e45d503827d68790c22d9c8bd6faa7dac9f329fd30467ca8ca",
+      "deu": "b0d28a9adf983fcbea7f05fc2ff48cbf320bddf2877f9db2d962e40774b6e3a1",
+      "tur": "51dfd502d3f37e072cf333307f8306bca35662809f66eb944c66b86f7feeeb94",
+      "eng": "f3f6a1850568c2bd392bbcaace3431da99383d247ea55232e16cea53e51eea19"
+     }
+    },
+    {
+     "document": "thelocal.51929",
+     "domain": "news",
+     "sha256": {
+      "ces": "28afc568ae63bb0e710c966db3afc37c54a84542339974c6107c42493ae19c2d",
+      "deu": "0b5d0115fd7480a2f561f16d243dd4109e8e665bc679b90ce202febb9781f0a2",
+      "tur": "5a3883c155068a3fada8d50de2a85670228c21d41de63268ee07f56744e0a609",
+      "eng": "e2c854fc279eed848105097eae94c4f90dd7ad1fe15f05da97353edfd767c442"
+     }
+    },
+    {
+     "document": "cbsnews.198694",
+     "domain": "news",
+     "sha256": {
+      "ces": "bc549fa5e549f72914df610a6c80dd4a94820ce4151b379ff1cb18b499b77012",
+      "deu": "8f04924f22795bd0712d8003e6875e06be29ccd2aab77b2128bb6515d47f6e1d",
+      "tur": "643b5e311cda58d576b4d6eeaf65f13bef13029451fee926258f5a686efc858b",
+      "eng": "8d6416ab761048f06c8981a8b53f3d03c8af8db38b000863c7768545bb3830fc"
+     }
+    },
+    {
+     "document": "reuters.196718",
+     "domain": "news",
+     "sha256": {
+      "ces": "f5b7b2a0c59f9d6a8f6216d10ca241b9891f48bcfb477817ad77dddb0bd50b6c",
+      "deu": "b0644d8501c54bb1c895c9decf27395b4bb28bf63b789b2b2ccb59106f1eeeaa",
+      "tur": "60c117e31101613847491d2803e73066c4d2e03a42c2f524358b51963a6d075c",
+      "eng": "baeb8f93c59b257b1eca93f424ce72d6b6d6f9712858f4341d753802364b9b46"
+     }
+    },
+    {
+     "document": "abcnews.255599",
+     "domain": "news",
+     "sha256": {
+      "ces": "a7d0de2a95999233e89ea7e0cb126a696456c2807ce83245384e4381852cba0c",
+      "deu": "d24a425002ee74fe148748f069d1a77db7d75074d249bb01f570e39a1875ae15",
+      "tur": "b1e6219c842cf8e30de8dde71866356bd15a3c1fd42900c832f039eae8d97552",
+      "eng": "c559d6a86cab8ac128c7a910760a2a64304a3d0127cf87d58605eef671920abb"
+     }
+    },
+    {
+     "document": "nytimes.127256",
+     "domain": "news",
+     "sha256": {
+      "ces": "e369fddeef745d698e2723b1bc4732dd8d48412f759e13fb3d8ff88c254f9ae7",
+      "deu": "c430e3af339f06e6ba3efbbf397078ddd6ff4f900fcb6158f094b9a0071bccfc",
+      "tur": "ede391177b080a106925f2da653b129219c15705f529cd1c24da4b6925920f5a",
+      "eng": "f24f90abb23683751fa8b81098a520a5a94e930c8ad981471a529a6cd4ba0f1e"
+     }
+    },
+    {
+     "document": "scotsman.104225",
+     "domain": "news",
+     "sha256": {
+      "ces": "897a63fc750116556f32944a86b7b02b1ded6cf385f8563a2b63926e310bde05",
+      "deu": "35f9d4cb70fa6881a508bb88c47f73d281ded6fdb0bc5a945d1d6e0460216b9d",
+      "tur": "7f78d37267e87958b9c1bc4c5cb83ecfc18de63df6626261a1b2211d96683764",
+      "eng": "c937423adc6181905136e894ce8f31f9c1e2ec8c9988ab284dc6d1d4d23730f7"
+     }
+    },
+    {
+     "document": "dailymail.co.uk.233026",
+     "domain": "news",
+     "sha256": {
+      "ces": "f66ff345bfef766aaa63e4a8b0abe998226fc8a1ce9a6db36c9756a351167f99",
+      "deu": "02cd4a73a55b50e1b30da969074543ed08a12c07676a059bdd1096cdf5f8bbd2",
+      "tur": "8d53292171623ef2c064456b0e6ca159a4db3ea396b92f4641bb22de1636313f",
+      "eng": "b130e6ed14f9ee8a791a9159c1b5128f5528ab5782d131494bdc2b935ec8ce4c"
+     }
+    },
+    {
+     "document": "independent.181088",
+     "domain": "news",
+     "sha256": {
+      "ces": "712107e34f6ada6c9806624fc9a89f8f1ceee68bb566a232ee29fb909631a8a6",
+      "deu": "e94595eb155d47a5955497840d36687d8f05d5227c9c28ab666c61932204d58d",
+      "tur": "5f1ca55ef19d5c9d4ccaa8c08451c5aa5116686e1f64c3b5f95d272f6d2a4c41",
+      "eng": "75c82d29d5a0f76c24f0c75fe00cb4622b869743a5f7d901c9a9976150e5c7ec"
+     }
+    },
+    {
+     "document": "brisbanetimes.com.au.181614",
+     "domain": "news",
+     "sha256": {
+      "ces": "d2a8b6762eff810e32d368407cbfa757c98bba8bf94166017feffb85d1ed8b9a",
+      "deu": "f3f02394b9f3f53de04fc8a79b514ea5eae1cef1a0282e85eec1796f52d835b0",
+      "tur": "18274e61b29dcfb6b5eaebbd24f4d7aaa9e7cf5e528fdadbc591799628092e61",
+      "eng": "96200169946afc9569a4bd98d59dc162f66cb881ae8a40d4bb8e4998aa1cc454"
+     }
+    },
+    {
+     "document": "washpost.116837",
+     "domain": "news",
+     "sha256": {
+      "ces": "f3e26107dacab254f1e52b259be79e92338eee2360de309aef8042e35aba5203",
+      "deu": "f349c2120ebd3b7cd0ca03861126a1b0d3bc4546b447b3f67be7b8615838e887",
+      "tur": "b32b19da238d4f2941e7510f1c58d30cb549421cba10f12baaca600e9220757d",
+      "eng": "fb2530cd40fff458fe2d18eba95244869bc2f472a31a447fc539bc6090a6acb2"
+     }
+    },
+    {
+     "document": "dailymail.co.uk.232928",
+     "domain": "news",
+     "sha256": {
+      "ces": "b5b56807d497e768ff73b172ce4f9d6a0e5cf1573741a851b1e44166ca688a19",
+      "deu": "c5a338009c326627b812979404cf60c381b0abf31e819464ec121c333ae033b5",
+      "tur": "d7b75d0fd8658e834d409995a6c60e8c9fd825c1fcdfa75d7120692eab0f89ba",
+      "eng": "bd7f1953bb8fd5e22765e2cf904db5622caf569a28ba3326c537b3923564def5"
+     }
+    },
+    {
+     "document": "thelocal.51916",
+     "domain": "news",
+     "sha256": {
+      "ces": "49f502fe34cb99400419915edd4d7d8cdcb2629db3a37860e2a5c324108e654e",
+      "deu": "0f8a071eab7520aadec4b57a03b063f2c784da8a7e24a344f67b0a3bccd8d185",
+      "tur": "ab32ca6a495c8fd6dd41f996882adcff7a89969121339250caeb9fb6c30f913c",
+      "eng": "f9ec277460a52c64f0213205f7edba53d4348767ed3247ed5d6f7b5e8103d5d8"
+     }
+    },
+    {
+     "document": "bbc.310871",
+     "domain": "news",
+     "sha256": {
+      "ces": "8e0d308e0bb35ac82570404c86820e9da67c48947b2817c3da82ad20afbb87ab",
+      "deu": "dfeecf1b283860dfed5e1313284eb61c898ebecde385fc95b5759911869be1f1",
+      "tur": "098d95d41f5190e5cba50ccbcb9a0a376e9b1082ad8ce9122607ecd06a0fd6bf",
+      "eng": "e9aade1bd33723b036e0ec5ac186cfd50806f56278db5e03fb1f3954894506b4"
+     }
+    },
+    {
+     "document": "nytimes.127392",
+     "domain": "news",
+     "sha256": {
+      "ces": "8386bd7b2da10400567aea815d5f02e76fc87f5d78c484f37fbbfebdf46caac3",
+      "deu": "284bc0801baf9b43f74b5c0e8d9b8a4589b590bd6bdeb85b9840d8cb3b3004d6",
+      "tur": "de5247a540b0a628b7b3476f540fc08988518b861d2203c2d6d2b89790b0cb7e",
+      "eng": "a52469d7d35ee4ffcbffe58fe3eb1f08ef801cf029d625198b054cb2a649ba26"
+     }
+    },
+    {
+     "document": "euronews-en.118001",
+     "domain": "news",
+     "sha256": {
+      "ces": "dedec861caee2acbcedb10c55fb59c1bd83f30010c6804da93073949d40e9978",
+      "deu": "888daf74049794e7e81df3ac71ec3f8687e829baf9f9d87830789ee004e312d0",
+      "tur": "605958881bc8ccae5c0371e1c8d8facfe1005bb0df42fdd5a6d8e5de8f8afe27",
+      "eng": "88c9a891f86bec62b6f8f0353e25ace5f9d6bcee96757a085a073fdd43a1ddc7"
+     }
+    },
+    {
+     "document": "washpost.116866",
+     "domain": "news",
+     "sha256": {
+      "ces": "be1f43f19d89d853c927e681ac1557b23b8ed3a453bed2adb4b7ba3d58f6f88b",
+      "deu": "c3cc3db8f8d36cdb36d1437c4e407aa8a2d9f531b8c9e60262f1d3c6334ee760",
+      "tur": "42063d2923e49e452848d79d63831784d82dd0ce85882e6042e6113289ad5858",
+      "eng": "0ec9ee31c4d316c28ba93e87a8d18ab90240de8e7e99826f52124b2397cb5fe2"
+     }
+    },
+    {
+     "document": "dailymail.co.uk.233025",
+     "domain": "news",
+     "sha256": {
+      "ces": "28d2ee4c195da9ab65870dcac13dec231b07a5db8f9fb4cb2f78660b45dd0c4f",
+      "deu": "7e1e2f99f91c085d1f186b4ffd6e27713c557e58afb5e6104576bc8311fea6a2",
+      "tur": "294fd1ad4dc953b2872201f918cb8b3a2bf958187cbe98cabefd3deb41899e4b",
+      "eng": "af8cdbe1eee1c699f8684663bdea1c48a1c6082ecb2c5b92afa5fef3404129f3"
+     }
+    }
+   ]
+  },
+  "revpol": {
+   "test_set": "wmt20",
+   "original": "pl",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "interia-pl.2080",
+     "domain": "news",
+     "sha256": {
+      "pol": "85336fb9b2f97fd592a5c8acd8bcb5a39825bfe488308aa1ae97b297523d6352",
+      "eng": "e7c3ed774c8da9ec4dddcd83809392fbf4f2b27e6be09652fbe11b4433218502"
+     }
+    },
+    {
+     "document": "zycie_podkarpackie-pl.113",
+     "domain": "news",
+     "sha256": {
+      "pol": "d5d4b55fe166635cdb39ac7a238a38d5c6b8fdf407cd3a372cc1b3f4c826f11f",
+      "eng": "f37f5376e322c465219ae0d5e26fee6d663161b1286062884639f3a5c07058a6"
+     }
+    },
+    {
+     "document": "wprost-pl.691",
+     "domain": "news",
+     "sha256": {
+      "pol": "8065c6c467987a62bb4ec4be528f07f874f91753b4aad73786eaa9906c92593d",
+      "eng": "99f5b7a874cf81c0141c5a3d71d995c0da28ada74833bff39542c59fb34db4bb"
+     }
+    },
+    {
+     "document": "interia-pl.1958",
+     "domain": "news",
+     "sha256": {
+      "pol": "779b78c1cdd4865bb6902c202c82af6580ac3308a334502df0f19f9cb0aaaf22",
+      "eng": "3a42b88c5cb68242784c266f8a3d5c60a4c795c3fbaf546e5e18f742d159877d"
+     }
+    },
+    {
+     "document": "bankier.pl.16062",
+     "domain": "news",
+     "sha256": {
+      "pol": "a0f5994894d1575f030443e950acb30d20b4427264df402227f8f68e79401e79",
+      "eng": "4b9c1c0ffab8f13c34201ff5141d17d4cd0f0b57518be86aa07abd1fb8fdf063"
+     }
+    },
+    {
+     "document": "tvn24.pl.45596",
+     "domain": "news",
+     "sha256": {
+      "pol": "f5d5edd31b92b8d88db0a1e0ffd04fd52d87dc562fc2b8d464b1e3b5c17722dd",
+      "eng": "bf2c7e66c63999d1003c9c7394716c2ddb60bf70d8f4f88194822f060db82315"
+     }
+    },
+    {
+     "document": "interia-pl.2085",
+     "domain": "news",
+     "sha256": {
+      "pol": "cc2847e573b6e37edcc9f297f96b5d49a4c989fe08be2b3adaf9cd168487d28a",
+      "eng": "3d7474587df5370c708b7b1d50ee95c30e5aeb66b4941e69a5ffe91e76c6c03d"
+     }
+    },
+    {
+     "document": "tvn24.pl.45590",
+     "domain": "news",
+     "sha256": {
+      "pol": "8efd7d8704587785cbae4116fec352acba73efc68b710b5f17c3dddca83d49f6",
+      "eng": "703b7635c4ea8b5e9ca0bd1c1d6ac838aded3b4017a34e25b7767a88054f2d27"
+     }
+    },
+    {
+     "document": "polityka-pl.83",
+     "domain": "news",
+     "sha256": {
+      "pol": "c96315b68657d347508b7b86d98bef1d89c52edb7725b7428e940b82fd52e080",
+      "eng": "74544ec91cfb8b38f10acabba1c2ea49c0356f0069831fad52b73747be54d489"
+     }
+    },
+    {
+     "document": "bankier.pl.16073",
+     "domain": "news",
+     "sha256": {
+      "pol": "0d721ddbc4ed9dc0ce1d58e587c65f09e4dbd14e8990170d10795883fd9b40d0",
+      "eng": "06fccfb95605ff0222adbeb83280f429580e8ba57f2b38bf09cd1774dab4ea4c"
+     }
+    },
+    {
+     "document": "wprost-pl.668",
+     "domain": "news",
+     "sha256": {
+      "pol": "f59a1971128374a2db3bbdea469c7556481e185d641927b8440a0a11d83f35fd",
+      "eng": "abe329d58b5e7094ec0264c54644e5be7a3a4ca0ee81cc590acc95611381bbad"
+     }
+    },
+    {
+     "document": "gazeta_powiatowa-pl.261",
+     "domain": "news",
+     "sha256": {
+      "pol": "24011f3ffe433466442e2624aab4ea8005351085308bd27d4a26145bf6e34816",
+      "eng": "0d1aa20810808d13da79c5561e3bb87c8ba101eb283b0e68fce9798b09895a31"
+     }
+    },
+    {
+     "document": "wprost-pl.656",
+     "domain": "news",
+     "sha256": {
+      "pol": "1490d5018c74e2aedce439c9925944b47de61677067734badccf8a73fd2d0a16",
+      "eng": "1a7b70ef4ca7258815d55b7542f780cf461ca474b177143df5a5b282fb92126b"
+     }
+    },
+    {
+     "document": "bankier.pl.16060",
+     "domain": "news",
+     "sha256": {
+      "pol": "a790e94204f45a5a5cb3af1c100a0de5caf234ce0f646178bba9de0fdb57e13d",
+      "eng": "b4f24fef0cb890617a26abaa76ea35a25ed97b19dd30a32c0b621d043f93abe6"
+     }
+    },
+    {
+     "document": "interia.pl.15999",
+     "domain": "news",
+     "sha256": {
+      "pol": "5ff12828bcad6b0c63104b6d16397b54d36a9f27f6b2e78636a1450f3c11d9fe",
+      "eng": "67b2de670d11a73e70cd99aa0e82851b52a99263bc33600c9e79170c4cca0248"
+     }
+    },
+    {
+     "document": "wprost-pl.685",
+     "domain": "news",
+     "sha256": {
+      "pol": "543850c4d3eb7195c56ce42a5ca98c071ae501e4c9fa654c08bba6f7567b32a1",
+      "eng": "0454e3bd93e9273b3c6b9083af0a2162cd87995ef6fc2f69087e4ed9add4bd93"
+     }
+    },
+    {
+     "document": "bankier.pl.16036",
+     "domain": "news",
+     "sha256": {
+      "pol": "548c90bf28c4afd3f46b0ee2ae5baf97391a97d7c742907a4fcc6891377138c9",
+      "eng": "cf191d59ce9d604b474d265ef79de5998a95bea4fa4db1fd4c80379217352cbd"
+     }
+    },
+    {
+     "document": "interia-pl.2053",
+     "domain": "news",
+     "sha256": {
+      "pol": "9a41eea66fdf293105a6fe67b6cd0df3fb3eb957942c3668356ac7c39e424fb2",
+      "eng": "d205894a74638fcf53b1385946f083a27c0910805d209d3341e6ae695a4a5c54"
+     }
+    },
+    {
+     "document": "interia-pl.1979",
+     "domain": "news",
+     "sha256": {
+      "pol": "c24df58a2212ba4909228665f8f34b9d505366569b3ecd520923d0c00f1a7d97",
+      "eng": "854ee22dc7115628f8a92ae14a673d26b6d0958ac4b7f037815818c084e9d900"
+     }
+    },
+    {
+     "document": "wprost-pl.678",
+     "domain": "news",
+     "sha256": {
+      "pol": "dec0a5776d40d67d968afbdb6341e8361c731ec8efe69e5005eeb4161726bb0d",
+      "eng": "24dcf7e7e209a2a051b4fcab8b9896f7bf7650f626290dc7beb56073b04b48fe"
+     }
+    },
+    {
+     "document": "interia.pl.15981",
+     "domain": "news",
+     "sha256": {
+      "pol": "e9f0553e935e66d88aa3c39642ce20571131200038cd03ed2e4cbe01e525d71b",
+      "eng": "6473346dda4db496d900b3cd878e0a36cf1a7e341d4649198ae860c806f723b1"
+     }
+    },
+    {
+     "document": "gazetaprawna.pl.20900",
+     "domain": "news",
+     "sha256": {
+      "pol": "db5605469cf54587668a7b092155becad5d7755a596b526a9063ffe3cb762e0b",
+      "eng": "48b3fc0587db2ace275a34c0e958fb0019a1c22ab4a936ec7a7cc38930928d54"
+     }
+    },
+    {
+     "document": "rzeczpospolita.pl.14636",
+     "domain": "news",
+     "sha256": {
+      "pol": "f5721fa4ec19c22fba715c337139d73cdaa36779e6dcd24595e21dca8fa812c8",
+      "eng": "79fc82076c34035a82e1d9cb7b876b2750c8ee3899a7ce3ae2b70d94f79f34f3"
+     }
+    },
+    {
+     "document": "interia-pl.2058",
+     "domain": "news",
+     "sha256": {
+      "pol": "fd20d20ca4f24059a41da25730a373f48deb2d85a8ecbc09c481222b9add5bb5",
+      "eng": "9cfeab5e4a71f55e30af85da1b8642e7083fd46b379fa3bb33d973a2dd8b5236"
+     }
+    },
+    {
+     "document": "interia-pl.2146",
+     "domain": "news",
+     "sha256": {
+      "pol": "51ae2e1402a39c7eca3c62498f19b76449580b1d19feb932cbaa0cf3bd86b880",
+      "eng": "3471e968f5e17ae314682492ed094b722bec8b3333b1b95d6db465136102310f"
+     }
+    },
+    {
+     "document": "interia-pl.1978",
+     "domain": "news",
+     "sha256": {
+      "pol": "14b4eef02589cf40200345f2354824e28fd0a56da81dd3fe7d2c1f9ae091af8e",
+      "eng": "e13e0b8a4970acc7c2bf3b1b92b344d42973731101dd80c6ea741b9c74721d8b"
+     }
+    },
+    {
+     "document": "interia-pl.1980",
+     "domain": "news",
+     "sha256": {
+      "pol": "53b55aad97814d25782c311656a6d2e6b0972f123e4606c4a76b149a6897e42b",
+      "eng": "7c6c0bf8d1bc68d55d35f01eedc4feb04f14130288c17aa0e4246ff3c52442c2"
+     }
+    },
+    {
+     "document": "super_nowosci-pl.98",
+     "domain": "news",
+     "sha256": {
+      "pol": "0cd460c1c9acf1a6662c4b7cc0a83027e449b9289fe199089cd6936ba2720e59",
+      "eng": "f035901ee111422ac57a0329694947d456d6323200735b56b43e9b3b0efc9889"
+     }
+    },
+    {
+     "document": "interia-pl.2077",
+     "domain": "news",
+     "sha256": {
+      "pol": "cd0c8135d1c862d31252c3523a1ce536d969564f81f3964ea4d8d882b054b1c1",
+      "eng": "501a60c134561692968d585613caddb99427670393ac961e3355f1388b93cec9"
+     }
+    },
+    {
+     "document": "tvn24.pl.45611",
+     "domain": "news",
+     "sha256": {
+      "pol": "5f00a4fa8387923b68d5d12cd0f32c5b67add870d196c4e360f0ab4cf1eae6b9",
+      "eng": "78bf9851b14ff0fe2b6f1ee9ff4b4cb9a74e977dbc92d053055bb667975d3b7a"
+     }
+    },
+    {
+     "document": "interia.pl.15941",
+     "domain": "news",
+     "sha256": {
+      "pol": "dec7c4ea761ae848aaadd1a8dd4b7b745f744c6e6c2171ab73cc0a533ee6eb09",
+      "eng": "8085f1e60d0557177500eb4c15b1683660d9f4b0526864aa3c364d8fb5a46578"
+     }
+    },
+    {
+     "document": "interia-pl.2152",
+     "domain": "news",
+     "sha256": {
+      "pol": "db869adfe68e0cebeaeb69e2ba96f598c1ae022f0c79f200b007ee78eed8388e",
+      "eng": "f440e78c08c3e9776fe0425dc16ce5354e1b0bed5ebb3abf0e2a9649cd100e3f"
+     }
+    }
+   ]
+  },
+  "revukr": {
+   "test_set": "wmt23",
+   "original": "uk",
+   "not_exact": [],
+   "documents": [
+    {
+     "document": "bbc-ukrainian.10015",
+     "domain": "news",
+     "sha256": {
+      "ukr": "8cb8faf86e0078ab2fad3abe9e8a1f79a5278436508c32ce38c7b81fba7185e0",
+      "eng": "f967edbff229a67ba7f5445704dcd006a79b80658dbeb8359a207d4102d123b0"
+     }
+    },
+    {
+     "document": "bbc-ukrainian.10016",
+     "domain": "news",
+     "sha256": {
+      "ukr": "0fec73b4eea1b85ba2fca49c0c76258e3ecde95f5f941867c75f69399326cbe1",
+      "eng": "169024f7bdacd9304485d04610bf00fa44d37090c72af01fceae7da17fd11587"
+     }
+    },
+    {
+     "document": "bbc-ukrainian.9984",
+     "domain": "news",
+     "sha256": {
+      "ukr": "6802fbd660e3e62944bdb5bd5d512bbf71c8e7637b1b42ce5d158bcb7639df0c",
+      "eng": "54b1987e536a2a8a6b4b3706315308acb40529ef4aea9d8e10a497d3be6eb98f"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15527",
+     "domain": "news",
+     "sha256": {
+      "ukr": "d0cf7916e8c6053fea1422a1e2a40b83b179a4bdd3f2befb61e8b12ff0a9d5cf",
+      "eng": "163fe3fcedcf634a59953a7d86ab654c59ab8dc955039a5692b0d7ddd13b0eae"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15528",
+     "domain": "news",
+     "sha256": {
+      "ukr": "56fc411d67be5446328ac5875cc0d2331106c56a56fbded158e634a4f553cbc8",
+      "eng": "3a84e7d758c0123e71b6d9653d3a9b50c0c5a1b075915c4b6e90cf5f525dfbda"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15538",
+     "domain": "news",
+     "sha256": {
+      "ukr": "de1a91e2289df56bc1dc768c3864a8f64a6f148bef170be88fba0de6d8683b3f",
+      "eng": "efea68b4aee22b049cbd821db0d1232e2b87f45bebe024a6cc6d3990f573f424"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15542",
+     "domain": "news",
+     "sha256": {
+      "ukr": "0bfc93b1effe2241bf23f9c8081c3da44c832e1ee6b9b1620e2d6c0da17e8938",
+      "eng": "14718981076e3ef8006f50af83df85478ad954cd80688ce1bfb0f3c8061665b7"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15553",
+     "domain": "news",
+     "sha256": {
+      "ukr": "53d059b6599e86ac3daf1266608fb62ebb4556c9026e9dc17750b6a26a8615bf",
+      "eng": "80cef9cde8be039c697b0e18acf82f4dceb23ee9d14dda03c51ca55578091cfe"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15554",
+     "domain": "news",
+     "sha256": {
+      "ukr": "aad74903e38ab6b0435d8194b89cc8da418f9dfc2859c3708308918b5b9ef252",
+      "eng": "e612dfbe22c9145ed8a39bc42562df7359ccd47ad0addbc43cc51d367a39906b"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15557",
+     "domain": "news",
+     "sha256": {
+      "ukr": "971b9c1c8b5cadab1c204e600d2fa7461c1877f3da536d2cc6cf93270f9b6be3",
+      "eng": "95fdea09e540da8bcdb61ff93f98a3bc6e5f428da96500144baffcd99c645ea1"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15575",
+     "domain": "news",
+     "sha256": {
+      "ukr": "b78998d69c133441621a1852bb4e1247b9300985332922e3dac1fbf485747a8c",
+      "eng": "3ad7901f96f5da07f9a05387eed7707d437d0fcd6c37a153f93872cb3529f12c"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15590",
+     "domain": "news",
+     "sha256": {
+      "ukr": "11d509ab8ab4f60400488ed028e068b3f429d03aa4a5609d64e73bd543fd8523",
+      "eng": "eed3baf64f2cd12db5692d8cf39e2fab4c306c185509f51da7666c6d636eca9b"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15592",
+     "domain": "news",
+     "sha256": {
+      "ukr": "586dadf3090fc80b6e311bdd8f483ed44679b9c92319a45a041c2430895ea456",
+      "eng": "1c2bac7ad0c689b53621624606f4adfcb7a112b41549ac313cd2097681858ed0"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15605",
+     "domain": "news",
+     "sha256": {
+      "ukr": "75760dbd48a61fc2b5cc9697244bd9fcb3480e0252fb60729856aa056ba43ba9",
+      "eng": "f2874ccb7979846e016b79418b2547a5a140f837d3e4ce7a2134e0ab8d19cda5"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15614",
+     "domain": "news",
+     "sha256": {
+      "ukr": "a2583a0736e26c04490c7b90151a85db8a96f4414963783bd1f69757ace7195b",
+      "eng": "bfc05054a4a9ecfa430b34dcbb7199ff489ebcf0938005fc888308f0b17a35f4"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15620",
+     "domain": "news",
+     "sha256": {
+      "ukr": "7d3f14142a8311772d8e805a6ce72354828ed045b0433f716673ed6164b8f43f",
+      "eng": "18bc867a2b08ac72bb389da9e82218b93f4ceb5641ff2be1d0a02f676026afd5"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15622",
+     "domain": "news",
+     "sha256": {
+      "ukr": "b9e423358fad1e9b1dcd185472666f3bfab3839ec927511d14f556e8def0a7e1",
+      "eng": "28a824cd7fc2223445f2ea032bb728cbee5cc4b9f36cf56b1c0c13b7dab5a1ec"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15659",
+     "domain": "news",
+     "sha256": {
+      "ukr": "9727f00614b804a99a4eb0559817ffe181b791327f319983640d0a5776b32607",
+      "eng": "a69a0902b03fc2221fe16690c0c68de7066e2e9a778e246fafcfd1bb234af3fa"
+     }
+    },
+    {
+     "document": "ukrainian.dw.com.15671",
+     "domain": "news",
+     "sha256": {
+      "ukr": "54260f008e8fd40c4c54e7fbea1ec97729de979c18d25f1c211dba919e02c143",
+      "eng": "2d4e5846a8549b449c63527f33fb8634552af31fea3f593f01eea50f266eaf21"
+     }
+    },
+    {
+     "document": "voa-voanews-uk.15928",
+     "domain": "news",
+     "sha256": {
+      "ukr": "7fdb7b3503570aee0339a4e135257155e46c9a636f66f9ad6ccb7b8b45176478",
+      "eng": "3eba3668a4652553386e92bfea6f9cb8453d5c401a6c3f43517cef5968d40f22"
+     }
+    },
+    {
+     "document": "voa-voanews-uk.15949",
+     "domain": "news",
+     "sha256": {
+      "ukr": "b51e13943b5936d32ffce1a34d4f9303ee6442b64ad9b9a8faba0207cbb4b9b1",
+      "eng": "308ccb7f172e14dd618f1e0229e44e507ac08ec88010dc22f81aeb7b639447b9"
+     }
+    },
+    {
+     "document": "voa-voanews-uk.16038",
+     "domain": "news",
+     "sha256": {
+      "ukr": "f2d4dd779745853f1d542f0888d2c9440634ad6cbb08b239ed3dee87bd40911c",
+      "eng": "cb9fb4023546fc7802aeb9e26c5419bd19046a7de51d9595f21bb264a7a0d20e"
+     }
+    },
+    {
+     "document": "voa-voanews-uk.16098",
+     "domain": "news",
+     "sha256": {
+      "ukr": "438c8a20bd71106e5d8353a8830cb5fb41ffa02bd34a5c81df9be5b1c91e5912",
+      "eng": "36d0d9635fef1c9de7d9a2de6faab9a97a9578673c0e4c5b8c47ec3b0237a007"
+     }
+    },
+    {
+     "document": "voa-voanews-uk.16113",
+     "domain": "news",
+     "sha256": {
+      "ukr": "a3cbf38312a753295070dae84bdc5a1001fb528d0147bb5253f8295fb786516a",
+      "eng": "9e90bb0f18ab3d3e1ff80ec9e405611abdbbf192a00ea51a90fab90f3dd11ac2"
+     }
+    },
+    {
+     "document": "10",
+     "domain": "other",
+     "sha256": {
+      "ukr": "6822bdc7eaa050de08b6a6f2739d8312f7e80f828d76721dcd479d7229b97dff",
+      "eng": "a01e47ad681315ddde40cb2e364f092dcc87a19866aeea67c8a76851adb880c8"
+     }
+    },
+    {
+     "document": "12",
+     "domain": "other",
+     "sha256": {
+      "ukr": "9ecf8e6060df70f66371e8b73136c3b068683b6ce0c2b1e31a5234c3c1cd91f2",
+      "eng": "def4dc6cab466043c30b5b242f899489f16407dab94de76a170ff7e0fcd85227"
+     }
+    },
+    {
+     "document": "13",
+     "domain": "other",
+     "sha256": {
+      "ukr": "32d190c4fd238468eb0f07124cb50c0f749da1a51c55241fb00577e5f8b6b802",
+      "eng": "5474893c2330fd6bed7732a288e1ddca948333b3e22708fe04e64970a2f5dae6"
+     }
+    },
+    {
+     "document": "17",
+     "domain": "other",
+     "sha256": {
+      "ukr": "1d72079c17ff6796f6021e4d7555a22d201c273c13e4c117aebdc412fec071ff",
+      "eng": "03239968763c8d78972c844464fe0945450ead5485a5b12dcb3b4c8d0f669fd9"
+     }
+    },
+    {
+     "document": "18",
+     "domain": "other",
+     "sha256": {
+      "ukr": "62d141575624aad13d046fea305aa0e6bdc0ee47239058d0981906653cdb970d",
+      "eng": "5ed72d2e5aa665866b821b89fc1e84f0bd74e16a6f5c11279b279fd4cb499641"
+     }
+    },
+    {
+     "document": "26",
+     "domain": "other",
+     "sha256": {
+      "ukr": "1cf89d98ec678eb10f70dd30f59905ff0fc962ba83efde7b6abd1246572ddaba",
+      "eng": "2792597d0302cd89b2a6625122944abad72ec16588f2752a80060bf72fcec01e"
+     }
+    },
+    {
+     "document": "29",
+     "domain": "other",
+     "sha256": {
+      "ukr": "fbb97d5df0982e303c7bf7952ec9e246178f5044c241e28dc531415ae44c47ae",
+      "eng": "f71e004bdba3d97e8ece7472aacd8023cc097a1fbdea8bd9c34f7d6e22e1eadb"
+     }
+    },
+    {
+     "document": "30",
+     "domain": "other",
+     "sha256": {
+      "ukr": "9646e0895f6486d0b298c401afd17c1e8028dad0122e28b99a3e2be8a10d451b",
+      "eng": "c04ebfaed80c564733ba0c37952c00cafe98d66560127899265c83bc0631ea05"
+     }
+    }
+   ]
+  }
+ },
+ "chars": {
+  "revces": {
+   "eng": [
+    917,
+    852,
+    899,
+    895,
+    903,
+    868,
+    858,
+    871,
+    892,
+    883,
+    862,
+    1045,
+    1037,
+    864,
+    989,
+    937,
+    935,
+    905,
+    870,
+    931,
+    956,
+    926,
+    855,
+    858,
+    868,
+    903,
+    1053,
+    926,
+    929,
+    855,
+    952,
+    968
+   ],
+   "ces": [
+    853,
+    810,
+    770,
+    763,
+    822,
+    858,
+    736,
+    779,
+    754,
+    736,
+    849,
+    868,
+    838,
+    738,
+    794,
+    868,
+    900,
+    930,
+    695,
+    851,
+    813,
+    773,
+    810,
+    751,
+    707,
+    833,
+    1003,
+    881,
+    793,
+    695,
+    770,
+    787
+   ]
+  },
+  "revdeu": {
+   "eng": [
+    902,
+    949,
+    930,
+    948,
+    880,
+    965,
+    885,
+    886,
+    873,
+    860,
+    992,
+    959,
+    867,
+    856,
+    866,
+    893,
+    857,
+    990,
+    937,
+    877,
+    966,
+    867,
+    870,
+    872,
+    878,
+    904,
+    940,
+    861,
+    969,
+    964,
+    859,
+    924
+   ],
+   "deu": [
+    886,
+    916,
+    931,
+    965,
+    847,
+    965,
+    888,
+    886,
+    812,
+    853,
+    940,
+    950,
+    845,
+    878,
+    848,
+    874,
+    869,
+    1078,
+    896,
+    880,
+    876,
+    890,
+    899,
+    885,
+    814,
+    925,
+    951,
+    837,
+    973,
+    978,
+    766,
+    918
+   ]
+  },
+  "revtur": {
+   "eng": [
+    868,
+    1002,
+    907,
+    916,
+    879,
+    951,
+    1094,
+    1031,
+    856,
+    857,
+    1018,
+    1068,
+    1040,
+    968,
+    859,
+    898,
+    875,
+    917,
+    920,
+    971,
+    853,
+    888,
+    910,
+    889,
+    920,
+    866,
+    920,
+    882,
+    971,
+    1079,
+    967,
+    879
+   ],
+   "tur": [
+    836,
+    1084,
+    835,
+    886,
+    831,
+    945,
+    967,
+    935,
+    871,
+    848,
+    990,
+    973,
+    986,
+    865,
+    801,
+    913,
+    815,
+    828,
+    784,
+    980,
+    861,
+    848,
+    857,
+    638,
+    891,
+    820,
+    809,
+    907,
+    911,
+    1173,
+    849,
+    873
+   ]
+  },
+  "fwd18": {
+   "eng": [
+    914,
+    886,
+    858,
+    950,
+    859,
+    899,
+    891,
+    922,
+    994,
+    1064,
+    904,
+    898,
+    903,
+    928,
+    873,
+    997,
+    891,
+    906,
+    863,
+    934,
+    1005,
+    887,
+    1005,
+    851,
+    956,
+    919,
+    1053,
+    889,
+    853,
+    923,
+    1053,
+    869
+   ],
+   "ces": [
+    870,
+    874,
+    853,
+    995,
+    821,
+    885,
+    836,
+    991,
+    1094,
+    1058,
+    799,
+    1045,
+    942,
+    915,
+    864,
+    1038,
+    902,
+    904,
+    805,
+    933,
+    1042,
+    943,
+    909,
+    862,
+    961,
+    996,
+    1013,
+    1005,
+    869,
+    809,
+    1030,
+    845
+   ],
+   "deu": [
+    1077,
+    1014,
+    1057,
+    1104,
+    961,
+    956,
+    1031,
+    1021,
+    1204,
+    1335,
+    1028,
+    1133,
+    1093,
+    1185,
+    940,
+    1165,
+    1046,
+    1072,
+    1029,
+    1094,
+    1311,
+    1069,
+    1123,
+    1068,
+    1119,
+    1155,
+    1164,
+    1085,
+    1020,
+    1024,
+    1191,
+    1000
+   ],
+   "tur": [
+    968,
+    914,
+    901,
+    1015,
+    869,
+    843,
+    875,
+    848,
+    1103,
+    1136,
+    958,
+    945,
+    909,
+    1028,
+    862,
+    1042,
+    884,
+    922,
+    858,
+    983,
+    1103,
+    947,
+    939,
+    902,
+    955,
+    937,
+    1116,
+    1048,
+    936,
+    939,
+    1111,
+    886
+   ]
+  },
+  "revpol": {
+   "eng": [
+    881,
+    868,
+    855,
+    922,
+    933,
+    863,
+    975,
+    861,
+    917,
+    860,
+    957,
+    1004,
+    917,
+    982,
+    870,
+    866,
+    952,
+    917,
+    899,
+    858,
+    1040,
+    912,
+    876,
+    949,
+    983,
+    854,
+    872,
+    928,
+    955,
+    1035,
+    1005,
+    855
+   ],
+   "pol": [
+    863,
+    906,
+    806,
+    965,
+    942,
+    810,
+    887,
+    884,
+    735,
+    855,
+    967,
+    1059,
+    946,
+    1027,
+    838,
+    890,
+    920,
+    807,
+    886,
+    827,
+    1093,
+    909,
+    862,
+    890,
+    1037,
+    797,
+    820,
+    933,
+    928,
+    1079,
+    958,
+    746
+   ]
+  },
+  "revukr": {
+   "eng": [
+    860,
+    938,
+    966,
+    1020,
+    959,
+    894,
+    909,
+    862,
+    916,
+    864,
+    894,
+    944,
+    890,
+    851,
+    1055,
+    886,
+    862,
+    953,
+    919,
+    1018,
+    1010,
+    994,
+    901,
+    1065,
+    1083,
+    968,
+    852,
+    886,
+    859,
+    903,
+    857,
+    907
+   ],
+   "ukr": [
+    784,
+    889,
+    907,
+    946,
+    862,
+    858,
+    792,
+    783,
+    867,
+    756,
+    821,
+    910,
+    837,
+    778,
+    888,
+    835,
+    776,
+    875,
+    879,
+    991,
+    981,
+    1025,
+    868,
+    1015,
+    1004,
+    896,
+    782,
+    787,
+    825,
+    819,
+    772,
+    835
+   ]
+  }
+ },
+ "groups": {
+  "llama2": {
+   "tokenizer_json_sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e",
+   "bos": 1,
+   "files": {
+    "revces_llama2_eng.ids": {
+     "sha256": "1732cb54ebb65b7820fd7db3b58d3432414bcc658e3a237363c7082d20ea576e",
+     "tokens": 7064,
+     "max_tokens": 293
+    },
+    "revces_llama2_ces.ids": {
+     "sha256": "dd46b91238c36d43b1a08995500197ca3f1566d5e9f6fb499911b1fead66bd13",
+     "tokens": 10621,
+     "max_tokens": 384
+    },
+    "revdeu_llama2_eng.ids": {
+     "sha256": "9e264d95629fd89530f3c87cfbe565f47463b4627a1989334eedbf4417a81051",
+     "tokens": 6985,
+     "max_tokens": 255
+    },
+    "revdeu_llama2_deu.ids": {
+     "sha256": "1e0bfad7cff93bb083d819b1bb30ee58f68ebbc90d8a30151f9d83e5006e857e",
+     "tokens": 8325,
+     "max_tokens": 325
+    },
+    "revtur_llama2_eng.ids": {
+     "sha256": "8151b4ae53a3d55b70f8548948c9702c3115bcbec9bd9e410717d56eea206031",
+     "tokens": 7559,
+     "max_tokens": 339
+    },
+    "revtur_llama2_tur.ids": {
+     "sha256": "b259344a33992827629295b15ea8183d7ec7f84841e6a20060a178a789309f05",
+     "tokens": 13895,
+     "max_tokens": 602
+    },
+    "fwd18_llama2_eng.ids": {
+     "sha256": "78c5598c0d57d8631aaa3aef0d006218c6e9c44cb6d82d88388ee3b1b19616b5",
+     "tokens": 7321,
+     "max_tokens": 267
+    },
+    "fwd18_llama2_ces.ids": {
+     "sha256": "4957a8ea17169f70583bfad97e89416db1a3dd1bcd04ad978f74c359fe9df342",
+     "tokens": 12021,
+     "max_tokens": 460
+    },
+    "fwd18_llama2_deu.ids": {
+     "sha256": "b2e84790b6c3ad3d3280331a0fe4896a16df7ee59180f959fdc135c17a1a7ea7",
+     "tokens": 10101,
+     "max_tokens": 399
+    },
+    "fwd18_llama2_tur.ids": {
+     "sha256": "13f42250c2ca43d3ef767c41f35b3cd8fb9a0b132ff7bb21652c891e2808cf72",
+     "tokens": 14565,
+     "max_tokens": 541
+    },
+    "revpol_llama2_eng.ids": {
+     "sha256": "c6e398be8685ca14e2b697ad7d02ab90089514b3ae7d93c450ad014bcf77ef44",
+     "tokens": 7186,
+     "max_tokens": 281
+    },
+    "revpol_llama2_pol.ids": {
+     "sha256": "456685d6d15c685ff92876a8306d3c5a34d4986675e193b91d27aa259b9f35c4",
+     "tokens": 10985,
+     "max_tokens": 416
+    },
+    "revukr_llama2_eng.ids": {
+     "sha256": "70b9251dc0889eac55ff45d5013c9055f5057ce52cb3f45f003affc4f6917824",
+     "tokens": 7194,
+     "max_tokens": 296
+    },
+    "revukr_llama2_ukr.ids": {
+     "sha256": "f465cf278a8c18c79fe6d4a83d704c0b72a5cbf4b3557443e8174576b0699479",
+     "tokens": 10937,
+     "max_tokens": 416
+    }
+   }
+  },
+  "salamandra": {
+   "tokenizer_json_sha256": "2e90b85b3e3b3ebfc6b9bafeb954b37f2435eed595738337e53f2a746d23d5a2",
+   "bos": 1,
+   "files": {
+    "revces_salamandra_eng.ids": {
+     "sha256": "9c88d90393554f264e0595f975f8a31f56cce9ade527e8dc9db15049c13621bf",
+     "tokens": 6613,
+     "max_tokens": 253
+    },
+    "revces_salamandra_ces.ids": {
+     "sha256": "6c9c6a21a80644a89436264b0ffd60ceb0df25a9538915ce23b63613b044d451",
+     "tokens": 6612,
+     "max_tokens": 248
+    },
+    "revdeu_salamandra_eng.ids": {
+     "sha256": "99ddb248d2ace5c60cd30c576ae339e7095184d844b4604937e4c6e72100360d",
+     "tokens": 6579,
+     "max_tokens": 242
+    },
+    "revdeu_salamandra_deu.ids": {
+     "sha256": "b9f0d26f4f3e88506fcfcbca2426888128e1ae26dd0c965f4e12beabe1fd4fb2",
+     "tokens": 6636,
+     "max_tokens": 265
+    },
+    "revtur_salamandra_eng.ids": {
+     "sha256": "3b02eb0ed2a9824b75000822ca6d18f51bda1b7cd193d7e4925c8fad2720b0c1",
+     "tokens": 7113,
+     "max_tokens": 321
+    },
+    "revtur_salamandra_tur.ids": {
+     "sha256": "7deb39c113aa2d4fe90c35d98592e8f0fc4ffeef36709594a4e409a72c13a1a4",
+     "tokens": 13384,
+     "max_tokens": 569
+    },
+    "fwd18_salamandra_eng.ids": {
+     "sha256": "fedf86954c29d9f49b71428a276f22ecef93407c5d44dddcd71c8d305019120c",
+     "tokens": 6896,
+     "max_tokens": 253
+    },
+    "fwd18_salamandra_ces.ids": {
+     "sha256": "9ecced0eefc10404c730c80ef118fed593f236f2ae6ab6fdbdae3b08955a39fc",
+     "tokens": 7557,
+     "max_tokens": 286
+    },
+    "fwd18_salamandra_deu.ids": {
+     "sha256": "70e983c5f186f8704d9d4657601fdf13d242893a611033f07ae7733c17bdb0a0",
+     "tokens": 8144,
+     "max_tokens": 315
+    },
+    "fwd18_salamandra_tur.ids": {
+     "sha256": "1a234e1265a0824c8195dd531e3e85abafa076ef7d187f4291c0f15d1a2b7e6b",
+     "tokens": 13856,
+     "max_tokens": 537
+    },
+    "revpol_salamandra_eng.ids": {
+     "sha256": "079b3736089469f4fc1e24868671f0be20047a6711bb313a3f0a397aa1413560",
+     "tokens": 6673,
+     "max_tokens": 254
+    },
+    "revpol_salamandra_pol.ids": {
+     "sha256": "82f558185ad612385693234d5c942cb50bf25161e072614db9777458156e7e7f",
+     "tokens": 7092,
+     "max_tokens": 278
+    },
+    "revukr_salamandra_eng.ids": {
+     "sha256": "d139ddae5fc833a8f4c0ca60544f50f3d0a73d0fb2866d4cbad92c21b68eb0ea",
+     "tokens": 6759,
+     "max_tokens": 275
+    },
+    "revukr_salamandra_ukr.ids": {
+     "sha256": "ae03d8ac07a0f9cf488f3fa0e475ec416cfe745210937cae2562c9f88a0c5a73",
+     "tokens": 7013,
+     "max_tokens": 273
+    }
+   }
+  },
+  "gemma2": {
+   "tokenizer_json_sha256": "3f289bc05132635a8bc7aca7aa21255efd5e18f3710f43e3cdb96bcd41be4922",
+   "bos": 2,
+   "files": {
+    "revces_gemma2_eng.ids": {
+     "sha256": "fc6c990d4a73e3fa505d7d410145ffb145efe6bef053e34a9f857eaf082540fa",
+     "tokens": 6149,
+     "max_tokens": 247
+    },
+    "revces_gemma2_ces.ids": {
+     "sha256": "0c04c7a68a61848442a0905d66dc0c85e8491dfad8aba2052c001b5db20e753e",
+     "tokens": 8355,
+     "max_tokens": 305
+    },
+    "revdeu_gemma2_eng.ids": {
+     "sha256": "e6804b576a4af2759531fee2b87cc5c3c5adb4add0d1989be28514a74709f17f",
+     "tokens": 6124,
+     "max_tokens": 227
+    },
+    "revdeu_gemma2_deu.ids": {
+     "sha256": "c7650fae96ea5bac1ea0174b76c4ad456c7c608dcb187988e645bff621066c26",
+     "tokens": 6500,
+     "max_tokens": 250
+    },
+    "revtur_gemma2_eng.ids": {
+     "sha256": "d4150872d2e7fdcd980cc337643f73b46bbf42fd53c69b0b54009ab1ca2a4ea6",
+     "tokens": 6578,
+     "max_tokens": 280
+    },
+    "revtur_gemma2_tur.ids": {
+     "sha256": "0c68514196d07b4faa5973379d32f489d70a1bb998ef843a82cc4039a9c60331",
+     "tokens": 8412,
+     "max_tokens": 360
+    },
+    "fwd18_gemma2_eng.ids": {
+     "sha256": "44a133f74275fdc7de7745dfeb031920ba281987a531659889d32e86149888df",
+     "tokens": 6249,
+     "max_tokens": 224
+    },
+    "fwd18_gemma2_ces.ids": {
+     "sha256": "d0a46b22c7f1f59b39ac830286a98847cd7a4970cc6da3d620137e1d5fd8e3ea",
+     "tokens": 9414,
+     "max_tokens": 370
+    },
+    "fwd18_gemma2_deu.ids": {
+     "sha256": "ae01c873a2fa2361fef52b494104ff312aa2aa3a7704e649331bf50da7ed67ec",
+     "tokens": 7912,
+     "max_tokens": 310
+    },
+    "fwd18_gemma2_tur.ids": {
+     "sha256": "25eed7ef7002ca6a97557f0f0ef7d73cad1804adf0219eb35b47129e3015395d",
+     "tokens": 8702,
+     "max_tokens": 325
+    },
+    "revpol_gemma2_eng.ids": {
+     "sha256": "0eb74b0c736e8a0b843668e4699c91e347305ec9ad9f2bc11bbfe9385f5f4eb5",
+     "tokens": 6296,
+     "max_tokens": 252
+    },
+    "revpol_gemma2_pol.ids": {
+     "sha256": "445165238604251f94161cdf198adbae36c7d411a7beb58f60444b3db2a4400d",
+     "tokens": 8324,
+     "max_tokens": 306
+    },
+    "revukr_gemma2_eng.ids": {
+     "sha256": "50e80d1effa29429ae4d78ff42329c81640facab658954c023187ce5259cab84",
+     "tokens": 6281,
+     "max_tokens": 260
+    },
+    "revukr_gemma2_ukr.ids": {
+     "sha256": "f59f41dc13b17b69ddee9b9c3494aa5c845111c130822043f498c430353addea",
+     "tokens": 9220,
+     "max_tokens": 341
+    }
+   }
+  },
+  "granite": {
+   "tokenizer_json_sha256": "d3b4df07a0ce3940b15c77e2ea17ab5627ca0c4bf982d2eb37966aea0a81c918",
+   "bos": null,
+   "files": {
+    "revces_granite_eng.ids": {
+     "sha256": "632a83b2364d7bcd1480d65e099ef9d1eee0f00660bc09aed86988dc87f6ccb2",
+     "tokens": 7545,
+     "max_tokens": 283
+    },
+    "revces_granite_ces.ids": {
+     "sha256": "b4b87e36659ffbcda52f70004ca07f34143766e5b210dd4a3f935a067d02c66f",
+     "tokens": 11693,
+     "max_tokens": 430
+    },
+    "revdeu_granite_eng.ids": {
+     "sha256": "d867bb85433ed5bf3f8dee68f18deea3442e26832324a329d02d9de06758a31e",
+     "tokens": 7479,
+     "max_tokens": 284
+    },
+    "revdeu_granite_deu.ids": {
+     "sha256": "52200a78e77f2f90eb34d0ea5a19f0beba90733843abbc6abff45e86b4cbb957",
+     "tokens": 10081,
+     "max_tokens": 396
+    },
+    "revtur_granite_eng.ids": {
+     "sha256": "94fff638c14b295b1eb0ead79e97610b7a411bf48be17fe0d5818856fd948fc1",
+     "tokens": 7878,
+     "max_tokens": 340
+    },
+    "revtur_granite_tur.ids": {
+     "sha256": "6ab5be76f7446cbdbd4ad76626fcf90106da99a6233e280e7067a5c1637aa81f",
+     "tokens": 12280,
+     "max_tokens": 514
+    },
+    "fwd18_granite_eng.ids": {
+     "sha256": "19f8db66b9d6f926329b2d38031e4f5c40c4d26ac5b924ff9aee608416cd1788",
+     "tokens": 7761,
+     "max_tokens": 271
+    },
+    "fwd18_granite_ces.ids": {
+     "sha256": "e83e14bca9dd8ad0a0d60c6577d72cdaa98d6a157699024cac1c367feb370238",
+     "tokens": 13201,
+     "max_tokens": 484
+    },
+    "fwd18_granite_deu.ids": {
+     "sha256": "447604bf092e028f5a870e5970a967e0ad2827270d3985f35079d3db7cebb343",
+     "tokens": 12174,
+     "max_tokens": 459
+    },
+    "fwd18_granite_tur.ids": {
+     "sha256": "b8bb2b1dd6eb0d2b0103cde33389acf97056d26c6df9cdbc8dbd40460e43cc51",
+     "tokens": 12896,
+     "max_tokens": 464
+    },
+    "revpol_granite_eng.ids": {
+     "sha256": "b2abde47be12c47fe0226c96196220484d0946f1840b2a5c7620dd4281d1d41f",
+     "tokens": 7670,
+     "max_tokens": 301
+    },
+    "revpol_granite_pol.ids": {
+     "sha256": "d6f563e93d121133342a84e46f5390934f7837f2fd7f6bee03b7b3709d9d1743",
+     "tokens": 12538,
+     "max_tokens": 478
+    },
+    "revukr_granite_eng.ids": {
+     "sha256": "5f3791bc8d110263dda6cb1713fdcb6948115fc352b0900a1f1b16d809968199",
+     "tokens": 7816,
+     "max_tokens": 303
+    },
+    "revukr_granite_ukr.ids": {
+     "sha256": "32dd2896c78121206418ca4266e7d6648ac294a34d35418770ae8fb6e4ba6280",
+     "tokens": 16866,
+     "max_tokens": 629
+    }
+   }
+  },
+  "falcon3": {
+   "tokenizer_json_sha256": "96c1b62711ea59cb36cf4ab46cc551fc64b2168ac0a288448026088fb9ec7f4a",
+   "bos": null,
+   "files": {
+    "revces_falcon3_eng.ids": {
+     "sha256": "d22cd222e17667382a62b804405409d5b2da09ab797fea79a5f209c63c1fb49f",
+     "tokens": 6218,
+     "max_tokens": 255
+    },
+    "revces_falcon3_ces.ids": {
+     "sha256": "3397eee44b05771385fe7f73e37522aec60a32c27b3d391dc1c60c450e283062",
+     "tokens": 12257,
+     "max_tokens": 440
+    },
+    "revdeu_falcon3_eng.ids": {
+     "sha256": "8f61ba3146d16b46b870cc9871baa3ae51f719b2d29faca3d569e43977b97a65",
+     "tokens": 6286,
+     "max_tokens": 234
+    },
+    "revdeu_falcon3_deu.ids": {
+     "sha256": "02040afb131e300019fdf1473f6ac39de961bc02c98e2738d2c0b32cf6d4c3f3",
+     "tokens": 9389,
+     "max_tokens": 355
+    },
+    "revtur_falcon3_eng.ids": {
+     "sha256": "88d1de5ac98ad8cea3a257440bd17772f3e4d678ec9499c225c5aca9deac5217",
+     "tokens": 6712,
+     "max_tokens": 285
+    },
+    "revtur_falcon3_tur.ids": {
+     "sha256": "02ef0a6953b92bd224f909f8e68cedf366cfb2070c0ace25cf40eccf0bd8bfef",
+     "tokens": 13193,
+     "max_tokens": 572
+    },
+    "fwd18_falcon3_eng.ids": {
+     "sha256": "4a598fc8ad30cbf80f9fc206287701319c7ea9ed597552017c0c597fa6d730d8",
+     "tokens": 6323,
+     "max_tokens": 228
+    },
+    "fwd18_falcon3_ces.ids": {
+     "sha256": "23af6b4d59f5af66efb9ec42c26af23dc22274228d5ed2a2a91bbf1e20155b9e",
+     "tokens": 14073,
+     "max_tokens": 551
+    },
+    "fwd18_falcon3_deu.ids": {
+     "sha256": "2f6ea5dddc14ffed073484ad9915eab9d930cb7abaa8de5db58b011302c3d146",
+     "tokens": 11382,
+     "max_tokens": 464
+    },
+    "fwd18_falcon3_tur.ids": {
+     "sha256": "e285583d6d1a59697a1da5cc400bd1cee7231f0653ef5543f611f871a6a29bcc",
+     "tokens": 13813,
+     "max_tokens": 508
+    },
+    "revpol_falcon3_eng.ids": {
+     "sha256": "b9529f1138983e5d792f1e55821b8d300ca2f92f3ad6ff10a7f375efcd1b3442",
+     "tokens": 6506,
+     "max_tokens": 283
+    },
+    "revpol_falcon3_pol.ids": {
+     "sha256": "ed4adaafcbdf377f4ac740c80315df7c70e8c2c295707d071707195c7c0d0ab4",
+     "tokens": 13160,
+     "max_tokens": 504
+    },
+    "revukr_falcon3_eng.ids": {
+     "sha256": "3f8019b626486e919c5f23b9d64fb824a32bd83bfda31becd8f3eb8d6caec79e",
+     "tokens": 6430,
+     "max_tokens": 272
+    },
+    "revukr_falcon3_ukr.ids": {
+     "sha256": "eb367214bd218e288ac45bcc71098eb1d215551aac593f4f82b9ce8692c99cf7",
+     "tokens": 25580,
+     "max_tokens": 958
+    }
+   }
+  },
+  "phi4mini": {
+   "tokenizer_json_sha256": "382cc235b56c725945e149cc25f191da667c836655efd0857b004320e90e91ea",
+   "bos": 199999,
+   "files": {
+    "revces_phi4mini_eng.ids": {
+     "sha256": "08cfb4d3875ab4a25776346d3c6024b5789b6548fdc40f5fb84b8cfbf0ed4eee",
+     "tokens": 6150,
+     "max_tokens": 240
+    },
+    "revces_phi4mini_ces.ids": {
+     "sha256": "794ee57f1773045a0558427734894812780d23af42e0a8378d9f354a11f89e1e",
+     "tokens": 8798,
+     "max_tokens": 322
+    },
+    "revdeu_phi4mini_eng.ids": {
+     "sha256": "e182aeea201c15c4a96dda5a3b0b342a0ccf12b37106d97f7f4b91960fd91f0b",
+     "tokens": 6056,
+     "max_tokens": 220
+    },
+    "revdeu_phi4mini_deu.ids": {
+     "sha256": "42c24bcb3d20da66ba7e2690c2371db8da7c03d3e430069b8c7259c0cfd8e2f4",
+     "tokens": 6658,
+     "max_tokens": 255
+    },
+    "revtur_phi4mini_eng.ids": {
+     "sha256": "18be6b262d68d0f3e145a0f04548318d60cdca2ea48dfdf688de07f111215a2f",
+     "tokens": 6402,
+     "max_tokens": 260
+    },
+    "revtur_phi4mini_tur.ids": {
+     "sha256": "187f6e7ec8a6f33563fcda41b4d3bd3bd1fa07a5d1bd14467c62ef70cce83c44",
+     "tokens": 8322,
+     "max_tokens": 345
+    },
+    "fwd18_phi4mini_eng.ids": {
+     "sha256": "42fd02693616bbd63c07bd676bc028bf2495139185ff68a3f452b59700d92c78",
+     "tokens": 6124,
+     "max_tokens": 221
+    },
+    "fwd18_phi4mini_ces.ids": {
+     "sha256": "54572a8e02246089034b1669257703bfe7c6f3f5e6eb30171636ac668c124417",
+     "tokens": 9735,
+     "max_tokens": 361
+    },
+    "fwd18_phi4mini_deu.ids": {
+     "sha256": "5415cb878a3d9c92138429b7e2f64ad784aa01f488b193cb93c40d32fb0b01c0",
+     "tokens": 8125,
+     "max_tokens": 318
+    },
+    "fwd18_phi4mini_tur.ids": {
+     "sha256": "b3ea953d009ed8c180ac6f0b14f83bfde7e6b343f089fada014773dea9b18e8b",
+     "tokens": 8696,
+     "max_tokens": 315
+    },
+    "revpol_phi4mini_eng.ids": {
+     "sha256": "eeac71b19374d1c66535d1d6cf04bf4f003b5da7a00808bf2fff1a351ca09f6c",
+     "tokens": 6311,
+     "max_tokens": 260
+    },
+    "revpol_phi4mini_pol.ids": {
+     "sha256": "1e17f1db4d7e961ff46e809784df906d1d236db48f2989776c7cae13f130c33a",
+     "tokens": 9264,
+     "max_tokens": 353
+    },
+    "revukr_phi4mini_eng.ids": {
+     "sha256": "d2492ff6bcd0a31a9912299ef4fafadf87e5035e3026724f51e27bc591a4e16b",
+     "tokens": 6222,
+     "max_tokens": 258
+    },
+    "revukr_phi4mini_ukr.ids": {
+     "sha256": "a4fb7ed5e184b85af4c942bad533eef968d042a3f2f5c208bf834efaeab7acbd",
+     "tokens": 9575,
+     "max_tokens": 360
+    }
+   }
+  }
+ }
+}

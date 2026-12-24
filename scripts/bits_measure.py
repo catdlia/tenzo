@@ -31,6 +31,7 @@ IDS = ROOT / "results/2026-12-22_bits/ids"
 LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 LEVELS = (3, 4, 5, 6, 8, 11, 16, 23, 32, 64, 256)
 NTREX_LEVELS = (8, 11, 16, 23, 32)
+DIRECTION = (("revces", ("ces",)), ("revdeu", ("deu",)), ("revtur", ("tur",)), ("fwd18", ("ces", "deu", "tur")), ("revpol", ("pol",)), ("revukr", ("ukr",)))      # amendment D-A11, bits_make_wmtrev.py
 G = 32
 ROT_SEED = 0     # --rot-seed: signs of the randomized Hadamard rotation of u<L> and noq
 
@@ -297,7 +298,7 @@ class Meter:
 def read_ids(corpus, group, lang, limit):
     p = IDS / f"{corpus}_{group}_{lang}.ids"
     if not p.exists():
-        p = IDS.parents[1] / "2026-12-22_support" / ("wmt24pp/ids" if corpus == "wmt24pp" else "ids") / p.name
+        p = IDS.parents[1] / "2026-12-22_support" / ("wmt24pp/ids" if corpus == "wmt24pp" else "wmtrev/ids" if corpus in dict(DIRECTION) else "ids") / p.name
     raw = p.read_bytes()
     meta = json.loads((p.parents[1] / "ids_meta.json").read_text())["groups"][group]
     assert hashlib.sha256(raw).hexdigest() == meta["files"][p.name]["sha256"], p.name
@@ -410,7 +411,7 @@ def main():
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
     stages = a.stage.split(",")
-    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso", "wq"}, stages
+    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso", "wq", "wmtrev"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -469,6 +470,10 @@ def main():
     if "wmt24pp" in stages:             # third corpus of the support study (amendment D-A4), the grid of --levels
         for lang in langs:
             do("wmt24pp", lang, ["fp"] + [f"u{L}" for L in levels] + extra)
+    if "wmtrev" in stages:              # amendment D-A11: originals that are not English, each corpus with its own English side
+        for corpus, xs in DIRECTION:
+            for lang in ("eng", *xs):
+                do(corpus, lang, ["fp"] + [f"u{L}" for L in levels] + extra)
     if "flores48" in stages:
         for lang in ("eng", "ukr"):
             do("flores48", lang, ["fp"] + [f"u{L}" for L in (levels if a.rot_seed else NTREX_LEVELS)] + (extra if a.rot_seed else ["noq", "q4_0"]))
