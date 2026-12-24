@@ -1,0 +1,23 @@
+You are reviewing for a workshop on Slavic NLP held with a large NLP conference. Two submissions are in DIR: submission_1.md and submission_2.md. Each is a plan of a paper: claims, tables, limitations, closest work; the full text does not exist yet. They come from the same project and only one of them will be submitted.
+
+PHASE A (strict blind review — NO web search, NO other files):
+Read submission_1.md first, then submission_2.md. During Phase A, read ONLY these two files: no other files, no repository, no web search.
+Judge each on its own merits and the page count it has. For each submission give:
+(1) a two-sentence summary in your own words;
+(2) the two or three strongest points;
+(3) the weaknesses, ordered from the most serious, each with the exact claim or number it concerns;
+(4) scores from 1 to 5 in steps of 0.5 for soundness, for excitement and overall, and a decision: accept, borderline or reject;
+(5) any place where a claim says more than its numbers support, or where two statements contradict each other;
+(9) the ONE single concrete flaw or missing piece that would force you to reject this submission.
+
+Then compare:
+(6) which submission is stronger, by how much, and why; say so if they are equal;
+(7) what concrete result or change would make you change that answer, in either direction;
+(8) your confidence from 1 to 5.
+
+Lock all Phase A scores, decisions, and text before starting Phase B. Do not revise Phase A after running Phase B.
+
+PHASE B (missed related works — web search ONLY after Phase A is locked):
+Using web search (do NOT read any local repository files and do NOT search for this project's internal names), identify 2 to 5 genuinely relevant related papers or preprints that are NOT already cited in either submission and that matter for evaluating these plans (e.g., multilingual quantization, KV-cache quantization across languages, tokenization parity in compression, cross-lingual adaptation interference, or translation direction effects). For EVERY paper you list, you must actually open/check its primary webpage or bibliographic record via web search/fetch and provide: exact title, authors, year, venue or arXiv ID, exact URL you verified, and one or two sentences explaining why it is missed and relevant. Do not cite any paper from memory without verifying its URL.
+
+Be concrete and plain. Do not soften, do not praise the plans generically, and do not guess what the authors would like to hear. Do not write any files.
