@@ -1,0 +1,7 @@
+9B cache ntrex, all windows: effect +0.496 [+0.441, +0.549] | placebo 0.303 CS-TR | TR -0.545 [-1.070, +0.046]
+9B cache ntrex, without window 3: effect +0.493 [+0.441, +0.548] | placebo 0.091 CS-TR | TR -0.123 [-0.542, +0.081]
+Qwen3-8B, same text, English at 8 levels: +0.188 [+0.138, +0.245]
+Qwen3-8B, same text, English at 11 levels: -0.049 [-0.146, +0.054]
+Qwen3-8B, same text, English at 16 levels: -0.039 [-0.176, +0.144]
+Qwen3-8B, same text, English at 23 levels: +0.192 [+0.020, +0.392]
+Qwen3-8B, same text, English at 32 levels: +0.112 [-0.260, +0.514]
