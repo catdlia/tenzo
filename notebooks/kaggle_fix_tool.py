@@ -52,14 +52,21 @@ sh(f"""D=$({sys.executable} -c "from huggingface_hub import snapshot_download as
 log = open(f"{OUT}/server.log", "w")
 p = subprocess.Popen("exec env " + run, shell=True, stdout=log, stderr=subprocess.STDOUT)
 try:
-    for _ in range(120):
+    port = None
+    for _ in range(300):
         time.sleep(1)
+        assert p.poll() is None, "the server stopped"
+        m = re.findall(r"listening on http://[^:]+:(\d+)", open(f"{OUT}/server.log").read())
+        if not m:
+            continue
+        port = m[-1]
         try:
-            urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=2)
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2)
             break
         except OSError:
-            assert p.poll() is None, "the server stopped"
-    q = urllib.request.Request("http://127.0.0.1:8080/completion", json.dumps(dict(prompt="The capital of France is", n_predict=8, temperature=0)).encode(), {"Content-Type": "application/json"})
+            pass
+    assert port, "no listening port in server.log:\n" + open(f"{OUT}/server.log").read()[-2000:]
+    q = urllib.request.Request(f"http://127.0.0.1:{port}/completion", json.dumps(dict(prompt="The capital of France is", n_predict=8, temperature=0)).encode(), {"Content-Type": "application/json"})
     RES["completion"] = json.load(urllib.request.urlopen(q, timeout=120))["content"]
 finally:
     p.terminate()

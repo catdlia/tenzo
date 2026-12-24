@@ -204,7 +204,7 @@ def main(argv=None):
     if a.target == "llamacpp":
         f = a.out / "llama.plan"
         f.write_text("".join(f"{i} {k} {v}\n" for i, (k, v) in enumerate(zip(plan["K"], plan["V"]))))
-        plan["llama_cpp"] = f"LLAMA_KV_PLAN={f} llama-server -m MODEL.gguf -c {a.n_ctx} -fa on -ctk q8_0 -ctv q8_0"
+        plan["llama_cpp"] = f"LLAMA_KV_PLAN={f} llama-server -m MODEL.gguf -c {a.n_ctx} -fa on -ctk q8_0 -ctv q8_0 -lv 4"
     save = lambda: (a.out / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
     save()
 

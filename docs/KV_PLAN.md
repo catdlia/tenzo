@@ -24,10 +24,10 @@ Stock llama.cpp has one cache type for all layers. Our patch adds a plan file (`
 git clone https://github.com/ggml-org/llama.cpp.git && git -C llama.cpp checkout 7b923e60af99239b876f33c192b736623ab573cf
 git -C llama.cpp apply ../results/2026-12-22_fix/engine/kv_plan.patch
 cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build llama.cpp/build --target llama-server -j
-LLAMA_KV_PLAN=plan_dir/llama.plan llama.cpp/build/bin/llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0
+LLAMA_KV_PLAN=plan_dir/llama.plan llama.cpp/build/bin/llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0 -lv 4
 ```
 
-The log must say `per-layer cache types from ...`. For CUDA add `-DGGML_CUDA=ON -DGGML_CUDA_FA_ALL_QUANTS=ON`. Without `LLAMA_KV_PLAN` the cache is the stock one.
+The log must say `per-layer cache types from ...`. Since the llama.cpp change "logs: reduce" (May 2026) the library's info logs are hidden at the default verbosity; `-lv 4` shows them, in CUDA builds too. For CUDA add `-DGGML_CUDA=ON -DGGML_CUDA_FA_ALL_QUANTS=ON`. Without `LLAMA_KV_PLAN` the cache is the stock one.
 
 ## When it will not help
 
@@ -39,7 +39,7 @@ FORECAST: a plan will hardly help this model (1% less KL than uniform q5_0). Use
 ```
 
 That is what happened: inside llama.cpp the plan was no better than q5_0 (ln KL +0.06 [-0.02, 0.15] Ukrainian, +0.01 [-0.08, 0.09] Polish; plus is worse).
-Gemma-2-2B gained nothing either (5 bits, simulator), and there a plan from English was slightly worse than uniform. With the same command Qwen3-0.6B gets a forecast of 80 %, and
+Gemma-2-2B gained nothing either (5 bits, simulator), and there a plan from English was slightly worse than uniform. With the same command Qwen3-0.6B gets a forecast of 80 % (86 % with the NTREX texts of the verification run), and
 inside llama.cpp its plan had 5 to 9 times less KL than q5_0 (four languages, one corpus).
 
 ## Limits
