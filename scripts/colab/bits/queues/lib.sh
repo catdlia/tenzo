@@ -213,8 +213,8 @@ da14() { # one model, cache on NTREX and WMT24++, 8 languages; at most 6 units =
   at $DC tenzo_da14 || return 9
   clean; echo "DA14 disk: $(df --output=avail -BG /content | tail -1 | tr -d ' ') free"
   local cmd="python scripts/bits_measure.py --model occiglot-7b --device cuda --stage ntrex,wmt24pp --no-lstar --extra= --levels 8,11,16,23,32,64 --langs $LG --out /content/da14/bits" r g1 g2
-  timeout 7900 $cmd --rows 5; r=$?
-  if [ $r -ne 0 ] && [ $r -ne 124 ]; then echo "RETRY rows 4: occiglot-7b rc=$r"; timeout $((7900 - ($(date +%s) - $(cat /content/da14.t0)))) $cmd --rows 4; r=$?; fi
+  timeout ${DA14T:-7900} $cmd --rows 5; r=$?      # DA14T: what is left of the 6 units after an earlier session
+  if [ $r -ne 0 ] && [ $r -ne 124 ]; then echo "RETRY rows 4: occiglot-7b rc=$r"; timeout $((${DA14T:-7900} - ($(date +%s) - $(cat /content/da14.t0)))) $cmd --rows 4; r=$?; fi
   clean
   python /content/queues/da13_gates.py /content/da14/bits occiglot-7b ntrex $LG; g1=$?
   python /content/queues/da13_gates.py /content/da14/bits occiglot-7b wmt24pp $LG; g2=$?

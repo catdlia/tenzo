@@ -4,6 +4,7 @@
 # A running plan is changed with:  colab upload -s <session> <file> /content/queues/plan.txt
 cd "$(dirname "$0")/../../.." || exit 3
 W=scripts/colab/bits; S=$1; T=$2; C=$3; Q=$4
+mkdir -p /tmp/tenzo-colab-scratch/logs      # /tmp is empty after a reboot of the laptop
 systemctl --user stop colab-wd-$S.timer 2>/dev/null; systemctl --user reset-failed colab-wd-$S.service 2>/dev/null
 systemd-run --user --unit=colab-wd-$S --setenv=PATH="$PATH" --on-active=$T "$(command -v colab)" stop -s "$S" || exit 4
 x() { timeout $1 colab exec -s "$S" --timeout "$@" </dev/null 2>&1 | tail -15; }
@@ -20,6 +21,32 @@ fi
 # finished pairs of a model that a dead session left half done go back, so that they are skipped (RESUME="model.legacy32 ...")
 for m in $RESUME; do echo "import os; os.makedirs('/content/bits/$m', exist_ok=True)" > /tmp/tenzo-colab-scratch/mk.py; x 60 -f /tmp/tenzo-colab-scratch/mk.py
   for f in ~/tenzo-refs/bits-raw/_colab/bits/$m/*; do timeout 180 colab upload -s "$S" "$f" /content/bits/$m/$(basename "$f") </dev/null 2>&1 | tail -1; done; done
+# RESTORE="local_dir:/content/dir": finished pairs of a run that a dead session left half done go back (checked by sha256), so they are skipped.
+# Three rounds; if they fail, the da14 line leaves the plan (no run on a partial restore) and the card goes to the other lines.
+if [ -n "$RESTORE" ]; then
+  l=${RESTORE%%:*}; r=${RESTORE#*:}; T_=/tmp/tenzo-colab-scratch; todo=$(cd "$l" && ls); : > $T_/restore_$S.log
+  printf 'import os; os.makedirs("%s", exist_ok=True)\n' "$r" > $T_/mk.py
+  python3 -I - "$l" "$r" > $T_/chk.py <<'P'
+import hashlib, pathlib, sys
+want = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_file()}
+print(f"import hashlib, pathlib\nwant = {want!r}\nd = pathlib.Path({sys.argv[2]!r})")
+print('bad = [n for n, h in want.items() if not (d / n).exists() or hashlib.sha256((d / n).read_bytes()).hexdigest() != h]')
+print('print("RESTORE BAD" if bad else "RESTORE OK", len(want), bad)')
+P
+  for try in 1 2 3; do
+    x 60 -f $T_/mk.py
+    n=0; for f in $todo; do timeout 300 colab upload -s "$S" "$l/$f" "$r/$f" </dev/null 2>&1 | tail -1 & n=$((n+1)); [ $((n % 6)) = 0 ] && wait; done; wait
+    x 90 -f $T_/chk.py > $T_/restore_$S.log
+    grep -a RESTORE $T_/restore_$S.log
+    grep -q "RESTORE OK" $T_/restore_$S.log && break
+    bad=$(grep -a 'RESTORE BAD' $T_/restore_$S.log | grep -oE '[A-Za-z0-9_]+\.(csv|npz|json)'); [ -n "$bad" ] && todo=$bad
+  done
+  if ! grep -q "RESTORE OK" $T_/restore_$S.log; then
+    echo "RESTORE FAILED, da14 skipped"
+    grep -vE '(^| )da14$' $T_/plan.txt > $T_/plan.no_da14; mv $T_/plan.no_da14 $T_/plan.txt
+    timeout 90 colab upload -s "$S" $T_/plan.txt /content/queues/plan.txt </dev/null 2>&1 | tail -1
+  fi
+fi
 [ -n "$LEAN" ] || x 90 --env QUEUE=cpu_builds -f $W/bits_driver.py
 x 90 --env QUEUE=plan_runner -f $W/bits_driver.py
 systemctl --user reset-failed colab-collect-$S.service 2>/dev/null

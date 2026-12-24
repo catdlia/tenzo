@@ -1,4 +1,4 @@
-da14
+DA14T=2200 da14
 da13 qra-7b ntrex eng
 da13est
 da13 qra-7b ntrex eng,ukr,deu,pol,ces,bul,tur,ell
