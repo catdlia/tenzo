@@ -1,0 +1,178 @@
+{
+ "model": "mamaylm-4b",
+ "family": "Gemma-3",
+ "pool": 0,
+ "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+ "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+ "ids_group": "gemma3",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 417.5,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "bb1bd393d4e7c7c571951c1471133767b549f2a5517d4c091ff45c3b3c7fc95d",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_ukr": {
+   "seconds": 520.4,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "7c19d4d0f76859f77aed2b97d57f555ec02b646f0c10649c128200a638e745e5",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_deu": {
+   "seconds": 451.2,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "c4007d8cd10d87139397eff06d41214d39efead04a3df1423dd8ffa7c56fce76",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_pol": {
+   "seconds": 526.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e72d03f068842b0d757e13543f9effe3d7d289821190d65dc7b22bcd5ab2ce99",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_ces": {
+   "seconds": 508.6,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "e3cbcba6bd4c18052258036845e8332841a13f3b274662ab7e49f8b0a7793641",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_bul": {
+   "seconds": 516.4,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "15c44cf523faf8496aa8358f57ccc043e70b1f72806325258d5cca256fc745ea",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_tur": {
+   "seconds": 471.7,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "bf940b1454490a2adb20ce88f3ae8ecbee41eef3853f273ae2a1e796df997ebe",
+   "peak_gb": 11.29
+  },
+  "ntrexwq_ell": {
+   "seconds": 611.0,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": null,
+   "eager_mean_kl": null,
+   "npz_sha256": "923f45f897950010b1bf20472bdda7b2eddd59dbe382bbbba3f2e17613d31eb3",
+   "peak_gb": 11.29
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+  "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+  "model_type": "gemma3",
+  "layers": 34,
+  "heads": 8,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 1,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "mamaylm-4b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 9,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 0,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
