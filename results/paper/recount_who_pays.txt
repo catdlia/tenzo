@@ -1,0 +1,32 @@
+== 4B, IT base cache ntrex
+  raw      own fall +1.26 [+1.19, +1.32] | rise in the sibling -1.00 [-1.06, -0.94] | effect +0.25 [+0.21, +0.29] | share of the own fall 4.98 [4.30, 5.87] | by language own +1.26 +1.25 sibling -1.01 -0.99
+           other languages against the base, first and second model: EN -1.00/-1.05 DE -1.13/-1.12 CS -1.07/-1.11 PL -1.22/-1.24 TR -1.06/-0.99 EL -1.14/-1.10
+  anchored own fall +0.24 [+0.09, +0.37] | rise in the sibling +0.00 [-0.14, +0.16] | effect +0.25 [+0.21, +0.29] | share of the own fall 0.99 [0.36, 1.59] | by language own +0.27 +0.21 sibling -0.01 +0.02
+== 4B, IT base cache wmt24pp
+  raw      own fall +1.11 [+1.05, +1.16] | rise in the sibling -0.85 [-0.92, -0.79] | effect +0.25 [+0.21, +0.29] | share of the own fall 4.40 [3.75, 5.34] | by language own +1.12 +1.09 sibling -0.82 -0.89
+           other languages against the base, first and second model: EN -0.80/-0.77 DE -1.05/-1.06 CS -0.91/-0.84 PL -0.96/-0.93 TR -0.96/-0.87 EL -1.03/-0.99
+  anchored own fall +0.33 [+0.24, +0.41] | rise in the sibling -0.09 [-0.16, -0.00] | effect +0.24 [+0.20, +0.28] | share of the own fall 1.37 [1.02, 1.71] | by language own +0.33 +0.32 sibling -0.09 -0.09
+== 9B cache ntrex
+  raw      own fall +0.18 [+0.13, +0.23] | rise in the sibling +0.34 [+0.28, +0.39] | effect +0.52 [+0.48, +0.56] | share of the own fall 0.35 [0.24, 0.44] | by language own +0.12 +0.23 sibling +0.35 +0.32
+           other languages against the base, first and second model: EN +0.11/+0.01 DE +0.23/+0.20 CS +0.30/+0.29 PL +0.27/+0.33 TR +0.43/+0.33 EL +0.62/+0.52
+  anchored own fall +0.23 [+0.14, +0.31] | rise in the sibling +0.27 [+0.17, +0.36] | effect +0.50 [+0.44, +0.55] | share of the own fall 0.46 [0.28, 0.64] | by language own +0.21 +0.24 sibling +0.33 +0.21
+== 9B cache wmt24pp
+  raw      own fall +0.19 [+0.14, +0.24] | rise in the sibling +0.30 [+0.25, +0.35] | effect +0.49 [+0.43, +0.54] | share of the own fall 0.39 [0.30, 0.48] | by language own +0.14 +0.24 sibling +0.29 +0.31
+           other languages against the base, first and second model: EN -0.04/-0.07 DE +0.13/+0.06 CS +0.29/+0.20 PL +0.25/+0.20 TR +0.36/+0.26 EL +0.43/+0.25
+  anchored own fall +0.17 [+0.06, +0.36] | rise in the sibling +0.32 [+0.11, +0.43] | effect +0.49 [+0.43, +0.54] | share of the own fall 0.34 [0.12, 0.76] | by language own +0.17 +0.17 sibling +0.23 +0.42
+== 7B cache ntrex
+  raw      own fall +0.28 [+0.21, +0.35] | rise in the sibling +0.79 [+0.74, +0.85] | effect +1.07 [+0.99, +1.16] | share of the own fall 0.26 [0.21, 0.31] | by language own +0.27 +0.29 sibling +0.75 +0.83
+           other languages against the base, first and second model: EN +0.56/+0.16 CS +0.85/+0.64 BG +1.44/+0.70 UK +1.78/+0.77 TR +0.48/+0.36 EL +0.98/+0.37
+  anchored own fall +0.61 [+0.34, +0.84] | rise in the sibling +0.40 [+0.16, +0.68] | effect +1.01 [+0.95, +1.07] | share of the own fall 0.60 [0.34, 0.84] | by language own +0.80 +0.41 sibling +0.55 +0.25
+== 7B cache wmt24pp
+  raw      own fall +0.36 [+0.32, +0.41] | rise in the sibling +0.70 [+0.63, +0.77] | effect +1.07 [+1.00, +1.13] | share of the own fall 0.34 [0.30, 0.38] | by language own +0.43 +0.30 sibling +0.70 +0.70
+           other languages against the base, first and second model: EN +0.77/+0.32 CS +0.69/+0.60 BG +1.34/+0.69 UK +1.67/+0.79 TR +0.46/+0.47 EL +1.05/+0.47
+  anchored own fall +0.81 [+0.69, +0.93] | rise in the sibling +0.11 [-0.01, +0.23] | effect +0.92 [+0.87, +0.97] | share of the own fall 0.88 [0.75, 1.01] | by language own +1.07 +0.55 sibling +0.28 -0.07
+== 9B weights ntrex
+  raw      own fall +0.19 [+0.15, +0.23] | rise in the sibling +0.28 [+0.25, +0.31] | effect +0.47 [+0.44, +0.50] | share of the own fall 0.40 [0.33, 0.47] | by language own +0.18 +0.20 sibling +0.27 +0.29
+           other languages against the base, first and second model: EN +0.03/+0.03 PL +0.21/+0.16
+  anchored own fall +0.21 [+0.17, +0.24] | rise in the sibling +0.22 [+0.18, +0.26] | effect +0.43 [+0.39, +0.46] | share of the own fall 0.48 [0.40, 0.56] | by language own +0.20 +0.22 sibling +0.23 +0.21
+== 7B weights ntrex
+  raw      own fall +0.44 [+0.38, +0.50] | rise in the sibling +0.56 [+0.52, +0.60] | effect +1.00 [+0.93, +1.07] | share of the own fall 0.44 [0.40, 0.48] | by language own +0.47 +0.41 sibling +0.52 +0.59
+           other languages against the base, first and second model: EN +0.47/+0.11 UK +1.69/+0.60
+  anchored own fall +0.62 [+0.51, +0.73] | rise in the sibling +0.22 [+0.10, +0.34] | effect +0.84 [+0.79, +0.90] | share of the own fall 0.74 [0.60, 0.88] | by language own +0.82 +0.43 sibling +0.37 +0.07

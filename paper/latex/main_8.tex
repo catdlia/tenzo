@@ -42,7 +42,7 @@
 \item design: siblings, one base adapted to two different languages; same text, same tokenizer
 \item main result, with ``relatively'' explained in the same sentence: in three pairs on three bases of two families, \emph{in the mean of the two taught languages}, the taught language is cheaper than in the sibling, cache and weights % Ge1 Ge10 Ge13 Ge16
 \item one range is enough: $0.25$ to $1.01$ bits (cache), $0.21$ to $0.84$ (weights)
-\item who pays: at 7B and 9B mostly the sibling, whose languages get dearer % Ge5 Ge14
+\item who pays: at 7B and 9B both, the taught language gets cheaper than in the base and dearer in the sibling; no share here, it depends on the measure % Ge18
 \item background: the same text costs $+0.64$ bit more than in English, two thirds of it or a little more from the number of tokens % A1 A2
 \end{itemize}
 \end{abstract}
@@ -74,7 +74,7 @@
 \item bits of the cache by layer, no comparison of languages \citep{li-etal-2025-kvtuner}
 \item opposite sign: low-rank truncation of the cache, English hardest \citep{chen-etal-2026-kvcore}; perplexity in one model, English from other data sets
 \item which resource group loses more changes with the weight format \citep{mekala-etal-2025-long-context-quantization}
-\item one adapted model against its parent, weights: no protection in \emph{absolute} accuracy \citep{john-etal-2026-bavarian}; here the claim is about relative cost, and most of our effect is also a loss in the other languages; put this work first in its paragraph
+\item one adapted model against its parent, weights: no protection in \emph{absolute} accuracy \citep{john-etal-2026-bavarian}; here the claim is about relative cost, and a part of our effect is also a loss in the other languages; put this work first in its paragraph
 \end{itemize}
 
 % WORDS measure 780
@@ -139,7 +139,10 @@
 \subsection{Who Pays}
 \begin{itemize}
 \item Figure~\ref{fig:pays}; cache at 7B: the taught language falls by $0.28$ $[0.21, 0.35]$, the same language in the sibling rises by $0.79$ $[0.74, 0.85]$ % Ge14
-\item share of the own fall: 26--34\% at 7B, 35--39\% at 9B (cache), 40\% at 9B (weights); at 7B under weights the base is not measured % Ge5 Ge12 Ge14
+\item weights at 7B: falls by $0.44$ $[0.38, 0.50]$, rises by $0.56$ $[0.52, 0.60]$ % Ge18
+\item both parts are above zero at 7B and 9B in all six rows, cache and weights
+\item share of the own fall \emph{depends on the measure}, name both: without the English reference (as in the figure) 0.26--0.39 on the cache and 0.40--0.44 on the weights; in the units of Table~\ref{tab:siblings} 0.34--0.88 and 0.48--0.74; never compare cache in one with weights in the other % Ge18
+\item price for a language nobody taught: under weights the loss in Ukrainian is ten times that of the base in Bielik; description % Ge19
 \item 4B: against the instruction-tuned base all languages fell; against the pretrained base the taught language got \emph{dearer}, less than the others % Ge6
 \item against Mistral-7B exactly one language got cheaper in each adapted model, the taught one; description % Ge15b
 \item confidence of the model: after a correction for output sensitivity the effect is $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B; 19--40\% of it may be a change of confidence; description % Ge15g
@@ -201,7 +204,8 @@
 \section{Where This May Not Hold}
 \label{sec:where}
 \begin{itemize}
-\item task: number search, one model, 4-bit cache, no difference between languages seen, Slavic minus English $-0.7$ points $[-6.9, 5.4]$; siblings not measured on a task % D4
+\item task: number search, one model, 4-bit cache, no difference between languages seen, Slavic minus English $-0.7$ points $[-6.9, 5.4]$; siblings not measured on a task: at 4 bits more than ten thousand parallel questions would be needed, Belebele has 900 % D4 Ge21
+\item loss on the real text (rise of NLL, cache, description): same direction in all three pairs, clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; \emph{at 4 bits the placebo is larger than the effect in four of six cells} % Ge20
 \item light formats: \qe{}, \qs{}
 \item siblings in a real format: not measured \ownertodo{update if the siblings are measured in \qkm{}}
 \item another adaptation to the same language: \ownertodo{second German adaptation of Mistral-7B: result decides the title and claim 1}
@@ -222,11 +226,11 @@
 \begin{itemize}
 \item three pairs, two of them on Gemma from the same producers; intervals describe texts, not adaptations
 \item siblings differ in the whole recipe (data, merging, instructions), not only in language
-\item weights: our grid, one corpus; at 7B four languages and no base; no sibling pair in the format of an engine
+\item weights: our grid, one corpus; at 7B four languages; no sibling pair in the format of an engine
 \item English is the only original text, the others are translations
 \item order of languages: models up to 4B, depends on the set of languages
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, five models with both corpora: Polish $+0.78$ and $+0.59$, Czech $+0.71$ and $+0.64$; the third pair keeps its effect on the windows without them ($0.82$, weights) % A11 Ge16
-\item cache in a simulator; base mode, not dialogue; cost in KL; causes not shown
+\item cache in a simulator; base mode, not dialogue; cost in KL, accuracy of the siblings not measured; causes not shown
 \end{itemize}
 
 \section*{Ethical Considerations}

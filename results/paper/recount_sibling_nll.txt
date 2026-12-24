@@ -1,0 +1,13 @@
+Gemma-3-4B 16 levels ntrex: UK -0.0011 [-0.0048, +0.0027] BG +0.0053 [+0.0007, +0.0102] mean +0.0021 [-0.0008, +0.0051] | placebo 0.0071 TR-EL LARGER than the effect
+Gemma-3-4B 16 levels wmt24pp: UK +0.0049 [-0.0001, +0.0102] BG +0.0037 [-0.0004, +0.0077] mean +0.0043 [+0.0014, +0.0073] | placebo 0.0039 PL-EL
+Gemma-3-4B 8 levels ntrex: UK +0.0057 [-0.0052, +0.0170] BG +0.0343 [+0.0234, +0.0447] mean +0.0200 [+0.0115, +0.0284] | placebo 0.0103 DE-TR
+Gemma-3-4B 8 levels wmt24pp: UK +0.0079 [-0.0041, +0.0200] BG +0.0326 [+0.0221, +0.0434] mean +0.0203 [+0.0129, +0.0272] | placebo 0.0037 DE-PL
+Gemma-2-9B 16 levels ntrex: UK +0.0045 [+0.0002, +0.0097] BG +0.0014 [-0.0019, +0.0047] mean +0.0029 [-0.0002, +0.0066] | placebo 0.0059 DE-CS LARGER than the effect
+Gemma-2-9B 16 levels wmt24pp: UK +0.0051 [+0.0022, +0.0083] BG +0.0002 [-0.0022, +0.0029] mean +0.0027 [+0.0008, +0.0047] | placebo 0.0026 DE-TR
+Gemma-2-9B 8 levels ntrex: UK +0.0087 [-0.0005, +0.0188] BG +0.0059 [-0.0013, +0.0131] mean +0.0073 [+0.0016, +0.0130] | placebo 0.0044 DE-EL
+Gemma-2-9B 8 levels wmt24pp: UK +0.0079 [-0.0024, +0.0199] BG +0.0100 [+0.0023, +0.0179] mean +0.0090 [+0.0030, +0.0154] | placebo 0.0081 CS-PL
+Mistral-7B 16 levels ntrex: PL +0.0122 [+0.0076, +0.0164] DE +0.0027 [-0.0028, +0.0078] mean +0.0075 [+0.0041, +0.0106] | placebo 0.0194 BG-UK LARGER than the effect
+Mistral-7B 16 levels wmt24pp: PL +0.0104 [+0.0063, +0.0147] DE +0.0008 [-0.0024, +0.0041] mean +0.0056 [+0.0026, +0.0086] | placebo 0.0113 BG-UK LARGER than the effect
+Mistral-7B 8 levels ntrex: PL +0.0522 [+0.0400, +0.0652] DE +0.0342 [+0.0260, +0.0427] mean +0.0432 [+0.0370, +0.0498] | placebo 0.0236 BG-UK
+Mistral-7B 8 levels wmt24pp: PL +0.0357 [+0.0264, +0.0446] DE +0.0214 [+0.0102, +0.0328] mean +0.0285 [+0.0207, +0.0353] | placebo 0.0169 BG-TR
+of 6 cells: lower limit above zero {16: np.int64(4), 8: np.int64(6)} ; placebo larger than the effect {16: np.int64(4), 8: np.int64(0)}

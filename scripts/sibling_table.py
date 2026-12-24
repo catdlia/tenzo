@@ -25,11 +25,14 @@ def weights(src, m):
     return T
 def sur(T):
     f = lambda l, x: np.log(T[l, x][ix, 1].sum(1) / T[l, x][ix, 0].sum(1)); return {l: crossing(np.log2(LV), np.stack([f(l, x) for x in LV], 1), f("eng", 16))[0] - 4 for l in CODE if l != "eng" and all((l, x) in T and np.isfinite(T[l, x]).all() for x in LV)}
-v3 = lambda v: [round(float(x), 4) for x in (v[0], *np.nanpercentile(v[1:], [2.5, 97.5]))]; rows = []
-for base, a, la, b, lb, cs, ws in PAIRS:
-    for kind, c in (("cache", "ntrex"), ("cache", "wmt24pp"), ("weights", "ntrex")):
-        A, Z = (sur(cache(cs, m, c) if kind == "cache" else weights(ws, m)) for m in (a, b)); d = {l: Z[l] - A[l] for l in A if l in Z}; x, y = d[la], -d[lb]; m = (x + y) / 2; o = [l for l in d if l not in (la, lb)]
-        P = [(abs(d[p] - d[q])[:], p, q) for p, q in itertools.combinations(o, 2)]; pl = max(P, key=lambda t: t[0][0]) if P else None
-        r = dict(base=base, kind=kind, corpus=c, first=a, second=b, taught=[CODE[la], CODE[lb]], effect_first=v3(x), effect_second=v3(y), mean=v3(m), not_taught={CODE[l]: v3(d[l]) for l in o}, placebo=round(float(pl[0][0] / 2), 4) if pl else None, placebo_pair=[CODE[pl[1]], CODE[pl[2]]] if pl else None, placebo_pairs=len(P), share_above=round(float((m[1:] > np.max([t[0][1:] / 2 for t in P], 0)).mean()), 3) if P else None, rule="description, after the data" if (base, kind) == ("Gemma-3-4B", "cache") else "written before the data"); rows.append(r)
-        s = lambda t: f"{t[0]:+.2f} [{t[1]:+.2f}, {t[2]:+.2f}]"; print(f"{base} {kind} {c}: {r['taught'][0]} {s(r['effect_first'])} {r['taught'][1]} {s(r['effect_second'])} mean {s(r['mean'])} | not taught, {b} minus {a}:", " ".join(f"{k} {s(t)}" for k, t in r["not_taught"].items()), f"| placebo {r['placebo']} {r['placebo_pair']} of {len(P)}; effect above all of them in {r['share_above']} | {r['rule']}")
-src = dict(bits=git("rev-parse", "--short=8", B).strip(), big=git("rev-parse", "--short=8", G).strip()); print(src); json.dump(dict(source=src, rows=rows), open(ROOT / "results/paper/sibling_table.json", "w"), indent=1)
+def main():
+    v3 = lambda v: [round(float(x), 4) for x in (v[0], *np.nanpercentile(v[1:], [2.5, 97.5]))]; rows = []
+    for base, a, la, b, lb, cs, ws in PAIRS:
+        for kind, c in (("cache", "ntrex"), ("cache", "wmt24pp"), ("weights", "ntrex")):
+            A, Z = (sur(cache(cs, m, c) if kind == "cache" else weights(ws, m)) for m in (a, b)); d = {l: Z[l] - A[l] for l in A if l in Z}; x, y = d[la], -d[lb]; m = (x + y) / 2; o = [l for l in d if l not in (la, lb)]
+            P = [(abs(d[p] - d[q])[:], p, q) for p, q in itertools.combinations(o, 2)]; pl = max(P, key=lambda t: t[0][0]) if P else None
+            r = dict(base=base, kind=kind, corpus=c, first=a, second=b, taught=[CODE[la], CODE[lb]], effect_first=v3(x), effect_second=v3(y), mean=v3(m), not_taught={CODE[l]: v3(d[l]) for l in o}, placebo=round(float(pl[0][0] / 2), 4) if pl else None, placebo_pair=[CODE[pl[1]], CODE[pl[2]]] if pl else None, placebo_pairs=len(P), share_above=round(float((m[1:] > np.max([t[0][1:] / 2 for t in P], 0)).mean()), 3) if P else None, rule="description, after the data" if (base, kind) == ("Gemma-3-4B", "cache") else "written before the data"); rows.append(r)
+            s = lambda t: f"{t[0]:+.2f} [{t[1]:+.2f}, {t[2]:+.2f}]"; print(f"{base} {kind} {c}: {r['taught'][0]} {s(r['effect_first'])} {r['taught'][1]} {s(r['effect_second'])} mean {s(r['mean'])} | not taught, {b} minus {a}:", " ".join(f"{k} {s(t)}" for k, t in r["not_taught"].items()), f"| placebo {r['placebo']} {r['placebo_pair']} of {len(P)}; effect above all of them in {r['share_above']} | {r['rule']}")
+    src = dict(bits=git("rev-parse", "--short=8", B).strip(), big=git("rev-parse", "--short=8", G).strip()); print(src); json.dump(dict(source=src, rows=rows), open(ROOT / "results/paper/sibling_table.json", "w"), indent=1)
+
+if __name__ == "__main__": main()
