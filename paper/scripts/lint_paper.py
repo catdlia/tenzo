@@ -37,7 +37,7 @@ for m in re.finditer(r"\\newcommand\{\\([A-Za-z]+)\}(?:\[(\d)\])?\{", src):
 body = src[src.index("\\begin{document}"):]
 KNOWN = set("""begin end maketitle section subsection paragraph label ref citep citet textbf textit emph texttt item centering includegraphics columnwidth caption toprule midrule bottomrule
 cmidrule multicolumn small scriptsize setlength tabcolsep bibliography appendix mathrm sum ell cdot frac overline operatorname max min quad text le in pm rho ddagger dagger checkmark mathbf times rel w
-textcolor title author documentclass usepackage""".split())
+textcolor title author documentclass usepackage log ln citealp""".split())
 used = collections.Counter(re.findall(r"\\([A-Za-z]+)", body))
 for u in used:
     if u not in macros and u not in KNOWN:
