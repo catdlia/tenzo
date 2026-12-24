@@ -124,6 +124,57 @@
    "eager_mean_kl": 1.7749533228323345e-11,
    "npz_sha256": "53e75875ca7fff81f4ac7d778e96498d93b72876bfb27269c39669bafd004661",
    "peak_gb": 15.62
+  },
+  "wmt24pp_bul": {
+   "seconds": 176.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.9420354093498986e-05,
+   "eager_mean_kl": 8.057871274502308e-12,
+   "npz_sha256": "e8050d830dc1745ad658197a90de89fa05813bf90eacbe495197896eb67619d0",
+   "peak_gb": 15.8
+  },
+  "wmt24pp_pol": {
+   "seconds": 279.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 7.131122347736607e-05,
+   "eager_mean_kl": 2.5645184261053e-11,
+   "npz_sha256": "7a88053bd206b4d21fb9fad396e420555ebc6f9eebe674c802a843b9cc310744",
+   "peak_gb": 16.27
+  },
+  "wmt24pp_deu": {
+   "seconds": 223.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 9.417624188579055e-05,
+   "eager_mean_kl": 1.288135340180978e-11,
+   "npz_sha256": "5b5ac4efd7f0dd7a055986f66eef53f6a99af9e6311bdbf3440433a72e3b4df2",
+   "peak_gb": 16.27
   }
  },
  "info": {
