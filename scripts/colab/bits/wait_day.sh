@@ -4,7 +4,8 @@
 #   wait_day.sh <session> <MIN> <MAX> [allocation unit]
 S=$1; MIN=$2; MAX=$3; U=${4:-colab-after-n4}; QD=/home/illia/CLionProjects/untitled/.agents/run/queue; LOG=/tmp/tenzo-colab-scratch/logs/$S.log; B=/tmp/tenzo-colab-scratch/wait_$S.base
 q() { ls $QD | grep -E '^(cloud|colab)_' | sort; }
-e() { tr '\r' '\n' < $LOG 2>/dev/null | grep -aE '^DA13EST|^DA13GATE|^DA13 |^DA14|^RETRY|Traceback|OutOfMemory|PLAN END .* rc=[1-9]'; journalctl --user -u $U --no-pager -o cat | grep -E 'SETUP FAILED|NO VM WATCHDOG|balance .* below|exists already'; }
+PAT=${PAT:-'^DA13EST|^DA13GATE|^DA13 |^DA14|^RETRY|Traceback|OutOfMemory|PLAN END .* rc=[1-9]'}      # PAT: what in the log or in autopub.log wakes
+e() { tr '\r' '\n' < $LOG 2>/dev/null | grep -aE "$PAT"; grep -aE "$PAT" /tmp/tenzo-colab-scratch/autopub.log 2>/dev/null; journalctl --user -u $U --no-pager -o cat | grep -E 'SETUP FAILED|NO VM WATCHDOG|balance .* below|exists already'; }
 alive() { systemctl --user is-active -q $U.service || systemctl --user is-active -q colab-collect-$S.service; }
 [ -f $B.q ] || { q > $B.q; : > $B.e; }
 t0=$SECONDS
