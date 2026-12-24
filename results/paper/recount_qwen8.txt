@@ -1,0 +1,13 @@
+ref 744cfe79
+== qwen3-1.7b-base | largest English windows, share of its loss: 25: 0.12 15: 0.07 11: 0.05
+  same text: mean +0.655 [+0.537, +0.781] | DE +0.35 CS +0.57 PL +0.64 BG +0.77 UK +0.67 TR +0.53 EL +1.06 | without the largest window +0.710 [+0.623, +0.801] | anchor 8 +0.411 [+0.382, +0.442] | anchor 32 +0.748 [+0.627, +0.793]
+  per token: mean +0.220 [+0.107, +0.332] | DE +0.12 CS +0.19 PL +0.26 BG +0.24 UK +0.18 TR +0.28 EL +0.27 | without the largest window +0.270 [+0.193, +0.351] | anchor 8 +0.098 [+0.066, +0.130] | anchor 32 +0.253 [+0.165, +0.365]
+  KL per token at 16 levels: EN 0.1161 DE 0.1454 CS 0.1640 PL 0.1911 BG 0.1770 UK 0.1683 TR 0.2001 EL 0.2134
+== qwen3-8b-base | largest English windows, share of its loss: 16: 0.16 21: 0.13 7: 0.06
+  same text: mean -0.039 [-0.175, +0.155] | DE -0.15 CS +0.02 PL -0.01 BG -0.04 UK -0.01 TR +0.07 EL -0.15 | without the largest window +0.028 [-0.098, +0.196] | anchor 8 +0.188 [+0.135, +0.240] | anchor 32 +0.112 [-0.247, +0.525]
+  per token: mean -0.358 [-0.488, -0.214] | DE -0.26 CS -0.23 PL -0.25 BG -0.34 UK -0.42 TR -0.13 EL -0.88 | without the largest window -0.306 [-0.413, -0.181] | anchor 8 -0.096 [-0.153, -0.034] | anchor 32 -0.439 [-0.749, -0.050]
+  KL per token at 16 levels: EN 0.0605 DE 0.0224 CS 0.0315 PL 0.0293 BG 0.0225 UK 0.0231 TR 0.0422 EL 0.0094
+== qwen3-14b-base | largest English windows, share of its loss: 15: 0.07 2: 0.06 18: 0.06
+  same text: mean +0.325 [+0.237, +0.410] | DE +0.11 CS +0.33 PL +0.34 BG +0.36 UK +0.35 TR +0.33 EL +0.44 | without the largest window +0.351 [+0.276, +0.426] | anchor 8 +0.314 [+0.236, +0.389] | anchor 32 +0.264 [+0.085, +0.439]
+  per token: mean -0.205 [-0.279, -0.128] | DE -0.17 CS -0.13 PL -0.13 BG -0.21 UK -0.24 TR -0.01 EL -0.55 | without the largest window -0.180 [-0.251, -0.110] | anchor 8 -0.080 [-0.159, -0.006] | anchor 32 -0.322 [-0.504, -0.142]
+  KL per token at 16 levels: EN 0.0120 DE 0.0094 CS 0.0098 PL 0.0098 BG 0.0087 UK 0.0081 TR 0.0118 EL 0.0046

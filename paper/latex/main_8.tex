@@ -158,6 +158,7 @@
 \item Qra-1B: the taught language did not get cheaper % Ge9
 \end{itemize}
 
+% numbers of this section: 19 models; Qwen3-8B joins the pool after the data close on 26.12 (row A9v of numbers_short.md), all of them and the figure change together
 % WORDS text 720
 \section{What the Surcharge Consists of}
 \label{sec:text}
@@ -174,9 +175,10 @@
 \item Figure~\ref{fig:text}: mean of seven languages $+0.64$ $[0.53, 0.75]$; tokens $+0.47$, rest $+0.17$ $[0.07, 0.28]$; token share 0.65--0.73 in bits % A1-A3
 \item the rest is relative to English and \emph{uneven}: near zero for Greek, below zero in 33 of 133 cells; against German $+0.07$ $[-0.01, 0.18]$ % A3 A3a
 \item English is the only original text: a dearer language and a dearer translation are not separated here; between siblings this price is the same on both sides
-\item Ukrainian per token: registered rule on 12 models \emph{undetermined}, $+0.14$ $[-0.01, 0.30]$; Polish, Czech, Turkish confirmed % B1 B2
+\item Ukrainian per token: registered rule on 13 models \emph{undetermined}, $+0.12$ $[-0.04, 0.30]$; Polish, Czech, Turkish confirmed, of them only Turkish also by the $t$ interval % B1 B2
 \item not a Slavic effect: Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
-\item exceptions in one sentence: sign per token reversed in Qwen3-14B and Gemma-3-12B % B8
+\item exceptions in one sentence: sign per token reversed in Qwen3-8B, Qwen3-14B and Gemma-3-12B % B8
+\item Qwen3-8B, new, $-0.04$ $[-0.18, 0.16]$ for the same text, five of seven languages below zero; $+0.19$ $[0.14, 0.24]$ with English at 8 levels as the reference; Qwen3-14B still pays $+0.33$; so \emph{not every model up to 14B pays} % A9b
 \item Gemma-3-27B, outside the pool: $+0.03$ $[-0.16, 0.26]$, or $+0.18$ $[0.07, 0.28]$ without one English window; all 24 models (the 19, this one, four more of 10--14B) $+0.65$ $[0.52, 0.77]$, after the data % A9 A9a
 \end{itemize}
 
