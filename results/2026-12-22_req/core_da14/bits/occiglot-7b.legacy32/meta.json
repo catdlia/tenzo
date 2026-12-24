@@ -1,0 +1,288 @@
+{
+ "model": "occiglot-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "occiglot/occiglot-7b-de-en",
+ "revision": "38ade6647746e49e5ac9c1075dda757f19bdb5f0",
+ "ids_group": "mistral",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 135.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 2.435130797584506e-05,
+   "eager_mean_kl": 7.852109425994844e-12,
+   "npz_sha256": "8c2562ad79e43087b84f82890ad4ad086bdbc1addf6430d142de268c0f8cfedc",
+   "peak_gb": 15.42
+  },
+  "ntrex_ukr": {
+   "seconds": 254.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00015640219733725758,
+   "eager_mean_kl": 1.17524318639083e-11,
+   "npz_sha256": "3a8d5ead3276a2b60b958e3543afb2b4c6c132259946b33306acfe69f43115ea",
+   "peak_gb": 15.8
+  },
+  "ntrex_deu": {
+   "seconds": 201.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.875656793628224e-05,
+   "eager_mean_kl": 7.392095477052612e-12,
+   "npz_sha256": "3cc23f4a7499c0059b50b610e40f130feac419cddcf686fdce74dd757940f18b",
+   "peak_gb": 15.8
+  },
+  "ntrex_pol": {
+   "seconds": 261.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00012606721560359802,
+   "eager_mean_kl": 2.2259399318677707e-11,
+   "npz_sha256": "66e6e250eb2ba92ce628a8dd4924de0c1501886199ca6f83a1690ac74ba244d2",
+   "peak_gb": 15.94
+  },
+  "ntrex_ces": {
+   "seconds": 232.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.0001310668239220547,
+   "eager_mean_kl": 1.2158582783217104e-11,
+   "npz_sha256": "9f032002defc9ed2ab4423d481fbf84feea6bf375ba0f7259080c0d62224c1d2",
+   "peak_gb": 15.94
+  },
+  "ntrex_bul": {
+   "seconds": 257.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 7.886073497642698e-05,
+   "eager_mean_kl": 1.8066614321663624e-11,
+   "npz_sha256": "1d38df806ec36df5c4d1560ef1d6cea45c1e7aac933601eb364f7a52af586c44",
+   "peak_gb": 15.94
+  },
+  "ntrex_tur": {
+   "seconds": 280.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.4840598624796826e-05,
+   "eager_mean_kl": 2.1011035167343178e-11,
+   "npz_sha256": "3bb68ff8ae29ae6abd22d34172feab939f6b76eff3e82a957fe464e8bedb17c6",
+   "peak_gb": 15.94
+  },
+  "ntrex_ell": {
+   "seconds": 646.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.717001281466352e-05,
+   "eager_mean_kl": 1.8982417957835805e-11,
+   "npz_sha256": "34e648a3a2ffd9c090eac83861b9e78db9fdb31a02844f405bb69c94ec16dcec",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_eng": {
+   "seconds": 146.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.447861383471974e-05,
+   "eager_mean_kl": 2.015041833063515e-11,
+   "npz_sha256": "e3e95a2765e29c23db232d1bbfca7ca1d7c9ed5f68f13c1ac83c28b855b8d16a",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_ukr": {
+   "seconds": 277.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.957047638409762e-05,
+   "eager_mean_kl": 1.9440677660616435e-11,
+   "npz_sha256": "a4ab3eeb007463a3e4139d965179f1c4cac05d60e4f8758949a8dded1e4efdc9",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_deu": {
+   "seconds": 224.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.303494408031128e-05,
+   "eager_mean_kl": 6.847496461274781e-12,
+   "npz_sha256": "d5c79cdd1effd57891ba76f37979ed8e472741e596f5c955729fb1214d779bc2",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_pol": {
+   "seconds": 279.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.410812299937561e-05,
+   "eager_mean_kl": 1.7328690324469986e-11,
+   "npz_sha256": "16414848bfa7309fb427eee111c8ff8d3f43a9ae0eb633f9d70736afe98012eb",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_ces": {
+   "seconds": 262.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.8779871256954266e-05,
+   "eager_mean_kl": 1.781587511310555e-11,
+   "npz_sha256": "45459cfebe86da9019014f4d31561e4cb3410e35080c93895ea51f641687625a",
+   "peak_gb": 18.57
+  },
+  "wmt24pp_bul": {
+   "seconds": 265.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00014859777132869567,
+   "eager_mean_kl": 2.2658849327762996e-11,
+   "npz_sha256": "e068f073fb747c49176f0c263924b7966caa8f4fb69667385fd06124f0349f8e",
+   "peak_gb": 18.57
+  }
+ },
+ "info": {
+  "model": "occiglot/occiglot-7b-de-en",
+  "revision": "38ade6647746e49e5ac9c1075dda757f19bdb5f0",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "occiglot-7b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "ntrex,wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
