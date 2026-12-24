@@ -2,6 +2,7 @@
 """Amendment D-A13: the fourth base of the siblings (Llama-2-7B: Qra-7B, LeoLM) and the third language on Mistral-7B (BgGPT-7B). Rules in PLAN.md, section 17, before the numbers.
 
     python scripts/bits_da13.py cache           data/<model>.legacy32 -> da13_cache.json
+    python scripts/bits_da13.py cache t4        the same from data_t4 (PLAN.md, section 19: everything measured on T4 x2) -> da13_cache_t4.json; never mixed with L4
     python scripts/bits_da13.py weights DIR     DIR/<model>.legacy32/ntrexwq_<lang>.csv -> da13_weights.json
     python scripts/bits_da13.py selftest        the published third pair must come out of this code; how small an effect the rule can see
 """
@@ -22,13 +23,15 @@ PAIRS = {"llama2": ("qra-7b", "leolm-llama2-7b", "pol", "deu", "llama-2-7b", "pe
          "mistral bul/pol": ("bggpt-7b", "bielik-7b", "bul", "pol", "mistral-7b", "same_text"),
          "mistral bul/deu": ("bggpt-7b", "leolm-7b", "bul", "deu", "mistral-7b", "same_text")}
 THIRD = {"mistral pol/deu": ("bielik-7b", "leolm-7b", "pol", "deu", "mistral-7b", "per_token")}
+DATA = {"l4": B.OUT / "data", "t4": B.OUT / "data_t4"}
+CARD = "l4"                                                          # one card for one comparison
 SCH = {"cache": "u", "weights": "w"}
 show = lambda q: "{point:+.3f} [{lo:+.3f}, {hi:+.3f}]".format(**q)
 
 
-def cache_sums(name, corpus):
+def cache_sums(name, corpus, card=None):
     """{lang: {L: [kl, n, nll] by window}}"""
-    d = B.OUT / "data" / f"{name}.legacy32"
+    d = DATA[card or CARD] / f"{name}.legacy32"
     if not d.is_dir():
         return None
     S, i = A.Model(d).S, [A.SUMS.index(k) for k in ("kl", "n", "nfp")]
@@ -70,10 +73,11 @@ def gates(S, spec, corpus, kind):
                 return f"KL does not fall with L or is not finite: {m} {g}"
     # only WMT24++: windows 0-22 of the Polish NTREX hold 626 no-break spaces, which raise the NLL of models taught on cleaned text (Bielik 1.15 there, 0.89 on WMT24++)
     if kind == "cache" and corpus == "wmt24pp":
-        if S.get(base) is None or not {x, y} <= S[base].keys():
+        ref = S.get(base) or (cache_sums(base, corpus, "l4") if CARD == "t4" else None)               # the NLL without compression does not depend on the card (1e-5); no KL is taken from there
+        if ref is None or not {x, y} <= ref.keys():
             return "the base is not measured, so the NLL gate is open"
         nll = lambda m, g: S[m][g][16][2].sum()                                              # whole windows, so another tokenizer does not matter
-        bad = [f"{m} {g}" for m, g in ((a, x), (b, y)) if not nll(m, g) < nll(base, g)]
+        bad = [f"{m} {g}" for m, g in ((a, x), (b, y)) if not nll(m, g) < ref[g][16][2].sum()]
         if bad:
             return f"NLL of the taught language is not lower than in the base: {bad}"
     return None
@@ -162,6 +166,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "selftest":
         selftest()
     else:
-        R = run(sys.argv[1], PAIRS, *sys.argv[2:])
+        CARD = "t4" if sys.argv[1:] == ["cache", "t4"] else "l4"
+        R = run(sys.argv[1], PAIRS, *(sys.argv[2:] if CARD == "l4" else ()))
         if R:
-            (B.OUT / f"da13_{sys.argv[1]}.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")
+            (B.OUT / f"da13_{sys.argv[1]}{'_t4' if CARD == 't4' else ''}.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")
