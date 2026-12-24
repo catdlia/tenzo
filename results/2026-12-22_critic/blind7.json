@@ -1,0 +1,1143 @@
+{
+ "7b cache ntrex": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.399,
+    -0.517,
+    -0.285
+   ],
+   "deu": [
+    -1.121,
+    -1.208,
+    -1.04
+   ],
+   "ces": [
+    -0.209,
+    -0.302,
+    -0.119
+   ],
+   "pol": [
+    1.022,
+    0.88,
+    1.165
+   ],
+   "bul": [
+    -0.745,
+    -0.816,
+    -0.679
+   ],
+   "ukr": [
+    -1.012,
+    -1.09,
+    -0.931
+   ],
+   "tur": [
+    -0.122,
+    -0.187,
+    -0.055
+   ],
+   "ell": [
+    -0.602,
+    -0.642,
+    -0.564
+   ]
+  },
+  "cheaper in B": 7,
+  "of them upper < 0": 7,
+  "B minus A, against English": {
+   "deu": [
+    -0.659,
+    -0.796,
+    -0.539
+   ],
+   "ces": [
+    0.181,
+    0.056,
+    0.321
+   ],
+   "pol": [
+    1.357,
+    1.234,
+    1.472
+   ],
+   "bul": [
+    -0.294,
+    -0.429,
+    -0.168
+   ],
+   "ukr": [
+    -0.57,
+    -0.7,
+    -0.448
+   ],
+   "tur": [
+    0.32,
+    0.208,
+    0.425
+   ],
+   "ell": [
+    -0.216,
+    -0.34,
+    -0.093
+   ]
+  },
+  "effect": [
+   1.072,
+   0.986,
+   1.165
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   1.072,
+   0.986,
+   1.165
+  ],
+  "effect against English": [
+   1.008,
+   0.946,
+   1.072
+  ],
+  "mean shift of untaught": [
+   -0.538,
+   -0.568,
+   -0.508
+  ],
+  "net of it": {
+   "pol": [
+    1.56,
+    1.422,
+    1.7
+   ],
+   "deu": [
+    0.583,
+    0.493,
+    0.679
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "ukr-tur",
+   [
+    0.445,
+    0.386,
+    0.505
+   ]
+  ],
+  "effect minus it": [
+   0.627,
+   0.531,
+   0.726
+  ],
+  "deu minus next cheapest in B": {
+   "bul": [
+    0.376,
+    0.268,
+    0.489
+   ],
+   "ukr": [
+    0.11,
+    0.008,
+    0.217
+   ],
+   "ell": [
+    0.519,
+    0.415,
+    0.625
+   ]
+  }
+ },
+ "7b cache wmt24pp": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.451,
+    -0.618,
+    -0.261
+   ],
+   "deu": [
+    -0.997,
+    -1.071,
+    -0.923
+   ],
+   "ces": [
+    -0.092,
+    -0.153,
+    -0.034
+   ],
+   "pol": [
+    1.134,
+    1.027,
+    1.239
+   ],
+   "bul": [
+    -0.646,
+    -0.732,
+    -0.552
+   ],
+   "ukr": [
+    -0.879,
+    -0.938,
+    -0.815
+   ],
+   "tur": [
+    0.017,
+    -0.034,
+    0.064
+   ],
+   "ell": [
+    -0.577,
+    -0.625,
+    -0.524
+   ]
+  },
+  "cheaper in B": 6,
+  "of them upper < 0": 6,
+  "B minus A, against English": {
+   "deu": [
+    -0.485,
+    -0.657,
+    -0.316
+   ],
+   "ces": [
+    0.313,
+    0.133,
+    0.504
+   ],
+   "pol": [
+    1.355,
+    1.2,
+    1.506
+   ],
+   "bul": [
+    -0.248,
+    -0.423,
+    -0.057
+   ],
+   "ukr": [
+    -0.37,
+    -0.54,
+    -0.193
+   ],
+   "tur": [
+    0.415,
+    0.253,
+    0.569
+   ],
+   "ell": [
+    -0.135,
+    -0.308,
+    0.017
+   ]
+  },
+  "effect": [
+   1.065,
+   1.004,
+   1.129
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   1.065,
+   1.004,
+   1.129
+  ],
+  "effect against English": [
+   0.92,
+   0.872,
+   0.97
+  ],
+  "mean shift of untaught": [
+   -0.435,
+   -0.465,
+   -0.406
+  ],
+  "net of it": {
+   "pol": [
+    1.569,
+    1.456,
+    1.682
+   ],
+   "deu": [
+    0.562,
+    0.487,
+    0.64
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "ukr-tur",
+   [
+    0.448,
+    0.409,
+    0.487
+   ]
+  ],
+  "effect minus it": [
+   0.617,
+   0.551,
+   0.685
+  ],
+  "deu minus next cheapest in B": {
+   "bul": [
+    0.352,
+    0.247,
+    0.476
+   ],
+   "ukr": [
+    0.118,
+    0.031,
+    0.212
+   ],
+   "ell": [
+    0.421,
+    0.333,
+    0.508
+   ]
+  }
+ },
+ "7b weights ntrex": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.355,
+    -0.505,
+    -0.203
+   ],
+   "deu": [
+    -1.001,
+    -1.097,
+    -0.904
+   ],
+   "ces": [
+    -0.183,
+    -0.242,
+    -0.126
+   ],
+   "pol": [
+    0.991,
+    0.915,
+    1.07
+   ],
+   "ukr": [
+    -1.092,
+    -1.154,
+    -1.028
+   ],
+   "tur": [
+    -0.006,
+    -0.041,
+    0.031
+   ]
+  },
+  "cheaper in B": 5,
+  "of them upper < 0": 4,
+  "B minus A, against English": {
+   "deu": [
+    -0.499,
+    -0.609,
+    -0.391
+   ],
+   "ces": [
+    0.211,
+    0.082,
+    0.341
+   ],
+   "pol": [
+    1.187,
+    1.043,
+    1.328
+   ],
+   "ukr": [
+    -0.58,
+    -0.729,
+    -0.426
+   ],
+   "tur": [
+    0.38,
+    0.246,
+    0.507
+   ]
+  },
+  "effect": [
+   0.996,
+   0.926,
+   1.067
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   0.996,
+   0.926,
+   1.067
+  ],
+  "effect against English": [
+   0.843,
+   0.788,
+   0.9
+  ],
+  "mean shift of untaught": [
+   -0.427,
+   -0.461,
+   -0.391
+  ],
+  "net of it": {
+   "pol": [
+    1.418,
+    1.334,
+    1.506
+   ],
+   "deu": [
+    0.574,
+    0.479,
+    0.666
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "ukr-tur",
+   [
+    0.543,
+    0.51,
+    0.574
+   ]
+  ],
+  "effect minus it": [
+   0.453,
+   0.382,
+   0.524
+  ],
+  "deu minus next cheapest in B": {
+   "ukr": [
+    -0.091,
+    -0.194,
+    0.012
+   ]
+  }
+ },
+ "9b cache ntrex": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.099,
+    -0.231,
+    0.006
+   ],
+   "deu": [
+    -0.027,
+    -0.077,
+    0.023
+   ],
+   "ces": [
+    -0.016,
+    -0.178,
+    0.19
+   ],
+   "pol": [
+    0.062,
+    -0.062,
+    0.199
+   ],
+   "bul": [
+    -0.555,
+    -0.619,
+    -0.495
+   ],
+   "ukr": [
+    0.475,
+    0.428,
+    0.523
+   ],
+   "tur": [
+    -0.097,
+    -0.253,
+    0.072
+   ],
+   "ell": [
+    -0.101,
+    -0.269,
+    0.083
+   ]
+  },
+  "cheaper in B": 6,
+  "of them upper < 0": 1,
+  "B minus A, against English": {
+   "deu": [
+    0.049,
+    -0.071,
+    0.185
+   ],
+   "ces": [
+    0.062,
+    -0.096,
+    0.241
+   ],
+   "pol": [
+    0.04,
+    -0.087,
+    0.179
+   ],
+   "bul": [
+    -0.45,
+    -0.578,
+    -0.299
+   ],
+   "ukr": [
+    0.542,
+    0.409,
+    0.687
+   ],
+   "tur": [
+    -0.545,
+    -1.065,
+    0.037
+   ],
+   "ell": [
+    -0.06,
+    -0.401,
+    0.134
+   ]
+  },
+  "effect": [
+   0.515,
+   0.475,
+   0.556
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   0.515,
+   0.475,
+   0.556
+  ],
+  "effect against English": [
+   0.496,
+   0.442,
+   0.548
+  ],
+  "mean shift of untaught": [
+   -0.036,
+   -0.111,
+   0.041
+  ],
+  "net of it": {
+   "ukr": [
+    0.511,
+    0.423,
+    0.602
+   ],
+   "bul": [
+    0.519,
+    0.415,
+    0.619
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "pol-ell",
+   [
+    0.081,
+    0.052,
+    0.214
+   ]
+  ],
+  "effect minus it": [
+   0.434,
+   0.297,
+   0.476
+  ],
+  "bul minus next cheapest in B": {
+   "tur": [
+    0.458,
+    0.286,
+    0.635
+   ],
+   "ell": [
+    0.454,
+    0.279,
+    0.638
+   ]
+  }
+ },
+ "9b cache wmt24pp": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.026,
+    -0.071,
+    0.018
+   ],
+   "deu": [
+    -0.079,
+    -0.119,
+    -0.038
+   ],
+   "ces": [
+    -0.091,
+    -0.171,
+    0.015
+   ],
+   "pol": [
+    -0.048,
+    -0.117,
+    0.026
+   ],
+   "bul": [
+    -0.548,
+    -0.625,
+    -0.471
+   ],
+   "ukr": [
+    0.427,
+    0.362,
+    0.488
+   ],
+   "tur": [
+    -0.094,
+    -0.138,
+    -0.048
+   ],
+   "ell": [
+    -0.18,
+    -0.249,
+    -0.11
+   ]
+  },
+  "cheaper in B": 7,
+  "of them upper < 0": 4,
+  "B minus A, against English": {
+   "deu": [
+    -0.045,
+    -0.118,
+    0.023
+   ],
+   "ces": [
+    -0.102,
+    -0.177,
+    -0.022
+   ],
+   "pol": [
+    -0.053,
+    -0.155,
+    0.049
+   ],
+   "bul": [
+    -0.586,
+    -0.692,
+    -0.465
+   ],
+   "ukr": [
+    0.393,
+    0.349,
+    0.443
+   ],
+   "tur": [
+    -0.06,
+    -0.13,
+    0.01
+   ],
+   "ell": [
+    -0.138,
+    -0.243,
+    0.001
+   ]
+  },
+  "effect": [
+   0.487,
+   0.435,
+   0.543
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   0.487,
+   0.435,
+   0.543
+  ],
+  "effect against English": [
+   0.49,
+   0.43,
+   0.542
+  ],
+  "mean shift of untaught": [
+   -0.098,
+   -0.128,
+   -0.066
+  ],
+  "net of it": {
+   "ukr": [
+    0.525,
+    0.454,
+    0.59
+   ],
+   "bul": [
+    0.449,
+    0.36,
+    0.541
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "eng-ell",
+   [
+    0.077,
+    0.043,
+    0.125
+   ]
+  ],
+  "effect minus it": [
+   0.41,
+   0.346,
+   0.463
+  ],
+  "bul minus next cheapest in B": {
+   "ell": [
+    0.367,
+    0.261,
+    0.474
+   ]
+  }
+ },
+ "4b cache ntrex": {
+  "B minus A, no reference": {
+   "eng": [
+    -0.041,
+    -0.123,
+    0.035
+   ],
+   "deu": [
+    0.018,
+    -0.024,
+    0.06
+   ],
+   "ces": [
+    -0.04,
+    -0.114,
+    0.03
+   ],
+   "pol": [
+    -0.022,
+    -0.143,
+    0.091
+   ],
+   "bul": [
+    -0.261,
+    -0.31,
+    -0.212
+   ],
+   "ukr": [
+    0.244,
+    0.182,
+    0.308
+   ],
+   "tur": [
+    0.068,
+    0.006,
+    0.126
+   ],
+   "ell": [
+    0.041,
+    -0.022,
+    0.109
+   ]
+  },
+  "cheaper in B": 4,
+  "of them upper < 0": 1,
+  "B minus A, against English": {
+   "deu": [
+    0.014,
+    -0.082,
+    0.116
+   ],
+   "ces": [
+    -0.034,
+    -0.131,
+    0.064
+   ],
+   "pol": [
+    0.019,
+    -0.067,
+    0.116
+   ],
+   "bul": [
+    -0.229,
+    -0.324,
+    -0.13
+   ],
+   "ukr": [
+    0.262,
+    0.174,
+    0.346
+   ],
+   "tur": [
+    0.054,
+    -0.037,
+    0.153
+   ],
+   "ell": [
+    0.066,
+    -0.013,
+    0.152
+   ]
+  },
+  "effect": [
+   0.252,
+   0.211,
+   0.295
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   0.252,
+   0.211,
+   0.295
+  ],
+  "effect against English": [
+   0.245,
+   0.206,
+   0.285
+  ],
+  "mean shift of untaught": [
+   0.013,
+   -0.019,
+   0.045
+  ],
+  "net of it": {
+   "ukr": [
+    0.231,
+    0.165,
+    0.298
+   ],
+   "bul": [
+    0.274,
+    0.214,
+    0.333
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "eng-tur",
+   [
+    0.055,
+    0.037,
+    0.122
+   ]
+  ],
+  "effect minus it": [
+   0.198,
+   0.113,
+   0.234
+  ],
+  "bul minus next cheapest in B": {
+   "ces": [
+    0.221,
+    0.133,
+    0.308
+   ],
+   "pol": [
+    0.239,
+    0.101,
+    0.363
+   ]
+  }
+ },
+ "4b cache wmt24pp": {
+  "B minus A, no reference": {
+   "eng": [
+    0.021,
+    -0.034,
+    0.072
+   ],
+   "deu": [
+    -0.01,
+    -0.083,
+    0.061
+   ],
+   "ces": [
+    0.065,
+    0.005,
+    0.135
+   ],
+   "pol": [
+    0.03,
+    -0.054,
+    0.108
+   ],
+   "bul": [
+    -0.205,
+    -0.271,
+    -0.138
+   ],
+   "ukr": [
+    0.299,
+    0.236,
+    0.36
+   ],
+   "tur": [
+    0.088,
+    0.043,
+    0.133
+   ],
+   "ell": [
+    0.042,
+    -0.01,
+    0.097
+   ]
+  },
+  "cheaper in B": 2,
+  "of them upper < 0": 1,
+  "B minus A, against English": {
+   "deu": [
+    -0.046,
+    -0.146,
+    0.037
+   ],
+   "ces": [
+    0.006,
+    -0.05,
+    0.064
+   ],
+   "pol": [
+    0.001,
+    -0.075,
+    0.079
+   ],
+   "bul": [
+    -0.234,
+    -0.308,
+    -0.159
+   ],
+   "ukr": [
+    0.246,
+    0.185,
+    0.308
+   ],
+   "tur": [
+    0.056,
+    -0.007,
+    0.127
+   ],
+   "ell": [
+    0.018,
+    -0.055,
+    0.094
+   ]
+  },
+  "effect": [
+   0.252,
+   0.207,
+   0.294
+  ],
+  "effect after every KL of B is multiplied by 1.74": [
+   0.252,
+   0.207,
+   0.294
+  ],
+  "effect against English": [
+   0.24,
+   0.204,
+   0.276
+  ],
+  "mean shift of untaught": [
+   0.043,
+   0.014,
+   0.071
+  ],
+  "net of it": {
+   "ukr": [
+    0.255,
+    0.184,
+    0.324
+   ],
+   "bul": [
+    0.248,
+    0.181,
+    0.32
+   ]
+  },
+  "largest of untaught contrasts, English included": [
+   "deu-tur",
+   [
+    0.049,
+    0.024,
+    0.106
+   ]
+  ],
+  "effect minus it": [
+   0.202,
+   0.141,
+   0.243
+  ],
+  "bul minus next cheapest in B": {
+   "deu": [
+    0.195,
+    0.095,
+    0.294
+   ],
+   "pol": [
+    0.235,
+    0.131,
+    0.343
+   ],
+   "ell": [
+    0.247,
+    0.163,
+    0.335
+   ]
+  }
+ },
+ "r, Q4_K_M against cache": {
+  "all": {
+   "seven": [
+    0.792,
+    0.555,
+    0.934
+   ],
+   "by model": {
+    "falcon3-3b": 0.98,
+    "gemma-2-2b-it": 0.88,
+    "granite-3.3-2b": 0.88,
+    "phi-4-mini": 0.82,
+    "salamandra-2b": 0.94,
+    "tinyllama-1.1b": 0.25
+   },
+   "without Polish and Czech": [
+    0.763,
+    0.461,
+    0.937
+   ]
+  },
+  "0-22": {
+   "seven": [
+    0.791,
+    0.545,
+    0.939
+   ],
+   "by model": {
+    "falcon3-3b": 0.99,
+    "gemma-2-2b-it": 0.88,
+    "granite-3.3-2b": 0.87,
+    "phi-4-mini": 0.82,
+    "salamandra-2b": 0.95,
+    "tinyllama-1.1b": 0.23
+   },
+   "without Polish and Czech": [
+    0.752,
+    0.434,
+    0.937
+   ]
+  },
+  "23-31, no Polish spaces": {
+   "seven": [
+    0.772,
+    0.474,
+    0.9
+   ],
+   "by model": {
+    "falcon3-3b": 0.95,
+    "gemma-2-2b-it": 0.83,
+    "granite-3.3-2b": 0.88,
+    "phi-4-mini": 0.74,
+    "salamandra-2b": 0.89,
+    "tinyllama-1.1b": 0.33
+   },
+   "without Polish and Czech": [
+    0.786,
+    0.441,
+    0.925
+   ],
+   "random sets of the same size, 2.5 50 97.5 %": [
+    0.695,
+    0.78,
+    0.842
+   ]
+  },
+  "26-31, no Polish or Czech spaces": {
+   "seven": [
+    0.775,
+    0.52,
+    0.884
+   ],
+   "by model": {
+    "falcon3-3b": 0.94,
+    "gemma-2-2b-it": 0.83,
+    "granite-3.3-2b": 0.85,
+    "phi-4-mini": 0.75,
+    "salamandra-2b": 0.88,
+    "tinyllama-1.1b": 0.4
+   },
+   "without Polish and Czech": [
+    0.83,
+    0.546,
+    0.92
+   ],
+   "random sets of the same size, 2.5 50 97.5 %": [
+    0.673,
+    0.777,
+    0.855
+   ]
+  },
+  "different windows: cache 23-31, weights 0-22 | cache 0-22, weights 23-31": [
+   0.777,
+   0.756
+  ],
+  "pol: excess over five clean languages in 0-22 minus 23-31": {
+   "cache": [
+    0.022,
+    -0.022,
+    0.066
+   ],
+   "Q4_K_M": [
+    0.024,
+    -0.008,
+    0.055
+   ]
+  },
+  "ces: excess over five clean languages in 0-22 minus 23-31": {
+   "cache": [
+    0.039,
+    -0.006,
+    0.081
+   ],
+   "Q4_K_M": [
+    0.012,
+    -0.016,
+    0.038
+   ]
+  },
+  "r if h bits are taken off Polish and Czech in both": {
+   "0": 0.792,
+   "0.05": 0.75,
+   "0.1": 0.743,
+   "0.2": 0.812
+  }
+ },
+ "r, weights on our grid against cache": {
+  "all": {
+   "seven": [
+    0.863,
+    0.659,
+    0.972
+   ],
+   "without Polish and Czech": [
+    0.847,
+    0.58,
+    0.976
+   ]
+  },
+  "0-22": {
+   "seven": [
+    0.866,
+    0.665,
+    0.974
+   ],
+   "without Polish and Czech": [
+    0.848,
+    0.58,
+    0.977
+   ]
+  },
+  "23-31, no Polish spaces": {
+   "seven": [
+    0.815,
+    0.542,
+    0.94
+   ],
+   "without Polish and Czech": [
+    0.836,
+    0.535,
+    0.96
+   ]
+  },
+  "26-31, no Polish or Czech spaces": {
+   "seven": [
+    0.821,
+    0.575,
+    0.936
+   ],
+   "without Polish and Czech": [
+    0.866,
+    0.609,
+    0.955
+   ]
+  }
+ }
+}
