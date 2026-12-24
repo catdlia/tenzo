@@ -25,7 +25,7 @@
 | TinyLlama-1.1B | 2.00 | 3.23 | 4.38 | 3.78 | 0.25 |
 | all six | 1.91 [1.59, 2.34] | 2.88 [2.16, 3.66] | 2.93 [2.30, 3.66] | 2.78 [2.24, 3.41] | 0.79 [0.54, 0.93] |
 
-The rule for r (lower limit above 0.5, Q4_K_M) is met with a thin margin: without any one of the five models other than TinyLlama the lower limit is 0.47-0.50. Q8_0 0.43 [0.16, 0.71] and Q6_K 0.49 [0.29, 0.71] are weak. Uniform grid on the weights: 0.86 [0.64, 0.97].
+The rule for r (lower limit above 0.5, Q4_K_M) is met with a thin margin: without any one of the five models other than TinyLlama the lower limit is 0.47-0.50. Without German and Ukrainian (the worst of 21 pairs of languages, description) r falls to 0.57 [0.02, 0.93], and to 0.62 [0.08, 0.95] for the uniform grid, mostly through TinyLlama; the other five models keep 0.84 and 0.90. Q8_0 0.43 [0.16, 0.71] and Q6_K 0.49 [0.29, 0.71] are weak. Uniform grid on the weights: 0.86 [0.64, 0.97].
 
 **Claim 3, details (one paragraph in the paper).** How many bits cheaper a taught language is than in the sibling, mean of the two languages:
 

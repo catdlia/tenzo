@@ -43,7 +43,7 @@ By language, cache, NTREX: 9B Ukrainian 0.54, Bulgarian 0.45; 7B Polish 1.36 [1.
 | TinyLlama-1.1B | 2.00 | 3.23 | 4.38 | 3.78 | 0.25 |
 | all six | 1.91 [1.59, 2.34] | 2.88 [2.16, 3.66] | 2.93 [2.30, 3.66] | 2.78 [2.24, 3.41] | 0.79 [0.54, 0.93] |
 
-The rule for r (lower limit above 0.5, Q4_K_M) is met with a thin margin: without any one of the five models other than TinyLlama the lower limit is 0.47-0.50. Q8_0 0.43 [0.16, 0.71] and Q6_K 0.49 [0.29, 0.71] are weak. Uniform grid on the weights: 0.86 [0.64, 0.97].
+The rule for r (lower limit above 0.5, Q4_K_M) is met with a thin margin: without any one of the five models other than TinyLlama the lower limit is 0.47-0.50. Without German and Ukrainian (the worst of 21 pairs of languages, description) r falls to 0.57 [0.02, 0.93], and to 0.62 [0.08, 0.95] for the uniform grid, mostly through TinyLlama; the other five models keep 0.84 and 0.90. Q8_0 0.43 [0.16, 0.71] and Q6_K 0.49 [0.29, 0.71] are weak. Uniform grid on the weights: 0.86 [0.64, 0.97].
 
 **Limitations stated in the paper.** Cache in a simulator; base mode, not dialogue. Order of languages under weights: models up to 4B, one corpus. Siblings under weights: Gemma bases, one producer, our grid, no engine format. Siblings differ in the whole adaptation recipe, not only in language. English is the only original text, the others are translations. Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the five models with both corpora: Polish +0.78 on NTREX and +0.59 on WMT24++, Czech +0.71 and +0.64 (description). Cost in KL; on a task (number search, Qwen3-4B, 4-bit cache) no difference between languages is seen: Slavic minus English -0.7 points [-6.9, 5.4]. Causes are not shown.
 
