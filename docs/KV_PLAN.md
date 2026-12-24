@@ -29,6 +29,8 @@ LLAMA_KV_PLAN=plan_dir/llama.plan llama.cpp/build/bin/llama-server -m MODEL.gguf
 
 The log must say `per-layer cache types from ...`. Since the llama.cpp change "logs: reduce" (May 2026) the library's info logs are hidden at the default verbosity; `-lv 4` shows them, in CUDA builds too. For CUDA add `-DGGML_CUDA=ON -DGGML_CUDA_FA_ALL_QUANTS=ON`. Without `LLAMA_KV_PLAN` the cache is the stock one.
 
+Verified 24.12.2026, commit `7e05dd27`, from an empty directory on Qwen3-0.6B-Base, CPU (Kaggle, 2 threads): the commands of this page as written, the tool 17855 s, the whole check 18609 s; llama.cpp 1.2.0 (7b923e60) printed `per-layer cache types from plan_dir/llama.plan (28 layers)`, the cache was 308 MiB as planned, and the completion was sensible (artifacts in `results/2026-12-22_fix/tool_check`). The second run: the first failed because the check assumed the port 8080 - llama.cpp listens on 9931 since #30159 - and the info logs were hidden; `c59ba630` fixed both.
+
 ## When it will not help
 
 EuroLLM-1.7B, from sensitivities stored in this repository (no model needed):

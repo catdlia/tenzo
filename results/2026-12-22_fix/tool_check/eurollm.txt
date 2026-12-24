@@ -1,0 +1,6 @@
+FORECAST: a plan will hardly help this model (1% less KL than uniform q5_0). Use the uniform cache.
+Calibrated on English only: in five of five models a mixture of languages gave a better plan for other languages.
+PLAN: 5.50 bits per element, 34% of f16
+K: q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q8_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0
+V: q4_0 q5_0 q4_0 q5_0 q4_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0
+RUN: LLAMA_KV_PLAN=plan_eurollm/llama.plan llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0 -lv 4

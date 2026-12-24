@@ -1,0 +1,104 @@
+{
+ "langs": [
+  "en",
+  "uk",
+  "tr"
+ ],
+ "budget": 5.5,
+ "target": "llamacpp",
+ "K": [
+  "q8_0",
+  "q8_0",
+  "q8_0",
+  "q8_0",
+  "q8_0",
+  "q8_0",
+  "q5_0",
+  "q8_0",
+  "q5_0",
+  "q5_0",
+  "q8_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0",
+  "q5_0"
+ ],
+ "V": [
+  "q5_0",
+  "q4_0",
+  "q5_0",
+  "q4_0",
+  "q5_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q4_0",
+  "q5_0"
+ ],
+ "bits_per_element": 5.5,
+ "uniform": "q5_0",
+ "predicted_kl": {
+  "calibration": {
+   "plan": 0.013070947842383699,
+   "uniform": 0.09541694206432802
+  }
+ },
+ "forecast": 0.8630122957244684,
+ "share_of_f16": 0.34375,
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "n_ctx": 8192,
+ "cache_mib": 308.0,
+ "cache_mib_f16": 896.0,
+ "llama_cpp": "LLAMA_KV_PLAN=plan_dir/llama.plan llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0 -lv 4",
+ "measured_kl": {
+  "en": {
+   "plan": 0.013255369935662809,
+   "uniform": 0.06225150465921831,
+   "windows": 4,
+   "windows_plan_better": 4
+  },
+  "uk": {
+   "plan": 0.013766651307083377,
+   "uniform": 0.1304109934877905,
+   "windows": 4,
+   "windows_plan_better": 4
+  },
+  "tr": {
+   "plan": 0.01588682036763157,
+   "uniform": 0.1407651297621018,
+   "windows": 4,
+   "windows_plan_better": 4
+  }
+ }
+}

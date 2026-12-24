@@ -1,0 +1,31 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading Qwen/Qwen3-0.6B-Base regime=legacy32 device=cpu device_map=None
+
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]
+Loading weights:  64%|██████▍   | 199/310 [00:00<00:00, 1942.81it/s]
+Loading weights: 100%|██████████| 310/310 [00:00<00:00, 2063.08it/s]
+measured window 1 of 16 (en), about 270 min left
+measured window 2 of 16 (uk), about 255 min left
+measured window 3 of 16 (tr), about 238 min left
+measured window 4 of 16 (en), about 219 min left
+measured window 5 of 16 (uk), about 201 min left
+measured window 6 of 16 (tr), about 183 min left
+measured window 7 of 16 (en), about 164 min left
+measured window 8 of 16 (uk), about 146 min left
+measured window 9 of 16 (tr), about 128 min left
+measured window 10 of 16 (en), about 109 min left
+measured window 11 of 16 (uk), about 91 min left
+measured window 12 of 16 (tr), about 73 min left
+measured window 13 of 16 (en), about 55 min left
+measured window 14 of 16 (uk), about 36 min left
+measured window 15 of 16 (tr), about 18 min left
+measured window 16 of 16 (en), about 0 min left
+FORECAST: a plan should help (86% less KL than uniform q5_0 at the same size, by adding up single layers).
+PLAN: 5.50 bits per element, 34% of f16, 308 MiB instead of 896 at 8192 tokens
+K: q8_0 q8_0 q8_0 q8_0 q8_0 q8_0 q5_0 q8_0 q5_0 q5_0 q8_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0 q5_0
+V: q5_0 q4_0 q5_0 q4_0 q5_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q4_0 q5_0
+RUN: LLAMA_KV_PLAN=plan_dir/llama.plan llama-server -m MODEL.gguf -c 8192 -fa on -ctk q8_0 -ctv q8_0 -lv 4
+CHECK: KL per token on windows the plan has not seen (simulator)
+  en: plan 0.0133, uniform q5_0 0.0623, plan better in 4 of 4 windows
+  uk: plan 0.0138, uniform q5_0 0.1304, plan better in 4 of 4 windows
+  tr: plan 0.0159, uniform q5_0 0.1408, plan better in 4 of 4 windows

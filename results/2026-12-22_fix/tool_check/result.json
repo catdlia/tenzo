@@ -1,0 +1,14 @@
+{
+ "tool_s": 17855,
+ "order": true,
+ "eurollm_line_as_in_readme": true,
+ "completion": " Paris. The capital of Germany is Berlin",
+ "server_used_the_plan": true,
+ "server_cache": [
+  "size =  1137.00 MiB",
+  "size =     2.32 MiB",
+  "size =   308.00 MiB",
+  "size =  308.00 MiB (  8192 cells,  28 layers,  4/1 seqs), K (plan):  178.00 MiB, V (plan):  130.00 MiB"
+ ],
+ "elapsed_s": 18609
+}
