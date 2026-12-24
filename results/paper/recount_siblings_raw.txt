@@ -1,0 +1,9 @@
+bits 0cc6404e big 213e8813
+cache 4B ntrex: ukr +0.24 [+0.18, +0.31] | bul +0.26 [+0.21, +0.31] | mean +0.25 [+0.21, +0.29] | not taught, second minus first: {'ces': -0.04, 'deu': 0.02, 'ell': 0.04, 'eng': -0.04, 'pol': -0.02, 'tur': 0.07}
+cache 9B ntrex: ukr +0.47 [+0.43, +0.52] | bul +0.56 [+0.49, +0.62] | mean +0.52 [+0.48, +0.56] | not taught, second minus first: {'ces': -0.02, 'deu': -0.03, 'ell': -0.1, 'eng': -0.1, 'pol': 0.06, 'tur': -0.1}
+cache 7B ntrex: pol +1.02 [+0.88, +1.17] | deu +1.12 [+1.04, +1.21] | mean +1.07 [+0.99, +1.16] | not taught, second minus first: {'bul': -0.75, 'ces': -0.21, 'ell': -0.6, 'eng': -0.4, 'tur': -0.12, 'ukr': -1.01}
+cache 4B wmt24pp: ukr +0.30 [+0.24, +0.36] | bul +0.20 [+0.14, +0.27] | mean +0.25 [+0.21, +0.29] | not taught, second minus first: {'ces': 0.07, 'deu': -0.01, 'ell': 0.04, 'eng': 0.02, 'pol': 0.03, 'tur': 0.09}
+cache 9B wmt24pp: ukr +0.43 [+0.36, +0.49] | bul +0.55 [+0.47, +0.63] | mean +0.49 [+0.43, +0.54] | not taught, second minus first: {'ces': -0.09, 'deu': -0.08, 'ell': -0.18, 'eng': -0.03, 'pol': -0.05, 'tur': -0.09}
+cache 7B wmt24pp: pol +1.13 [+1.03, +1.24] | deu +1.00 [+0.92, +1.07] | mean +1.07 [+1.00, +1.13] | not taught, second minus first: {'bul': -0.65, 'ces': -0.09, 'ell': -0.58, 'eng': -0.45, 'tur': 0.02, 'ukr': -0.88}
+weights 4b ntrex: ukr +0.18 [+0.15, +0.21] | bul +0.25 [+0.20, +0.30] | mean +0.21 [+0.19, +0.24] | not taught, second minus first: {'ces': 0.01, 'deu': 0.03, 'ell': 0.03, 'eng': -0.05, 'pol': 0.05, 'tur': 0.03}
+weights 9b ntrex: ukr +0.46 [+0.42, +0.50] | bul +0.48 [+0.44, +0.53] | mean +0.47 [+0.44, +0.50] | not taught, second minus first: {'eng': 0.0, 'pol': -0.05}

@@ -2,7 +2,12 @@
 
 24.12. **Бібліотеки скриптів:** `paper/scripts/requirements.txt` (numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2), Python 3.14.10, git 2.56.1. Це версії, з якими числа пораховано й сьогодні перезапущено; з іншими не перевіряли. Більше сторонніх бібліотек скрипти таблиці й рисунків не імпортують.
 
-**Перезапуск 24.12:** 11 скриптів, вивід порівняно з `results/paper/`. Числа ті самі в усіх; змінились лише назви комітів у першому рядку. `recount_siblings.py` без аргументу друкує лише NTREX; WMT24++: `python3 scripts/recount_siblings.py origin/claude/2026-12-22-bits wmt24pp`.
+**Перезапуск 24.12**, вивід порівняно з `results/paper/`:
+- Без змін, крім назв комітів: `numbers_short`, `recount_weights`, `recount_gguf`, `recount_siblings9`, `recount_split`, `recount_needle`, `recount_big`, `recount_engine_kl`, `recount_mix`, `cure_extra`.
+- `recount_bits`: `recount_bits.json` той самий, крім поля `ref`.
+- `recount_siblings`: старі числа ті самі. На NTREX додався рядок грецької, якого в збереженому файлі немає; причину не з'ясовували. WMT24++ запускається окремо (`python3 scripts/recount_siblings.py origin/claude/2026-12-22-bits wmt24pp`) і збігається.
+- `recount_support` на 6f1bab74, обидва корпуси: файли `recount_support_nine*.json` збіглися побайтно.
+- **Рисунок:** `surcharge_figure_data`: обидва CSV ті самі, крім колонки `source`. `build_table_text_cost.py --check` без зауважень. Сам PDF рисунка (`plot_paper_figures.py`) сьогодні не перемальовували.
 
 ## Коміти даних
 

@@ -137,11 +137,12 @@
 \section{What the Model Was Trained On}
 \label{sec:adapted}
 \begin{itemize}
-\item design: siblings, one base adapted to Ukrainian or to Bulgarian \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt}, same tokenizer, so tokens cancel
-\item 9B: own language \emph{relatively} cheaper by $+0.50$ $[0.44, 0.55]$ on NTREX, $+0.49$ on WMT24++; 4B: $+0.25$ and $+0.24$ % Ge1-Ge3
-\item another family, base Mistral-7B, Polish against German: $+1.01$ $[0.95, 1.07]$ and $+0.92$ $[0.87, 0.97]$; Polish $1.36$, German $0.66$; languages neither was taught differ by up to $0.57$ % Ge13 Ge15
+\item design: siblings, one base adapted to Ukrainian or to Bulgarian \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt}, or to Polish or German \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm}; same text and tokenizer, so tokens cancel; the shift of the English reference cancels only in the mean of the two languages
+\item 9B: own language \emph{relatively} cheaper by $+0.50$ $[0.44, 0.55]$ on NTREX, $+0.49$ on WMT24++; 4B: $+0.25$ and $+0.24$, found after the data; the rule was written because of it and before all other siblings % Ge1-Ge3
+\item another family, base Mistral-7B \citep{jiang-etal-2023-mistral}, Polish against German: $+1.01$ $[0.95, 1.07]$ and $+0.92$ $[0.87, 0.97]$; languages neither was taught differ by up to $0.57$, German not separated from Ukrainian % Ge13 Ge15
+\item after a correction for the confidence of the model: $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B on NTREX; description % Ge15g
 \item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper''; 66--74\% for the Mistral pair % Ge5 Ge14
-\item nine pairs against their bases (eight on WMT24++): registered rule met on both corpora, $+0.55$ $[0.33, 0.80]$ and $+0.52$ $[0.29, 0.80]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
+\item nine pairs against their bases (eight on WMT24++), six of them the siblings themselves: registered rule met on both corpora, $+0.55$ $[0.33, 0.80]$ and $+0.52$ $[0.29, 0.80]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
 \item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, registered rule met in both; 60\% of the 9B difference is again the other language getting dearer % Ge10-Ge12
 \end{itemize}
 
