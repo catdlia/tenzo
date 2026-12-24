@@ -1,0 +1,7 @@
+da11win
+da11 tinyllama-1.1b --regime fp32
+da11 gemma-2-2b-it
+da11 salamandra-2b
+da11 granite-3.3-2b
+da11 falcon3-3b
+da11 phi-4-mini --rows 9

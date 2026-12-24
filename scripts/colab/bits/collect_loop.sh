@@ -9,11 +9,11 @@ S=$1; P=${2:-300}; Q=$3; fail=0; LOGS=/tmp/tenzo-colab-scratch/logs; mkdir -p $L
 while :; do
   end=""; bad=""
   [ -n "$Q" ] && timeout 90 colab ls -s "$S" /content/bits_markers </dev/null 2>&1 | grep -qxF "$Q.done" && end=1
-  L=$(timeout 90 colab ls -s "$S" /content/bits </dev/null 2>&1)
+  L=$(timeout 90 colab ls -s "$S" /content/bits </dev/null 2>&1); lrc=$?
   D=$(echo "$L" | grep -oE '[A-Za-z0-9._-]+\.legacy32[A-Za-z0-9.]*')
-  if [ -z "$D" ]; then
+  if [ $lrc -ne 0 ]; then      # an empty directory is not a failure (orders with their own output directory)
     fail=$((fail+1)); echo "$(date +%T) no listing ($fail): $(echo "$L" | tail -1 | cut -c1-150)"
-    if [ $fail -ge 6 ] && ! timeout 60 colab sessions </dev/null 2>&1 | grep -q "\[$S\]"; then echo "session $S is gone"; exit 0; fi
+    if [ $fail -ge 6 ] && o=$(timeout 60 colab sessions </dev/null 2>&1) && ! echo "$o" | grep -q "\[$S\]"; then echo "session $S is gone"; exit 0; fi
   else
     fail=0
     for d in $D; do
@@ -24,7 +24,7 @@ while :; do
     done
   fi
   if ! t=$(timeout 900 python3 scripts/colab/bits/collect_tree.py --session "$S" --map /content/long=~/tenzo-refs/long-raw/colab/long \
-      --map /content/gguf_kl=~/tenzo-refs/bits-raw/_colab_gguf_pilot1 --map /content/gguf_kl2=~/tenzo-refs/bits-raw/_colab_gguf --map /content/gguf_f32=~/tenzo-refs/bits-raw/_colab_gguf_f32 --map /content/wq_siblings=~/tenzo-refs/bits-raw/_colab_wq_siblings/bits --map /content/cure=~/tenzo-refs/long-raw/colab/cure --map /content/noise=~/tenzo-refs/critic-raw/noise --map /content/noise_check=~/tenzo-refs/critic-raw/noise_check --map /content/fix=~/tenzo-refs/fix-raw/colab --map /content/needle=~/tenzo-refs/long-raw/colab/needle --map /content/wq=~/tenzo-refs/bits-raw/_colab_wq/bits </dev/null 2>&1); then bad=1; fi
+      --map /content/gguf_kl=~/tenzo-refs/bits-raw/_colab_gguf_pilot1 --map /content/gguf_kl2=~/tenzo-refs/bits-raw/_colab_gguf --map /content/gguf_f32=~/tenzo-refs/bits-raw/_colab_gguf_f32 --map /content/da11/bits=~/tenzo-refs/bits-raw/_colab_da11/bits --map /content/wq_siblings=~/tenzo-refs/bits-raw/_colab_wq_siblings/bits --map /content/cure=~/tenzo-refs/long-raw/colab/cure --map /content/noise=~/tenzo-refs/critic-raw/noise --map /content/noise_check=~/tenzo-refs/critic-raw/noise_check --map /content/fix=~/tenzo-refs/fix-raw/colab --map /content/needle=~/tenzo-refs/long-raw/colab/needle --map /content/wq=~/tenzo-refs/bits-raw/_colab_wq/bits </dev/null 2>&1); then bad=1; fi
   echo "$(date +%T) $(echo "$t" | tail -1 | cut -c1-250)"
   # exec heartbeat: two sessions without kernel activity were killed by the server after 35 min to 2 h
   echo "$(date +%T) beat: $(timeout 60 colab exec -s "$S" --timeout 45 -f scripts/colab/bits/vm_beat.py </dev/null 2>&1 | tr '\n' ' ' | cut -c1-200)"

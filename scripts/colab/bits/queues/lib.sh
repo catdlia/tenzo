@@ -141,3 +141,25 @@ until_ready() { # until_ready MODEL COMMAND...: other work on the card until the
   while kill -0 $p 2>/dev/null && busy; do sleep 3; done
   if kill -0 $p 2>/dev/null; then kill -TERM -- -$p; sleep 5; kill -KILL -- -$p 2>/dev/null; echo "until_ready: $m is ready, stopped: $*"
   else wait $p; echo "until_ready: rc=$? $*"; while busy; do sleep 3; done; fi; }
+
+# ---- order D-A11 (core, 24 Dec; cloud_7_da11): its own clone, because the windows are built there and are not in git
+DA=0cc6404ed18fa725c83afe57d57c38435b9451f7
+da11win() { # the windows once; the card is not used unless they equal the committed hashes
+  at $DA tenzo_da11 || { touch /content/plan.stop; return 9; }
+  pip install -q sacrebleu transformers==5.14.1 || { touch /content/plan.stop; return 9; }
+  python scripts/bits_make_wmtrev.py > /content/da11_windows.log 2>&1; local r=$?
+  grep -v '^Downloading' /content/da11_windows.log | tail -9 | cut -c1-240
+  if [ $r -eq 0 ] && [ "$(tail -1 /content/da11_windows.log)" = "windows equal the committed hashes" ]; then touch /content/da11.windows; echo "DA11 WINDOWS PASS"
+  else echo "DA11 WINDOWS FAIL rc=$r"; touch /content/plan.stop; return 1; fi; }
+da11() { # da11 MODEL [ARGS...]: core's command; tinyllama is the trial, the other five need its gates
+  local m=$1; shift
+  [ -e /content/da11.windows ] || { echo "DA11 $m skipped: no windows"; return 8; }
+  [ $m = tinyllama-1.1b ] || [ -e /content/da11.trial ] || { echo "DA11 $m skipped: the trial has not passed"; return 8; }
+  at $DA tenzo_da11 || return 9
+  local c="python scripts/bits_measure.py --model $m --device cuda --stage wmtrev --levels 8,11,16,23,32,64 --out /content/da11/bits"
+  $c --extra "" "$@"; local r=$?
+  [ $r -eq 0 ] || { echo "RETRY the same command: $m rc=$r"; $c --extra "" "$@"; r=$?; }
+  clean
+  python /content/queues/da11_gates.py /content/da11/bits $m; local g=$?
+  [ $m = tinyllama-1.1b ] && { if [ $g -eq 0 ] && [ $r -eq 0 ]; then touch /content/da11.trial; else touch /content/plan.stop; fi; }
+  echo "DA11 $m rc=$r gates=$g"; return $((r + g)); }
