@@ -1,0 +1,8 @@
+bits ef3ff65c
+== 9b, weights, NTREX
+  UK cheaper in MamayLM +0.430 [+0.378, +0.483] | BG cheaper in BgGPT +0.423 [+0.362, +0.482] | mean +0.427 [+0.394, +0.459] | rule: REPEATED
+  other languages, BgGPT minus MamayLM: {'pol': -0.02}
+  against the base, ln KL per token at 16 levels: own language -0.261, language of the sibling +0.389, share of the own fall 0.40
+== 4b, weights, NTREX
+  UK cheaper in MamayLM +0.249 [+0.188, +0.315] | BG cheaper in BgGPT +0.180 [+0.123, +0.234] | mean +0.214 [+0.188, +0.239] | rule: REPEATED
+  other languages, BgGPT minus MamayLM: {'ces': 0.06, 'deu': 0.08, 'ell': 0.073, 'pol': 0.104, 'tur': 0.098}
