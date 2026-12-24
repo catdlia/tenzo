@@ -90,6 +90,7 @@ MODELS = {
     "llama-2-7b": ("NousResearch/Llama-2-7b-hf", "8efe6c9b93655b934e27bd9981e3ec13e55aee9d", "llama2", "Llama-2", 0),
     "qra-7b": ("OPI-PG/Qra-7b", "638ecc88465b01129541b97df38a6467c256d963", "llama2", "Llama-2", 0),
     "leolm-llama2-7b": ("LeoLM/leo-hessianai-7b", "88c5ac07006ea8f1b5d10aa4f03f0d624dd27e56", "llama2", "Llama-2", 0),
+    "occiglot-7b": ("occiglot/occiglot-7b-de-en", "38ade6647746e49e5ac9c1075dda757f19bdb5f0", "mistral", "Mistral", 0),   # amendment D-A14: a second German adaptation, by another group
     "bggpt-7b": ("INSAIT-Institute/BgGPT-7B-Instruct-v0.2", "27d7711b0afb0aa2d5edb6a0b5780aff371b662a", "mistral_bg", "Mistral", 0),
     "meltemi-7b": ("ilsp/Meltemi-7B-v1.5", "5995431a43ac3a9ddbeed156167505032eaa52bc", "meltemi", "Mistral", 0),
     # architecture checks only (gate G7), never in a result

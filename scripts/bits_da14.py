@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Amendment D-A14: do two adaptations of Mistral-7B to the SAME language (LeoLM and Occiglot, both German) differ as much as two adaptations to different languages? Rule in PLAN.md, section 18, before the numbers.
+
+    python scripts/bits_da14.py             data/{mistral,bielik,leolm,occiglot}-7b.legacy32 -> da14_control.json
+    python scripts/bits_da14.py selftest    LeoLM in place of Occiglot must give zero, Bielik must stay shut and give the size of the third pair
+"""
+import itertools
+import json
+import sys
+
+import numpy as np
+
+import bits_analyze as A
+import bits_da13 as T
+import bits_support as B
+from bits_weights import sibling_verdict
+
+BASE, POLISH, GERMAN, SECOND = "mistral-7b", "bielik-7b", "leolm-7b", "occiglot-7b"
+NOISE = 0.45                                                       # the largest contrast of two untaught languages in the third pair (NTREX): what two models of one base differ by for other reasons
+CORPORA = ("ntrex", "wmt24pp")
+
+
+def verdict(m0, m2):
+    """m0: contrast of the two German models; m2: Bielik against the second German model, by the rule of section 15."""
+    if m0["lo"] > NOISE or m0["hi"] < -NOISE:
+        return "розходяться сильно"
+    return "розходяться мало" if -NOISE < m0["lo"] and m0["hi"] < NOISE and m2 == "повторено" else "невизначено"
+
+
+def contrast(D, a, b, x, y):
+    """Mean of [x is cheaper in a than in b] and [y is cheaper in b than in a]."""
+    return ((D[b][x] - D[a][x]) + (D[a][y] - D[b][y])) / 2
+
+
+def gates(S):
+    for c in CORPORA:
+        for m in (BASE, POLISH, GERMAN, SECOND):
+            if S[c].get(m) is None or not set(B.LANGS) <= S[c][m].keys():
+                return f"no data: {m} {c}"
+            for g in S[c][m]:
+                k = [S[c][m][g][L][0].sum() for L in T.GRID]
+                if not np.isfinite(k).all() or not all(np.diff(k) < 0):
+                    return f"KL does not fall with L: {m} {g} {c}"
+    nll = lambda m: S["wmt24pp"][m]["deu"][16][2].sum()
+    return None if nll(SECOND) < nll(BASE) else "NLL of German is not lower than in the base on WMT24++"
+
+
+def analyse(S, C, say=print):
+    out = {}
+    for c in CORPORA:
+        D = {m: {x: T.delta(S[c][m], x, C[c], "per_token") for x in B.LANGS} for m in S[c]}
+        one, two = D[SECOND]["pol"] - D[POLISH]["pol"], D[POLISH]["deu"] - D[SECOND]["deu"]
+        q2 = {"pol": A.ci(one), "deu": A.ci(two), "mean": A.ci((one + two) / 2)}
+        m0, m1 = contrast(D, GERMAN, SECOND, "pol", "deu"), contrast(D, POLISH, GERMAN, "pol", "deu")
+        v2 = sibling_verdict(q2, "pol", "deu")
+        r = out[c] = dict(verdict=verdict(A.ci(m0), v2), two_german_models=A.ci(m0), polish_against_leolm=A.ci(m1), polish_against_occiglot=dict(verdict=v2, **q2), share_of_the_effect=float(m0[0] / m1[0]), within_a_quarter=bool(np.abs(A.ci(m0)["lo"]) < m1[0] / 4 and np.abs(A.ci(m0)["hi"]) < m1[0] / 4))
+        r["german_difference"] = A.ci(D[GERMAN]["deu"] - D[SECOND]["deu"])
+        r["german_against_base"] = {m: A.ci(D[BASE]["deu"] - D[m]["deu"]) for m in (GERMAN, SECOND)}
+        r["all_pairs_of_languages"] = {k: sorted((abs(float(contrast(D, a, b, x, y)[0])), f"{x}-{y}") for x, y in itertools.combinations(B.LANGS, 2))[::-1] for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN), "Polish and Occiglot": (POLISH, SECOND)}.items()}
+        r["deltas"] = {m: {x: A.ci(v) for x, v in d.items()} for m, d in D.items()}
+        r["profile_r"] = {k: float(np.corrcoef([D[a][x][0] for x in B.LANGS], [D[b][x][0] for x in B.LANGS])[0, 1]) for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN)}.items()}
+        say(f"{c}: {r['verdict']} | two German models {T.show(r['two_german_models'])}, {r['share_of_the_effect']:.0%} of the third pair {T.show(r['polish_against_leolm'])} | Bielik against Occiglot: {v2}", {k: T.show(q) for k, q in q2.items()})
+        say("    German, LeoLM - Occiglot", T.show(r["german_difference"]), "| cheaper than in the base", {m: T.show(q) for m, q in r["german_against_base"].items()}, "| r of the seven surcharges", {k: round(v, 2) for k, v in r["profile_r"].items()})
+        say("    largest contrasts of any two languages", {k: [(f"{a:.2f}", n) for a, n in v[:3]] for k, v in r["all_pairs_of_languages"].items()})
+        say("    surcharges", {m: {x: round(float(v[0]), 2) for x, v in d.items()} for m, d in D.items()})
+    v = [out[c]["verdict"] for c in CORPORA]
+    out["verdict"] = v[0] if v[0] == v[1] else "розходяться сильно хоч на одному корпусі" if "розходяться сильно" in v else "невизначено"
+    say("both corpora:", out["verdict"])
+    return out
+
+
+def load(names):
+    rng = np.random.default_rng(B.SEED)
+    A.draws(rng)
+    C = dict(ntrex=A.draws(rng), wmt24pp=A.draws(rng))
+    return {c: {m: T.cache_sums(m, c) for m in names} for c in CORPORA}, C
+
+
+def selftest():
+    S, C = load((BASE, POLISH, GERMAN))
+    quiet = lambda *a: None
+    put = lambda m: {c: {**S[c], SECOND: S[c][m]} for c in CORPORA}
+    r = analyse(put(GERMAN), C, quiet)
+    assert gates(put(GERMAN)) is None and r["verdict"] == "розходяться мало" and r["ntrex"]["two_german_models"]["point"] == 0
+    old = json.loads((B.OUT / "cache_siblings.json").read_text())
+    assert all(abs(r[c]["polish_against_leolm"]["point"] - old[f"7b {c}"]["mean"]["point"]) < 1e-9 for c in CORPORA)
+    assert "NLL" not in str(gates(put(GERMAN))) and gates({c: {**S[c], SECOND: None} for c in CORPORA}).startswith("no data") and "NLL" in gates(put(BASE))
+    q = analyse(put(POLISH), C, quiet)
+    assert q["verdict"] == "розходяться сильно" and abs(q["ntrex"]["share_of_the_effect"] + 1) < 1e-9
+    D = {m: {x: T.delta(S["ntrex"][m], x, C["ntrex"], "per_token") for x in B.LANGS} for m in (POLISH, GERMAN)}
+    un = [x for x in B.LANGS if x not in ("pol", "deu")]
+    print("selftest passed; largest contrast of two untaught languages in the third pair", {c: round(max(abs(float(contrast({m: {x: T.delta(S[c][m], x, C[c], 'per_token') for x in un} for m in (POLISH, GERMAN)}, POLISH, GERMAN, x, y)[0])) for x, y in itertools.combinations(un, 2)), 3) for c in CORPORA},
+          "| half-width of the interval", round((r["ntrex"]["polish_against_leolm"]["hi"] - r["ntrex"]["polish_against_leolm"]["lo"]) / 2, 3))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["selftest"]:
+        selftest()
+    else:
+        S, C = load((BASE, POLISH, GERMAN, SECOND))
+        why = gates(S)
+        print("gates:", why or "passed")
+        R = dict(verdict="не виміряно", reason=why) if why else analyse(S, C)
+        (B.OUT / "da14_control.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")
