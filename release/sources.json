@@ -1,12 +1,12 @@
 {
   "description": "Pinned source commits and declarative dataset table for the anonymous reviewer package covering both the 4-page and 8-page paper forms (rows G1-G16).",
   "commits": {
-    "bits": "6f1bab74c2fc7125ca4ca5d30c5cac159b099e75",
-    "big": "213e881304b96f1dbc56132f5688719a11c1d88b",
+    "bits": "1b9b7b0399588f9a8b2fc043b73c6b51a4e1a960",
+    "big": "789c3ec132cd91c33dcd96fbd9f6872446cd7885",
     "colab": "9d120764b4a17a401261fd3f485561b0277b93d4",
     "long": "bb005540ad8648a4871c757a9453c7640f3ee86b",
     "fix": "8fa76b7b57afa5694b70af1b8cb6846280d2eaaf",
-    "paper": "7ee3c63508e7145908625aeac3f4dee4d66464b7"
+    "paper": "1292bc394c3eb9dd125adcc16418789b476064d2"
   },
   "origin_branches": {
     "bits": "origin/claude/2026-12-22-bits",

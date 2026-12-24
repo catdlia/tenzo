@@ -333,6 +333,9 @@ def run(models, p2_noise) -> dict:
         e15c[f"cache_7b_{corpus}"] = _anchor_free(_u16_from_rows(raw["bielik-7b"], corpus), _u16_from_rows(raw["leolm-7b"], corpus), "pol", "deu", ix)
     for size in ("4b", "9b"):
         e15c[f"weights_{size}_ntrex"] = _anchor_free(_w16_from_wq(f"mamaylm-{size}"), _w16_from_wq(f"bggpt-{size}"), "ukr", "bul", ix)
+    w7_a, w7_b = _w16_from_wq("bielik-7b"), _w16_from_wq("leolm-7b")
+    if w7_a and w7_b:
+        e15c["weights_7b_ntrex"] = _anchor_free(w7_a, w7_b, "pol", "deu", ix)
     res["E15c"] = e15c
 
     # E15d: output-sensitivity-adjusted sibling effect across 4B, 9B, 7B
@@ -352,9 +355,10 @@ def run(models, p2_noise) -> dict:
             )
     res["E15d"] = e15d
 
-    # E16: optional 7B sibling simulated weights (activates automatically when bundled)
-    if store.exists("weights/siblings_7b_sim"):
-        t_map = {m: _read_wq_siblings(m, "weights/siblings_7b_sim") for m in ("bielik-7b", "leolm-7b")}
+    # E16 & E17: 7B sibling simulated weights (Bielik-7B PL vs LeoLM-7B DE, NTREX) and untaught Ukrainian control
+    t7_a, t7_b = _read_wq_siblings("bielik-7b"), _read_wq_siblings("leolm-7b")
+    if t7_a and t7_b:
+        t_map = {"bielik-7b": t7_a, "leolm-7b": t7_b}
         x_map = {}
         for m, a in t_map.items():
             f = lambda l, lv: np.log(a[l, lv][ix, 1].sum(1) / a[l, lv][ix, 0].sum(1))
@@ -365,5 +369,21 @@ def run(models, p2_noise) -> dict:
         v = x_map["bielik-7b", "deu"] - x_map["leolm-7b", "deu"]
         mean = (u + v) / 2.0
         verdict = "not repeated" if np.nanpercentile(mean[1:], 97.5) < 0.12 else "REPEATED" if min(np.nanpercentile(u[1:], 2.5), np.nanpercentile(v[1:], 2.5)) > 0 else "undetermined"
-        res["E16"] = dict(mean=_ci_w(mean), pl=_ci_w(u), de=_ci_w(v), verdict=verdict)
+
+        # Windows 23..31 (no Polish NBSP, description only)
+        idx23 = np.arange(23, 32)
+        f23 = lambda a, l, lv: np.log(a[l, lv][idx23, 1].sum() / a[l, lv][idx23, 0].sum())
+        x23 = {
+            m: {
+                l: float(core.crossing(np.log2(LVS), np.array([[f23(a, l, lv) for lv in LVS]]), np.array([f23(a, "eng", 16)]))[0][0]) - 4.0
+                for l in ("pol", "deu")
+            }
+            for m, a in t_map.items()
+        }
+        w23_mean = ((x23["leolm-7b"]["pol"] - x23["bielik-7b"]["pol"]) + (x23["bielik-7b"]["deu"] - x23["leolm-7b"]["deu"])) / 2.0
+        res["E16"] = dict(mean=_ci_w(mean), pl=_ci_w(u), de=_ci_w(v), verdict=verdict, windows_23_31_mean=float(w23_mean))
+
+        d_ukr = x_map["leolm-7b", "ukr"] - x_map["bielik-7b", "ukr"]
+        de_beyond_uk = d_ukr - (x_map["leolm-7b", "deu"] - x_map["bielik-7b", "deu"])
+        res["E17"] = dict(ukr_leolm_minus_bielik=_ci_w(d_ukr), de_beyond_uk=_ci_w(de_beyond_uk))
     return res

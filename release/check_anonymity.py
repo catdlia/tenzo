@@ -69,8 +69,8 @@ FORBIDDEN_FILENAMES = re.compile(
 
 PDF_META_RE = re.compile(rb"/(Author|Creator|Producer|Subject|Title)\s*\(([^)]*)\)")
 PDF_META_HEX_RE = re.compile(rb"/(Author|Creator|Producer|Subject|Title)\s*<([0-9A-Fa-f\s]*)>")
-# Matches 7-40 char hex tokens containing both a digit and a hex letter (fast C-level scan).
-HEX_MIX_RE = re.compile(r"(?<![0-9a-z])(?:[0-9]+[a-f]|[a-f]+[0-9])[0-9a-f]{5,38}(?![0-9a-z])")
+# Matches 7-40 char hex tokens containing both a digit and a hex letter (exact, even when first letter is at index 3+).
+HEX_MIX_RE = re.compile(r"(?<![0-9a-z])(?:(?=[0-9]+[a-f])|(?=[a-f]+[0-9]))[0-9a-f]{7,40}(?![0-9a-z])")
 
 ALLOWED_TEXT_EXTS = {
     ".py", ".md", ".txt", ".csv", ".tsv", ".json", ".toml", ".yaml", ".yml",

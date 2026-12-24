@@ -47,7 +47,6 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
 
 ## What Is Not Bundled
 
-- Item `E16` (7B sibling pair simulated weights) is marked `UNBUNDLED` pending completion of the measurement; `scripts/section_e.py` computes it automatically once bundled under `data/weights/siblings_7b_sim/`.
 - Item `H1` (earlier `flores32` simulator-vs-`llama.cpp` sanity check on three models with `q4_0`/`q8_0`/`f16` KV cache) is marked `UNBUNDLED` in `reproduce.py` because its source per-token text logs come from an earlier measurement archive omitted to keep this package compact.
 - Raw text, token ID files (`.ids`), binned histograms (`bins.csv`), sensitivity matrices (`sens_*.csv`), `.npz` dumps, and model weights/GGUF files are intentionally excluded.
 
