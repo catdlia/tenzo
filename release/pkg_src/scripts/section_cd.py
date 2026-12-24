@@ -1,4 +1,5 @@
-"""Sections C (simulated weights vs cache, V1-V5) and D (real llama.cpp formats, G1-G11)."""
+"""Sections C (simulated weights vs cache, V1-V5) and D (real llama.cpp formats, G1-G12)."""
+import itertools
 import numpy as np
 
 import local_store as store
@@ -226,4 +227,46 @@ def run(models, nll, p2_noise) -> dict:
         sb = 2.0 * a / (1.0 + a)
         vals.extend(sb.tolist())
     res["G11"] = dict(min=float(min(vals)), max=float(max(vals)))
+
+    # G12: order of languages without every pair of languages (21 pairs), exact recount_drop_two.py
+    rng_12 = np.random.default_rng(0)
+    n_12 = 4000
+    w_12 = np.vstack([np.ones(32), rng_12.multinomial(32, np.ones(32) / 32, n_12)])
+    c_12 = np.stack([np.stack([core.delta_bits(models[m], "ntrex", k, w_12) for k in k_codes], 1) for m in ms])
+    kl_12 = lambda m, l: (w_12 @ gguf[m][l, "Q4_K_M"][:, 1]) / (w_12 @ gguf[m][l, "Q4_K_M"][:, 0])
+    z_12 = {
+        "grid": np.stack([np.stack([core.delta_bits(wt[m], "ntrex", k, w_12) for k in k_codes], 1) for m in ms]),
+        "Q4_K_M": np.stack([np.clip(np.stack([0.5 * np.log2(kl_12(m, k) / kl_12(m, "eng")) for k in k_codes], 1), -1, 2) for m in ms]),
+    }
+    all6 = list(range(len(ms)))
+    tiny_idx = next(i for i, m in enumerate(ms) if "tinyllama" in m)
+    no_tiny = [i for i in all6 if i != tiny_idx]
+
+    def _drop_stat(z, keep, who):
+        r = _corr(z[who][:, :, keep], c_12[who][:, :, keep])
+        pk = np.random.default_rng(1).integers(0, len(who), (len(who), n_12))
+        b = np.take_along_axis(r[:, 1:], pk, 0).mean(0)
+        return dict(point=float(r[:, 0].mean()), lo=float(np.percentile(b, 2.5)), hi=float(np.percentile(b, 97.5)), by_idx=[float(v) for v in r[:, 0]])
+
+    g12 = {}
+    for zname, z in z_12.items():
+        all_pairs_res = []
+        by_key = {}
+        for p in itertools.combinations(range(7), 2):
+            keep = [i for i in range(7) if i not in p]
+            a_st = _drop_stat(z, keep, all6)
+            b_st = _drop_stat(z, keep, no_tiny)
+            key = f"{g_codes[p[0]]}-{g_codes[p[1]]}"
+            all_pairs_res.append((a_st["point"], b_st["point"], b_st["lo"]))
+            if key in ("DE-UK", "CS-PL"):
+                by_key[key] = dict(all6=dict(point=a_st["point"], lo=a_st["lo"], hi=a_st["hi"]), no_tinyllama=dict(point=b_st["point"], lo=b_st["lo"], hi=b_st["hi"]), tinyllama=a_st["by_idx"][tiny_idx])
+        g12[zname] = dict(
+            **by_key,
+            n_pairs=len(all_pairs_res),
+            all6_min=float(min(x[0] for x in all_pairs_res)),
+            all6_max=float(max(x[0] for x in all_pairs_res)),
+            no_tiny_min=float(min(x[1] for x in all_pairs_res)),
+            no_tiny_lo_min=float(min(x[2] for x in all_pairs_res)),
+        )
+    res["G12"] = g12
     return res

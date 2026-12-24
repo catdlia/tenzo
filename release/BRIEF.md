@@ -1,7 +1,7 @@
 # Release & D-A12 Brief (2026-12-24)
 
-- Коміт `957215ff`: прибрано хеші комітів із `MANIFEST.json`, перейменовано `data/` на змістовні каталоги, вирізано `queue` з `pairs.csv`, посилено `release/check_anonymity.py` (`SELFTEST PASS: 19/19`).
-- Коміт `6524a72e`: пакунок розширено під обидві форми (4 і 8 стор., рядки `Ґ1–Ґ16`, `bits` `6f1bab74`, `paper` `4e7d4487`); набори даних у `release/sources.json` описано декларативно (1 рядок на новий набір).
-- Офлайн-перевірка у чистому venv (`unshare -rn`, `GIT_DIR=/dev/null`, `MemoryMax=8G`): `191 OK, 0 DIFF, 2 UNBUNDLED` (`H1` і `E16`), Figure 1 згенеровано; розмір `22.45 MiB` / `17.78 MiB` `.tar.gz`, `VIOLATIONS: 0`.
-- `results/2026-12-24_agy/PLAN_DA12.md`: план D-A12 (3 пари «братів» у справжньому GGUF `Q4_K_M`, 6 мов NTREX, правило `c387046`/`ef3ff65c`, 2× T4 для 7B/9B, дим-тест на сторонньому тексті); чекає `СТАРТ` від `core`.
-- D-A10 готовий до 26.12 (`3ed411e3`, `СТАРТ` отримано). Черга з 26.12: дим-тести D-A9/D-A12 → D-A12 → D-A9 → D-A10 → голка Gemma-3-4B.
+- `8dddc1b4`: `check_anonymity.py --selftest` зроблено незалежним від hostname машини (`extra_hostnames` / `--extra-hostname`), `19/19`.
+- `69e17fb8`: D-A12 готовий до 26.12 з усіма 9 умовами `core` (`PLAN_DA12.md`, `da12_hf_ref.json`, `gguf_kl.py`, `bits_da12.py`, `kaggle_da12.py`, 7 джобів); `bits_da12 selftest` `6/6`, `DRY_RUN_OK=7/7`, лист `core_agy_6.txt` надіслано.
+- `e08ffe6b`: рисунок «Хто платить» (`plot_fig_who_pays.py`, `results/2026-12-24_agy/fig_who_pays/fig_who_pays_{ntrex,wmt24pp}.{pdf,png,csv}`), ACL 1 колонка, Ч/Б, обидві бази IT і PT на 4B; лист `paper_agy_1.txt` надіслано.
+- Пакунок оновлено під `paper 7ee3c635` (додано `A11`, `G12` і генерацію обох рисунків «Хто платить» у `reproduce.py`); невідкриті набори (`7B` ваги `big`, `D-A11`, `D-A13`) ще не додано.
+- Порядок із 26.12 (спершу перевірити оновлення GPU-квоти): проби D-A12/D-A9 → D-A12 → D-A9 → D-A10 → голка Gemma-3-4B.

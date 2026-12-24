@@ -291,6 +291,57 @@ def run(models, nll, derived_dir: pathlib.Path) -> dict:
         gemma3_27b_no16=ci27(m27_no16[0]),
     )
 
+    # A11: Polish and Czech (and remaining 5 languages) on NTREX vs WMT24++ for shared Pool A models (recount_nbsp.py)
+    lvs_a11 = (8, 11, 16, 23, 32, 64)
+    g_a11 = {"EN": "eng", **core.LANGS}
+    ms_a11 = [
+        m for m in ms
+        if all((c, l, 16) in models[m]["T"] and (m, c, l) in nll for c in ("ntrex", "wmt24pp") for l in g_a11.values())
+    ]
+    fams_a11 = [models[m]["family"] for m in ms_a11]
+    u_a11 = sorted(set(fams_a11))
+    rng_a11 = np.random.default_rng(0)
+    w_a11 = np.vstack([np.ones(32), rng_a11.multinomial(32, np.ones(32) / 32, 4000)])
+    fw_a11 = np.vstack([np.ones(len(u_a11)), rng_a11.multinomial(len(u_a11), np.ones(len(u_a11)) / len(u_a11), 4000)])
+    d_a11 = {}
+    for c in ("ntrex", "wmt24pp"):
+        for m in ms_a11:
+            e = core.lkl(models[m], c, "eng", 16, w_a11)
+            for l, k in core.LANGS.items():
+                lv = [x for x in lvs_a11 if (c, k, x) in models[m]["T"]]
+                add = np.log(nll[m, c, k][1] / nll[m, c, "eng"][1])
+                d_a11[c, m, l] = core.crossing(np.log2(lv), np.stack([core.lkl(models[m], c, k, x, w_a11) for x in lv], -1) + add, e)[0] - 4.0
+
+    def _fm_a11(fn):
+        z = np.array([np.mean([fn(m) for m, g in zip(ms_a11, fams_a11) if g == u], 0) for u in u_a11])
+        p = z.mean(0)
+        fw = np.einsum("fu,uf->f", fw_a11, z) / len(u_a11)
+        return dict(
+            point=float(p[0]),
+            win_lo=float(np.nanpercentile(p[1:], 2.5)),
+            win_hi=float(np.nanpercentile(p[1:], 97.5)),
+            lo=float(np.nanpercentile(fw[1:], 2.5)),
+            hi=float(np.nanpercentile(fw[1:], 97.5)),
+        )
+
+    other_diffs = [_fm_a11(lambda m, l=l: d_a11["ntrex", m, l] - d_a11["wmt24pp", m, l])["point"] for l in ("DE", "BG", "UK", "TR", "EL")]
+    res["A11"] = dict(
+        n_models=len(ms_a11),
+        n_families=len(u_a11),
+        PL=dict(
+            ntrex=_fm_a11(lambda m: d_a11["ntrex", m, "PL"]),
+            wmt24pp=_fm_a11(lambda m: d_a11["wmt24pp", m, "PL"]),
+            diff=_fm_a11(lambda m: d_a11["ntrex", m, "PL"] - d_a11["wmt24pp", m, "PL"]),
+        ),
+        CS=dict(
+            ntrex=_fm_a11(lambda m: d_a11["ntrex", m, "CS"]),
+            wmt24pp=_fm_a11(lambda m: d_a11["wmt24pp", m, "CS"]),
+            diff=_fm_a11(lambda m: d_a11["ntrex", m, "CS"] - d_a11["wmt24pp", m, "CS"]),
+        ),
+        other_diff_min=float(min(other_diffs)),
+        other_diff_max=float(max(other_diffs)),
+    )
+
     # Rule B1 (primary pool)
     bm = _load_b1_pool()
     rng_b = np.random.default_rng(0)

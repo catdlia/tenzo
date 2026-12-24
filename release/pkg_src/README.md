@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python3 reproduce.py
 ```
 
-`reproduce.py` recomputes every bundled metric directly from raw per-window sums in `data/`, regenerates `derived/fig_surcharge.csv`, `derived/fig_kl_bits.csv`, `figures/fig_surcharge.pdf`, and `figures/fig_surcharge.png`, writes `derived/reproduction_report.json`, and prints a comparison table (`ID | Metric | Expected | Got | Match`).
+`reproduce.py` recomputes every bundled metric directly from raw per-window sums in `data/`, regenerates `derived/fig_surcharge.csv`, `derived/fig_kl_bits.csv`, `derived/fig_who_pays_{ntrex,wmt24pp}.csv`, `figures/fig_surcharge.{pdf,png}`, and `figures/fig_who_pays_{ntrex,wmt24pp}.{pdf,png}`, writes `derived/reproduction_report.json`, and prints a comparison table (`ID | Metric | Expected | Got | Match`).
 
 Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstrap resampling).
 
@@ -30,7 +30,7 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
 - `DATA_AND_MODEL_LICENSES.md` — upstream licenses for all evaluation corpora and pretrained models.
 - `LICENSE` — Apache-2.0 license covering the code in this package.
 - `requirements.txt` — minimal Python dependencies (`numpy`, `scipy`, `matplotlib`).
-- `scripts/` — self-contained analysis and plotting modules (`local_store.py`, `metrics_core.py`, `section_ab.py`, `section_cd.py`, `section_e.py`, `section_fg.py`, `plot_fig_surcharge.py`).
+- `scripts/` — self-contained analysis and plotting modules (`local_store.py`, `metrics_core.py`, `section_ab.py`, `section_cd.py`, `section_e.py`, `section_fg.py`, `plot_fig_surcharge.py`, `plot_fig_who_pays.py`).
 - `data/` — per-window numeric sums (`windows.csv.gz` uses deterministic gzip with empty filename and zero timestamp) and sanitized metadata JSONs.
   - `data/cache/support/` — Pool A support study cache sums and 7B/4B sibling pairs (`bielik-7b`, `leolm-7b`, `mamaylm-4b`, `bggpt-4b`).
   - `data/cache/b1/` — Rule B1 pool sums (12 healthy models plus rotation replicates).

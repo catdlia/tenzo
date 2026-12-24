@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import metrics_core as core
 import plot_fig_surcharge
+import plot_fig_who_pays
 import section_ab
 import section_cd
 import section_e
@@ -72,6 +73,7 @@ def main() -> int:
     res_ab = section_ab.run(models, nll, derived_dir)
     surcharge_csv = pathlib.Path(res_ab.pop("_surcharge_csv"))
     pdf_path, png_path = plot_fig_surcharge.render(surcharge_csv, fig_dir)
+    who_pays_outs = plot_fig_who_pays.render_all(fig_dir, derived_dir)
 
     print("Computing sections C & D (weights vs cache, llama.cpp formats) ...", flush=True)
     res_cd = section_cd.run(models, nll, p2_noise)
@@ -112,6 +114,8 @@ def main() -> int:
     print("-" * len(header))
     print(f"Summary: {n_ok} OK, {n_diff} DIFF, {n_unb} UNBUNDLED (total {len(rows)})")
     print(f"Generated Figure 1: {pdf_path.relative_to(ROOT)} ({pdf_path.stat().st_size} bytes), {png_path.relative_to(ROOT)} ({png_path.stat().st_size} bytes)")
+    for wp_pdf, wp_png, wp_csv in who_pays_outs:
+        print(f"Generated Who Pays: {wp_pdf.relative_to(ROOT)} ({wp_pdf.stat().st_size} bytes), {wp_png.relative_to(ROOT)} ({wp_png.stat().st_size} bytes), {wp_csv.relative_to(ROOT)} ({wp_csv.stat().st_size} bytes)")
     print(f"Full JSON report: {report_path.relative_to(ROOT)}")
     return 0 if n_diff == 0 else 1
 
