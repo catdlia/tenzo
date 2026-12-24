@@ -12,3 +12,8 @@ mistral-7b pol: windows 32, same tokens True, NLL against ntrex 4.4e-07, falls T
 mistral-7b deu: windows 32, same tokens True, NLL against ntrex 4.5e-07, falls True, 588 s ok
 mistral-7b ukr: windows 32, same tokens True, NLL against ntrex 3.9e-07, falls True, 631 s ok
 GATE PASS 
+bielik-7b ces: windows 32, same tokens True, NLL against ntrex 4.0e-07, falls True, 617 s ok
+bielik-7b tur: windows 32, same tokens True, NLL against ntrex 5.1e-07, falls True, 649 s ok
+leolm-7b ces: windows 32, same tokens True, NLL against ntrex 4.3e-07, falls True, 614 s ok
+leolm-7b tur: windows 32, same tokens True, NLL against ntrex 3.2e-07, falls True, 654 s ok
+GATE PASS 

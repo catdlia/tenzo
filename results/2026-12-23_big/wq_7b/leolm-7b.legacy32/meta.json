@@ -69,6 +69,38 @@
    "eager_mean_kl": 0.0,
    "npz_sha256": "c18416ccc7950ae6fa2f3c13af8ec29fd764f059ebd4c1c2e7e96a86bd977531",
    "peak_gb": 15.64
+  },
+  "ntrexwq_tur": {
+   "seconds": 654.3,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "25ffe02c255a59df43a5894461b94d6dd873fd6988e174101949e5699e30c319",
+   "peak_gb": 15.66
+  },
+  "ntrexwq_ces": {
+   "seconds": 613.7,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "e35f287f67c49a2f75e78c830c8fc6d6993cf5b7f02348eb9748088fb130692d",
+   "peak_gb": 15.66
   }
  },
  "info": {
@@ -94,10 +126,10 @@
  },
  "args": {
   "model": "leolm-7b",
-  "langs": "ukr",
+  "langs": "tur,ces",
   "stage": "wq",
   "levels": "8,11,16,23,32,64",
-  "extra": "noq,q4_0",
+  "extra": "noq",
   "regime": "legacy32",
   "device": "cuda",
   "split": false,
