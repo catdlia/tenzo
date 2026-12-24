@@ -1,0 +1,5 @@
+eng: KL16 ratio 1.0000
+pol: tokens equal True, KL16 ratio 1.0000, shift of delta +0.0000
+deu: tokens equal True, KL16 ratio 1.0000, shift of delta +0.0000
+ukr: tokens equal True, KL16 ratio 1.0000, shift of delta +0.0000
+CARD PASS 

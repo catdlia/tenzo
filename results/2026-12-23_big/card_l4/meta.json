@@ -1,0 +1,126 @@
+{
+ "model": "mistral-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "mistralai/Mistral-7B-v0.1",
+ "revision": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+ "ids_group": "mistral",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 168.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 1.8549839099435417e-05,
+   "eager_mean_kl": 8.113521665638667e-12,
+   "npz_sha256": "dbaec761e71e00424734bbc4ef3a4b10b1f9df4fa5576bd1fb375c98a66cbe4c",
+   "peak_gb": 15.42
+  },
+  "ntrex_pol": {
+   "seconds": 326.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.406049982064175e-05,
+   "eager_mean_kl": 1.9179875478494236e-11,
+   "npz_sha256": "cb01ef672a484ad84c6eda425e6d74fd3745123e98892556c1a1c94063230255",
+   "peak_gb": 15.95
+  },
+  "ntrex_deu": {
+   "seconds": 252.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 3.451653869301907e-05,
+   "eager_mean_kl": 1.59357618604442e-11,
+   "npz_sha256": "480242d300b8fa87efa51c2209b9092d565e075c38952f681575c18c1f6536e0",
+   "peak_gb": 15.95
+  },
+  "ntrex_ukr": {
+   "seconds": 319.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada:norm"
+   ],
+   "eager_max_abs_dlp": 4.53958649906383e-05,
+   "eager_mean_kl": 2.023127223309581e-11,
+   "npz_sha256": "516dd70a380262131db661a1f56773107c2ca87685f79faa6d83c4a7bb01fad3",
+   "peak_gb": 15.95
+  }
+ },
+ "info": {
+  "model": "mistralai/Mistral-7B-v0.1",
+  "revision": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "mistral-7b",
+  "langs": "eng,pol,deu,ukr",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
