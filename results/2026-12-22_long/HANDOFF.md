@@ -33,11 +33,15 @@ $PY scripts/long_needle_check.py --dirs $D --cond q4_0 --mk-only gemma-3-4b --to
   llama-3.1-8b=$HOME/tenzo-refs/hf-e13/unsloth__Meta-Llama-3.1-8B/tokenizer.json \
   qwen2.5-7b=$(ls $HOME/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B/snapshots/*/tokenizer.json | head -1) \
   gemma-3-4b=$HOME/tenzo-refs/hf-e13/unsloth__gemma-3-4b-pt/tokenizer.json
+# обов'язково за поправкою від 24.12: те саме без Qwen2.5 (на підлозі). Опис, не вердикт.
+$PY scripts/long_needle_analyze.py $N/llama-3.1-8b.main.8192 $K/lane0/gemma-3-4b.main.8192 $K/lane1/gemma-3-4b.main.8192 --mk-only gemma-3-4b --out results/2026-12-22_long/needle_nofloor.json
 ```
-- Обидві смуги передаються обидві: скрипти самі склеюють мови однієї моделі (перевірено на Llama, розділеній надвоє).
+- Обидві смуги передаються разом: скрипти самі склеюють мови однієї моделі (перевірено на Llama, розділеній надвоє).
 - Для Gemma токенізатор pt (інструкт-версії локально немає); другий оцінювач має дати 0 розбіжностей, інакше взяти токенізатор `unsloth/gemma-3-4b-it`.
 - Перед вердиктом: у `run.json` обох смуг G-E1 тотожний, типи f16/f16 і q4_0/q4_0, обертання ввімкнене для q4_0, розбиття графа однакові.
 - Якщо Gemma на підлозі (зберігає < 25 %), діє поправка від 24.12: такі моделі показуються окремо.
+
+Після прогону: `scores.csv`, `run.json`, ключі й хеші сирих файлів Gemma покласти в `data/needle_gemma-3-4b/`, у `NEEDLE.md` дати L3 по кожній моделі та вердикти L3 і L4, комітити й запушити.
 
 ## Дані поза git
 `~/tenzo-refs/long-raw/`: `l4/` (масиви частини 1, усі п'ять моделей; звірено з `data/*/npz.sha256`), `l4needle/` (голка й рецепт на Llama), `modal/` («ліки» Qwen3), `l4all/` (повна копія другої машини, 239 файлів за хешами), `colab/` і `long/` (проміжні копії та збірки, у вердикти не йдуть). Машину tenzo-l4 видаляють 24.12 близько 16:30; мої процеси там зупинені, мої ваги прибрані.
