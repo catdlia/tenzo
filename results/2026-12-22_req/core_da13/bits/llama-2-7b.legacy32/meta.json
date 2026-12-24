@@ -141,6 +141,57 @@
    "eager_mean_kl": 2.3062265255797744e-11,
    "npz_sha256": "c650e0bb9a2b6b47b8d45f1e93722b7b86d91e5cc47344d1e5cb8f4f5383ac3d",
    "peak_gb": 17.01
+  },
+  "wmt24pp_eng": {
+   "seconds": 152.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.811551138266367e-05,
+   "eager_mean_kl": 8.982525083634406e-12,
+   "npz_sha256": "f12ba77e0027dcc759d386cf2c2e3696a4614e929cb04e9960900175d263fe6d",
+   "peak_gb": 14.42
+  },
+  "wmt24pp_pol": {
+   "seconds": 260.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.470382447889335e-05,
+   "eager_mean_kl": 2.8075871836143337e-11,
+   "npz_sha256": "101686a974aeeb17b9c631a16b5aaf1ad80c27d8efb7cb08f20a67b71d673bda",
+   "peak_gb": 14.75
+  },
+  "wmt24pp_deu": {
+   "seconds": 212.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 7.535052228835326e-05,
+   "eager_mean_kl": 8.846906403080639e-12,
+   "npz_sha256": "872995205bdaac6faa28d5d05d8c940b7f39063ae0243bb3d08570270c8d37b9",
+   "peak_gb": 14.75
   }
  },
  "info": {
@@ -166,8 +217,8 @@
  },
  "args": {
   "model": "llama-2-7b",
-  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
-  "stage": "ntrex",
+  "langs": "eng,pol,deu",
+  "stage": "wmt24pp",
   "levels": "8,11,16,23,32,64",
   "extra": "",
   "regime": "legacy32",
