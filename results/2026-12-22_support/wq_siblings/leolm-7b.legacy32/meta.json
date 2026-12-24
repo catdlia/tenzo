@@ -1,0 +1,114 @@
+{
+ "model": "leolm-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "LeoLM/leo-mistral-hessianai-7b",
+ "revision": "1912201933c0def04742efb5760ddc490474a503",
+ "ids_group": "mistral",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 537.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "1e455ef3c27c48fe4adccea753a7e0dc5d834d74ef66586ad83ed0bcb65d1ab9",
+   "peak_gb": 15.55
+  },
+  "ntrexwq_pol": {
+   "seconds": 636.6,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "b6b79089c59518e578349b5b794427cc3d1619baa05e2c404498b89f1cd1038c",
+   "peak_gb": 15.67
+  },
+  "ntrexwq_deu": {
+   "seconds": 586.7,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "838b02e0c70846e141ca05e08547450ad917d948bdf3c6102d676a184dd75aa6",
+   "peak_gb": 15.67
+  },
+  "ntrexwq_ukr": {
+   "seconds": 636.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "c18416ccc7950ae6fa2f3c13af8ec29fd764f059ebd4c1c2e7e96a86bd977531",
+   "peak_gb": 15.64
+  }
+ },
+ "info": {
+  "model": "LeoLM/leo-mistral-hessianai-7b",
+  "revision": "1912201933c0def04742efb5760ddc490474a503",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "leolm-7b",
+  "langs": "ukr",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
