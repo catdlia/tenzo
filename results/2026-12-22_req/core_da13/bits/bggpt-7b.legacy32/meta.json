@@ -1,0 +1,169 @@
+{
+ "model": "bggpt-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "INSAIT-Institute/BgGPT-7B-Instruct-v0.2",
+ "revision": "27d7711b0afb0aa2d5edb6a0b5780aff371b662a",
+ "ids_group": "mistral_bg",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 136.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.1961343961217636e-05,
+   "eager_mean_kl": 1.3488160188172318e-11,
+   "npz_sha256": "f37ff12b5c843ac7322103607b1bd9e1a76a1e8d7b486ef66426242b47ce20cb",
+   "peak_gb": 15.6
+  },
+  "ntrex_bul": {
+   "seconds": 177.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 5.6811330045647424e-05,
+   "eager_mean_kl": 1.1182414784723934e-11,
+   "npz_sha256": "448f9eb060a28adc9022dda1c1dca2c6e79a1ef9bb60390251974dff78a4329a",
+   "peak_gb": 15.64
+  },
+  "ntrex_pol": {
+   "seconds": 259.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 7.194126163057035e-05,
+   "eager_mean_kl": 2.8315240050943037e-11,
+   "npz_sha256": "6b7a1b52193b12836d79cbea3613bbb1fa4d7f2e699d00a6fbea6fe45516a51a",
+   "peak_gb": 16.09
+  },
+  "ntrex_deu": {
+   "seconds": 200.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.669305175112996e-05,
+   "eager_mean_kl": 1.4166795151617601e-11,
+   "npz_sha256": "0012d1403637823c561dd3453dd517023b2a1ded001c23847e3f335961fdb0a7",
+   "peak_gb": 16.09
+  },
+  "ntrex_ukr": {
+   "seconds": 237.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 9.81880555266379e-05,
+   "eager_mean_kl": 1.877796092332567e-11,
+   "npz_sha256": "73b707ed6d9534e6312813ce809ad7002d862f66821866cfb93fcdcca4a099f0",
+   "peak_gb": 16.09
+  },
+  "ntrex_tur": {
+   "seconds": 279.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.0001264917240515473,
+   "eager_mean_kl": 3.3564221755424464e-11,
+   "npz_sha256": "2eab84e2009d3d22d3ab7687e8a6d431fc02a9194e4bd9090db13c81c09772b1",
+   "peak_gb": 16.09
+  },
+  "wmt24pp_eng": {
+   "seconds": 147.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 9.466027947802047e-05,
+   "eager_mean_kl": 1.7749533228323345e-11,
+   "npz_sha256": "53e75875ca7fff81f4ac7d778e96498d93b72876bfb27269c39669bafd004661",
+   "peak_gb": 15.62
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/BgGPT-7B-Instruct-v0.2",
+  "revision": "27d7711b0afb0aa2d5edb6a0b5780aff371b662a",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "bggpt-7b",
+  "langs": "eng,bul,pol,deu",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
