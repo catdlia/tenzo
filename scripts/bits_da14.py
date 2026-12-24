@@ -52,9 +52,12 @@ def gates(S):
                 k = [S[c][m][g][L][0].sum() for L in T.GRID]
                 if not np.isfinite(k).all() or not all(np.diff(k) < 0):
                     return f"KL does not fall with L: {m} {g} {c}"
+            why = T.card_gate(m, S[c][m], c)
+            if why:
+                return why
     nll = lambda m: S["wmt24pp"][m]["deu"][16][2].sum()
     base = nll(BASE) if BASE in S["wmt24pp"] else T.cache_sums(BASE, "wmt24pp", "l4")["deu"][16][2].sum()      # NLL without compression does not depend on the card
-    return None if nll(SECOND) < base else "NLL of German is not lower than in the base on WMT24++"
+    return None if nll(SECOND) < base * (0.999 if T.CARD == "t4" else 1) else "NLL of German is not lower than in the base on WMT24++"
 
 
 def analyse(S, C, say=print):
@@ -65,7 +68,10 @@ def analyse(S, C, say=print):
         q2 = {"pol": A.ci(one), "deu": A.ci(two), "mean": A.ci((one + two) / 2)}
         m0, m1 = contrast(D, GERMAN, SECOND, "pol", "deu"), contrast(D, POLISH, GERMAN, "pol", "deu")
         v2 = sibling_verdict(q2, "pol", "deu")
-        r = out[c] = dict(direction=v2, size=size(A.ci(m0), float(m1[0])), two_german_models=A.ci(m0), polish_against_leolm=A.ci(m1), polish_against_occiglot=q2, share_of_the_effect=float(m0[0] / m1[0]))
+        three, four = D[GERMAN]["pol"] - D[POLISH]["pol"], D[POLISH]["deu"] - D[GERMAN]["deu"]
+        v1 = sibling_verdict({"pol": A.ci(three), "deu": A.ci(four), "mean": A.ci((three + four) / 2)}, "pol", "deu")      # without a third pair on this card there is nothing to compare the size with; m2 is read in any case
+        ok = v1 == "повторено"
+        r = out[c] = dict(direction=v2, third_pair=v1, size=size(A.ci(m0), float(m1[0])) if ok else "не розрізнено", two_german_models=A.ci(m0), polish_against_leolm=A.ci(m1), polish_against_occiglot=q2, share_of_the_effect=float(m0[0] / m1[0]) if ok else None)
         ln = {m: {x: T.half_log(S[c][m], x, C[c], "per_token") for x in ("pol", "deu")} for m in D}
         r["without_english"] = {k: {"pol": A.ci(ln[b]["pol"] - ln[a]["pol"]), "deu": A.ci(ln[a]["deu"] - ln[b]["deu"])} for k, (a, b) in {"Polish and LeoLM": (POLISH, GERMAN), "Polish and Occiglot": (POLISH, SECOND), "two German": (GERMAN, SECOND)}.items()}
         gain = lambda m: {x: D[BASE][x] - D[m][x] for x in LS}
@@ -76,7 +82,7 @@ def analyse(S, C, say=print):
         r["all_pairs_of_languages"] = {k: sorted((abs(float(contrast(D, a, b, x, y)[0])), f"{x}-{y}") for x, y in itertools.combinations(LS, 2))[::-1] for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN), "Polish and Occiglot": (POLISH, SECOND)}.items()}
         r["deltas"] = {m: {x: A.ci(v) for x, v in d.items()} for m, d in D.items()}
         r["profile_r"] = {k: float(np.corrcoef([D[a][x][0] for x in LS], [D[b][x][0] for x in LS])[0, 1]) for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN)}.items()}
-        say(f"{c}: direction (Bielik against Occiglot) {v2}; size: {r['size']} | two German models {T.show(r['two_german_models'])}, {r['share_of_the_effect']:.0%} of the third pair {T.show(r['polish_against_leolm'])} | Bielik against Occiglot: {v2}", {k: T.show(q) for k, q in q2.items()})
+        say(f"{c}: direction (Bielik against Occiglot) {v2}; size: {r['size']} | two German models {T.show(r['two_german_models'])}, {'no share' if r['share_of_the_effect'] is None else format(r['share_of_the_effect'], '.0%')} of the third pair ({r['third_pair']}) {T.show(r['polish_against_leolm'])} | Bielik against Occiglot: {v2}", {k: T.show(q) for k, q in q2.items()})
         say("    German, LeoLM - Occiglot", T.show(r["german_difference"]), "| cheaper than in the base", {m: T.show(q) for m, q in r["german_against_base"].items()}, "| r of the seven surcharges", {k: round(v, 2) for k, v in r["profile_r"].items()})
         say("    German beyond the other languages, against the base", {m: T.show(q) for m, q in r["german_gain_beyond_other_languages"].items()}, "| without the English anchor", {k: {x: T.show(q) for x, q in v.items()} for k, v in r["without_english"].items()})
         say("    largest contrasts of any two languages", {k: [(f"{a:.2f}", n) for a, n in v[:3]] for k, v in r["all_pairs_of_languages"].items()})

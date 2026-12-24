@@ -61,6 +61,18 @@ def half_log(S, x, C, unit):
     return 0.5 / math.log(2) * logkl(S[x], C, unit)[:, GRID.index(16)]
 
 
+def card_gate(name, s, corpus):
+    """T4 only: a model that L4 has measured must show the same tokens and, without compression, the same NLL. None when it does or when L4 has no such model."""
+    old = cache_sums(name, corpus, "l4") if CARD == "t4" else None
+    for g in old or ():
+        if g in s:
+            if not np.array_equal(s[g][16][1], old[g][16][1]):
+                return f"tokens differ from the L4 run: {name} {g} {corpus}"
+            if not abs(s[g][16][2].sum() / old[g][16][2].sum() - 1) <= 1e-3:
+                return f"NLL without compression differs from the L4 run by more than 0.1 %: {name} {g} {corpus}"
+    return None
+
+
 def gates(S, spec, corpus, kind):
     """Reason why a pair may not be opened, or None. Prints and returns no number of the study."""
     a, b, x, y, base, _ = spec
@@ -71,13 +83,18 @@ def gates(S, spec, corpus, kind):
             k = [S[m][g][L][0].sum() for L in GRID]
             if any(S[m][g][L].shape[1] != 32 for L in GRID) or not np.isfinite(k).all() or not all(np.diff(k) < 0):
                 return f"KL does not fall with L or is not finite: {m} {g}"
+    if kind == "cache":
+        for m in (a, b, base):
+            why = card_gate(m, S[m], corpus) if S.get(m) is not None else None
+            if why:
+                return why
     # only WMT24++: windows 0-22 of the Polish NTREX hold 626 no-break spaces, which raise the NLL of models taught on cleaned text (Bielik 1.15 there, 0.89 on WMT24++)
     if kind == "cache" and corpus == "wmt24pp":
         ref = S.get(base) or (cache_sums(base, corpus, "l4") if CARD == "t4" else None)               # the NLL without compression does not depend on the card (1e-5); no KL is taken from there
         if ref is None or not {x, y} <= ref.keys():
             return "the base is not measured, so the NLL gate is open"
         nll = lambda m, g: S[m][g][16][2].sum()                                              # whole windows, so another tokenizer does not matter
-        bad = [f"{m} {g}" for m, g in ((a, x), (b, y)) if not nll(m, g) < ref[g][16][2].sum()]
+        bad = [f"{m} {g}" for m, g in ((a, x), (b, y)) if not nll(m, g) < ref[g][16][2].sum() * (0.999 if CARD == "t4" else 1)]
         if bad:
             return f"NLL of the taught language is not lower than in the base: {bad}"
     return None
