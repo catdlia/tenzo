@@ -17,7 +17,8 @@ Method (PLAN.md sections 15 and 18):
   M2 = the same contrast with Occiglot replacing LeoLM (Bielik vs Occiglot).
   M0 = M2 - M1 = the difference between the two German adaptations.
   Intervals: percentile bootstrap over the 32 parallel windows (paired across
-  models), 10,000 draws, fixed seed 20261225.
+  models), 10,000 draws, seed 0 (as PLAN.md).  Target outside the grid extends
+  the extreme segment; extrapolation further than 1 bit beyond the grid is NaN.
 """
 import csv, io, json, math, subprocess, sys
 from pathlib import Path
@@ -31,7 +32,7 @@ LEVELS = {'u8': 3.0, 'u11': math.log2(11), 'u16': 4.0,
 LANGS = ['eng', 'ukr', 'deu', 'pol', 'ces', 'bul', 'tur', 'ell']
 CORPORA = ['ntrex', 'wmt24pp']
 B = 10000
-SEED = 20261225
+SEED = 0
 
 def git_show(commit, path):
     out = subprocess.check_output(['git', 'show', f'{commit}:{path}'], cwd=REPO)
@@ -78,25 +79,60 @@ def to_arrays(data):
                 arr[corpus][lang][s] = (ns, ks)
     return arr
 
+def _crossing(b0, k0, b1, k1, target):
+    """Linear interpolation of b at target on the segment (b0,k0)-(b1,k1)."""
+    t = (math.log(target) - math.log(k0)) / (math.log(k1) - math.log(k0))
+    return b0 + t * (b1 - b0)
+
 def aggregate_delta(arr_lang, target_kl, bits):
-    """delta from aggregate KL/token over all 32 windows."""
+    """delta from aggregate KL/token over all 32 windows.
+
+    PLAN (bits, section 4): points (log2 L, log KL), linear interpolation
+    in log KL vs bits; b_lang is the last (largest b) crossing of the target
+    from above to below; target outside the curve extends the extreme segment,
+    and extrapolation further than 1 bit beyond the grid edge is NaN.
+    """
     curve = []
-    for s, b in bits.items():
+    for s, b in sorted(bits.items(), key=lambda x: x[1]):
         ns, ks = arr_lang[s]
         n = ns.sum(); k = ks.sum() / n if n else float('nan')
         if k > 0:
             curve.append((b, k))
     curve.sort()
+    if len(curve) < 2:
+        return float('nan'), False
+    # largest-b crossing from above (k0 >= target) to below (k1 <= target)
+    found = None
     for (b0, k0), (b1, k1) in zip(curve, curve[1:]):
-        if (k0 - target_kl) * (k1 - target_kl) <= 0 and k0 != k1:
-            t = (math.log(target_kl) - math.log(k0)) / (math.log(k1) - math.log(k0))
-            return b0 + t * (b1 - b0) - 4.0
-    return float('nan')
+        if k0 >= target_kl >= k1 and k0 != k1:
+            found = _crossing(b0, k0, b1, k1, target_kl)
+    if found is not None:
+        return found - 4.0, False
+    # target outside the curve: extend the extreme segment
+    if target_kl > curve[0][1]:
+        b0, k0 = curve[0]; b1, k1 = curve[1]
+        b = _crossing(b0, k0, b1, k1, target_kl)
+        if abs(b - b0) > 1.0:
+            return float('nan'), True
+        return b - 4.0, True
+    if target_kl < curve[-1][1]:
+        b0, k0 = curve[-2]; b1, k1 = curve[-1]
+        b = _crossing(b0, k0, b1, k1, target_kl)
+        if abs(b - b1) > 1.0:
+            return float('nan'), True
+        return b - 4.0, True
+    # target equals an endpoint exactly
+    if target_kl == curve[0][1]:
+        return curve[0][0] - 4.0, False
+    if target_kl == curve[-1][1]:
+        return curve[-1][0] - 4.0, False
+    return float('nan'), False
 
 def boot_delta(arr_model_corpus_lang, inds, target):
-    bits = np.array([LEVELS[s] for s in LEVELS])
+    bits = np.array([LEVELS[s] for s in sorted(LEVELS, key=lambda s: LEVELS[s])])
+    order = sorted(LEVELS, key=lambda s: LEVELS[s])
     kcurve = np.zeros((inds.shape[0], len(bits)))
-    for j, s in enumerate(LEVELS):
+    for j, s in enumerate(order):
         ns, ks = arr_model_corpus_lang[s]
         ntot = ns[inds].sum(axis=1)
         ktot = ks[inds].sum(axis=1)
@@ -104,13 +140,31 @@ def boot_delta(arr_model_corpus_lang, inds, target):
     lk = np.log(kcurve)
     lt = np.log(target)
     out = np.full(inds.shape[0], np.nan)
-    for i in range(len(bits) - 1):
-        k0 = kcurve[:, i]; k1 = kcurve[:, i+1]
+    # largest-b crossing from above to below: iterate intervals from high b down
+    for i in range(len(bits) - 2, -1, -1):
+        k0 = kcurve[:, i]; k1 = kcurve[:, i + 1]
         mask = (np.isnan(out) & (k0 > 0) & (k1 > 0) &
-                ((k0 - target) * (k1 - target) <= 0) & (k0 != k1))
+                (k0 >= target) & (target >= k1) & (k0 != k1))
         if mask.any():
-            t = (lt[mask] - lk[mask, i]) / (lk[mask, i+1] - lk[mask, i])
-            out[mask] = bits[i] + t * (bits[i+1] - bits[i])
+            t = (lt[mask] - lk[mask, i]) / (lk[mask, i + 1] - lk[mask, i])
+            out[mask] = bits[i] + t * (bits[i + 1] - bits[i])
+    # extrapolate the extreme segment; beyond 1 bit stays NaN
+    kmin = kcurve[:, 0]; kfirst = kcurve[:, 1]
+    mask = np.isnan(out) & (kcurve[:, 0] > 0) & (kfirst > 0) & (target > kmin)
+    if mask.any():
+        t = (lt[mask] - lk[mask, 0]) / (lk[mask, 1] - lk[mask, 0])
+        b = bits[0] + t * (bits[1] - bits[0])
+        ok = np.abs(b - bits[0]) <= 1.0
+        idx = np.where(mask)[0][ok]
+        out[idx] = b[ok]
+    kmax = kcurve[:, -1]; kprev = kcurve[:, -2]
+    mask = np.isnan(out) & (kcurve[:, -1] > 0) & (kprev > 0) & (target < kmax)
+    if mask.any():
+        t = (lt[mask] - lk[mask, -2]) / (lk[mask, -1] - lk[mask, -2])
+        b = bits[-2] + t * (bits[-1] - bits[-2])
+        ok = np.abs(b - bits[-1]) <= 1.0
+        idx = np.where(mask)[0][ok]
+        out[idx] = b[ok]
     return out - 4.0
 
 def summarize(x):
@@ -144,7 +198,7 @@ def compute():
                 if lang == 'eng':
                     point[m][lang] = 0.0
                 else:
-                    point[m][lang] = aggregate_delta(arr[corpus][lang], target, LEVELS)
+                    point[m][lang], _ = aggregate_delta(arr[corpus][lang], target, LEVELS)
         # bootstrap deltas
         boot = {}
         for m, arr in models.items():
