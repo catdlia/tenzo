@@ -243,6 +243,40 @@
    "eager_mean_kl": 2.2658849327762996e-11,
    "npz_sha256": "e068f073fb747c49176f0c263924b7966caa8f4fb69667385fd06124f0349f8e",
    "peak_gb": 18.57
+  },
+  "wmt24pp_tur": {
+   "seconds": 313.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 5.632767703822594e-05,
+   "eager_mean_kl": 2.1994279845046368e-11,
+   "npz_sha256": "9e6a09c2348f8bc72c9a7fb847443c35f36891271430da72271f9244f1f73c96",
+   "peak_gb": 16.19
+  },
+  "wmt24pp_ell": {
+   "seconds": 677.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.589144237935997e-05,
+   "eager_mean_kl": 1.8181407780361915e-11,
+   "npz_sha256": "ed42767667e55180e9d3455d87ea214d2596e36794c8fb2fcce1d34165c923d3",
+   "peak_gb": 21.33
   }
  },
  "info": {
