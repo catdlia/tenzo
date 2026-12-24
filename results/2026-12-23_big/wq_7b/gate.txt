@@ -1,0 +1,9 @@
+bielik-7b eng: windows 32, same tokens True, NLL against ntrex 3.2e-07, falls True, 538 s ok
+bielik-7b pol: windows 32, same tokens True, NLL against ntrex 4.5e-07, falls True, 637 s ok
+bielik-7b deu: windows 32, same tokens True, NLL against ntrex 4.1e-07, falls True, 587 s ok
+bielik-7b ukr: windows 32, same tokens True, NLL against ntrex 8.8e-07, falls True, 635 s ok
+leolm-7b eng: windows 32, same tokens True, NLL against ntrex 3.4e-07, falls True, 538 s ok
+leolm-7b pol: windows 32, same tokens True, NLL against ntrex 5.9e-07, falls True, 637 s ok
+leolm-7b deu: windows 32, same tokens True, NLL against ntrex 3.3e-07, falls True, 587 s ok
+leolm-7b ukr: windows 32, same tokens True, NLL against ntrex 4.6e-07, falls True, 637 s ok
+GATE PASS 
