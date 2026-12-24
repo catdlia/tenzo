@@ -86,6 +86,11 @@ MODELS = {
     "mistral-7b": ("mistralai/Mistral-7B-v0.1", "27d67f1b5f57dc0953326b2601d68371d40ea8da", "mistral", "Mistral", 0),
     "bielik-7b": ("speakleash/Bielik-7B-v0.1", "ac6440afc74b8184953716e909563efd987607c8", "mistral", "Mistral", 0),
     "leolm-7b": ("LeoLM/leo-mistral-hessianai-7b", "1912201933c0def04742efb5760ddc490474a503", "mistral", "Mistral", 0),
+    # amendment D-A13. The weights of the mirror have the sha256 of meta-llama/Llama-2-7b-hf; LeoLM on Llama-2 has rope_scaling linear 2.0, applied by transformers from its config
+    "llama-2-7b": ("NousResearch/Llama-2-7b-hf", "8efe6c9b93655b934e27bd9981e3ec13e55aee9d", "llama2", "Llama-2", 0),
+    "qra-7b": ("OPI-PG/Qra-7b", "638ecc88465b01129541b97df38a6467c256d963", "llama2", "Llama-2", 0),
+    "leolm-llama2-7b": ("LeoLM/leo-hessianai-7b", "88c5ac07006ea8f1b5d10aa4f03f0d624dd27e56", "llama2", "Llama-2", 0),
+    "bggpt-7b": ("INSAIT-Institute/BgGPT-7B-Instruct-v0.2", "27d7711b0afb0aa2d5edb6a0b5780aff371b662a", "mistral_bg", "Mistral", 0),
     "meltemi-7b": ("ilsp/Meltemi-7B-v1.5", "5995431a43ac3a9ddbeed156167505032eaa52bc", "meltemi", "Mistral", 0),
     # architecture checks only (gate G7), never in a result
     "gemma-2-2b": ("unsloth/gemma-2-2b", "25319945f7fd83b8b903e12081777b7eef2ba993", "gemma2", "check", 0),

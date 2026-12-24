@@ -1573,6 +1573,52 @@
      "committed_before": false
     }
    }
+  },
+  "mistral_bg": {
+   "tokenizer_json_sha256": "6a38519f67c57e173ca3e9dce4c53fcb89339cb95d334c4fae4249e4191b9b4d",
+   "bos": 1,
+   "files": {
+    "ntrex_mistral_bg_eng.ids": {
+     "sha256": "9e395af487fe571be9b0b828e7d836847f96b56a444a205fa20d5667f90aa1d3",
+     "tokens": 7025,
+     "max_tokens": 262
+    },
+    "ntrex_mistral_bg_ukr.ids": {
+     "sha256": "0205a38ee7117add3301a05c6ae63218e19f41addc1c09f50e884731ca0c397c",
+     "tokens": 12943,
+     "max_tokens": 499
+    },
+    "ntrex_mistral_bg_deu.ids": {
+     "sha256": "348e99903747289c6dbd437ceef83ac25a0ce92ec128d4e565720a2f2fb2cdc9",
+     "tokens": 10791,
+     "max_tokens": 428
+    },
+    "ntrex_mistral_bg_pol.ids": {
+     "sha256": "6575989f615598ad8a08d7b89052168c6bbfd79b92dddeef63ce774fadcf5cd5",
+     "tokens": 14119,
+     "max_tokens": 602
+    },
+    "ntrex_mistral_bg_ces.ids": {
+     "sha256": "9548e67be59de68bfc48677dc0f4047855bfdc1f972d1f549cf51669dd14c4ca",
+     "tokens": 12658,
+     "max_tokens": 487
+    },
+    "ntrex_mistral_bg_bul.ids": {
+     "sha256": "4d8f20d6e292401e3717885e19b4fc51141ee982b3a24eaaef43ea1dc25e5294",
+     "tokens": 9431,
+     "max_tokens": 362
+    },
+    "ntrex_mistral_bg_tur.ids": {
+     "sha256": "ee78186275b69142b1d29b6180e273243f2618247112a3417d9e1861aaa5294c",
+     "tokens": 15117,
+     "max_tokens": 566
+    },
+    "ntrex_mistral_bg_ell.ids": {
+     "sha256": "c91c8980b9bedad54fbbddb829dd5188fd9fba9e241fa03c585b18e8fe16f9d0",
+     "tokens": 35080,
+     "max_tokens": 1347
+    }
+   }
   }
  },
  "checks": {
