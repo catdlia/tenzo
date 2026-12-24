@@ -35,7 +35,7 @@ The rule for r (lower limit above 0.5, Q4_K_M) is met with a thin margin: withou
 | Gemma-2-9B | Ukrainian / Bulgarian | 0.50 [0.44, 0.55] | 0.49 [0.43, 0.54] | 0.43 [0.39, 0.46] |
 | Mistral-7B | Polish / German | 1.01 [0.95, 1.07] | 0.92 [0.87, 0.97] | not measured yet |
 
-Most of the difference is the same language getting dearer in the sibling: own fall 35-39 % of it at 9B, 26-34 % at 7B. Languages neither sibling was taught differ too, by up to 0.57 at 7B.
+Most of the difference is the same language getting dearer in the sibling: own fall 35-39 % of it at 9B, 26-34 % at 7B. Languages neither sibling was taught differ too, by up to 0.57 at 7B; German there is not separated from Ukrainian.
 
 **Limitations stated in the paper.** Cache in a simulator; base mode, not dialogue. Order of languages under weights: models up to 4B, one corpus. Siblings under weights: Gemma bases, one producer, our grid, no engine format. Siblings differ in the whole adaptation recipe, not only in language. English is the only original text, the others are translations. Cost in KL; on a task (number search, Qwen3-4B, 4-bit cache) no difference between languages is seen: Slavic minus English -0.7 points [-6.9, 5.4]. Causes are not shown.
 

@@ -24,6 +24,12 @@
 | unsloth/Llama-3.2-3B | `d4446454` | 3.21 | base | кеш | llama3.2 | meta-llama/Llama-3.2-3B | так |
 | unsloth/Meta-Llama-3.1-8B | `e9a141a2` | 8.03 | base | кеш | llama3.1 | - | так |
 | utter-project/EuroLLM-1.7B | `539c08ef` | не вказано | base | кеш | apache-2.0 | - | ні, картку оновлено |
+| allenai/OLMo-2-1124-13B | `3fefddc1` | 13.72 | base | кеш, великі | apache-2.0 | - | так |
+| tiiuae/Falcon3-10B-Base | `34bb99a8` | 10.31 | base | кеш, великі | other | - | так |
+| mistralai/Mistral-Nemo-Base-2407 | `a4477a2f` | 12.25 | base | кеш, великі | apache-2.0 | - | так |
+| microsoft/phi-4 | `2db69c1c` | 14.66 | instruct** | кеш, великі | mit | - | так |
+| speakleash/Bielik-7B-v0.1 | `ac6440af` | 7.24 | base | довчена (D2, «брат», PL) | apache-2.0 | - | так |
+| LeoLM/leo-mistral-hessianai-7b | `19122019` | не вказано | base | довчена (D2, «брат», DE) | apache-2.0 | Mistral-7B-v0.1 (текст картки) | так |
 | CYFRAGOVPL/Llama-PLLuM-8B-base-2412 | `5f6d2690` | 8.03 | base | довчена (D2) | llama3.1 | - | так |
 | INSAIT-Institute/BgGPT-Gemma-2-2.6B-IT-v1.0 | `ce5ffcc8` | 2.61 | instruct | довчена (D2) | gemma | google/gemma-2-2b-it, google/gemma-2-2b | так |
 | INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0 | `ce97d725` | 9.24 | instruct | довчена (D2) | gemma | google/gemma-2-9b-it, google/gemma-2-9b | так |
@@ -35,6 +41,10 @@
 | Qwen/Qwen3-4B | `1cfa9a72` | 4.02 | instruct | лише план у рушії й завдання | apache-2.0 | Qwen/Qwen3-4B-Base | так |
 
 \* Разом із частиною для картинок, яка на тексті не працює; текстова частина менша, окремо не рахували.
+
+\*\* За назвою типу не видно; `microsoft/phi-4` це модель після донавчання на інструкціях (звіт 2412.08905). Перевірити, як її назвали в `big`.
+
+**24.12:** додано шість рядків (чотири моделі 10-14 млрд із пулу 24 і третя пара «братів»); ревізії з `meta.json`, решта з API Hugging Face. Ключі `references.bib` для всіх моделей є.
 
 **На що зважити в тексті**
 - **Llama і Gemma взято з дзеркал `unsloth/`,** а не зі сховищ Meta і Google. Так і писати. Що ваги однакові, тут не перевірено.
