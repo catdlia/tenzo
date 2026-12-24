@@ -1,0 +1,306 @@
+{
+ "gates": {
+  "bielik-7b": {
+   "max_nll_difference": 8.805717657267564e-07,
+   "kl_falls": true,
+   "complete": true
+  },
+  "leolm-7b": {
+   "max_nll_difference": 5.897228072537786e-07,
+   "kl_falls": true,
+   "complete": true
+  }
+ },
+ "surcharge": {
+  "difference Bielik minus LeoLM": {
+   "pol": [
+    -1.187,
+    -1.328,
+    -1.043
+   ],
+   "deu": [
+    0.499,
+    0.391,
+    0.609
+   ],
+   "ukr": [
+    0.58,
+    0.426,
+    0.729
+   ],
+   "ces": [
+    -0.211,
+    -0.341,
+    -0.082
+   ],
+   "tur": [
+    -0.38,
+    -0.507,
+    -0.246
+   ]
+  },
+  "effect": [
+   0.843,
+   0.788,
+   0.9
+  ],
+  "contrasts": {
+   "ukr-ces": [
+    0.395,
+    0.352,
+    0.435
+   ],
+   "ukr-tur": [
+    0.48,
+    0.443,
+    0.515
+   ],
+   "ces-tur": [
+    0.084,
+    0.06,
+    0.109
+   ]
+  },
+  "effect minus largest contrast": [
+   0.364,
+   0.305,
+   0.422
+  ],
+  "spread of untaught, SD": 0.512,
+  "net of shift, all": {
+   "shift": [
+    -0.004,
+    -0.135,
+    0.129
+   ],
+   "deu": [
+    0.503,
+    0.432,
+    0.576
+   ],
+   "pol": [
+    1.183,
+    1.104,
+    1.262
+   ]
+  },
+  "net of shift, without ukr": {
+   "shift": [
+    -0.295,
+    -0.421,
+    -0.166
+   ],
+   "deu": [
+    0.794,
+    0.722,
+    0.867
+   ],
+   "pol": [
+    0.892,
+    0.82,
+    0.963
+   ]
+  },
+  "net of shift, without ces": {
+   "shift": [
+    0.1,
+    -0.037,
+    0.238
+   ],
+   "deu": [
+    0.399,
+    0.324,
+    0.48
+   ],
+   "pol": [
+    1.287,
+    1.198,
+    1.374
+   ]
+  },
+  "net of shift, without tur": {
+   "shift": [
+    0.184,
+    0.049,
+    0.319
+   ],
+   "deu": [
+    0.315,
+    0.243,
+    0.393
+   ],
+   "pol": [
+    1.371,
+    1.285,
+    1.457
+   ]
+  },
+  "net of shift, only ukr": {
+   "shift": [
+    0.58,
+    0.426,
+    0.729
+   ],
+   "deu": [
+    -0.08,
+    -0.169,
+    0.02
+   ],
+   "pol": [
+    1.766,
+    1.654,
+    1.877
+   ]
+  },
+  "German net if languages, not windows, are the sample: t interval, 2 df": [
+   -0.77,
+   1.77
+  ]
+ },
+ "without English": {
+  "difference Bielik minus LeoLM": {
+   "pol": [
+    -0.991,
+    -1.07,
+    -0.915
+   ],
+   "deu": [
+    1.001,
+    0.904,
+    1.097
+   ],
+   "ukr": [
+    1.092,
+    1.028,
+    1.154
+   ],
+   "ces": [
+    0.183,
+    0.126,
+    0.242
+   ],
+   "tur": [
+    0.006,
+    -0.031,
+    0.041
+   ]
+  },
+  "effect": [
+   0.996,
+   0.926,
+   1.067
+  ],
+  "contrasts": {
+   "ukr-ces": [
+    0.455,
+    0.412,
+    0.493
+   ],
+   "ukr-tur": [
+    0.543,
+    0.51,
+    0.574
+   ],
+   "ces-tur": [
+    0.089,
+    0.057,
+    0.121
+   ]
+  },
+  "effect minus largest contrast": [
+   0.453,
+   0.382,
+   0.524
+  ],
+  "spread of untaught, SD": 0.583,
+  "net of shift, all": {
+   "shift": [
+    0.427,
+    0.391,
+    0.461
+   ],
+   "deu": [
+    0.574,
+    0.479,
+    0.666
+   ],
+   "pol": [
+    1.418,
+    1.334,
+    1.506
+   ]
+  },
+  "net of shift, without ukr": {
+   "shift": [
+    0.094,
+    0.058,
+    0.13
+   ],
+   "deu": [
+    0.907,
+    0.809,
+    1.0
+   ],
+   "pol": [
+    1.086,
+    1.006,
+    1.168
+   ]
+  },
+  "net of shift, without ces": {
+   "shift": [
+    0.549,
+    0.509,
+    0.588
+   ],
+   "deu": [
+    0.452,
+    0.357,
+    0.547
+   ],
+   "pol": [
+    1.54,
+    1.452,
+    1.631
+   ]
+  },
+  "net of shift, without tur": {
+   "shift": [
+    0.638,
+    0.592,
+    0.682
+   ],
+   "deu": [
+    0.364,
+    0.264,
+    0.457
+   ],
+   "pol": [
+    1.629,
+    1.537,
+    1.724
+   ]
+  },
+  "net of shift, only ukr": {
+   "shift": [
+    1.092,
+    1.028,
+    1.154
+   ],
+   "deu": [
+    -0.091,
+    -0.194,
+    0.012
+   ],
+   "pol": [
+    2.084,
+    1.976,
+    2.194
+   ]
+  },
+  "German net if languages, not windows, are the sample: t interval, 2 df": [
+   -0.87,
+   2.02
+  ]
+ }
+}
