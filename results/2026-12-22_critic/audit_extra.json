@@ -1,0 +1,102 @@
+{
+ "reference deu": {
+  "rest of the others": [
+   0.073,
+   -0.011,
+   0.175
+  ],
+  "measured slope": [
+   0.085,
+   0.001,
+   0.188
+  ],
+  "predicted by subtraction from the English table": [
+   0.085,
+   -0.001,
+   0.189
+  ],
+  "English": [
+   -0.099,
+   -0.165,
+   -0.031
+  ]
+ },
+ "reference ces": {
+  "rest of the others": [
+   -0.096,
+   -0.147,
+   -0.044
+  ],
+  "measured slope": [
+   -0.089,
+   -0.141,
+   -0.035
+  ],
+  "predicted by subtraction from the English table": [
+   -0.098,
+   -0.166,
+   -0.031
+  ],
+  "English": [
+   -0.225,
+   -0.323,
+   -0.126
+  ]
+ },
+ "reference ell": {
+  "rest of the others": [
+   0.198,
+   0.113,
+   0.291
+  ],
+  "measured slope": [
+   0.176,
+   0.089,
+   0.271
+  ],
+  "predicted by subtraction from the English table": [
+   0.178,
+   0.085,
+   0.279
+  ],
+  "English": [
+   0.048,
+   -0.09,
+   0.182
+  ]
+ },
+ "24 models with 27B": {
+  "models": 24,
+  "families": 13,
+  "total": [
+   0.646,
+   0.515,
+   0.771
+  ],
+  "rest": [
+   0.175,
+   0.093,
+   0.253
+  ]
+ },
+ "without instruct models": {
+  "models": 15,
+  "families": 11,
+  "total": [
+   0.611,
+   0.472,
+   0.74
+  ],
+  "rest": [
+   0.125,
+   0.03,
+   0.224
+  ]
+ },
+ "weights 9B, share of own fall, ln KL": 0.402,
+ "D4": [
+  -0.71,
+  -6.96,
+  5.33
+ ]
+}
