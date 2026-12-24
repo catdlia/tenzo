@@ -1,6 +1,12 @@
-# STATE: черга Colab, стан на 24.12 03:30 EET
+# STATE: черга Colab, стан на 24.12 14:30 EET
 
-Гілка `claude/2026-12-19-colab`. Агент cloud. **Черга порожня, сесій Colab немає, сторожі зняті.**
+Гілка `claude/2026-12-19-colab`. Агент cloud.
+
+## Зараз (24.12, денна черга)
+
+- **D-A11** (core, `cloud_7_da11`): сесія n4, T4 з 13:11, код 0cc6404e. TinyLlama пройшла гейти (ab12634f), далі gemma-2, salamandra, granite, falcon3, phi-4-mini. Сирі файли `~/tenzo-refs/bits-raw/_colab_da11/bits`, у git `results/2026-12-22_req/core_da11` (`publish_da11.sh`). Сторожі 10 год (13.2 units, межа core 15).
+- **D-A13** (core, `cloud_8_da13`): L4 після D-A11, сесія n5 візьметься сама (`colab-after-n4`), план `queues/plan_da13.txt`, код 74e6e4d3, межа 20 units (сторожі 26000 с, нова частина не після 18-го unit). Сирі файли `~/tenzo-refs/bits-raw/_colab_da13/{bits,wq}`, `publish_da13.sh`.
+- Заглядати не частіше разу на 30 хв; без субагентів; після кожної моделі коміт і push. Наприкінці `coordinator_cloud_4.txt`, `core_cloud_20..23`, `colab sessions` порожній, `touch .agents/run/done/cloud`.
 
 ## Units
 
