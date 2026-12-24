@@ -175,6 +175,50 @@ def _w16_from_wq(model_name: str, subdir: str = "weights/siblings_sim"):
     return out
 
 
+def _norm_lv_map(t_map: dict) -> dict:
+    out = {}
+    for (lang, lv), arr in t_map.items():
+        if isinstance(lv, str) and lv.startswith("u") and lv[1:].isdigit():
+            out[lang, int(lv[1:])] = arr
+        elif isinstance(lv, int):
+            out[lang, lv] = arr
+    return out
+
+
+def _who_pays_row(base_t: dict, a_t: dict, b_t: dict, la: str, lb: str, ix) -> dict:
+    bt, at, zt = _norm_lv_map(base_t), _norm_lv_map(a_t), _norm_lv_map(b_t)
+
+    def _raw(t):
+        return {
+            l: np.log(t[l, 16][ix, 1].sum(1) / t[l, 16][ix, 0].sum(1)) / np.log(4.0)
+            for l in ("eng", *LANGS)
+            if (l, 16) in t and np.isfinite(t[l, 16]).all()
+        }
+
+    def _anchored(t):
+        f = lambda l, lv: np.log(t[l, lv][ix, 1].sum(1) / t[l, lv][ix, 0].sum(1))
+        return {
+            l: core.crossing(np.log2(LVS), np.stack([f(l, lv) for lv in LVS], 1), f("eng", 16))[0] - 4.0
+            for l in LANGS
+            if all((l, lv) in t and np.isfinite(t[l, lv]).all() for lv in LVS)
+        }
+
+    out = {}
+    for measure, fn in (("raw", _raw), ("anchored", _anchored)):
+        x, y, z = fn(bt), fn(at), fn(zt)
+        own = -((y[la] - x[la]) + (z[lb] - x[lb])) / 2.0
+        oth = ((z[la] - x[la]) + (y[lb] - x[lb])) / 2.0
+        eff = own + oth
+        share = own / eff
+        out[measure] = dict(
+            own_fall=_ci_w(own),
+            sibling_rise=_ci_w(oth),
+            effect=_ci_w(eff),
+            own_share=_ci_w(share),
+        )
+    return out
+
+
 def run(models, p2_noise) -> dict:
     res = {}
     rng = np.random.default_rng(0)
@@ -385,5 +429,80 @@ def run(models, p2_noise) -> dict:
 
         d_ukr = x_map["leolm-7b", "ukr"] - x_map["bielik-7b", "ukr"]
         de_beyond_uk = d_ukr - (x_map["leolm-7b", "deu"] - x_map["bielik-7b", "deu"])
-        res["E17"] = dict(ukr_leolm_minus_bielik=_ci_w(d_ukr), de_beyond_uk=_ci_w(de_beyond_uk))
+        e17 = dict(ukr_leolm_minus_bielik=_ci_w(d_ukr), de_beyond_uk=_ci_w(de_beyond_uk))
+        unt7 = ("ukr", "ces", "tur")
+        if all(("bielik-7b", l) in x_map and ("leolm-7b", l) in x_map for l in unt7):
+            d_b = {l: x_map["bielik-7b", l] - x_map["leolm-7b", l] for l in ("pol", "deu", *unt7)}
+            eff = ((-d_b["pol"]) + d_b["deu"]) / 2.0
+            max_c = np.max(
+                [np.abs(d_b[x] - d_b[y]) / 2.0 for i, x in enumerate(unt7) for y in unt7[i + 1 :]],
+                axis=0,
+            )
+            sd_u = np.std(np.stack([d_b[u] for u in unt7], axis=0), axis=0, ddof=1)
+            subsets = {
+                "all": unt7,
+                "without_ukr": ("ces", "tur"),
+                "without_ces": ("ukr", "tur"),
+                "without_tur": ("ukr", "ces"),
+                "only_ukr": ("ukr",),
+                "only_ces": ("ces",),
+                "only_tur": ("tur",),
+            }
+            de_net = {name: _ci_w(d_b["deu"] - sum(d_b[u] for u in s) / len(s)) for name, s in subsets.items()}
+            pl_net = {name: _ci_w(-d_b["pol"] + sum(d_b[u] for u in s) / len(s)) for name, s in subsets.items()}
+            verdict_fn = lambda c: "consistent" if c["lo"] > 0 else ("contradicts" if c["hi"] < 0 else "undetermined")
+            e17.update(
+                dearer_in_bielik={l: _ci_w(d_b[l]) for l in ("pol", "deu", *unt7)},
+                effect=_ci_w(eff),
+                largest_untaught_contrast=_ci_w(max_c),
+                effect_minus_largest=_ci_w(eff - max_c),
+                untaught_sd=_ci_w(sd_u),
+                de_net=de_net,
+                pl_net=pl_net,
+                verdict_de=verdict_fn(de_net["all"]),
+                verdict_pl=verdict_fn(pl_net["all"]),
+            )
+        res["E17"] = e17
+
+    # E18: Who Pays decomposition in BOTH measures (raw half-log2 KL vs English-anchored surcharge)
+    e18 = {}
+    for corpus in ("ntrex", "wmt24pp"):
+        e18[f"cache_9b_{corpus}"] = _who_pays_row(
+            _load_win_map(raw["gemma-2-9b-it"], corpus),
+            _load_win_map(raw["mamaylm-9b"], corpus),
+            _load_win_map(raw["bggpt-9b"], corpus),
+            "ukr",
+            "bul",
+            ix,
+        )
+        e18[f"cache_7b_{corpus}"] = _who_pays_row(
+            _load_win_map(raw["mistral-7b"], corpus),
+            _load_win_map(raw["bielik-7b"], corpus),
+            _load_win_map(raw["leolm-7b"], corpus),
+            "pol",
+            "deu",
+            ix,
+        )
+    w9_base = _read_wq_siblings("gemma-2-9b-it")
+    w9_a = _read_wq_siblings("mamaylm-9b")
+    w9_b = _read_wq_siblings("bggpt-9b")
+    if w9_base and w9_a and w9_b:
+        e18["weights_9b_ntrex"] = _who_pays_row(w9_base, w9_a, w9_b, "ukr", "bul", ix)
+    w7_base = _read_wq_siblings("mistral-7b")
+    if w7_base and t7_a and t7_b:
+        e18["weights_7b_ntrex"] = _who_pays_row(w7_base, t7_a, t7_b, "pol", "deu", ix)
+    res["E18"] = e18
+
+    # E19: Untaught Ukrainian vs Mistral-7B base in half log2 KL at 16 levels
+    e19 = {}
+    c7_base_nt = _norm_lv_map(_load_win_map(raw["mistral-7b"], "ntrex"))
+    c7_a_nt = _norm_lv_map(_load_win_map(raw["bielik-7b"], "ntrex"))
+    c7_b_nt = _norm_lv_map(_load_win_map(raw["leolm-7b"], "ntrex"))
+    _r16 = lambda t, l: float(np.log(t[l, 16][:, 1].sum() / t[l, 16][:, 0].sum()) / np.log(4.0))
+    e19["cache_ntrex_bielik_ukr"] = _r16(c7_a_nt, "ukr") - _r16(c7_base_nt, "ukr")
+    e19["cache_ntrex_leolm_ukr"] = _r16(c7_b_nt, "ukr") - _r16(c7_base_nt, "ukr")
+    if w7_base and t7_a and t7_b and ("ukr", 16) in w7_base and ("ukr", 16) in t7_a and ("ukr", 16) in t7_b:
+        e19["weights_bielik_ukr"] = _r16(t7_a, "ukr") - _r16(w7_base, "ukr")
+        e19["weights_leolm_ukr"] = _r16(t7_b, "ukr") - _r16(w7_base, "ukr")
+    res["E19"] = e19
     return res
