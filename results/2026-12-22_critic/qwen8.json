@@ -1,0 +1,193 @@
+{
+ "qwen3-1.7b": {
+  "same text, mean of seven": [
+   0.656,
+   0.533,
+   0.783
+  ],
+  "same text by language": {
+   "deu": [
+    0.348,
+    0.239,
+    0.455
+   ],
+   "ces": [
+    0.573,
+    0.455,
+    0.701
+   ],
+   "pol": [
+    0.641,
+    0.507,
+    0.772
+   ],
+   "bul": [
+    0.766,
+    0.603,
+    0.935
+   ],
+   "ukr": [
+    0.668,
+    0.523,
+    0.798
+   ],
+   "tur": [
+    0.529,
+    0.414,
+    0.69
+   ],
+   "ell": [
+    1.067,
+    0.959,
+    1.182
+   ]
+  },
+  "per token, mean": [
+   0.22,
+   0.106,
+   0.33
+  ],
+  "most influential window": 25,
+  "same text without it": 0.713,
+  "per token without it": 0.27,
+  "English KL per token at 16: whole, median window, largest windows": [
+   0.11611,
+   0.08958,
+   {
+    "25": 0.4243,
+    "15": 0.2634,
+    "11": 0.208
+   }
+  ]
+ },
+ "qwen3-8b": {
+  "same text, mean of seven": [
+   -0.039,
+   -0.176,
+   0.157
+  ],
+  "same text by language": {
+   "deu": [
+    -0.148,
+    -0.258,
+    -0.029
+   ],
+   "ces": [
+    0.024,
+    -0.102,
+    0.182
+   ],
+   "pol": [
+    -0.013,
+    -0.136,
+    0.209
+   ],
+   "bul": [
+    -0.043,
+    -0.166,
+    0.16
+   ],
+   "ukr": [
+    -0.012,
+    -0.18,
+    0.225
+   ],
+   "tur": [
+    0.067,
+    -0.099,
+    0.295
+   ],
+   "ell": [
+    -0.148,
+    -0.351,
+    0.109
+   ]
+  },
+  "per token, mean": [
+   -0.358,
+   -0.482,
+   -0.21
+  ],
+  "most influential window": 16,
+  "same text without it": 0.028,
+  "per token without it": -0.306,
+  "English KL per token at 16: whole, median window, largest windows": [
+   0.06051,
+   0.02854,
+   {
+    "16": 0.2688,
+    "21": 0.2662,
+    "9": 0.1231
+   }
+  ]
+ },
+ "qwen3-14b": {
+  "same text, mean of seven": [
+   0.325,
+   0.238,
+   0.409
+  ],
+  "same text by language": {
+   "deu": [
+    0.113,
+    0.031,
+    0.185
+   ],
+   "ces": [
+    0.333,
+    0.251,
+    0.415
+   ],
+   "pol": [
+    0.341,
+    0.246,
+    0.444
+   ],
+   "bul": [
+    0.363,
+    0.262,
+    0.474
+   ],
+   "ukr": [
+    0.353,
+    0.255,
+    0.455
+   ],
+   "tur": [
+    0.33,
+    0.222,
+    0.434
+   ],
+   "ell": [
+    0.44,
+    0.339,
+    0.549
+   ]
+  },
+  "per token, mean": [
+   -0.205,
+   -0.282,
+   -0.128
+  ],
+  "most influential window": 15,
+  "same text without it": 0.351,
+  "per token without it": -0.18,
+  "English KL per token at 16: whole, median window, largest windows": [
+   0.01197,
+   0.01104,
+   {
+    "15": 0.0272,
+    "18": 0.0229,
+    "2": 0.021
+   }
+  ]
+ },
+ "D6 slope on NLL alone, by model": {
+  "gemma-2-9b-it": -0.151,
+  "falcon3-3b": -0.256,
+  "gemma-2-2b-it": 0.31,
+  "mistral-7b": 0.308,
+  "phi-4-mini": 0.823,
+  "tinyllama-1.1b": 0.333
+ }
+}

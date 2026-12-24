@@ -1,0 +1,139 @@
+{
+ "Qwen3, mean of seven languages: per token, same text": {
+  "qwen3-1.7b": [
+   0.22,
+   0.656
+  ],
+  "qwen3-8b": [
+   -0.358,
+   -0.039
+  ],
+  "qwen3-14b": [
+   -0.205,
+   0.325
+  ]
+ },
+ "B1": {
+  "models": 13,
+  "point": 0.116,
+  "ci": [
+   -0.042,
+   0.289
+  ],
+  "positive": "8 of 13",
+  "verdict": "невизначено"
+ },
+ "B1 before Qwen3-8B": {
+  "models": 12,
+  "point": 0.135,
+  "ci": [
+   -0.011,
+   0.297
+  ],
+  "positive": "8 of 12",
+  "verdict": "невизначено"
+ },
+ "B1 without MamayLM and BgGPT": {
+  "models": 11,
+  "point": 0.11,
+  "ci": [
+   -0.047,
+   0.282
+  ],
+  "positive": "7 of 11",
+  "verdict": "невизначено"
+ },
+ "B1 by model": {
+  "qwen3-1.7b": 0.183,
+  "qwen3-8b": -0.419,
+  "qwen3-14b": -0.241,
+  "llama-3.2-3b": 0.279,
+  "llama-3.1-8b": 0.003,
+  "gemma-3-4b-pt": -0.051,
+  "gemma-3-12b-pt": -0.193,
+  "gemma-2-9b-it": 0.188,
+  "mamaylm-9b": -0.022,
+  "bggpt-9b": 0.52,
+  "eurollm-1.7b": 0.056,
+  "smollm3-3b": 0.515,
+  "olmo-2-1b": 0.155
+ },
+ "Qwen3-8B ukr": [
+  -0.419,
+  -0.581,
+  -0.224
+ ],
+ "core D6 models": [
+  "gemma-2-9b-it",
+  "falcon3-3b",
+  "gemma-2-2b-it",
+  "mistral-7b",
+  "phi-4-mini",
+  "tinyllama-1.1b"
+ ],
+ "D6 WMT24++": {
+  "models": [
+   "gemma-2-9b-it",
+   "falcon3-3b",
+   "gemma-2-2b-it",
+   "mistral-7b",
+   "phi-4-mini",
+   "tinyllama-1.1b"
+  ],
+  "slope": [
+   0.592,
+   0.209,
+   1.013
+  ],
+  "without_each_family": [
+   0.627,
+   0.592,
+   0.556,
+   0.429,
+   0.789
+  ],
+  "with_language_constants": [
+   0.774,
+   -0.284,
+   1.748
+  ]
+ },
+ "D6 by model": {
+  "gemma-2-9b-it": 0.22,
+  "falcon3-3b": 0.63,
+  "gemma-2-2b-it": 0.72,
+  "mistral-7b": 0.76,
+  "phi-4-mini": 1.24,
+  "tinyllama-1.1b": 0.01
+ },
+ "core": {
+  "nll": {
+   "point": 0.5916903649150929,
+   "lo": 0.20826287481973435,
+   "hi": 0.9830877190829777
+  },
+  "with_language": {
+   "nll": {
+    "point": 0.7736523930379137,
+    "lo": -0.3286253652508542,
+    "hi": 1.777191277489473
+   },
+   "tokens": {
+    "point": -0.3155806476444871,
+    "lo": -0.7785083641440245,
+    "hi": 0.24969254754707482
+   },
+   "models": 6,
+   "families": 5,
+   "undefined_draws": 0.001
+  },
+  "by_model": {
+   "gemma-2-9b-it": -0.1510583226078542,
+   "falcon3-3b": -0.25609759956344774,
+   "gemma-2-2b-it": 0.3098174003734903,
+   "mistral-7b": 0.30767418992586953,
+   "phi-4-mini": 0.8227908812840891,
+   "tinyllama-1.1b": 0.33348304903329334
+  }
+ }
+}
