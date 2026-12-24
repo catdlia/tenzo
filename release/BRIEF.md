@@ -1,7 +1,7 @@
-# Release & D-A12 Brief (2026-12-24)
+# Release, D-A12 & D-A15 Brief (2026-12-24)
 
-- `8dddc1b4`: `check_anonymity.py --selftest` зроблено незалежним від hostname машини (`extra_hostnames` / `--extra-hostname`), `19/19`.
-- `69e17fb8`: D-A12 готовий до 26.12 з усіма 9 умовами `core` (`PLAN_DA12.md`, `da12_hf_ref.json`, `gguf_kl.py`, `bits_da12.py`, `kaggle_da12.py`, 7 джобів); `bits_da12 selftest` `6/6`, `DRY_RUN_OK=7/7`, лист `core_agy_6.txt` надіслано.
-- `e08ffe6b`: рисунок «Хто платить» (`plot_fig_who_pays.py`, `results/2026-12-24_agy/fig_who_pays/fig_who_pays_{ntrex,wmt24pp}.{pdf,png,csv}`), ACL 1 колонка, Ч/Б, обидві бази IT і PT на 4B; лист `paper_agy_1.txt` надіслано.
-- Пакунок оновлено під `paper 7ee3c635` (додано `A11`, `G12` і генерацію обох рисунків «Хто платить» у `reproduce.py`); невідкриті набори (`7B` ваги `big`, `D-A11`, `D-A13`) ще не додано.
-- Порядок із 26.12 (спершу перевірити оновлення GPU-квоти): проби D-A12/D-A9 → D-A12 → D-A9 → D-A10 → голка Gemma-3-4B.
+- `008d79cf`: правки рисунка «Хто платить» (`paper_agy_2.txt`): прибрано заголовок, висота NTREX `210.5 pt` (`WMT24++` `164.5 pt`), підписи 4B IT праворуч від `0`, CSV без змін.
+- `aaf6b01f`: пакунок оновлено під `bits 1b9b7b03` / `big 789c3ec` / `paper 1292bc39` (`E16` і `E17` додано, `HEX_MIX_RE` у `check_anonymity.py` виправлено); офлайн-перевірка у чистому venv: **`217 OK, 0 DIFF, 1 UNBUNDLED`** (`H1`), `22.65 MiB` / `17.84 MiB`, pre/post `VIOLATIONS: 0`, `SELFTEST PASS: 19/19`.
+- `PLAN_DA15.md` + `da15_power_sim.py` (Belebele, лише план): на 4 бітах (`u16`) потужність `< 0.02`, на 9B ненадійна навіть на 2 бітах (`u4`: `0.457` консервативно) → **не варто запускати**. Єдиний стійкий варіант (`≥ 0.80`) — 7B на `u5–u4` (2.0–2.3 біта, ~1.0–1.5 GPU-год), рішення за `core`/`critic`.
+- D-A12 готовий до 26.12 (`69e17fb8`, `d496edf5`, усі 9 умов + аварійний `meta.json`). До 26.12 чекаємо оновлення GPU-квоти.
+- D-A11, D-A13, D-A14 додаються в пакунок лише після відкриття вердиктів `core`.
