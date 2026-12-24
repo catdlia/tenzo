@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-bits-da12-bggpt9b",
+ "timeout_s": 21600,
+ "gpu": true,
+ "template": "notebooks/kaggle_da12.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "min_free_gb": 45,
+  "steps": [
+   "build --cuda",
+   "run --model bggpt-9b --cuda --cublas-compute f32 --gpus 0,1 --formats Q4_K_M --langs eng,ukr,bul,pol,deu,tur"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-bits-da12-smoke",
+ "timeout_s": 7200,
+ "gpu": true,
+ "template": "notebooks/kaggle_da12.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "min_free_gb": 45,
+  "steps": [
+   "build --cuda",
+   "vocab --da12",
+   "run --model mamaylm-4b --cuda --cublas-compute f32 --gpus 0 --formats Q4_K_M --smoke-text",
+   "run --model mamaylm-9b --cuda --cublas-compute f32 --gpus 0,1 --formats Q4_K_M --smoke-text"
+  ]
+ }
+}

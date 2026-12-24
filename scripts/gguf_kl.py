@@ -27,6 +27,12 @@ FORMATS = ("Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M", "Q3_K_M", "Q2_K")
 LANGS = ("eng", "ukr", "deu", "pol", "ces", "bul", "tur", "ell")
 SIX = ("tinyllama-1.1b", "salamandra-2b", "gemma-2-2b-it", "granite-3.3-2b", "falcon3-3b", "phi-4-mini")
 SECOND = ("eurollm-1.7b", "olmo-2-1b", "qwen3-1.7b", "smollm3-3b", "llama-3.2-3b", "gemma-3-4b-pt")      # amendment D-A9 (section 14): six other families
+SIBLINGS_DA12 = ("mamaylm-4b", "bggpt-4b", "mamaylm-9b", "bggpt-9b", "bielik-7b", "leolm-7b")         # amendment D-A12: three sibling pairs in Q4_K_M
+DA12_HF_REF = ROOT / "results/2026-12-24_agy/da12_hf_ref.json"
+SMOKE_TEXTS = (
+    "In a quiet coastal town at the edge of the northern fjord, three engineers spent the autumn calibrating weather balloons, repairing brass barometers, and recording wind gusts every fifteen minutes in a leather notebook.",
+    "During the winter festival, local bakers prepared cardamom buns, astronomers set up portable telescopes along the frozen harbor, and schoolchildren mapped the constellations visible above the lighthouse tower.",
+)
 TOKENIZER = ["*.json", "*.model", "*.txt", "*.jinja"]
 T0 = time.time()
 
@@ -74,7 +80,13 @@ def fetch(name, dst, patterns, skip=None):
 
 def vocab(a):
     bad = []
-    for m in [x for x in SECOND if x != "eurollm-1.7b"] if a.second else SIX:            # EuroLLM is gated: its files come from a dataset (--model-dir)
+    if a.da12:
+        models = list(SIBLINGS_DA12)
+    elif a.second:
+        models = [x for x in SECOND if x != "eurollm-1.7b"]                # EuroLLM is gated: its files come from a dataset (--model-dir)
+    else:
+        models = list(SIX)
+    for m in models:
         d = a.work / f"vocab_{m}"
         fetch(m, d, TOKENIZER, ["*.index.json"])                        # an index without its weights stops the converter
         r = subprocess.run([sys.executable, str(a.work / "llama.cpp/convert_hf_to_gguf.py"), str(d), "--vocab-only", "--outfile", str(d / "v.gguf")], capture_output=True, text=True)
@@ -82,6 +94,8 @@ def vocab(a):
         bad += [m] * (r.returncode != 0)
         shutil.rmtree(d)
     say("cannot convert:", bad or "none")
+    if bad:
+        raise SystemExit(1)
 
 
 def audit(path, ll):
@@ -119,32 +133,117 @@ def dump_kl(d, ids, name, nv, skip):
     return tot
 
 
+def compute_gates(S, langs, formats, meta_formats, ref_n=None, ref=None, numpy_rel=None, cuda=True, smoke_text=False):
+    """Evaluate acceptance gates for either full D-A7/D-A9 grids or single-format D-A12 (Q4_K_M) runs."""
+    per = lambda x, k: sum(v["kl_sum"] for v in S[x][k].values()) / sum(v["n"] for v in S[x][k].values())
+    G = dict(
+        self_kl_per_token=max(abs(v["kl_sum"]) / v["n"] for x in langs for v in S[x]["self"].values()),
+        finite=all(np.isfinite([v["kl_sum"], v["nfp"], v["nq"]]).all() for x in langs for k in S[x].values() for v in k.values()),
+    )
+    if numpy_rel is not None:
+        G["numpy_kl_window0_relative"] = float(numpy_rel)
+    if not smoke_text:
+        ref_scheme = "Q8_0" if "Q8_0" in formats else formats[0]
+        G["same_tokens"] = all(v["n"] == ref_n[x, i] for x in langs for q in formats for i, v in S[x][q].items())
+        G["nll_against_hf"] = {x: sum(v["nfp"] for v in S[x][ref_scheme].values()) / sum(ref[x, i] for i in S[x][ref_scheme]) - 1 for x in langs}
+        G["nll_ref_scheme"] = ref_scheme
+    else:
+        G["smoke_text"] = True
+    checks = [
+        G["finite"],
+        G["self_kl_per_token"] <= (1e-6 if cuda else 0),
+        abs(G.get("numpy_kl_window0_relative", np.nan)) <= 1e-6,
+    ]
+    if not smoke_text:
+        checks.append(G["same_tokens"])
+        checks.append(max(map(abs, G["nll_against_hf"].values())) <= 0.005)
+    if {"Q8_0", "Q4_K_M", "Q2_K"} <= set(formats):
+        G["order_ok"] = {x: per(x, "Q8_0") < per(x, "Q4_K_M") < per(x, "Q2_K") for x in langs}
+        G["neighbours_out_of_order"] = [(x, p, q) for x in langs for p, q in zip(formats, formats[1:]) if per(x, p) >= per(x, q)]
+        checks.append(all(G["order_ok"].values()))
+    else:
+        q_main = formats[0]
+        bpw = float(meta_formats[q_main]["bits_per_weight"])
+        G["bpw_in_range"] = bool(4.5 <= bpw <= 5.3)
+        G["bpw"] = bpw
+        G["kl_above_self_100x"] = {
+            x: bool(per(x, q_main) > 0 and per(x, q_main) >= 100.0 * abs(per(x, "self")))
+            for x in langs
+        }
+        checks.append(G["bpw_in_range"])
+        checks.append(all(G["kl_above_self_100x"].values()))
+    G["pass"] = bool(all(checks))
+    return G
+
+
+def _build_smoke_ids(model_dir: pathlib.Path, out_path: pathlib.Path) -> int:
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(str(model_dir))
+    rows = [tok.encode(txt, add_special_tokens=True) for txt in SMOKE_TEXTS]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(" ".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
+    return 1 if tok.bos_token_id is not None and rows[0][0] == tok.bos_token_id else 0
+
+
+def _load_hf_ref(model: str):
+    ref_n, ref = {}, {}
+    csvs = sorted([*(ROOT / "results/2026-12-22_bits/data").glob(f"{model}.*/windows.csv"), *(SUP / "data").glob(f"{model}.*/windows.csv")])
+    for d in csvs:
+        if ".rot" not in d.parent.name:
+            for r in csv.DictReader(open(d)):
+                if r["corpus"] == "ntrex" and r["variant"] == "a" and r["scheme"] == "fp":
+                    ref[r["lang"], int(r["window"])] = float(r["nfp"])
+                    ref_n[r["lang"], int(r["window"])] = int(r["n"])
+    if not ref and DA12_HF_REF.exists():
+        data = json.loads(DA12_HF_REF.read_text(encoding="utf-8"))["models"].get(model, {})
+        for lang, wins in data.items():
+            for i, (n, nfp) in enumerate(wins):
+                ref_n[lang, i] = int(n)
+                ref[lang, i] = float(nfp)
+    return ref_n, ref
+
+
 def run(a):
     repo, rev, group, family = model_row(a.model)[:4]
+    formats = tuple(x.strip() for x in a.formats.split(",") if x.strip())
+    assert formats and all(q in FORMATS for q in formats), f"Invalid --formats: {formats}"
+    groups = min(a.groups, len(formats))
     dev = "cuda" if a.cuda else "cpu"
     dst, w, ll = a.out / f"{a.model}.{dev}", a.work / a.model, a.work / "llama.cpp"
     dst.mkdir(parents=True, exist_ok=True)
     w.mkdir(parents=True, exist_ok=True)
-    langs = a.langs.split(",")
-    ids = {x: SUP / f"ids/ntrex_{group}_{x}.ids" for x in langs}
-    ids = {x: p if p.exists() else ROOT / f"results/2026-12-22_bits/ids/{p.name}" for x, p in ids.items()}
-    from bits_measure import read_ids
-    skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
     log = dst / "log.txt"
-    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=a.groups, cublas_compute=a.cublas_compute, gpus=a.gpus if a.cuda else None, formats={}, seconds={})
     t = time.time()
     f16 = w / "f16.gguf"
-    if not f16.exists():
-        src = w / "hf"
-        if a.model_dir:                                                  # the mount point of a dataset differs between Kaggle sessions
+    src = w / "hf"
+    skip = None
+    if a.smoke_text:
+        langs = ["smoke"]
+        if a.model_dir:
             src, = {p.parent for p in pathlib.Path("/kaggle/input").glob(f"**/{a.model_dir}/**/config.json")}
-        else:
+        elif not src.exists():
             fetch(a.model, src, ["*.safetensors", *TOKENIZER])
+        smoke_ids = w / "smoke_ids/smoke.ids"
+        skip = _build_smoke_ids(src, smoke_ids)
+        ids = {"smoke": smoke_ids}
+    else:
+        langs = a.langs.split(",")
+        ids = {x: SUP / f"ids/ntrex_{group}_{x}.ids" for x in langs}
+        ids = {x: p if p.exists() else ROOT / f"results/2026-12-22_bits/ids/{p.name}" for x, p in ids.items()}
+        from bits_measure import read_ids
+        skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
+    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=groups, cublas_compute=a.cublas_compute, gpus=a.gpus if a.cuda else None, formats_requested=list(formats), smoke_text=bool(a.smoke_text), formats={}, seconds={})
+    if not f16.exists():
+        if not a.smoke_text:
+            if a.model_dir:                                                  # the mount point of a dataset differs between Kaggle sessions
+                src, = {p.parent for p in pathlib.Path("/kaggle/input").glob(f"**/{a.model_dir}/**/config.json")}
+            else:
+                fetch(a.model, src, ["*.safetensors", *TOKENIZER])
         sh([sys.executable, ll / "convert_hf_to_gguf.py", src, "--outtype", "f16", "--outfile", w / "tmp.gguf"], log)
         (w / "tmp.gguf").rename(f16)
         shutil.rmtree(w / "hf", ignore_errors=True)
     meta["formats"]["F16"] = audit(f16, ll)
-    for q in FORMATS:
+    for q in formats:
         if not (w / f"{q}.gguf").exists():
             sh([a.work / "b_q/bin/llama-quantize", f16, w / "tmp.gguf", q, os.cpu_count()], log)
             (w / "tmp.gguf").rename(w / f"{q}.gguf")
@@ -154,13 +253,14 @@ def run(a):
 
     t = time.time()
     dump = w / "dump"
-    parts = [FORMATS[i::a.groups] for i in range(a.groups)]
+    dump_target = "Q4_K_M" if "Q4_K_M" in formats else formats[0]
+    parts = [formats[i::groups] for i in range(groups)]
     for g, qs in enumerate(parts):
         (dst / f"g{g}").mkdir(exist_ok=True)
         dump.mkdir(exist_ok=True)
         cmd = [a.work / "b_kl/llamacpp_kl", "--base", f16, "--out", dst / f"g{g}", "--threads", os.cpu_count(), "--n-gpu-layers", 999 if a.cuda else 0, "--max-windows", a.max_windows, "--skip", skip]
         cmd += sum([["--quant", f"{q}={w / f'{q}.gguf'}"] for q in qs], []) + sum([["--ids", f"{x}={p}"] for x, p in ids.items()], [])
-        cmd += ["--dump", dump] if "Q4_K_M" in qs and not (dst / f"g{g}/ntrexgguf_{langs[0]}.csv").exists() else []
+        cmd += ["--dump", dump] if dump_target in qs and not (dst / f"g{g}/ntrexgguf_{langs[0]}.csv").exists() else []
         # f16 weights are multiplied in fp16 on CUDA, results included, so an activation above 65504 overflows; f32 keeps the files and changes only the arithmetic
         sh(cmd, log, {"GGML_CUDA_CUBLAS_COMPUTE_TYPE": a.cublas_compute, "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": a.gpus} if a.cuda else None)
     meta["seconds"]["kl"] = round(time.time() - t, 1)
@@ -169,35 +269,22 @@ def run(a):
     S = {}
     for x in langs:
         rows = {}
-        for g in range(a.groups):
+        for g in range(groups):
             rows = {**read_sums(dst / f"g{g}/ntrexgguf_{x}.csv"), **rows}
         S[x] = rows
         with open(dst / f"ntrexgguf_{x}.csv", "w") as f:
             f.write("scheme,window,n,kl_sum,nfp,nq,top1\n")
-            for k in ("self", *FORMATS):
+            for k in ("self", *formats):
                 for i, v in sorted(rows[k].items()):
                     f.write(f"{k},{i},{v['n']:.0f},{v['kl_sum']:.12g},{v['nfp']:.9f},{v['nq']:.9f},{v['top1']:.0f}\n")
 
-    ref_n, ref = {}, {}                                                            # NLL of the same windows under HF, from the committed cache study
-    for d in sorted([*(ROOT / "results/2026-12-22_bits/data").glob(f"{a.model}.*/windows.csv"), *(SUP / "data").glob(f"{a.model}.*/windows.csv")]):
-        if ".rot" not in d.parent.name:
-            for r in csv.DictReader(open(d)):
-                if r["corpus"] == "ntrex" and r["variant"] == "a" and r["scheme"] == "fp":
-                    ref[r["lang"], int(r["window"])] = float(r["nfp"])
-                    ref_n[r["lang"], int(r["window"])] = int(r["n"])
-    per = lambda x, k: sum(v["kl_sum"] for v in S[x][k].values()) / sum(v["n"] for v in S[x][k].values())
-    G = dict(self_kl_per_token=max(abs(v["kl_sum"]) / v["n"] for x in langs for v in S[x]["self"].values()),
-             same_tokens=all(v["n"] == ref_n[x, i] for x in langs for q in FORMATS for i, v in S[x][q].items()),
-             nll_against_hf={x: sum(v["nfp"] for v in S[x]["Q8_0"].values()) / sum(ref[x, i] for i in S[x]["Q8_0"]) - 1 for x in langs},
-             order_ok={x: per(x, "Q8_0") < per(x, "Q4_K_M") < per(x, "Q2_K") for x in langs},
-             neighbours_out_of_order=[(x, p, q) for x in langs for p, q in zip(FORMATS, FORMATS[1:]) if per(x, p) >= per(x, q)])
-    if (dump / "Q4_K_M.f32").exists():
+    ref_n, ref = ({}, {}) if a.smoke_text else _load_hf_ref(a.model)
+    numpy_rel = None
+    if (dump / f"{dump_target}.f32").exists():
         first = list(map(int, open(ids[langs[0]]).readline().split()))
         nv = (dump / "f16.f32").stat().st_size // 4 // (len(first) - 1)
-        G["numpy_kl_window0_relative"] = dump_kl(dump, first, "Q4_K_M", nv, skip) / S[langs[0]]["Q4_K_M"][0]["kl_sum"] - 1
-    G["finite"] = all(np.isfinite([v["kl_sum"], v["nfp"], v["nq"]]).all() for x in langs for k in S[x].values() for v in k.values())
-    G["pass"] = bool(G["finite"] and G["same_tokens"] and G["self_kl_per_token"] <= (1e-6 if a.cuda else 0) and max(map(abs, G["nll_against_hf"].values())) <= 0.005 and all(G["order_ok"].values())
-                     and abs(G.get("numpy_kl_window0_relative", np.nan)) <= 1e-6)
+        numpy_rel = dump_kl(dump, first, dump_target, nv, skip) / S[langs[0]][dump_target][0]["kl_sum"] - 1
+    G = compute_gates(S, langs, formats, meta["formats"], ref_n=ref_n, ref=ref, numpy_rel=numpy_rel, cuda=a.cuda, smoke_text=a.smoke_text)
     meta["gates"] = G
     (dst / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     say("gates", json.dumps(G))
@@ -211,8 +298,9 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=("build", "vocab", "run"))
     ap.add_argument("--work", type=pathlib.Path, required=True)
     ap.add_argument("--out", type=pathlib.Path)
-    ap.add_argument("--model", choices=SIX + SECOND)
+    ap.add_argument("--model", choices=SIX + SECOND + SIBLINGS_DA12)
     ap.add_argument("--langs", default=",".join(LANGS))
+    ap.add_argument("--formats", default=",".join(FORMATS), help="comma-separated subset of FORMATS (e.g. Q4_K_M for D-A12)")
     ap.add_argument("--cuda", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--groups", type=int, default=1, help="run the formats in N passes, to need less memory")
@@ -220,6 +308,8 @@ if __name__ == "__main__":
     ap.add_argument("--gpus", default="0", help="cards that llama.cpp may see; with two it splits the layers between them")
     ap.add_argument("--model-dir", help="slug of an attached Kaggle dataset with the weights, instead of the Hub")
     ap.add_argument("--second", action="store_true", help="vocab: the six models of D-A9 instead of those of D-A7")
+    ap.add_argument("--da12", action="store_true", help="vocab: the six sibling models of D-A12")
+    ap.add_argument("--smoke-text", action="store_true", help="run on two synthetic non-NTREX windows instead of corpus ids")
     ap.add_argument("--max-windows", type=int, default=0)
     a = ap.parse_args()
     a.work.mkdir(parents=True, exist_ok=True)
