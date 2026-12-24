@@ -1,0 +1,70 @@
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[   654s] eurollm-1.7b ukr 6 rows, first window 540.8 s
+[  1593s] eurollm-1.7b done mix_ntrex_ukr.csv 1480 s, peak GB None
+[  1672s] eurollm-1.7b pol 6 rows, first window 78.5 s
+[  2496s] eurollm-1.7b done mix_ntrex_pol.csv 902 s, peak GB None
+[  2567s] eurollm-1.7b ces 6 rows, first window 71.4 s
+[  3393s] eurollm-1.7b done mix_ntrex_ces.csv 897 s, peak GB None
+[  3460s] eurollm-1.7b bul 6 rows, first window 67.3 s
+[  4368s] eurollm-1.7b done mix_ntrex_bul.csv 974 s, peak GB None
+[  4368s] eurollm-1.7b ALL DONE
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[   108s] eurollm-1.7b ukr 8 rows, first window 92.5 s
+[  1286s] eurollm-1.7b done far_ntrex_ukr.csv 1271 s, peak GB None
+[  1386s] eurollm-1.7b pol 8 rows, first window 99.3 s
+[  2430s] eurollm-1.7b done far_ntrex_pol.csv 1144 s, peak GB None
+[  2521s] eurollm-1.7b ces 8 rows, first window 90.3 s
+[  3561s] eurollm-1.7b done far_ntrex_ces.csv 1131 s, peak GB None
+[  3647s] eurollm-1.7b bul 8 rows, first window 85.6 s
+[  4787s] eurollm-1.7b done far_ntrex_bul.csv 1227 s, peak GB None
+[  4787s] eurollm-1.7b ALL DONE
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[    41s] eurollm-1.7b eng 3 rows, first window 29.1 s
+[   422s] eurollm-1.7b done simple_ntrex_eng.csv 410 s, peak GB None
+[   463s] eurollm-1.7b ukr 3 rows, first window 41.2 s
+[  1010s] eurollm-1.7b done simple_ntrex_ukr.csv 589 s, peak GB None
+[  1055s] eurollm-1.7b pol 3 rows, first window 44.6 s
+[  1541s] eurollm-1.7b done simple_ntrex_pol.csv 531 s, peak GB None
+[  1581s] eurollm-1.7b ces 3 rows, first window 40.3 s
+[  2065s] eurollm-1.7b done simple_ntrex_ces.csv 524 s, peak GB None
+[  2102s] eurollm-1.7b bul 3 rows, first window 37.6 s
+[  2630s] eurollm-1.7b done simple_ntrex_bul.csv 565 s, peak GB None
+[  2630s] eurollm-1.7b ALL DONE
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[    59s] eurollm-1.7b ukr 6 rows, first window 47.6 s
+[  1860s] eurollm-1.7b done mix_flores_ukr.csv 1848 s, peak GB None
+[  1902s] eurollm-1.7b pol 6 rows, first window 41.6 s
+[  3368s] eurollm-1.7b done mix_flores_pol.csv 1508 s, peak GB None
+[  3412s] eurollm-1.7b ces 6 rows, first window 44.0 s
+[  4995s] eurollm-1.7b done mix_flores_ces.csv 1627 s, peak GB None
+[  5040s] eurollm-1.7b bul 6 rows, first window 45.4 s
+[  6747s] eurollm-1.7b done mix_flores_bul.csv 1752 s, peak GB None
+[  6747s] eurollm-1.7b ALL DONE
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[    72s] eurollm-1.7b ukr 8 rows, first window 59.3 s
+[  2358s] eurollm-1.7b done far_flores_ukr.csv 2346 s, peak GB None
+[  2411s] eurollm-1.7b pol 8 rows, first window 52.9 s
+[  4296s] eurollm-1.7b done far_flores_pol.csv 1937 s, peak GB None
+[  4351s] eurollm-1.7b ces 8 rows, first window 54.7 s
+[  6414s] eurollm-1.7b done far_flores_ces.csv 2119 s, peak GB None
+[  6473s] eurollm-1.7b bul 8 rows, first window 58.2 s
+[  8694s] eurollm-1.7b done far_flores_bul.csv 2280 s, peak GB None
+[  8694s] eurollm-1.7b ALL DONE
+[tenzo.kv] loading /kaggle/input/tenzo-e13-eurollm regime=legacy32 device=cpu device_map=None
+
+[    35s] eurollm-1.7b eng 3 rows, first window 21.8 s
+[   781s] eurollm-1.7b done simple_flores_eng.csv 768 s, peak GB None
+[   808s] eurollm-1.7b ukr 3 rows, first window 27.8 s
+[  1856s] eurollm-1.7b done simple_flores_ukr.csv 1076 s, peak GB None
+[  1882s] eurollm-1.7b pol 3 rows, first window 25.7 s
+[  2770s] eurollm-1.7b done simple_flores_pol.csv 914 s, peak GB None
+[  2798s] eurollm-1.7b ces 3 rows, first window 27.3 s
+[  3750s] eurollm-1.7b done simple_flores_ces.csv 980 s, peak GB None
+[  3778s] eurollm-1.7b bul 3 rows, first window 27.9 s
+[  4787s] eurollm-1.7b done simple_flores_bul.csv 1037 s, peak GB None
+[  4787s] eurollm-1.7b ALL DONE

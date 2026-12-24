@@ -1,0 +1,63 @@
+{
+ "config": {
+  "commit": "f38dae8722b4cff02640c66442c0320845380f9f",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "script": "kv_alloc_measure.py",
+  "work_s": 40000,
+  "lanes": [
+   [
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/mix.json --tag mix --corpus ntrex --windows 16:32 --langs ukr,pol,ces,bul",
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/far.json --tag far --corpus ntrex --windows 16:32 --langs ukr,pol,ces,bul",
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/simple.json --tag simple --corpus ntrex --windows 16:32 --langs eng,ukr,pol,ces,bul",
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/mix.json --tag mix --corpus flores --windows 0:32 --langs ukr,pol,ces,bul",
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/far.json --tag far --corpus flores --windows 0:32 --langs ukr,pol,ces,bul",
+    "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/simple.json --tag simple --corpus flores --windows 0:32 --langs eng,ukr,pol,ces,bul"
+   ]
+  ]
+ },
+ "gpus": [],
+ "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz",
+ "versions": "2.11.0+cpu 5.14.1 2.1.3",
+ "results": [
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/mix.json --tag mix --corpus ntrex --windows 16:32 --langs ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 4371.8
+  },
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/far.json --tag far --corpus ntrex --windows 16:32 --langs ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 4791.4
+  },
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/simple.json --tag simple --corpus ntrex --windows 16:32 --langs eng,ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 2633.5
+  },
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/mix.json --tag mix --corpus flores --windows 0:32 --langs ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 6751.1
+  },
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/far.json --tag far --corpus flores --windows 0:32 --langs ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 8698.4
+  },
+  {
+   "lane": 0,
+   "args": "plans --model eurollm-1.7b --model-dir /kaggle/input/tenzo-e13-eurollm --device cpu --threads 4 --rows 8 --plans /tmp/tenzo/results/2026-12-22_fix/data/eurollm-1.7b/simple.json --tag simple --corpus flores --windows 0:32 --langs eng,ukr,pol,ces,bul",
+   "exit": 0,
+   "seconds": 4791.5
+  }
+ ],
+ "elapsed_s": 32083.7
+}
