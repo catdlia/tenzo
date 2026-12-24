@@ -38,7 +38,7 @@ def cache_sums(name, corpus):
 
 def weight_sums(name, root):
     out = {}
-    for p in sorted((pathlib.Path(root) / f"{name}.legacy32").glob("ntrexwq_*.csv")):
+    for p in sorted(pathlib.Path(root).glob(f"{name}.*/ntrexwq_*.csv")):
         w = {}
         for r in csv.DictReader(open(p)):
             w.setdefault(int(r["scheme"][1:]), {})[int(r["window"])] = float(r["kl_sum"]), int(r["n"]), -float(r["lp_fp_sum"])
@@ -58,19 +58,39 @@ def half_log(S, x, C, unit):
     return 0.5 / math.log(2) * logkl(S[x], C, unit)[:, GRID.index(16)]
 
 
+def gates(S, spec, corpus, kind):
+    """Reason why a pair may not be opened, or None. Prints and returns no number of the study."""
+    a, b, x, y, base, _ = spec
+    if any(S.get(m) is None or not {x, y} <= S[m].keys() for m in (a, b)):
+        return "no data"
+    for m in (a, b, base):
+        for g in S.get(m) or ():
+            k = [S[m][g][L][0].sum() for L in GRID]
+            if any(S[m][g][L].shape[1] != 32 for L in GRID) or not np.isfinite(k).all() or not all(np.diff(k) < 0):
+                return f"KL does not fall with L or is not finite: {m} {g}"
+    # only WMT24++: windows 0-22 of the Polish NTREX hold 626 no-break spaces, which raise the NLL of models taught on cleaned text (Bielik 1.15 there, 0.89 on WMT24++)
+    if kind == "cache" and corpus == "wmt24pp":
+        if S.get(base) is None or not {x, y} <= S[base].keys():
+            return "the base is not measured, so the NLL gate is open"
+        nll = lambda m, g: S[m][g][16][2].sum()                                              # whole windows, so another tokenizer does not matter
+        bad = [f"{m} {g}" for m, g in ((a, x), (b, y)) if not nll(m, g) < nll(base, g)]
+        if bad:
+            return f"NLL of the taught language is not lower than in the base: {bad}"
+    return None
+
+
 def pair(S, C, spec):
     a, b, x, y, base, unit = spec
-    if any(S.get(m) is None or not {x, y} <= S[m].keys() for m in (a, b)):
-        return None
-    for m in (a, b):
-        for g in S[m]:
-            k = [S[m][g][L][0].sum() for L in GRID]
-            assert np.isfinite(k).all() and all(np.diff(k) < 0), ("gate: KL must fall with L", m, g)
     r = {}
     for u in ("per_token", "same_text"):
         one, two = delta(S[b], x, C, u) - delta(S[a], x, C, u), delta(S[a], y, C, u) - delta(S[b], y, C, u)
         r[u] = {x: A.ci(one), y: A.ci(two), "mean": A.ci((one + two) / 2)}
-    out = dict(models=[a, b], unit=unit, verdict=sibling_verdict(r[unit], x, y), **r)
+    v = sibling_verdict(r[unit], x, y)
+    if unit == "same_text" and v == "повторено" and r["per_token"][x]["lo"] <= 0:      # the new pieces alone give 0.28-0.31 bits, so the taught language must also gain per token
+        v = "невизначено (на той самий текст є, на токен не встановлено: словник чи навчання)"
+    out = dict(models=[a, b], unit=unit, verdict=v, **r)
+    raw = {x: half_log(S[b], x, C, unit) - half_log(S[a], x, C, unit), y: half_log(S[a], y, C, unit) - half_log(S[b], y, C, unit)}
+    out["without_english"] = dict({g: A.ci(q) for g, q in raw.items()}, mean=A.ci((raw[x] + raw[y]) / 2))          # 1/2 log2 of the ratio of the KL of the two models at L=16
     out["tokens_bits"] = {g: 0.5 * math.log2(S[b][g][16][1].sum() / S[a][g][16][1].sum()) for g in (x, y)}       # part of the same-text effect that is only the number of tokens
     out["untaught"] = {g: A.ci(delta(S[b], g, C, unit) - delta(S[a], g, C, unit)) for g in S[a] if g in S[b] and g not in ("eng", x, y)}
     if S.get(base) is not None and {x, y} <= S[base].keys():
@@ -89,27 +109,28 @@ def run(kind, pairs, root=None):
     rng = np.random.default_rng(B.SEED)
     A.draws(rng)
     C = dict(ntrex=A.draws(rng), wmt24pp=A.draws(rng))
+    corpora = ("ntrex", "wmt24pp") if kind == "cache" else ("ntrex",)
+    S = {c: {m: cache_sums(m, c) if kind == "cache" else weight_sums(m, root) for m in {m for p in pairs.values() for m in (p[0], p[1], p[4])}} for c in corpora}
+    shut = {n: [f"{c}: {g}" for c in corpora for g in [gates(S[c], p, c, kind)] if g] for n, p in pairs.items()}          # every gate of every corpus before the first number
     out = {}
-    for corpus in ("ntrex", "wmt24pp") if kind == "cache" else ("ntrex",):
-        S = {m: cache_sums(m, corpus) if kind == "cache" else weight_sums(m, root) for m in {m for p in pairs.values() for m in (p[0], p[1], p[4])}}
+    for n, why in shut.items():
+        print("gates", n, why or "passed")
+        if why:
+            out[n] = dict(verdict="не виміряно", reason=why)
+    for corpus in corpora:
         for name, spec in pairs.items():
-            r = pair(S, C[corpus], spec)
-            if r is None:
-                print(corpus, name, "no data")
+            if shut[name]:
                 continue
-            out[f"{corpus} | {name}"] = r
+            r = out[f"{corpus} | {name}"] = pair(S[corpus], C[corpus], spec)
             print(f"{corpus} | {name}: {r['verdict']} ({r['unit']})")
-            for u in ("per_token", "same_text"):
+            for u in ("per_token", "same_text", "without_english"):
                 print("   ", u, {k: show(q) for k, q in r[u].items()})
             print("    bits from the number of tokens", r["tokens_bits"], "| untaught", {k: show(q) for k, q in r["untaught"].items()})
             if "against_base" in r:
                 print("    against the base", {k: v if isinstance(v, str) else show(v) + " " + v.get("verdict", "") for k, v in r["against_base"].items()}, "| NLL taught / base", r["gate_taught"])
-                # only WMT24++: windows 0-22 of the Polish NTREX hold 626 no-break spaces, which raise the NLL of models taught on cleaned text (Bielik 1.15 there, 0.89 on WMT24++)
-                assert corpus != "wmt24pp" or max(r["gate_taught"].values()) < 1, "gate: the taught language must have a lower NLL than in the base"
-        two = [out.get(f"{corpus} | {n}") for n in pairs if n.startswith("mistral bul")]
-        if len(two) == 2 and all(two):
-            v = [t["verdict"] for t in two]
-            out[f"{corpus} | third language on Mistral"] = dict(verdict="повторено" if v == ["повторено"] * 2 else "не повторено" if "не повторено" in v else "невизначено")
+        v = [out[f"{corpus} | {n}"]["verdict"] for n in pairs if n.startswith("mistral bul") and not shut[n]]
+        if len(v) == 2:
+            out[f"{corpus} | third language on Mistral"] = dict(verdict="узгоджується" if v == ["повторено"] * 2 else "не повторено" if "не повторено" in v else "невизначено")
             print(corpus, "third language on Mistral:", out[f"{corpus} | third language on Mistral"])
     return out
 
@@ -124,7 +145,12 @@ def selftest():
             assert all(abs(r["per_token"][k][i] - old[f"7b {c}"][k][i]) < 1e-9 for i in ("point", "lo", "hi")), (c, k)
         q = beside[f"{c} | siblings 7b"]
         assert abs(r["against_base"]["own_language_cheaper"]["point"] - q["taught_language_became_cheaper"]["point"]) < 1e-9 and r["verdict"] == old[f"7b {c}"]["verdict"]
-    print("selftest: the published third pair is reproduced")
+    S = {m: cache_sums(m, "wmt24pp") for m in ("mistral-7b", "bielik-7b", "leolm-7b")}
+    spec = THIRD["mistral pol/deu"]
+    assert gates(S, spec, "wmt24pp", "cache") is None
+    broken = dict(S, **{"bielik-7b": S["leolm-7b"]})                       # not taught Polish: must stay shut
+    assert "NLL" in gates(broken, spec, "wmt24pp", "cache") and gates(dict(S, **{"leolm-7b": None}), spec, "wmt24pp", "cache") == "no data"
+    print("selftest: the published third pair is reproduced; a model that was not taught its language stays shut")
     from statistics import NormalDist
     f = NormalDist().cdf
     for u in ("per_token", "same_text"):
