@@ -1,0 +1,110 @@
+{
+ "cache | surcharge against English": {
+  "own_fall": [
+   0.227,
+   0.139,
+   0.312
+  ],
+  "rise_in_sibling": [
+   0.269,
+   0.173,
+   0.365
+  ],
+  "whole": [
+   0.496,
+   0.442,
+   0.548
+  ],
+  "share_own": [
+   0.458,
+   0.284,
+   0.638
+  ],
+  "rise_minus_own": [
+   0.042,
+   -0.134,
+   0.217
+  ]
+ },
+ "cache | half log2 KL, no English": {
+  "own_fall": [
+   0.178,
+   0.125,
+   0.23
+  ],
+  "rise_in_sibling": [
+   0.337,
+   0.282,
+   0.393
+  ],
+  "whole": [
+   0.515,
+   0.475,
+   0.556
+  ],
+  "share_own": [
+   0.345,
+   0.244,
+   0.442
+  ],
+  "rise_minus_own": [
+   0.159,
+   0.06,
+   0.263
+  ]
+ },
+ "weights | surcharge against English": {
+  "own_fall": [
+   0.206,
+   0.168,
+   0.243
+  ],
+  "rise_in_sibling": [
+   0.221,
+   0.183,
+   0.26
+  ],
+  "whole": [
+   0.427,
+   0.394,
+   0.459
+  ],
+  "share_own": [
+   0.483,
+   0.401,
+   0.563
+  ],
+  "rise_minus_own": [
+   0.015,
+   -0.054,
+   0.085
+  ]
+ },
+ "weights | half log2 KL, no English": {
+  "own_fall": [
+   0.188,
+   0.148,
+   0.23
+  ],
+  "rise_in_sibling": [
+   0.28,
+   0.253,
+   0.306
+  ],
+  "whole": [
+   0.469,
+   0.437,
+   0.503
+  ],
+  "share_own": [
+   0.402,
+   0.33,
+   0.468
+  ],
+  "rise_minus_own": [
+   0.092,
+   0.031,
+   0.152
+  ]
+ }
+}

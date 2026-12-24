@@ -1,0 +1,198 @@
+{
+ "cache | surcharge against English": {
+  "own_fall": [
+   0.606,
+   0.343,
+   0.845
+  ],
+  "rise_in_sibling": [
+   0.402,
+   0.157,
+   0.683
+  ],
+  "whole": [
+   1.008,
+   0.946,
+   1.072
+  ],
+  "share_own": [
+   0.601,
+   0.337,
+   0.842
+  ],
+  "pol_fall": [
+   0.804,
+   0.535,
+   1.055
+  ],
+  "deu_fall": [
+   0.408,
+   0.141,
+   0.658
+  ],
+  "ukr_rise_bielik": [
+   1.182,
+   0.923,
+   1.467
+  ],
+  "ukr_rise_leolm": [
+   0.611,
+   0.361,
+   0.894
+  ]
+ },
+ "cache | half log2 KL, no English": {
+  "own_fall": [
+   0.28,
+   0.21,
+   0.35
+  ],
+  "rise_in_sibling": [
+   0.792,
+   0.736,
+   0.849
+  ],
+  "whole": [
+   1.072,
+   0.986,
+   1.165
+  ],
+  "share_own": [
+   0.261,
+   0.208,
+   0.31
+  ],
+  "pol_fall": [
+   0.27,
+   0.143,
+   0.398
+  ],
+  "deu_fall": [
+   0.289,
+   0.213,
+   0.365
+  ],
+  "ukr_rise_bielik": [
+   1.78,
+   1.669,
+   1.888
+  ],
+  "ukr_rise_leolm": [
+   0.768,
+   0.675,
+   0.863
+  ]
+ },
+ "cache | KL over base at 16": {
+  "bielik": {
+   "eng": 2.18,
+   "pol": 0.69,
+   "deu": 3.17,
+   "ukr": 11.79
+  },
+  "leolm": {
+   "eng": 1.26,
+   "pol": 2.83,
+   "deu": 0.67,
+   "ukr": 2.9
+  }
+ },
+ "weights | surcharge against English": {
+  "own_fall": [
+   0.623,
+   0.512,
+   0.729
+  ],
+  "rise_in_sibling": [
+   0.22,
+   0.099,
+   0.345
+  ],
+  "whole": [
+   0.843,
+   0.788,
+   0.9
+  ],
+  "share_own": [
+   0.739,
+   0.602,
+   0.878
+  ],
+  "pol_fall": [
+   0.819,
+   0.7,
+   0.933
+  ],
+  "deu_fall": [
+   0.427,
+   0.301,
+   0.55
+  ],
+  "ukr_rise_bielik": [
+   1.024,
+   0.857,
+   1.192
+  ],
+  "ukr_rise_leolm": [
+   0.444,
+   0.288,
+   0.606
+  ]
+ },
+ "weights | half log2 KL, no English": {
+  "own_fall": [
+   0.439,
+   0.379,
+   0.501
+  ],
+  "rise_in_sibling": [
+   0.558,
+   0.517,
+   0.599
+  ],
+  "whole": [
+   0.996,
+   0.926,
+   1.067
+  ],
+  "share_own": [
+   0.44,
+   0.401,
+   0.48
+  ],
+  "pol_fall": [
+   0.468,
+   0.408,
+   0.533
+  ],
+  "deu_fall": [
+   0.409,
+   0.322,
+   0.5
+  ],
+  "ukr_rise_bielik": [
+   1.692,
+   1.617,
+   1.768
+  ],
+  "ukr_rise_leolm": [
+   0.6,
+   0.552,
+   0.647
+  ]
+ },
+ "weights | KL over base at 16": {
+  "bielik": {
+   "eng": 1.91,
+   "pol": 0.52,
+   "deu": 2.27,
+   "ukr": 10.44
+  },
+  "leolm": {
+   "eng": 1.17,
+   "pol": 2.06,
+   "deu": 0.57,
+   "ukr": 2.3
+  }
+ }
+}
