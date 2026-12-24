@@ -144,6 +144,7 @@
 \item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper''; 66--74\% for the Mistral pair % Ge5 Ge14
 \item nine pairs against their bases (eight on WMT24++), six of them the siblings themselves: registered rule met on both corpora, $+0.55$ $[0.33, 0.80]$ and $+0.52$ $[0.29, 0.80]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
 \item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, registered rule met in both; 60\% of the 9B difference is again the other language getting dearer % Ge10-Ge12
+\item weights, third pair (Polish, German): $+0.84$ $[0.79, 0.90]$, rule met; Ukrainian, taught to neither, differs by $0.58$ $[0.42, 0.73]$ % Ge16 Ge17
 \end{itemize}
 
 \section{Conclusion}
@@ -160,7 +161,7 @@
 \item weights: order of languages on models up to 4B, siblings up to 9B; one corpus
 \item English is the only original text, the others are translations: the surcharge of a language is not separated from the price of translation
 \item cache: simulator; base mode, not dialogue
-\item siblings: under weights Gemma bases only, one producer, our grid, no engine format
+\item siblings: under weights our grid and one corpus, no engine format; two of three pairs from the same producers; German alone not separated from Ukrainian, which neither model was taught
 \item cost in KL; on the task no language difference seen, one model
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the five models with both corpora: Polish $+0.78$ on NTREX, $+0.59$ on WMT24++, Czech $+0.71$ and $+0.64$ % A11
 \item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.08, 0.95]$ (grid) and $0.57$ $[0.02, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
