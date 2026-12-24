@@ -6,3 +6,7 @@
 4. **D-A9** (Q4_K_M ще на шести родинах, правило 7c93b2cc): другий рахунок. `code/da7.py` бере список моделей із `crit.NEW`, його треба буде замінити.
 5. F-T16 на Salamandra: `code/far.py КАТАЛОГ_FIX salamandra-2b`.
 6. Не звірено в `numbers_short.md`: Ґ8, Є1, інтервал Д4. `reproduce.py` не охоплює коду за 23.12. Витрати Colab не звітовано.
+
+## Стан на 24.12, після day_critic.txt
+Усі чотири пункти виконано. Файли: LONG_RECOUNT.md, DA11_REVIEW.md, DA13_REVIEW.md, DA14_REVIEW.md, THIRD_PAIR.md, REVIEWS.md (кола 5 і 6).
+Відкрите: чеська й турецька на вагах для Bielik і LeoLM (прохання в coordinator_critic_13b); другий рахунок D-A11, D-A12, D-A13, D-A14 після вердиктів core; N3/N4 (шум у мережі), три останні моделі від cloud (critic_cloud_9.txt, ~/tenzo-refs/critic-raw/noise/seed0) ще без підсумку.
