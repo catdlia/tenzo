@@ -74,6 +74,8 @@ def _sibling_verdict(u: np.ndarray, v: np.ndarray, mean: np.ndarray) -> str:
 
 def _failed_reason(meta: dict) -> str:
     g = meta.get("gates", {})
+    if g.get("failure_reason"):
+        return str(g["failure_reason"])
     reasons = []
     if not g.get("finite", False):
         reasons.append("non-finite")
@@ -328,7 +330,27 @@ def selftest() -> int:
         g_low = GK.compute_gates(s_low, list(LANGS), ("Q4_K_M",), {"Q4_K_M": {"bits_per_weight": 4.85}}, ref_n, ref, 1e-8, cuda=True)
         assert not g_low["pass"] and not any(g_low["kl_above_self_100x"].values()), g_low
 
-    print("PASS: bits_da12 selftest (6/6 cases ok: effect=0.4 REPEATED, effect=0.0 NOT REPEATED, failed gate suppressed, 5/6 held back, clip flagged, Q4_K_M gates)")
+        # Case G: explicit failure meta.json written when a model crashes before reaching gates (core note 14:27)
+        dg = root / "case_g"
+        for tag, ma, mb, la, lb, gpus in PAIRS:
+            _write_synth_model(dg, ma, gpus, 0.4, la, True, rng=rng)
+            if mb == "bggpt-9b":
+                d_fail = dg / f"{mb}.cuda"
+                d_fail.mkdir(parents=True, exist_ok=True)
+                (d_fail / "meta.json").write_text(json.dumps(dict(
+                    model=mb, device="cuda", gpus=gpus, failed_before_meta=True, attempts=2,
+                    gates={"pass": False, "failure_reason": "crashed before meta.json (exit=137) after 2 attempts"},
+                )), encoding="utf-8")
+            else:
+                _write_synth_model(dg, mb, gpus, 0.4, lb, True, rng=rng)
+        buf_g = io.StringIO()
+        rg = analyze(dg, "cuda", out_stream=buf_g)
+        assert rg["status"] == "opened"
+        assert rg["pairs"]["9b"]["verdict"] == "не виміряно" and "exit=137" in rg["pairs"]["9b"]["reason"]
+        assert "mean" not in rg["pairs"]["9b"]
+        assert rg["pairs"]["4b"]["verdict"] == "повторено" and rg["pairs"]["7b"]["verdict"] == "повторено"
+
+    print("PASS: bits_da12 selftest (7/7 cases ok: effect=0.4 REPEATED, effect=0.0 NOT REPEATED, failed gate suppressed, 5/6 held back, clip flagged, Q4_K_M gates, crash meta.json)")
     return 0
 
 
