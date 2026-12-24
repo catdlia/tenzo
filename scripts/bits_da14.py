@@ -20,11 +20,19 @@ NOISE = 0.45                                                       # the largest
 CORPORA = ("ntrex", "wmt24pp")
 
 
-def verdict(m0, m2):
-    """m0: contrast of the two German models; m2: Bielik against the second German model, by the rule of section 15."""
-    if m0["lo"] > NOISE or m0["hi"] < -NOISE:
-        return "розходяться сильно"
-    return "розходяться мало" if -NOISE < m0["lo"] and m0["hi"] < NOISE and m2 == "повторено" else "невизначено"
+def size(m0, m1):
+    """Is the effect of the same SIZE with another maker? m0: contrast of the two German models with its interval; m1: point of the third pair. Whether the effect is there at all is the verdict of m2, a separate question."""
+    inside = lambda t: -t < m0["lo"] and m0["hi"] < t
+    if inside(abs(m1) / 4):
+        return "мало"
+    if inside(NOISE):
+        return "помірно"
+    return "сильно" if m0["lo"] > NOISE or m0["hi"] < -NOISE else "не розрізнено"
+
+
+def worst(v, order):
+    """The less favourable of the verdicts of the two corpora."""
+    return max(v, key=order.index)
 
 
 def contrast(D, a, b, x, y):
@@ -53,19 +61,26 @@ def analyse(S, C, say=print):
         q2 = {"pol": A.ci(one), "deu": A.ci(two), "mean": A.ci((one + two) / 2)}
         m0, m1 = contrast(D, GERMAN, SECOND, "pol", "deu"), contrast(D, POLISH, GERMAN, "pol", "deu")
         v2 = sibling_verdict(q2, "pol", "deu")
-        r = out[c] = dict(verdict=verdict(A.ci(m0), v2), two_german_models=A.ci(m0), polish_against_leolm=A.ci(m1), polish_against_occiglot=dict(verdict=v2, **q2), share_of_the_effect=float(m0[0] / m1[0]), within_a_quarter=bool(np.abs(A.ci(m0)["lo"]) < m1[0] / 4 and np.abs(A.ci(m0)["hi"]) < m1[0] / 4))
+        r = out[c] = dict(direction=v2, size=size(A.ci(m0), float(m1[0])), two_german_models=A.ci(m0), polish_against_leolm=A.ci(m1), polish_against_occiglot=q2, share_of_the_effect=float(m0[0] / m1[0]))
+        ln = {m: {x: T.half_log(S[c][m], x, C[c], "per_token") for x in ("pol", "deu")} for m in D}
+        r["without_english"] = {k: {"pol": A.ci(ln[b]["pol"] - ln[a]["pol"]), "deu": A.ci(ln[a]["deu"] - ln[b]["deu"])} for k, (a, b) in {"Polish and LeoLM": (POLISH, GERMAN), "Polish and Occiglot": (POLISH, SECOND), "two German": (GERMAN, SECOND)}.items()}
+        gain = lambda m: {x: D[BASE][x] - D[m][x] for x in B.LANGS}
+        r["german_gain_beyond_other_languages"] = {m: A.ci(g["deu"] - np.mean([g[x] for x in B.LANGS if x != "deu"], 0)) for m, g in ((m, gain(m)) for m in (GERMAN, SECOND))}      # measure of D2, no Bielik in it
         r["german_difference"] = A.ci(D[GERMAN]["deu"] - D[SECOND]["deu"])
         r["german_against_base"] = {m: A.ci(D[BASE]["deu"] - D[m]["deu"]) for m in (GERMAN, SECOND)}
         r["all_pairs_of_languages"] = {k: sorted((abs(float(contrast(D, a, b, x, y)[0])), f"{x}-{y}") for x, y in itertools.combinations(B.LANGS, 2))[::-1] for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN), "Polish and Occiglot": (POLISH, SECOND)}.items()}
         r["deltas"] = {m: {x: A.ci(v) for x, v in d.items()} for m, d in D.items()}
         r["profile_r"] = {k: float(np.corrcoef([D[a][x][0] for x in B.LANGS], [D[b][x][0] for x in B.LANGS])[0, 1]) for k, (a, b) in {"two German": (GERMAN, SECOND), "Polish and LeoLM": (POLISH, GERMAN)}.items()}
-        say(f"{c}: {r['verdict']} | two German models {T.show(r['two_german_models'])}, {r['share_of_the_effect']:.0%} of the third pair {T.show(r['polish_against_leolm'])} | Bielik against Occiglot: {v2}", {k: T.show(q) for k, q in q2.items()})
+        say(f"{c}: direction (Bielik against Occiglot) {v2}; size: {r['size']} | two German models {T.show(r['two_german_models'])}, {r['share_of_the_effect']:.0%} of the third pair {T.show(r['polish_against_leolm'])} | Bielik against Occiglot: {v2}", {k: T.show(q) for k, q in q2.items()})
         say("    German, LeoLM - Occiglot", T.show(r["german_difference"]), "| cheaper than in the base", {m: T.show(q) for m, q in r["german_against_base"].items()}, "| r of the seven surcharges", {k: round(v, 2) for k, v in r["profile_r"].items()})
+        say("    German beyond the other languages, against the base", {m: T.show(q) for m, q in r["german_gain_beyond_other_languages"].items()}, "| without the English anchor", {k: {x: T.show(q) for x, q in v.items()} for k, v in r["without_english"].items()})
         say("    largest contrasts of any two languages", {k: [(f"{a:.2f}", n) for a, n in v[:3]] for k, v in r["all_pairs_of_languages"].items()})
         say("    surcharges", {m: {x: round(float(v[0]), 2) for x, v in d.items()} for m, d in D.items()})
-    v = [out[c]["verdict"] for c in CORPORA]
-    out["verdict"] = v[0] if v[0] == v[1] else "розходяться сильно хоч на одному корпусі" if "розходяться сильно" in v else "невизначено"
-    say("both corpora:", out["verdict"])
+    out["direction"] = worst([out[c]["direction"] for c in CORPORA], ["повторено", "невизначено", "не повторено"])
+    out["size"] = worst([out[c]["size"] for c in CORPORA], ["мало", "помірно", "не розрізнено", "сильно"])
+    g = {m: out["ntrex"]["deltas"][m]["deu"]["point"] - out["wmt24pp"]["deltas"][m]["deu"]["point"] for m in out["ntrex"]["deltas"]}
+    out["german_ntrex_minus_wmt24pp"] = g                              # Occiglot was taught on WMT19 pairs and NTREX is made from the WMT19 test: when German is much cheaper on NTREX, WMT24++ is the one to believe
+    say("both corpora, the less favourable:", out["direction"], "|", out["size"], "| German surcharge, NTREX minus WMT24++", {m: round(v, 2) for m, v in g.items()})
     return out
 
 
@@ -81,13 +96,15 @@ def selftest():
     quiet = lambda *a: None
     put = lambda m: {c: {**S[c], SECOND: S[c][m]} for c in CORPORA}
     r = analyse(put(GERMAN), C, quiet)
-    assert gates(put(GERMAN)) is None and r["verdict"] == "розходяться мало" and r["ntrex"]["two_german_models"]["point"] == 0
+    assert gates(put(GERMAN)) is None and (r["direction"], r["size"]) == ("повторено", "мало") and r["ntrex"]["two_german_models"]["point"] == 0
     old = json.loads((B.OUT / "cache_siblings.json").read_text())
     assert all(abs(r[c]["polish_against_leolm"]["point"] - old[f"7b {c}"]["mean"]["point"]) < 1e-9 for c in CORPORA)
     assert "NLL" not in str(gates(put(GERMAN))) and gates({c: {**S[c], SECOND: None} for c in CORPORA}).startswith("no data") and "NLL" in gates(put(BASE))
     q = analyse(put(POLISH), C, quiet)
-    assert q["verdict"] == "розходяться сильно" and abs(q["ntrex"]["share_of_the_effect"] + 1) < 1e-9
+    assert q["size"] == "сильно" and q["direction"] == "не повторено" and abs(q["ntrex"]["share_of_the_effect"] + 1) < 1e-9
     D = {m: {x: T.delta(S["ntrex"][m], x, C["ntrex"], "per_token") for x in B.LANGS} for m in (POLISH, GERMAN)}
+    f = lambda p, w=0.06: dict(point=p, lo=p - w, hi=p + w)
+    assert [size(f(v), 1.0) for v in (0.1, 0.3, -0.3, 0.42, 0.55, -0.55)] == ["мало", "помірно", "помірно", "не розрізнено", "сильно", "сильно"]
     un = [x for x in B.LANGS if x not in ("pol", "deu")]
     print("selftest passed; largest contrast of two untaught languages in the third pair", {c: round(max(abs(float(contrast({m: {x: T.delta(S[c][m], x, C[c], 'per_token') for x in un} for m in (POLISH, GERMAN)}, POLISH, GERMAN, x, y)[0])) for x, y in itertools.combinations(un, 2)), 3) for c in CORPORA},
           "| half-width of the interval", round((r["ntrex"]["polish_against_leolm"]["hi"] - r["ntrex"]["polish_against_leolm"]["lo"]) / 2, 3))
