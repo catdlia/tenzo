@@ -198,7 +198,7 @@ def main() -> int:
     a.out.mkdir(parents=True, exist_ok=True)
 
     # 1. Copy clean package source files (scripts, docs, license, requirements)
-    shutil.copytree(PKG_SRC, a.out, dirs_exist_ok=True)
+    shutil.copytree(PKG_SRC, a.out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copy2(HERE / "expected_numbers.json", a.out / "expected_numbers.json")
 
     # Copy Apache-2.0 LICENSE from repository root

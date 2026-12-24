@@ -1,0 +1,7 @@
+group,base,corpus,lang,taught_model,sibling_model,taught_bits,taught_lo,taught_hi,sibling_bits,sibling_lo,sibling_hi,taught_ln_kl,sibling_ln_kl,taught_kl_ratio,sibling_kl_ratio,own_share_bits
+"4B (Gemma-3, IT base)",gemma-3-4b-it,wmt24pp,UK,mamaylm-4b,bggpt-4b,-1.1204,-1.2136,-1.0331,-0.8218,-0.9308,-0.7241,-1.5532,-1.1393,0.2116,0.3201,3.7523
+"4B (Gemma-3, IT base)",gemma-3-4b-it,wmt24pp,BG,bggpt-4b,mamaylm-4b,-1.0927,-1.1704,-1.0112,-0.8880,-0.9755,-0.8036,-1.5149,-1.2310,0.2198,0.2920,5.3364
+"9B (Gemma-2, IT base)",gemma-2-9b-it,wmt24pp,UK,mamaylm-9b,bggpt-9b,-0.1409,-0.1970,-0.0780,0.2858,0.2290,0.3418,-0.1953,0.3962,0.8226,1.4862,0.3302
+"9B (Gemma-2, IT base)",gemma-2-9b-it,wmt24pp,BG,bggpt-9b,mamaylm-9b,-0.2402,-0.3168,-0.1582,0.3076,0.2465,0.3760,-0.3330,0.4264,0.7167,1.5317,0.4385
+7B (Mistral-7B base),mistral-7b,wmt24pp,PL,bielik-7b,leolm-7b,-0.4292,-0.5041,-0.3500,0.7046,0.6274,0.7832,-0.5949,0.9767,0.5516,2.6557,0.3785
+7B (Mistral-7B base),mistral-7b,wmt24pp,DE,leolm-7b,bielik-7b,-0.3006,-0.3781,-0.2363,0.6966,0.5955,0.7923,-0.4167,0.9657,0.6592,2.6266,0.3014
