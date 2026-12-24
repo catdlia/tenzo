@@ -3,7 +3,7 @@
 Usage: check_fig_who_pays.py [commit]"""
 import csv, io, sys, numpy as np
 from recount_bits import git
-C = sys.argv[1] if len(sys.argv) > 1 else "e08ffe6b"; B, G = "origin/claude/2026-12-22-bits", "origin/claude/2026-12-23-big"; rng = np.random.default_rng(7); ix = np.vstack([np.arange(32), rng.integers(0, 32, (10000, 32))]); have = {}
+C = sys.argv[1] if len(sys.argv) > 1 else "008d79cf"; B, G = "origin/claude/2026-12-22-bits", "origin/claude/2026-12-23-big"; rng = np.random.default_rng(7); ix = np.vstack([np.arange(32), rng.integers(0, 32, (10000, 32))]); have = {}
 for ref, d in ((B, "results/2026-12-22_support/data"), (B, "results/2026-12-22_bits/data"), (G, "results/2026-12-23_big/data_9b")):
     for f in git("ls-tree", "-r", "--name-only", ref, d).split():
         if f.endswith(".legacy32/windows.csv"): have[f.split("/")[-2].split(".legacy32")[0]] = (ref, f)   # the last one wins: 9B from big

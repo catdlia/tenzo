@@ -12,4 +12,4 @@ wmt24pp gemma-2-9b-it UK taught -0.141 [-0.197, -0.078] | sibling +0.286 [+0.230
 wmt24pp gemma-2-9b-it BG taught -0.240 [-0.316, -0.156] | sibling +0.308 [+0.248, +0.375]
 wmt24pp mistral-7b PL taught -0.429 [-0.505, -0.350] | sibling +0.705 [+0.626, +0.785]
 wmt24pp mistral-7b DE taught -0.301 [-0.378, -0.233] | sibling +0.697 [+0.596, +0.791]
-figure e08ffe6b: largest difference of a point 0.00005, of an interval end 0.0043
+figure 008d79cf: largest difference of a point 0.00005, of an interval end 0.0043
