@@ -66,7 +66,7 @@
 \label{sec:related}
 \begin{itemize}
 \item closest: eviction under a fixed token budget \citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept
-\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or together with the weights \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
+\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or at 8 bits on top of quantized weights, KL on the model's own answers, so not the same text \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
 \item weights by language on the same text, Ukrainian included, perplexity per English token count \citep{iakovenko-dupont-2025-comparing}: our weights column repeats the direction
 \item weights by language: accuracy \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are
 \item closest for Ukrainian and \qkm{}: weights, paired questions \citep{kholodniak-2026-survive}
@@ -117,7 +117,7 @@
 
 \subsection{Cache}
 \begin{itemize}
-\item models: MamayLM and BgGPT \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt} on Gemma-3-4B and Gemma-2-9B \citep{gemma-team-2025-gemma3,gemma-team-2024-gemma2}; Bielik and LeoLM \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \citep{jiang-etal-2023-mistral}
+\item models: MamayLM and BgGPT on Gemma-3-4B \citep{yukhymenko-etal-2025-mamaylm1,insait-2026-bggpt3,gemma-team-2025-gemma3} and on Gemma-2-9B \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt,gemma-team-2024-gemma2}; Bielik and LeoLM \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm} on Mistral-7B \citep{jiang-etal-2023-mistral}
 \item simulated cache, not an engine; Table~\ref{tab:siblings}: the first pair is a finding ($0.25$); the rule written because of it (lower limit above zero in \emph{both} taught languages) is met at 9B ($0.50$) and 7B ($1.01$), on both corpora; the effect given is the mean of the two % Ge1-Ge3 Ge13
 \item Polish $1.36$ and German $0.66$ are \emph{not} a strong and a weak language: without the English reference $1.02$ and $1.12$; description % Ge15v
 \end{itemize}

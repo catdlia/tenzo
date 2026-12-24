@@ -4,14 +4,18 @@ Every entry cited in `latex/main.tex` was opened (arXiv, ACL Anthology, PMLR, pr
 "match" means title, author list and year agree with the page.
 
 - `alexandrov-etal-2024-bggpt`: page opened: match
-- `alexandrov-etal-2025-mamaylm`: page opened: match
+- `alexandrov-etal-2025-mamaylm`: page opened: match; **v0.1 on Gemma-2-9B only** (24.12)
+- `yukhymenko-etal-2025-mamaylm1`: added 24.12 for MamayLM v1.0 on Gemma 3 (4B, 12B); title, authors, year from the citation at the end of the post; the month is that of the Space (created 2025-09-22)
+- `insait-2026-bggpt3`: added 24.12 for BgGPT 3.0 on Gemma 3 (4B, 12B, 27B); post linked from the model card, dated 2026-03-24, no personal authors named; `alexandrov-etal-2024-bggpt` covers Gemma-2 (9B, 27B) only
+- `cislabs-2026-mlquantbench`: README opened again 24.12, last commit still 2.12: the effect of the FP8 cache is given separately, on already quantized weights, KL on the model's own answers; wording in both drafts corrected
+- `iakovenko-dupont-2025-comparing`: PDF opened 24.12: token counts normalized by the English count of the same text, confirmed
 - `andreiace-2026-llamacpp21297`: GitHub discussion opened: title, handle andrei-ace, 2 Apr 2026
 - `ashkboos-etal-2024-quarot`: NeurIPS 2024 PDF first page read; **page numbers and DOI not checked** (Crossref did not answer)
 - `bandarkar-etal-2024-belebele`: added; page opened: match
 - `barrault-etal-2019-findings`: added (the NTREX README asks for it); BibTeX taken from the ACL Anthology record W19-5301; PDF not opened
 - `ben-allal-etal-2025-smollm2`: Crossref (COLM 2025, 3316-3346): match; the arXiv version has a slightly different subtitle
 - `borgersen-goodwin-2025-kquant`: arXiv page and Crossref (AI XLII, 106-115): match
-- `chen-etal-2026-kvcore`: page opened: match
+- `chen-etal-2026-kvcore`: page opened: match; "English hardest" is our reading of table 1 and figure 5, not a quotation
 - `chen-etal-2026-pitfalls`: Anthology 2026.acl-long.1926 metadata read: authors, pages, DOI match
 - `chimoto-etal-2026-calibrating`: page opened: match
 - `federmann-etal-2022-ntrex`: page opened: match
