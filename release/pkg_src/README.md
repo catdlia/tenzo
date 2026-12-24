@@ -1,6 +1,6 @@
 # Anonymous Reproduction Package
 
-This archive contains the analysis code, sanitized per-window numeric sums, and plotting script needed to reproduce the numbers and Figure 1 of the 4-page paper completely offline (CPU only, no network access, no git repository required).
+This archive contains the analysis code, sanitized per-window numeric sums, and plotting script needed to reproduce the numbers and Figure 1 of both the 4-page and 8-page paper forms (including all three sibling pairs 4B/9B/7B, updated 9-pair D2, placebo, anchor-free and output-sensitivity controls) completely offline (CPU only, no network access, no git repository required).
 
 No corpus text, no token IDs, and no model weights are included. Only per-window numeric sums (`n`, `kl`, `nfp`, `top1`, etc.), window indices, character totals, and model metadata are bundled.
 
@@ -32,7 +32,7 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
 - `requirements.txt` — minimal Python dependencies (`numpy`, `scipy`, `matplotlib`).
 - `scripts/` — self-contained analysis and plotting modules (`local_store.py`, `metrics_core.py`, `section_ab.py`, `section_cd.py`, `section_e.py`, `section_fg.py`, `plot_fig_surcharge.py`).
 - `data/` — per-window numeric sums (`windows.csv.gz` uses deterministic gzip with empty filename and zero timestamp) and sanitized metadata JSONs.
-  - `data/cache/support/` — Pool A support study cache sums.
+  - `data/cache/support/` — Pool A support study cache sums and 7B/4B sibling pairs (`bielik-7b`, `leolm-7b`, `mamaylm-4b`, `bggpt-4b`).
   - `data/cache/b1/` — Rule B1 pool sums (12 healthy models plus rotation replicates).
   - `data/cache/pool_extra/` — supplementary Pool A cache sums.
   - `data/cache/large_models/` — 10–14B models and the 27B exception.
@@ -47,6 +47,7 @@ Expected runtime: roughly 15–40 seconds on a modern laptop CPU (mostly bootstr
 
 ## What Is Not Bundled
 
+- Item `E16` (7B sibling pair simulated weights) is marked `UNBUNDLED` pending completion of the measurement; `scripts/section_e.py` computes it automatically once bundled under `data/weights/siblings_7b_sim/`.
 - Item `H1` (earlier `flores32` simulator-vs-`llama.cpp` sanity check on three models with `q4_0`/`q8_0`/`f16` KV cache) is marked `UNBUNDLED` in `reproduce.py` because its source per-token text logs come from an earlier measurement archive omitted to keep this package compact.
 - Raw text, token ID files (`.ids`), binned histograms (`bins.csv`), sensitivity matrices (`sens_*.csv`), `.npz` dumps, and model weights/GGUF files are intentionally excluded.
 

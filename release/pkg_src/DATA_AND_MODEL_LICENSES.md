@@ -64,4 +64,4 @@ No model weights are distributed in this package. Model identifiers, Hugging Fac
 - `Falcon3` checkpoints declare license tag `other` on Hugging Face; consult the upstream Falcon license terms before redistributing derived weights.
 - `utter-project/EuroLLM-1.7B` is gated on Hugging Face; the recorded revision (`539c08ef`) precedes a later model-card update.
 - `CYFRAGOVPL/Llama-PLLuM-8B-base-2412` appears under its earlier short name `pllum-8b` in raw measurement folders.
-- `Bielik-7B-v0.1` and `LeoLM/leo-mistral-hessianai-7b` are listed for completeness; the short-paper numbers table reproduces the 7-pair/6-pair D2 snapshot taken before their inclusion.
+- `Bielik-7B-v0.1` and `LeoLM/leo-mistral-hessianai-7b` are included in the updated 9-pair/8-pair D2 analysis and third sibling pair (the historical 7-pair/6-pair D2 snapshot is also reproducible via `legacy_ntrex` / `legacy_wmt24pp`).

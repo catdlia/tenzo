@@ -4,10 +4,11 @@
 Usage:
     python3 release/build.py --out DIR [--archive OUT.tar.gz] [--from-origin] [--no-gzip]
 
-Reads pinned commits from release/sources.json (or current origin/* tips with
---from-origin), exports only per-window numeric sums and sanitized metadata,
-copies self-contained Apache-2.0 scripts and docs from release/pkg_src/,
-writes a deterministic anonymous .tar.gz if requested, and runs
+Reads pinned commits and the declarative "datasets" table from
+release/sources.json (adding a new dataset is a single JSON line there),
+exports only per-window numeric sums and sanitized metadata, copies
+self-contained Apache-2.0 scripts and docs from release/pkg_src/, writes a
+deterministic anonymous .tar.gz if requested, and runs
 release/check_anonymity.py on the result.
 """
 import argparse
@@ -141,6 +142,18 @@ def keep_fix_engine_kl(rel: str) -> bool:
     return fn.endswith("_ntrex.csv")
 
 
+FILTERS = {
+    "all": lambda r: True,
+    "support_data": keep_support_data,
+    "gguf": keep_gguf,
+    "wq_siblings": keep_wq_siblings,
+    "pool_extra": keep_colab_bits,
+    "pool_sim": keep_core_3,
+    "plans_engine_kl": keep_fix_engine_kl,
+    "plans_sim_data": keep_fix_data,
+}
+
+
 def build_tarball(src_dir: pathlib.Path, archive_path: pathlib.Path):
     archive_path.parent.mkdir(parents=True, exist_ok=True)
     files = sorted(p for p in src_dir.rglob("*") if p.is_file())
@@ -191,41 +204,26 @@ def main() -> int:
     # Copy Apache-2.0 LICENSE from repository root
     shutil.copy2(REPO / "LICENSE", a.out / "LICENSE")
 
-    # Copy sanitized QUANTIZER.md from bits_docs commit
-    quant_md = git_bytes("show", f"{refs['bits_docs']}:results/2026-12-22_support/QUANTIZER.md")
+    # Copy sanitized QUANTIZER.md from pinned bits commit
+    quant_md = git_bytes("show", f"{refs['bits']}:results/2026-12-22_support/QUANTIZER.md")
     (a.out / "QUANTIZER.md").write_bytes(quant_md)
 
-    # 2. Export only required per-window numeric sums and sanitized metadata
+    # 2. Export only required per-window numeric sums and sanitized metadata (declarative table in sources.json)
     data_dir = a.out / "data"
-    specs = [
-        (refs["bits"], "results/2026-12-22_support/data", "cache/support", keep_support_data),
-        (refs["bits"], "results/2026-12-22_bits/data", "cache/b1", keep_support_data),
-        (refs["bits"], "results/2026-12-22_support/gguf", "weights/gguf", keep_gguf),
-        (refs["bits"], "results/2026-12-22_support/wq_siblings", "weights/siblings_sim", keep_wq_siblings),
-        (refs["bits"], "results/2026-12-22_support/ids_meta.json", "meta", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/p2_extra.csv", "meta", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/pairs.csv", "meta", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/ADAPT_PAIRS.csv", "meta", lambda r: True),
-        (refs["bits"], "results/2026-12-22_support/LANG_SUPPORT.csv", "meta", lambda r: True),
-        (refs["big"], "results/2026-12-23_big/data", "cache/large_models", keep_support_data),
-        (refs["big"], "results/2026-12-23_big/data_9b", "cache/siblings_9b", keep_support_data),
-        (refs["colab"], "results/2026-12-22_bits_colab/bits", "cache/pool_extra", keep_colab_bits),
-        (refs["colab"], "results/2026-12-22_req/core_3", "weights/pool_sim", keep_core_3),
-        (refs["long"], "results/2026-12-22_long/data/cure_qwen3-4b/scores.csv", "needle", lambda r: True),
-        (refs["fix"], "results/2026-12-22_fix/engine/kl", "plans/engine_kl", keep_fix_engine_kl),
-        (refs["fix"], "results/2026-12-22_fix/data", "plans/sim_data", keep_fix_data),
-    ]
     total_files = 0
-    for ref, gpath, dst_pref, fn in specs:
-        n = export_tree(ref, gpath, data_dir, dst_pref, compress_csv, fn)
+    for ds in cfg["datasets"]:
+        ref = refs[ds["ref"]]
+        fn = FILTERS[ds["filter"]]
+        n = export_tree(ref, ds["src"], data_dir, ds["dst"], compress_csv, fn)
         total_files += n
-    print(f"Exported {total_files} data files into {data_dir}")
+    print(f"Exported {total_files} data files across {len(cfg['datasets'])} dataset entries into {data_dir}")
 
     # 3. Record anonymous data manifest (no commit hashes, no branch names, no user info, no git URLs)
     manifest = {
         "schema_version": 1,
         "windows_csv_gzip": compress_csv,
         "data_files": total_files,
+        "datasets": [ds["id"] for ds in cfg["datasets"]],
     }
     (a.out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

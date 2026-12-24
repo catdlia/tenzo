@@ -1,15 +1,26 @@
-"""Section E (siblings cache + weights, D2 difference-of-differences, noise check, rotations)."""
+"""Section E (siblings cache + weights across 4B/9B/7B, D2, placebo, anchor-free & sensitivity controls)."""
 import numpy as np
 
 import local_store as store
 import metrics_core as core
 
+LANGS = ("deu", "ces", "pol", "bul", "ukr", "tur", "ell")
+LVS = (8, 11, 16, 23, 32, 64)
 
-def _load_9b_rows(model_dir: str):
-    return store.read_csv_rows(f"cache/siblings_9b/{model_dir}/windows.csv")
+
+def _load_support_dir(model_dir: str) -> str:
+    for root in ("cache/siblings_9b", "cache/support", "cache/b1"):
+        rel = f"{root}/{model_dir}"
+        if store.exists(f"{rel}/windows.csv"):
+            return rel
+    raise FileNotFoundError(f"Missing cache model directory: {model_dir}")
 
 
-def _load_9b_map(rows, corpus):
+def _load_win_rows(rel_dir: str):
+    return store.read_csv_rows(f"{rel_dir}/windows.csv")
+
+
+def _load_win_map(rows, corpus: str):
     w_map = {}
     for r in rows:
         if r["corpus"] == corpus and r["variant"] == "a" and not r["partner"] and r["scheme"].startswith("u"):
@@ -17,17 +28,17 @@ def _load_9b_map(rows, corpus):
     return {k: np.array([v[i] for i in range(32)]) for k, v in w_map.items()}
 
 
-def _load_9b_nll(model_dir: str):
+def _load_p2_map(rel_dir: str):
     out = {}
-    for r in store.read_csv_rows(f"cache/siblings_9b/{model_dir}/tokens_summary.csv"):
-        if r["corpus"] == "ntrex":
-            out[r["lang"]] = float(r["nll_fp"])
+    for r in store.read_csv_rows(f"{rel_dir}/tokens_summary.csv"):
+        if r["scheme"] == "u16" and r.get("p2_mean"):
+            out[r["corpus"], r["lang"]] = float(r["p2_mean"])
     return out
 
 
-def _read_wq_siblings(model_name: str):
+def _read_wq_siblings(model_name: str, subdir: str = "weights/siblings_sim"):
     a = {}
-    for rel in store.list_files("weights/siblings_sim"):
+    for rel in store.list_files(subdir):
         if f"/{model_name}." not in rel or "/ntrexwq_" not in rel:
             continue
         lang = rel.rsplit("_", 1)[1][:-4]
@@ -41,7 +52,7 @@ def _ci_w(v):
     return dict(point=float(v[0]), lo=float(np.nanpercentile(v[1:], 2.5)), hi=float(np.nanpercentile(v[1:], 97.5)))
 
 
-def _d2(models, corpus, p2_noise=None):
+def _d2(models, corpus, p2_noise=None, exclude_bases=(), non_gemma_only=False):
     k_list = list(core.LANGS)
     rng = np.random.default_rng(0)
     one = core.ONE
@@ -73,6 +84,10 @@ def _d2(models, corpus, p2_noise=None):
         l = r["lang"]
         if r["tier"] != "main" or not b or q not in models:
             continue
+        if b in exclude_bases:
+            continue
+        if non_gemma_only and b.startswith("gemma-"):
+            continue
         others = [k for k in k_list if k != l and k not in taught(r["adapted_repo"]) and (b, corpus, k) in p_map and (q, corpus, k) in p_map]
         if not others or (b, corpus, l) not in p_map or (q, corpus, l) not in p_map:
             continue
@@ -92,40 +107,100 @@ def _d2(models, corpus, p2_noise=None):
     ok = len(r_list) >= 5
     verdict = ("" if ok else "interim: ") + ("refuted" if a1p[1] < 0 else "confirmed" if a1p[0] > 0 and pos >= 0.75 and a2p[0] > 0 else "inconclusive")
     qra = next((v["drop"] for k, v in rows.items() if "qra-1b" in k.lower()), None)
-    return dict(n_pairs=len(r_list), did=float(np.mean([r["did"] for r in r_list])), lo=a1p[0], hi=a1p[1], drop=float(np.mean([r["drop"] for r in r_list])), qra_drop=qra, verdict=verdict)
+    per_pair = {core.norm(k): float(v["did"]) for k, v in rows.items()}
+    return dict(
+        n_pairs=len(r_list),
+        did=float(np.mean([r["did"] for r in r_list])),
+        lo=a1p[0],
+        hi=a1p[1],
+        drop=float(np.mean([r["drop"] for r in r_list])),
+        drop_lo=a2p[0],
+        drop_hi=a2p[1],
+        qra_drop=qra,
+        per_pair=per_pair,
+        verdict=verdict,
+    )
+
+
+def _pair_delta(a_map, b_map, lang_a: str, lang_b: str, ix):
+    def _x_map(a):
+        lv_ok = [lv for lv in LVS if ("eng", f"u{lv}") in a]
+        f = lambda l, lv: np.log(a[l, f"u{lv}"][ix, 1].sum(1) / a[l, f"u{lv}"][ix, 0].sum(1))
+        e = f("eng", 16)
+        x = {l: core.crossing(np.log2(lv_ok), np.stack([f(l, lv) for lv in lv_ok], 1), e)[0] - 4.0 for l in LANGS}
+        k = {l: f(l, 16) for l in ("eng", *LANGS)}
+        return x, k
+
+    xa, ka = _x_map(a_map)
+    xb, kb = _x_map(b_map)
+    d = {l: xb[l] - xa[l] for l in LANGS}
+    u, v = d[lang_a], -d[lang_b]
+    mean = (u + v) / 2.0
+    verdict = (
+        "not repeated"
+        if np.nanpercentile(mean[1:], 97.5) < 0.12
+        else "REPEATED"
+        if min(np.nanpercentile(u[1:], 2.5), np.nanpercentile(v[1:], 2.5)) > 0
+        else "undetermined"
+    )
+    return dict(d=d, first=u, second=v, mean=mean, verdict=verdict, ka=ka, kb=kb)
+
+
+def _anchor_free(a_u16: dict, b_u16: dict, la: str, lb: str, ix):
+    def k(w):
+        return {l: (lambda t: np.log2(t[ix, 1].sum(1) / t[ix, 0].sum(1)) / 2.0)(np.array([v[i] for i in range(32)])) for l, v in w.items() if len(v) == 32}
+
+    aa, bb = k(a_u16), k(b_u16)
+    x = bb[la] - aa[la]
+    y = aa[lb] - bb[lb]
+    return dict(first=_ci_w(x), second=_ci_w(y), mean=_ci_w((x + y) / 2.0))
+
+
+def _u16_from_rows(rows, corpus: str):
+    out = {}
+    for r in rows:
+        if (r["corpus"], r["variant"], r["scheme"]) == (corpus, "a", "u16") and not r["partner"]:
+            out.setdefault(r["lang"], {})[int(r["window"])] = (float(r["n"]), float(r["kl"]))
+    return out
+
+
+def _w16_from_wq(model_name: str, subdir: str = "weights/siblings_sim"):
+    out = {}
+    for rel in store.list_files(subdir):
+        if f"/{model_name}." in rel and "/ntrexwq_" in rel:
+            lang = rel.rsplit("_", 1)[1][:-4]
+            for r in store.read_csv_rows(rel):
+                if r["scheme"] == "w16":
+                    out.setdefault(lang, {})[int(r["window"])] = (float(r["n"]), float(r["kl_sum"]))
+    return out
 
 
 def run(models, p2_noise) -> dict:
     res = {}
-    langs = ("deu", "ces", "pol", "bul", "ukr", "tur", "ell")
-    lvs = (8, 11, 16, 23, 32, 64)
     rng = np.random.default_rng(0)
     ix = np.vstack([np.arange(32), rng.integers(0, 32, (10000, 32))])
 
+    # Load raw rows for all three sibling pairs and their bases.
+    dirs = {
+        m: _load_support_dir(f"{m}.legacy32")
+        for m in ("mamaylm-9b", "bggpt-9b", "gemma-2-9b-it", "mamaylm-4b", "bggpt-4b", "bielik-7b", "leolm-7b", "mistral-7b")
+    }
+    raw = {m: _load_win_rows(d) for m, d in dirs.items()}
+    p2_dir = {m: _load_p2_map(d) for m, d in dirs.items()}
+
     # E1 & E2: 9B siblings cache (NTREX & WMT24++)
-    raw9 = {m: _load_9b_rows(f"{m}.legacy32") for m in ("mamaylm-9b", "bggpt-9b", "gemma-2-9b-it")}
     for tag, corpus in (("E1", "ntrex"), ("E2", "wmt24pp")):
-        x_map, k_map = {}, {}
-        for m, rows in raw9.items():
-            a = _load_9b_map(rows, corpus)
-            lv_ok = [lv for lv in lvs if ("eng", f"u{lv}") in a]
-            f = lambda l, lv: np.log(a[l, f"u{lv}"][ix, 1].sum(1) / a[l, f"u{lv}"][ix, 0].sum(1))
-            e = f("eng", 16)
-            for l in langs:
-                x_map[m, l] = core.crossing(np.log2(lv_ok), np.stack([f(l, lv) for lv in lv_ok], 1), e)[0] - 4.0
-            for l in ("eng", *langs):
-                k_map[m, l] = f(l, 16)[0]
-        u = x_map["bggpt-9b", "ukr"] - x_map["mamaylm-9b", "ukr"]
-        b = x_map["mamaylm-9b", "bul"] - x_map["bggpt-9b", "bul"]
-        res[tag] = dict(mean=_ci_w((u + b) / 2.0), uk=_ci_w(u), bg=_ci_w(b))
+        a_map = _load_win_map(raw["mamaylm-9b"], corpus)
+        b_map = _load_win_map(raw["bggpt-9b"], corpus)
+        g_map = _load_win_map(raw["gemma-2-9b-it"], corpus)
+        p9 = _pair_delta(a_map, b_map, "ukr", "bul", ix)
+        res[tag] = dict(mean=_ci_w(p9["mean"]), uk=_ci_w(p9["first"]), bg=_ci_w(p9["second"]))
+        fg = lambda l: np.log(g_map[l, "u16"][:, 1].sum() / g_map[l, "u16"][:, 0].sum())
+        own = (p9["ka"]["ukr"][0] - fg("ukr")) + (p9["kb"]["bul"][0] - fg("bul"))
+        oth = (p9["ka"]["bul"][0] - fg("bul")) + (p9["kb"]["ukr"][0] - fg("ukr"))
         if tag == "E1":
-            # E5: 9B own-fall share in ln KL (NTREX & WMT24++ computed below too)
-            own = (k_map["mamaylm-9b", "ukr"] - k_map["gemma-2-9b-it", "ukr"]) + (k_map["bggpt-9b", "bul"] - k_map["gemma-2-9b-it", "bul"])
-            oth = (k_map["mamaylm-9b", "bul"] - k_map["gemma-2-9b-it", "bul"]) + (k_map["bggpt-9b", "ukr"] - k_map["gemma-2-9b-it", "ukr"])
             e5_ntrex = float(-own / (oth - own))
         else:
-            own = (k_map["mamaylm-9b", "ukr"] - k_map["gemma-2-9b-it", "ukr"]) + (k_map["bggpt-9b", "bul"] - k_map["gemma-2-9b-it", "bul"])
-            oth = (k_map["mamaylm-9b", "bul"] - k_map["gemma-2-9b-it", "bul"]) + (k_map["bggpt-9b", "ukr"] - k_map["gemma-2-9b-it", "ukr"])
             e5_wmt = float(-own / (oth - own))
     res["E5"] = dict(ntrex_share_lnkl=e5_ntrex, wmt24pp_share_lnkl=e5_wmt)
 
@@ -148,9 +223,9 @@ def run(models, p2_noise) -> dict:
     rot_vals = {}
     for suffix in (".legacy32", ".legacy32.rotpre1", ".legacy32.rotpre2"):
         def _pt(m_name):
-            a = _load_9b_map(_load_9b_rows(f"{m_name}{suffix}"), "ntrex")
+            a = _load_win_map(_load_win_rows(f"cache/siblings_9b/{m_name}{suffix}"), "ntrex")
             f = lambda l, lv: np.log(a[l, f"u{lv}"][:, 1].sum() / a[l, f"u{lv}"][:, 0].sum())
-            lv_ok = [lv for lv in lvs if ("eng", f"u{lv}") in a]
+            lv_ok = [lv for lv in LVS if ("eng", f"u{lv}") in a]
             return {l: float(core.crossing(np.log2(lv_ok), np.array([[f(l, lv) for lv in lv_ok]]), np.array([f("eng", 16)]))[0][0]) - 4.0 for l in ("ukr", "bul")}
         da, db = _pt("mamaylm-9b"), _pt("bggpt-9b")
         rot_vals[suffix.lstrip(".")] = float(((db["ukr"] - da["ukr"]) + (da["bul"] - db["bul"])) / 2.0)
@@ -159,8 +234,8 @@ def run(models, p2_noise) -> dict:
     # E6: 4B vs PT base ln KL own vs others
     base_pt = key("gemma-3-4b-pt")
     f_lkl = lambda m, l: float(core.lkl(models[m], "ntrex", l, 16, core.ONE)[0])
-    uk_d = {l: f_lkl(m4a, l) - f_lkl(base_pt, l) for l in langs}
-    bg_d = {l: f_lkl(m4b, l) - f_lkl(base_pt, l) for l in langs}
+    uk_d = {l: f_lkl(m4a, l) - f_lkl(base_pt, l) for l in LANGS}
+    bg_d = {l: f_lkl(m4b, l) - f_lkl(base_pt, l) for l in LANGS}
     res["E6"] = dict(
         uk_own=uk_d["ukr"],
         uk_others=float(np.mean([v for l, v in uk_d.items() if l != "ukr"])),
@@ -168,10 +243,20 @@ def run(models, p2_noise) -> dict:
         bg_others=float(np.mean([v for l, v in bg_d.items() if l != "bul"])),
     )
 
-    # E7, E8, E9: D2 and D2 without output sensitivity + Qra-1b drop
-    res["E7"] = dict(ntrex=_d2(models, "ntrex"), wmt24pp=_d2(models, "wmt24pp"))
-    res["E8"] = dict(ntrex=_d2(models, "ntrex", p2_noise), wmt24pp=_d2(models, "wmt24pp", p2_noise))
-    res["E9"] = dict(ntrex=res["E7"]["ntrex"]["qra_drop"], wmt24pp=res["E7"]["wmt24pp"]["qra_drop"])
+    # E7, E8, E9: D2 (9/8 pairs updated + non-Gemma 4 pairs + legacy 7/6 pairs) and without output sensitivity
+    e7_nt = _d2(models, "ntrex")
+    e7_wm = _d2(models, "wmt24pp")
+    e7_leg_nt = _d2(models, "ntrex", exclude_bases=("mistral-7b-v0.1",))
+    e7_leg_wm = _d2(models, "wmt24pp", exclude_bases=("mistral-7b-v0.1",))
+    e7_ng_nt = _d2(models, "ntrex", non_gemma_only=True)
+    res["E7"] = dict(ntrex=e7_nt, wmt24pp=e7_wm, non_gemma_ntrex=e7_ng_nt, legacy_ntrex=e7_leg_nt, legacy_wmt24pp=e7_leg_wm)
+    res["E8"] = dict(
+        ntrex=_d2(models, "ntrex", p2_noise),
+        wmt24pp=_d2(models, "wmt24pp", p2_noise),
+        legacy_ntrex=_d2(models, "ntrex", p2_noise, exclude_bases=("mistral-7b-v0.1",)),
+        legacy_wmt24pp=_d2(models, "wmt24pp", p2_noise, exclude_bases=("mistral-7b-v0.1",)),
+    )
+    res["E9"] = dict(ntrex=e7_nt["qra_drop"], wmt24pp=e7_wm["qra_drop"])
 
     # E10, E11, E12: siblings under simulated weights (NTREX)
     for tag, size, base in (("E10", "9b", "gemma-2-9b-it"), ("E11", "4b", "gemma-3-4b-it")):
@@ -182,7 +267,7 @@ def run(models, p2_noise) -> dict:
             for l in sorted({l for l, _ in a}):
                 k_map[m, l] = f(l, 16)[0]
                 if l != "eng":
-                    x_map[m, l] = core.crossing(np.log2(lvs), np.stack([f(l, lv) for lv in lvs], 1), f("eng", 16))[0] - 4.0
+                    x_map[m, l] = core.crossing(np.log2(LVS), np.stack([f(l, lv) for lv in LVS], 1), f("eng", 16))[0] - 4.0
         ma, bg = f"mamaylm-{size}", f"bggpt-{size}"
         u = x_map[bg, "ukr"] - x_map[ma, "ukr"]
         b = x_map[ma, "bul"] - x_map[bg, "bul"]
@@ -194,4 +279,91 @@ def run(models, p2_noise) -> dict:
             own = c(ma, "ukr") + c(bg, "bul")
             oth = c(ma, "bul") + c(bg, "ukr")
             res["E12"] = dict(share_own_lnkl=float(-own / (oth - own)))
+
+    # E13, E14, E15, E15a, E15b: 7B siblings cache (Bielik-7B PL vs LeoLM-7B DE, base Mistral-7B)
+    e13, e14, e15a, e15b = {}, {}, {}, {}
+    unt = ("ukr", "bul", "ell", "ces", "tur")
+    for corpus in ("ntrex", "wmt24pp"):
+        ap = _load_win_map(raw["bielik-7b"], corpus)
+        bp = _load_win_map(raw["leolm-7b"], corpus)
+        bm = _load_win_map(raw["mistral-7b"], corpus)
+        p7 = _pair_delta(ap, bp, "pol", "deu", ix)
+        e13[corpus] = dict(mean=_ci_w(p7["mean"]), pl=_ci_w(p7["first"]), de=_ci_w(p7["second"]), verdict=p7["verdict"])
+
+        # E14: decomposition vs Mistral-7B in half log2 KL at 16 levels
+        f_base = lambda l: np.log(bm[l, "u16"][ix, 1].sum(1) / bm[l, "u16"][ix, 0].sum(1))
+        kb = {l: f_base(l) / np.log(4.0) for l in ("eng", *LANGS)}
+        kp = {l: p7["ka"][l] / np.log(4.0) for l in ("eng", *LANGS)}
+        kg = {l: p7["kb"][l] / np.log(4.0) for l in ("eng", *LANGS)}
+        own = -((kp["pol"] - kb["pol"]) + (kg["deu"] - kb["deu"])) / 2.0
+        oth = ((kg["pol"] - kb["pol"]) + (kp["deu"] - kb["deu"])) / 2.0
+        e14[corpus] = dict(taught_fall=_ci_w(own), sibling_rise=_ci_w(oth), own_share=float(own[0] / (own[0] + oth[0])))
+
+        # E15: untaught languages + DE beyond UK (NTREX)
+        if corpus == "ntrex":
+            res["E15"] = dict(
+                untaught={l: float(p7["d"][l][0]) for l in unt},
+                de_beyond_uk=_ci_w(p7["d"]["ukr"] - p7["d"]["deu"]),
+            )
+
+        # E15a: placebo over all 10 unordered pairs of untaught languages
+        p_vals = [abs(float(p7["d"][x][0] - p7["d"][y][0])) / 2.0 for i, x in enumerate(unt) for y in unt[i + 1 :]]
+        e15a[corpus] = dict(n_pairs=len(p_vals), max_abs=float(max(p_vals)), mean_abs=float(np.mean(p_vals)), above_all=bool(p7["mean"][0] > max(p_vals)))
+
+        # E15b: vs Mistral-7B base in ln KL (16 levels)
+        kb_ln = {l: f_base(l)[0] for l in ("eng", *LANGS)}
+        bielik_d = {l: float(p7["ka"][l][0] - kb_ln[l]) for l in ("eng", *LANGS)}
+        leolm_d = {l: float(p7["kb"][l][0] - kb_ln[l]) for l in ("eng", *LANGS)}
+        e15b[corpus] = dict(
+            bielik_pl=bielik_d["pol"],
+            bielik_others_pos=sum(v > 0 for l, v in bielik_d.items() if l != "pol"),
+            leolm_de=leolm_d["deu"],
+            leolm_others_pos=sum(v > 0 for l, v in leolm_d.items() if l != "deu"),
+        )
+    res["E13"] = e13
+    res["E14"] = e14
+    res["E15a"] = e15a
+    res["E15b"] = e15b
+
+    # E15c: anchor-free siblings (half log2 KL per token at 16 levels)
+    e15c = {}
+    for corpus in ("ntrex", "wmt24pp"):
+        e15c[f"cache_4b_{corpus}"] = _anchor_free(_u16_from_rows(raw["mamaylm-4b"], corpus), _u16_from_rows(raw["bggpt-4b"], corpus), "ukr", "bul", ix)
+        e15c[f"cache_9b_{corpus}"] = _anchor_free(_u16_from_rows(raw["mamaylm-9b"], corpus), _u16_from_rows(raw["bggpt-9b"], corpus), "ukr", "bul", ix)
+        e15c[f"cache_7b_{corpus}"] = _anchor_free(_u16_from_rows(raw["bielik-7b"], corpus), _u16_from_rows(raw["leolm-7b"], corpus), "pol", "deu", ix)
+    for size in ("4b", "9b"):
+        e15c[f"weights_{size}_ntrex"] = _anchor_free(_w16_from_wq(f"mamaylm-{size}"), _w16_from_wq(f"bggpt-{size}"), "ukr", "bul", ix)
+    res["E15c"] = e15c
+
+    # E15d: output-sensitivity-adjusted sibling effect across 4B, 9B, 7B
+    e15d = {}
+    sib_pairs = (("4b", "mamaylm-4b", "bggpt-4b", "ukr", "bul"), ("9b", "mamaylm-9b", "bggpt-9b", "ukr", "bul"), ("7b", "bielik-7b", "leolm-7b", "pol", "deu"))
+    for tag, ma, mb, la, lb in sib_pairs:
+        for corpus in ("ntrex", "wmt24pp"):
+            p_res = _pair_delta(_load_win_map(raw[ma], corpus), _load_win_map(raw[mb], corpus), la, lb, ix)
+            nz = lambda p, l: 0.5 * np.log2((1.0 - p[corpus, l]) / (1.0 - p[corpus, "eng"]))
+            n_la = nz(p2_dir[mb], la) - nz(p2_dir[ma], la)
+            n_lb = nz(p2_dir[mb], lb) - nz(p2_dir[ma], lb)
+            sens_part = (n_la - n_lb) / 2.0
+            e15d[f"{tag}_{corpus}"] = dict(
+                as_is=_ci_w(p_res["mean"]),
+                sensitivity_part=float(sens_part),
+                after=_ci_w(p_res["mean"] - sens_part),
+            )
+    res["E15d"] = e15d
+
+    # E16: optional 7B sibling simulated weights (activates automatically when bundled)
+    if store.exists("weights/siblings_7b_sim"):
+        t_map = {m: _read_wq_siblings(m, "weights/siblings_7b_sim") for m in ("bielik-7b", "leolm-7b")}
+        x_map = {}
+        for m, a in t_map.items():
+            f = lambda l, lv: np.log(a[l, lv][ix, 1].sum(1) / a[l, lv][ix, 0].sum(1))
+            for l in sorted({l for l, _ in a}):
+                if l != "eng":
+                    x_map[m, l] = core.crossing(np.log2(LVS), np.stack([f(l, lv) for lv in LVS], 1), f("eng", 16))[0] - 4.0
+        u = x_map["leolm-7b", "pol"] - x_map["bielik-7b", "pol"]
+        v = x_map["bielik-7b", "deu"] - x_map["leolm-7b", "deu"]
+        mean = (u + v) / 2.0
+        verdict = "not repeated" if np.nanpercentile(mean[1:], 97.5) < 0.12 else "REPEATED" if min(np.nanpercentile(u[1:], 2.5), np.nanpercentile(v[1:], 2.5)) > 0 else "undetermined"
+        res["E16"] = dict(mean=_ci_w(mean), pl=_ci_w(u), de=_ci_w(v), verdict=verdict)
     return res

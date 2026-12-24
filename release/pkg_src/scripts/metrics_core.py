@@ -115,9 +115,9 @@ def load_p2_noise():
         if len(v) == 32:
             q = np.sum(v, 0)
             out[norm(repo), c, l] = q[0] / q[1]
-    for droot in SUPPORT_DIRS:
+    for droot in (*SUPPORT_DIRS, "cache/siblings_9b"):
         for d in store.list_dirs_with(droot, "tokens_summary.csv"):
-            if ".rot1" in d or ".rot2" in d:
+            if ".rot1" in d or ".rot2" in d or ".rotpre" in d:
                 continue
             m = norm(store.read_json(f"{d}/meta.json")["repo"])
             for r in store.read_csv_rows(f"{d}/tokens_summary.csv"):
