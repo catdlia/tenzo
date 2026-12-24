@@ -42,7 +42,7 @@
 \item design: siblings, one base adapted to two different languages; same text, same tokenizer
 \item main result, with ``relatively'' explained in the same sentence: in three pairs on three bases of two families, \emph{in the mean of the two taught languages}, the taught language is cheaper than in the sibling, cache and weights % Ge1 Ge10 Ge13 Ge16
 \item one range is enough: $0.25$ to $1.01$ bits (cache), $0.21$ to $0.84$ (weights)
-\item who pays: at 7B and 9B both, the taught language gets cheaper than in the base and dearer in the sibling; no share here, it depends on the measure % Ge18
+\item who pays: at 7B and 9B both, the taught language gets cheaper than in the base and dearer in the sibling, the second part being the larger (loss per token, no English in it) % Ge18
 \item background: the same text costs $+0.64$ bit more than in English, two thirds of it or a little more from the number of tokens % A1 A2
 \end{itemize}
 \end{abstract}
@@ -140,8 +140,8 @@
 \begin{itemize}
 \item Figure~\ref{fig:pays}; cache at 7B: the taught language falls by $0.28$ $[0.21, 0.35]$, the same language in the sibling rises by $0.79$ $[0.74, 0.85]$ % Ge14
 \item weights at 7B: falls by $0.44$ $[0.38, 0.50]$, rises by $0.56$ $[0.52, 0.60]$ % Ge18
-\item both parts are above zero at 7B and 9B in all six rows, cache and weights
-\item share of the own fall \emph{depends on the measure}, name both: without the English reference (as in the figure) 0.26--0.39 on the cache and 0.40--0.44 on the weights; in the units of Table~\ref{tab:siblings} 0.34--0.88 and 0.48--0.74; never compare cache in one with weights in the other % Ge18
+\item main measure: loss per token without the English reference, because English itself got dearer after adaptation; in it both parts are above zero at 7B and 9B in all six rows, cache and weights, and the own fall is less than half in all six (upper limits 0.31--0.48) % Ge18
+\item share of the own fall in this measure (as in the figure): 0.26--0.39 on the cache, 0.40--0.44 on the weights; one sentence on the other measure, the units of Table~\ref{tab:siblings}: 0.34--0.88 and 0.48--0.74, and there the rise in the sibling is not established at 7B on WMT24++, $+0.11$ $[-0.01, 0.23]$; never compare cache in one with weights in the other % Ge18
 \item price for a language nobody taught: under weights the loss in Ukrainian is ten times that of the base in Bielik; description % Ge19
 \item 4B: against the instruction-tuned base all languages fell; against the pretrained base the taught language got \emph{dearer}, less than the others % Ge6
 \item against Mistral-7B exactly one language got cheaper in each adapted model, the taught one; description % Ge15b
