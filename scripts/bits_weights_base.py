@@ -39,8 +39,9 @@ def split(w):
 def control(w):
     d={x:ex('bielik-7b',x,w)-ex('leolm-7b',x,w) for x in X[1:]}                     # > 0: dearer in Bielik
     o={f'dearer in Bielik {x}':d[x] for x in d}; U=('ukr','ces','tur')
-    for name,u in dict(all=U,no_czech=('ukr','tur'),**{f'only_{x}':(x,) for x in U}).items():
+    for name,u in dict(all=U,**{f'without_{x}':tuple(y for y in U if y!=x) for x in U},**{f'only_{x}':(x,) for x in U}).items():
         s=np.mean([d[x] for x in u]); o[f'DE net {name}']=d['deu']-s; o[f'PL net {name}']=s-d['pol']
+    o['effect']=(d['deu']-d['pol'])/2; o['largest untaught contrast']=max(abs(d[x]-d[y])/2 for x in U for y in U); o['effect - largest contrast']=o['effect']-o['largest untaught contrast']; o['untaught spread, SD']=float(np.std([d[x] for x in U],ddof=1))
     return o
 f=control if CONTROL else split
 a=np.arange(32); p=f(a); rng=np.random.default_rng(0); Z=[f(rng.integers(0,32,32)) for _ in range(10000)]
@@ -48,6 +49,7 @@ out={}
 for k in p:
     lo,hi=np.percentile([z[k] for z in Z],[2.5,97.5]); out[k]=dict(point=p[k],lo=lo,hi=hi); print(f'{k:34}{p[k]:+.3f} [{lo:+.3f}, {hi:+.3f}]')
 if CONTROL:
-    v=lambda k: 'доведено' if out[k]['lo']>0 else 'немає' if out[k]['hi']<.12 else 'не доведено'
-    a,c=v('DE net all'),v('DE net no_czech'); out['verdict_DE']=a if a==c else 'не доведено'; out['verdict_PL']=v('PL net all'); print(out['verdict_DE'],out['verdict_PL'])
+    v=lambda k: 'узгоджується' if out[k]['lo']>0 else 'немає' if out[k]['hi']<.12 else 'не розрізнено'
+    for t in ('DE','PL'):
+        V={v(f'{t} net {c}') for c in ('all','without_ukr','without_ces','without_tur')}; out['verdict_'+t]=V.pop() if len(V)==1 else 'не розрізнено'; print(t,out['verdict_'+t])
 (S/('weights_control_7b.json' if CONTROL else 'weights_base_7b.json')).write_text(json.dumps(out,indent=1,ensure_ascii=False)+'\n')
