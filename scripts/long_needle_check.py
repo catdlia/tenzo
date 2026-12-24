@@ -6,7 +6,6 @@ interval is a cluster-robust normal one (contexts as clusters) instead of the bo
 """
 import argparse
 import csv
-import glob
 import json
 import pathlib
 import re
@@ -32,15 +31,17 @@ def main():
     ap.add_argument("--mk-only", default="")
     a = ap.parse_args()
     toks = {k: Tokenizer.from_file(v) for k, v in (x.split("=", 1) for x in a.tok)}
-    D = {}
-    for d in map(pathlib.Path, a.dirs):
-        m = d.name.split(".main")[0].split(".screen")[0]
-        official = {(r["run"], r["context"], r["question"]): int(r["official"]) for r in csv.DictReader(open(d / "scores.csv"))}
+    D, groups = {}, {}
+    for d in map(pathlib.Path, a.dirs):                                                # languages of one model may be split over directories
+        groups.setdefault(d.name.split(".main")[0].split(".screen")[0], []).append(d)
+    for m, dirs in groups.items():
+        official = {(r["run"], r["context"], r["question"]): int(r["official"]) for d in dirs for r in csv.DictReader(open(d / "scores.csv"))}
         differ = n = 0
         for l in NONE:
-            key = {c["id"]: c["gold"] for c in json.loads((d / f"{l}.key.json").read_text())["contexts"]}
             for c in ("f16", a.cond):
-                for r in csv.DictReader(open(glob.glob(str(d / f"raw/{l}_{c}.tsv"))[0]), delimiter="\t"):
+                d, = [d for d in dirs if (d / f"raw/{l}_{c}.tsv").exists()]
+                key = {x["id"]: x["gold"] for x in json.loads((d / f"{l}.key.json").read_text())["contexts"]}
+                for r in csv.DictReader(open(d / f"raw/{l}_{c}.tsv"), delimiter="\t"):
                     i, q = int(r["context"]), int(r["question"])
                     if q < 5:
                         ok = right(l, key[i][q], toks[m].decode([int(x) for x in r["ids"].split()]))

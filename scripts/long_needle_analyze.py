@@ -130,7 +130,15 @@ def main():
     if a.selftest:
         return selftest()
     mk = [x for x in a.mk_only.split(",") if x]
-    r = {c: analyze({pathlib.Path(d).name.split(".main")[0]: load(d, c) for d in a.dirs}, mk) for c in ("official", "in_tags_joined")}
+
+    def models(col):                                                                  # one model may sit in several directories: languages split over cards
+        M = {}
+        for d in a.dirs:
+            m, part = M.setdefault(pathlib.Path(d).name.split(".main")[0], {}), load(d, col)
+            assert not set(m) & set(part), f"{d}: the same language and condition twice"
+            m.update(part)
+        return M
+    r = {c: analyze(models(c), mk) for c in ("official", "in_tags_joined")}
     if a.out:
         pathlib.Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
     for c, x in r.items():

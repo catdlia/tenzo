@@ -1,0 +1,23 @@
+{
+ "slug": "tenzo-long-needle-gemma",
+ "timeout_s": 42000,
+ "gpu": true,
+ "kernel_sources": [
+  "catdlia/tenzo-long-build75"
+ ],
+ "config": {
+  "mode": "run",
+  "langs": [
+   "en,pl",
+   "uk,cs"
+  ],
+  "runs": [
+   {
+    "args": "--model gemma-3-4b --set main --contexts 100",
+    "conds": "f16,q4_0"
+   }
+  ]
+ },
+ "template": "notebooks/kaggle_engine.py",
+ "dataset_sources": []
+}
