@@ -1,0 +1,237 @@
+{
+ "model": "qra-7b",
+ "family": "Llama-2",
+ "pool": 0,
+ "repo": "OPI-PG/Qra-7b",
+ "revision": "638ecc88465b01129541b97df38a6467c256d963",
+ "ids_group": "llama2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 141.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 1.9812962262388822e-05,
+   "eager_mean_kl": 1.200377635372034e-11,
+   "npz_sha256": "9de76fb0cf97e859e4ba9240f67acd0ac22c8997c4c40a82abf35cbd605af0ac",
+   "peak_gb": 14.41
+  },
+  "ntrex_ukr": {
+   "seconds": 239.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00018011780277138456,
+   "eager_mean_kl": 2.488724082096175e-11,
+   "npz_sha256": "32865fbe6fa07d8596bd86ad60b4022de515229b1f5cd47a0f9306e34aa31a7d",
+   "peak_gb": 14.48
+  },
+  "ntrex_deu": {
+   "seconds": 188.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.45566667103725e-05,
+   "eager_mean_kl": 1.224762876673011e-11,
+   "npz_sha256": "e055715b8df51a01818bdbb2cd970386072857191e1a9f7428c915549dd6b280",
+   "peak_gb": 14.48
+  },
+  "ntrex_pol": {
+   "seconds": 244.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 5.173326891849683e-05,
+   "eager_mean_kl": 2.2352935860015777e-11,
+   "npz_sha256": "000841b8c6ec0bd3888be061372e3931d4303b3dcc822ca6ce0ad682da336bfe",
+   "peak_gb": 14.59
+  },
+  "ntrex_ces": {
+   "seconds": 222.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00026380257125868667,
+   "eager_mean_kl": 2.6985586406528675e-11,
+   "npz_sha256": "69d08094652e50fa64c941fe82b79865314c593b41af3e30bc6b3c5481f36521",
+   "peak_gb": 14.59
+  },
+  "ntrex_bul": {
+   "seconds": 245.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.491408272100372e-05,
+   "eager_mean_kl": 3.134085597756294e-11,
+   "npz_sha256": "1459fdb6b43da67bd24844dfa57855edcf96ef880c8dfbda6346404ce0fb15a3",
+   "peak_gb": 14.59
+  },
+  "ntrex_tur": {
+   "seconds": 271.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.4113558718805734e-05,
+   "eager_mean_kl": 3.413440940908773e-11,
+   "npz_sha256": "96fa8156e881f51ac3c3ef3ca8a475bc0d2403afb24aefcc67bc5cde5a124282",
+   "peak_gb": 14.61
+  },
+  "ntrex_ell": {
+   "seconds": 641.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 9.811037295381908e-05,
+   "eager_mean_kl": 3.2943479228879005e-11,
+   "npz_sha256": "a82356e130d2230f88af72eff4e945176dde8547453348e775ed9ed4f12ba289",
+   "peak_gb": 17.01
+  },
+  "wmt24pp_eng": {
+   "seconds": 153.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 2.808093385020527e-05,
+   "eager_mean_kl": 1.0623799609916239e-11,
+   "npz_sha256": "85d230325a2f62a50680627f9f0d22ad2de3ae0023e919b06e490492bb3f49a7",
+   "peak_gb": 14.42
+  },
+  "wmt24pp_pol": {
+   "seconds": 260.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 6.472657382960989e-05,
+   "eager_mean_kl": 2.080181175212087e-11,
+   "npz_sha256": "ff050f84e53194bbfa76ade7052ed6e2bcb21a8d23986083a5b57d297fb0c6b1",
+   "peak_gb": 14.75
+  },
+  "wmt24pp_deu": {
+   "seconds": 211.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 6.67924536985609e-05,
+   "eager_mean_kl": 1.1042476587498606e-11,
+   "npz_sha256": "09dc98c9be3e5cd6feb404a151f6f51a1fef57a31d41ad8ee7066f01945cd65b",
+   "peak_gb": 14.75
+  }
+ },
+ "info": {
+  "model": "OPI-PG/Qra-7b",
+  "revision": "638ecc88465b01129541b97df38a6467c256d963",
+  "model_type": "llama",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "qra-7b",
+  "langs": "eng,pol,deu",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 4,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
