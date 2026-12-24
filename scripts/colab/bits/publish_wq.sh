@@ -1,9 +1,9 @@
 #!/bin/bash
 # Mirror (~/tenzo-refs/bits-raw/_colab/bits/<dir>) -> git: csv and meta.json only, gates, sha256 of every npz, commit, push.
 # Order core_3 (stage wq, weights quantized): own mirror, own directory in git, gate = KL falls with L in every language.
-#   publish_wq.sh <dir, e.g. granite-3.3-2b.legacy32> "<commit message>"
+#   publish_wq.sh <dir, e.g. granite-3.3-2b.legacy32> "<commit message>" [_colab_wq_siblings core_9]
 cd "$(dirname "$0")/../../.." || exit 3
-D=$1; A=~/tenzo-refs/bits-raw/_colab_wq/bits/$D; R=results/2026-12-22_req/core_3/$D
+D=$1; A=~/tenzo-refs/bits-raw/${3:-_colab_wq}/bits/$D; R=results/2026-12-22_req/${4:-core_3}/$D
 python3 - "$A" "$R" <<'P' || exit 4
 import csv, hashlib, json, pathlib, shutil, sys
 a, r = map(pathlib.Path, sys.argv[1:])
