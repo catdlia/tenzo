@@ -96,7 +96,7 @@ Read by helper agents from the arXiv or Anthology files, a sample of fragments a
 | UniComp | 8 ways | abstract | seven; now EMNLP 2026 |
 | KV Pareto | weights and cache, no languages | whole text by search | true; now EACL 2026 Industry Track |
 | Borgersen & Goodwin | no difference between English and Norwegian | abstract, section 4 | **false:** no difference between importance-matrix languages |
-| `ml-quantbench` | KL on different texts only | README, "Human reference text" | **incomplete, corrected 24.12 at 14:00:** also extra NLL on the same 60 WMT24++ documents in 30 languages, for weights and for weights with an FP8 cache; not for the cache alone |
+| `ml-quantbench` | KL on different texts only | README, "Human reference text" | **incomplete, corrected later on 24.12:** also extra NLL on the same 60 WMT24++ documents in 30 languages, for weights and for weights with an FP8 cache; not for the cache alone |
 | Iakovenko & Dupont | ESANN 2025, pp. 663-668, 10.14428/esann/2025.es2025-190 | full text, Crossref record | new, read in full: 4-bit weights, 9 languages with Ukrainian, perplexity on FLORES+ divided by the English token count; English loses least in 10 of 12 settings |
 | Quechua study | the losses with English calibration | manuscript, FLORES table | true for values of late layers only |
 | "Equal Tokens, Unequal Losses" | all | OpenReview | **not opened** (browser check); numbers come from the owner's copy |

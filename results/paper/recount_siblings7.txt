@@ -1,0 +1,11 @@
+bits 6f1bab74
+== ntrex
+  PL cheaper in Bielik +1.357 [+1.234, +1.472] | DE cheaper in LeoLM +0.659 [+0.539, +0.796] | mean +1.008 [+0.946, +1.072] | rule: REPEATED
+  languages neither was taught, LeoLM minus Bielik: {'ces': 0.18, 'bul': -0.29, 'ukr': -0.57, 'tur': 0.32, 'ell': -0.22}
+  surcharge {'mistral-7b': {'deu': 0.12, 'ces': 0.21, 'pol': 0.12, 'bul': 0.18, 'ukr': 0.08, 'tur': 0.4, 'ell': 0.22}, 'bielik-7b': {'deu': 0.37, 'ces': 0.51, 'pol': -0.69, 'bul': 1.0, 'ukr': 1.26, 'tur': 0.29, 'ell': 0.65}, 'leolm-7b': {'deu': -0.29, 'ces': 0.69, 'pol': 0.67, 'bul': 0.71, 'ukr': 0.69, 'tur': 0.61, 'ell': 0.43}}
+  against the base, half log2 KL at 16 levels: taught language falls +0.280 [+0.210, +0.350], the same language in the sibling rises +0.792 [+0.736, +0.849], own share 0.26; English changes {'bielik-7b': 0.56, 'leolm-7b': 0.16}
+== wmt24pp
+  PL cheaper in Bielik +1.355 [+1.200, +1.506] | DE cheaper in LeoLM +0.485 [+0.316, +0.657] | mean +0.920 [+0.872, +0.970] | rule: REPEATED
+  languages neither was taught, LeoLM minus Bielik: {'ces': 0.31, 'bul': -0.25, 'ukr': -0.37, 'tur': 0.41, 'ell': -0.14}
+  surcharge {'mistral-7b': {'deu': 0.22, 'ces': 0.29, 'pol': 0.21, 'bul': 0.26, 'ukr': 0.16, 'tur': 0.4, 'ell': 0.26}, 'bielik-7b': {'deu': 0.15, 'ces': 0.24, 'pol': -0.86, 'bul': 0.8, 'ukr': 1.03, 'tur': 0.09, 'ell': 0.52}, 'leolm-7b': {'deu': -0.33, 'ces': 0.55, 'pol': 0.5, 'bul': 0.55, 'ukr': 0.66, 'tur': 0.51, 'ell': 0.38}}
+  against the base, half log2 KL at 16 levels: taught language falls +0.365 [+0.322, +0.408], the same language in the sibling rises +0.701 [+0.634, +0.767], own share 0.34; English changes {'bielik-7b': 0.77, 'leolm-7b': 0.32}

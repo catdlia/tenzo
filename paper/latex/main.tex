@@ -139,8 +139,9 @@
 \begin{itemize}
 \item design: siblings, one base adapted to Ukrainian or to Bulgarian \citep{alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt}, same tokenizer, so tokens cancel
 \item 9B: own language \emph{relatively} cheaper by $+0.50$ $[0.44, 0.55]$ on NTREX, $+0.49$ on WMT24++; 4B: $+0.25$ and $+0.24$ % Ge1-Ge3
-\item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper'' % Ge5
-\item seven pairs against their bases: registered rule met on both corpora; without output sensitivity undetermined on both % Ge7 Ge8
+\item another family, base Mistral-7B, Polish against German: $+1.01$ $[0.95, 1.07]$ and $+0.92$ $[0.87, 0.97]$; Polish $1.36$, German $0.66$; languages neither was taught differ by up to $0.57$ % Ge13 Ge15
+\item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper''; 66--74\% for the Mistral pair % Ge5 Ge14
+\item nine pairs against their bases (eight on WMT24++): registered rule met on both corpora, $+0.55$ $[0.33, 0.80]$ and $+0.52$ $[0.29, 0.80]$; without output sensitivity undetermined with seven pairs, confirmed with nine % Ge7 Ge8
 \item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, registered rule met in both; 60\% of the 9B difference is again the other language getting dearer % Ge10-Ge12
 \end{itemize}
 
@@ -158,7 +159,7 @@
 \item weights: order of languages on models up to 4B, siblings up to 9B; one corpus
 \item English is the only original text, the others are translations: the surcharge of a language is not separated from the price of translation
 \item cache: simulator; base mode, not dialogue
-\item siblings: Gemma bases only, one producer; under weights our grid, no engine format
+\item siblings: under weights Gemma bases only, one producer, our grid, no engine format
 \item cost in KL; on the task no language difference seen, one model
 \item causes not shown
 \end{itemize}
