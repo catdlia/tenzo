@@ -1,0 +1,194 @@
+{
+ "model": "falcon3-3b",
+ "family": "Falcon3",
+ "pool": 0,
+ "repo": "tiiuae/Falcon3-3B-Base",
+ "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+ "ids_group": "falcon3",
+ "runs": {
+  "wmt24pp_eng": {
+   "seconds": 90.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 2.1666272329134983e-05,
+   "eager_mean_kl": 1.3003925520559931e-11,
+   "npz_sha256": "d7b1dc24b3dddb2c8b9711963dd8300224c2eba2bb16d004fa784e18f23fbfd0",
+   "peak_gb": 8.14
+  },
+  "wmt24pp_ukr": {
+   "seconds": 377.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 9.602848009793163e-05,
+   "eager_mean_kl": 2.6365918162567125e-11,
+   "npz_sha256": "e243a99565a8f64a94644619d10a318c655fc0a129e0eb947d86448b5a805f83",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_deu": {
+   "seconds": 150.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 4.355410096157364e-05,
+   "eager_mean_kl": 1.5907751233061224e-11,
+   "npz_sha256": "b167cad3fb15c640cbfe2a996a58b1a8c9c1395b74a20c5a024a168efa1999ca",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_pol": {
+   "seconds": 200.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.501455034335635e-05,
+   "eager_mean_kl": 4.567347206522882e-11,
+   "npz_sha256": "b3ad95c0c42d31c5570b6d93f1569364cba068985e859338c5c9ad5d5e470b40",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_ces": {
+   "seconds": 187.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 4.693085850204781e-05,
+   "eager_mean_kl": 3.926259855323986e-11,
+   "npz_sha256": "017a5f357cab866e18707d1262be6a6d0111b174c8dcdc02443387b25a0abf4f",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_bul": {
+   "seconds": 338.7,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.315681687674157e-05,
+   "eager_mean_kl": 2.3913814716919695e-11,
+   "npz_sha256": "4e90674e68aadee25e41b19d6fc3d6b422cfacd0e49a7dc4fe516e51b39972a9",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_tur": {
+   "seconds": 187.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 6.92898465262104e-05,
+   "eager_mean_kl": 2.2968243305756237e-11,
+   "npz_sha256": "d7e6b159cc5897a9c5f18b90cf877fbd7d96de6d4e07a7e7be6a47fdacb2d06c",
+   "peak_gb": 10.2
+  },
+  "wmt24pp_ell": {
+   "seconds": 402.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 5.651880708779089e-05,
+   "eager_mean_kl": 2.491761849520035e-11,
+   "npz_sha256": "e258de5f5c6f72c574cdeacaf10fe9af7c93211ddc26713bcfa4b5f1c6f631e7",
+   "peak_gb": 10.2
+  }
+ },
+ "info": {
+  "model": "tiiuae/Falcon3-3B-Base",
+  "revision": "092c29e3114ff551bd06b93b85424cdb525d227c",
+  "model_type": "llama",
+  "layers": 22,
+  "heads": 12,
+  "kv_heads": 4,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "falcon3-3b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

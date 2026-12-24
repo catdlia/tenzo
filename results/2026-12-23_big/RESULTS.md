@@ -83,6 +83,6 @@
 
 - Карта (Google L4) перевірена на Mistral-7B NTREX eng, pol, deu, ukr проти рядків Colab L4: CSV збігаються байт у байт (`card_l4/`).
 - Кеш: `data_7b/` — Bielik-7B і LeoLM-7B, NTREX та WMT24++, 8 мов, гейти пройдено. LeoLM на диску float16.
-- Phi-4-mini і Falcon3-3B (WMT24++) та Qwen3-8B (NTREX) пораховано; їхні сирі рядки в копії `~/tenzo-l4-sync/big/out/`.
+- Також у `data_7b/`: Phi-4-mini і Falcon3-3B (WMT24++, поруч зі схемами кеша лише noq, без q4_0) та Qwen3-8B (NTREX), 8 мов, гейти пройдено.
 - Ваги (стадія wq): `wq_7b/`, NTREX, рівні 8–64: Bielik і LeoLM на eng, pol, deu, ukr, ces, tur; база Mistral-7B на eng, pol, deu, ukr (ces і tur не замовляли).
 - Нічний ланцюжок упав о 04:25 (на машині не було `Python.h`, переповнився диск) і був перезапущений о 07:12; числа взято лише з успішних прогонів.
