@@ -90,7 +90,7 @@
 \item models: 19 in 13 families for the cache, not adapted, equal weight per family, \emph{pool composed after the data}; 6 for the weights (Appendix~\ref{app:models})
 \item siblings: two models adapted from one base to different languages; same text and tokenizer; effect $=$ how many bits cheaper a taught language is than the same language in the sibling, \emph{mean of the two taught languages}
 \item why the mean: the shift of the English reference cancels in it exactly, in one language it does not; what does \emph{not} cancel: the recipe of the adaptation, the confidence of the model
-\item placebo: the same mean from two languages neither sibling was taught, the largest of ten
+\item placebo: the same mean from two languages neither sibling was taught, the largest of all such pairs (ten on the cache; three under weights at 7B)
 \item what was written before the data: the rule for all siblings except the first pair on the cache, which is the finding that led to the rule; the nine pairs of base and adapted model; the rules per token and for \qkm{}; the rest are descriptions; intervals 95\%, for siblings over windows only: they describe texts, not adaptations
 \item simulator against engine: three models, engine formats only, not our 16-level grid % Ye1
 \end{itemize}
@@ -104,7 +104,7 @@
 \small
 \setlength{\tabcolsep}{3.1pt}
 \input{generated/tab_siblings}
-\caption{Siblings. Each language: surcharge in the second sibling minus surcharge in the first, in bits; \textbf{bold}: languages one of the two was taught (plus for the first, minus for the second means cheaper where it was taught). Effect: half the difference of the two bold cells, 95\% interval over windows. Placebo: the largest such half difference among ten pairs of languages neither was taught (description); a dash where fewer than two of them were measured. $^{\dagger}$Found after the data; the rule for all other rows was written because of it and before their data.}
+\caption{Siblings. Each language: surcharge in the second sibling minus surcharge in the first, in bits; \textbf{bold}: languages one of the two was taught (plus for the first, minus for the second means cheaper where it was taught). Effect: half the difference of the two bold cells, 95\% interval over windows. Placebo: the largest such half difference among all pairs of languages neither was taught: ten, under weights at 7B three (description, except that row, whose rule was written before its data); a dash where fewer than two of them were measured. $^{\dagger}$Found after the data; the rule for all other rows was written because of it and before their data.}
 \label{tab:siblings}
 \end{table*}
 
@@ -125,15 +125,17 @@
 \subsection{Weights}
 \begin{itemize}
 \item rule met in all three pairs: $0.21$, $0.43$, $0.84$ % Ge10 Ge11 Ge16
-\item in the same paragraph: at 7B Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$, more than German ($0.50$); German minus Ukrainian $-0.08$ $[-0.17, 0.02]$; so \emph{German alone proves nothing, the mean of the pair does} % Ge17
+\item in the same paragraph: at 7B Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$, more than German ($0.50$); German minus Ukrainian $-0.08$ $[-0.17, 0.02]$; so \emph{the claim rests on the mean of the pair, not on German alone} % Ge17
+\item control written before the data, Czech, Ukrainian and Turkish: the effect is larger than the largest contrast of untaught languages, $0.84$ against $0.48$, difference $0.36$ $[0.31, 0.42]$ % Ge17a
+\item German against the mean of the three: $0.50$ $[0.43, 0.58]$, positive without any one of them; word ``consistent'', not ``shown'': three contrasts only, and the untaught languages scatter as widely ($0.51$) as this effect % Ge17a
 \item our grid, not a format of an engine
 \end{itemize}
 
 \subsection{Languages Neither Was Taught}
 \begin{itemize}
 \item they differ too, and at 7B in both directions: Ukrainian $-0.57$, Turkish $+0.32$ on the cache; not one common shift % Ge15
-\item placebo stays below the effect in all seven rows where it can be computed; closest at 9B on NTREX, $0.30$ against $0.50$ (effect above it in 93\% of resamples): one Turkish window, $0.05$ on WMT24++ % Ge15a
-\item weights: placebo known only at 4B ($0.02$)
+\item placebo stays below the effect in all eight rows where it can be computed; closest at 9B on NTREX, $0.30$ against $0.50$ (effect above it in 93\% of resamples): one Turkish window, $0.05$ on WMT24++ % Ge15a
+\item weights: placebo $0.02$ at 4B, $0.48$ at 7B; at 9B not known, one untaught language % Ge15a Ge17a
 \end{itemize}
 
 \subsection{Who Pays}
@@ -226,7 +228,7 @@
 \begin{itemize}
 \item three pairs, two of them on Gemma from the same producers; intervals describe texts, not adaptations
 \item siblings differ in the whole recipe (data, merging, instructions), not only in language
-\item weights: our grid, one corpus; at 7B four languages; no sibling pair in the format of an engine
+\item weights: our grid, one corpus; at 7B six languages, at 9B four; no sibling pair in the format of an engine
 \item English is the only original text, the others are translations
 \item order of languages: models up to 4B, depends on the set of languages
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, five models with both corpora: Polish $+0.78$ and $+0.59$, Czech $+0.71$ and $+0.64$; the third pair keeps its effect on the windows without them ($0.82$, weights) % A11 Ge16

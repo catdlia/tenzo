@@ -1,7 +1,7 @@
 {
  "source": {
-  "bits": "e41e9f1d",
-  "big": "d9c4c9b6"
+  "bits": "1370bd02",
+  "big": "5816f994"
  },
  "rows": [
   {
@@ -495,16 +495,29 @@
     0.8995
    ],
    "not_taught": {
+    "CS": [
+     0.2106,
+     0.082,
+     0.3413
+    ],
     "UK": [
      -0.5795,
      -0.729,
      -0.4261
+    ],
+    "TR": [
+     0.3795,
+     0.2464,
+     0.5075
     ]
    },
-   "placebo": null,
-   "placebo_pair": null,
-   "placebo_pairs": 0,
-   "share_above": null,
+   "placebo": 0.4795,
+   "placebo_pair": [
+    "UK",
+    "TR"
+   ],
+   "placebo_pairs": 3,
+   "share_above": 1.0,
    "rule": "written before the data"
   }
  ]
