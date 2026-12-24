@@ -69,6 +69,38 @@
    "eager_mean_kl": 0.0,
    "npz_sha256": "b5302d74a540dafa19dbb610ca7950fc39377379b27561b071803e2f33add47b",
    "peak_gb": 15.64
+  },
+  "ntrexwq_ces": {
+   "seconds": 617.4,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "a96d3ff33b527d75055b9cc5dc0ef42bfc1edcac48f10a43c99a89a1fac9c674",
+   "peak_gb": 15.63
+  },
+  "ntrexwq_tur": {
+   "seconds": 648.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "4b6ca294183f63b1de01454aa5a28997ac39ad4df68d6175ba2afd3b932cf4a0",
+   "peak_gb": 15.66
   }
  },
  "info": {
@@ -94,10 +126,10 @@
  },
  "args": {
   "model": "bielik-7b",
-  "langs": "ukr",
+  "langs": "ces,tur",
   "stage": "wq",
   "levels": "8,11,16,23,32,64",
-  "extra": "noq,q4_0",
+  "extra": "noq",
   "regime": "legacy32",
   "device": "cuda",
   "split": false,
