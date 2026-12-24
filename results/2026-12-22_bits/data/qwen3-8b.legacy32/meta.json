@@ -1,0 +1,202 @@
+{
+ "model": "qwen3-8b",
+ "family": "Qwen3",
+ "pool": 1,
+ "repo": "Qwen/Qwen3-8B-Base",
+ "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+ "ids_group": "qwen_nobos",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 195.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.037884440499795e-05,
+   "eager_mean_kl": 4.5628783209012376e-11,
+   "npz_sha256": "b7cb2bc2869dd375464bb601cde6226f09330f9a7f4403161e23c6b873a09519",
+   "peak_gb": 18.87
+  },
+  "ntrex_ukr": {
+   "seconds": 464.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 0.00010836717586037992,
+   "eager_mean_kl": 2.7967671494928e-11,
+   "npz_sha256": "dfd6c506b977856078ccf779d91f0135a089b50e13c142077bea58ba9f191742",
+   "peak_gb": 18.87
+  },
+  "ntrex_deu": {
+   "seconds": 284.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 6.553858516777922e-05,
+   "eager_mean_kl": 3.2892977508170223e-11,
+   "npz_sha256": "1f4654bceceac30ebe4e6437e6f1981b223f31dea05335195c19ad7da9dae001",
+   "peak_gb": 18.87
+  },
+  "ntrex_pol": {
+   "seconds": 364.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.930422936195612e-05,
+   "eager_mean_kl": 3.016203701031014e-11,
+   "npz_sha256": "b78f67589bfe6d8c76f09589cf99227eb559dfa4e405c75668ccc07e10465a9a",
+   "peak_gb": 18.87
+  },
+  "ntrex_ces": {
+   "seconds": 372.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 4.811987368880111e-05,
+   "eager_mean_kl": 3.931008504706899e-11,
+   "npz_sha256": "5d0064278beb0fec4729d8642a84535a023206526ec8be16364482b53c791ff3",
+   "peak_gb": 18.87
+  },
+  "ntrex_bul": {
+   "seconds": 431.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.9238234807246215e-05,
+   "eager_mean_kl": 3.3926119831851115e-11,
+   "npz_sha256": "d40dd800fa253b43446e32158af8fa9a4561eba87c86e67f38cb728f134a4af6",
+   "peak_gb": 18.87
+  },
+  "ntrex_tur": {
+   "seconds": 299.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 6.294221967984015e-05,
+   "eager_mean_kl": 4.222977301444906e-11,
+   "npz_sha256": "1dbd12e64161781b4e53cc9e1dd7cbcef2a6a88f4436d2b39e651a3a48ceb9cb",
+   "peak_gb": 18.87
+  },
+  "ntrex_ell": {
+   "seconds": 883.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq",
+    "ggml:q4_0:q4_0:hada"
+   ],
+   "eager_max_abs_dlp": 5.353640579297547e-05,
+   "eager_mean_kl": 2.2269489515905462e-11,
+   "npz_sha256": "6f2cb3b534b93e412a79e9ff00e6cf60db12ddc1b8fc13eda418fcb9ed28c83e",
+   "peak_gb": 20.7
+  }
+ },
+ "info": {
+  "model": "Qwen/Qwen3-8B-Base",
+  "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+  "model_type": "qwen3",
+  "layers": 36,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 2,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "qwen3-8b",
+  "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+  "stage": "ntrex",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}

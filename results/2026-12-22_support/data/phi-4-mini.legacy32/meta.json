@@ -165,6 +165,158 @@
    "npz_sha256": "a6f98e34c4fc719d9ada5886f34d1f7940c55cbce564a30fcdf7ede165ad238a",
    "peak_gb": 13.01,
    "device": "Tesla T4"
+  },
+  "wmt24pp_eng": {
+   "seconds": 205.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 7.465325901812037e-05,
+   "eager_mean_kl": 9.205601981099881e-11,
+   "npz_sha256": "a7e26606c450a80341730a18400f8dcc7fc39445daadb0a90b41c3f304ad36f5",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ukr": {
+   "seconds": 285.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 9.614009803904366e-05,
+   "eager_mean_kl": 3.37207280989791e-11,
+   "npz_sha256": "b7322efae7f7cf2f65829f5f195796b26217236e95ac16649a2d123059cdfd26",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_deu": {
+   "seconds": 130.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 4.47209241247748e-05,
+   "eager_mean_kl": 4.854050982268069e-11,
+   "npz_sha256": "38c4d0bfbaa644907e7d7fc935fe0df370edc7f55f845123823ce3b377c4003b",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_pol": {
+   "seconds": 166.4,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 9.503839383917523e-05,
+   "eager_mean_kl": 5.194563977490794e-11,
+   "npz_sha256": "232fa322e629ca4ef91d9c5a875a28c4959368ecc4a85907e8394ee57e94ce52",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ces": {
+   "seconds": 155.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.00019717466483548662,
+   "eager_mean_kl": 5.528025322159852e-11,
+   "npz_sha256": "4bc682a2bf14cb059510a78cc820d5b9de7a15a186c2608b7e041d54fcc1acd0",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_bul": {
+   "seconds": 162.8,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.00031883756941830654,
+   "eager_mean_kl": 4.2540202232137676e-11,
+   "npz_sha256": "a0648fe988882bcd4a96ee087fa691c03a3ff0279b6bb2807311afd292e8354f",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_tur": {
+   "seconds": 140.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.0001994618447760388,
+   "eager_mean_kl": 6.613190053882784e-11,
+   "npz_sha256": "03b847bdab625637e3127696e5bb70da48e69dc42703c0cebc3b54ef9496f783",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
+  },
+  "wmt24pp_ell": {
+   "seconds": 194.1,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64",
+    "noq"
+   ],
+   "eager_max_abs_dlp": 0.0003502343927817009,
+   "eager_mean_kl": 4.503912049846455e-11,
+   "npz_sha256": "348b8694d3586c460b618e2ac03637c1db688c7d9de681ed5040e7211eaca964",
+   "peak_gb": 10.13,
+   "device": "NVIDIA L4"
   }
  },
  "info": {
