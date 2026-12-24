@@ -155,17 +155,21 @@ def _render_one(rows: list[dict], corpus: str, out_dir: pathlib.Path, stem: str)
     cur = 0.0
     for gi, (glabel, grows) in enumerate(groups):
         if gi > 0:
-            cur += 0.44
+            cur += 0.30
         headers.append((cur, glabel))
-        cur += 0.72
+        cur += 0.56
         for r in grows:
             y_pos.append((cur, r))
-            cur += 0.94
+            cur += 0.80
     total_h = cur
 
-    fig_h = 0.76 + 0.255 * total_h
+    fig_h = 0.52 + 0.252 * total_h if len(groups) == 4 else 0.50 + 0.252 * total_h
     fig, ax = plt.subplots(figsize=(3.15, fig_h))
-    fig.subplots_adjust(left=0.23, right=0.97, top=0.83 if len(groups) == 4 else 0.79, bottom=0.165 if len(groups) == 4 else 0.195)
+    fig.subplots_adjust(
+        left=0.23, right=0.97,
+        top=0.90 if len(groups) == 4 else 0.88,
+        bottom=0.145 if len(groups) == 4 else 0.18,
+    )
 
     vals = [v for r in rows for v in (r["taught_lo"], r["taught_hi"], r["sibling_lo"], r["sibling_hi"])]
     xmin_data = float(np.floor((min(vals) - 0.10) / 0.4) * 0.4)
@@ -174,41 +178,43 @@ def _render_one(rows: list[dict], corpus: str, out_dir: pathlib.Path, stem: str)
     xmax = max(1.2, xmax_data)
 
     off = 0.165
-    bar_h = 0.27
+    bar_h = 0.26
     for y, r in y_pos:
         tb, sb = r["taught_bits"], r["sibling_bits"]
         ax.barh(y - off, tb, bar_h, color=DARK_BAR, ec=INK, lw=0.45, zorder=2)
         ax.barh(y + off, sb, bar_h, color="white", ec=INK, lw=0.45, hatch="//////", zorder=2)
         ax.plot([r["taught_lo"], r["taught_hi"]], [y - off, y - off], color=INK, lw=0.75, zorder=3)
         ax.plot([r["sibling_lo"], r["sibling_hi"]], [y + off, y + off], color=INK, lw=0.75, zorder=3)
-        ax.plot(tb, y - off, "o", ms=2.8, mfc=INK, mec=INK, mew=0.4, zorder=4)
-        ax.plot(sb, y + off, "D", ms=2.8, mfc="white", mec=INK, mew=0.55, zorder=4)
-        # Compact value annotations on outer edge (Unicode minus, never crossing 0).
+        ax.plot(tb, y - off, "o", ms=2.6, mfc=INK, mec=INK, mew=0.4, zorder=4)
+        ax.plot(sb, y + off, "D", ms=2.6, mfc="white", mec=INK, mew=0.55, zorder=4)
+        # Compact value annotations (Unicode minus); when both bars lie left of 0, place sibling label right of 0.
         t_txt = f"{tb:+.2f}".replace("-", "\u2212")
         ax.text(r["taught_hi"] + 0.03 if tb >= 0 else r["taught_lo"] - 0.03, y - off, t_txt,
-                va="center", ha="left" if tb >= 0 else "right", fontsize=5.3, color=INK)
+                va="center", ha="left" if tb >= 0 else "right", fontsize=5.2, color=INK)
         s_txt = f"{sb:+.2f}".replace("-", "\u2212")
-        ax.text(r["sibling_hi"] + 0.03 if sb >= 0 else r["sibling_lo"] - 0.03, y + off, s_txt,
-                va="center", ha="left" if sb >= 0 else "right", fontsize=5.3, color=INK)
+        if tb < 0 and sb < 0:
+            ax.text(0.04, y + off, s_txt, va="center", ha="left", fontsize=5.2, color=INK)
+        else:
+            ax.text(r["sibling_hi"] + 0.03 if sb >= 0 else r["sibling_lo"] - 0.03, y + off, s_txt,
+                    va="center", ha="left" if sb >= 0 else "right", fontsize=5.2, color=INK)
 
     for gi, (hy, glabel) in enumerate(headers):
         if gi > 0:
-            ax.axhline(hy - 0.25, color="#aaaaaa", lw=0.45, ls="--", zorder=1)
-        ax.text(xmin - 0.14, hy + 0.08, glabel, va="center", ha="left", fontsize=5.9, fontweight="bold", color=INK)
+            ax.axhline(hy - 0.19, color="#aaaaaa", lw=0.45, ls="--", zorder=1)
+        ax.text(xmin - 0.14, hy + 0.06, glabel, va="center", ha="left", fontsize=5.8, fontweight="bold", color=INK)
 
     ax.axvline(0.0, color=INK, lw=0.75, zorder=3)
     ax.set_yticks([y for y, _ in y_pos])
-    ax.set_yticklabels([f"{r['lang']} ({SHORT[r['taught_model']].split('-')[0]})" for _, r in y_pos], fontsize=5.9)
-    ax.set_ylim(total_h - 0.15, -0.25)
+    ax.set_yticklabels([f"{r['lang']} ({SHORT[r['taught_model']].split('-')[0]})" for _, r in y_pos], fontsize=5.8)
+    ax.set_ylim(total_h - 0.24, -0.22)
     ax.set_xlim(xmin - 0.20, xmax + 0.14)
     ticks = np.arange(xmin, xmax + 0.01, 0.4)
     ax.set_xticks(ticks)
-    ax.set_xticklabels([f"{t:+.1f}".replace("-", "\u2212") if abs(t) > 1e-6 else "0" for t in ticks], fontsize=5.9)
+    ax.set_xticklabels([f"{t:+.1f}".replace("-", "\u2212") if abs(t) > 1e-6 else "0" for t in ticks], fontsize=5.8)
     ax.grid(axis="x", color=GRID, lw=0.4, zorder=0)
     ax.set_axisbelow(True)
 
-    title_corpus = "NTREX" if corpus == "ntrex" else "WMT24++ (no 4B PT base)"
-    ax.set_xlabel(r"$\frac{1}{2}\log_2(\mathrm{KL}/\mathrm{KL}_{\mathrm{base}})$ at 16 levels (bits; 0 = base)", fontsize=6.4, labelpad=3)
+    ax.set_xlabel(r"$\frac{1}{2}\log_2(\mathrm{KL}/\mathrm{KL}_{\mathrm{base}})$ at 16 levels (bits; 0 = base)", fontsize=6.2, labelpad=2.5)
     legend_handles = [
         plt.Rectangle((0, 0), 1, 1, fc=DARK_BAR, ec=INK, lw=0.45),
         plt.Rectangle((0, 0), 1, 1, fc="white", ec=INK, lw=0.45, hatch="//////"),
@@ -217,15 +223,14 @@ def _render_one(rows: list[dict], corpus: str, out_dir: pathlib.Path, stem: str)
         legend_handles,
         ["taught model (own lang.)", "sibling (other lang.)"],
         loc="upper center",
-        bbox_to_anchor=(0.54, 0.985),
+        bbox_to_anchor=(0.55, 0.985),
         ncol=2,
         frameon=False,
-        fontsize=6.1,
+        fontsize=6.0,
         handletextpad=0.4,
         columnspacing=1.0,
         borderpad=0.1,
     )
-    fig.text(0.54, 0.895 if len(groups) == 4 else 0.880, f"Who pays: {title_corpus} (95% window CI)", ha="center", va="center", fontsize=6.5)
 
     pdf_path = out_dir / f"{stem}.pdf"
     png_path = out_dir / f"{stem}.png"
