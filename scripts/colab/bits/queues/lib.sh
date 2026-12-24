@@ -163,3 +163,45 @@ da11() { # da11 MODEL [ARGS...]: core's command; tinyllama is the trial, the oth
   python /content/queues/da11_gates.py /content/da11/bits $m; local g=$?
   [ $m = tinyllama-1.1b ] && { if [ $g -eq 0 ] && [ $r -eq 0 ]; then touch /content/da11.trial; else touch /content/plan.stop; fi; }
   echo "DA11 $m rc=$r gates=$g"; return $((r + g)); }
+
+# ---- order D-A13 (core, 24 Dec; cloud_8_da13): one L4 for the whole study; its own clone
+DB=74e6e4d30f3e17ff278a43acbee44511790746c6
+da13() { # da13 MODEL ntrex|wmt24pp|wq LANGS: core's command. No new part after 18 units (23736 s of L4); a failed gate stops the model.
+  local m=$1 st=$2 langs=$3 rows=5 corpus=$2 out=/content/da13/bits kv="--no-lstar --extra=" r g
+  [ -e /content/da13.t0 ] || date +%s > /content/da13.t0
+  [ $(( $(date +%s) - $(cat /content/da13.t0) )) -lt 23736 ] || { echo "DA13 $m $st skipped: 18 units reached"; return 7; }
+  [ -e /content/da13.stop.$m ] && { echo "DA13 $m $st skipped: a gate of this model failed"; return 8; }
+  case $m in qra-7b|leolm-llama2-7b|llama-2-7b) rows=4;; esac
+  [ $st = wq ] && { out=/content/da13/wq; corpus=ntrexwq; kv=""; }
+  at $DB tenzo_da13 || return 9
+  [ $(df --output=avail -BG /content | tail -1 | tr -dc 0-9) -ge 60 ] || clean
+  if [ $m = leolm-llama2-7b ]; then python - <<'P' || { touch /content/da13.stop.leolm-llama2-7b; echo "DA13 leolm-llama2-7b FAIL: rope config"; return 1; }
+import sys
+sys.path.insert(0, "scripts")
+from transformers import AutoConfig
+from bits_measure import MODELS
+repo, rev = MODELS["leolm-llama2-7b"][:2]
+c = AutoConfig.from_pretrained(repo, revision=rev)
+rp = getattr(c, "rope_parameters", None) or c.rope_scaling
+print("LeoLM rope:", rp)
+assert rp.get("rope_type", rp.get("type")) == "linear" and float(rp["factor"]) == 2.0
+P
+  fi
+  local cmd="python scripts/bits_measure.py --model $m --device cuda --stage $st --levels 8,11,16,23,32,64 --langs $langs $kv --out $out"
+  $cmd --rows $rows; r=$?
+  if [ $r -ne 0 ]; then rows=$((rows-1)); echo "RETRY rows $rows: $m $st rc=$r"; $cmd --rows $rows; r=$?; fi
+  python /content/queues/da13_gates.py $out $m $corpus $langs /content/da13/bits /content/tenzo_da13/results/2026-12-22_support/data; g=$?
+  if [ $g -ne 0 ] || [ $r -ne 0 ]; then touch /content/da13.stop.$m; [ "$m $st $langs" = "qra-7b ntrex eng" ] && touch /content/plan.stop; fi
+  [ $st = wmt24pp ] && [ $m = llama-2-7b ] && rm -rf $HF_HOME/hub/models--NousResearch*      # not needed for the weights
+  echo "DA13 $m $st rc=$r gates=$g elapsed $(( $(date +%s) - $(cat /content/da13.t0) )) s"; return $((r + g)); }
+da13est() { # after the trial (core): the forecast for the whole order; above 20 units nothing goes on without core
+  python - <<'P'
+import json
+S = json.load(open("/content/da13/bits/qra-7b.legacy32/meta.json"))["runs"]["ntrex_eng"]["seconds"]
+h = 0.75 + S / 110 * 4.62      # 0.75 h of loading; 4.62 h of pairs at 110 s for this trial (core's ratios between the parts)
+print(f"DA13EST trial {S:.0f} s, forecast {h:.1f} h = {h * 2.73:.1f} units")
+if h * 2.73 > 20:
+    open("/content/plan.stop", "w").close()
+    print("DA13EST above 20 units: stopped, write core")
+P
+}
