@@ -7,3 +7,8 @@ leolm-7b pol: windows 32, same tokens True, NLL against ntrex 5.9e-07, falls Tru
 leolm-7b deu: windows 32, same tokens True, NLL against ntrex 3.3e-07, falls True, 587 s ok
 leolm-7b ukr: windows 32, same tokens True, NLL against ntrex 4.6e-07, falls True, 637 s ok
 GATE PASS 
+mistral-7b eng: windows 32, same tokens True, NLL against ntrex 4.8e-07, falls True, 535 s ok
+mistral-7b pol: windows 32, same tokens True, NLL against ntrex 4.4e-07, falls True, 636 s ok
+mistral-7b deu: windows 32, same tokens True, NLL against ntrex 4.5e-07, falls True, 588 s ok
+mistral-7b ukr: windows 32, same tokens True, NLL against ntrex 3.9e-07, falls True, 631 s ok
+GATE PASS 
