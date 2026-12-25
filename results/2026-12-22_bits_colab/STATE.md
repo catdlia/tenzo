@@ -32,7 +32,7 @@
 - Юніти `colab-after-n9`, `colab-autopub-n9` (`autopub_da17.sh n9`, лог `autopub_da17.log`), план `queues/plan_da17.txt`, функції `da17*` у `lib.sh`, `queues/da17_check.py` (вимір пакета й часу, потужність, гейти клітинок).
 - Один batch size на пару (`/content/da17/batch.<пара>`), пара стартує лише з прогнозом до 20-го unit; не вмістився 7b: план стає, рішення core.
 - У git лише meta.json клітинок і power_<пара>.json (`results/2026-12-22_req/core_da17/`); переклади в `~/tenzo-refs/bits-raw/_colab_da17`. chrF не друкувати, `verdict` не запускати.
-- Листи: core_cloud_27 (прийнято), далі прогноз і проби.
+- Листи: core_cloud_27 (прийнято), `cloud_core_da17_ok` (17:24): рішення погоджені; batch size і пікову пам'ять кожної пари в листі; прихований стан перед LM-головою сам не різати: якщо прогноз не вміщається, написати core (зробить ds з гейтами й рецензією agy).
 - Очікувач на обидві сесії: `wait_two.sh 600 14400 n8 n9`.
 
 ## Units

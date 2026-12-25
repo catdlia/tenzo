@@ -328,10 +328,11 @@ da17mem9b() { # core: run --limit 4 on gemma-2-9b-it, the peak under 22 GB, othe
   echo "DA17MEM 9b on this card: rc=$r, gpu peak $p MiB $(grep -aoiE 'out of memory|OutOfMemoryError' $W17/mem9b.log | head -1), elapsed $(da17el) s"
   [ $r -eq 0 ] && [ $p -lt 22000 ] && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
 da17run() { # MODEL LANGS SPLIT BATCH
-  local t=$(da17el) r
+  local t=$(da17el) r s
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > $W17/run_$1_$3.mem & s=$!
   da17py scripts/bits_da17.py run --model $1 --langs $2 --split $3 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/out --batch-size $4 2>&1 | da17nochrf | tee $W17/run_$1_$3.log | grep --line-buffered -aE '^  (saved|skip)|^  gate (fp|batch)|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
-  r=${PIPESTATUS[0]}
-  echo "DA17 run $1 $3 batch $4 rc=$r in $(($(da17el) - t)) s, elapsed $(da17el) s"; return $r; }
+  r=${PIPESTATUS[0]}; kill $s
+  echo "DA17 run $1 $3 batch $4 rc=$r in $(($(da17el) - t)) s, gpu peak $(sort -n $W17/run_$1_$3.mem | tail -1) MiB, elapsed $(da17el) s"; return $r; }
 da17probe() { # PAIR: probe on dev, its power, the decision
   local p=$1 b probe main left
   [ $p != 9b ] || [ -e $W17/mem9b.ok ] || return 0
