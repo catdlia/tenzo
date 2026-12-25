@@ -335,6 +335,7 @@ da17mem9b() { # core: run --limit 4 on gemma-2-9b-it; on L4 the peak under 22 GB
   da17py scripts/bits_da17.py run --model gemma-2-9b-it --langs ukr,bul --split dev --limit 4 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/mem9b 2>&1 | da17nochrf > $W17/mem9b.log; r=${PIPESTATUS[0]}
   kill $s; p=$(sort -n $W17/mem9b.mem | tail -1); clean
   echo "DA17MEM 9b on this card: rc=$r, gpu peak $p MiB $(grep -aoiE 'out of memory|OutOfMemoryError' $W17/mem9b.log | head -1), elapsed $(da17el) s"
+  if grep -qa "gate failed" $W17/mem9b.log; then grep -a "gate failed" $W17/mem9b.log | tail -1 | cut -c1-300; echo "DA17 FAIL 9b: red gate in the trial run, not memory: the pair stops"; return 1; fi
   [ $r -eq 0 ] && { [ $p -lt 22000 ] || [ $(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits) -gt 30000 ]; } && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
 da17run() { # MODEL LANGS SPLIT BATCH
   local t=$(da17el) r s
