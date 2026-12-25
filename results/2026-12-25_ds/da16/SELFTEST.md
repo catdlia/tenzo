@@ -6,7 +6,7 @@ python3 scripts/bits_da16.py selftest
 ```
 Output (exit code 0):
 ```
-Running as unit: run-p887078-i897446.scope; invocation ID: bbf4205e7874402d89cb2600ce1d09b6
+Running as unit: run-p888204-i897598.scope; invocation ID: ddcccec5c08a4e249c487a181a95c13d
 selftest delta_interpolation: ok 0.000/0.500
 selftest probe_decision_binary: ok 
 selftest probe_decision_threshold: ok 

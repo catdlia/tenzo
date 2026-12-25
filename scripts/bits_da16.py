@@ -1804,6 +1804,8 @@ def main():
     m.add_argument("--rot-pre", type=int, default=0)
     m.add_argument("--rot-seed", type=int, default=0)
     m.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
+    m.add_argument("--base-repo", default=None)
+    m.add_argument("--base-revision", default=None)
     m.add_argument("--ids-group", default=None)
     m.add_argument("--rows", type=int, default=5)
     pr = sub.add_parser("probe-verdict")

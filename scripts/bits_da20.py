@@ -89,6 +89,36 @@ def krikri_vocab_check(krikri_model_dir, llama_tokenizer=None):
         return dict(ok=False, n_tokens=KR_VOCAB_PREFIX, error=str(e)[:300])
 
 
+def check_krikri_ids(wmt_dir=None, wmt_meta_path=None, ntrex_dir=None, ntrex_meta_path=None):
+    """Verify sha256 of all 8 wmt24pp_krikri_*.ids and 8 ntrex_krikri_*.ids against both ids_meta.json files."""
+    wmt_dir = pathlib.Path(wmt_dir or TARGET_IDS_DIR)
+    wmt_meta_path = pathlib.Path(wmt_meta_path or (wmt_dir.parent / "ids_meta.json"))
+    ntrex_dir = pathlib.Path(ntrex_dir or (ROOT / "results/2026-12-22_support/ids"))
+    ntrex_meta_path = pathlib.Path(ntrex_meta_path or (ntrex_dir.parent / "ids_meta.json"))
+    reasons = []
+    for label, d, mp, prefix in (("wmt24pp", wmt_dir, wmt_meta_path, "wmt24pp"),
+                                 ("ntrex", ntrex_dir, ntrex_meta_path, "ntrex")):
+        try:
+            meta = json.loads(mp.read_text(encoding="utf-8"))
+            gm = meta.get("groups", {}).get("krikri")
+        except Exception as e:
+            reasons.append(f"{label}: cannot read ids_meta ({e})")
+            continue
+        if not gm:
+            reasons.append(f"{label}: no krikri group in {mp}")
+            continue
+        for lang in LANGS8:
+            fn = f"{prefix}_krikri_{lang}.ids"
+            fp = d / fn
+            if not fp.exists():
+                reasons.append(f"{label}: missing {fn}")
+            elif fn not in gm.get("files", {}):
+                reasons.append(f"{label}: ids_meta missing {fn}")
+            elif D16.sha256_bytes(fp.read_bytes()) != gm["files"][fn]["sha256"]:
+                reasons.append(f"{label}: sha256 mismatch {fn}")
+    return reasons
+
+
 def measure_cmd(a):
     assert not (getattr(a, "extra", "") or "").strip(), "D-A20 uses only u<L> schemes; --extra must be empty"
     corpora = D16.parse_corpora(a.corpora)
@@ -301,19 +331,8 @@ def verdict_da20(dirs: dict, b=B, log=print):
         reasons.append(f"different hardware across models: {sorted(map(str, hwset))}")
     if len(gpunames) > 1:
         reasons.append(f"different GPU names across models: {sorted(gpunames)}")
-    # committed krikri WMT ids must exist and have metadata sha256
-    meta_w = json.loads((TARGET_IDS_DIR.parent / "ids_meta.json").read_text(encoding="utf-8"))
-    gm = meta_w.get("groups", {}).get("krikri")
-    if not gm:
-        reasons.append("wmt24pp krikri ids group missing in ids_meta.json")
-    else:
-        for lang in LANGS8:
-            fn = f"wmt24pp_krikri_{lang}.ids"
-            fp = TARGET_IDS_DIR / fn
-            if not fp.exists() or fn not in gm.get("files", {}):
-                reasons.append(f"missing committed krikri WMT ids {fn}")
-            elif D16.nll_corpus is None:  # pragma: no cover
-                pass
+    # committed krikri WMT and NTREX ids must exist and match ids_meta sha256
+    reasons += check_krikri_ids()
     # NLL gate on WMT24++: taught language lower than the base
     req = (("llama-3.1-8b", "wmt24pp") in loaded and ("pllum-8b", "wmt24pp") in loaded and
            ("krikri-8b", "wmt24pp") in loaded and all(l in loaded[m, "wmt24pp"] for m in DIR_KEYS
@@ -565,7 +584,17 @@ def selftest():
         rec("krikri_wmt_ids_committed", "krikri" in wm["groups"] and
             all(f"wmt24pp_krikri_{l}.ids" in wm["groups"]["krikri"]["files"] for l in LANGS8) and
             (TARGET_IDS_DIR / "wmt24pp_krikri_eng.ids").read_bytes() ==
-            (TARGET_IDS_DIR / "wmt24pp_llama3_eng.ids").read_bytes(), "")
+            (TARGET_IDS_DIR / "wmt24pp_llama3_eng.ids").read_bytes() and check_krikri_ids() == [], check_krikri_ids()[:1])
+        # corrupted sha256 in a temporary copy of ids_meta must be caught
+        import shutil
+        tdir = td / "ids_corrupt"; (tdir / "wmt24pp" / "ids").mkdir(parents=True)
+        for l in LANGS8:
+            shutil.copy(TARGET_IDS_DIR / f"wmt24pp_krikri_{l}.ids", tdir / "wmt24pp" / "ids")
+        wmeta = json.loads((TARGET_IDS_DIR.parent / "ids_meta.json").read_text())
+        wmeta["groups"]["krikri"]["files"]["wmt24pp_krikri_pol.ids"]["sha256"] = "0" * 64
+        (tdir / "wmt24pp" / "ids_meta.json").write_text(json.dumps(wmeta))
+        bad = check_krikri_ids(wmt_dir=tdir / "wmt24pp" / "ids", wmt_meta_path=tdir / "wmt24pp" / "ids_meta.json")
+        rec("krikri_ids_corrupt_sha_caught", any("sha256 mismatch wmt24pp_krikri_pol.ids" in r for r in bad), bad[:1])
         # vocab mismatch: window 29 of wmt24pp pol is removed in all three models and printed
         _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], vocab_ok=False)
         logs = []
