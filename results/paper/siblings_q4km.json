@@ -1,0 +1,158 @@
+{
+ "data": "6b384dbf:results/2026-12-22_support/gguf_da12",
+ "rows": [
+  {
+   "base": "Gemma-3-4B",
+   "kind": "q4km",
+   "corpus": "ntrex",
+   "first": "mamaylm-4b",
+   "second": "bggpt-4b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.1821,
+    0.1241,
+    0.2422
+   ],
+   "effect_second": [
+    0.167,
+    0.1046,
+    0.2282
+   ],
+   "mean": [
+    0.1745,
+    0.1481,
+    0.2021
+   ],
+   "not_taught": {
+    "PL": [
+     -0.0215,
+     -0.132,
+     0.0646
+    ],
+    "DE": [
+     0.0183,
+     -0.0337,
+     0.0688
+    ],
+    "TR": [
+     0.035,
+     -0.0237,
+     0.0917
+    ]
+   },
+   "placebo": 0.0282,
+   "placebo_pairs": 3,
+   "bits_per_weight": [
+    5.117,
+    5.117
+   ],
+   "verdict": "REPEATED",
+   "rule": "written before the data"
+  },
+  {
+   "base": "Gemma-2-9B",
+   "kind": "q4km",
+   "corpus": "ntrex",
+   "first": "mamaylm-9b",
+   "second": "bggpt-9b",
+   "taught": [
+    "UK",
+    "BG"
+   ],
+   "effect_first": [
+    0.4262,
+    0.3547,
+    0.4955
+   ],
+   "effect_second": [
+    0.4009,
+    0.3217,
+    0.4718
+   ],
+   "mean": [
+    0.4135,
+    0.3675,
+    0.4578
+   ],
+   "not_taught": {
+    "PL": [
+     0.0769,
+     -0.0163,
+     0.1863
+    ],
+    "DE": [
+     -0.0085,
+     -0.0697,
+     0.0551
+    ],
+    "TR": [
+     -0.091,
+     -0.1703,
+     -0.0121
+    ]
+   },
+   "placebo": 0.084,
+   "placebo_pairs": 3,
+   "bits_per_weight": [
+    4.98,
+    4.98
+   ],
+   "verdict": "REPEATED",
+   "rule": "written before the data"
+  },
+  {
+   "base": "Mistral-7B",
+   "kind": "q4km",
+   "corpus": "ntrex",
+   "first": "bielik-7b",
+   "second": "leolm-7b",
+   "taught": [
+    "PL",
+    "DE"
+   ],
+   "effect_first": [
+    1.2809,
+    1.1324,
+    1.4388
+   ],
+   "effect_second": [
+    0.4119,
+    0.2855,
+    0.5347
+   ],
+   "mean": [
+    0.8464,
+    0.7916,
+    0.9019
+   ],
+   "not_taught": {
+    "UK": [
+     -0.1786,
+     -0.3007,
+     -0.0434
+    ],
+    "BG": [
+     0.0029,
+     -0.1364,
+     0.1542
+    ],
+    "TR": [
+     0.4391,
+     0.315,
+     0.5715
+    ]
+   },
+   "placebo": 0.3088,
+   "placebo_pairs": 3,
+   "bits_per_weight": [
+    4.824,
+    4.824
+   ],
+   "verdict": "REPEATED",
+   "rule": "written before the data"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+== Gemma-3-4B: 5.12 bits per weight, {'token_embd.weight': 'Q6_K'}, tied True; max |NLL against HF| 5.1e-05
+  UK +0.182 [+0.124, +0.242] | BG +0.167 [+0.105, +0.228] | mean +0.175 [+0.148, +0.202] | REPEATED
+  smaller lower limit over 10 other seeds: +0.104 to +0.106
+  without the English reference: UK +0.190 [+0.157, +0.223] | BG +0.159 [+0.117, +0.202] | mean +0.175 [+0.148, +0.202]
+  same text (tokens equal inside a pair, so the same number): mean +0.175 [+0.148, +0.202]
+  untaught, second minus first: PL -0.022 [-0.132, +0.065] DE +0.018 [-0.034, +0.069] TR +0.035 [-0.024, +0.092]
+  placebo, largest of 3: PL-TR 0.028; effect minus the largest +0.146 [+0.087, +0.184]
+  against the mean of the untaught: UK +0.171 [+0.116, +0.225] | BG +0.178 [+0.117, +0.237]; drop of BG minus drop of PL +0.146 [+0.035, +0.238]; drop of BG minus drop of DE +0.185 [+0.124, +0.244]; drop of BG minus drop of TR +0.202 [+0.140, +0.266]
+  mean without one window: +0.168 to +0.179; windows 0-22: UK +0.183 [+0.112, +0.259] BG +0.188 [+0.123, +0.252] mean +0.185 [+0.153, +0.218]; windows 23-31: UK +0.180 [+0.082, +0.279] BG +0.117 [-0.017, +0.253] mean +0.148 [+0.105, +0.191]
+  our grid, crossing (table 1): [0.2486, 0.1883, 0.3147] [0.1796, 0.1225, 0.2342] mean [0.2141, 0.1877, 0.2393]
+  our grid at 16 levels, same formula: UK +0.229 [+0.176, +0.282] BG +0.200 [+0.138, +0.262] mean +0.214 [+0.186, +0.244]; Q4_K_M minus grid -0.040 [-0.074, -0.007]
+  KL per token at Q4_K_M / our 16 levels: mamaylm-4b EN 0.0386/0.0558 mamaylm-4b UK 0.0391/0.0550 mamaylm-4b BG 0.0485/0.0738 bggpt-4b EN 0.0390/0.0520 bggpt-4b UK 0.0508/0.0705 bggpt-4b BG 0.0389/0.0522
+== Gemma-2-9B: 4.98 bits per weight, {'token_embd.weight': 'Q6_K'}, tied True; max |NLL against HF| 1.7e-04
+  UK +0.426 [+0.355, +0.495] | BG +0.401 [+0.322, +0.472] | mean +0.414 [+0.368, +0.458] | REPEATED
+  smaller lower limit over 10 other seeds: +0.320 to +0.324
+  without the English reference: UK +0.402 [+0.330, +0.467] | BG +0.425 [+0.362, +0.483] | mean +0.414 [+0.368, +0.458]
+  same text (tokens equal inside a pair, so the same number): mean +0.414 [+0.368, +0.458]
+  untaught, second minus first: PL +0.077 [-0.016, +0.186] DE -0.008 [-0.070, +0.055] TR -0.091 [-0.170, -0.012]
+  placebo, largest of 3: PL-TR 0.084; effect minus the largest +0.330 [+0.258, +0.398]
+  against the mean of the untaught: UK +0.434 [+0.365, +0.504] | BG +0.393 [+0.323, +0.460]; drop of BG minus drop of PL +0.478 [+0.395, +0.562]; drop of BG minus drop of DE +0.392 [+0.313, +0.467]; drop of BG minus drop of TR +0.310 [+0.227, +0.393]
+  mean without one window: +0.406 to +0.426; windows 0-22: UK +0.444 [+0.352, +0.528] BG +0.370 [+0.273, +0.462] mean +0.407 [+0.350, +0.462]; windows 23-31: UK +0.385 [+0.287, +0.495] BG +0.473 [+0.378, +0.555] mean +0.429 [+0.347, +0.503]
+  our grid, crossing (table 1): [0.4304, 0.3778, 0.4825] [0.4232, 0.3624, 0.4815] mean [0.4268, 0.3944, 0.4593]
+  our grid at 16 levels, same formula: UK +0.453 [+0.402, +0.507] BG +0.485 [+0.420, +0.547] mean +0.469 [+0.437, +0.503]; Q4_K_M minus grid -0.055 [-0.088, -0.023]
+  KL per token at Q4_K_M / our 16 levels: mamaylm-9b EN 0.0191/0.0264 mamaylm-9b UK 0.0189/0.0263 mamaylm-9b BG 0.0349/0.0540 bggpt-9b EN 0.0185/0.0265 bggpt-9b UK 0.0330/0.0494 bggpt-9b BG 0.0194/0.0277
+== Mistral-7B: 4.82 bits per weight, {'output.weight': 'Q6_K', 'token_embd.weight': 'Q4_K'}, tied False; max |NLL against HF| 1.5e-04
+  PL +1.281 [+1.132, +1.439] | DE +0.412 [+0.286, +0.535] | mean +0.846 [+0.792, +0.902] | REPEATED
+  smaller lower limit over 10 other seeds: +0.282 to +0.289
+  without the English reference: PL +0.959 [+0.891, +1.025] | DE +0.733 [+0.668, +0.799] | mean +0.846 [+0.792, +0.902]
+  same text (tokens equal inside a pair, so the same number): mean +0.846 [+0.792, +0.902]
+  untaught, second minus first: UK -0.179 [-0.301, -0.043] BG +0.003 [-0.136, +0.154] TR +0.439 [+0.315, +0.571]
+  placebo, largest of 3: UK-TR 0.309; effect minus the largest +0.538 [+0.476, +0.600]
+  against the mean of the untaught: PL +1.193 [+1.122, +1.264] | DE +0.500 [+0.426, +0.575]; drop of DE minus drop of UK +0.233 [+0.149, +0.319]; drop of DE minus drop of BG +0.415 [+0.324, +0.503]; drop of DE minus drop of TR +0.851 [+0.778, +0.925]
+  mean without one window: +0.837 to +0.858; windows 0-22: PL +1.323 [+1.149, +1.499] DE +0.375 [+0.227, +0.516] mean +0.849 [+0.792, +0.904]; windows 23-31: PL +1.159 [+0.872, +1.490] DE +0.513 [+0.299, +0.746] mean +0.836 [+0.702, +0.976]
+  our grid, crossing (table 1): [1.1867, 1.0429, 1.3284] [0.4994, 0.3907, 0.6092] mean [0.843, 0.7875, 0.8995]
+  our grid at 16 levels, same formula: PL +1.347 [+1.177, +1.519] DE +0.646 [+0.505, +0.786] mean +0.996 [+0.926, +1.067]; Q4_K_M minus grid -0.150 [-0.186, -0.113]
+  KL per token at Q4_K_M / our 16 levels: bielik-7b EN 0.0208/0.0553 bielik-7b PL 0.0077/0.0218 bielik-7b DE 0.0282/0.0936 leolm-7b EN 0.0133/0.0338 leolm-7b PL 0.0291/0.0861 leolm-7b DE 0.0102/0.0233

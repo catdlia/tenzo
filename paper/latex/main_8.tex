@@ -8,7 +8,7 @@
 % Table 1: scripts/sibling_table.py, then paper/scripts/build_table_siblings.py. Table 2: paper/scripts/build_table_text_cost.py.
 % Figure 1: figures/fig_who_pays_*.pdf, drawn from the same window sums. Figure 2: paper/scripts/plot_paper_figures.py.
 % "% WORDS name n" before a section: words of running text that fit, floats and headings already subtracted.
-% Measured 24 December with filler prose: 5290 words (5410 is an estimate after the bullets and three table rows of 25 December, not measured again) with the abstract end at about 7.5 pages. Captions are not counted.
+% Measured 24 December with filler prose: 5290 words (5410 is an estimate after the bullets and six table rows of 25 and 26 December, not measured again) with the abstract end at about 7.5 pages. Captions are not counted.
 \usepackage[review]{acl}
 \usepackage{times}
 \usepackage{latexsym}
@@ -41,6 +41,7 @@
 \item question: a model is adapted to one language and then compressed; what does compression cost this language and the others
 \item design: siblings, one base adapted to two different languages; same text, same tokenizer
 \item main result, with ``relatively'' explained in the same sentence: in three pairs of four, \emph{in the mean of the two taught languages}, the taught language is cheaper than in the sibling, simulated cache and simulated weights % Ge1 Ge10 Ge13 Ge16
+\item one clause: the same three pairs with weights in a real format, \qkm{} of \texttt{llama.cpp}: $0.17$, $0.41$, $0.85$ bits; the cache stays simulated; Llama-2 was not measured there % Ge27
 \item a sentence of its own, next to it: for the fourth pair, on Llama-2, not established on the cache (the rule asks for both languages, Polish is at zero on one of two corpora) % Ge22
 \item one clause: a second German adaptation from another group gives an effect of nearly the same size % Ge24
 \item one range is enough: $0.25$ to $1.01$ bits (cache), $0.21$ to $0.84$ (weights), NTREX
@@ -106,7 +107,7 @@
 \small
 \setlength{\tabcolsep}{3.1pt}
 \input{generated/tab_siblings}
-\caption{Siblings, simulated cache and simulated weights, 16 levels. Each language: surcharge in the second sibling minus surcharge in the first, in bits; \textbf{bold}: languages one of the two was taught (plus for the first, minus for the second means cheaper where it was taught). Effect: half the difference of the two bold cells, 95\% interval over windows. Placebo: the largest such half difference among all pairs of languages neither was taught: ten, under weights on Mistral-7B three (description, except that row, whose rule was written before its data); a dash where fewer than two of them were measured. $^{\dagger}$Found after the data; the rule for all other rows was written because of it and before their data.}
+\caption{Siblings: simulated cache and simulated weights, 16 levels, and weights in the \texttt{llama.cpp} format \qkm{} (4.8--5.1 bits per weight; bits there are half the $\log_2$ of the ratio of KL per token to English, not a crossing of curves; not measured on Llama-2-7B). Each language: surcharge in the second sibling minus surcharge in the first, in bits; \textbf{bold}: languages one of the two was taught (plus for the first, minus for the second means cheaper where it was taught). Effect: half the difference of the two bold cells, 95\% interval over windows. Placebo: the largest such half difference among all pairs of languages neither was taught: ten, three under weights on Mistral-7B and in the \qkm{} rows (description, except weights on Mistral-7B, whose rule was written before its data); a dash where fewer than two of them were measured. $^{\dagger}$Found after the data; the rule for all other rows was written because of it and before their data.}
 \label{tab:siblings}
 \end{table*}
 
@@ -136,14 +137,16 @@
 \item in the same paragraph: sign as in Table~\ref{tab:siblings}, German-taught model minus Polish-taught, minus means cheaper in the German-taught one: at 7B Ukrainian, taught to neither, $-0.58$ $[-0.73, -0.43]$, German $-0.50$ $[-0.61, -0.39]$; the drop of German is smaller than that of Ukrainian by $0.08$ $[-0.02, 0.17]$; so \emph{the claim rests on the mean of the pair, not on German alone} % Ge17
 \item control written before the data, Czech, Ukrainian and Turkish: the effect is larger than the largest contrast of untaught languages, $0.84$ against $0.48$, difference $0.36$ $[0.31, 0.42]$ % Ge17a
 \item German against the mean of the three, same sign: $-0.50$ $[-0.58, -0.43]$, below zero without any one of them; word ``consistent'', not ``shown'': three contrasts only, and the untaught languages scatter as widely ($0.51$) as this effect % Ge17a
-\item our grid, not a format of an engine
+\item \emph{a real format}, \qkm{} of \texttt{llama.cpp} on a GPU, NTREX, rule written before the data: met in all three pairs measured, both languages above zero in each; 4B $0.17$ $[0.15, 0.20]$, 9B $0.41$ $[0.37, 0.46]$, 7B $0.85$ $[0.79, 0.90]$; largest contrast of untaught languages $0.03$, $0.08$, $0.31$; Llama-2-7B not measured, so never ``four of four'' here % Ge27
+\item next to it: sizes near those of our grid in Table~\ref{tab:siblings}, but by another measure; with one formula for both, \qkm{} against our 16 levels, the effect is smaller by $0.04$, $0.06$ and $0.15$, interval below zero in each pair; so ``the effect is there in a real format'', not ``the size is the same''; description % Ge27
+\item at 7B in \qkm{} Ukrainian differs by $-0.18$, not $-0.58$, and German drops more than it by $0.23$ $[0.15, 0.32]$; Turkish moves the other way, $+0.44$; description, the claim stays on the mean % Ge27
 \end{itemize}
 
 \subsection{Languages Neither Was Taught}
 \begin{itemize}
 \item sign in the whole subsection: German-taught model minus Polish-taught, as in Table~\ref{tab:siblings}
 \item they differ too, and at 7B in both directions, cache: Ukrainian $-0.57$, Bulgarian $-0.29$, Greek $-0.22$, Czech $+0.18$, Turkish $+0.32$; not one common shift % Ge15
-\item placebo stays below the effect in all nine rows where it can be computed; closest at 9B on NTREX, $0.30$ against $0.50$ (effect above it in 93\% of resamples): one Turkish window, without it $0.09$ against $0.49$; $0.05$ on WMT24++ % Ge15a
+\item placebo stays below the effect in all twelve rows where it can be computed; closest at 9B on NTREX, $0.30$ against $0.50$ (effect above it in 93\% of resamples): one Turkish window, without it $0.09$ against $0.49$; $0.05$ on WMT24++ % Ge15a
 \item weights: placebo $0.02$ at 4B, $0.48$ on Mistral-7B; at 9B and on Llama-2-7B not known, one untaught language % Ge15a Ge17a
 \end{itemize}
 
@@ -228,7 +231,7 @@
 \item task: number search, one model, 4-bit cache, no difference between languages seen, Slavic minus English $-0.7$ points $[-6.9, 5.4]$; siblings not measured on a task, and KL this small need not show there \citep{nikolic-etal-2026-displacement}: at 4 bits more than ten thousand parallel questions would be needed, Belebele has 900 % D4 Ge21
 \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; \emph{at 4 bits the placebo is larger than the effect in four of six cells} % Ge20
 \item light formats: \qe{}, \qs{}
-\item siblings in a real format: not measured \ownertodo{update if the siblings are measured in \qkm{}}
+\item siblings in a real format: weights only, \qkm{}, three pairs, NTREX; no base model there, so who pays is not known in it; the cache of an engine not measured % Ge27
 \item another adaptation to the same language: one control only, German on Mistral-7B, with overlapping data (Section~\ref{sec:adapted}); producer and recipe are not excluded % Ge24
 \item large models: Gemma-3-27B
 \end{itemize}
@@ -247,11 +250,11 @@
 \begin{itemize}
 \item four pairs, two of them on Gemma and from one producer, German on the other two bases also from one producer; the fourth pair not established on the cache; intervals describe texts, not adaptations
 \item siblings differ in the whole recipe (data, merging, instructions), not only in language
-\item weights: our grid, one corpus; on Mistral-7B six languages, at 9B and on Llama-2-7B four; no sibling pair in the format of an engine
+\item weights: our grid, one corpus; on Mistral-7B six languages, at 9B and on Llama-2-7B four; one format of an engine, \qkm{}, three pairs of four, six languages
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item order of languages: models up to 4B, depends on the set of languages
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, five models with both corpora: Polish $+0.78$ and $+0.59$, Czech $+0.71$ and $+0.64$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
-\item cache and weights in a simulator, the siblings not measured in any engine; at 9B one of two possible bases; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; causes not shown
+\item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B one of two possible bases; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; causes not shown
 \end{itemize}
 
 \section*{Ethical Considerations}
