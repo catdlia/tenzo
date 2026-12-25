@@ -1,47 +1,55 @@
-# D-A17 code notes for core/agy review
+# D-A17: gate diagnosis and bf16 mode (25-26.12)
 
-Files:
-- `python/tenzo/kv/generate.py` — `UQuantizer` (the same u<L> grid as `bits_measure.py::MainHook._u`),
-  `QuantizedKVCache(DynamicCache)` (quantizes only new K/V tokens once; stores already-quantized/dequantized
-  tensors), `prefill_logits`, `generate_batch` (greedy, left-padded batches, stop on EOS/newline/limit).
-- `python/tenzo/kv/runners.py` — added `HFRunner.logits(h)`: the same fp32 chunked LM head as `bits_measure.py::Meter.logits`
-  (softcap and logits_scaling included), needed because `legacy32` has no usable bf16 `lm_head` for `model.generate`.
-- `scripts/bits_da17.py` — CLI `selftest`, `run`, `power`, `verdict`; implements FLORES-200 loading, 5-shot prompt,
-  gates, chrF++ statistics, paired sentence bootstrap, power simulation and the verdict rule.
+## 1. Gate prefill KL on gemma-2-9b-it (+13 %)
 
-Mapping to PLAN.md §21 and amendments (25.12 02:42, 03:08):
-- Pairs §21+§23: 9B (`mamaylm-9b`, `bggpt-9b`; UK/BG), 7B (`bielik-7b`, `leolm-7b`; PL/DE), 4B
-  (`mamaylm-4b`, `bggpt-4b`; UK/BG), Llama-2 (`qra-7b`, `leolm-llama2-7b`; PL/DE); each pair has its own
-  probe model (`gemma-2-9b-it`, `mistral-7b`, `gemma-3-4b-pt`, `llama-2-7b`) on its two languages (`dev`);
-  `summary` builds the §23 table and the sentence 'repeated on the task in k of pairs with power'.
-- FLORES-200 devtest (1012) for verdict, dev (997) for probe; first 5 dev sentences are the fixed prompt examples
-  and are excluded from the probe (992). Prompt text is identical for all four models: 5 `English: ...\n<Target>: ...`
-  examples followed by the target-language prefix; raw completion (no chat template), so base Bielik/LeoLM and instruct
-  9B get the same prompt. Greedy decoding, max_new_tokens 256 (amendment), stop on EOS or newline, sentence hashes stored.
-- Schemes: fp, u16 (L=16, 4 bits), u8 (L=8, 3 bits), the exact `u<L>` grid of bits_measure.py; entire cache including prompt
-  compressed. `rot_seed = 0` (Hadamard seed 0 in `schemes.hadamard_like`).
-- Newline stop checks every generated token whose single-token decode contains '\n' (incl. '\n\n', '.\n'):
-  `generate_batch` uses a per-token decode cache; selftest forces a model to emit a separate '\n\n' token and checks stop.
-  `gate_no_double_quant` accounts for sliding-window eviction of the oldest token (tested > sliding_window on mistral/gemma2).
-  Gates before numbers: prefill KL against `bits_measure.py` for u16/u8 (<1e-5; selftest max 3.3e-10, corrupted reference
-  fails at 3.3e-4); no-double-quantization test; fp generation token-identical to `model.generate` in fp32 and legacy32;
-  batched left-padded generation (4 prompts with different lengths) equals individual generation for fp and u8, and two
-  identical runs are byte-identical; single-card gate in `verdict`: all cells of a pair must carry same GPU name, torch
-  and transformers versions (written in each cell meta as `runner_info`); chrF_fp >= 20 per cell; truncated <2 %, empty
-  <1 %, refusal/wrong script <1 % for instruct 9B/4B and probes; sentence/ref hash checks. `generate_cells` skips a
-  completed valid cell (for resume) and records `gpu_name` plus `runner_info` in every cell meta. Selftest includes
-  Gemma3 parity and corrupted meta tests for hardware, run gates and sentence hashes. The harm gate is checked only before
-  'not repeated', not before 'repeated'.
-- `power` (core 16:36 + agy 16:40): probe must contain fp, u16, u8 and pass its gates (chrF_fp>=20, counters, run gates,
-  sentence hashes); power is computed for u16 and u8. Outer draw N=1012 from the 992 dev sentences: sibling = compressed
-  probe output on an independent outer sample B; own = compressed probe output on a random half (Bernoulli 0.5 per sentence)
-  of an independent outer sample A and fp output on the rest; effect = sibling loss − own loss (corpus chrF++ from
-  per-sentence sacrebleu stats); inner paired sentence bootstrap checks both language lower bounds > 0. Defaults b_outer=500,
-  b_inner=1000; also reports optimistic (loss_B − 0.5*point_loss), independent half-loss (loss_B − 0.5*loss_A), per-language
-  power and N_needed for 0.8; uses the sacrebleu order variable (no hardcoded 8).
-- `verdict`: effect = mean of the two taught-language contrasts, corpus chrF++ on resampled sentences; `rel_loss =
-  ΔchrF/chrF_fp` stored per cell; repeated iff both language effect lower bounds > 0 (harm gate not required, core 16:36);
-  not repeated iff harm gate (both sibling-loss lower bounds > 0) AND hi(effect − 0.25*mean sibling loss)<0 (if both
-  repeated and not-repeated could hold for a tiny positive effect, not-repeated takes precedence per agy 16:40); otherwise
-  undetermined. `analyze_main` also checks single GPU/hardware (torch, transformers), required passed gates in meta, and
-  sentence_set_sha256 identical across all six cells of a language.
+The gate compared two different things: bits_measure's `Meter.window(seq, ["fp", "u16"])` runs a **batch of two**
+rows (fp and u16) with `MainHook`, while our `GEN.prefill_logits(...)` runs **B=1** with
+`QuantizedKVCache(UQuantizer)`. The u<L> grid is discontinuous per token/group: `lo`/`hi` from amin/amax and
+`round((y-lo)/s)`. On CPU (transformers 4.57.6 and 5.14.1) the two paths coincide to 0.0 on tiny Gemma-2 with the
+real settings; on the L4 the B=2 vs B=1 GEMM differs by a few ulp of fp32, and a rounding boundary flip changes a
+quantized K/V value by one grid step. The number of K/V values in 9B (42 layers × 8 KV heads × 64 tokens × 256
+dims × 2) amplifies that to +13 % mean KL and 7.9e-3 max diff.
+
+Fix: the reference is now **B=1** full forward with `MainHook([scheme])` (façade for a one-row meter), and our cache
+is B=1; fp prefill parity is checked separately. `gate_prefill_kl` records `reference_batch=1`; the selftest spies
+on every `inner` call and asserts `max(batch) == 1`. A tiny Gemma-2 now uses the real settings:
+`query_pre_attn_scalar=32` (for head_dim 32), `attn_logit_softcapping=50`, `final_logit_softcapping=30`,
+`sliding_window=16`, alternating `layer_types`. The same test passes under transformers 4.57.6 and 5.14.1.
+
+## 2. bf16 regime (agy 7ed35b91)
+
+- `HFRunner(dtype="bf16")`: all parameters and activations bf16 (asserted), no `_upcast_non_linear`, no fp32
+  Linear casts; `disable_tf32()` stays; `runner.logits`, log-softmax and KL are fp32/fp64; `UQuantizer`/`MainHook`
+  compute in fp32 and return bf16.
+- `enter_legacy32`/`exit_legacy32`: temporary reversible switch of the same bf16 runner to the legacy32
+  computation for the descriptive guard; parameters are restored to bf16 and asserted.
+- New gates recorded in every cell `meta.json`:
+  - `fp_prefill`: B=1 fp prefill token log-prob parity < 1e-5;
+  - `prefill_kl_u16/u8`: B=1 cache KL against B=1 MainHook reference < 1e-5;
+  - `regime_check`: descriptive `mean_kl_bf16`, `mean_kl_legacy32` and ratio on 64 tokens for u16 and u8;
+    guard `0.75 <= ratio <= 1.35`; with `ok=false` the run stops before leaving a cell;
+  - `fp_parity`, `batch_repro`, `no_double_quant` unchanged, now also exercised in bf16 for all four families.
+- `generate_cells` writes `regime` into meta; `analyze_main` and `check_probe_gates` require the same regime in
+  every cell of a pair and require `regime_check` when the regime is bf16.
+- `run --regime` accepts `bf16` (new default), `legacy32`, `fp32`.
+
+## 3. CPU speed probe
+
+Tiny Llama (hidden 64, 2 layers, batch 1, 20 decode steps after a 64-token prefill), CPU threads 2:
+
+| model | bf16 | legacy32 |
+|---|---|---|
+| tiny Llama | 2.32 ms | 2.22 ms |
+| tiny Gemma-2 | 3.83 ms | 3.83 ms |
+
+(on a 64-wide tiny model both are dominated by Python/overhead; see `bf16_bench.txt`)
+
+CPU bf16 is emulated and not representative. L4 forecast: decoding streams bf16 weights once per step instead of
+casting every Linear weight to fp32 every step. 7B bf16 (~14.5 GB) at L4 ~300 GB/s memory bandwidth is at least
+~0.048 s/step for batch 12 (vs 0.43 s/step measured in legacy32), plus attention/overhead: forecast **0.06–0.09
+s/step** (5–7× faster). 4B ~0.04–0.06 s/step, Llama-2-7B ~0.06–0.09 s/step. Prefill also drops the per-call
+weight cast; total D-A17 forecast should fall well inside the 35-unit limit.
+
+## Selftest
+
+`python3 scripts/bits_da17.py selftest`: PASS 80/80 (transformers 4.57.6); the same on 5.14.1 also PASS 80/80.

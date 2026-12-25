@@ -1,0 +1,6 @@
+Running as unit: run-p874716-i874112.scope; invocation ID: 2025363abb2d4a82ad09b733b45e37d2
+torch 2.11.0+cpu transformers 4.57.6
+llama bf16: decode_step 2.32 ms (tiny hidden=64, 2 layers, batch=1)
+llama legacy32: decode_step 2.22 ms (tiny hidden=64, 2 layers, batch=1)
+gemma2 bf16: decode_step 3.83 ms (tiny hidden=64, 2 layers, batch=1)
+gemma2 legacy32: decode_step 3.83 ms (tiny hidden=64, 2 layers, batch=1)

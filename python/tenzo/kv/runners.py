@@ -12,6 +12,8 @@ Compute regimes of HFRunner:
   legacy32  diagnostic regime (T53 amendment A4): weights stay bf16 in memory and every Linear casts its weight to fp32 per
           call (as in legacy), but embeddings, norms and all activations are fp32, log-softmax in fp32. It is the same
           computation as fp32 on bf16-valued weights, in the memory of legacy: a 7B model needs ~17 GB instead of 31 GB.
+  bf16    weights and activations bf16, no fp32 upcast/casts (D-A17 generation): TF32 disabled; the u<L> quantizer keeps
+          its Hadamard/grid arithmetic in fp32 and returns bf16; logits, log-softmax and KL are computed in fp32/fp64.
 
 `dtype="auto"` picks legacy on CPU and fp32 on CUDA. Scores of the two regimes are not interchangeable.
 """
@@ -48,7 +50,7 @@ class HFRunner:
         self.device = torch.device(device)
         if dtype == "auto":
             dtype = "legacy" if self.device.type == "cpu" and device_map is None else "fp32"
-        assert dtype in ("legacy", "legacy32", "fp32"), dtype
+        assert dtype in ("legacy", "legacy32", "fp32", "bf16"), dtype
         self.regime = dtype
         if threads:
             torch.set_num_threads(threads)
@@ -76,6 +78,9 @@ class HFRunner:
         self._eager = False
         self._layer_f32: dict = {}
         self._prerope_handles: list = []
+        if dtype == "bf16":
+            bad = sorted({str(p.dtype) for p in self.model.parameters()})
+            assert bad == ["torch.bfloat16"], f"bf16 regime expects all parameters bf16, got {bad}"
         if dtype == "legacy32":
             self._upcast_non_linear()
         if dtype in ("legacy", "legacy32"):
@@ -114,6 +119,50 @@ class HFRunner:
                     return F.linear(x.float(), w, b).to(x.dtype)
 
                 mod.forward = _fwd
+
+    def enter_legacy32(self) -> None:
+        """Temporarily turn this bf16 runner into the legacy32 computation for the descriptive KL guard.
+
+        Weights in bf16 memory (except the upcast non-linear parameters) are cast to fp32 per Linear call,
+        exactly as a freshly loaded legacy32 runner; exit_legacy32 restores the bf16 runner bit for bit.
+        """
+        assert self.regime == "bf16", f"enter_legacy32 needs a bf16 runner, got {self.regime}"
+        self._sw_regime = self.regime
+        self._sw_forwards = {}
+        for name, mod in self.model.named_modules():
+            if isinstance(mod, torch.nn.Linear) and name != "lm_head":
+                self._sw_forwards[mod] = mod.forward
+        self._sw_upcast = []
+
+        def upcast(p):
+            if p.dtype != torch.float32:
+                p.data = p.data.float()
+                self._sw_upcast.append(p)
+
+        upcast(self.model.get_input_embeddings().weight)
+        linear_w = {id(m.weight) for m in self.model.modules() if isinstance(m, torch.nn.Linear)}
+        for p in self.model.parameters():
+            if id(p) not in linear_w:
+                upcast(p)
+        self._layer_f32.clear()
+        self._install_fp32_linear_cast()
+        self.regime = "legacy32"
+
+    def exit_legacy32(self) -> None:
+        """Undo enter_legacy32 and return to the pristine bf16 runner."""
+        assert getattr(self, "_sw_regime", None) == "bf16", "enter_legacy32 was not called"
+        for mod, fwd in self._sw_forwards.items():
+            mod.forward = fwd
+        self._layer_f32.clear()
+        for p in self._sw_upcast:
+            p.data = p.data.to(torch.bfloat16)
+        self._sw_upcast = []
+        self._sw_forwards = {}
+        self.regime = "bf16"
+        bad = sorted({str(p.dtype) for p in self.model.parameters()})
+        assert bad == ["torch.bfloat16"], f"exit_legacy32 left parameters {bad}"
+        self.state.hook = None
+        self.state.masks = None
 
     def _set_prerope(self, fn) -> None:
         """T54 ablation D: quantize K before RoPE (after the bias) with `fn` on [..., head_dim] by a forward hook on every k_proj."""

@@ -218,26 +218,89 @@ def ci_from_draws(arr):
 
 
 # ---------------------------------------------------------------- gates (D-A17)
+def _full_logits_b1(runner: HFRunner, seq: list[int], scheme: str | None = None):
+    """B=1 full forward without cache: fp (scheme None) or one scheme through MainHook of bits_measure."""
+    GEN.ensure_tenzo_attention(runner.model)
+    runner.state.masks = None
+    runner.state.hook = None if scheme is None else BM.MainHook([scheme], runner.device)
+    inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+    with torch.no_grad():
+        h = runner.inner(input_ids=inp, use_cache=False).last_hidden_state
+        z = runner.logits(h)
+    runner.state.hook = None
+    return z
+
+
 def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, tol: float = 1e-5,
                     reference_scheme: str | None = None):
     """Teacher-forced prefill through our cache must reproduce bits_measure.py KL for u16/u8 to 1e-5.
+
+    Both sides use B=1: the reference is a full forward with MainHook([reference_scheme]) on one row, not a B=2
+    meter batch, because the u<L> grid rounds per token and min/max: a B=2 vs B=1 GEMM difference can flip bins.
     reference_scheme is for the corrupted-data selftest: compare our `scheme` against another reference KL."""
-    meter = meter or BM.Meter(runner, 64)
     ref_scheme = reference_scheme or scheme
-    rows = ["fp", ref_scheme]
     with torch.no_grad():
-        w = meter.window(seq, rows, BM.MainHook(rows, runner.device))
+        lfp_ref = _full_logits_b1(runner, seq, None)
+        lq_ref = _full_logits_b1(runner, seq, ref_scheme)
+        lp0_ref = torch.log_softmax(lfp_ref, -1)
+        p0_ref = lp0_ref.exp()
+        lp_ref = torch.log_softmax(lq_ref, -1)
+        ref_kl = (p0_ref * (lp0_ref - lp_ref)).sum(-1)[0, :-1]
         inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
         lfp, _ = GEN.prefill_logits(runner, inp, "fp")
         lq, _ = GEN.prefill_logits(runner, inp, scheme)
         lp0 = torch.log_softmax(lfp, -1)
         p0 = lp0.exp()
         lp = torch.log_softmax(lq, -1)
-        kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1].cpu().numpy()
-    ref = w["kl"][0]
-    diff = float(np.max(np.abs(kl - ref)))
+        kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1]
+        ref_kl = ref_kl.cpu().numpy()
+        kl = kl.cpu().numpy()
+    diff = float(np.max(np.abs(kl - ref_kl)))
     ok = diff < tol
-    return dict(ok=bool(ok), max_abs_diff=diff, mean_ours=float(kl.mean()), mean_bits_measure=float(ref.mean()), tol=tol)
+    return dict(ok=bool(ok), max_abs_diff=diff, mean_ours=float(kl.mean()), mean_bits_measure=float(ref_kl.mean()),
+                tol=tol, reference_batch=1)
+
+
+def gate_prefill_fp(runner: HFRunner, seq: list[int], tol: float = 1e-5):
+    """B=1 fp prefill parity: QuantizedKVCache(None) against the no-cache full forward on token log-probs."""
+    with torch.no_grad():
+        lref = _full_logits_b1(runner, seq, None)
+        inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+        lours, _ = GEN.prefill_logits(runner, inp, "fp")
+        tgt = torch.tensor(seq[1:], dtype=torch.long, device=lref.device)[:, None]
+        lp_ref = torch.log_softmax(lref[0, :-1], -1).gather(1, tgt)[:, 0]
+        lp_ours = torch.log_softmax(lours[0, :-1], -1).gather(1, tgt)[:, 0]
+        diff = float((lp_ref - lp_ours).abs().max().cpu())
+    return dict(ok=bool(diff < tol), max_abs_diff=diff, tol=tol, reference_batch=1)
+
+
+def gate_regime_bf16_vs_legacy32(runner: HFRunner, seq: list[int], schemes=("u16", "u8"),
+                                 min_ratio: float = 0.75, max_ratio: float = 1.35):
+    """Descriptive bf16 vs legacy32 KL guard (same weights, same sequence, same B=2 meter batch): ratio in [0.75, 1.35]."""
+    assert runner.regime == "bf16", f"regime guard needs bf16 runner, got {runner.regime}"
+    schemes = [s for s in schemes if s.startswith("u")]
+    meter = BM.Meter(runner, 64)
+    res = {s: {} for s in schemes}
+    with torch.no_grad():
+        for sch in schemes:
+            w = meter.window(seq, ["fp", sch], BM.MainHook(["fp", sch], runner.device))
+            res[sch]["mean_kl_bf16"] = float(w["kl"][0].mean())
+    runner.enter_legacy32()
+    try:
+        with torch.no_grad():
+            for sch in schemes:
+                w = meter.window(seq, ["fp", sch], BM.MainHook(["fp", sch], runner.device))
+                res[sch]["mean_kl_legacy32"] = float(w["kl"][0].mean())
+    finally:
+        runner.exit_legacy32()
+    ok = True
+    for sch in schemes:
+        a, b = res[sch]["mean_kl_bf16"], res[sch]["mean_kl_legacy32"]
+        ratio = a / b if b > 0 else float("nan")
+        good = bool(np.isfinite(ratio) and min_ratio <= ratio <= max_ratio)
+        res[sch].update(ratio=ratio, in_range=good)
+        ok = ok and good
+    return dict(ok=bool(ok), min_ratio=min_ratio, max_ratio=max_ratio, schemes=res)
 
 
 def gate_no_double_quant(runner: HFRunner, seq: list[int], scheme: str):
@@ -403,6 +466,15 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
     gates = {}
     seq_gate = data[langs[0]]["prompt_ids"][0][:min(64, len(data[langs[0]]["prompt_ids"][0]))]
     meter = BM.Meter(runner, 64)
+    gfp = gate_prefill_fp(runner, seq_gate)
+    log(f"  gate prefill fp (B=1): {gfp}")
+    gates["fp_prefill"] = gfp
+    assert gfp["ok"], f"fp prefill parity gate failed: {gfp}"
+    if regime == "bf16":
+        grc = gate_regime_bf16_vs_legacy32(runner, seq_gate, tuple(x for x in ("u16", "u8") if x in schemes))
+        log(f"  gate bf16 vs legacy32: {grc}")
+        gates["regime_check"] = grc
+        assert grc["ok"], f"bf16 vs legacy32 KL guard failed: {grc}"
     for sch in schemes:
         if sch.startswith("u"):
             g = gate_prefill_kl(runner, seq_gate, sch, meter=meter)
@@ -490,8 +562,9 @@ def check_probe_gates(probe_root: pathlib.Path, pair: str):
     spec = PAIRS[pair]
     base = pathlib.Path(probe_root) / "dev" / spec["probe_model"]
     reasons = []
-    required = ["fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+    required = ["fp_prefill", "fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
                 "prefill_kl_u8", "no_double_quant_u8"]
+    regimes = set()
     for lang in spec["probe_langs"]:
         hashes = set()
         for sch in ("fp", "u16", "u8"):
@@ -503,7 +576,13 @@ def check_probe_gates(probe_root: pathlib.Path, pair: str):
             meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
             reasons += [f"{sch}/{lang}: {r}" for r in gate_cell(rows, meta, spec["probe_model"], lang)]
             gates = meta.get("gates", {})
-            for k in required:
+            regime = meta.get("regime")
+            if regime not in ("bf16", "legacy32", "fp32"):
+                reasons.append(f"{sch}/{lang}: missing regime in meta")
+            else:
+                regimes.add(regime)
+            req = list(required) + (["regime_check"] if regime == "bf16" else [])
+            for k in req:
                 if not gates.get(k, {}).get("ok"):
                     reasons.append(f"{sch}/{lang}: gate {k} not passed")
             if not meta.get("sentence_set_sha256"):
@@ -512,6 +591,8 @@ def check_probe_gates(probe_root: pathlib.Path, pair: str):
                 hashes.add(meta["sentence_set_sha256"])
         if len(hashes) > 1:
             reasons.append(f"{lang}: different sentence_set_sha256 across probe schemes")
+    if len(regimes) > 1:
+        reasons.append(f"different regimes across probe cells: {sorted(regimes)}")
     return reasons
 
 
@@ -678,8 +759,9 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
     hw = set()
     gpu_names = set()
     sent_hashes = {}
-    required_gates = ["fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+    required_gates = ["fp_prefill", "fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
                       "prefill_kl_u8", "no_double_quant_u8"]
+    regimes = set()
     for (m, sch, lang), (rows, meta) in cells.items():
         info = meta.get("runner_info") or meta.get("hardware")
         if not isinstance(info, dict) or not info.get("torch") or not info.get("transformers") or not (info.get("gpus") or info.get("device")):
@@ -688,11 +770,18 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
             gpu = tuple(info.get("gpus") or [info.get("device")])
             hw.add((gpu, info.get("torch"), info.get("transformers")))
             gpu_names.add(tuple([meta.get("gpu_name")]) if meta.get("gpu_name") else gpu)
+        regime = meta.get("regime")
+        if regime not in ("bf16", "legacy32", "fp32"):
+            gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing regime in meta"]
+            regime = None
+        else:
+            regimes.add(regime)
         gmeta = meta.get("gates")
         if not isinstance(gmeta, dict):
             gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing gates in meta"]
         else:
-            for k in required_gates:
+            req = required_gates + (["regime_check"] if regime == "bf16" else [])
+            for k in req:
                 if not gmeta.get(k, {}).get("ok"):
                     gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + [f"gate {k} not passed"]
         sh = meta.get("sentence_set_sha256")
@@ -700,6 +789,9 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
             gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing sentence_set_sha256"]
         else:
             sent_hashes.setdefault(lang, set()).add(sh)
+    if len(regimes) > 1:
+        for k in list(gate_fail):
+            gate_fail[k] = gate_fail.get(k, []) + [f"different regimes: {sorted(regimes)}"]
     if len(hw) > 1:
         for k in list(gate_fail):
             gate_fail[k] = gate_fail.get(k, []) + [f"different hardware: {sorted(map(str, hw))}"]
@@ -853,7 +945,9 @@ def _tiny_model(archname: str, tmpdir: pathlib.Path):
         cfg = tf.Gemma3TextConfig(**sizes, head_dim=32, query_pre_attn_scalar=8, sliding_window=16)
         model = tf.Gemma3ForCausalLM(cfg)
     else:
-        cfg = tf.Gemma2Config(**sizes, head_dim=32, sliding_window=16, layer_types=["sliding_attention", "full_attention"])
+        cfg = tf.Gemma2Config(**sizes, head_dim=32, query_pre_attn_scalar=32, attn_logit_softcapping=50.0,
+                              final_logit_softcapping=30.0, sliding_window=16,
+                              layer_types=["sliding_attention", "full_attention"])
         model = tf.Gemma2ForCausalLM(cfg)
     model = model.float().eval()
     tmpdir.mkdir(parents=True, exist_ok=True)
@@ -987,10 +1081,46 @@ def selftest():
                                     stop_on_newline=True, eos_token_ids=[2], pad_id=0)[0]
         rec("stops_on_multichar_newline_token", nl_res["ids"] == [11] and nl_res["stop"] == "newline" and
             not nl_res["truncated"], str(nl_res["ids"]) + "/" + nl_res["stop"])
+        four = [[1, 5, 6], [1, 5, 6, 7, 8], [1, 9, 10, 11, 12, 13, 14], [1, 15, 16, 17, 18, 19, 20, 21]]
         r_leg = HFRunner(str(md), device="cpu", dtype="legacy32", threads=2, local_files_only=True, log=lambda s: None)
         gp = gate_fp_parity(r_leg, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("fp_generate_parity_llama_legacy32", gp["ok"], f"diff={gp['max_token_diff']}")
-        four = [[1, 5, 6], [1, 5, 6, 7, 8], [1, 9, 10, 11, 12, 13, 14], [1, 15, 16, 17, 18, 19, 20, 21]]
+        # the prefill KL reference must be B=1 (no B=2 meter batch): spy on every inner forward during the gate
+        seen_batches = []
+        orig_inner = runner.inner
+        def _spy_inner(*args, **kwargs):
+            ids = kwargs.get("input_ids")
+            if ids is not None:
+                seen_batches.append(int(ids.shape[0]))
+            return orig_inner(*args, **kwargs)
+        runner.inner = _spy_inner
+        try:
+            g_spy = gate_prefill_kl(runner, seq, "u16")
+        finally:
+            runner.inner = orig_inner
+        rec("prefill_kl_reference_is_b1", g_spy["ok"] and bool(seen_batches) and max(seen_batches) == 1,
+            f"batches={sorted(set(seen_batches))} max={g_spy['max_abs_diff']:.2e}")
+        # bf16 regime: all four architectures; prefill B=1, no double quant, fp parity, batch/repro, ratio guard
+        for arch in ("llama", "mistral", "gemma2", "gemma3"):
+            md_bf = td / f"{arch}_bf16" if arch != "llama" else td / "llama_bf16"
+            _tiny_model(arch, md_bf)
+            r_bf = HFRunner(str(md_bf), device="cpu", dtype="bf16", threads=2, local_files_only=True, log=lambda s: None)
+            rec(f"bf16_dtype_{arch}", r_bf.regime == "bf16" and all(p.dtype == torch.bfloat16 for p in r_bf.model.parameters()), "")
+            gpf = gate_prefill_fp(r_bf, seq)
+            rec(f"bf16_fp_prefill_{arch}", gpf["ok"], f"max={gpf['max_abs_diff']:.2e}")
+            for sch in ("u16", "u8"):
+                gkl = gate_prefill_kl(r_bf, seq, sch)
+                rec(f"bf16_prefill_kl_{sch}_{arch}", gkl["ok"], f"max={gkl['max_abs_diff']:.2e}")
+                gdq = gate_no_double_quant(r_bf, seq, sch)
+                rec(f"bf16_no_double_quant_{sch}_{arch}", gdq["ok"], f"prefix_diff={gdq['max_prefix_diff']:.2e}")
+            gpar = gate_fp_parity(r_bf, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
+            rec(f"bf16_fp_generate_parity_{arch}", gpar["ok"], f"diff={gpar['max_token_diff']}")
+            gbr2 = gate_batch_and_repro(r_bf, tok, four, schemes=("fp", "u8"), max_new_tokens=6, pad_id=0, eos_ids=[2])
+            rec(f"bf16_batch_repro_{arch}", gbr2["ok"], "")
+            grc = gate_regime_bf16_vs_legacy32(r_bf, seq, ("u16", "u8"))
+            rec(f"bf16_vs_legacy32_ratio_{arch}", grc["ok"] and r_bf.regime == "bf16" and
+                all(p.dtype == torch.bfloat16 for p in r_bf.model.parameters()),
+                str({k: round(v["ratio"], 3) for k, v in grc["schemes"].items()}))
         gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"], {k: (v["batch_equals_single"], v["reproducible"]) for k, v in gbr["details"].items()})
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
@@ -1023,9 +1153,11 @@ def selftest():
                                          hyp=hyp, raw_text=hyp, ids=[1], truncated=False, empty=False,
                                          refusal=False, wrong_script=False, stop="newline"))
                     (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-                    req_g = {k: dict(ok=True) for k in ("fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
-                                                        "prefill_kl_u8", "no_double_quant_u8")}
+                    req_g = {k: dict(ok=True) for k in ("fp_prefill", "fp_parity", "batch_repro", "prefill_kl_u16",
+                                                        "no_double_quant_u16", "prefill_kl_u8", "no_double_quant_u8",
+                                                        "regime_check")}
                     meta = dict(n_sentences=len(rows), scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0,
+                                regime="bf16",
                                 runner_info=dict(device="cpu", gpus=None, torch="test", transformers="test"),
                                 gpu_name="cpu", gates=req_g, sentence_set_sha256=sha256_text("sentences-" + lang))
                     (d / "meta.json").write_text(json.dumps(meta))
@@ -1077,9 +1209,11 @@ def selftest():
                         hyp = ref if sch == "fp" else (" ".join(ref.split()[:-1]) if sch == "u16" else " ".join(ref.split()[:-2]))
                         out.append(dict(index=j, hyp=hyp, truncated=False, empty=False, refusal=False, wrong_script=False))
                 (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in out[5:]) + "\n", encoding="utf-8")
-                req_g = {k: dict(ok=True) for k in ("fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
-                                                    "prefill_kl_u8", "no_double_quant_u8")}
+                req_g = {k: dict(ok=True) for k in ("fp_prefill", "fp_parity", "batch_repro", "prefill_kl_u16",
+                                                    "no_double_quant_u16", "prefill_kl_u8", "no_double_quant_u8",
+                                                    "regime_check")}
                 (d / "meta.json").write_text(json.dumps(dict(n_sentences=992, scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0,
+                    regime="bf16",
                     runner_info=dict(device="L4", gpus=["L4"], torch="test", transformers="test"),
                     gpu_name="L4", gates=req_g, sentence_set_sha256=sha256_text("probe-" + lang))))
         pw2 = compute_power(probe, "7b", fl, None, b_outer=4, b_inner=4, seed=0, log=lambda *x: None)
@@ -1120,7 +1254,7 @@ def main():
     r.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
     r.add_argument("--out", required=True)
     r.add_argument("--device", default="cuda")
-    r.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
+    r.add_argument("--regime", choices=("bf16", "legacy32", "fp32"), default="bf16")
     r.add_argument("--threads", type=int, default=0)
     r.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
     r.add_argument("--batch-size", type=int, default=1)
