@@ -20,7 +20,7 @@ def main():
     SD.rows_to_csv(rows, HERE / "siblings_four_pairs.csv")
     cache = {r["pair"]: r for r in rows if r["stage"] == "cache" and r["corpus"] == "ntrex"}
     weights = {r["pair"]: r for r in rows if r["stage"] == "weights" and r["corpus"] == "ntrex"}
-    fig, ax = plt.subplots(figsize=(5.6, 5.0))
+    fig, ax = plt.subplots(figsize=(6.2, 5.4))
     lim = 0.0
     for p in ORDER:
         c, w = cache[p], weights[p]
@@ -29,7 +29,10 @@ def main():
         ye = [[y - w["mean"]["lo"]], [w["mean"]["hi"] - y]]
         ax.errorbar(x, y, xerr=xe, yerr=ye, fmt="o", color=COLORS[p], capsize=3, lw=1.5, ms=6)
         ax.annotate(f"{SD_label(p)}\n({c['langA']}/{c['langB']})\ncache {x:.2f}, weights {y:.2f}",
-                    (x, y), textcoords="offset points", xytext={"4b": (10, -22), "9b": (10, 8), "7b": (-92, 13), "llama2": (10, -28)}[p], fontsize=7.2, color=COLORS[p])
+                    (x, y), textcoords="offset points",
+                    xytext={"4b": (12, -34), "9b": (12, -8), "7b": (-104, 14), "llama2": (12, 16)}[p],
+                    fontsize=7.2, color=COLORS[p],
+                    arrowprops=dict(arrowstyle="-", color=COLORS[p], lw=0.6))
         lim = max(lim, c["mean"]["hi"], w["mean"]["hi"])
     ax.plot([0, lim + 0.15], [0, lim + 0.15], "k--", lw=0.9, label="y = x")
     ax.axhline(0, color="gray", lw=0.7, ls=":")
@@ -37,8 +40,8 @@ def main():
     ax.set_xlabel("cache effect, NTREX (bits), 95% CI", fontsize=9)
     ax.set_ylabel("weights effect, NTREX (bits), 95% CI", fontsize=9)
     ax.set_title("Sibling effect: cache versus weights, four pairs", fontsize=10)
-    ax.set_xlim(-0.05, lim + 0.15)
-    ax.set_ylim(-0.05, lim + 0.15)
+    ax.set_xlim(-0.05, lim + 0.75)
+    ax.set_ylim(-0.05, lim + 0.35)
     ax.grid(alpha=0.25)
     ax.legend(fontsize=8, loc="upper left")
     fig.tight_layout()

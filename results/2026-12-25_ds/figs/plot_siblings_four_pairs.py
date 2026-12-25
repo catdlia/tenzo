@@ -32,14 +32,16 @@ def main():
             ax.text(q["hi"] + 0.03, y, f"{q['point']:.2f} [{q['lo']:.2f}, {q['hi']:.2f}]",
                     va="center", fontsize=7.5)
             if p == "llama2" and corpus == "ntrex":
-                ax.text(q["lo"] - 0.03, y - 0.28, "mean; PL lower < 0 → undetermined", ha="right",
-                        fontsize=6.3, color="#b2182b")
+                ax.text(0.02, 0.02, "Llama-2 NTREX: PL lower bound < 0\nmean shown; verdict undetermined",
+                        transform=ax.transAxes, fontsize=6.3, color="#b2182b", va="bottom",
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.5))
         ax.axvline(0, color="k", lw=0.8, ls=":")
         ax.set_yticks(ys)
         ax.set_yticklabels([LABELS[p] for p in ORDER], fontsize=8)
         ax.set_xlabel("bits cheaper (mean of two taught languages), 95% CI", fontsize=8)
         ax.set_title(f"{title} — cache, 16 levels (4 bits)", fontsize=9)
-        ax.set_xlim(-0.25, 2.1)
+        ax.set_xlim(-0.15, 2.1)
+        ax.set_ylim(-0.35, 3.45)
         ax.grid(axis="x", alpha=0.25)
         ax.tick_params(labelsize=8)
     fig.suptitle("Sibling effect: taught language cheaper than the same language in the sibling", fontsize=10)
