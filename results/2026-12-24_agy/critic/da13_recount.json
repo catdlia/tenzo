@@ -1,0 +1,535 @@
+{
+  "ref": "27755b7f",
+  "gates": {
+    "llama2_token_mismatches": 0,
+    "bggpt_vs_bielik_token_abs_diff_sum": {
+      "ntrex_eng": 0,
+      "wmt24pp_eng": 0,
+      "ntrex_pol": 0,
+      "wmt24pp_pol": 0,
+      "ntrex_deu": 1,
+      "wmt24pp_deu": 0,
+      "ntrex_bul": 4519,
+      "wmt24pp_bul": 4984
+    },
+    "kl_monotonic_failures": 0,
+    "llama2_nll_vs_base": {
+      "qra-7b_ntrex_pol": {
+        "base": 1.72451,
+        "model": 1.55651,
+        "rel": -0.09742
+      },
+      "qra-7b_wmt24pp_pol": {
+        "base": 2.02925,
+        "model": 1.78816,
+        "rel": -0.11881
+      },
+      "leolm-llama2-7b_ntrex_deu": {
+        "base": 1.93036,
+        "model": 1.71832,
+        "rel": -0.10984
+      },
+      "leolm-llama2-7b_wmt24pp_deu": {
+        "base": 2.23766,
+        "model": 1.96435,
+        "rel": -0.12214
+      }
+    },
+    "weights_vs_cache_fp_nll_max_rel_diff": 1.6115484534599343e-07
+  },
+  "seed": 42,
+  "llama2": {
+    "ntrex": {
+      "langs": [
+        "pol",
+        "deu"
+      ],
+      "same_text": false,
+      "pol": {
+        "point": 0.143428,
+        "lo": -0.002873,
+        "hi": 0.296334
+      },
+      "deu": {
+        "point": 0.56078,
+        "lo": 0.391816,
+        "hi": 0.722056
+      },
+      "mean": {
+        "point": 0.352104,
+        "lo": 0.303696,
+        "hi": 0.40882
+      },
+      "verdict": "невизначено",
+      "raw_no_anchor": {
+        "pol": {
+          "point": 0.679058,
+          "lo": 0.593423,
+          "hi": 0.767975
+        },
+        "deu": {
+          "point": 0.127425,
+          "lo": 0.065847,
+          "hi": 0.193857
+        },
+        "mean": {
+          "point": 0.403242,
+          "lo": 0.349573,
+          "hi": 0.459028
+        }
+      },
+      "vs_base_pl_drop": {
+        "point": 0.104718,
+        "lo": -0.0129,
+        "hi": 0.236132
+      },
+      "vs_base_de_drop": {
+        "point": 0.402979,
+        "lo": 0.239901,
+        "hi": 0.5494
+      },
+      "who_pays_raw": {
+        "own_fall": {
+          "point": -0.056659,
+          "lo": -0.114685,
+          "hi": 0.015923
+        },
+        "sib_rise": {
+          "point": 0.4599,
+          "lo": 0.379094,
+          "hi": 0.530336
+        },
+        "sib_minus_own": {
+          "point": 0.516559,
+          "lo": 0.37183,
+          "hi": 0.630706
+        }
+      }
+    },
+    "wmt24pp": {
+      "langs": [
+        "pol",
+        "deu"
+      ],
+      "same_text": false,
+      "pol": {
+        "point": 0.26772,
+        "lo": 0.169636,
+        "hi": 0.369662
+      },
+      "deu": {
+        "point": 0.367243,
+        "lo": 0.2662,
+        "hi": 0.463943
+      },
+      "mean": {
+        "point": 0.317481,
+        "lo": 0.274043,
+        "hi": 0.360792
+      },
+      "verdict": "повторено",
+      "raw_no_anchor": {
+        "pol": {
+          "point": 0.596001,
+          "lo": 0.530742,
+          "hi": 0.660167
+        },
+        "deu": {
+          "point": 0.103402,
+          "lo": -0.005145,
+          "hi": 0.224003
+        },
+        "mean": {
+          "point": 0.349702,
+          "lo": 0.29023,
+          "hi": 0.40834
+        }
+      },
+      "vs_base_pl_drop": {
+        "point": 0.144532,
+        "lo": 0.061496,
+        "hi": 0.241181
+      },
+      "vs_base_de_drop": {
+        "point": 0.270638,
+        "lo": 0.16979,
+        "hi": 0.375264
+      },
+      "who_pays_raw": {
+        "own_fall": {
+          "point": -0.09112,
+          "lo": -0.140873,
+          "hi": -0.044607
+        },
+        "sib_rise": {
+          "point": 0.440821,
+          "lo": 0.388561,
+          "hi": 0.501761
+        },
+        "sib_minus_own": {
+          "point": 0.531941,
+          "lo": 0.448355,
+          "hi": 0.621392
+        }
+      }
+    },
+    "weights_ntrex": {
+      "langs": [
+        "pol",
+        "deu"
+      ],
+      "same_text": false,
+      "pol": {
+        "point": 0.209899,
+        "lo": 0.128507,
+        "hi": 0.299279
+      },
+      "deu": {
+        "point": 0.390425,
+        "lo": 0.310608,
+        "hi": 0.458949
+      },
+      "mean": {
+        "point": 0.300162,
+        "lo": 0.268174,
+        "hi": 0.327758
+      },
+      "verdict": "повторено",
+      "raw_no_anchor": {
+        "pol": {
+          "point": 0.348914,
+          "lo": 0.299004,
+          "hi": 0.3985
+        },
+        "deu": {
+          "point": 0.257289,
+          "lo": 0.188879,
+          "hi": 0.338205
+        },
+        "mean": {
+          "point": 0.303102,
+          "lo": 0.264251,
+          "hi": 0.348845
+        }
+      }
+    }
+  },
+  "llama2_ntrex_pl_stability": {
+    "seed_0_10k": {
+      "point": 0.143428,
+      "lo": -0.001864,
+      "hi": 0.29449
+    },
+    "seed_1_10k": {
+      "point": 0.143428,
+      "lo": 0.002571,
+      "hi": 0.297437
+    },
+    "seed_42_10k": {
+      "point": 0.143428,
+      "lo": -0.002873,
+      "hi": 0.296334
+    },
+    "seed_123_10k": {
+      "point": 0.143428,
+      "lo": -0.001797,
+      "hi": 0.298578
+    },
+    "seed_2026_10k": {
+      "point": 0.143428,
+      "lo": 0.000371,
+      "hi": 0.296927
+    },
+    "seed_7_100k": {
+      "point": 0.143428,
+      "lo": -0.000393,
+      "hi": 0.295851
+    },
+    "windows_23_31_no_nbsp": {
+      "point": 0.202903,
+      "lo": 0.038811,
+      "hi": 0.360338
+    }
+  },
+  "mistral_bg": {
+    "ntrex": {
+      "bg_pl_same_text": {
+        "langs": [
+          "bul",
+          "pol"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.57899,
+          "lo": 1.447307,
+          "hi": 1.71413
+        },
+        "pol": {
+          "point": 0.834065,
+          "lo": 0.67288,
+          "hi": 0.989638
+        },
+        "mean": {
+          "point": 1.206528,
+          "lo": 1.136004,
+          "hi": 1.273637
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 1.14366,
+            "lo": 1.049402,
+            "hi": 1.237463
+          },
+          "pol": {
+            "point": 1.10402,
+            "lo": 0.973158,
+            "hi": 1.232256
+          },
+          "mean": {
+            "point": 1.12384,
+            "lo": 1.040342,
+            "hi": 1.208421
+          }
+        }
+      },
+      "bg_pl_per_token_bul": {
+        "point": 1.305109,
+        "lo": 1.169899,
+        "hi": 1.450956
+      },
+      "bg_de_same_text": {
+        "langs": [
+          "bul",
+          "deu"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.256007,
+          "lo": 1.16718,
+          "hi": 1.340952
+        },
+        "deu": {
+          "point": 0.492213,
+          "lo": 0.35694,
+          "hi": 0.625912
+        },
+        "mean": {
+          "point": 0.87411,
+          "lo": 0.812488,
+          "hi": 0.941625
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 0.398581,
+            "lo": 0.300163,
+            "hi": 0.495994
+          },
+          "deu": {
+            "point": 1.128965,
+            "lo": 1.042447,
+            "hi": 1.22447
+          },
+          "mean": {
+            "point": 0.763773,
+            "lo": 0.69816,
+            "hi": 0.832742
+          }
+        }
+      },
+      "bg_de_per_token_bul": {
+        "point": 1.011461,
+        "lo": 0.90986,
+        "hi": 1.103006
+      },
+      "combined_verdict": "узгоджується"
+    },
+    "wmt24pp": {
+      "bg_pl_same_text": {
+        "langs": [
+          "bul",
+          "pol"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.33936,
+          "lo": 1.238087,
+          "hi": 1.438534
+        },
+        "pol": {
+          "point": 1.029958,
+          "lo": 0.948075,
+          "hi": 1.114808
+        },
+        "mean": {
+          "point": 1.184659,
+          "lo": 1.136504,
+          "hi": 1.233636
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 1.030344,
+            "lo": 0.963297,
+            "hi": 1.096214
+          },
+          "pol": {
+            "point": 1.215019,
+            "lo": 1.117853,
+            "hi": 1.318102
+          },
+          "mean": {
+            "point": 1.122682,
+            "lo": 1.070088,
+            "hi": 1.178915
+          }
+        }
+      },
+      "bg_pl_per_token_bul": {
+        "point": 1.039922,
+        "lo": 0.951433,
+        "hi": 1.130422
+      },
+      "bg_de_same_text": {
+        "langs": [
+          "bul",
+          "deu"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.172972,
+          "lo": 0.974767,
+          "hi": 1.352283
+        },
+        "deu": {
+          "point": 0.446669,
+          "lo": 0.301014,
+          "hi": 0.59074
+        },
+        "mean": {
+          "point": 0.80982,
+          "lo": 0.740031,
+          "hi": 0.880407
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 0.384841,
+            "lo": 0.288757,
+            "hi": 0.485915
+          },
+          "deu": {
+            "point": 1.003665,
+            "lo": 0.947149,
+            "hi": 1.058419
+          },
+          "mean": {
+            "point": 0.694253,
+            "lo": 0.633604,
+            "hi": 0.756425
+          }
+        }
+      },
+      "bg_de_per_token_bul": {
+        "point": 0.792284,
+        "lo": 0.656068,
+        "hi": 0.97147
+      },
+      "combined_verdict": "узгоджується"
+    },
+    "weights_ntrex": {
+      "bg_pl_same_text": {
+        "langs": [
+          "bul",
+          "pol"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.544777,
+          "lo": 1.456961,
+          "hi": 1.634602
+        },
+        "pol": {
+          "point": 0.775525,
+          "lo": 0.652459,
+          "hi": 0.894088
+        },
+        "mean": {
+          "point": 1.160151,
+          "lo": 1.111116,
+          "hi": 1.208768
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 1.203786,
+            "lo": 1.125071,
+            "hi": 1.285621
+          },
+          "pol": {
+            "point": 1.082329,
+            "lo": 1.022966,
+            "hi": 1.14706
+          },
+          "mean": {
+            "point": 1.143057,
+            "lo": 1.088201,
+            "hi": 1.198988
+          }
+        }
+      },
+      "bg_pl_per_token_bul": {
+        "point": 1.262935,
+        "lo": 1.162727,
+        "hi": 1.352176
+      },
+      "bg_de_same_text": {
+        "langs": [
+          "bul",
+          "deu"
+        ],
+        "same_text": true,
+        "bul": {
+          "point": 1.234056,
+          "lo": 1.122645,
+          "hi": 1.347158
+        },
+        "deu": {
+          "point": 0.366556,
+          "lo": 0.253014,
+          "hi": 0.476205
+        },
+        "mean": {
+          "point": 0.800306,
+          "lo": 0.748429,
+          "hi": 0.855328
+        },
+        "verdict": "повторено",
+        "raw_no_anchor": {
+          "bul": {
+            "point": 0.471511,
+            "lo": 0.365598,
+            "hi": 0.578666
+          },
+          "deu": {
+            "point": 1.02618,
+            "lo": 0.945852,
+            "hi": 1.103175
+          },
+          "mean": {
+            "point": 0.748845,
+            "lo": 0.689039,
+            "hi": 0.809187
+          }
+        }
+      },
+      "bg_de_per_token_bul": {
+        "point": 0.94505,
+        "lo": 0.819511,
+        "hi": 1.064952
+      },
+      "combined_verdict": "узгоджується"
+    }
+  }
+}
