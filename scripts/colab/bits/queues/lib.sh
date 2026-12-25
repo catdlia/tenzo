@@ -306,7 +306,8 @@ da17el() { echo $(($(date +%s) - $(cat $W17/t0))); }
 da17max() { echo $(($(da17lim) * 32 / 35)); }
 da17py() { local left=$(($(da17lim) - $(da17el))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
 da17at() { at $A17 tenzo_da17; }
-da17halt() { echo "DA17 FAIL $*"; touch /content/plan.stop; return 1; }
+da17on() { [ ! -e /content/da17.stop ]; }
+da17halt() { echo "DA17 FAIL $*"; touch /content/da17.stop; return 1; }   # stops D-A17, not the plan
 da17nochrf() { sed -u 's/, chrF++ [0-9.]*//'; }
 da17langs() { case $1 in 7b|llama2) echo pol,deu;; *) echo ukr,bul;; esac; }
 da17probemodel() { case $1 in 7b) echo mistral-7b;; 9b) echo gemma-2-9b-it;; 4b) echo gemma-3-4b-pt;; llama2) echo llama-2-7b;; esac; }
@@ -314,6 +315,7 @@ da17models() { case $1 in 7b) echo bielik-7b leolm-7b;; 9b) echo mamaylm-9b bggp
 da17clean() { [ $(df -BG --output=avail /content | tail -1 | tr -dc 0-9) -gt 70 ] || clean; }   # keep downloaded models while there is room
 da17d16() { local r; for r in UK-1 UK-2 BG-1 BG-2; do [ -e /content/da16out/measure/main/$r/done ] && [ -e /content/da16out/measure/main/${r}_wq/done ] || return 1; done; }
 da17setup() {
+  da17on || return 0
   local off=0
   if [ -d /content/da16 ]; then da17d16 || { da17halt "D-A16 is not complete: D-A17 waits for core"; return; }; else off=300; fi
   mkdir -p $W17/out; [ -f $W17/t0 ] || echo $(($(date +%s) - off)) > $W17/t0
@@ -327,6 +329,7 @@ da17setup() {
   [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (80/80 checks)" $W17/selftest.log || { grep -a FAIL $W17/selftest.log | head -5; tail -3 $W17/selftest.log; da17halt "selftest rc=$r"; return; }
   echo "DA17 SELFTEST ok 80/80, elapsed $(da17el) s of $(da17lim)"; }
 da17step1() { # core: the first GPU cells are gemma-2-9b-it, dev, 4 sentences; a red bf16 gate stops the whole order
+  da17on || return 0
   da17at || return 9
   local s r t=$(da17el)
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > $W17/step1.mem & s=$!
@@ -336,6 +339,7 @@ da17step1() { # core: the first GPU cells are gemma-2-9b-it, dev, 4 sentences; a
   [ $r -eq 0 ] || { grep -aE 'gate|Error' $W17/step1.log | tail -3 | cut -c1-500; da17halt "step 1: red gate or run failure, the whole order stops"; return; }
   da17py /content/queues/da17_check.py step1 $W17/step1 || { da17halt "step 1: gate numbers out of bounds, the whole order stops"; return; }; }
 da17time() { # PAIR: batch size and forecast, on the longest prompts of its probe model
+  da17on || return 0
   da17at || return 9
   local t=$(da17el) r
   da17py /content/queues/da17_check.py time $1 $(da17lim) 35 > $W17/time_$1.log 2>&1; r=$?
@@ -343,6 +347,7 @@ da17time() { # PAIR: batch size and forecast, on the longest prompts of its prob
   [ $r -eq 0 ] || { tail -3 $W17/time_$1.log | cut -c1-300; echo "DA17 FAIL memory/timing of pair $1 rc=$r"; }
   echo "DA17 timing $1 took $(($(da17el) - t)) s, elapsed $(da17el) s"; return $r; }
 da17forecast() { # core: a forecast over 35 units stops the order before the probes
+  da17on || return 0
   da17py /content/queues/da17_check.py total $(da17lim) $(da17el) 35 || { da17halt "forecast over 35 units: letter to core before the probes"; return; }; }
 da17run() { # MODEL LANGS SPLIT BATCH
   local t=$(da17el) r s
@@ -351,6 +356,7 @@ da17run() { # MODEL LANGS SPLIT BATCH
   r=${PIPESTATUS[0]}; kill $s
   echo "DA17 run $1 $3 batch $4 rc=$r in $(($(da17el) - t)) s, gpu peak $(sort -n $W17/run_$1_$3.mem | tail -1) MiB, elapsed $(da17el) s"; return $r; }
 da17probe() { # PAIR: probe on dev, its power, the decision. One pair = one session with its probe, so it starts only if it fits whole
+  da17on || return 0
   local p=$1 b probe main left
   [ -s $W17/batch.$p ] || { echo "DA17 SKIP $p: no batch size"; return 3; }
   read probe main < $W17/fc.$p; left=$(($(da17lim) - $(da17el)))
@@ -365,6 +371,7 @@ da17probe() { # PAIR: probe on dev, its power, the decision. One pair = one sess
   if da17py /content/queues/da17_check.py power $W17/out/power_$p.json; then touch $W17/go.$p; echo "DA17 $p GO, elapsed $(da17el) s"
   else echo "DA17 $p STOP by the power rule, elapsed $(da17el) s"; fi; }
 da17main() { # PAIR: devtest of both models, if the probe said go
+  da17on || return 0
   local p=$1 m b
   [ -e $W17/go.$p ] || return 0
   b=$(cat $W17/batch.$p)
@@ -447,3 +454,90 @@ da16probe() {
   touch $O16/probe.done
   case $r in 0) ;; 3) da16halt "the probe rule says stop: write core and coordinator"; return;; *) da16halt "probe gates"; return;; esac
   python /content/queues/da16_check.py forecast $W16/train/UK-0/train_log.jsonl $(da16el) $(da16lim) $(cat $m/base/seconds) || { da16halt "the main runs do not fit the limit: write core"; return; }; }
+# ---- order D-A18 and D-A19 (core, 25 Dec 17:38; on an A100 the limits are 45 and 26 units, core 25 Dec 19:27), agent2/2026-12-25-ds
+# f1e8c442 (agy core_agy_20, selftest 31/31). D-A18: four Gemma-2-9B models on one A100 in one session (the analysis wants the same
+# card and versions); the order named an L4 probe first with the A100 as the way out, plan §25 puts them on the A100, so no L4 probe.
+# D-A19, 9B: mamaylm-9b and bggpt-9b under --rot-pre 1 and 2 in the same session (rot 0 = their D-A18 runs). D-A19, 7B: the code
+# demands an exact L4 for bielik-7b and leolm-7b, so its own session (plan_da19_7b.txt); 19 of the 26 units for 9B, 7 left for 7B.
+# A red gate stops D-A18 and D-A19 (/content/da18.stop), not the rest of the plan. verdict and verdict-rot are core's to run.
+A18=f1e8c44236799fd2c349a8a5f8b046f34f4ecd69
+W18=/content/da18; O18=/content/da18out; O19=/content/da19out
+da18on() { [ ! -e /content/da18.stop ]; }
+da18lim() { cat /content/queues/da18.lim 2>/dev/null || echo 16893; }      # 45 units at 9.59/h
+da19lim() { cat /content/queues/da19.lim 2>/dev/null || echo 7133; }       # 19 units at 9.59/h
+da18halt() { echo "DA18 FAIL $*"; touch /content/da18.stop; return 1; }
+da18at() { at $A18 tenzo_da18; }
+da18py() { local left=$(($(cat $W18/deadline) - $(date +%s))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
+da18check() { PYTHONPATH=$PWD/scripts:$PWD/python python /content/queues/da18_check.py "$@"; }
+da18repo() { case $1 in
+  gemma-2-9b) echo unsloth/gemma-2-9b 9145841c83add11c48155cd7bb87d8656703f997;;
+  gemma-2-9b-it) echo unsloth/gemma-2-9b-it fc7d4737cda11c3a19af2b722319e846670b4d89;;
+  mamaylm-9b) echo INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1 c6f0a6d999c433b2a2d727e95c288255c157c303;;
+  bggpt-9b) echo INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0 ce97d72567883ef36a5c3effcfa6b17b5840c6e5;;
+  bielik-7b) echo speakleash/Bielik-7B-v0.1 ac6440afc74b8184953716e909563efd987607c8;;
+  leolm-7b) echo LeoLM/leo-mistral-hessianai-7b 1912201933c0def04742efb5760ddc490474a503;;
+  esac; }
+da18get() { # MODEL: snapshot at the pinned revision into its own directory (the script loads it with local_files_only)
+  [ -e $W18/got.$1 ] && return 0
+  local r; r=($(da18repo $1))
+  da18py -c "from huggingface_hub import snapshot_download as s; s('${r[0]}', revision='${r[1]}', local_dir='$W18/models/$1', ignore_patterns=['*.pth','*.gguf','original/*'])" >/dev/null 2>&1 && touch $W18/got.$1; }
+da18start() { # LIMIT_S: clone, clock, versions, selftest
+  mkdir -p $W18/models; echo $(($(date +%s) + $1)) > $W18/deadline; [ -f $W18/t0 ] || date +%s > $W18/t0
+  da18at || { da18halt checkout; return; }
+  clean      # models left in the HF cache by the orders before
+  { git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|numpy|huggingface.hub) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; } | tee $W18/versions.txt
+  da18py scripts/bits_da18_da19.py selftest > $W18/selftest.log 2>&1; local r=$?
+  grep -a "selftest RESULT" $W18/selftest.log
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (31/31 checks)" $W18/selftest.log || { grep -a FAIL $W18/selftest.log | head -5; tail -3 $W18/selftest.log; da18halt "selftest rc=$r"; return; }
+  da18check selftest | tail -1; }
+da18setup() {
+  da18on || return 0
+  [ ! -d /content/da16 ] || da17d16 || { da18halt "D-A16 is not complete"; return; }
+  mkdir -p $O18; nvidia-smi --query-gpu=name --format=csv,noheader | grep -q A100 || { da18halt "not an A100"; return; }
+  da18start $(da18lim) || return
+  da18on || return 0
+  cp $W18/versions.txt $W18/selftest.log $O18/; touch $O18/setup.done; echo "DA18 SETUP ok"; }
+da18run() { # OUT LABEL ARGS...: one measurement, then its gates
+  local o=$1 lab=$2 t=$(date +%s); shift 2
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 5 > $W18/$$.mem & local s=$!
+  da18py scripts/bits_da18_da19.py measure --out $o "$@" 2>&1 | tee $W18/$lab.log | grep --line-buffered -aE 'eager|Error|out of memory| (eng|ukr|pol) 32/32' | sed -u -E 's/^(.{200}).*/\1/'
+  local r=${PIPESTATUS[0]}; kill $s 2>/dev/null
+  [ $r -eq 0 ] && [ -e $o/meta.json ] || { da18halt "measure $lab rc=$r, gpu peak $(sort -n $W18/$$.mem | tail -1) MiB"; return; }
+  echo $(($(date +%s) - t)) > $o/seconds
+  echo "DA18 MEASURED $lab in $(cat $o/seconds) s, gpu peak $(sort -n $W18/$$.mem | tail -1) MiB, $(($(date +%s) - $(cat $W18/t0))) s since D-A18 began"; }
+da18measure() { # MODEL (rot 0, NTREX and WMT24++, 8 languages)
+  da18on || return 0
+  local m=$1 o=$O18/$1
+  da18at || { da18halt checkout; return; }
+  da18get $m || { da18halt "download of $m"; return; }
+  da18run $o $m --model-dir $W18/models/$m --run-name $m || return
+  da18check model $o 0 || { da18halt "gates of $m"; return; }
+  touch $o/done
+  case $m in gemma-2-9b|gemma-2-9b-it) rm -rf $W18/models/$m;; esac      # mamaylm-9b and bggpt-9b stay for D-A19
+  [ $m != gemma-2-9b ] || da18check forecast $(cat $o/seconds) $(($(date +%s) - $(cat $W18/t0))) $(da18lim) 45 || { da18halt "D-A18 forecast over 45 units: letter to core"; return; }; }
+da18gates() { # the four models together: same card, same tokens, the NLL gate
+  da18on || return 0
+  da18at || { da18halt checkout; return; }
+  da18check a18 $O18 || { da18halt "gates of the four models"; return; }
+  touch $O18/gates.done; }
+da19start9() { da18on || return 0; mkdir -p $O19; echo $(($(date +%s) + $(da19lim))) > $W18/deadline; echo "DA19 start, 9B"; }
+da19setup7() { # the 7B pair: its own session on an exact L4
+  da18on || return 0
+  mkdir -p $O19; [ "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "NVIDIA L4" ] || { da18halt "not exactly an NVIDIA L4: the 7B rotations need it"; return; }
+  da18start $(da19lim) || return
+  da18on || return 0
+  cp $W18/versions.txt $O19/versions_7b.txt; touch $O19/setup.done; echo "DA19 SETUP 7b ok"; }
+da19measure() { # MODEL ROT (eng and the pair's two languages)
+  da18on || return 0
+  local m=$1 k=$2 o=$O19/$1/rot$2 l
+  case $m in mamaylm-9b|bggpt-9b) l=eng,ukr,bul;; *) l=eng,pol,deu;; esac
+  da18at || { da18halt checkout; return; }
+  da18get $m || { da18halt "download of $m"; return; }
+  da18run $o ${m}_rot$k --model-dir $W18/models/$m --run-name $m --corpora "ntrex:$l;wmt24pp:$l" --rot-pre $k --rot-seed 0 || return
+  da18check model $o $k || { da18halt "gates of $m rot$k"; return; }
+  touch $o/done; }
+da19gates() { # PAIR
+  da18on || return 0
+  da18at || { da18halt checkout; return; }
+  if [ $1 = 9b ]; then da18check rot 9b $O19 $O18; else da18check rot 7b $O19; fi || { da18halt "gates of the $1 rotations"; return; }
+  touch $O19/gates_$1.done; }

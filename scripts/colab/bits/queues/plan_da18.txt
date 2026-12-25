@@ -1,0 +1,12 @@
+da18setup
+da18measure gemma-2-9b
+da18measure gemma-2-9b-it
+da18measure mamaylm-9b
+da18measure bggpt-9b
+da18gates
+da19start9
+da19measure mamaylm-9b 1
+da19measure mamaylm-9b 2
+da19measure bggpt-9b 1
+da19measure bggpt-9b 2
+da19gates 9b

@@ -26,7 +26,7 @@ x 900 --env COMMIT=$C -f $W/setup2.py | tee /tmp/tenzo-colab-scratch/boot_$S.log
 P=/tmp/tenzo-colab-scratch/plan_$S.txt; cp $W/queues/$Q $P || exit 7      # per session: two may boot at once
 for f in $W/queues/lib.sh $W/queues/plan_runner.sh $W/compat_check.py; do timeout 90 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1 & done; wait
 timeout 90 colab upload -s "$S" $P /content/queues/plan.txt </dev/null 2>&1 | tail -1
-for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py da17_check.py da16_check.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
+for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py da17_check.py da16_check.py da18_check.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
 case $Q in plan_da17*)      # FLORES-200 dev and devtest, the laptop's own archive (checked on the VM by sha256)
   echo 'import os; os.makedirs("/content/flores", exist_ok=True)' > /tmp/tenzo-colab-scratch/mk_$S.py; x 60 -f /tmp/tenzo-colab-scratch/mk_$S.py
   timeout 600 colab upload -s "$S" ~/tenzo-refs/datasets/flores200/flores200_dataset.tar.gz /content/flores/flores200_dataset.tar.gz </dev/null 2>&1 | tail -1;; esac

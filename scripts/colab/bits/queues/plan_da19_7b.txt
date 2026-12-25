@@ -1,0 +1,7 @@
+da19setup7
+da19measure bielik-7b 1
+da19measure bielik-7b 2
+da19measure leolm-7b 1
+da19measure leolm-7b 2
+da19gates 7b
+touch /content/plan.stop
