@@ -44,3 +44,17 @@ D-A19 (PLAN §23 + agy review):
    pretrained base.
 5. Selftest: real `BM.ROT_PRE` 0/1/2 matrices orthogonal and distinct; real compact `bielik-7b` windows/meta load;
    corrupted `runs[*].eager_max_abs_dlp` caught; missing model, missing language, different tokens, L40S rejected.
+
+## Second pass after the first patch (25.12)
+
+- Fixed a real runtime bug in `bits_da16.measure_model`: the parameter `rows` was overwritten by the FP scheme
+  list before batching; batches are now built by `scheme_batches_of(schemes, rows)` with `rows = schemes per batch`
+  exactly like `bits_measure.split_rows` (`fp` row added in each batch). Selftests cover rows=5 and rows=1.
+- Compact `windows.csv` contains `variant` `a` and `b`; `load_windows` now keeps only `variant == "a"`.
+  This is covered by a synthetic mixed-variant test and the real `bielik-7b` compact file.
+- `load_measure_dir` uses the same parser for compact `windows.csv` and raw `<corpus>_<lang>.csv` files.
+- `meta_eager` in `runs[...]` format now requires every requested `corpus_lang` run to have a numeric
+  `eager_max_abs_dlp` (missing field is a gate failure rather than being skipped).
+- `verdict_rot` checks the manifest `lang` field and exact keys `0/1/2`; eager is checked for both corpora and the
+  three needed languages.
+- D-A16 selftest PASS 25/25, D-A18/D-A19 selftest PASS 28/28.

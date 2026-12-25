@@ -44,13 +44,14 @@ def meta_eager(m, corpus=None, langs=None):
     if "eager_max_abs_dlp" in m:
         return float(m["eager_max_abs_dlp"])
     runs = m.get("runs")
-    if isinstance(runs, dict):
+    if isinstance(runs, dict) and runs:
         keys = [f"{corpus}_{l}" for l in langs] if (corpus and langs) else list(runs)
         vals = []
         for k in keys:
             r = runs.get(k)
-            if isinstance(r, dict) and r.get("eager_max_abs_dlp") is not None:
-                vals.append(float(r["eager_max_abs_dlp"]))
+            if not isinstance(r, dict) or r.get("eager_max_abs_dlp") is None:
+                return None
+            vals.append(float(r["eager_max_abs_dlp"]))
         if vals:
             return max(vals)
     return None
@@ -87,28 +88,16 @@ def load_measure_dir(d, corpus):
         return D16.load_windows(d / "windows.csv", corpus)
     # raw bits_measure.py layout: <corpus>_<lang>.csv per language
     out = {}
-    for f in sorted(d.glob(f"{corpus}_*.csv")):
-        lang = f.stem.split("_", 1)[1]
-        text = f.read_text(encoding="utf-8")
-        import csv as _csv
-        for r in _csv.DictReader(text.splitlines()):
-            if r["scheme"] not in {f"u{L}" for L in LEVELS}:
-                continue
-            key = r["scheme"]
-            d0 = out.setdefault(lang, {}).setdefault(key, {"w": [], "n": [], "kl": [], "lp": [], "p2": []})
-            w = int(r["window"])
-            d0["w"].append(w); d0["n"].append(float(r["n"])); d0["kl"].append(float(r["kl_sum"]))
-            d0["lp"].append(float(r["lp_fp_sum"]) if "lp_fp_sum" in r else -float(r.get("nfp", 0)))
-            d0["p2"].append(float(r["p2_sum"]) if r.get("p2_sum") not in (None, "") else float("nan"))
-    if not out:
+    files = sorted(d.glob(f"{corpus}_*.csv"))
+    if not files:
         raise FileNotFoundError(f"no windows.csv or {corpus}_*.csv in {d}")
-    for lang, bys in out.items():
-        for sch, dd in bys.items():
-            order = sorted(range(len(dd["w"])), key=lambda i: dd["w"][i])
-            for k in ("w", "n", "kl", "lp", "p2"):
-                dd[k] = np.array([dd[k][i] for i in order])
+    for f in files:
+        part = D16.load_windows(f, corpus)
+        for lang, bys in part.items():
+            out.setdefault(lang, {}).update(bys)
+    if not out:
+        raise FileNotFoundError(f"no {corpus} rows in {d}")
     return out
-
 
 PAIRS_ROT = {
     "7b": {"bielik-7b": "pol", "leolm-7b": "deu"},
@@ -308,6 +297,11 @@ def verdict_rot(manifest: dict, pair: str, b=10000, log=print):
     loaded, metas = {}, {}
     for model, info in manifest["models"].items():
         expected_group = MODEL_IDS_GROUP.get(model)
+        if info.get("lang") != spec[model]:
+            reasons.append(f"manifest lang for {model} is {info.get('lang')}, expected {spec[model]}")
+        if set((info.get("dirs") or {}).keys()) != {"0", "1", "2"}:
+            reasons.append(f"manifest dirs for {model} must be 0,1,2: {sorted((info.get('dirs') or {}).keys())}")
+            continue
         for k in ("0", "1", "2"):
             d = info["dirs"][k]
             try:
@@ -323,11 +317,13 @@ def verdict_rot(manifest: dict, pair: str, b=10000, log=print):
             else:
                 if mr != (int(k), 0):
                     reasons.append(f"{model} rot{k} meta has rotation {mr} (need ({k}, 0))")
-            eg = meta_eager(m)
-            if eg is None:
-                reasons.append(f"eager gate missing {model}/{k}")
-            elif eg >= 1e-3:
-                reasons.append(f"eager gate {model}/{k}: {eg}")
+            other_lang = spec[[mm for mm in spec if mm != model][0]]
+            for _corp in ("ntrex", "wmt24pp"):
+                eg = meta_eager(m, _corp, ("eng", info["lang"], other_lang))
+                if eg is None:
+                    reasons.append(f"eager gate missing {model}/{k}/{_corp}")
+                elif eg >= 1e-3:
+                    reasons.append(f"eager gate {model}/{k}/{_corp}: {eg}")
             ig = m.get("ids_group")
             if expected_group and ig != expected_group:
                 reasons.append(f"ids_group {ig} != {expected_group} for {model}/{k}")
@@ -619,6 +615,21 @@ def selftest():
             mreal_bad = json.loads(json.dumps(mreal))
             mreal_bad["runs"]["ntrex_eng"]["eager_max_abs_dlp"] = 0.01
             rec("real_meta_runs_eager_corrupt_caught", meta_eager(mreal_bad, "ntrex", LANGS8) >= 1e-3)
+        # rows batching matches bits_measure.split_rows semantics (rows = schemes per batch, fp added separately)
+        rec("d16_scheme_batches_rows5", D16.scheme_batches_of(["u8","u11","u16","u23","u32","u64"], 5) ==
+            [["u8","u11","u16","u23","u32"], ["u64"]])
+        rec("d16_scheme_batches_rows1", D16.scheme_batches_of(["u8","u16"], 1) == [["u8"], ["u16"]])
+        # compact windows.csv has variant a and b: only variant a is used
+        with tempfile.TemporaryDirectory() as td2:
+            cp = pathlib.Path(td2) / "windows.csv"
+            cp.write_text("corpus,variant,lang,partner,scheme,window,n,kl,dh,ek,ev,top1,nfp,nq\n"
+                          "ntrex,a,pol,,fp,0,10,0,0,0,0,0,20,20\n"
+                          "ntrex,a,pol,,u16,0,10,1,0,0,0,0,20,20\n"
+                          "ntrex,b,pol,,fp,0,10,0,0,0,0,0,99,99\n"
+                          "ntrex,b,pol,,u16,0,10,9,0,0,0,0,99,99\n")
+            w2 = D16.load_windows(cp, "ntrex")
+            rec("compact_variant_a_only", float(w2["pol"]["u16"]["kl"].sum()) == 1.0 and float(w2["pol"]["fp"]["lp"].sum()) == -20.0,
+                (w2["pol"]["u16"]["kl"].tolist(), w2["pol"]["fp"]["lp"].tolist()))
         # A18 missing model must be a clean gate failure, not KeyError
         partial = {k: v for k, v in dirs.items() if k != "bggpt-9b"}
         rmiss = verdict_a18(partial, b=5, log=lambda *x: None)

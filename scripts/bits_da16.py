@@ -497,6 +497,13 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
 
 
 # ---------------------------------------------------------------- measurement (legacy32 cache and weights)
+def scheme_batches_of(schemes, rows):
+    """Split scheme names into batches of at most `rows` schemes, like bits_measure.split_rows (fp row added per batch)."""
+    rows = int(rows)
+    assert rows >= 1, f"rows must be >= 1, got {rows}"
+    return [list(schemes[i:i + rows]) for i in range(0, len(schemes), rows)]
+
+
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
                   regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, ids_group="llama3", rows=5, log=print):
     import bits_measure as BM
@@ -513,7 +520,7 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
     meter = BM.Meter(runner, 64)
     if stage == "wq":
         meter.install_weight_quantizer()
-    rows = ["fp"] + list(schemes)
+    assert int(rows) >= 1, f"rows must be >= 1, got {rows}"
     gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     csv_path = out / "windows.csv"
     cols = ["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "p2_sum"]
@@ -522,7 +529,7 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
     n_eager = 0
     with open(csv_path, "w", encoding="utf-8") as f:
         f.write(",".join(cols) + "\n")
-        scheme_batches = [schemes[i:i + rows] for i in range(0, len(schemes), rows)]
+        scheme_batches = scheme_batches_of(schemes, rows)
         for corpus, langs in corpora_langs.items():
             for lang in langs:
                 seqs, off = BM.read_ids(corpus, ids_group, lang, 0)
@@ -570,6 +577,8 @@ def load_windows(csv_path, corpus=None):
     with open(csv_path, encoding="utf-8") as f:
         import csv as _csv
         for r in _csv.DictReader(f):
+            if r.get("variant", "a") != "a":
+                continue
             if corpus is not None and r["corpus"] != corpus:
                 continue
             d = rows.setdefault(r["lang"], {}).setdefault(r["scheme"], {})

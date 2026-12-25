@@ -6,7 +6,7 @@ python3 scripts/bits_da18_da19.py selftest
 ```
 Output (exit code 0):
 ```
-Running as unit: run-p427327-i431512.scope; invocation ID: 924e4851098143d589d02cc458c1106e
+Running as unit: run-p436105-i432603.scope; invocation ID: f307fb964ec14eb0b1f524ec1e32bad1
 selftest a18_gates_pass: ok []
 selftest a18_summary_both_pretrained: ok на 9B спад є і проти pretrained бази
 selftest a18_all_podeshevshala: ok 
@@ -28,9 +28,12 @@ selftest real_compact_windows_load: ok ['fp', 'u8', 'u11', 'u16', 'u23']
 selftest real_meta_runs_eager_read: ok 0.00022560092786960695
 selftest real_meta_rot_from_args: ok (0, 0)
 selftest real_meta_runs_eager_corrupt_caught: ok 
+selftest d16_scheme_batches_rows5: ok 
+selftest d16_scheme_batches_rows1: ok 
+selftest compact_variant_a_only: ok ([1.0], [-20.0])
 selftest a18_missing_model_clean_gate: ok 
 selftest a19_missing_language_caught: ok ['missing language deu bielik-7b/0/ntrex']
 selftest a19_different_tokens_caught: ok ['tokens differ leolm-7b/2/ntrex/pol']
 selftest a19_l40s_rejected_for_7b: ok ['7B D-A19 requires exact NVIDIA L4 for all rotations: ["(\'NVIDIA L4\',)", "(\'NVIDIA L40S\',)"]']
-selftest RESULT: PASS (25/25 checks)
+selftest RESULT: PASS (28/28 checks)
 ```
