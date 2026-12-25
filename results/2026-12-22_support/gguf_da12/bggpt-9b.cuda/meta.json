@@ -1,0 +1,76 @@
+{
+ "model": "bggpt-9b",
+ "repo": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+ "revision": "ce97d72567883ef36a5c3effcfa6b17b5840c6e5",
+ "family": "Gemma-2",
+ "ids_group": "gemma2",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 1,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "gpu_names": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "formats_requested": [
+  "Q4_K_M"
+ ],
+ "smoke_text": false,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 295,
+    "F32": 169
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 169,
+    "Q6_K": 43,
+    "Q4_K": 252
+   },
+   "bits_per_weight": 4.9799940428911835,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 368.3,
+  "kl": 113.7
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "finite": true,
+  "numpy_kl_window0_relative": -3.75921516138078e-13,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -9.6615975683223e-06,
+   "ukr": 4.00325420164549e-05,
+   "bul": 4.182409849118329e-06,
+   "pol": -0.0001716578702977145,
+   "deu": -8.447422136492744e-05,
+   "tur": -3.017636811131208e-05
+  },
+  "nll_ref_scheme": "Q4_K_M",
+  "bpw_in_range": true,
+  "bpw": 4.9799940428911835,
+  "kl_above_self_100x": {
+   "eng": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "deu": true,
+   "tur": true
+  },
+  "pass": true
+ }
+}

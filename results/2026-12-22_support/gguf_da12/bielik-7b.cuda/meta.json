@@ -1,0 +1,78 @@
+{
+ "model": "bielik-7b",
+ "repo": "speakleash/Bielik-7B-v0.1",
+ "revision": "ac6440afc74b8184953716e909563efd987607c8",
+ "family": "Mistral",
+ "ids_group": "mistral",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 1,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "gpu_names": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "formats_requested": [
+  "Q4_K_M"
+ ],
+ "smoke_text": false,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 226,
+    "F32": 65
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16",
+    "output.weight": "F16"
+   },
+   "tied": false
+  },
+  "Q4_K_M": {
+   "types": {
+    "Q6_K": 33,
+    "F32": 65,
+    "Q4_K": 193
+   },
+   "bits_per_weight": 4.824038879235448,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q4_K"
+   },
+   "tied": false
+  }
+ },
+ "seconds": {
+  "files": 239.6,
+  "kl": 68.2
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "finite": true,
+  "numpy_kl_window0_relative": -5.428990590417015e-13,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": 1.0540072703513204e-06,
+   "ukr": -1.7046882149984732e-05,
+   "bul": -1.823949833501537e-05,
+   "pol": 2.67158029432224e-06,
+   "deu": -7.357380544248393e-06,
+   "tur": -3.0821368066646926e-06
+  },
+  "nll_ref_scheme": "Q4_K_M",
+  "bpw_in_range": true,
+  "bpw": 4.824038879235448,
+  "kl_above_self_100x": {
+   "eng": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "deu": true,
+   "tur": true
+  },
+  "pass": true
+ }
+}

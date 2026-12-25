@@ -1,0 +1,86 @@
+{
+ "model": "mamaylm-9b",
+ "repo": "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1",
+ "revision": "c6f0a6d999c433b2a2d727e95c288255c157c303",
+ "family": "Gemma-2",
+ "ids_group": "gemma2",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 1,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "gpu_names": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "formats_requested": [
+  "Q4_K_M"
+ ],
+ "smoke_text": false,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 295,
+    "F32": 169
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 169,
+    "Q6_K": 43,
+    "Q4_K": 252
+   },
+   "bits_per_weight": 4.9799940428911835,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 24.7,
+  "kl": 109.0
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "finite": true,
+  "numpy_kl_window0_relative": 1.850963826655061e-12,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -2.1378041166753015e-05,
+   "ukr": -2.491544981564342e-05,
+   "bul": 3.7286189968233074e-05,
+   "pol": -2.4542845488029208e-05,
+   "deu": -1.0637162984772353e-05,
+   "tur": 3.2823291449268766e-06
+  },
+  "nll_ref_scheme": "Q4_K_M",
+  "bpw_in_range": true,
+  "bpw": 4.9799940428911835,
+  "kl_above_self_100x": {
+   "eng": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "deu": true,
+   "tur": true
+  },
+  "pass": true
+ },
+ "cloud_inputs": {
+  "tokenizer.model": {
+   "why": "the repository ships none and the Gemma-2 converter needs it",
+   "repo": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+   "revision": "ce97d72567883ef36a5c3effcfa6b17b5840c6e5",
+   "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+   "difference": "256000 pieces equal the model's tokenizer.json except id 226: <0x09> against a tab (the usual writing of that byte)"
+  },
+  "added": "added on the laptop after the run: the cloud step that writes this field failed (ModuleNotFoundError: bits_measure)"
+ }
+}
