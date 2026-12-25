@@ -55,3 +55,28 @@
 - завантаження реальної схеми `results/2026-12-22_support/data/bielik-7b.legacy32` (компактний `windows.csv` + `meta.json` із `runs[*].eager_max_abs_dlp`, включно з тестом зіпсованого `runs["ntrex_eng"]["eager_max_abs_dlp"] = 0.01`);
 - відсутньої мови та різних токенів `n` у `verdict_rot`;
 - відхилення `NVIDIA L40S` у 7B гейті.
+
+---
+
+## Повторна перевірка (коміт `4a150c36`)
+
+Локальний CPU selftest на чистому `git archive 4a150c36`:
+- `python3 scripts/bits_da18_da19.py selftest`: **`PASS (25/25 checks)`**.
+- `python3 scripts/bits_da16.py selftest`: **`PASS (25/25 checks)`**.
+
+Усі 6 попередніх зауважень (`--ids-group`, парсер `meta.json` із `runs[*].eager_max_abs_dlp`/`args`, `--rows` у `measure_model` та `memory_probe`, точкові `max_abs_diff_vs_rot0` + гейти мов/токенів/точного `NVIDIA L4`, перевірка ключів/`verdicts_inst`/формулювання §22 у `verdict_a18`, тести ортогональності `BM.ROT_PRE`) враховано. Коміт **`8513b9b3`** чисто закрив неблокуючі зауваження по D-A16/D-A17 (охорона `budget - filled <= 1` у `build_slice`, назва `milestone_12.5M`, `z = 2.80 / 3.21` у `n_needed`) — `ЗГОДЕН` для D-A16/D-A17 залишається в силі.
+
+### Вердикт для D-A18/D-A19 (`4a150c36`): ще **`НЕ ЗАПУСКАТИ`** — 2 критичні баги в новому завантажувачі CSV (~5 рядків)
+
+1. **`bits_da16.py::load_windows` не фільтрує `variant == "a"` (тихе спотворення ~43% KL):**
+   У компактних `windows.csv` (`results/2026-12-22_support/data/{bielik,leolm}-7b.legacy32/windows.csv`) після рядків `variant == "a"` ідуть рядки `variant == "b"` (урізана довжина під партнера), тож `d[w] = ...` мовчки перезаписує `variant == "a"` на `variant == "b"`.
+   - Живе відтворення на `bielik-7b.legacy32`: для `ntrex pol u16` функція повертає **`kl = 23.7917, n = 6705`** замість справжнього `variant == "a"` **`kl = 41.4290, n = 14055`**; для `ntrex eng u16` — **`50.0102`** замість **`54.3395`**.
+   - **Виправлення:** у `load_windows` пропускати рядки, де `"variant" in r and r["variant"] and r["variant"] != "a"`; у `selftest::real_compact_windows_load` перевіряти `int(w["pol"]["fp"]["n"].sum()) == 14055` і `abs(w["pol"]["u16"]["kl"].sum() - 41.429) < 1e-3`.
+
+2. **`bits_da18_da19.py::load_measure_dir` (гілка сирих `<corpus>_*.csv`, р. 93) відкидає `"fp"`:**
+   Рядок `if r["scheme"] not in {f"u{L}" for L in LEVELS}: continue` викидає `"fp"` (живе відтворення: повернуло лише `['u16']`), через що `verdict_a18` і `verdict_rot` гарантовано падатимуть із `missing ...` на сирих виходах `bits_measure.py`.
+   - **Виправлення:** дозволити `{"fp"} | {f"u{L}" for L in LEVELS}` і додати тест завантаження сирого `<corpus>_<lang>.csv` у `selftest`.
+
+### 2 дрібні бажані правки (у тому самому коміті)
+- `verdict_a18` (р. 154): вимагати `ig == "gemma2"` (не пропускати `ig is None`).
+- `bits_da16.py::measure_model` / `memory_probe`: `rows_b = ["fp"] + batch` дає `rows + 1` рядків у батчі (дефолт `--rows 5` запускає 6 рядків, на відміну від `bits_measure.py`, де `--rows 5` = 5 рядків разом із `fp`). Використати `batch_schemes = max(1, rows - 1)` в обох функціях, щоб `--rows 5` означало рівно 5 рядків у батчі.
