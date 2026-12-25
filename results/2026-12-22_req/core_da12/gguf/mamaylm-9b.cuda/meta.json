@@ -72,5 +72,15 @@
    "tur": true
   },
   "pass": true
+ },
+ "cloud_inputs": {
+  "tokenizer.model": {
+   "why": "the repository ships none and the Gemma-2 converter needs it",
+   "repo": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+   "revision": "ce97d72567883ef36a5c3effcfa6b17b5840c6e5",
+   "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+   "difference": "256000 pieces equal the model's tokenizer.json except id 226: <0x09> against a tab (the usual writing of that byte)"
+  },
+  "added": "added on the laptop after the run: the cloud step that writes this field failed (ModuleNotFoundError: bits_measure)"
  }
 }

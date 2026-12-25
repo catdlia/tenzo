@@ -288,7 +288,7 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   clean
   [ $r -eq 0 ] || { echo "DA12 $m crashed rc=$r, elapsed $(da12el) s"; da12stop "$m crashed"; return $r; }
   echo $(($(da12el) - t)) > /content/da12.time.$m
-  python /content/queues/da12_prep.py note $m /content/da12/gguf/$m.cuda/meta.json
+  da12py /content/queues/da12_prep.py note $m /content/da12/gguf/$m.cuda/meta.json
   python /content/queues/da12_gates.py full /content/da12/gguf/$m.cuda $m; g=$?
   echo "DA12 $m rc=$r gates=$g model $(($(da12el) - t)) s, elapsed $(da12el) s"
   [ $g -eq 0 ] || da12stop "red gate of $m: write core"; return $g; }

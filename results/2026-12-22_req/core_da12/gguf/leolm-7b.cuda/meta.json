@@ -74,5 +74,16 @@
    "tur": true
   },
   "pass": true
+ },
+ "cloud_inputs": {
+  "weights": "pytorch .bin of the model's repository (no safetensors there), fetched before the script",
+  "repo": "LeoLM/leo-mistral-hessianai-7b",
+  "revision": "1912201933c0def04742efb5760ddc490474a503",
+  "sha256": {
+   "pytorch_model-00001-of-00002.bin": "04f606948b4f56434c942912a0720c92079e27135e722645ccf1ad48ad26b4b0",
+   "pytorch_model-00002-of-00002.bin": "0fcd00b818da994091c83af01ba3a2dabbc57920479e8b2b96fb2b31232e316a"
+  },
+  "sha256_source": "LFS oid on Hugging Face at that revision, not a hash of the VM's copy",
+  "added": "added on the laptop after the run: the cloud step that writes this field failed (ModuleNotFoundError: bits_measure)"
  }
 }
