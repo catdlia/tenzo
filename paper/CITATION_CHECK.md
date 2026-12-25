@@ -116,3 +116,11 @@ Read by helper agents from the arXiv or Anthology files, a sample of fragments a
 - `zheng-etal-2024-breaking`: match. Without replay of the source language its validation loss rises (1.4B: 2.40 to 3.68); replay of 5-30 % prevents it. No compression.
 - `liu-niehues-2025-conditions`: match. Forgetting after fine-tuning for translation depends on model size against data size. No compression.
 - `borgersen-goodwin-2025-kquant`: PDF read: **Q4_K_S, Q3_K_S, Q2_K_S** (not Q4_K_M, Q6_K, Q8_0), Llama-3.3-70B, MixEval in English and Norwegian; the variable is the language of the importance matrix. Two p values under 0.05 for Q2_K_S in English do not survive their correction. Cited under calibration language.
+
+**Blind round 8 (25.12), found by ds, sorted by agy (`BLIND8_MISSED_CHECK.md`, df43f747); the five cited PDFs opened by paper, records from the ACL Anthology:**
+- `pappalardo-2026-silenced`: match. Quantized output head, three open models; silenced tokens appear at 8 bits on large vocabularies, mostly non-Latin on a multilingual one; one small-vocabulary model resists until 3 bits. It counts tokens that cannot be chosen, not loss by language. "Accepted to Findings of EACL 2027" stands in the comments of the arXiv record; replace by the Anthology record when it appears. The paper says GGUF files quantize the output head, so this effect is outside our grid but may be inside our Q4_K_M numbers.
+- `ahia-etal-2023-languages`: match. Price and utility of one commercial interface in 22 languages.
+- `yamaguchi-etal-2026-mitigating`: match. Source language is English; instruction-tuned 7B and 13B models, unlabelled target text; no compression.
+- `ni-etal-2022-original`: match, but about machine translation quality, not about loss under compression; cited only as motivation for the check with English as the translation.
+- `foroutan-etal-2026-parity`: match. Parity as an objective of BPE training lowers the Gini coefficient of token costs by up to 89 %.
+- Not cited, agy's reasons accepted, not opened by paper: 2608.26175, 2607.29397, 2606.15044, 2508.02256, 2606.05613. Optional, left out for space: 10.1162/tacl.a.599, 10.18653/v1/2025.naacl-short.55.
