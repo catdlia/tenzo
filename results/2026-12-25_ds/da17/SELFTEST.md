@@ -8,7 +8,7 @@ PYTHONPATH=/tmp/opencode/pylibs python3 scripts/bits_da17.py selftest
 
 Output (exit code 0):
 ```
-Running as unit: run-p874613-i874102.scope; invocation ID: 1d9879b34c854032839f96d63bffe2b7
+Running as unit: run-p879358-i889185.scope; invocation ID: 0a54a2644f114eeba63d61e6c87dce6a
 selftest newline_token_multi: ok 
 selftest chrf_stats_matches_sacrebleu: ok 62.008215 vs 62.008215 (chrF++ (sacrebleu 2.6.0, word_order=2, beta=2))
 selftest chrF_gate_good: ok 

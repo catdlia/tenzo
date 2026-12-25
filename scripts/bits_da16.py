@@ -33,7 +33,12 @@ sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 SEED = 0
-BASE = dict(name="llama-3.2-1b", repo="unsloth/Llama-3.2-1B", revision="9535bd9b1d1dea6acafbdc4813b728796aeb28da")
+BASES = {
+    "llama-3.2-1b": dict(name="llama-3.2-1b", repo="unsloth/Llama-3.2-1B", revision="9535bd9b1d1dea6acafbdc4813b728796aeb28da"),
+    "qwen3-1.7b": dict(name="qwen3-1.7b", repo="Qwen/Qwen3-1.7B-Base", revision="ea980cb0a6c2ae4b936e82123acc929f1cec04c1"),
+}
+BASE_IDS = {"llama-3.2-1b": "llama3", "qwen3-1.7b": "qwen_nobos"}
+BASE = BASES["llama-3.2-1b"]
 NGRAM = 13
 SEQ_LEN = 2048
 GLOBAL_BATCH = 64
@@ -95,24 +100,42 @@ def iter_hf_docs(dataset: str, config: str, split: str = "train", revision: str 
         yield r.get("text", ""), r.get("id")
 
 
-def build_eval_13grams(ids_dir: pathlib.Path | None = None):
-    """13-gram set from committed llama3-token ids of FLORES, NTREX and WMT24++ (raw text never needed)."""
+def _ids_group(base=None):
+    base = base or BASE
+    return BASE_IDS.get(base.get("name"), "llama3")
+
+
+def build_eval_13grams(ids_dir: pathlib.Path | None = None, base=None):
+    """13-gram set from committed ids of FLORES, NTREX and WMT24++ for the base tokenizer (raw text never needed)."""
+    base = base or BASE
+    group = _ids_group(base)
     ids_dir = ids_dir or (ROOT / "results/2026-12-22_bits/ids")
+    wmt_dir = ROOT / "results/2026-12-22_support/wmt24pp/ids"
     files = {
-        "flores": sorted(ids_dir.glob("flores_llama3_*.ids")),
-        "ntrex": sorted(ids_dir.glob("ntrex_llama3_*.ids")),
-        "wmt24pp": sorted((ROOT / "results/2026-12-22_support/wmt24pp/ids").glob("wmt24pp_llama3_*.ids")),
+        "flores": sorted(ids_dir.glob(f"flores_{group}_*.ids")),
+        "ntrex": sorted(ids_dir.glob(f"ntrex_{group}_*.ids")),
+        "wmt24pp": sorted(wmt_dir.glob(f"wmt24pp_{group}_*.ids")),
     }
     if not files["wmt24pp"]:
-        files["wmt24pp"] = sorted(ids_dir.glob("wmt24pp_llama3_*.ids"))
+        files["wmt24pp"] = sorted(ids_dir.glob(f"wmt24pp_{group}_*.ids"))
+    meta_bits = json.loads((ids_dir.parent / "ids_meta.json").read_text(encoding="utf-8")).get("groups", {})
+    meta_wmt_p = wmt_dir.parent / "ids_meta.json"
+    meta_wmt = json.loads(meta_wmt_p.read_text(encoding="utf-8")).get("groups", {}) if meta_wmt_p.exists() else {}
+    bos_bits = meta_bits.get(group, {}).get("bos")
+    bos_wmt = meta_wmt.get(group, {}).get("bos", bos_bits)
     sets = {}
     for corpus, fs in files.items():
         s = set()
+        bos = bos_wmt if corpus == "wmt24pp" else bos_bits
         for p in fs:
+            if p.name.endswith("_fra.ids"):
+                continue        # French windows belong to D-A21; D-A16 evaluation corpora are the original 8 languages
             for ln in p.read_text(encoding="utf-8").splitlines():
                 ids = [int(x) for x in ln.split()]
-                if ids and ids[0] == 128000:      # llama3 BOS in committed window files
+                if ids and bos is not None and ids[0] == bos:
                     ids = ids[1:]
+                elif ids and corpus != "wmt24pp" and bos is None and p.name.startswith("ntrex_llama3_"):
+                    pass
                 for i in range(0, len(ids) - NGRAM + 1):
                     s.add(tuple(ids[i:i + NGRAM]))
         sets[corpus] = s
@@ -120,9 +143,9 @@ def build_eval_13grams(ids_dir: pathlib.Path | None = None):
     return sets
 
 
-def make_eval_filter(tokenizer=None, ids_dir=None, extra_texts=None):
+def make_eval_filter(tokenizer=None, ids_dir=None, extra_texts=None, base=None):
     """Return dict corpus -> set of 13-gram tuple, optionally adding texts tokenized by `tokenizer`."""
-    sets = build_eval_13grams(ids_dir)
+    sets = build_eval_13grams(ids_dir, base=base)
     if extra_texts:
         for corpus, texts in extra_texts.items():
             s = sets.setdefault(corpus, set())
@@ -165,7 +188,7 @@ def scan_overlap_array(arr, eval_sets, union, ngram=NGRAM, chunk=1_000_000):
 
 
 def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
-                 eval_sets=None, eng_docs_source=None, log=print, max_docs=None):
+                 eval_sets=None, eng_docs_source=None, log=print, max_docs=None, base=None):
     """Build exact token slices and document hashes; docs_source: callable(config)->iterable[(text,id)].
 
     `tokenizer` must have encode(text, add_special_tokens=False) and eos_token_id (or 0).
@@ -173,13 +196,14 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
     against each evaluation corpus; the final 13-gram overlap is verified to be zero.
     """
     budgets = budgets or TARGET_BUDGETS
+    base = base or BASE
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     if eval_sets is None:
-        eval_sets, _ = make_eval_filter(tokenizer)
+        eval_sets, _ = make_eval_filter(tokenizer, base=base)
     eval_union = set().union(*eval_sets.values())
     sep = int(getattr(tokenizer, "eos_token_id", 0) or 0)
-    meta = dict(base=BASE, ngram=NGRAM, budgets=budgets, eng_main=eng_main, eng_probe=eng_probe,
+    meta = dict(base=base, ngram=NGRAM, budgets=budgets, eng_main=eng_main, eng_probe=eng_probe,
                 slices={}, docs={}, dedup={}, eng={})
     doc_hash_sets = {}
     dedup_records = []
@@ -286,6 +310,205 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
     return meta
 
 
+def load_prior_docs(path):
+    """Load first-base document hash lists (dict slice -> [sha256]) from a prepared data dir or JSON file."""
+    p = pathlib.Path(path)
+    if p.is_dir():
+        for fn in ("docs_sha256.json", "meta.json"):
+            q = p / fn
+            if q.exists():
+                d = json.loads(q.read_text(encoding="utf-8"))
+                if "docs" in d:
+                    return d["docs"]
+                if isinstance(d, dict) and all(isinstance(v, list) for v in d.values()):
+                    return d
+        raise FileNotFoundError(f"no docs_sha256.json or meta.json with docs in {p}")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return d["docs"] if isinstance(d, dict) and "docs" in d else d
+
+
+def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
+                       eval_sets=None, eng_docs_source=None, log=print, base=None):
+    """Second base: reuse each first-base run's ordered document list, tokenize with the new tokenizer and cut to
+    the new token budget; if a list is exhausted before the budget, continue the same stream after it (never taking
+    documents of another run). Applies the same 13-gram evaluation filter and zero-overlap gate."""
+    budgets = budgets or TARGET_BUDGETS
+    base = base or BASE
+    out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    if eval_sets is None:
+        eval_sets, _ = make_eval_filter(tokenizer, base=base)
+    eval_union = set().union(*eval_sets.values())
+    sep = int(getattr(tokenizer, "eos_token_id", 0) or 0)
+    assert not any(sep in g for g in eval_union), f"separator token {sep} occurs in evaluation 13-grams"
+    prior = {k: list(v) for k, v in prior_docs.items()}
+    need = [n for _, specs in budgets.items() for n, _ in specs] + ["ENG"]
+    assert all(n in prior and prior[n] for n in need), f"prior docs missing slices: {[n for n in need if n not in prior]}"
+    meta = dict(base=base, ngram=NGRAM, budgets=budgets, eng_main=eng_main, eng_probe=eng_probe,
+                slices={}, docs={}, dedup={}, eng={},
+                first_base_docs={n: dict(n_docs=len(prior[n]), list_sha256=sha256_text("\n".join(prior[n])))
+                                 for n in need})
+    seen_hashes = set()
+    dup_skipped = 0
+    dedup_records = []
+
+    class Builder:
+        def __init__(self, name, lang, budget):
+            self.name, self.lang, self.budget = name, lang, budget
+            self.prior = prior[name]; self.ptr = 0; self.done = False
+            self.pieces = []; self.filled = 0; self.docs_hashes = []
+            self.checked = self.removed = self.dup = self.removed_prior = 0
+            self.accepted_prior = []
+            self.removed_by = Counter()
+        def feed(self, text, h, is_prior=False):
+            nonlocal dup_skipped
+            if self.done:
+                return False
+            if h in seen_hashes:
+                self.dup += 1; dup_skipped += 1
+                return False
+            seen_hashes.add(h)
+            self.checked += 1
+            ids = tokenizer.encode(text, add_special_tokens=False)
+            hits = doc_overlaps_corpora(ids, eval_sets, eval_union)
+            if hits:
+                self.removed += 1
+                if is_prior:
+                    self.removed_prior += 1
+                for c in hits:
+                    self.removed_by[c] += 1
+                dedup_records.append(dict(slice=self.name, doc_sha256=h, overlap=hits, tokens=len(ids)))
+                return False
+            take = min(len(ids), self.budget - self.filled)
+            if take <= 0:
+                return False
+            if self.docs_hashes and sep is not None:
+                if self.budget - self.filled <= 1:
+                    if self.budget - self.filled == 1:
+                        self.pieces.append(np.array([sep], dtype=np.uint32)); self.filled += 1
+                    self.done = self.filled >= self.budget
+                    return False
+                if self.filled + 1 + take > self.budget:
+                    take = self.budget - self.filled - 1
+                if take <= 0:
+                    return False
+                self.pieces.append(np.array([sep], dtype=np.uint32)); self.filled += 1
+            self.pieces.append(np.array(ids[:take], dtype=np.uint32)); self.filled += take
+            self.docs_hashes.append(h)
+            if is_prior:
+                self.accepted_prior.append(h)
+            if self.filled >= self.budget:
+                self.done = True
+            return True
+        def finish(self):
+            arr = np.concatenate(self.pieces) if self.pieces else np.zeros(0, dtype=np.uint32)
+            assert len(arr) == self.filled and len(arr) == self.budget, (self.name, len(arr), self.budget)
+            p = out / f"{self.name}.tokens"; arr.tofile(p)
+            meta["slices"][self.name] = dict(lang=self.lang, tokens=int(len(arr)), path=p.name,
+                                             sha256=sha256_bytes(p.read_bytes()), n_docs=len(self.docs_hashes))
+            meta["docs"][self.name] = self.docs_hashes
+            final_hits = scan_overlap_array(arr, eval_sets, eval_union)
+            assert all(v == 0 for v in final_hits.values()), (self.name, final_hits)
+            meta["dedup"][self.name] = dict(checked=self.checked, removed=self.removed, dup_skipped=self.dup,
+                                            removed_by_corpus=dict(self.removed_by), final_overlap=final_hits,
+                                            final_overlap_scanned_tokens=int(len(arr)),
+                                            separator_token=sep, separator_in_eval_ngrams=False,
+                                            eval_ngrams={c: len(s) for c, s in eval_sets.items()},
+                                            prior_total_docs=len(self.prior), prior_consumed_docs=self.ptr,
+                                            prior_removed=self.removed_prior,
+                                            prior_exact_prefix=(self.removed_prior == 0 and
+                                                                self.accepted_prior == self.prior[:len(self.accepted_prior)] and
+                                                                self.docs_hashes[:len(self.accepted_prior)] == self.accepted_prior))
+            log(f"prepare {self.name}: {len(arr)} tokens from {len(self.docs_hashes)} docs "
+                f"(prior {self.ptr}/{len(self.prior)}, removed_prior {self.removed_prior}), overlap {final_hits}")
+            return arr
+
+    for lang, specs in budgets.items():
+        builders = [Builder(n, lang, b) for n, b in specs]
+        owner = {h: b for b in builders for h in b.prior}
+        src = iter(docs_source(lang))
+        pending = {b.name: len(b.prior) for b in builders}
+        # Phase 1: walk the stream in first-base order and route the known prior documents.
+        while any(pending.values()):
+            try:
+                text, _id = next(src)
+            except StopIteration:
+                raise RuntimeError(f"stream ended before all prior documents of {lang} were found: {pending}")
+            h = sha256_text(text)
+            b = owner.get(h)
+            if b is None:
+                continue
+            if b.prior[b.ptr] != h:
+                raise RuntimeError(f"prior document order differs for {b.name} at {b.ptr}: expected {b.prior[b.ptr]}, got {h}")
+            if not b.done:
+                b.feed(text, h, is_prior=True)
+            else:
+                seen_hashes.add(h); b.checked += 1
+            b.ptr += 1; pending[b.name] -= 1
+        # Phase 2: if a run's list is short for the new tokenizer, continue the same stream after all prior docs.
+        for b in builders:
+            while not b.done:
+                try:
+                    text, _id = next(src)
+                except StopIteration:
+                    raise RuntimeError(f"stream ended before budget of {b.name} was filled")
+                h = sha256_text(text)
+                if h in owner:      # never take a document of another first-base run
+                    continue
+                b.feed(text, h, is_prior=False)
+        for b in builders:
+            b.finish()
+        # records need slice name/lang cleanup handled in finish
+    # English replay uses the same prior English document list
+    eb = Builder("ENG", "eng", max(eng_main, eng_probe))
+    src = iter(eng_docs_source())
+    while eb.ptr < len(eb.prior):
+        try:
+            text, _id = next(src)
+        except StopIteration:
+            raise RuntimeError("English stream ended before all prior ENG documents were found")
+        h = sha256_text(text)
+        if h != eb.prior[eb.ptr]:
+            if h in set(eb.prior):
+                raise RuntimeError(f"prior ENG document order differs at {eb.ptr}")
+            continue
+        if not eb.done:
+            eb.feed(text, h, is_prior=True)
+        else:
+            seen_hashes.add(h); eb.checked += 1
+        eb.ptr += 1
+    while not eb.done:
+        try:
+            text, _id = next(src)
+        except StopIteration:
+            raise RuntimeError("English stream ended before ENG budget was filled")
+        h = sha256_text(text)
+        if h in set(eb.prior):
+            continue
+        eb.feed(text, h, is_prior=False)
+    eng_arr = eb.finish()
+    eng_hashes = eb.docs_hashes
+    names = [n for _, specs in budgets.items() for n, _ in specs]
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            assert not (set(meta["docs"][a]) & set(meta["docs"][b])), (a, b)
+    for a in names:
+        assert not (set(meta["docs"][a]) & set(eng_hashes)), ("target/eng doc overlap", a)
+    meta["eng"] = dict(main_tokens=min(eng_main, len(eng_arr)), probe_tokens=min(eng_probe, len(eng_arr)),
+                       subset_prefix=True, sha256=sha256_bytes(eng_arr[:eng_probe].tobytes()),
+                       main_sha256=sha256_bytes(eng_arr.tobytes()), n_docs=len(eng_hashes))
+    meta["docs"]["ENG"] = eng_hashes
+    meta["disjoint_by_sha256"] = True
+    meta["final_overlap_zero"] = all(all(v == 0 for v in rec["final_overlap"].values()) for rec in meta["dedup"].values())
+    meta["dup_skipped"] = dup_skipped
+    meta["prior_docs_exact"] = all(meta["dedup"][n]["prior_exact_prefix"] for n in need)
+    meta["prior_docs_removed"] = sum(meta["dedup"][n]["prior_removed"] for n in need)
+    (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
+    (out / "dedup_log.json").write_text(json.dumps(dict(records=dedup_records, slices=meta["dedup"],
+                                                        final_overlap_zero=meta["final_overlap_zero"]), ensure_ascii=False, indent=1) + "\n")
+    (out / "docs_sha256.json").write_text(json.dumps(meta["docs"], ensure_ascii=False, indent=1) + "\n")
+    return meta
+
+
 def real_sources(flores_dir, fineweb2_revision=None, fineweb_edu_revision="87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"):
     def target(lang):
         config = {"ukr": "ukr_Cyrl", "bul": "bul_Cyrl"}[lang]
@@ -347,16 +570,22 @@ def sequence_with_labels(arr, seq_idx, seq_len=SEQ_LEN, pad=0):
     return ids, lab
 
 
-def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"], base_revision=BASE["revision"],
+def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=None, base_revision=None,
               seed=SEED, device="cuda", dtype="auto", seq_len=SEQ_LEN, global_batch=GLOBAL_BATCH,
-              total_steps_override=None, max_steps=None, save_milestones=True, save_tokenizer=True, micro_batch=4, save_every=100, log=print, threads=0, resume=None):
+              total_steps_override=None, max_steps=None, save_milestones=True, save_tokenizer=True, micro_batch=4, save_every=100, log=print, threads=0, resume=None, base=None):
     """Continued pretraining of one run (UK-0/UK-1/UK-2/BG-1/BG-2) with the exact recipe of §20."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    base = base or BASE
+    if base_repo is None:
+        base_repo = base["repo"]
+    if base_revision is None:
+        base_revision = base["revision"]
     data_dir = pathlib.Path(data_dir)
     out = pathlib.Path(out_dir) / run
     out.mkdir(parents=True, exist_ok=True)
     meta = json.loads((data_dir / "meta.json").read_text())
     assert not meta["dedup"] or meta.get("final_overlap_zero", True)
+    assert meta.get("base", {}).get("name") in (None, base["name"]), f"data base {meta.get('base')} != requested {base}"
     slice_name = run
     assert slice_name in meta["slices"], f"slice {slice_name} not prepared"
     assert micro_batch >= 1 and global_batch % micro_batch == 0, (micro_batch, global_batch)
@@ -490,7 +719,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
                       saved_milestones=state.get("saved_milestones", []),
                       steps=state["step"], tokens_target=state["consumed_target"], tokens_eng=state["consumed_eng"],
                       seq_len=seq_len, global_batch=global_batch, micro_batch=micro_batch, lr=PEAK_LR, betas=BETAS, wd=WD,
-                      warmup_frac=WARMUP_FRAC, min_lr_frac=MIN_LR_FRAC, dtype=dtype, base=BASE, device=str(device),
+                      warmup_frac=WARMUP_FRAC, min_lr_frac=MIN_LR_FRAC, dtype=dtype, base=base, device=str(device),
                       gpu_name=gpu_name, data_dir=str(data_dir), loss_finite=True)
     (out / "train_meta.json").write_text(json.dumps(train_meta, ensure_ascii=False, indent=1) + "\n")
     return train_meta
@@ -866,7 +1095,8 @@ def nll_gate_run(base_w, run_w, taught_lang, min_drop=0.02):
     return dict(ok=bool(ok), base=rb, run=rr, ratio=rr / rb)
 
 
-def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, probe_train_meta=None, log=print):
+def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, probe_train_meta=None, log=print,
+                 expected_base=None):
     """Main D-A16 analysis: ALL gates first (no E/N numbers on gate failure), then E/N/did/NLL/forgetting."""
     models = ["base", "UK-1", "UK-2", "BG-1", "BG-2"]
     reasons = []
@@ -922,6 +1152,8 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
         train_metas[name] = tm
         if not tm.get("loss_finite"):
             reasons.append(f"loss_finite false/missing for {name}")
+        if expected_base is not None and tm.get("base", {}).get("name") != expected_base.get("name"):
+            reasons.append(f"{name}: train_meta base {tm.get('base')} != {expected_base.get('name')}")
         okd, why = _dedup_ok(tm)
         if not okd:
             reasons.append(f"{name}: {why}")
@@ -1035,6 +1267,50 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
     if out_path:
         pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     return out
+
+
+def summarize_bases(first: dict, second: dict):
+    """PLAN §26 summary of two bases: both repeated -> two bases; one repeated -> one of two; else both verdicts."""
+    v1 = first.get("overall_verdict")
+    v2 = second.get("overall_verdict")
+    rep = "повторено в контрольованому навчанні"
+    if v1 == rep and v2 == rep:
+        summary = "повторено на двох базах двох родин"
+    elif (v1 == rep) != (v2 == rep):
+        summary = "на одній базі з двох"
+    else:
+        summary = f"перша база: {v1}; друга база: {v2}"
+    return dict(first_base=first.get("base_name", "llama-3.2-1b"), second_base=second.get("base_name", "qwen3-1.7b"),
+                first_verdict=v1, second_verdict=v2, summary=summary)
+
+
+def cost_cut_plan(rate_tokens_per_s: float, units_per_hour: float = 9.59, limit_units: float = 165.0,
+                  probe_tokens: int = 55_000_000, main_run_tokens: int = 110_000_000,
+                  weights_extra_hours: float = 0.5, measure_hours: float = 2.0,
+                  bg2_measure_hours: float = 0.2, probe_measure_hours: float = 0.3):
+    """PLAN §26 budget after the probe speed: cut weights first, then BG-2, else probe only; never exceed limit."""
+    if rate_tokens_per_s <= 0:
+        raise ValueError("rate_tokens_per_s must be positive")
+    def est(tokens, meas_h):
+        hours = tokens / (rate_tokens_per_s * 3600.0) + meas_h
+        return dict(tokens=int(tokens), hours=round(hours, 2), units=round(hours * units_per_hour, 1))
+    full_tokens = probe_tokens + 4 * main_run_tokens
+    full = est(full_tokens, measure_hours + weights_extra_hours)
+    no_weights = est(full_tokens, measure_hours)
+    no_bg2_tokens = probe_tokens + 3 * main_run_tokens
+    no_bg2 = est(no_bg2_tokens, measure_hours - bg2_measure_hours)
+    probe_only = est(probe_tokens, probe_measure_hours)
+    if full["units"] <= limit_units:
+        decision, plan = "повні прогони (з вагами)", full
+    elif no_weights["units"] <= limit_units:
+        decision, plan = "вирізати ваги", no_weights
+    elif no_bg2["units"] <= limit_units:
+        decision, plan = "вирізати ваги і BG-2 (розкид рецепта лише з UK)", no_bg2
+    else:
+        decision, plan = "друга база: лише проба", probe_only
+    return dict(rate_tokens_per_s=rate_tokens_per_s, units_per_hour=units_per_hour, limit_units=limit_units,
+                forecasts=dict(full=full, no_weights=no_weights, no_weights_no_bg2=no_bg2, probe_only=probe_only),
+                decision=decision, chosen=plan)
 
 
 # ---------------------------------------------------------------- selftest on CPU (tiny synthetic data/model)
@@ -1235,6 +1511,67 @@ def selftest():
         (pcp["50M"] / "meta.json").write_text(json.dumps(mm))
         pres_bad = analyze_probe(pbase, pcp, b=20, log=lambda *x: None)
         rec("analyze_probe_gate_corrupt_no_numbers", not pres_bad["gates"]["passed"] and "did" not in pres_bad)
+        # D-A16 second base: default first-base parameter is byte-identical to explicit BASE
+        rec("base_default_matches_explicit", BASE == BASES["llama-3.2-1b"] and
+            build_eval_13grams() == build_eval_13grams(base=BASES["llama-3.2-1b"]), "")
+        d_def, d_exp = td / "prep_def", td / "prep_exp"
+        src_again = lambda lang: iter(docs[lang])
+        md_def = prepare_data(d_def, tok, src_again, budgets=budget, eng_main=100, eng_probe=60,
+                              eval_sets=eval_sets, eng_docs_source=lambda: iter(docs["eng"]), log=lambda *x: None)
+        md_exp = prepare_data(d_exp, tok, lambda lang: iter(docs[lang]), budgets=budget, eng_main=100, eng_probe=60,
+                              eval_sets=eval_sets, eng_docs_source=lambda: iter(docs["eng"]), log=lambda *x: None,
+                              base=BASES["llama-3.2-1b"])
+        same_bytes = all((d_def / f"{n}.tokens").read_bytes() == (d_exp / f"{n}.tokens").read_bytes()
+                         for n in ("UK-0", "UK-1", "UK-2", "BG-1", "BG-2", "ENG"))
+        rec("base_first_bytewise_default", same_bytes and (d_def / "meta.json").read_text() == (d_exp / "meta.json").read_text(),
+            "")
+        # second base prior document list reuse, with continuation when the list is exhausted
+        class PairTok(ByteTokenizer):
+            def encode(self, text, add_special_tokens=False):
+                b = text.encode("utf-8")
+                ids = [2 + ((b[i] * 131 + (b[i + 1] if i + 1 < len(b) else 17)) % 200) for i in range(0, len(b), 2)]
+                return ids or [2]
+        ptok = PairTok()
+        doc2 = {lang: [(f"{lang} reuse document unique number {k} " * 3, None) for k in range(60)]
+                for lang in ("ukr", "bul", "eng")}
+        dummy_eval = {"flores": {tuple([999999] * NGRAM)}}
+        md1 = prepare_data(td / "r1", tok, lambda lang: iter(doc2[lang]), budgets=budget, eng_main=100, eng_probe=60,
+                           eval_sets=dummy_eval, eng_docs_source=lambda: iter(doc2["eng"]), log=lambda *x: None)
+        md2 = prepare_data_reuse(td / "r2", ptok, lambda lang: iter(doc2[lang]), md1["docs"], budgets=budget,
+                                 eng_main=100, eng_probe=60, eval_sets=dummy_eval,
+                                 eng_docs_source=lambda: iter(doc2["eng"]), log=lambda *x: None,
+                                 base=BASES["qwen3-1.7b"])
+        prefix_ok = all(md2["docs"][n][:len(md1["docs"][n])] == md1["docs"][n] for n in ("UK-0", "UK-1", "UK-2", "BG-1", "BG-2", "ENG"))
+        cont_used = any(len(md2["docs"][n]) > len(md1["docs"][n]) for n in ("UK-0", "UK-1", "UK-2", "BG-1", "BG-2"))
+        disjoint_ok = all(not (set(md2["docs"][a]) & set(md2["docs"][b]))
+                          for a in ("UK-0", "UK-1", "UK-2", "BG-1", "BG-2") for b in ("UK-0", "UK-1", "UK-2", "BG-1", "BG-2") if a < b)
+        rec("base_second_reuse_docs", md2["base"]["name"] == "qwen3-1.7b" and md2["disjoint_by_sha256"] and
+            md2["final_overlap_zero"] and prefix_ok and cont_used and disjoint_ok and md2["prior_docs_exact"] and
+            all(md2["slices"][n]["tokens"] == b for n, b in [("UK-0", 200), ("UK-1", 200), ("UK-2", 200), ("BG-1", 200), ("BG-2", 200)]),
+            f"prefix={prefix_ok} cont={cont_used} exact={md2['prior_docs_exact']}")
+        # second base training meta records the requested base
+        mq = train_run("UK-0", td / "r2", td / "train_q", model_dir=str(tiny), device="cpu", dtype="fp32",
+                       seq_len=8, global_batch=2, micro_batch=1, save_every=0, total_steps_override=1, max_steps=1,
+                       save_milestones=False, save_tokenizer=False, log=lambda *x: None, base=BASES["qwen3-1.7b"])
+        rec("base_train_meta_records_base", mq["base"]["name"] == "qwen3-1.7b", mq["base"]["name"])
+        # summary of two bases and cost cut order
+        rep = "повторено в контрольованому навчанні"
+        s_both = summarize_bases(dict(overall_verdict=rep), dict(overall_verdict=rep))["summary"]
+        s_one = summarize_bases(dict(overall_verdict=rep), dict(overall_verdict="невизначено"))["summary"]
+        s_none = summarize_bases(dict(overall_verdict="не повторено"), dict(overall_verdict="невизначено"))["summary"]
+        rec("summarize_bases", s_both == "повторено на двох базах двох родин" and s_one == "на одній базі з двох" and
+            "перша база" in s_none, (s_both, s_one, s_none))
+        cp_full = cost_cut_plan(10000)["decision"]
+        cp_w = cost_cut_plan(9200)["decision"]
+        cp_bg = cost_cut_plan(8000)["decision"]
+        cp_pr = cost_cut_plan(2000)["decision"]
+        rec("cost_cut_plan_order", "повні" in cp_full and cp_w == "вирізати ваги" and "BG-2" in cp_bg and
+            "лише проба" in cp_pr, (cp_full, cp_w, cp_bg, cp_pr))
+        # expected_base gate catches a verdict mixing bases
+        res_base_bad = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"]}, b=10, log=lambda *x: None,
+                                    expected_base=BASES["llama-3.2-1b"])
+        rec("analyze_expected_base_gate", not res_base_bad["gates"]["passed"] and
+            any("train_meta base" in r for r in res_base_bad["gates"]["reasons"]), res_base_bad["gates"]["reasons"][:1])
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 
@@ -1242,8 +1579,11 @@ def selftest():
 # ---------------------------------------------------------------- CLI
 def cmd_prepare(a):
     from transformers import AutoTokenizer
-    tok_dir = a.model_dir or a.base_repo
-    tok = AutoTokenizer.from_pretrained(tok_dir, revision=None if a.model_dir else a.base_revision,
+    base = BASES[a.base]
+    base_repo = a.base_repo or base["repo"]
+    base_revision = a.base_revision or base["revision"]
+    tok_dir = a.model_dir or base_repo
+    tok = AutoTokenizer.from_pretrained(tok_dir, revision=None if a.model_dir else base_revision,
                                         local_files_only=bool(a.model_dir))
     if a.local_jsonl_dir:
         d = pathlib.Path(a.local_jsonl_dir)
@@ -1251,17 +1591,26 @@ def cmd_prepare(a):
         eng = lambda: iter_jsonl_docs(d / "eng.jsonl")
     else:
         target, eng = real_sources(a.flores_dir, a.fineweb2_revision, a.fineweb_edu_revision)
-    eval_sets, _ = make_eval_filter(tok, a.eval_ids_dir)
-    meta = prepare_data(a.out, tok, target, budgets=TARGET_BUDGETS, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
-                        eval_sets=eval_sets, eng_docs_source=eng, log=print)
-    print(json.dumps({k: meta[k] for k in ("eng", "disjoint_by_sha256", "final_overlap_zero")}, ensure_ascii=False))
+    eval_sets, _ = make_eval_filter(tok, a.eval_ids_dir, base=base)
+    if a.prior_docs:
+        prior = load_prior_docs(a.prior_docs)
+        meta = prepare_data_reuse(a.out, tok, target, prior, budgets=TARGET_BUDGETS, eng_main=ENG_MAIN,
+                                  eng_probe=ENG_PROBE, eval_sets=eval_sets, eng_docs_source=eng, log=print, base=base)
+        print(json.dumps({k: meta[k] for k in ("base", "eng", "disjoint_by_sha256", "final_overlap_zero",
+                                               "prior_docs_exact", "prior_docs_removed")}, ensure_ascii=False))
+    else:
+        assert a.base == "llama-3.2-1b", "second base requires --prior-docs DIR of the first base prepared data"
+        meta = prepare_data(a.out, tok, target, budgets=TARGET_BUDGETS, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
+                            eval_sets=eval_sets, eng_docs_source=eng, log=print, base=base)
+        print(json.dumps({k: meta[k] for k in ("eng", "disjoint_by_sha256", "final_overlap_zero")}, ensure_ascii=False))
 
 
 def cmd_train(a):
     r = train_run(a.run, a.data_dir, a.out, model_dir=a.model_dir, base_repo=a.base_repo, base_revision=a.base_revision,
                   seed=a.seed, device=a.device, dtype=a.dtype, seq_len=a.seq_len, global_batch=a.global_batch,
                   total_steps_override=a.steps, max_steps=a.max_steps, micro_batch=a.micro_batch, save_every=a.save_every,
-                  log=print, threads=a.threads, resume=a.resume, save_milestones=not a.no_milestones)
+                  log=print, threads=a.threads, resume=a.resume, save_milestones=not a.no_milestones,
+                  base=BASES[a.base])
     print(json.dumps(r, ensure_ascii=False)[:500])
 
 
@@ -1279,9 +1628,10 @@ def cmd_measure(a):
         sch = "w8,w11,w16,w23,w32,w64" if a.stage == "wq" else "u8,u11,u16,u23,u32,u64"
     else:
         sch = a.schemes
+    group = a.ids_group or BASE_IDS[a.base]
     measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in sch.split(",") if x],
                   stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows,
-                  rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=a.ids_group, rows=a.rows, log=print)
+                  rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=group, rows=a.rows, log=print)
 
 
 def cmd_probe(a):
@@ -1296,7 +1646,10 @@ def cmd_probe(a):
 def cmd_verdict(a):
     runs = dict(x.split("=", 1) for x in a.runs.split(","))
     corpora = parse_corpora(a.corpora)
-    res = analyze_main(a.base_dir, runs, corpora, a.out, b=a.draws, probe_train_meta=a.probe_train_meta, log=print)
+    esb = BASES[a.base]
+    res = analyze_main(a.base_dir, runs, corpora, a.out, b=a.draws, probe_train_meta=a.probe_train_meta, log=print,
+                       expected_base=esb)
+    res["base_name"] = esb["name"]
     if a.weights_base and a.weights_runs:
         wruns = dict(x.split("=", 1) for x in a.weights_runs.split(","))
         wres = analyze_main(a.weights_base, wruns, {"ntrexwq": ["eng", "ukr", "bul", "pol"]}, None, b=a.draws, log=print)
@@ -1312,8 +1665,10 @@ def main():
     p = sub.add_parser("prepare")
     p.add_argument("--out", required=True)
     p.add_argument("--model-dir")
-    p.add_argument("--base-repo", default=BASE["repo"])
-    p.add_argument("--base-revision", default=BASE["revision"])
+    p.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
+    p.add_argument("--prior-docs", help="first-base prepared data dir or docs_sha256.json/meta.json")
+    p.add_argument("--base-repo", default=None)
+    p.add_argument("--base-revision", default=None)
     p.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
     p.add_argument("--eval-ids-dir", type=pathlib.Path)
     p.add_argument("--fineweb2-revision")
@@ -1324,8 +1679,9 @@ def main():
     t.add_argument("--data-dir", required=True)
     t.add_argument("--out", required=True)
     t.add_argument("--model-dir")
-    t.add_argument("--base-repo", default=BASE["repo"])
-    t.add_argument("--base-revision", default=BASE["revision"])
+    t.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
+    t.add_argument("--base-repo", default=None)
+    t.add_argument("--base-revision", default=None)
     t.add_argument("--seed", type=int, default=SEED)
     t.add_argument("--device", default="cuda")
     t.add_argument("--dtype", choices=("auto", "bf16", "fp32"), default="auto")
@@ -1351,7 +1707,8 @@ def main():
     m.add_argument("--eager-windows", type=int, default=2)
     m.add_argument("--rot-pre", type=int, default=0)
     m.add_argument("--rot-seed", type=int, default=0)
-    m.add_argument("--ids-group", default="llama3")
+    m.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
+    m.add_argument("--ids-group", default=None)
     m.add_argument("--rows", type=int, default=5)
     pr = sub.add_parser("probe-verdict")
     pr.add_argument("--base-dir", required=True)
@@ -1359,6 +1716,7 @@ def main():
     pr.add_argument("--out", required=True)
     pr.add_argument("--draws", type=int, default=10000)
     v = sub.add_parser("verdict")
+    v.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
     v.add_argument("--base-dir", required=True)
     v.add_argument("--runs", required=True, help="UK-1=DIR,UK-2=DIR,BG-1=DIR,BG-2=DIR")
     v.add_argument("--corpora", default="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol")
@@ -1367,9 +1725,28 @@ def main():
     v.add_argument("--probe-train-meta")
     v.add_argument("--out", required=True)
     v.add_argument("--draws", type=int, default=10000)
+    sb = sub.add_parser("summarize-bases")
+    sb.add_argument("--first", required=True); sb.add_argument("--second", required=True); sb.add_argument("--out")
+    cp = sub.add_parser("cost-plan")
+    cp.add_argument("--rate", type=float, required=True, help="tokens/s measured by the probe")
+    cp.add_argument("--units-per-hour", type=float, default=9.59)
+    cp.add_argument("--limit", type=float, default=165.0)
+    cp.add_argument("--out")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(selftest())
+    if a.cmd == "summarize-bases":
+        r = summarize_bases(json.loads(pathlib.Path(a.first).read_text()), json.loads(pathlib.Path(a.second).read_text()))
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        if a.out:
+            pathlib.Path(a.out).write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n")
+        return
+    if a.cmd == "cost-plan":
+        r = cost_cut_plan(a.rate, a.units_per_hour, a.limit)
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        if a.out:
+            pathlib.Path(a.out).write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n")
+        return
     {"prepare": cmd_prepare, "train": cmd_train, "measure": cmd_measure, "probe-verdict": cmd_probe,
      "verdict": cmd_verdict}[a.cmd](a)
 
