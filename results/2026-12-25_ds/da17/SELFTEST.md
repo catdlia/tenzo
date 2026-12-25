@@ -8,7 +8,8 @@ PYTHONPATH=/tmp/opencode/pylibs python3 scripts/bits_da17.py selftest
 
 Output (exit code 0):
 ```
-Running as unit: run-p403283-i389046.scope; invocation ID: a88f2c65cbb04bbeb67fcb8a15658ca3
+Running as unit: run-p404894-i403834.scope; invocation ID: 152ca8da4ab246ec93fea9698315b14c
+selftest newline_token_multi: ok 
 selftest chrf_stats_matches_sacrebleu: ok 62.008215 vs 62.008215 (chrF++ (sacrebleu 2.6.0, word_order=2, beta=2))
 selftest chrF_gate_good: ok 
 selftest chrF_gate_corrupted: ok 
@@ -20,6 +21,7 @@ selftest verdict_repeat: ok
 selftest verdict_harm_gate: ok 
 selftest verdict_not_repeated: ok 
 selftest verdict_harm_gate_only_before_not_repeated: ok 
+selftest verdict_tiny_positive_with_harm_is_not_repeated: ok 
 selftest prefill_kl_u16: ok max=0.00e+00
 selftest prefill_kl_u16_corrupt_caught: ok max=3.31e-04
 selftest no_double_quant_u16: ok prefix_ok=True calls=4/4
@@ -33,12 +35,22 @@ selftest fp_parity_corrupt_caught: ok
 selftest truncated_counter: ok max
 selftest sentence_hash_gate: ok 
 selftest fp_generate_parity_mistral: ok diff=0
+selftest no_double_quant_mistral_longer_than_window: ok prefix_diff=0.00e+00
+selftest prefill_kl_mistral_longer_than_window: ok max=0.00e+00
+selftest fp_parity_mistral_longer_than_window: ok diff=0
 selftest fp_generate_parity_gemma2: ok diff=0
+selftest no_double_quant_gemma2_longer_than_window: ok prefix_diff=0.00e+00
+selftest prefill_kl_gemma2_longer_than_window: ok max=0.00e+00
+selftest fp_parity_gemma2_longer_than_window: ok diff=0
+selftest fp_generate_parity_gemma3: ok diff=0
+selftest stops_on_multichar_newline_token: ok [11]/newline
 selftest fp_generate_parity_llama_legacy32: ok diff=0
 selftest batch_equals_single_and_reproducible_fp_u8: ok {'fp': (True, True), 'u8': (True, True)}
 selftest analyze_synthetic_gates: ok 
 selftest analyze_synthetic_verdict: ok {'u16': 'повторено на завданні', 'u8': 'повторено на завданні'}
 selftest single_card_gate_corrupt_caught: ok ['different hardware: ["((\'A100\',), \'test\', \'test\')", "((\'cpu\',), \'test\', \'test\')"]']
-selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.75}
-selftest RESULT: PASS (31/31 checks)
+selftest run_gate_meta_corrupt_caught: ok ['gate prefill_kl_u8 not passed']
+selftest sentence_hash_meta_corrupt_caught: ok ['different sentence_set_sha256 for pol']
+selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.5}
+selftest RESULT: PASS (43/43 checks)
 ```

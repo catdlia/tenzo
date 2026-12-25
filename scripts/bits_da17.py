@@ -255,8 +255,15 @@ def gate_no_double_quant(runner: HFRunner, seq: list[int], scheme: str):
         prefix_ok = True
         max_prefix_diff = 0.0
         for (kb, vb), layer in zip(before, cache.layers):
-            d = max(float((layer.keys[:, :, :kb.shape[-2], :] - kb).abs().max()),
-                    float((layer.values[:, :, :vb.shape[-2], :] - vb).abs().max())) if kb.numel() else 0.0
+            # sliding-window layers may drop oldest token(s) when the new token pushes past the window
+            drop = max(0, kb.shape[-2] + 1 - layer.keys.shape[-2])
+            klen = kb.shape[-2] - drop
+            vlen = vb.shape[-2] - drop
+            if klen > 0 and vlen > 0:
+                d = max(float((layer.keys[:, :, :klen, :] - kb[:, :, drop:, :]).abs().max()),
+                        float((layer.values[:, :, :vlen, :] - vb[:, :, drop:, :]).abs().max()))
+            else:
+                d = 0.0
             max_prefix_diff = max(max_prefix_diff, d)
             prefix_ok &= d == 0.0
         expected_calls = n_layers * 2
@@ -408,7 +415,8 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
             assert g2["ok"], f"no-double-quant gate failed for {sch}: {g2}"
     if "fp" in schemes:
         eos = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
-        gpar = gate_fp_parity(runner, [data[langs[0]]["prompt_ids"][0]], tokenizer, max_new_tokens=min(16, max_new_tokens),
+        pids = data[langs[0]]["prompt_ids"][:2]
+        gpar = gate_fp_parity(runner, pids, tokenizer, max_new_tokens=min(16, max_new_tokens),
                               pad_id=tokenizer.pad_token_id, eos_ids=eos)
         log(f"  gate fp parity: {gpar['ok']} max_token_diff={gpar['max_token_diff']}")
         gates["fp_parity"] = gpar
@@ -425,9 +433,22 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
             assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
     sig = chrf_signature()
     runner_info = runner.info()
+    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     for sch in schemes:
         for lang in langs:
             d = data[lang]
+            cell = out_root / split / model_name / sch / lang
+            if (cell / "outputs.jsonl").exists() and (cell / "meta.json").exists():
+                try:
+                    old_meta = json.loads((cell / "meta.json").read_text(encoding="utf-8"))
+                    old_rows = [json.loads(x) for x in (cell / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+                    if (old_meta.get("n_sentences") == len(d["idx"]) and len(old_rows) == len(d["idx"])
+                            and old_meta.get("sentence_set_sha256") == hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"])
+                            and not gate_cell(old_rows, old_meta, model_name, lang)):
+                        log(f"  skip completed {split}/{model_name}/{sch}/{lang}")
+                        continue
+                except Exception:
+                    pass
             t0 = time.time()
             res = GEN.generate_batch(runner, tokenizer, d["prompt_ids"], scheme=sch, max_new_tokens=max_new_tokens,
                                      batch_size=batch_size, stop_on_newline=True, eos_token_ids=[tokenizer.eos_token_id],
@@ -441,7 +462,6 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                            refusal=bool(refusal_like(text)), wrong_script=bool(wrong_script(text, lang)),
                            stop=r["stop"])
                 rows.append(row)
-            cell = out_root / split / model_name / sch / lang
             cell.mkdir(parents=True, exist_ok=True)
             (cell / "outputs.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
             meta = dict(experiment="D-A17", model=model_name, scheme=sch, lang=lang, split=split,
@@ -451,7 +471,7 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                         prompt_template="English: <en>\\n<Target>: <tgt>, 5 dev examples, target prefix",
                         counts=dict(truncated=sum(r["truncated"] for r in rows), empty=sum(r["empty"] for r in rows),
                                     refusal=sum(r["refusal"] for r in rows), wrong_script=sum(r["wrong_script"] for r in rows)),
-                        runner_info=runner_info,
+                        runner_info=runner_info, gpu_name=gpu_name,
                         seconds=round(time.time() - t0, 1))
             if sch == "fp":
                 meta["chrf_fp"] = corpus_chrf([r["hyp"] for r in rows], d["refs"])
@@ -465,22 +485,60 @@ PAIR_LANGS_ALL = sorted({l for p in PAIRS.values() for l in p["pair_langs"]})
 
 
 # ---------------------------------------------------------------- power command
-def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path, out_path: pathlib.Path | None = None,
-                  b_outer: int = 400, b_inner: int = 400, seed: int = SEED, log=print):
-    """Probe power (PLAN §21 + core review 25.12 16:36 + §23):
-    probe must have fp, u16 and u8.  For each scheme, in every outer draw of 1012 devtest sentences from the 992
-    dev sentences: sibling = compressed probe output; own = compressed probe output on a random half of sentences
-    (Bernoulli 0.5 per sentence) and fp output on the other half.  Effect = sibling loss - own loss (corpus chrF++
-    from per-sentence sacrebleu statistics); an inner paired sentence bootstrap checks both language lower bounds > 0.
-    Power = fraction of outer draws where both languages' 95% lower bounds are > 0."""
+def check_probe_gates(probe_root: pathlib.Path, pair: str):
+    """Gates of the probe cells before any power number (chrF_fp>=20, trunc/empty/refusal, recorded run gates)."""
     spec = PAIRS[pair]
     base = pathlib.Path(probe_root) / "dev" / spec["probe_model"]
+    reasons = []
+    required = ["fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+                "prefill_kl_u8", "no_double_quant_u8"]
+    for lang in spec["probe_langs"]:
+        hashes = set()
+        for sch in ("fp", "u16", "u8"):
+            d = base / sch / lang
+            if not (d / "outputs.jsonl").exists() or not (d / "meta.json").exists():
+                reasons.append(f"probe cell missing: {sch}/{lang}")
+                continue
+            rows = [json.loads(x) for x in (d / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+            meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+            reasons += [f"{sch}/{lang}: {r}" for r in gate_cell(rows, meta, spec["probe_model"], lang)]
+            gates = meta.get("gates", {})
+            for k in required:
+                if not gates.get(k, {}).get("ok"):
+                    reasons.append(f"{sch}/{lang}: gate {k} not passed")
+            if not meta.get("sentence_set_sha256"):
+                reasons.append(f"{sch}/{lang}: missing sentence_set_sha256")
+            else:
+                hashes.add(meta["sentence_set_sha256"])
+        if len(hashes) > 1:
+            reasons.append(f"{lang}: different sentence_set_sha256 across probe schemes")
+    return reasons
+
+
+def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path, out_path: pathlib.Path | None = None,
+                  b_outer: int = 500, b_inner: int = 1000, seed: int = SEED, log=print):
+    """Probe power (PLAN §21, core 16:36 + agy 16:40 + §23).
+    Probe must run fp, u16 and u8 and pass its gates.  In every outer draw on N=1012 devtest sentences:
+      sibling = compressed probe output on an independent sample outer_idx_B;
+      own = compressed probe output on a random half of an independent sample outer_idx_A (Bernoulli 0.5 per
+            sentence) and fp output on the other half.
+    Effect = sibling chrF loss - own chrF loss (corpus chrF++ from per-sentence sacrebleu statistics); an inner
+    paired sentence bootstrap checks that both language lower bounds are > 0.  Also reports the optimistic
+    (loss_B - 0.5*point_loss) and independent half-loss (loss_B - 0.5*loss_A) variants and N_needed for power 0.8.
+    """
+    probe_root = pathlib.Path(probe_root)
+    spec = PAIRS[pair]
+    base = probe_root / "dev" / spec["probe_model"]
     present = sorted([p.name for p in base.glob("*") if (p / spec["probe_langs"][0] / "outputs.jsonl").exists()])
     assert {"fp", "u16", "u8"} <= set(present), f"probe must run fp, u16 and u8; found {present}"
+    gate_reasons = check_probe_gates(probe_root, pair)
+    if gate_reasons:
+        raise AssertionError(f"probe gates failed: {gate_reasons}")
     langs = list(spec["probe_langs"])
     flores_dir = pathlib.Path(flores_dir).expanduser()
     refs_dev = {l: load_flores(flores_dir, "dev", l)[0][PROMPT_EXAMPLES:] for l in langs}
     stats = {}
+    order = None
     for lang in langs:
         row_sets = {}
         for sch in ("fp", "u16", "u8"):
@@ -499,44 +557,63 @@ def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path,
         point_loss, sent_spread = {}, {}
         for lang in langs:
             s_fp, s_cm = stats[lang, "fp"], stats[lang, scheme]
-            a = float(chrf_from_stats(s_fp.sum(0), 8)); b = float(chrf_from_stats(s_cm.sum(0), 8))
+            a = float(chrf_from_stats(s_fp.sum(0), order)); b = float(chrf_from_stats(s_cm.sum(0), order))
             point_loss[lang] = a - b
-            sd = chrf_from_stats(s_fp, 8) - chrf_from_stats(s_cm, 8)
+            sd = chrf_from_stats(s_fp, order) - chrf_from_stats(s_cm, order)
             sent_spread[lang] = dict(mean=float(sd.mean()), sd=float(sd.std(ddof=1)),
                                      median=float(np.median(sd)), loss_corpus=float(a - b))
         out["losses"][scheme] = point_loss
         out["sentence_spread"][scheme] = sent_spread
-        passes = 0
+        passes = passes_opt = passes_half = 0
         per_lang_passes = {l: 0 for l in langs}
+        se_eff = {l: [] for l in langs}
         for o in range(b_outer):
-            outer_idx = rng.integers(0, n_probe, size=n_target)       # shared sentences across languages
-            # inner paired sentence bootstrap of the simulated 1012-sentence corpus
+            idx_B = rng.integers(0, n_probe, size=n_target)       # independent sample for the sibling
+            idx_A = rng.integers(0, n_probe, size=n_target)       # independent sample for own model
             inner_idx = rng.integers(0, n_target, size=(b_inner, n_target))
             M = np.zeros((b_inner, n_target), dtype=np.float64)
             np.add.at(M, (np.repeat(np.arange(b_inner), n_target), inner_idx.ravel()), 1.0)
-            ok = True
+            ok = ok_opt = ok_half = True
             for lang in langs:
-                s_fp = stats[lang, "fp"]
-                s_cm = stats[lang, scheme]
+                s_fp, s_cm = stats[lang, "fp"], stats[lang, scheme]
                 mask = rng.random(n_target) < 0.5
-                test_idx = outer_idx
-                sib_test = s_cm[test_idx]
-                own_test = np.where(mask[:, None], s_cm[test_idx], s_fp[test_idx])
-                score_sib = chrf_from_stats(M @ sib_test, 8)
-                score_own = chrf_from_stats(M @ own_test, 8)
-                eff = score_own - score_sib                    # own loss - sibling loss? own score - sib score = sib_loss - own_loss
+                loss_B = chrf_from_stats(M @ s_fp[idx_B], order) - chrf_from_stats(M @ s_cm[idx_B], order)
+                own_test = np.where(mask[:, None], s_cm[idx_A], s_fp[idx_A])
+                loss_A = chrf_from_stats(M @ s_fp[idx_A], order) - chrf_from_stats(M @ own_test, order)
+                eff = loss_B - loss_A
                 lo = float(np.percentile(eff, 2.5))
                 good = lo > 0
                 per_lang_passes[lang] += int(good)
                 ok = ok and good
-            if ok:
-                passes += 1
+                eff_opt = loss_B - 0.5 * point_loss[lang]
+                ok_opt = ok_opt and (float(np.percentile(eff_opt, 2.5)) > 0)
+                loss_A_comp = chrf_from_stats(M @ s_fp[idx_A], order) - chrf_from_stats(M @ s_cm[idx_A], order)
+                eff_half = loss_B - 0.5 * loss_A_comp
+                ok_half = ok_half and (float(np.percentile(eff_half, 2.5)) > 0)
+                se_eff[lang].append(float(np.std(eff, ddof=1)))
+            passes += int(ok)
+            passes_opt += int(ok_opt)
+            passes_half += int(ok_half)
+        n_needed = {}
+        for lang in langs:
+            mean_eff = 0.5 * point_loss[lang]
+            se = float(np.mean(se_eff[lang])) if se_eff[lang] else float("nan")
+            if mean_eff > 0 and np.isfinite(se) and se > 0:
+                z = 1.96
+                n_needed[lang] = int(math.ceil(n_target * (z * se / mean_eff) ** 2))
+            else:
+                n_needed[lang] = None
+        n_needed_joint = max([v for v in n_needed.values() if v is not None], default=None)
         out["power"][scheme] = dict(probability=passes / b_outer, threshold=0.8,
                                     pass_=bool(passes / b_outer >= 0.8), n_pass=passes,
+                                    optimistic_probability=passes_opt / b_outer,
+                                    half_independent_probability=passes_half / b_outer,
                                     per_language={l: per_lang_passes[l] / b_outer for l in langs},
+                                    n_needed=n_needed, n_needed_joint=n_needed_joint,
                                     b_outer=b_outer, b_inner=b_inner)
         log(f"power {pair} {scheme}: loss={point_loss} spread={sent_spread} power={out['power'][scheme]['probability']:.3f} "
-            f"per_lang={out['power'][scheme]['per_language']}")
+            f"opt={out['power'][scheme]['optimistic_probability']:.3f} half={out['power'][scheme]['half_independent_probability']:.3f} "
+            f"per_lang={out['power'][scheme]['per_language']} N_needed={n_needed_joint}")
     if out_path:
         pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     return out
@@ -596,18 +673,43 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
                         reasons.append(f"ref hash mismatch at {r['index']}")
                         break
                 gate_fail[m, sch, lang] = reasons
-    # single-card gate: every cell of the pair must carry the same GPU name and torch/transformers versions
+    # single-card gate + recorded run gates + sentence-set hashes
     hw = set()
+    gpu_names = set()
+    sent_hashes = {}
+    required_gates = ["fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+                      "prefill_kl_u8", "no_double_quant_u8"]
     for (m, sch, lang), (rows, meta) in cells.items():
         info = meta.get("runner_info") or meta.get("hardware")
         if not isinstance(info, dict) or not info.get("torch") or not info.get("transformers") or not (info.get("gpus") or info.get("device")):
             gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing runner_info hardware fields"]
-            continue
-        gpu = tuple(info.get("gpus") or [info.get("device")])
-        hw.add((gpu, info.get("torch"), info.get("transformers")))
+        else:
+            gpu = tuple(info.get("gpus") or [info.get("device")])
+            hw.add((gpu, info.get("torch"), info.get("transformers")))
+            gpu_names.add(tuple([meta.get("gpu_name")]) if meta.get("gpu_name") else gpu)
+        gmeta = meta.get("gates")
+        if not isinstance(gmeta, dict):
+            gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing gates in meta"]
+        else:
+            for k in required_gates:
+                if not gmeta.get(k, {}).get("ok"):
+                    gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + [f"gate {k} not passed"]
+        sh = meta.get("sentence_set_sha256")
+        if not sh:
+            gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing sentence_set_sha256"]
+        else:
+            sent_hashes.setdefault(lang, set()).add(sh)
     if len(hw) > 1:
         for k in list(gate_fail):
             gate_fail[k] = gate_fail.get(k, []) + [f"different hardware: {sorted(map(str, hw))}"]
+    if len(gpu_names) > 1:
+        for k in list(gate_fail):
+            gate_fail[k] = gate_fail.get(k, []) + [f"different GPU names: {sorted(map(str, gpu_names))}"]
+    for lang, hs in sent_hashes.items():
+        if len(hs) > 1:
+            for k in list(gate_fail):
+                if k[2] == lang:
+                    gate_fail[k] = gate_fail.get(k, []) + [f"different sentence_set_sha256 for {lang}"]
     all_reasons = sorted({x for rs in gate_fail.values() for x in rs})
     log(f"[D-A17] gates {split} {pair}: {'PASS' if not all_reasons else 'FAIL ' + str(all_reasons)}")
     if all_reasons:
@@ -637,10 +739,13 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
             continue
         losses[m, sch, lang] = float(chrf[m, "fp", lang] - chrf[m, sch, lang])
         loss_boot[m, sch, lang] = score_boot[m, "fp", lang] - score_boot[m, sch, lang]
+    rel_loss = {}
+    for (m, sch, l) in losses:
+        rel_loss[f"{m}|{sch}|{l}"] = losses[m, sch, l] / max(chrf[m, "fp", l], 1e-12)
     out = dict(pair=pair, split=split, gates=dict(passed=True, reasons=[]), n=n, signature=chrf_signature(),
                chrf={f"{m}|{sch}|{l}": v for (m, sch, l), v in chrf.items()},
                loss={f"{m}|{sch}|{l}": v for (m, sch, l), v in losses.items()},
-               results={}, seed=seed, b=b)
+               rel_loss=rel_loss, results={}, seed=seed, b=b)
     # pair model mapping: languages taught by the two models
     mA, mB = list(models.keys())
     lA, lB = models[mA], models[mB]
@@ -743,6 +848,9 @@ def _tiny_model(archname: str, tmpdir: pathlib.Path):
     elif archname == "mistral":
         cfg = tf.MistralConfig(**sizes, head_dim=32, sliding_window=16)
         model = tf.MistralForCausalLM(cfg)
+    elif archname == "gemma3":
+        cfg = tf.Gemma3TextConfig(**sizes, head_dim=32, query_pre_attn_scalar=8, sliding_window=16)
+        model = tf.Gemma3ForCausalLM(cfg)
     else:
         cfg = tf.Gemma2Config(**sizes, head_dim=32, sliding_window=16, layer_types=["sliding_attention", "full_attention"])
         model = tf.Gemma2ForCausalLM(cfg)
@@ -755,6 +863,28 @@ def _tiny_model(archname: str, tmpdir: pathlib.Path):
 def selftest():
     import tempfile
     tok = TinyTokenizer()
+
+    class NewlineTok(TinyTokenizer):
+        def encode(self, text, add_special_tokens=True):
+            if text == "\n":
+                return [10]
+            if text == "\n\n":
+                return [11]
+            return super().encode(text, add_special_tokens)
+
+        def decode(self, ids, skip_special_tokens=True):
+            out = ""
+            for i in ids:
+                if i == 10:
+                    out += "\n"
+                elif i == 11:
+                    out += "\n\n"
+                elif skip_special_tokens and i in (0, 1, 2):
+                    continue
+                else:
+                    out += f"w{i} "
+            return out
+    nl_tok = NewlineTok()
     ok = True
     checks = []
 
@@ -763,6 +893,9 @@ def selftest():
         checks.append(dict(name=name, ok=bool(cond), info=info))
         print(f"selftest {name}: {'ok' if cond else 'FAIL'} {info}", flush=True)
         ok = ok and bool(cond)
+
+    rec("newline_token_multi", "\n" in nl_tok.decode([11], skip_special_tokens=False) and
+        nl_tok.decode([11], skip_special_tokens=False) != nl_tok.decode([10], skip_special_tokens=False), "")
 
     # chrF++ statistic vectorization agrees with sacrebleu on a tiny example
     hyps = ["The cat sits on the mat.", "A small dog runs.", "Кіт спить на ліжку."]
@@ -793,6 +926,8 @@ def selftest():
                                              diff_hi=-0.05)[0] == "не повторено")
     rec("verdict_harm_gate_only_before_not_repeated",
         verdict_rule(q(0.1, 0.3), q(0.1, 0.3), q(-0.1, 0.0), q(-0.1, 0.0), diff_hi=-0.05)[0] == "повторено на завданні")
+    rec("verdict_tiny_positive_with_harm_is_not_repeated",
+        verdict_rule(q(0.05, 0.09), q(0.05, 0.09), q(0.5, 0.8), q(0.5, 0.8), diff_hi=-0.05)[0] == "не повторено")
 
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -829,11 +964,28 @@ def selftest():
         h2 = hash_sentence([0, 1], ["a", "b"], ["A", "X"], ["p", "q"])
         rec("sentence_hash_gate", h1 == hash_sentence([0, 1], ["a", "b"], ["A", "B"], ["p", "q"]) and h1 != h2, "")
         # other architectures used by D-A17 (Mistral pair and Gemma-2 9B pair) pass fp parity too
-        for arch in ("mistral", "gemma2"):
+        for arch in ("mistral", "gemma2", "gemma3"):
             md2 = _tiny_model(arch, td / arch)
             r2 = HFRunner(str(md2), device="cpu", dtype="fp32", threads=2, local_files_only=True, log=lambda s: None)
             gp = gate_fp_parity(r2, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
             rec(f"fp_generate_parity_{arch}", gp["ok"], f"diff={gp['max_token_diff']}")
+            if arch in ("mistral", "gemma2"):
+                # sequence longer than sliding_window=16: gates must survive eviction of the oldest token
+                longseq = [1] + [5 + (i % 20) for i in range(23)]
+                gdq = gate_no_double_quant(r2, longseq, "u8")
+                rec(f"no_double_quant_{arch}_longer_than_window", gdq["ok"], f"prefix_diff={gdq['max_prefix_diff']:.2e}")
+                gkl = gate_prefill_kl(r2, longseq, "u8")
+                rec(f"prefill_kl_{arch}_longer_than_window", gkl["ok"], f"max={gkl['max_abs_diff']:.2e}")
+                gpf = gate_fp_parity(r2, [longseq], tok, max_new_tokens=4, pad_id=0, eos_ids=[2])
+                rec(f"fp_parity_{arch}_longer_than_window", gpf["ok"], f"diff={gpf['max_token_diff']}")
+        # model forced to emit token 11 ("\n\n") must stop on newline even though encode("\n") is token 10
+        r_nl = HFRunner(str(md), device="cpu", dtype="fp32", threads=2, local_files_only=True, log=lambda s: None)
+        with torch.no_grad():
+            r_nl.lm_w[11].add_(100.0)
+        nl_res = GEN.generate_batch(r_nl, nl_tok, [[1, 5, 6]], scheme="fp", max_new_tokens=5, batch_size=1,
+                                    stop_on_newline=True, eos_token_ids=[2], pad_id=0)[0]
+        rec("stops_on_multichar_newline_token", nl_res["ids"] == [11] and nl_res["stop"] == "newline" and
+            not nl_res["truncated"], str(nl_res["ids"]) + "/" + nl_res["stop"])
         r_leg = HFRunner(str(md), device="cpu", dtype="legacy32", threads=2, local_files_only=True, log=lambda s: None)
         gp = gate_fp_parity(r_leg, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("fp_generate_parity_llama_legacy32", gp["ok"], f"diff={gp['max_token_diff']}")
@@ -870,8 +1022,11 @@ def selftest():
                                          hyp=hyp, raw_text=hyp, ids=[1], truncated=False, empty=False,
                                          refusal=False, wrong_script=False, stop="newline"))
                     (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+                    req_g = {k: dict(ok=True) for k in ("fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+                                                        "prefill_kl_u8", "no_double_quant_u8")}
                     meta = dict(n_sentences=len(rows), scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0,
-                                runner_info=dict(device="cpu", gpus=None, torch="test", transformers="test"))
+                                runner_info=dict(device="cpu", gpus=None, torch="test", transformers="test"),
+                                gpu_name="cpu", gates=req_g, sentence_set_sha256=sha256_text("sentences-" + lang))
                     (d / "meta.json").write_text(json.dumps(meta))
         pw = dict(power={sch: dict(probability=1.0, threshold=0.8, pass_=True) for sch in ("u16", "u8")})
         res = analyze_main(root, "7b", "devtest", fl, pw, None, b=100, seed=0, log=lambda *x: None)
@@ -888,6 +1043,23 @@ def selftest():
             any("different hardware" in r for r in res_hw["gates"]["reasons"]), res_hw["gates"]["reasons"][:1])
         mm["runner_info"]["gpus"] = None
         (root / "devtest/leolm-7b/fp/pol/meta.json").write_text(json.dumps(mm))
+        # corrupted run-gate flag and sentence hash must also fail
+        mm2 = json.loads((root / "devtest/bielik-7b/u8/pol/meta.json").read_text())
+        mm2["gates"]["prefill_kl_u8"]["ok"] = False
+        (root / "devtest/bielik-7b/u8/pol/meta.json").write_text(json.dumps(mm2))
+        res_g = analyze_main(root, "7b", "devtest", fl, pw, None, b=10, seed=0, log=lambda *x: None)
+        rec("run_gate_meta_corrupt_caught", not res_g["gates"]["passed"] and
+            any("gate prefill_kl_u8 not passed" in r for r in res_g["gates"]["reasons"]), res_g["gates"]["reasons"][:1])
+        mm2["gates"]["prefill_kl_u8"]["ok"] = True
+        (root / "devtest/bielik-7b/u8/pol/meta.json").write_text(json.dumps(mm2))
+        mm3 = json.loads((root / "devtest/leolm-7b/u8/pol/meta.json").read_text())
+        mm3["sentence_set_sha256"] = "corrupted"
+        (root / "devtest/leolm-7b/u8/pol/meta.json").write_text(json.dumps(mm3))
+        res_s = analyze_main(root, "7b", "devtest", fl, pw, None, b=10, seed=0, log=lambda *x: None)
+        rec("sentence_hash_meta_corrupt_caught", not res_s["gates"]["passed"] and
+            any("different sentence_set_sha256" in r for r in res_s["gates"]["reasons"]), res_s["gates"]["reasons"][:1])
+        mm3["sentence_set_sha256"] = mm["sentence_set_sha256"]
+        (root / "devtest/leolm-7b/u8/pol/meta.json").write_text(json.dumps(mm3))
         # power command on synthetic probe outputs (992 dev sentences after 5 prompt examples)
         probe = td / "probe"
         rows_probe = []
@@ -902,8 +1074,13 @@ def selftest():
                         out.append(dict(index=j, hyp=ref))
                     else:
                         hyp = ref if sch == "fp" else (" ".join(ref.split()[:-1]) if sch == "u16" else " ".join(ref.split()[:-2]))
-                        out.append(dict(index=j, hyp=hyp))
+                        out.append(dict(index=j, hyp=hyp, truncated=False, empty=False, refusal=False, wrong_script=False))
                 (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in out[5:]) + "\n", encoding="utf-8")
+                req_g = {k: dict(ok=True) for k in ("fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16",
+                                                    "prefill_kl_u8", "no_double_quant_u8")}
+                (d / "meta.json").write_text(json.dumps(dict(n_sentences=992, scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0,
+                    runner_info=dict(device="L4", gpus=["L4"], torch="test", transformers="test"),
+                    gpu_name="L4", gates=req_g, sentence_set_sha256=sha256_text("probe-" + lang))))
         pw2 = compute_power(probe, "7b", fl, None, b_outer=4, b_inner=4, seed=0, log=lambda *x: None)
         rec("power_synthetic_fp_u16_u8", all(s in pw2["power"] and 0.0 <= pw2["power"][s]["probability"] <= 1.0 for s in ("u16", "u8")),
             str({s: pw2["power"][s]["probability"] for s in ("u16", "u8")}))
@@ -912,11 +1089,14 @@ def selftest():
 
 
 def verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=None):
-    """Pure rule: repeated needs only both language lower bounds > 0; the harm gate is only before not-repeated."""
+    """Pure rule after core 16:36 and agy 16:40: the harm gate blocks only 'not repeated', not 'repeated';
+    when the harm gate passes and hi(effect - 0.25*sibling loss) < 0 with both effect lower bounds > 0
+    (a tiny positive effect), 'not repeated' takes precedence (agy)."""
+    harm_ok = harmA_q["lo"] > 0 and harmB_q["lo"] > 0
+    if harm_ok and diff_hi is not None and diff_hi < 0:
+        return "не повторено", "гейт шкоди пройдено і верхня межа (ефект - 0.25*втрата брата) < 0"
     if effA_q["lo"] > 0 and effB_q["lo"] > 0:
         return "повторено на завданні", "обидві нижні межі > 0"
-    if harmA_q["lo"] > 0 and harmB_q["lo"] > 0 and diff_hi is not None and diff_hi < 0:
-        return "не повторено", "гейт шкоди пройдено і верхня межа (ефект - 0.25*втрата брата) < 0"
     return "невизначено", "жодна умова"
 
 

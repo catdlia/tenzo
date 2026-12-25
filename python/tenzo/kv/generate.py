@@ -132,8 +132,24 @@ def decode_step(runner, token_ids: torch.Tensor, cache, attention_mask=None, pos
 
 
 def _newline_token_ids(tokenizer, tokenizer_enc) -> set[int]:
-    ids = tokenizer_enc("\n", add_special_tokens=False)
-    return set(ids) if len(ids) == 1 else set()
+    """All vocabulary ids whose single-token decoded form contains a newline (incl. '\n\n', '.\n')."""
+    ids = set()
+    try:
+        vocab = tokenizer.get_vocab()
+    except Exception:
+        vocab = {}
+    for tok, tid in vocab.items():
+        if "\n" in tok or "Ċ" in tok or "<0x0A>" in tok:
+            ids.add(int(tid))
+    # also test common newline fragments through the tokenizer itself
+    for frag in ("\n", "\n\n", ".\n", ":\n", "!\n", "?\n", "\n ", " \n"):
+        try:
+            for tid in tokenizer_enc(frag, add_special_tokens=False):
+                if tokenizer is not None and "\n" in tokenizer.decode([tid], skip_special_tokens=False):
+                    ids.add(int(tid))
+        except Exception:
+            pass
+    return ids
 
 
 @torch.no_grad()
@@ -159,7 +175,18 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
     if pad_id is None:
         pad_id = tokenizer.pad_token_id if tokenizer is not None and tokenizer.pad_token_id is not None else (
             tokenizer.eos_token_id if tokenizer is not None and tokenizer.eos_token_id is not None else 0)
-    nl_ids = _newline_token_ids(tokenizer, tokenizer.encode) if (stop_on_newline and tokenizer is not None) else set()
+    nl_cache: dict[int, bool] = {}
+    def has_newline(tok: int) -> bool:
+        if not stop_on_newline or tokenizer is None:
+            return False
+        if tok in nl_cache:
+            return nl_cache[tok]
+        try:
+            v = "\n" in tokenizer.decode([tok], skip_special_tokens=False)
+        except Exception:
+            v = False
+        nl_cache[tok] = v
+        return v
     results = []
     for b0 in range(0, len(prompts), batch_size):
         batch = [list(p) for p in prompts[b0:b0 + batch_size]]
@@ -172,8 +199,7 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
         logits = runner.logits(out.last_hidden_state)[:, -1, :]
         gen_ids = [[] for _ in range(B)]
         stopped = [False] * B
-        hit_stop = [False] * B
-        nl_fallback = stop_on_newline and not nl_ids
+        stop_reason = ["max"] * B
         for step in range(max_new_tokens):
             nxt = logits.argmax(-1)
             # pick the token for each row; finished rows use pad
@@ -182,14 +208,12 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
                     continue
                 tok = int(nxt[i].item())
                 gen_ids[i].append(tok)
-                if tok in eos or (nl_ids and tok in nl_ids):
+                if tok in eos:
                     stopped[i] = True
-                    hit_stop[i] = True
-                elif nl_fallback:
-                    txt = tokenizer.decode(gen_ids[i], skip_special_tokens=True)
-                    if "\n" in txt:
-                        stopped[i] = True
-                        hit_stop[i] = True
+                    stop_reason[i] = "eos"
+                elif has_newline(tok):
+                    stopped[i] = True
+                    stop_reason[i] = "newline"
             if all(stopped):
                 break
             if step == max_new_tokens - 1:
@@ -207,7 +231,7 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
             raw_text = tokenizer.decode(raw_ids, skip_special_tokens=True) if tokenizer is not None else ""
             text = raw_text.split("\n")[0] if stop_on_newline else raw_text
             results.append(dict(ids=raw_ids, text=text, raw_text=raw_text,
-                                truncated=not hit_stop[i], stop=newline_or_eos(raw_ids, eos, nl_ids, stop_on_newline)))
+                                truncated=stop_reason[i] == "max", stop=stop_reason[i]))
     return results
 
 
