@@ -8,7 +8,7 @@ PYTHONPATH=/tmp/opencode/pylibs python3 scripts/bits_da17.py selftest
 
 Output (exit code 0):
 ```
-Running as unit: run-p398586-i409952.scope; invocation ID: 516661ef61b946248e9bc5db970ad438
+Running as unit: run-p403283-i389046.scope; invocation ID: a88f2c65cbb04bbeb67fcb8a15658ca3
 selftest chrf_stats_matches_sacrebleu: ok 62.008215 vs 62.008215 (chrF++ (sacrebleu 2.6.0, word_order=2, beta=2))
 selftest chrF_gate_good: ok 
 selftest chrF_gate_corrupted: ok 
@@ -19,6 +19,7 @@ selftest gate_cell_counters_corrupt: ok truncated 100% caught
 selftest verdict_repeat: ok 
 selftest verdict_harm_gate: ok 
 selftest verdict_not_repeated: ok 
+selftest verdict_harm_gate_only_before_not_repeated: ok 
 selftest prefill_kl_u16: ok max=0.00e+00
 selftest prefill_kl_u16_corrupt_caught: ok max=3.31e-04
 selftest no_double_quant_u16: ok prefix_ok=True calls=4/4
@@ -34,8 +35,10 @@ selftest sentence_hash_gate: ok
 selftest fp_generate_parity_mistral: ok diff=0
 selftest fp_generate_parity_gemma2: ok diff=0
 selftest fp_generate_parity_llama_legacy32: ok diff=0
+selftest batch_equals_single_and_reproducible_fp_u8: ok {'fp': (True, True), 'u8': (True, True)}
 selftest analyze_synthetic_gates: ok 
 selftest analyze_synthetic_verdict: ok {'u16': 'повторено на завданні', 'u8': 'повторено на завданні'}
-selftest power_synthetic: ok p=1.00
-selftest RESULT: PASS (28/28 checks)
+selftest single_card_gate_corrupt_caught: ok ['different hardware: ["((\'A100\',), \'test\', \'test\')", "((\'cpu\',), \'test\', \'test\')"]']
+selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.75}
+selftest RESULT: PASS (31/31 checks)
 ```

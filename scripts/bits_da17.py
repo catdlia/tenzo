@@ -46,8 +46,10 @@ LANG_NAMES = dict(eng="English", ukr="Ukrainian", bul="Bulgarian", pol="Polish",
 PAIRS = {
     "7b": dict(models={"bielik-7b": "pol", "leolm-7b": "deu"}, probe_model="mistral-7b", probe_langs=("deu", "pol"), pair_langs=("pol", "deu")),
     "9b": dict(models={"mamaylm-9b": "ukr", "bggpt-9b": "bul"}, probe_model="gemma-2-9b-it", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
+    "4b": dict(models={"mamaylm-4b": "ukr", "bggpt-4b": "bul"}, probe_model="gemma-3-4b-it", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
+    "llama2": dict(models={"qra-7b": "pol", "leolm-llama2-7b": "deu"}, probe_model="llama-2-7b", probe_langs=("pol", "deu"), pair_langs=("pol", "deu")),
 }
-INSTRUCT_MODELS = {"mamaylm-9b", "bggpt-9b"}      # 9B pair is instruct; refusal/wrong-script gate applies there
+INSTRUCT_MODELS = {"mamaylm-9b", "bggpt-9b", "mamaylm-4b", "bggpt-4b", "gemma-2-9b-it", "gemma-3-4b-it"}
 REFUSAL_PATTERNS = (r"\bi\s+(cannot|can't|won't|am unable to)\b", r"\bsorry\b", r"\bas an ai\b", r"не можу", r"не могу", r"съжалявам")
 
 
@@ -323,6 +325,31 @@ def gate_fp_parity(runner: HFRunner, prompts_ids: list[list[int]], tokenizer, ma
     return dict(ok=bool(ok), ours=[a["ids"] for a in ours], reference=ref, max_token_diff=max(diffs or [0]))
 
 
+def gate_batch_and_repro(runner: HFRunner, tokenizer, prompts_ids: list[list[int]], schemes=("fp", "u8"),
+                         max_new_tokens: int = 16, pad_id: int = 0, eos_ids: list[int] | None = None):
+    """Batched generation (>=2 prompts of different lengths, left padding) == individual generation for each scheme,
+    and two identical runs give byte-identical output."""
+    pad = pad_id if pad_id is not None else 0
+    eos = eos_ids if eos_ids is not None else ([tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else [])
+    details = {}
+    ok = True
+    for sch in schemes:
+        b1 = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme=sch, max_new_tokens=max_new_tokens,
+                                batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
+        b2 = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme=sch, max_new_tokens=max_new_tokens,
+                                batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
+        singles = [GEN.generate_batch(runner, tokenizer, [p], scheme=sch, max_new_tokens=max_new_tokens, batch_size=1,
+                                      stop_on_newline=True, eos_token_ids=eos, pad_id=pad)[0] for p in prompts_ids]
+        batch_ids = [r["ids"] for r in b1]
+        single_ids = [r["ids"] for r in singles]
+        same_batch = batch_ids == single_ids
+        same_repro = json.dumps(b1, sort_keys=True, ensure_ascii=False) == json.dumps(b2, sort_keys=True, ensure_ascii=False)
+        ok = ok and same_batch and same_repro
+        details[sch] = dict(batch_equals_single=same_batch, reproducible=same_repro,
+                            batch_ids=batch_ids, single_ids=single_ids)
+    return dict(ok=bool(ok), schemes=list(schemes), details=details)
+
+
 # ---------------------------------------------------------------- run command
 def resolve_model(name: str, model_dir: str | None):
     if model_dir:
@@ -387,7 +414,17 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
         gates["fp_parity"] = gpar
         assert gpar["ok"], f"fp generation parity gate failed: {gpar}"
 
+    if len(data[langs[0]]["prompt_ids"]) >= 4:
+        bschemes = [x for x in ("fp", "u8") if x in schemes]
+        if bschemes:
+            eos_g = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
+            gbr = gate_batch_and_repro(runner, tokenizer, data[langs[0]]["prompt_ids"][:4], schemes=bschemes,
+                                       max_new_tokens=min(16, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g)
+            log(f"  gate batch/repro: {gbr['ok']}")
+            gates["batch_repro"] = gbr
+            assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
     sig = chrf_signature()
+    runner_info = runner.info()
     for sch in schemes:
         for lang in langs:
             d = data[lang]
@@ -414,6 +451,7 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                         prompt_template="English: <en>\\n<Target>: <tgt>, 5 dev examples, target prefix",
                         counts=dict(truncated=sum(r["truncated"] for r in rows), empty=sum(r["empty"] for r in rows),
                                     refusal=sum(r["refusal"] for r in rows), wrong_script=sum(r["wrong_script"] for r in rows)),
+                        runner_info=runner_info,
                         seconds=round(time.time() - t0, 1))
             if sch == "fp":
                 meta["chrf_fp"] = corpus_chrf([r["hyp"] for r in rows], d["refs"])
@@ -429,83 +467,79 @@ PAIR_LANGS_ALL = sorted({l for p in PAIRS.values() for l in p["pair_langs"]})
 # ---------------------------------------------------------------- power command
 def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path, out_path: pathlib.Path | None = None,
                   b_outer: int = 400, b_inner: int = 400, seed: int = SEED, log=print):
+    """Probe power (PLAN §21 + core review 25.12 16:36 + §23):
+    probe must have fp, u16 and u8.  For each scheme, in every outer draw of 1012 devtest sentences from the 992
+    dev sentences: sibling = compressed probe output; own = compressed probe output on a random half of sentences
+    (Bernoulli 0.5 per sentence) and fp output on the other half.  Effect = sibling loss - own loss (corpus chrF++
+    from per-sentence sacrebleu statistics); an inner paired sentence bootstrap checks both language lower bounds > 0.
+    Power = fraction of outer draws where both languages' 95% lower bounds are > 0."""
     spec = PAIRS[pair]
     base = pathlib.Path(probe_root) / "dev" / spec["probe_model"]
-    schemes = sorted([p.name for p in base.glob("*") if (p / spec["probe_langs"][0] / "outputs.jsonl").exists()])
-    assert "fp" in schemes, f"probe fp outputs missing under {base}"
-    comp = [s for s in schemes if s != "fp"]
-    assert comp, "probe has no compressed scheme (expected u8)"
+    present = sorted([p.name for p in base.glob("*") if (p / spec["probe_langs"][0] / "outputs.jsonl").exists()])
+    assert {"fp", "u16", "u8"} <= set(present), f"probe must run fp, u16 and u8; found {present}"
     langs = list(spec["probe_langs"])
     flores_dir = pathlib.Path(flores_dir).expanduser()
     refs_dev = {l: load_flores(flores_dir, "dev", l)[0][PROMPT_EXAMPLES:] for l in langs}
     stats = {}
     for lang in langs:
         row_sets = {}
-        for sch in schemes:
+        for sch in ("fp", "u16", "u8"):
             rows = [json.loads(x) for x in (base / sch / lang / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
             assert [r["index"] for r in rows] == list(range(PROMPT_EXAMPLES, PROMPT_EXAMPLES + 992)), (lang, sch)
             row_sets[sch] = [r["hyp"] for r in rows]
-        for sch in schemes:
+        for sch in ("fp", "u16", "u8"):
             st, order = sentence_stats(row_sets[sch], refs_dev[lang], word_order=2)
             stats[lang, sch] = st
-        # check corpus score agrees with sacrebleu on the full probe
-        # (kept cheap: compare only fp point)
-    order = 3 * 2  # unused
     out = dict(pair=pair, probe_model=spec["probe_model"], langs=langs, n_probe=992, n_target=1012,
-               signature=chrf_signature(), seed=seed, b_outer=b_outer, b_inner=b_inner, losses={}, power={}, sentence_spread={})
+               signature=chrf_signature(), seed=seed, b_outer=b_outer, b_inner=b_inner, losses={}, power={},
+               sentence_spread={})
     rng = np.random.default_rng(seed)
-    n_probe = 992
-    n_target = 1012
-    for scheme in comp:
-        point_loss = {}
-        sent_spread = {}
+    n_probe, n_target = 992, 1012
+    for scheme in ("u16", "u8"):
+        point_loss, sent_spread = {}, {}
         for lang in langs:
-            s_fp = stats[lang, "fp"]
-            s_cm = stats[lang, scheme]
-            # full probe corpus loss (over 992 sentences)
-            a = float(chrf_from_stats(s_fp.sum(0), 8))
-            b = float(chrf_from_stats(s_cm.sum(0), 8))
-            point_loss[lang] = float(a - b)
-            sent_fp = chrf_from_stats(s_fp, 8)
-            sent_cm = chrf_from_stats(s_cm, 8)
-            sd = sent_fp - sent_cm
+            s_fp, s_cm = stats[lang, "fp"], stats[lang, scheme]
+            a = float(chrf_from_stats(s_fp.sum(0), 8)); b = float(chrf_from_stats(s_cm.sum(0), 8))
+            point_loss[lang] = a - b
+            sd = chrf_from_stats(s_fp, 8) - chrf_from_stats(s_cm, 8)
             sent_spread[lang] = dict(mean=float(sd.mean()), sd=float(sd.std(ddof=1)),
                                      median=float(np.median(sd)), loss_corpus=float(a - b))
         out["losses"][scheme] = point_loss
         out["sentence_spread"][scheme] = sent_spread
-        # Paired sentence bootstrap on 1012 devtest sentences: outer datasets drawn from the 992 probe sentences,
-        # inner bootstrap inside each outer dataset; effect = half sibling loss -> same zero-crossing as sibling loss.
-        s_fp = {l: stats[l, "fp"] for l in langs}
-        s_cm = {l: stats[l, scheme] for l in langs}
         passes = 0
+        per_lang_passes = {l: 0 for l in langs}
         for o in range(b_outer):
-            outer_idx = rng.integers(0, n_probe, size=n_target)
-            outer_counts = np.bincount(outer_idx, minlength=n_probe).astype(np.float64)
-            # inner resamples: sample target sentences from the outer empirical distribution
+            outer_idx = rng.integers(0, n_probe, size=n_target)       # shared sentences across languages
+            # inner paired sentence bootstrap of the simulated 1012-sentence corpus
             inner_idx = rng.integers(0, n_target, size=(b_inner, n_target))
-            mapped = outer_idx[inner_idx]                     # [b_inner, n_target] indices into probe sentences
-            M = np.zeros((b_inner, n_probe), dtype=np.float64)
-            np.add.at(M, (np.repeat(np.arange(b_inner), n_target), mapped.ravel()), 1.0)
+            M = np.zeros((b_inner, n_target), dtype=np.float64)
+            np.add.at(M, (np.repeat(np.arange(b_inner), n_target), inner_idx.ravel()), 1.0)
             ok = True
             for lang in langs:
-                # corpus stats on inner resamples
-                st_fp = M @ s_fp[lang]
-                st_cm = M @ s_cm[lang]
-                # binary search not needed: stats shape [b_inner, 24]
-                sc_fp = chrf_from_stats(st_fp, 8)
-                sc_cm = chrf_from_stats(st_cm, 8)
-                # loss = fp - compressed; because effect = 0.5 * sibling loss, lower bound > 0 iff loss lower bound > 0
-                lo = float(np.percentile(sc_fp - sc_cm, 2.5))
-                ok = ok and (lo > 0)
+                s_fp = stats[lang, "fp"]
+                s_cm = stats[lang, scheme]
+                mask = rng.random(n_target) < 0.5
+                test_idx = outer_idx
+                sib_test = s_cm[test_idx]
+                own_test = np.where(mask[:, None], s_cm[test_idx], s_fp[test_idx])
+                score_sib = chrf_from_stats(M @ sib_test, 8)
+                score_own = chrf_from_stats(M @ own_test, 8)
+                eff = score_own - score_sib                    # own loss - sibling loss? own score - sib score = sib_loss - own_loss
+                lo = float(np.percentile(eff, 2.5))
+                good = lo > 0
+                per_lang_passes[lang] += int(good)
+                ok = ok and good
             if ok:
                 passes += 1
         out["power"][scheme] = dict(probability=passes / b_outer, threshold=0.8,
-                                    pass_=bool(passes / b_outer >= 0.8), n_pass=passes, b_outer=b_outer, b_inner=b_inner)
-        log(f"power {pair} {scheme}: loss={point_loss} spread={sent_spread} power={out['power'][scheme]['probability']:.3f}")
+                                    pass_=bool(passes / b_outer >= 0.8), n_pass=passes,
+                                    per_language={l: per_lang_passes[l] / b_outer for l in langs},
+                                    b_outer=b_outer, b_inner=b_inner)
+        log(f"power {pair} {scheme}: loss={point_loss} spread={sent_spread} power={out['power'][scheme]['probability']:.3f} "
+            f"per_lang={out['power'][scheme]['per_language']}")
     if out_path:
         pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     return out
-
 
 # ---------------------------------------------------------------- verdict / analysis
 def load_cell(root: pathlib.Path, split: str, model: str, scheme: str, lang: str):
@@ -562,6 +596,18 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
                         reasons.append(f"ref hash mismatch at {r['index']}")
                         break
                 gate_fail[m, sch, lang] = reasons
+    # single-card gate: every cell of the pair must carry the same GPU name and torch/transformers versions
+    hw = set()
+    for (m, sch, lang), (rows, meta) in cells.items():
+        info = meta.get("runner_info") or meta.get("hardware")
+        if not isinstance(info, dict) or not info.get("torch") or not info.get("transformers") or not (info.get("gpus") or info.get("device")):
+            gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing runner_info hardware fields"]
+            continue
+        gpu = tuple(info.get("gpus") or [info.get("device")])
+        hw.add((gpu, info.get("torch"), info.get("transformers")))
+    if len(hw) > 1:
+        for k in list(gate_fail):
+            gate_fail[k] = gate_fail.get(k, []) + [f"different hardware: {sorted(map(str, hw))}"]
     all_reasons = sorted({x for rs in gate_fail.values() for x in rs})
     log(f"[D-A17] gates {split} {pair}: {'PASS' if not all_reasons else 'FAIL ' + str(all_reasons)}")
     if all_reasons:
@@ -620,15 +666,7 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
         elif power is None:
             verdict = "не перевірено: немає проби потужності"
         else:
-            # harm gate: both sibling language losses must have lower bound > 0
-            if harmA_q["lo"] <= 0 or harmB_q["lo"] <= 0:
-                verdict = "невизначено"
-            elif effA_q["lo"] > 0 and effB_q["lo"] > 0:
-                verdict = "повторено на завданні"
-            elif diff_q["hi"] < 0:
-                verdict = "не повторено"
-            else:
-                verdict = "невизначено"
+            verdict, _why = verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=diff_q["hi"])
         r = dict(language_effects={lA: effA_q, lB: effB_q}, mean=mean_q,
                  sibling_losses={lA: harmA_q, lB: harmB_q}, sibling_loss_mean=harm_mean_q,
                  effect_minus_quarter_sibling=diff_q, power=pow_info, verdict=verdict)
@@ -638,6 +676,29 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
     if out_path:
         pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     return out
+
+
+def summarize_verdicts(paths: list[str]):
+    """§23: one table of the four pairs and the sentence 'repeated on the task in k of pairs with power'."""
+    rows = []
+    for p in paths:
+        d = json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+        pair = d.get("pair", pathlib.Path(p).stem)
+        r = d.get("results", {})
+        power_ok = []
+        for sch, info in r.items():
+            pw = info.get("power")
+            if pw is not None and pw.get("pass_"):
+                power_ok.append(sch)
+        # primary level u8 unless only u16 has power
+        primary = "u8" if "u8" in power_ok else ("u16" if "u16" in power_ok else None)
+        v = r.get(primary, {}).get("verdict") if primary else "немає потужності"
+        eff = r.get(primary, {}).get("mean") if primary else None
+        rows.append(dict(pair=pair, primary_level=primary, verdict=v, mean=eff, power_levels=power_ok))
+    with_power = [r for r in rows if r["primary_level"] is not None]
+    k = sum(1 for r in with_power if r["verdict"] == "повторено на завданні")
+    summary = f"на завданні повторено в {k} парах із {len(with_power)}, де є потужність"
+    return dict(rows=rows, summary=summary)
 
 
 # ---------------------------------------------------------------- selftest on CPU tiny models
@@ -730,6 +791,8 @@ def selftest():
     rec("verdict_harm_gate", verdict_rule(q(-0.1, 0.5), q(-0.1, 0.4), q(-0.1, 0.1), q(0.2, 0.4))[0] == "невизначено")
     rec("verdict_not_repeated", verdict_rule(q(-0.3, 0.01), q(-0.3, 0.01), q(0.5, 0.8), q(0.5, 0.8),
                                              diff_hi=-0.05)[0] == "не повторено")
+    rec("verdict_harm_gate_only_before_not_repeated",
+        verdict_rule(q(0.1, 0.3), q(0.1, 0.3), q(-0.1, 0.0), q(-0.1, 0.0), diff_hi=-0.05)[0] == "повторено на завданні")
 
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -774,6 +837,9 @@ def selftest():
         r_leg = HFRunner(str(md), device="cpu", dtype="legacy32", threads=2, local_files_only=True, log=lambda s: None)
         gp = gate_fp_parity(r_leg, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("fp_generate_parity_llama_legacy32", gp["ok"], f"diff={gp['max_token_diff']}")
+        four = [[1, 5, 6], [1, 5, 6, 7, 8], [1, 9, 10, 11, 12, 13, 14], [1, 15, 16, 17, 18, 19, 20, 21]]
+        gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
+        rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"], {k: (v["batch_equals_single"], v["reproducible"]) for k, v in gbr["details"].items()})
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
         import shutil
         fl = td / "flores"
@@ -804,7 +870,8 @@ def selftest():
                                          hyp=hyp, raw_text=hyp, ids=[1], truncated=False, empty=False,
                                          refusal=False, wrong_script=False, stop="newline"))
                     (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-                    meta = dict(n_sentences=len(rows), scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0)
+                    meta = dict(n_sentences=len(rows), scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0,
+                                runner_info=dict(device="cpu", gpus=None, torch="test", transformers="test"))
                     (d / "meta.json").write_text(json.dumps(meta))
         pw = dict(power={sch: dict(probability=1.0, threshold=0.8, pass_=True) for sch in ("u16", "u8")})
         res = analyze_main(root, "7b", "devtest", fl, pw, None, b=100, seed=0, log=lambda *x: None)
@@ -812,11 +879,20 @@ def selftest():
         rec("analyze_synthetic_verdict", all(sch in res["results"] and res["results"][sch]["verdict"] in
             ("повторено на завданні", "не повторено", "невизначено") for sch in ("u16", "u8")),
             str({k: v["verdict"] for k, v in res["results"].items()}))
+        # corrupted hardware meta must trip the single-card gate
+        mm = json.loads((root / "devtest/leolm-7b/fp/pol/meta.json").read_text())
+        mm["runner_info"]["gpus"] = ["A100"]
+        (root / "devtest/leolm-7b/fp/pol/meta.json").write_text(json.dumps(mm))
+        res_hw = analyze_main(root, "7b", "devtest", fl, pw, None, b=10, seed=0, log=lambda *x: None)
+        rec("single_card_gate_corrupt_caught", not res_hw["gates"]["passed"] and
+            any("different hardware" in r for r in res_hw["gates"]["reasons"]), res_hw["gates"]["reasons"][:1])
+        mm["runner_info"]["gpus"] = None
+        (root / "devtest/leolm-7b/fp/pol/meta.json").write_text(json.dumps(mm))
         # power command on synthetic probe outputs (992 dev sentences after 5 prompt examples)
         probe = td / "probe"
         rows_probe = []
         for lang in ("deu", "pol"):
-            for sch in ("fp", "u8"):
+            for sch in ("fp", "u16", "u8"):
                 d = probe / "dev" / "mistral-7b" / sch / lang
                 d.mkdir(parents=True, exist_ok=True)
                 out = []
@@ -825,24 +901,22 @@ def selftest():
                     if j < 5:
                         out.append(dict(index=j, hyp=ref))
                     else:
-                        hyp = ref if sch == "fp" else " ".join(ref.split()[:-2])
+                        hyp = ref if sch == "fp" else (" ".join(ref.split()[:-1]) if sch == "u16" else " ".join(ref.split()[:-2]))
                         out.append(dict(index=j, hyp=hyp))
                 (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in out[5:]) + "\n", encoding="utf-8")
         pw2 = compute_power(probe, "7b", fl, None, b_outer=4, b_inner=4, seed=0, log=lambda *x: None)
-        rec("power_synthetic", "u8" in pw2["power"] and 0.0 <= pw2["power"]["u8"]["probability"] <= 1.0,
-            f"p={pw2['power']['u8']['probability']:.2f}")
+        rec("power_synthetic_fp_u16_u8", all(s in pw2["power"] and 0.0 <= pw2["power"][s]["probability"] <= 1.0 for s in ("u16", "u8")),
+            str({s: pw2["power"][s]["probability"] for s in ("u16", "u8")}))
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 
 
 def verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=None):
-    """Pure rule used by analyze_main (kept separate for CPU unit tests)."""
-    if harmA_q["lo"] <= 0 or harmB_q["lo"] <= 0:
-        return "невизначено", "гейт шкоди не пройдено"
+    """Pure rule: repeated needs only both language lower bounds > 0; the harm gate is only before not-repeated."""
     if effA_q["lo"] > 0 and effB_q["lo"] > 0:
         return "повторено на завданні", "обидві нижні межі > 0"
-    if diff_hi is not None and diff_hi < 0:
-        return "не повторено", "верхня межа (ефект - 0.25*втрата брата) < 0"
+    if harmA_q["lo"] > 0 and harmB_q["lo"] > 0 and diff_hi is not None and diff_hi < 0:
+        return "не повторено", "гейт шкоди пройдено і верхня межа (ефект - 0.25*втрата брата) < 0"
     return "невизначено", "жодна умова"
 
 
@@ -885,6 +959,9 @@ def main():
     v.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
     v.add_argument("--power")
     v.add_argument("--out", required=True)
+    su = sub.add_parser("summary")
+    su.add_argument("--verdicts", required=True, help="comma-separated verdict JSON files")
+    su.add_argument("--out")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(selftest())
@@ -896,6 +973,11 @@ def main():
     elif a.cmd == "verdict":
         pw = json.loads(pathlib.Path(a.power).read_text()) if a.power else None
         analyze_main(pathlib.Path(a.root), a.pair, a.split, pathlib.Path(a.flores_dir), pw, pathlib.Path(a.out))
+    elif a.cmd == "summary":
+        out = summarize_verdicts(a.verdicts.split(","))
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        if a.out:
+            pathlib.Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
