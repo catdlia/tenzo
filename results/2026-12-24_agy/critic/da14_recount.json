@@ -1,0 +1,286 @@
+{
+  "ref": "8060052e",
+  "gates": {
+    "gate1_stage_files_16": true,
+    "gate2_stage_matches_windows_max_abs": 0.0,
+    "gate2_pass": true,
+    "gate3_token_mismatches": 0,
+    "gate3_pass": true,
+    "gate4_eager_max_abs_dlp": 0.00015640219733725758,
+    "gate4_pass": true,
+    "gate5_kl_monotonic_failures": 0,
+    "gate5_pass": true,
+    "gate6_de_nll_vs_base": {
+      "ntrex": {
+        "mistral": 1.768274,
+        "occiglot": 1.54435,
+        "rel_change": -0.126634
+      },
+      "wmt24pp": {
+        "mistral": 2.073473,
+        "occiglot": 1.783786,
+        "rel_change": -0.139711
+      }
+    },
+    "gate6_pass": true
+  },
+  "results": {
+    "seed_42": {
+      "ntrex": {
+        "M1": {
+          "pl": {
+            "point": 1.356845,
+            "lo": 1.23067,
+            "hi": 1.470199
+          },
+          "de": {
+            "point": 0.658671,
+            "lo": 0.536095,
+            "hi": 0.801032
+          },
+          "mean": {
+            "point": 1.007758,
+            "lo": 0.945631,
+            "hi": 1.072621
+          }
+        },
+        "M2": {
+          "pl": {
+            "point": 1.215133,
+            "lo": 1.05049,
+            "hi": 1.381245
+          },
+          "de": {
+            "point": 0.535,
+            "lo": 0.39048,
+            "hi": 0.697379
+          },
+          "mean": {
+            "point": 0.875066,
+            "lo": 0.806409,
+            "hi": 0.950956
+          }
+        },
+        "M0": {
+          "point": -0.132692,
+          "lo": -0.175525,
+          "hi": -0.087955
+        },
+        "M2_verdict": "повторено",
+        "M0_verdict": "мало",
+        "abs_M0_over_M1": 0.1317,
+        "M0_ci_inside_quarter_M1": true,
+        "raw_occ_minus_leo_half_log2_kl16": {
+          "eng": -0.1326,
+          "deu": 0.0193,
+          "ces": -0.2906,
+          "pol": -0.3161,
+          "bul": -0.2945,
+          "ukr": -0.3595,
+          "tur": -0.203,
+          "ell": -0.2613
+        },
+        "M2_untaught_placebo_max": 0.4969
+      },
+      "wmt24pp": {
+        "M1": {
+          "pl": {
+            "point": 1.354548,
+            "lo": 1.201493,
+            "hi": 1.504881
+          },
+          "de": {
+            "point": 0.485038,
+            "lo": 0.312329,
+            "hi": 0.660544
+          },
+          "mean": {
+            "point": 0.919793,
+            "lo": 0.87222,
+            "hi": 0.969577
+          }
+        },
+        "M2": {
+          "pl": {
+            "point": 1.143426,
+            "lo": 0.983858,
+            "hi": 1.307903
+          },
+          "de": {
+            "point": 0.377309,
+            "lo": 0.184836,
+            "hi": 0.560965
+          },
+          "mean": {
+            "point": 0.760367,
+            "lo": 0.704351,
+            "hi": 0.820008
+          }
+        },
+        "M0": {
+          "point": -0.159426,
+          "lo": -0.191414,
+          "hi": -0.129033
+        },
+        "M2_verdict": "повторено",
+        "M0_verdict": "мало",
+        "abs_M0_over_M1": 0.1733,
+        "M0_ci_inside_quarter_M1": true,
+        "raw_occ_minus_leo_half_log2_kl16": {
+          "eng": -0.0862,
+          "deu": 0.0417,
+          "ces": -0.3446,
+          "pol": -0.3985,
+          "bul": -0.3485,
+          "ukr": -0.3152,
+          "tur": -0.2917,
+          "ell": -0.3022
+        },
+        "M2_untaught_placebo_max": 0.4665
+      }
+    },
+    "seed_0": {
+      "ntrex": {
+        "M1": {
+          "pl": {
+            "point": 1.356845,
+            "lo": 1.233955,
+            "hi": 1.471876
+          },
+          "de": {
+            "point": 0.658671,
+            "lo": 0.538748,
+            "hi": 0.796385
+          },
+          "mean": {
+            "point": 1.007758,
+            "lo": 0.946181,
+            "hi": 1.072419
+          }
+        },
+        "M2": {
+          "pl": {
+            "point": 1.215133,
+            "lo": 1.053813,
+            "hi": 1.385984
+          },
+          "de": {
+            "point": 0.535,
+            "lo": 0.390564,
+            "hi": 0.695347
+          },
+          "mean": {
+            "point": 0.875066,
+            "lo": 0.805226,
+            "hi": 0.954519
+          }
+        },
+        "M0": {
+          "point": -0.132692,
+          "lo": -0.175929,
+          "hi": -0.086515
+        },
+        "M2_verdict": "повторено",
+        "M0_verdict": "мало",
+        "abs_M0_over_M1": 0.1317,
+        "M0_ci_inside_quarter_M1": true,
+        "raw_occ_minus_leo_half_log2_kl16": {
+          "eng": -0.1326,
+          "deu": 0.0193,
+          "ces": -0.2906,
+          "pol": -0.3161,
+          "bul": -0.2945,
+          "ukr": -0.3595,
+          "tur": -0.203,
+          "ell": -0.2613
+        },
+        "M2_untaught_placebo_max": 0.4969
+      },
+      "wmt24pp": {
+        "M1": {
+          "pl": {
+            "point": 1.354548,
+            "lo": 1.200454,
+            "hi": 1.506172
+          },
+          "de": {
+            "point": 0.485038,
+            "lo": 0.311434,
+            "hi": 0.65899
+          },
+          "mean": {
+            "point": 0.919793,
+            "lo": 0.873076,
+            "hi": 0.968959
+          }
+        },
+        "M2": {
+          "pl": {
+            "point": 1.143426,
+            "lo": 0.984153,
+            "hi": 1.311025
+          },
+          "de": {
+            "point": 0.377309,
+            "lo": 0.186816,
+            "hi": 0.56476
+          },
+          "mean": {
+            "point": 0.760367,
+            "lo": 0.70584,
+            "hi": 0.819236
+          }
+        },
+        "M0": {
+          "point": -0.159426,
+          "lo": -0.191451,
+          "hi": -0.129338
+        },
+        "M2_verdict": "повторено",
+        "M0_verdict": "мало",
+        "abs_M0_over_M1": 0.1733,
+        "M0_ci_inside_quarter_M1": true,
+        "raw_occ_minus_leo_half_log2_kl16": {
+          "eng": -0.0862,
+          "deu": 0.0417,
+          "ces": -0.3446,
+          "pol": -0.3985,
+          "bul": -0.3485,
+          "ukr": -0.3152,
+          "tur": -0.2917,
+          "ell": -0.3022
+        },
+        "M2_untaught_placebo_max": 0.4665
+      }
+    }
+  },
+  "occiglot_deu_surcharge_ntrex_minus_wmt24pp": 0.0563,
+  "core_reference_from_letter": {
+    "ntrex": {
+      "M2": [
+        0.875,
+        0.806,
+        0.952
+      ],
+      "M0": [
+        -0.133,
+        -0.177,
+        -0.087
+      ]
+    },
+    "wmt24pp": {
+      "M2": [
+        0.76,
+        0.702,
+        0.82
+      ],
+      "M0": [
+        -0.159,
+        -0.191,
+        -0.13
+      ]
+    },
+    "M2_verdict": "повторено",
+    "M0_verdict": "мало"
+  }
+}
