@@ -163,7 +163,7 @@ def verdict_a18(dirs: dict, l40s_path=None, l40s_instruct=None, b=10000, log=pri
             if mr != (0, 0):
                 reasons.append(f"rotation meta is not rot_pre=0/rot_seed=0 for D-A18: {name} ({mr})")
             ig = m.get("ids_group")
-            if ig is not None and ig != "gemma2":
+            if ig != "gemma2":
                 reasons.append(f"ids_group {ig} != gemma2 for {name}")
             if m.get("gpu_name") is None and not m.get("info", {}).get("gpus"):
                 reasons.append(f"GPU name missing in meta: {name}")
@@ -443,7 +443,8 @@ def memory_probe(a):
     seqs, off = BM.read_ids("wmt24pp", "gemma2", "ell", 0)
     seq = seqs[5]  # longest Gemma-2 WMT24++ window (ell, window 5, 719 tokens)
     schemes = [f"u{L}" for L in LEVELS]
-    rows = ["fp"] + schemes[:a.rows]      # exactly the same --rows batch size as the measurement
+    batch_schemes = D16.batch_schemes_for_rows(a.rows)
+    rows = ["fp"] + schemes[:batch_schemes]      # exactly the same --rows total batch size as the measurement
     try:
         runner = BM.HFRunner(a.model_dir, device=a.device, dtype="legacy32", threads=a.threads or None, local_files_only=True, log=print)
         meter = BM.Meter(runner, 64)
@@ -608,6 +609,11 @@ def selftest():
             wreal = D16.load_windows(compact_dir / "windows.csv", "ntrex")
             rec("real_compact_windows_load", "pol" in wreal and "u16" in wreal["pol"] and
                 len(wreal["pol"]["u16"]["kl"]) == 32, list(wreal.get("pol", {}))[:5])
+            rec("real_compact_variant_a_values", int(wreal["pol"]["fp"]["n"].sum()) == 14055 and
+                abs(float(wreal["pol"]["u16"]["kl"].sum()) - 41.429) < 1e-3 and
+                abs(float(wreal["eng"]["u16"]["kl"].sum()) - 54.3395) < 1e-3,
+                (int(wreal["pol"]["fp"]["n"].sum()), float(wreal["pol"]["u16"]["kl"].sum()),
+                 float(wreal["eng"]["u16"]["kl"].sum())))
             mreal = json.loads((compact_dir / "meta.json").read_text())
             eg = meta_eager(mreal, "ntrex", LANGS8)
             rec("real_meta_runs_eager_read", eg is not None and eg < 1e-3, eg)
@@ -616,8 +622,10 @@ def selftest():
             mreal_bad["runs"]["ntrex_eng"]["eager_max_abs_dlp"] = 0.01
             rec("real_meta_runs_eager_corrupt_caught", meta_eager(mreal_bad, "ntrex", LANGS8) >= 1e-3)
         # rows batching matches bits_measure.split_rows semantics (rows = schemes per batch, fp added separately)
-        rec("d16_scheme_batches_rows5", D16.scheme_batches_of(["u8","u11","u16","u23","u32","u64"], 5) ==
-            [["u8","u11","u16","u23","u32"], ["u64"]])
+        rec("d16_batch_schemes_for_rows5", D16.batch_schemes_for_rows(5) == 4 and D16.batch_schemes_for_rows(1) == 1
+            and D16.batch_schemes_for_rows(2) == 1)
+        rec("d16_scheme_batches_rows5_total", D16.scheme_batches_of(["u8","u11","u16","u23","u32","u64"], D16.batch_schemes_for_rows(5)) ==
+            [["u8","u11","u16","u23"], ["u32","u64"]])
         rec("d16_scheme_batches_rows1", D16.scheme_batches_of(["u8","u16"], 1) == [["u8"], ["u16"]])
         # compact windows.csv has variant a and b: only variant a is used
         with tempfile.TemporaryDirectory() as td2:
@@ -630,6 +638,16 @@ def selftest():
             w2 = D16.load_windows(cp, "ntrex")
             rec("compact_variant_a_only", float(w2["pol"]["u16"]["kl"].sum()) == 1.0 and float(w2["pol"]["fp"]["lp"].sum()) == -20.0,
                 (w2["pol"]["u16"]["kl"].tolist(), w2["pol"]["fp"]["lp"].tolist()))
+        # raw bits_measure.py layout: one <corpus>_<lang>.csv per language, must keep fp and all uL
+        with tempfile.TemporaryDirectory() as td3:
+            rd = pathlib.Path(td3)
+            lines = ["corpus,lang,scheme,window,n,kl_sum,lp_fp_sum,p2_sum"]
+            for sch in ["fp"] + [f"u{L}" for L in LEVELS]:
+                lines.append(f"ntrex,pol,{sch},0,100,{0 if sch=='fp' else 5},-200,30")
+            (rd / "ntrex_pol.csv").write_text("\n".join(lines) + "\n")
+            wr = load_measure_dir(rd, "ntrex")
+            rec("raw_csv_keeps_fp", "pol" in wr and "fp" in wr["pol"] and "u16" in wr["pol"] and
+                set(wr["pol"]).issuperset({"fp", "u16"}), sorted(wr.get("pol", {})))
         # A18 missing model must be a clean gate failure, not KeyError
         partial = {k: v for k, v in dirs.items() if k != "bggpt-9b"}
         rmiss = verdict_a18(partial, b=5, log=lambda *x: None)

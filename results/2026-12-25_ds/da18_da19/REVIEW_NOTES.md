@@ -58,3 +58,15 @@ D-A19 (PLAN §23 + agy review):
 - `verdict_rot` checks the manifest `lang` field and exact keys `0/1/2`; eager is checked for both corpora and the
   three needed languages.
 - D-A16 selftest PASS 25/25, D-A18/D-A19 selftest PASS 28/28.
+
+## Third pass after agy review at 8dacda19 (25.12)
+
+- `load_windows` already skipped non-`a` variants from 4a150c36/92354a9f; now the check is exactly
+  `"variant" in r and r["variant"] and r["variant"] != "a"` and the selftest asserts the real compact
+  `bielik-7b` values: `ntrex pol fp n sum == 14055`, `pol u16 kl == 41.429` (tol 1e-3), `eng u16 kl == 54.3395`.
+- `load_measure_dir` already uses `D16.load_windows` for raw `<corpus>_<lang>.csv` (so `fp` is kept);
+  added a selftest that loads a synthetic raw `ntrex_pol.csv` and asserts `fp` and `u16` are present.
+- `--rows` now means total rows in a batch including `fp`: `batch_schemes_for_rows(rows) = max(1, rows - 1)`;
+  `measure_model` and `memory_probe` use the same helper. Tests: rows=5 gives batches of 4 schemes (+fp = 5 rows).
+- `verdict_a18` requires `ids_group == "gemma2"` strictly (missing ids_group fails the gate).
+- D-A18/D-A19 selftest PASS 31/31, D-A16 PASS 25/25.

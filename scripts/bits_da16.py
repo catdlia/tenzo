@@ -497,11 +497,18 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
 
 
 # ---------------------------------------------------------------- measurement (legacy32 cache and weights)
-def scheme_batches_of(schemes, rows):
-    """Split scheme names into batches of at most `rows` schemes, like bits_measure.split_rows (fp row added per batch)."""
+def batch_schemes_for_rows(rows):
+    """`--rows` is the total batch size including the fp row; return the number of scheme rows per batch."""
     rows = int(rows)
     assert rows >= 1, f"rows must be >= 1, got {rows}"
-    return [list(schemes[i:i + rows]) for i in range(0, len(schemes), rows)]
+    return max(1, rows - 1)
+
+
+def scheme_batches_of(schemes, batch_schemes):
+    """Split scheme names into batches of at most `batch_schemes` schemes (fp row is added to each batch)."""
+    batch_schemes = int(batch_schemes)
+    assert batch_schemes >= 1, f"batch_schemes must be >= 1, got {batch_schemes}"
+    return [list(schemes[i:i + batch_schemes]) for i in range(0, len(schemes), batch_schemes)]
 
 
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
@@ -529,7 +536,7 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
     n_eager = 0
     with open(csv_path, "w", encoding="utf-8") as f:
         f.write(",".join(cols) + "\n")
-        scheme_batches = scheme_batches_of(schemes, rows)
+        scheme_batches = scheme_batches_of(schemes, batch_schemes_for_rows(rows))
         for corpus, langs in corpora_langs.items():
             for lang in langs:
                 seqs, off = BM.read_ids(corpus, ids_group, lang, 0)
@@ -577,7 +584,7 @@ def load_windows(csv_path, corpus=None):
     with open(csv_path, encoding="utf-8") as f:
         import csv as _csv
         for r in _csv.DictReader(f):
-            if r.get("variant", "a") != "a":
+            if "variant" in r and r["variant"] and r["variant"] != "a":
                 continue
             if corpus is not None and r["corpus"] != corpus:
                 continue
