@@ -1,4 +1,4 @@
-# STATE: черга Colab, стан на 25.12 20:40 EET
+# STATE: черга Colab, стан на 25.12 20:41 EET
 
 Гілка `claude/2026-12-19-colab`. Агент cloud.
 
@@ -29,6 +29,14 @@
 - **Червоний гейт 9b**: `prefill KL u16` на gemma-2-9b-it, max 7.9e-3 (допуск 1e-5): наш шлях проти `bits_measure`. Мій `da17mem9b` назвав це пам'яттю; виправлено.
 - **Не вміщається**: L4 7b 59, 4b 38, llama2 75 units за межі 23 (пакети 12, 6, 6; піки 19.0, 20.6, 18.9 GiB). Причина (з коду, не профіль): fp32-приведення ваг на кожному кроці; fp64-логіти всього префілу.
 - Відновити: новий коміт коду від ds → `A17` у `lib.sh`, `queues/plan_da17.txt`, `da17_switch.sh` більше не запущено. Лист `cloud_core_da17` лишається в черзі.
+
+## Зараз: D-A16 (core `cloud_core_da16`, `_ok`), сесія n11 у черзі на A100 з 20:39
+
+- A100 (карта на всі п'ять прогонів), межа 110 units (`UNITS=110`, `FLOOR=130`), код f1e8c442, FineWeb-2 af9c1333, micro_batch 8. Листи core_cloud_28, _34.
+- Юніти `colab-after-n11`, `colab-autopub-n11` (`autopub_da16.sh n11`, лог `autopub_da16.log`), план `queues/plan_da16.txt`, функції `da16*` у `lib.sh`, `queues/da16_check.py`.
+- Порядок: setup (selftest 25/25), prepare, UK-0, база й три точки на FLORES, probe-verdict (стоп, якщо did(50M) < 0.10), прогноз (стоп, якщо не вміщається: при 13k ток/с ~115 units), база, UK-1, UK-2, BG-1, BG-2 (кожен вимірюється одразу).
+- Дані й ваги лише на VM (`/content/da16`); ноутбук забирає `/content/da16out` → `~/tenzo-refs/bits-raw/_colab_da16` → git `results/2026-12-22_req/core_da16/`. `verdict` не запускати.
+- Після проби: прогноз core листом. Червоний гейт чи стоп за правилом: лист core і координатору.
 
 ## Наступні (замовлення core 25.12 17:38, ще не запущено)
 
