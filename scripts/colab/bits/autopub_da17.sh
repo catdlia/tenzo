@@ -15,6 +15,9 @@ try() { # key, publish arguments
     [ ${fail[$k]} = 3 ] && echo "$(date +%T) PUBFAIL $k: $(echo "$o" | tail -3 | tr '\n' ' ' | cut -c1-300)" >> $L; fi; }
 while :; do
   last=""; systemctl --user is-active -q colab-collect-$S.service || systemctl --user is-active -q colab-after-$S.service || last=1
+  if ! tracked $R/step1; then
+    [ "$(ls ${A%/out}/step1/dev/gemma-2-9b-it/{fp,u16,u8}/*/meta.json 2>/dev/null | wc -l)" = 6 ] && try step1 step1
+  fi
   for m in $M; do
     tracked $R/$m && continue
     [ "$(ls $A/$m/{fp,u16,u8}/*/meta.json 2>/dev/null | wc -l)" = 6 ] && try $m meta ${m%/*} ${m#*/}

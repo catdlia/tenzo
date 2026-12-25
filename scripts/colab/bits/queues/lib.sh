@@ -293,17 +293,17 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   echo "DA12 $m rc=$r gates=$g model $(($(da12el) - t)) s, elapsed $(da12el) s"
   [ $g -eq 0 ] || da12stop "red gate of $m: write core"; return $g; }
 
-# ---- order D-A17 (core, 25 Dec 16:58): translation with a compressed KV cache, four sibling pairs, agent2/2026-12-25-ds a4fe01c1.
-# 23 units for all pairs, no new model after the 20th. boot.sh turns 23 units into seconds from the card price (/content/queues/lim).
-# One batch size per pair, chosen by a memory test on its longest prompts (meta.json does not hold it: it goes into the letter).
-# A pair goes only if probe and main both fit before the 20th unit (one pair = one session). A red gate stops that pair only.
-# core 25 Dec 19:39: if L4 is not given within an hour after D-A12, all four pairs go to A100 with 35 units (20/23 of it for new models).
-A17=a4fe01c1e53ca9f81b5523eef18dc9165dfa559a
+# ---- order D-A17 in bf16 (core, 26 Dec 01:26; replaces the letters of 25 Dec): translation with a compressed KV cache, four
+# sibling pairs, agent2/2026-12-25-ds 9dc48dd6 (bits_da17.py approved by agy 8363d084). A100 only, 35 units in all, no new model
+# after the 32nd. Step 1 (gemma-2-9b-it, 4 sentences) checks the bf16 gates: red stops the whole order. Then every probe model is
+# timed, and a forecast over 35 units stops the order before the probes. A red gate later stops its pair only. It starts only when
+# D-A16 of the first base has all its main measurements (here it follows D-A16 in the same session). One batch size per pair, chosen
+# by a memory test on its longest prompts (meta.json does not hold it: it goes into the letter).
+A17=9dc48dd6142dd5d5a87498d79404ef4ad4fc2766
 W17=/content/da17
-da17lim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
+da17lim() { cat /content/queues/da17.lim 2>/dev/null || cat /content/queues/lim 2>/dev/null || echo 3600; }
 da17el() { echo $(($(date +%s) - $(cat $W17/t0))); }
-da17units() { nvidia-smi --query-gpu=name --format=csv,noheader | grep -q A100 && echo 35 || echo 23; }
-da17max() { echo $(($(da17lim) * 20 / 23)); }
+da17max() { echo $(($(da17lim) * 32 / 35)); }
 da17py() { local left=$(($(da17lim) - $(da17el))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
 da17at() { at $A17 tenzo_da17; }
 da17halt() { echo "DA17 FAIL $*"; touch /content/plan.stop; return 1; }
@@ -311,52 +311,57 @@ da17nochrf() { sed -u 's/, chrF++ [0-9.]*//'; }
 da17langs() { case $1 in 7b|llama2) echo pol,deu;; *) echo ukr,bul;; esac; }
 da17probemodel() { case $1 in 7b) echo mistral-7b;; 9b) echo gemma-2-9b-it;; 4b) echo gemma-3-4b-pt;; llama2) echo llama-2-7b;; esac; }
 da17models() { case $1 in 7b) echo bielik-7b leolm-7b;; 9b) echo mamaylm-9b bggpt-9b;; 4b) echo mamaylm-4b bggpt-4b;; llama2) echo qra-7b leolm-llama2-7b;; esac; }
+da17clean() { [ $(df -BG --output=avail /content | tail -1 | tr -dc 0-9) -gt 70 ] || clean; }   # keep downloaded models while there is room
+da17d16() { local r; for r in UK-1 UK-2 BG-1 BG-2; do [ -e /content/da16out/measure/main/$r/done ] && [ -e /content/da16out/measure/main/${r}_wq/done ] || return 1; done; }
 da17setup() {
-  mkdir -p $W17/out; echo $(($(date +%s) - 300)) > $W17/t0
+  local off=0
+  if [ -d /content/da16 ]; then da17d16 || { da17halt "D-A16 is not complete: D-A17 waits for core"; return; }; else off=300; fi
+  mkdir -p $W17/out; [ -f $W17/t0 ] || echo $(($(date +%s) - off)) > $W17/t0
+  nvidia-smi --query-gpu=name --format=csv,noheader | grep -q A100 || { da17halt "not an A100: core's order is A100"; return; }
   da17at || { da17halt checkout; return; }
   pip install -q sacrebleu==2.6.0 || { da17halt "pip sacrebleu"; return; }
   git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|sacrebleu|numpy) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
   [ "$(sha256sum /content/flores/flores200_dataset.tar.gz | cut -c1-64)" = b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6 ] || { da17halt "FLORES archive differs from the laptop's"; return; }
   da17py scripts/bits_da17.py selftest > $W17/selftest.log 2>&1; local r=$?
   grep -a "selftest RESULT" $W17/selftest.log
-  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (43/43 checks)" $W17/selftest.log || { grep -a ': FAIL' $W17/selftest.log | head -5; tail -3 $W17/selftest.log; da17halt "selftest rc=$r"; return; }
-  echo "DA17 SELFTEST ok 43/43, elapsed $(da17el) s of $(da17lim)"; }
-da17time() { # PAIR: batch size and forecast, on the longest prompts of its probe model
-  [ $1 != 9b ] || [ -e $W17/mem9b.ok ] || return 0
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (80/80 checks)" $W17/selftest.log || { grep -a FAIL $W17/selftest.log | head -5; tail -3 $W17/selftest.log; da17halt "selftest rc=$r"; return; }
+  echo "DA17 SELFTEST ok 80/80, elapsed $(da17el) s of $(da17lim)"; }
+da17step1() { # core: the first GPU cells are gemma-2-9b-it, dev, 4 sentences; a red bf16 gate stops the whole order
   da17at || return 9
-  da17py /content/queues/da17_check.py time $1 $(da17lim) $(da17units) > $W17/time_$1.log 2>&1; local r=$?
+  local s r t=$(da17el)
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > $W17/step1.mem & s=$!
+  da17py scripts/bits_da17.py run --model gemma-2-9b-it --langs ukr,bul --split dev --limit 4 --schemes fp,u16,u8 --regime bf16 --flores-dir /content/flores --out $W17/step1 2>&1 | da17nochrf > $W17/step1.log; r=${PIPESTATUS[0]}
+  kill $s
+  echo "DA17STEP1 run rc=$r in $(($(da17el) - t)) s, gpu peak $(sort -n $W17/step1.mem | tail -1) MiB, elapsed $(da17el) s"
+  [ $r -eq 0 ] || { grep -aE 'gate|Error' $W17/step1.log | tail -3 | cut -c1-500; da17halt "step 1: red gate or run failure, the whole order stops"; return; }
+  da17py /content/queues/da17_check.py step1 $W17/step1 || { da17halt "step 1: gate numbers out of bounds, the whole order stops"; return; }; }
+da17time() { # PAIR: batch size and forecast, on the longest prompts of its probe model
+  da17at || return 9
+  local t=$(da17el) r
+  da17py /content/queues/da17_check.py time $1 $(da17lim) 35 > $W17/time_$1.log 2>&1; r=$?
   grep -a "^DA17TIME" $W17/time_$1.log
   [ $r -eq 0 ] || { tail -3 $W17/time_$1.log | cut -c1-300; echo "DA17 FAIL memory/timing of pair $1 rc=$r"; }
-  echo "elapsed $(da17el) s"; return $r; }
-da17mem9b() { # core: run --limit 4 on gemma-2-9b-it; on L4 the peak under 22 GB, otherwise the 9b pair goes to A100 (there it only has to run)
-  da17at || return 9
-  local s r p
-  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > $W17/mem9b.mem & s=$!
-  da17py scripts/bits_da17.py run --model gemma-2-9b-it --langs ukr,bul --split dev --limit 4 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/mem9b 2>&1 | da17nochrf > $W17/mem9b.log; r=${PIPESTATUS[0]}
-  kill $s; p=$(sort -n $W17/mem9b.mem | tail -1); clean
-  echo "DA17MEM 9b on this card: rc=$r, gpu peak $p MiB $(grep -aoiE 'out of memory|OutOfMemoryError' $W17/mem9b.log | head -1), elapsed $(da17el) s"
-  if grep -qa "gate failed" $W17/mem9b.log; then grep -a "gate failed" $W17/mem9b.log | tail -1 | cut -c1-300; echo "DA17 FAIL 9b: red gate in the trial run, not memory: the pair stops"; return 1; fi
-  [ $r -eq 0 ] && { [ $p -lt 22000 ] || [ $(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits) -gt 30000 ]; } && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
+  echo "DA17 timing $1 took $(($(da17el) - t)) s, elapsed $(da17el) s"; return $r; }
+da17forecast() { # core: a forecast over 35 units stops the order before the probes
+  da17py /content/queues/da17_check.py total $(da17lim) $(da17el) 35 || { da17halt "forecast over 35 units: letter to core before the probes"; return; }; }
 da17run() { # MODEL LANGS SPLIT BATCH
   local t=$(da17el) r s
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > $W17/run_$1_$3.mem & s=$!
-  da17py scripts/bits_da17.py run --model $1 --langs $2 --split $3 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/out --batch-size $4 2>&1 | da17nochrf | tee $W17/run_$1_$3.log | grep --line-buffered -aE '^  (saved|skip)|^  gate (fp|batch)|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
+  da17py scripts/bits_da17.py run --model $1 --langs $2 --split $3 --schemes fp,u16,u8 --regime bf16 --flores-dir /content/flores --out $W17/out --batch-size $4 2>&1 | da17nochrf | tee $W17/run_$1_$3.log | grep --line-buffered -aE '^  (saved|skip)|^  gate|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
   r=${PIPESTATUS[0]}; kill $s
   echo "DA17 run $1 $3 batch $4 rc=$r in $(($(da17el) - t)) s, gpu peak $(sort -n $W17/run_$1_$3.mem | tail -1) MiB, elapsed $(da17el) s"; return $r; }
-da17probe() { # PAIR: probe on dev, its power, the decision
+da17probe() { # PAIR: probe on dev, its power, the decision. One pair = one session with its probe, so it starts only if it fits whole
   local p=$1 b probe main left
-  [ $p != 9b ] || [ -e $W17/mem9b.ok ] || return 0
   [ -s $W17/batch.$p ] || { echo "DA17 SKIP $p: no batch size"; return 3; }
-  read probe main < $W17/fc.$p; left=$(($(da17max) - $(da17el)))
-  if [ $((probe + main)) -gt $left ]; then
-    echo "DA17 SKIP $p: forecast probe $probe + main $main s, left $left s to the 20th unit"
-    [ $p != 7b ] || da17halt "the first pair does not fit the limit: core to decide"; return 4; fi
+  read probe main < $W17/fc.$p; left=$(($(da17lim) - $(da17el)))
+  [ $((probe + main)) -le $left ] || { echo "DA17 SKIP $p: forecast probe $probe + main $main s, left $left s of the 35 units"; return 4; }
+  [ $(da17el) -lt $(da17max) ] || { echo "DA17 SKIP $p: 32 units reached, no new model"; return 4; }
   da17at || return 9
   b=$(cat $W17/batch.$p)
-  da17run $(da17probemodel $p) $(da17langs $p) dev $b || { echo "DA17 FAIL $p: probe run"; clean; return 1; }
+  da17run $(da17probemodel $p) $(da17langs $p) dev $b || { echo "DA17 FAIL $p: probe run"; grep -a "gate failed" $W17/run_$(da17probemodel $p)_dev.log | tail -1 | cut -c1-400; da17clean; return 1; }
   da17py scripts/bits_da17.py power --pair $p --probe-root $W17/out --flores-dir /content/flores --out $W17/out/power_$p.json --b-outer 500 --b-inner 1000 > $W17/power_$p.log 2>&1 \
-    || { grep -aE '^[A-Za-z]*Error' $W17/power_$p.log | tail -2 | cut -c1-600; echo "DA17 FAIL $p: power (probe gates)"; clean; return 1; }
-  clean
+    || { grep -aE '^[A-Za-z]*Error' $W17/power_$p.log | tail -2 | cut -c1-600; echo "DA17 FAIL $p: power (probe gates)"; return 1; }
+  da17clean
   if da17py /content/queues/da17_check.py power $W17/out/power_$p.json; then touch $W17/go.$p; echo "DA17 $p GO, elapsed $(da17el) s"
   else echo "DA17 $p STOP by the power rule, elapsed $(da17el) s"; fi; }
 da17main() { # PAIR: devtest of both models, if the probe said go
@@ -364,14 +369,13 @@ da17main() { # PAIR: devtest of both models, if the probe said go
   [ -e $W17/go.$p ] || return 0
   b=$(cat $W17/batch.$p)
   for m in $(da17models $p); do
-    [ $(da17el) -lt $(da17max) ] || { echo "DA17 SKIP $m: 20 units reached"; return 7; }
+    [ $(da17el) -lt $(da17max) ] || { echo "DA17 SKIP $m: 32 units reached"; return 7; }
     da17at || return 9
-    da17run $m $(da17langs $p) devtest $b || { echo "DA17 FAIL $p: main run of $m"; clean; return 1; }
-    clean
+    da17run $m $(da17langs $p) devtest $b || { echo "DA17 FAIL $p: main run of $m"; grep -a "gate failed" $W17/run_${m}_devtest.log | tail -1 | cut -c1-400; da17clean; return 1; }
+    da17clean
     da17py /content/queues/da17_check.py cells $m $(da17langs $p) || { echo "DA17 FAIL $p: red gate in the cells of $m"; return 1; }
     echo "DA17 $m done, elapsed $(da17el) s"
   done; }
-
 # ---- order D-A16 (core, 25 Dec 17:38): controlled adaptation of Llama-3.2-1B, agent2/2026-12-25-ds f1e8c442. One A100 (chosen before the start)
 # for all five training runs and all measurements; 150 units (core 22:01); probe first, main only if did(50M) >= 0.10 and the forecast fits. A red gate stops.
 # Data and weights stay on the VM (W16); the laptop collects only O16 (windows, meta, loss curves, hashes).

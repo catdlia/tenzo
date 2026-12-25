@@ -4,7 +4,7 @@
 # gone, or MAX seconds. Local files only.   wait_two.sh <MIN> <MAX> <session>...
 MIN=$1; MAX=$2; shift 2; SS="$*"
 QD=/home/illia/CLionProjects/untitled/.agents/run/queue; T=/tmp/tenzo-colab-scratch; B=$T/wait2.base
-PAT=${PAT:-'DA12 FAIL|DA12 .*(crashed|skipped)|DA12FORECAST|DA12 BUILD ok|DA12 SMOKE|DA17 (FAIL|SKIP|SELFTEST)|DA17 [^ ]+ (GO|STOP|done)|DA17TIME|DA17POWER|DA17MEM|DA17GATE.*FAIL|DA16 (FAIL|SETUP|PREPARE|TRAINED|data)|DA16PROBE|DA16FORECAST|FAILED|price unknown|PLAN END .* rc=[1-9]'}
+PAT=${PAT:-'DA12 FAIL|DA12 .*(crashed|skipped)|DA12FORECAST|DA12 BUILD ok|DA12 SMOKE|DA17 (FAIL|SKIP|SELFTEST)|DA17STEP1|DA17FORECAST|DA17 [^ ]+ (GO|STOP|done)|DA17TIME|DA17POWER|DA17MEM|DA17GATE.*FAIL|DA16 (FAIL|SETUP|PREPARE|TRAINED|data)|DA16PROBE|DA16FORECAST|FAILED|price unknown|PLAN END .* rc=[1-9]'}
 q() { ls $QD | grep -E '^(cloud|colab)_' | sort; }
 e() { local S f
   for S in $SS; do
