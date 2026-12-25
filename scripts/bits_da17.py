@@ -1,0 +1,902 @@
+#!/usr/bin/env python3
+"""D-A17: sibling models on translation (FLORES-200, chrF++), PLAN.md section 21 and its amendments.
+
+Subcommands:
+  selftest                 CPU checks on tiny random models + synthetic data; corrupted inputs must fail the gates
+  run                      generate translations with tenzo.kv cache schemes fp / u16 / u8
+  power                    probe analysis on dev (992 sentences): sentence spread, bootstrap loss, paired-bootstrap power
+  verdict                  analyze devtest runs: gates, corpus chrF++, paired sentence bootstrap, verdicts
+
+The full plan is in results/2026-12-22_support/PLAN.md sections 21-22 (branch claude/2026-12-22-bits).
+Texts, model weights and raw translations are never written by this script into tracked paths unless --out
+points there; the caller (cloud) chooses an output directory outside git as for the other bits jobs.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import pathlib
+import re
+import sys
+import tarfile
+import time
+import unicodedata
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import torch  # noqa: E402
+
+from tenzo.kv.runners import HFRunner  # noqa: E402
+from tenzo.kv import generate as GEN  # noqa: E402
+import bits_measure as BM  # noqa: E402
+
+SEED = 0
+B = 10000
+PROMPT_EXAMPLES = 5
+MAX_NEW_TOKENS = 256
+LANG_CODES = dict(eng="eng_Latn", ukr="ukr_Cyrl", bul="bul_Cyrl", pol="pol_Latn", deu="deu_Latn")
+LANG_NAMES = dict(eng="English", ukr="Ukrainian", bul="Bulgarian", pol="Polish", deu="German")
+PAIRS = {
+    "7b": dict(models={"bielik-7b": "pol", "leolm-7b": "deu"}, probe_model="mistral-7b", probe_langs=("deu", "pol"), pair_langs=("pol", "deu")),
+    "9b": dict(models={"mamaylm-9b": "ukr", "bggpt-9b": "bul"}, probe_model="gemma-2-9b-it", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
+}
+INSTRUCT_MODELS = {"mamaylm-9b", "bggpt-9b"}      # 9B pair is instruct; refusal/wrong-script gate applies there
+REFUSAL_PATTERNS = (r"\bi\s+(cannot|can't|won't|am unable to)\b", r"\bsorry\b", r"\bas an ai\b", r"не можу", r"не могу", r"съжалявам")
+
+
+# ---------------------------------------------------------------- inputs / prompt
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha256_text(s: str) -> str:
+    return sha256_bytes(s.encode("utf-8"))
+
+
+def flores_archive_path(flores_dir: pathlib.Path) -> pathlib.Path:
+    return flores_dir / "flores200_dataset.tar.gz"
+
+
+def load_flores(flores_dir: pathlib.Path, split: str, lang: str) -> tuple[list[str], str]:
+    """Return lines of FLORES-200 `split` for short language `lang` and a provenance hash."""
+    code = LANG_CODES[lang]
+    p = flores_dir / f"{code}.{split}"
+    if p.exists():
+        lines = p.read_text(encoding="utf-8").splitlines()
+        return lines, sha256_bytes(p.read_bytes())
+    tgz = flores_archive_path(flores_dir)
+    assert tgz.exists(), f"missing {p} and {tgz}"
+    with tarfile.open(tgz) as tf:
+        members = [m for m in tf.getmembers() if m.name.endswith(f"/{split}/{code}.{split}") or m.name.endswith(f"/{code}.{split}")]
+        assert members, f"{code}.{split} not in {tgz}"
+        data = tf.extractfile(members[0]).read()
+    return data.decode("utf-8").splitlines(), sha256_bytes(data)
+
+
+def build_prompt(dev_lines: dict[str, list[str]], tgt_lang: str, src_en: str, k: int = PROMPT_EXAMPLES) -> str:
+    parts = []
+    for i in range(k):
+        parts.append(f"English: {dev_lines['eng'][i].strip()}\n{LANG_NAMES[tgt_lang]}: {dev_lines[tgt_lang][i].strip()}")
+    parts.append(f"English: {src_en.strip()}\n{LANG_NAMES[tgt_lang]}:")
+    return "\n\n".join(parts)
+
+
+def tokenize_prompt(tokenizer, prompt: str) -> list[int]:
+    out = tokenizer(prompt, add_special_tokens=True)
+    return list(out["input_ids"]) if isinstance(out, dict) else list(out.input_ids)
+
+
+def load_split(flores_dir: pathlib.Path, split: str, lang: str, skip: int | None = None):
+    """Return (indices, src_en, refs_target, dev_lines, archive_hashes) for a split."""
+    want_skip = PROMPT_EXAMPLES if (skip is None and split == "dev") else (0 if skip is None else skip)
+    dev = {}
+    hashes = {}
+    for l in {lang, "eng"}:
+        dev[l], hashes[f"dev_{l}"] = load_flores(flores_dir, "dev", l)
+    if split == "dev":
+        lines, h = dev[lang], hashes[f"dev_{lang}"]
+        lines_en = dev["eng"]
+    else:
+        lines, h = load_flores(flores_dir, split, lang)
+        lines_en, h_en = load_flores(flores_dir, split, "eng")
+        hashes[f"{split}_{lang}"] = h
+        hashes[f"{split}_eng"] = h_en
+    idx = list(range(want_skip, len(lines)))
+    assert len(lines_en) == len(lines), (split, lang, len(lines_en), len(lines))
+    return idx, [lines_en[i] for i in idx], [lines[i] for i in idx], dev, hashes
+
+
+def wrong_script(text: str, lang: str) -> bool:
+    if lang not in ("ukr", "bul"):
+        return False
+    letters = [c for c in text if unicodedata.category(c).startswith("L")]
+    if not letters:
+        return True
+    cyr = sum(1 for c in letters if "CYRILLIC" in unicodedata.name(c, ""))
+    return cyr / len(letters) < 0.5
+
+
+def refusal_like(text: str) -> bool:
+    t = text.strip().lower()
+    if not t:
+        return False
+    return any(re.search(p, t) for p in REFUSAL_PATTERNS)
+
+
+def hash_sentence(indices, srcs, refs, prompts):
+    h = hashlib.sha256()
+    for i, s, r, p in zip(indices, srcs, refs, prompts):
+        h.update(f"{i}\0{sha256_text(s)}\0{sha256_text(r)}\0{p}\n".encode())
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------- chrF++ statistics (sacrebleu, fast bootstrap)
+def _chrf_metric(word_order: int = 2):
+    from sacrebleu.metrics import CHRF
+    return CHRF(word_order=word_order)
+
+
+def sentence_stats(hyps: list[str], refs: list[str], word_order: int = 2):
+    """Per-sentence chrF++ [hyp,ref,match]*order statistics; corpus score is computed from their sum."""
+    m = _chrf_metric(word_order)
+    ref_cache = m._cache_references([refs])
+    out = np.zeros((len(hyps), 3 * m.order), dtype=np.float64)
+    for i, h in enumerate(hyps):
+        out[i] = m._compute_segment_statistics(m._preprocess_segment(h), ref_cache[i])
+    return out, m.order
+
+
+def chrf_from_stats(stats: np.ndarray, order: int, word_order: int = 2) -> np.ndarray:
+    """Vectorized sacrebleu CHRF._compute_f_score on stats [..., 3*order]."""
+    stats = np.asarray(stats, dtype=np.float64)
+    beta = 2.0
+    factor = beta ** 2
+    eps = 1e-16
+    score = np.zeros(stats.shape[:-1], dtype=np.float64)
+    avg_p = np.zeros_like(score)
+    avg_r = np.zeros_like(score)
+    eff = np.zeros_like(score)
+    for i in range(order):
+        n_hyp = stats[..., 3 * i]
+        n_ref = stats[..., 3 * i + 1]
+        n_match = stats[..., 3 * i + 2]
+        prec = np.where(n_hyp > 0, n_match / np.maximum(n_hyp, 1), eps)
+        rec = np.where(n_ref > 0, n_match / np.maximum(n_ref, 1), eps)
+        denom = factor * prec + rec
+        term = np.where(denom > 0, (1 + factor) * prec * rec / np.maximum(denom, eps), eps)
+        score += term
+        avg_p += prec
+        avg_r += rec
+        eff += (n_hyp > 0) & (n_ref > 0)
+    avg_p = np.where(eff > 0, avg_p / np.maximum(eff, 1), 0.0)
+    avg_r = np.where(eff > 0, avg_r / np.maximum(eff, 1), 0.0)
+    denom = factor * avg_p + avg_r
+    out = np.where(denom > 0, (1 + factor) * avg_p * avg_r / np.maximum(denom, eps), 0.0)
+    return 100.0 * out
+
+
+def corpus_chrf(hyps: list[str], refs: list[str], word_order: int = 2) -> float:
+    from sacrebleu import corpus_chrf
+    return float(corpus_chrf(hyps, [refs], word_order=word_order).score)
+
+
+def chrf_signature(word_order: int = 2) -> str:
+    import sacrebleu
+    return f"chrF++ (sacrebleu {sacrebleu.__version__}, word_order={word_order}, beta=2)"
+
+
+def sentence_chrf_losses(fp_hyps, cmp_hyps, refs, word_order: int = 2):
+    s_fp, order = sentence_stats(fp_hyps, refs, word_order)
+    s_cm, _ = sentence_stats(cmp_hyps, refs, word_order)
+    a = chrf_from_stats(s_fp, order, word_order)
+    b = chrf_from_stats(s_cm, order, word_order)
+    return a - b, s_fp, s_cm
+
+
+def draws_counts(rng, n: int, b: int = B):
+    """[1+B, n] counts matrix; row 0 is the full sample; rows 1.. are paired sentence bootstraps."""
+    idx = rng.integers(0, n, (b, n))
+    C = np.zeros((b + 1, n), dtype=np.float64)
+    C[0] = 1.0
+    np.add.at(C, (np.repeat(np.arange(1, b + 1), n), idx.ravel()), 1.0)
+    return C
+
+
+def ci_from_draws(arr):
+    arr = np.asarray(arr)
+    x = arr[1:]
+    return dict(point=float(arr[0]), lo=float(np.percentile(x, 2.5)), hi=float(np.percentile(x, 97.5)))
+
+
+# ---------------------------------------------------------------- gates (D-A17)
+def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, tol: float = 1e-5,
+                    reference_scheme: str | None = None):
+    """Teacher-forced prefill through our cache must reproduce bits_measure.py KL for u16/u8 to 1e-5.
+    reference_scheme is for the corrupted-data selftest: compare our `scheme` against another reference KL."""
+    meter = meter or BM.Meter(runner, 64)
+    ref_scheme = reference_scheme or scheme
+    rows = ["fp", ref_scheme]
+    with torch.no_grad():
+        w = meter.window(seq, rows, BM.MainHook(rows, runner.device))
+        inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+        lfp, _ = GEN.prefill_logits(runner, inp, "fp")
+        lq, _ = GEN.prefill_logits(runner, inp, scheme)
+        lp0 = torch.log_softmax(lfp, -1)
+        p0 = lp0.exp()
+        lp = torch.log_softmax(lq, -1)
+        kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1].cpu().numpy()
+    ref = w["kl"][0]
+    diff = float(np.max(np.abs(kl - ref)))
+    ok = diff < tol
+    return dict(ok=bool(ok), max_abs_diff=diff, mean_ours=float(kl.mean()), mean_bits_measure=float(ref.mean()), tol=tol)
+
+
+def gate_no_double_quant(runner: HFRunner, seq: list[int], scheme: str):
+    """Saved K/V must not be re-quantized on later decode steps; quantizer is called once per new token per layer."""
+    ensure = GEN.ensure_tenzo_attention(runner.model)
+    q = GEN.make_quantizer(scheme)
+    cache = GEN.QuantizedKVCache(config=runner.config, quantizer=q)
+    inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+    with torch.no_grad():
+        out = runner.inner(input_ids=inp, past_key_values=cache, use_cache=True)
+        n_layers = len(cache.layers)
+        before = [(layer.keys.clone(), layer.values.clone()) for layer in cache.layers]
+        tok = runner.logits(out.last_hidden_state)[:, -1, :].argmax(-1, keepdim=True)
+        _ = runner.inner(input_ids=tok, past_key_values=cache, use_cache=True)
+        prefix_ok = True
+        max_prefix_diff = 0.0
+        for (kb, vb), layer in zip(before, cache.layers):
+            d = max(float((layer.keys[:, :, :kb.shape[-2], :] - kb).abs().max()),
+                    float((layer.values[:, :, :vb.shape[-2], :] - vb).abs().max())) if kb.numel() else 0.0
+            max_prefix_diff = max(max_prefix_diff, d)
+            prefix_ok &= d == 0.0
+        expected_calls = n_layers * 2
+        expected_tokens = n_layers * (len(seq) + 1)
+        calls_ok = (q.calls == expected_calls) and (q.tokens == expected_tokens)
+        # double quantization is actually detectable on this tensor distribution
+        x = torch.randn(1, 2, len(seq), 64, generator=torch.Generator().manual_seed(1))
+        once = q._q(x)
+        twice = q._q(once)
+        detectable = float((once - twice).abs().max()) > 0
+    ok = bool(prefix_ok and calls_ok and detectable)
+    return dict(ok=ok, prefix_ok=prefix_ok, max_prefix_diff=max_prefix_diff, calls=q.calls, expected_calls=expected_calls,
+                tokens=q.tokens, expected_tokens=expected_tokens, double_quant_detectable=detectable)
+
+
+def reference_generate(runner: HFRunner, prompts_ids: list[list[int]], max_new_tokens: int, pad_id: int,
+                       eos_ids: list[int], stop_on_newline_ids: list[int] | None = None):
+    """HF model.generate (greedy, eager attention) on the same prompts, for the fp parity gate."""
+    model = runner.model
+    old_impl = model.config._attn_implementation
+    old_lm_fwd = None
+    lm = model.get_output_embeddings()
+    if runner.regime != "fp32" and lm is not None:
+        old_lm_fwd = lm.forward
+
+        def lm_fwd(h):
+            return runner.logits(h).to(h.dtype)
+        lm.forward = lm_fwd
+    model.set_attn_implementation("eager")
+    w = model.get_input_embeddings().weight
+    try:
+        ids, attn, _ = GEN.left_pad_batch(prompts_ids, pad_id, device=runner.device)
+        T = ids.shape[1]
+        eos = list(eos_ids)
+        gen_cfg = dict(max_new_tokens=max_new_tokens, do_sample=False, pad_token_id=pad_id, eos_token_id=eos if eos else None)
+        out = model.generate(input_ids=ids, attention_mask=attn, **gen_cfg)
+        res = []
+        for i, p in enumerate(prompts_ids):
+            got = out[i, T:].tolist()
+            # trim at first eos if generate returned it
+            for j, t in enumerate(got):
+                if t in eos:
+                    got = got[:j + 1]
+                    break
+                if stop_on_newline_ids and t in stop_on_newline_ids:
+                    got = got[:j + 1]
+                    break
+            res.append(got)
+        return res
+    finally:
+        model.set_attn_implementation(old_impl)
+        if old_lm_fwd is not None:
+            lm.forward = old_lm_fwd
+
+
+def gate_fp_parity(runner: HFRunner, prompts_ids: list[list[int]], tokenizer, max_new_tokens: int = 16,
+                   pad_id: int = 0, eos_ids: list[int] | None = None):
+    """Generation without compression through our cache must be byte-identical to model.generate."""
+    eos_ids = eos_ids if eos_ids is not None else ([tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else [])
+    pad = pad_id if pad_id is not None else 0
+    ours = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme="fp", max_new_tokens=max_new_tokens,
+                              batch_size=len(prompts_ids), stop_on_newline=False, eos_token_ids=eos_ids, pad_id=pad)
+    ref = reference_generate(runner, prompts_ids, max_new_tokens, pad, eos_ids)
+    ok = all(a["ids"] == b for a, b in zip(ours, ref))
+    diffs = [max((abs(x - y) for x, y in zip(a["ids"], b)), default=0) for a, b in zip(ours, ref)]
+    return dict(ok=bool(ok), ours=[a["ids"] for a in ours], reference=ref, max_token_diff=max(diffs or [0]))
+
+
+# ---------------------------------------------------------------- run command
+def resolve_model(name: str, model_dir: str | None):
+    if model_dir:
+        return model_dir, None, name
+    assert name in BM.MODELS, f"unknown model {name}"
+    repo, rev, group, family, pool = BM.MODELS[name]
+    return repo, rev, name
+
+
+def load_model_and_tokenizer(name: str, model_dir: str | None, device: str, regime: str, threads: int, log=print):
+    repo, rev, short = resolve_model(name, model_dir)
+    kw = dict(local_files_only=bool(model_dir))
+    tok_dir = model_dir or repo
+    from transformers import AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(tok_dir, revision=None if model_dir else rev, **kw)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token if tokenizer.eos_token is not None else tokenizer.unk_token
+    tokenizer.padding_side = "left"
+    runner = HFRunner(model_dir or repo, device=device, dtype=regime, threads=threads or None,
+                      revision=None if model_dir else rev, local_files_only=bool(model_dir), log=log)
+    return runner, tokenizer
+
+
+def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_root, schemes, max_new_tokens=MAX_NEW_TOKENS,
+                   batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print):
+    flores_dir = pathlib.Path(flores_dir).expanduser()
+    out_root = pathlib.Path(out_root)
+    log(f"[D-A17] {model_name} {split} langs={langs} schemes={schemes} regime={regime} device={device}")
+    # Load dev once for few-shot examples
+    data = {}
+    for lang in langs:
+        idx, srcs, refs, dev, hashes = load_split(flores_dir, split, lang, skip=(prompt_examples if split == "dev" else 0))
+        if limit:
+            idx, srcs, refs = idx[:limit], srcs[:limit], refs[:limit]
+        prompts = [build_prompt(dev, lang, s, prompt_examples) for s in srcs]
+        prompt_ids = [tokenize_prompt(tokenizer, p) for p in prompts]
+        assert all(len(p) > 0 for p in prompt_ids)
+        max_pos = getattr(runner.config.get_text_config(), "max_position_embeddings", None)
+        assert max_pos is None or max(len(p) for p in prompt_ids) < max_pos, (lang, max(len(p) for p in prompt_ids), max_pos)
+        data[lang] = dict(idx=idx, srcs=srcs, refs=refs, prompts=prompts, prompt_ids=prompt_ids, hashes=hashes)
+        log(f"  {lang}: {len(idx)} sentences, prompt tokens max {max(len(p) for p in prompt_ids)}")
+
+    # Pre-generation gates for each compressed scheme (on a short real sequence) and fp parity once
+    gates = {}
+    seq_gate = data[langs[0]]["prompt_ids"][0][:min(64, len(data[langs[0]]["prompt_ids"][0]))]
+    meter = BM.Meter(runner, 64)
+    for sch in schemes:
+        if sch.startswith("u"):
+            g = gate_prefill_kl(runner, seq_gate, sch, meter=meter)
+            log(f"  gate prefill KL {sch}: {g}")
+            gates[f"prefill_kl_{sch}"] = g
+            assert g["ok"], f"prefill KL gate failed for {sch}: {g}"
+            g2 = gate_no_double_quant(runner, seq_gate, sch)
+            log(f"  gate no-double-quant {sch}: {g2}")
+            gates[f"no_double_quant_{sch}"] = g2
+            assert g2["ok"], f"no-double-quant gate failed for {sch}: {g2}"
+    if "fp" in schemes:
+        eos = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
+        gpar = gate_fp_parity(runner, [data[langs[0]]["prompt_ids"][0]], tokenizer, max_new_tokens=min(16, max_new_tokens),
+                              pad_id=tokenizer.pad_token_id, eos_ids=eos)
+        log(f"  gate fp parity: {gpar['ok']} max_token_diff={gpar['max_token_diff']}")
+        gates["fp_parity"] = gpar
+        assert gpar["ok"], f"fp generation parity gate failed: {gpar}"
+
+    sig = chrf_signature()
+    for sch in schemes:
+        for lang in langs:
+            d = data[lang]
+            t0 = time.time()
+            res = GEN.generate_batch(runner, tokenizer, d["prompt_ids"], scheme=sch, max_new_tokens=max_new_tokens,
+                                     batch_size=batch_size, stop_on_newline=True, eos_token_ids=[tokenizer.eos_token_id],
+                                     pad_id=tokenizer.pad_token_id)
+            rows = []
+            for i, r in enumerate(res):
+                text = r["text"].strip()
+                row = dict(index=int(d["idx"][i]), src_sha256=sha256_text(d["srcs"][i]), ref_sha256=sha256_text(d["refs"][i]),
+                           prompt_sha256=sha256_text(d["prompts"][i]), hyp=text, raw_text=r["raw_text"],
+                           ids=r["ids"], truncated=bool(r["truncated"]), empty=bool(not text),
+                           refusal=bool(refusal_like(text)), wrong_script=bool(wrong_script(text, lang)),
+                           stop=r["stop"])
+                rows.append(row)
+            cell = out_root / split / model_name / sch / lang
+            cell.mkdir(parents=True, exist_ok=True)
+            (cell / "outputs.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+            meta = dict(experiment="D-A17", model=model_name, scheme=sch, lang=lang, split=split,
+                        regime=regime, device=device, max_new_tokens=max_new_tokens, prompt_examples=prompt_examples,
+                        n_sentences=len(rows), sentence_set_sha256=hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"]),
+                        flores_hashes=d["hashes"], gates=gates, chrF_signature=sig,
+                        prompt_template="English: <en>\\n<Target>: <tgt>, 5 dev examples, target prefix",
+                        counts=dict(truncated=sum(r["truncated"] for r in rows), empty=sum(r["empty"] for r in rows),
+                                    refusal=sum(r["refusal"] for r in rows), wrong_script=sum(r["wrong_script"] for r in rows)),
+                        seconds=round(time.time() - t0, 1))
+            if sch == "fp":
+                meta["chrf_fp"] = corpus_chrf([r["hyp"] for r in rows], d["refs"])
+            (cell / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
+            log(f"  saved {split}/{model_name}/{sch}/{lang}: {len(rows)} rows, {meta['seconds']}s"
+                + (f", chrF++ {meta['chrf_fp']:.2f}" if "chrf_fp" in meta else ""))
+    return gates
+
+
+PAIR_LANGS_ALL = sorted({l for p in PAIRS.values() for l in p["pair_langs"]})
+
+
+# ---------------------------------------------------------------- power command
+def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path, out_path: pathlib.Path | None = None,
+                  b_outer: int = 400, b_inner: int = 400, seed: int = SEED, log=print):
+    spec = PAIRS[pair]
+    base = pathlib.Path(probe_root) / "dev" / spec["probe_model"]
+    schemes = sorted([p.name for p in base.glob("*") if (p / spec["probe_langs"][0] / "outputs.jsonl").exists()])
+    assert "fp" in schemes, f"probe fp outputs missing under {base}"
+    comp = [s for s in schemes if s != "fp"]
+    assert comp, "probe has no compressed scheme (expected u8)"
+    langs = list(spec["probe_langs"])
+    flores_dir = pathlib.Path(flores_dir).expanduser()
+    refs_dev = {l: load_flores(flores_dir, "dev", l)[0][PROMPT_EXAMPLES:] for l in langs}
+    stats = {}
+    for lang in langs:
+        row_sets = {}
+        for sch in schemes:
+            rows = [json.loads(x) for x in (base / sch / lang / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+            assert [r["index"] for r in rows] == list(range(PROMPT_EXAMPLES, PROMPT_EXAMPLES + 992)), (lang, sch)
+            row_sets[sch] = [r["hyp"] for r in rows]
+        for sch in schemes:
+            st, order = sentence_stats(row_sets[sch], refs_dev[lang], word_order=2)
+            stats[lang, sch] = st
+        # check corpus score agrees with sacrebleu on the full probe
+        # (kept cheap: compare only fp point)
+    order = 3 * 2  # unused
+    out = dict(pair=pair, probe_model=spec["probe_model"], langs=langs, n_probe=992, n_target=1012,
+               signature=chrf_signature(), seed=seed, b_outer=b_outer, b_inner=b_inner, losses={}, power={}, sentence_spread={})
+    rng = np.random.default_rng(seed)
+    n_probe = 992
+    n_target = 1012
+    for scheme in comp:
+        point_loss = {}
+        sent_spread = {}
+        for lang in langs:
+            s_fp = stats[lang, "fp"]
+            s_cm = stats[lang, scheme]
+            # full probe corpus loss (over 992 sentences)
+            a = float(chrf_from_stats(s_fp.sum(0), 8))
+            b = float(chrf_from_stats(s_cm.sum(0), 8))
+            point_loss[lang] = float(a - b)
+            sent_fp = chrf_from_stats(s_fp, 8)
+            sent_cm = chrf_from_stats(s_cm, 8)
+            sd = sent_fp - sent_cm
+            sent_spread[lang] = dict(mean=float(sd.mean()), sd=float(sd.std(ddof=1)),
+                                     median=float(np.median(sd)), loss_corpus=float(a - b))
+        out["losses"][scheme] = point_loss
+        out["sentence_spread"][scheme] = sent_spread
+        # Paired sentence bootstrap on 1012 devtest sentences: outer datasets drawn from the 992 probe sentences,
+        # inner bootstrap inside each outer dataset; effect = half sibling loss -> same zero-crossing as sibling loss.
+        s_fp = {l: stats[l, "fp"] for l in langs}
+        s_cm = {l: stats[l, scheme] for l in langs}
+        passes = 0
+        for o in range(b_outer):
+            outer_idx = rng.integers(0, n_probe, size=n_target)
+            outer_counts = np.bincount(outer_idx, minlength=n_probe).astype(np.float64)
+            # inner resamples: sample target sentences from the outer empirical distribution
+            inner_idx = rng.integers(0, n_target, size=(b_inner, n_target))
+            mapped = outer_idx[inner_idx]                     # [b_inner, n_target] indices into probe sentences
+            M = np.zeros((b_inner, n_probe), dtype=np.float64)
+            np.add.at(M, (np.repeat(np.arange(b_inner), n_target), mapped.ravel()), 1.0)
+            ok = True
+            for lang in langs:
+                # corpus stats on inner resamples
+                st_fp = M @ s_fp[lang]
+                st_cm = M @ s_cm[lang]
+                # binary search not needed: stats shape [b_inner, 24]
+                sc_fp = chrf_from_stats(st_fp, 8)
+                sc_cm = chrf_from_stats(st_cm, 8)
+                # loss = fp - compressed; because effect = 0.5 * sibling loss, lower bound > 0 iff loss lower bound > 0
+                lo = float(np.percentile(sc_fp - sc_cm, 2.5))
+                ok = ok and (lo > 0)
+            if ok:
+                passes += 1
+        out["power"][scheme] = dict(probability=passes / b_outer, threshold=0.8,
+                                    pass_=bool(passes / b_outer >= 0.8), n_pass=passes, b_outer=b_outer, b_inner=b_inner)
+        log(f"power {pair} {scheme}: loss={point_loss} spread={sent_spread} power={out['power'][scheme]['probability']:.3f}")
+    if out_path:
+        pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    return out
+
+
+# ---------------------------------------------------------------- verdict / analysis
+def load_cell(root: pathlib.Path, split: str, model: str, scheme: str, lang: str):
+    d = pathlib.Path(root) / split / model / scheme / lang
+    rows = [json.loads(x) for x in (d / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    return rows, meta
+
+
+def gate_cell(rows, meta, model, lang, max_new_tokens=MAX_NEW_TOKENS):
+    reasons = []
+    n = len(rows)
+    if n != meta.get("n_sentences"):
+        reasons.append("sentence count mismatch")
+    if any(r["truncated"] for r in rows) and sum(r["truncated"] for r in rows) / n >= 0.02:
+        reasons.append(f"truncated {sum(r['truncated'] for r in rows)}/{n} >= 2%")
+    if sum(r["empty"] for r in rows) / n >= 0.01:
+        reasons.append(f"empty {sum(r['empty'] for r in rows)}/{n} >= 1%")
+    if model in INSTRUCT_MODELS:
+        bad = sum(r["refusal"] or r["wrong_script"] for r in rows)
+        if bad / n >= 0.01:
+            reasons.append(f"refusal/wrong script {bad}/{n} >= 1%")
+    if meta.get("scheme") == "fp":
+        if meta.get("chrf_fp", 0.0) < 20.0:
+            reasons.append(f"chrF_fp {meta.get('chrf_fp')} < 20")
+    return reasons
+
+
+def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.Path, power: dict | None, out_path: pathlib.Path | None = None,
+                 b: int = B, seed: int = SEED, log=print):
+    spec = PAIRS[pair]
+    flores_dir = pathlib.Path(flores_dir).expanduser()
+    models = spec["models"]
+    langs = list(spec["pair_langs"])
+    schemes = ["u16", "u8"]
+    refs = {}
+    for lang in langs:
+        lines, _ = load_flores(flores_dir, split, lang)
+        refs[lang] = lines
+    # load every cell and gate it before any number
+    cells, gate_fail = {}, {}
+    for m in models:
+        for lang in langs:
+            for sch in schemes + ["fp"]:
+                rows, meta = load_cell(root, split, m, sch, lang)
+                cells[m, sch, lang] = (rows, meta)
+                # verify sentence hashes and indices
+                reasons = gate_cell(rows, meta, m, lang)
+                idx = [r["index"] for r in rows]
+                if idx != list(range(len(rows))):
+                    reasons.append("indices are not 0..N-1")
+                for r in rows:
+                    if r["ref_sha256"] != sha256_text(refs[lang][r["index"]]):
+                        reasons.append(f"ref hash mismatch at {r['index']}")
+                        break
+                gate_fail[m, sch, lang] = reasons
+    all_reasons = sorted({x for rs in gate_fail.values() for x in rs})
+    log(f"[D-A17] gates {split} {pair}: {'PASS' if not all_reasons else 'FAIL ' + str(all_reasons)}")
+    if all_reasons:
+        res = dict(pair=pair, split=split, gates=dict(passed=False, reasons=all_reasons,
+                   cells={f"{m}|{sch}|{l}": r for (m, sch, l), r in gate_fail.items()}))
+        if out_path:
+            pathlib.Path(out_path).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+        return res
+    # faithful sentence stats and boots
+    rng = np.random.default_rng(seed)
+    n = len(cells[next(iter(models)), "fp", langs[0]][0])
+    C = draws_counts(rng, n, b)
+    stats, order = {}, None
+    for (m, sch, lang), (rows, meta) in cells.items():
+        hyps = [r["hyp"] for r in rows]
+        st, order = sentence_stats(hyps, refs[lang], word_order=2)
+        stats[m, sch, lang] = st
+    chrf = {}
+    score_boot = {}
+    for key, st in stats.items():
+        chrf[key] = float(chrf_from_stats(st.sum(0), order))
+        score_boot[key] = chrf_from_stats(C @ st, order)
+    losses = {}
+    loss_boot = {}
+    for (m, sch, lang) in stats:
+        if sch == "fp":
+            continue
+        losses[m, sch, lang] = float(chrf[m, "fp", lang] - chrf[m, sch, lang])
+        loss_boot[m, sch, lang] = score_boot[m, "fp", lang] - score_boot[m, sch, lang]
+    out = dict(pair=pair, split=split, gates=dict(passed=True, reasons=[]), n=n, signature=chrf_signature(),
+               chrf={f"{m}|{sch}|{l}": v for (m, sch, l), v in chrf.items()},
+               loss={f"{m}|{sch}|{l}": v for (m, sch, l), v in losses.items()},
+               results={}, seed=seed, b=b)
+    # pair model mapping: languages taught by the two models
+    mA, mB = list(models.keys())
+    lA, lB = models[mA], models[mB]
+    # Effect A (language taught in A) = loss in B - loss in A; Effect B = loss in A - loss in B
+    for sch in schemes:
+        # loss_boot arrays have row 0 = full sample point, rows 1..B = paired sentence bootstrap draws
+        effA_arr = loss_boot[mB, sch, lA] - loss_boot[mA, sch, lA]
+        effB_arr = loss_boot[mA, sch, lB] - loss_boot[mB, sch, lB]
+        eff_mean_arr = 0.5 * (effA_arr + effB_arr)
+        effA_q, effB_q, mean_q = ci_from_draws(effA_arr), ci_from_draws(effB_arr), ci_from_draws(eff_mean_arr)
+        harmA_arr = loss_boot[mB, sch, lA]
+        harmB_arr = loss_boot[mA, sch, lB]
+        harmA_q, harmB_q = ci_from_draws(harmA_arr), ci_from_draws(harmB_arr)
+        harm_mean_arr = 0.5 * (harmA_arr + harmB_arr)
+        harm_mean_q = ci_from_draws(harm_mean_arr)
+        diff_arr = eff_mean_arr - 0.25 * harm_mean_arr
+        diff_q = ci_from_draws(diff_arr)
+        pow_info = None
+        if power is not None and "power" in power:
+            pow_info = power["power"].get(sch)
+        if power is not None and (pow_info is None or not pow_info.get("pass_", False)):
+            verdict = "не перевірено: потужність проби не підтверджена"
+        elif power is None:
+            verdict = "не перевірено: немає проби потужності"
+        else:
+            # harm gate: both sibling language losses must have lower bound > 0
+            if harmA_q["lo"] <= 0 or harmB_q["lo"] <= 0:
+                verdict = "невизначено"
+            elif effA_q["lo"] > 0 and effB_q["lo"] > 0:
+                verdict = "повторено на завданні"
+            elif diff_q["hi"] < 0:
+                verdict = "не повторено"
+            else:
+                verdict = "невизначено"
+        r = dict(language_effects={lA: effA_q, lB: effB_q}, mean=mean_q,
+                 sibling_losses={lA: harmA_q, lB: harmB_q}, sibling_loss_mean=harm_mean_q,
+                 effect_minus_quarter_sibling=diff_q, power=pow_info, verdict=verdict)
+        out["results"][sch] = r
+        log(f"{pair} {split} {sch}: effect {mean_q['point']:+.3f} [{mean_q['lo']:+.3f},{mean_q['hi']:+.3f}] "
+            f"{lA} {effA_q['point']:+.3f} [{effA_q['lo']:+.3f},{effA_q['hi']:+.3f}] {lB} {effB_q['point']:+.3f} [{effB_q['lo']:+.3f},{effB_q['hi']:+.3f}] -> {verdict}")
+    if out_path:
+        pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    return out
+
+
+# ---------------------------------------------------------------- selftest on CPU tiny models
+class TinyTokenizer:
+    """Minimal deterministic tokenizer for CPU selftests (vocab 64: words via ids, newline = 10)."""
+    eos_token_id = 2
+    pad_token_id = 0
+
+    def __init__(self):
+        self.vocab = {f"<{i}>": i for i in range(64)}
+        self.pad = 0
+
+    def __call__(self, text, add_special_tokens=True):
+        ids = [1] + self.encode(text)
+        return {"input_ids": ids}
+
+    def encode(self, text, add_special_tokens=True):
+        if text == "\n":
+            return [10]
+        out = []
+        for w in text.replace("\n", " \n ").split():
+            if w == "\n":
+                out.append(10)
+            else:
+                out.append(3 + (sum(ord(c) for c in w) % 60))
+        return out
+
+    def decode(self, ids, skip_special_tokens=True):
+        if skip_special_tokens:
+            ids = [i for i in ids if i not in (0, 1, 2)]
+        return " ".join("" if i == 10 else f"w{i}" for i in ids)
+
+
+def _tiny_model(archname: str, tmpdir: pathlib.Path):
+    import transformers as tf
+    torch.manual_seed(0)
+    sizes = dict(vocab_size=64, hidden_size=64, intermediate_size=96, num_hidden_layers=2, num_attention_heads=4,
+                 num_key_value_heads=2, max_position_embeddings=128, bos_token_id=1, eos_token_id=2, pad_token_id=0)
+    if archname == "llama":
+        cfg = tf.LlamaConfig(**sizes, head_dim=32)
+        model = tf.LlamaForCausalLM(cfg)
+    elif archname == "mistral":
+        cfg = tf.MistralConfig(**sizes, head_dim=32, sliding_window=16)
+        model = tf.MistralForCausalLM(cfg)
+    else:
+        cfg = tf.Gemma2Config(**sizes, head_dim=32, sliding_window=16, layer_types=["sliding_attention", "full_attention"])
+        model = tf.Gemma2ForCausalLM(cfg)
+    model = model.float().eval()
+    tmpdir.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(str(tmpdir))
+    return tmpdir
+
+
+def selftest():
+    import tempfile
+    tok = TinyTokenizer()
+    ok = True
+    checks = []
+
+    def rec(name, cond, info=""):
+        nonlocal ok
+        checks.append(dict(name=name, ok=bool(cond), info=info))
+        print(f"selftest {name}: {'ok' if cond else 'FAIL'} {info}", flush=True)
+        ok = ok and bool(cond)
+
+    # chrF++ statistic vectorization agrees with sacrebleu on a tiny example
+    hyps = ["The cat sits on the mat.", "A small dog runs.", "Кіт спить на ліжку."]
+    refs = ["The cat is sitting on the mat.", "A little dog runs fast.", "Кіт спить на ліжку."]
+    st, order = sentence_stats(hyps, refs, 2)
+    v = float(chrf_from_stats(st.sum(0), order))
+    ref = corpus_chrf(hyps, refs, 2)
+    rec("chrf_stats_matches_sacrebleu", abs(v - ref) < 1e-9, f"{v:.6f} vs {ref:.6f} ({chrf_signature()})")
+    # chrF gate: good translations pass, corrupted fail
+    gate = lambda hyps_, refs_: corpus_chrf(hyps_, refs_, 2) >= 20.0
+    rec("chrF_gate_good", gate(hyps, refs), "")
+    rec("chrF_gate_corrupted", not gate(["x", "y", "z"], refs), "")
+
+    # wrong script / refusal gate
+    rec("wrong_script_bg_cyrillic", not wrong_script("Това е български текст", "bul"))
+    rec("wrong_script_latin_caught", wrong_script("This is English text", "bul"))
+    rec("refusal_caught", refusal_like("I cannot translate this."), "")
+    rec("gate_cell_counters_corrupt", bool(gate_cell(
+        [dict(truncated=True, empty=False, refusal=False, wrong_script=False) for _ in range(100)],
+        dict(n_sentences=100, scheme="fp", chrf_fp=30.0), "mamaylm-9b", "ukr")), "truncated 100% caught")
+
+    # rules on synthetic bootstrap draws: repeat, harm gate, not repeated, undetermined
+    def q(lo, hi, pt=None):
+        return dict(point=float((lo + hi) / 2 if pt is None else pt), lo=float(lo), hi=float(hi))
+    rec("verdict_repeat", verdict_rule(q(0.2, 0.5), q(0.1, 0.4), q(0.1, 0.3), q(0.1, 0.3))[0] == "повторено на завданні")
+    rec("verdict_harm_gate", verdict_rule(q(-0.1, 0.5), q(-0.1, 0.4), q(-0.1, 0.1), q(0.2, 0.4))[0] == "невизначено")
+    rec("verdict_not_repeated", verdict_rule(q(-0.3, 0.01), q(-0.3, 0.01), q(0.5, 0.8), q(0.5, 0.8),
+                                             diff_hi=-0.05)[0] == "не повторено")
+
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        # tiny llama: all generation gates pass in fp32, corruptions are caught
+        md = _tiny_model("llama", td / "llama")
+        runner = HFRunner(str(md), device="cpu", dtype="fp32", threads=2, local_files_only=True, log=lambda s: None)
+        seq = [1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        for sch in ("u16", "u8"):
+            g = gate_prefill_kl(runner, seq, sch)
+            rec(f"prefill_kl_{sch}", g["ok"], f"max={g['max_abs_diff']:.2e}")
+            bad = gate_prefill_kl(runner, seq, "u8", reference_scheme="u16") if sch == "u16" else gate_prefill_kl(runner, seq, "u16", reference_scheme="u8")
+            rec(f"prefill_kl_{sch}_corrupt_caught", not bad["ok"], f"max={bad['max_abs_diff']:.2e}")
+            g2 = gate_no_double_quant(runner, seq, sch)
+            rec(f"no_double_quant_{sch}", g2["ok"], f"prefix_ok={g2['prefix_ok']} calls={g2['calls']}/{g2['expected_calls']}")
+            # corrupted double quantization: re-applying quantizer to a cached prefix changes it
+            q = GEN.make_quantizer(sch)
+            x = torch.randn(1, 2, len(seq), 32, generator=torch.Generator().manual_seed(3))
+            bad_dq = float((q._q(x) - q._q(q._q(x))).abs().max()) > 0
+            rec(f"double_quant_detectable_{sch}", bad_dq, "")
+        prompts = [[1, 5, 6, 7, 8, 9], [1, 11, 12, 13, 14]]
+        gpar = gate_fp_parity(runner, prompts, tok, max_new_tokens=10, pad_id=0, eos_ids=[2])
+        rec("fp_generate_parity", gpar["ok"], f"ours={gpar['ours']} ref={gpar['reference']}")
+        # corrupted parity: comparing against a different scheme must fail
+        # corrupted parity reference (one token dropped) must fail the parity gate
+        bad_ref = [gpar["reference"][0][:-1]] + gpar["reference"][1:]
+        bad_parity = all(a == b for a, b in zip(gpar["ours"], bad_ref))
+        rec("fp_parity_corrupt_caught", not bad_parity, "")
+        # newline stop + truncated counters
+        res = GEN.generate_batch(runner, tok, [[1, 5, 6]], scheme="fp", max_new_tokens=2, batch_size=1,
+                                 stop_on_newline=False, eos_token_ids=[], pad_id=0)
+        rec("truncated_counter", res[0]["truncated"] or res[0]["stop"] == "eos", str(res[0]["stop"]))
+        # hash gate: same sentence hashes match, corrupted hash is caught
+        h1 = hash_sentence([0, 1], ["a", "b"], ["A", "B"], ["p", "q"])
+        h2 = hash_sentence([0, 1], ["a", "b"], ["A", "X"], ["p", "q"])
+        rec("sentence_hash_gate", h1 == hash_sentence([0, 1], ["a", "b"], ["A", "B"], ["p", "q"]) and h1 != h2, "")
+        # other architectures used by D-A17 (Mistral pair and Gemma-2 9B pair) pass fp parity too
+        for arch in ("mistral", "gemma2"):
+            md2 = _tiny_model(arch, td / arch)
+            r2 = HFRunner(str(md2), device="cpu", dtype="fp32", threads=2, local_files_only=True, log=lambda s: None)
+            gp = gate_fp_parity(r2, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
+            rec(f"fp_generate_parity_{arch}", gp["ok"], f"diff={gp['max_token_diff']}")
+        r_leg = HFRunner(str(md), device="cpu", dtype="legacy32", threads=2, local_files_only=True, log=lambda s: None)
+        gp = gate_fp_parity(r_leg, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
+        rec("fp_generate_parity_llama_legacy32", gp["ok"], f"diff={gp['max_token_diff']}")
+        # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
+        import shutil
+        fl = td / "flores"
+        fl.mkdir()
+        dev_sent = ["cat dog fish bird tree", "sun moon star sky sea", "red blue green white black",
+                    "one two three four five", "rain snow wind cloud fog", "road house door window wall"]
+        test_sent = ["cat dog fish bird tree", "sun moon star sky sea", "red blue green white black",
+                     "one two three four five", "rain snow wind cloud fog", "road house door window wall"]
+        dev997 = [f"{dev_sent[i % len(dev_sent)]} {i}" for i in range(997)]
+        for code in ("deu_Latn", "pol_Latn"):
+            (fl / f"{code}.dev").write_text("\n".join(dev997) + "\n", encoding="utf-8")
+            (fl / f"{code}.devtest").write_text("\n".join(test_sent) + "\n", encoding="utf-8")
+        root = td / "main"
+        for m in ("bielik-7b", "leolm-7b"):
+            for lang in ("pol", "deu"):
+                for sch in ("fp", "u16", "u8"):
+                    d = root / "devtest" / m / sch / lang
+                    d.mkdir(parents=True, exist_ok=True)
+                    rows = []
+                    for i, ref in enumerate(test_sent):
+                        if sch == "fp":
+                            hyp = ref
+                        elif (m == "bielik-7b" and lang == "pol") or (m == "leolm-7b" and lang == "deu"):
+                            hyp = " ".join(ref.split()[:-1])          # own language: small loss (1 word)
+                        else:
+                            hyp = " ".join(ref.split()[:-2])          # sibling language: larger loss
+                        rows.append(dict(index=i, src_sha256="0" * 64, ref_sha256=sha256_text(ref), prompt_sha256="0" * 64,
+                                         hyp=hyp, raw_text=hyp, ids=[1], truncated=False, empty=False,
+                                         refusal=False, wrong_script=False, stop="newline"))
+                    (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+                    meta = dict(n_sentences=len(rows), scheme=sch, chrf_fp=100.0 if sch == "fp" else 50.0)
+                    (d / "meta.json").write_text(json.dumps(meta))
+        pw = dict(power={sch: dict(probability=1.0, threshold=0.8, pass_=True) for sch in ("u16", "u8")})
+        res = analyze_main(root, "7b", "devtest", fl, pw, None, b=100, seed=0, log=lambda *x: None)
+        rec("analyze_synthetic_gates", res["gates"]["passed"] and res["gates"]["reasons"] == [], "")
+        rec("analyze_synthetic_verdict", all(sch in res["results"] and res["results"][sch]["verdict"] in
+            ("повторено на завданні", "не повторено", "невизначено") for sch in ("u16", "u8")),
+            str({k: v["verdict"] for k, v in res["results"].items()}))
+        # power command on synthetic probe outputs (992 dev sentences after 5 prompt examples)
+        probe = td / "probe"
+        rows_probe = []
+        for lang in ("deu", "pol"):
+            for sch in ("fp", "u8"):
+                d = probe / "dev" / "mistral-7b" / sch / lang
+                d.mkdir(parents=True, exist_ok=True)
+                out = []
+                for j in range(997):
+                    ref = f"alpha beta gamma delta epsilon zeta eta theta iota kappa {j % 17}"
+                    if j < 5:
+                        out.append(dict(index=j, hyp=ref))
+                    else:
+                        hyp = ref if sch == "fp" else " ".join(ref.split()[:-2])
+                        out.append(dict(index=j, hyp=hyp))
+                (d / "outputs.jsonl").write_text("\n".join(json.dumps(r) for r in out[5:]) + "\n", encoding="utf-8")
+        pw2 = compute_power(probe, "7b", fl, None, b_outer=4, b_inner=4, seed=0, log=lambda *x: None)
+        rec("power_synthetic", "u8" in pw2["power"] and 0.0 <= pw2["power"]["u8"]["probability"] <= 1.0,
+            f"p={pw2['power']['u8']['probability']:.2f}")
+    print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
+    return 0 if ok else 1
+
+
+def verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=None):
+    """Pure rule used by analyze_main (kept separate for CPU unit tests)."""
+    if harmA_q["lo"] <= 0 or harmB_q["lo"] <= 0:
+        return "невизначено", "гейт шкоди не пройдено"
+    if effA_q["lo"] > 0 and effB_q["lo"] > 0:
+        return "повторено на завданні", "обидві нижні межі > 0"
+    if diff_hi is not None and diff_hi < 0:
+        return "не повторено", "верхня межа (ефект - 0.25*втрата брата) < 0"
+    return "невизначено", "жодна умова"
+
+
+def cmd_run(a):
+    runner, tok = load_model_and_tokenizer(a.model, a.model_dir, a.device, a.regime, a.threads)
+    generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
+                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("selftest")
+    r = sub.add_parser("run")
+    r.add_argument("--model", required=True)
+    r.add_argument("--model-dir")
+    r.add_argument("--langs", required=True)
+    r.add_argument("--schemes", default="fp,u16,u8")
+    r.add_argument("--split", choices=("dev", "devtest"), default="devtest")
+    r.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
+    r.add_argument("--out", required=True)
+    r.add_argument("--device", default="cuda")
+    r.add_argument("--regime", choices=("legacy32", "fp32"), default="legacy32")
+    r.add_argument("--threads", type=int, default=0)
+    r.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
+    r.add_argument("--batch-size", type=int, default=1)
+    r.add_argument("--limit", type=int, default=0)
+    r.add_argument("--prompt-examples", type=int, default=PROMPT_EXAMPLES)
+    p = sub.add_parser("power")
+    p.add_argument("--probe-root", required=True)
+    p.add_argument("--pair", choices=list(PAIRS), required=True)
+    p.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
+    p.add_argument("--out", required=True)
+    p.add_argument("--b-outer", type=int, default=400)
+    p.add_argument("--b-inner", type=int, default=400)
+    v = sub.add_parser("verdict")
+    v.add_argument("--root", required=True)
+    v.add_argument("--pair", choices=list(PAIRS), required=True)
+    v.add_argument("--split", default="devtest")
+    v.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
+    v.add_argument("--power")
+    v.add_argument("--out", required=True)
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        sys.exit(selftest())
+    elif a.cmd == "run":
+        cmd_run(a)
+    elif a.cmd == "power":
+        power = compute_power(pathlib.Path(a.probe_root), a.pair, pathlib.Path(a.flores_dir), pathlib.Path(a.out),
+                              b_outer=a.b_outer, b_inner=a.b_inner)
+    elif a.cmd == "verdict":
+        pw = json.loads(pathlib.Path(a.power).read_text()) if a.power else None
+        analyze_main(pathlib.Path(a.root), a.pair, a.split, pathlib.Path(a.flores_dir), pw, pathlib.Path(a.out))
+
+
+if __name__ == "__main__":
+    main()

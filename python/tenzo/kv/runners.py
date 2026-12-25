@@ -249,6 +249,19 @@ class HFRunner:
 
             return [self._hidden_to_lps(inp, inner.norm(h)) for inp, h in zip(inps, hs)]
 
+    def logits(self, h: torch.Tensor) -> torch.Tensor:
+        """Full-vocabulary fp64 logits of hidden states h [B, T, D]: fp32 LM-head chunks, softcap, logits_scaling."""
+        w = self.lm_w
+        z = torch.empty(h.shape[0], h.shape[1], w.shape[0], dtype=torch.float32, device=h.device)
+        for v0 in range(0, w.shape[0], 32768):
+            b = None if self.lm_b is None else self.lm_b[v0:v0 + 32768].to(h.device).float()
+            z[:, :, v0:v0 + 32768] = F.linear(h.float(), w[v0:v0 + 32768].to(h.device).float(), b)
+        if self.logit_softcap is not None:
+            z = torch.tanh(z / self.logit_softcap) * self.logit_softcap
+        if self.logits_scaling is not None:
+            return z.double() / self.logits_scaling
+        return z.double()
+
     # ------------------------------------------------------------ checks
     def check_logits(self, seq: list[int], tol: float = 1e-4) -> float:
         """The chunked LM head against the model's own forward (catches post-processing of logits). fp32 regime only:
