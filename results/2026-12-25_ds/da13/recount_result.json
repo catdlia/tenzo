@@ -1,0 +1,1091 @@
+{
+  "cache": {
+    "ntrex | llama2": {
+      "per_token": {
+        "pol": {
+          "point": 0.143428,
+          "lo": -0.001864,
+          "hi": 0.29449,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.56078,
+          "lo": 0.391012,
+          "hi": 0.728066,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.352104,
+          "lo": 0.301747,
+          "hi": 0.407513,
+          "nan": 0
+        },
+        "verdict": "невизначено",
+        "without_english": {
+          "pol": {
+            "point": 0.679058,
+            "lo": 0.593943,
+            "hi": 0.769056,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.127425,
+            "lo": 0.065829,
+            "hi": 0.19206,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.403242,
+            "lo": 0.349672,
+            "hi": 0.458831,
+            "nan": 0
+          }
+        }
+      },
+      "same_text": {
+        "pol": {
+          "point": 0.137196,
+          "lo": -0.027476,
+          "hi": 0.313283,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.578788,
+          "lo": 0.39435,
+          "hi": 0.741789,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.357992,
+          "lo": 0.302592,
+          "hi": 0.408275,
+          "nan": 0
+        },
+        "verdict": "невизначено",
+        "without_english": {
+          "pol": {
+            "point": 0.679058,
+            "lo": 0.593943,
+            "hi": 0.769056,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.127425,
+            "lo": 0.065829,
+            "hi": 0.19206,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.403242,
+            "lo": 0.349672,
+            "hi": 0.458831,
+            "nan": 0
+          }
+        }
+      },
+      "against_base": {
+        "pol": {
+          "point": 0.104718,
+          "lo": -0.009121,
+          "hi": 0.234292,
+          "nan": 0,
+          "verdict": "не встановлено"
+        },
+        "deu": {
+          "point": 0.402979,
+          "lo": 0.242843,
+          "hi": 0.555685,
+          "nan": 0,
+          "verdict": "подешевшала"
+        },
+        "own_language_cheaper": {
+          "point": -0.056659,
+          "lo": -0.115605,
+          "hi": 0.014645,
+          "nan": 0
+        },
+        "same_language_dearer_in_the_sibling": {
+          "point": 0.4599,
+          "lo": 0.380741,
+          "hi": 0.530705,
+          "nan": 0
+        },
+        "difference": {
+          "point": 0.516559,
+          "lo": 0.3758,
+          "hi": 0.63183,
+          "nan": 0
+        },
+        "mostly": "подорожчання в «браті»"
+      },
+      "untaught_per_token": {
+        "bul": {
+          "point": -0.410749,
+          "lo": -0.586156,
+          "hi": -0.230196,
+          "nan": 0
+        },
+        "ces": {
+          "point": -0.413454,
+          "lo": -0.585395,
+          "hi": -0.237108,
+          "nan": 0
+        },
+        "ell": {
+          "point": -0.086592,
+          "lo": -0.241037,
+          "hi": 0.074692,
+          "nan": 0
+        },
+        "tur": {
+          "point": -0.166688,
+          "lo": -0.31868,
+          "hi": 0.002607,
+          "nan": 0
+        },
+        "ukr": {
+          "point": -0.420469,
+          "lo": -0.622603,
+          "hi": -0.184681,
+          "nan": 0
+        }
+      }
+    },
+    "ntrex | mistral bul/pol": {
+      "same_text": {
+        "bul": {
+          "point": 1.57899,
+          "lo": 1.449263,
+          "hi": 1.71379,
+          "nan": 0
+        },
+        "pol": {
+          "point": 0.834065,
+          "lo": 0.675499,
+          "hi": 0.988964,
+          "nan": 0
+        },
+        "mean": {
+          "point": 1.206528,
+          "lo": 1.136217,
+          "hi": 1.271775,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.427646,
+            "lo": 1.340568,
+            "hi": 1.51339,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.10402,
+            "lo": 0.975258,
+            "hi": 1.230444,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.265833,
+            "lo": 1.183347,
+            "hi": 1.347876,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 1.305109,
+          "lo": 1.17167,
+          "hi": 1.449596,
+          "nan": 0
+        },
+        "pol": {
+          "point": 0.849951,
+          "lo": 0.711368,
+          "hi": 0.984849,
+          "nan": 0
+        },
+        "mean": {
+          "point": 1.07753,
+          "lo": 1.019959,
+          "hi": 1.13827,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.14366,
+            "lo": 1.050476,
+            "hi": 1.235771,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.10402,
+            "lo": 0.975258,
+            "hi": 1.230444,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.12384,
+            "lo": 1.040646,
+            "hi": 1.206184,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "deu": {
+          "point": 0.186478,
+          "lo": 0.02561,
+          "hi": 0.348388,
+          "nan": 0
+        },
+        "tur": {
+          "point": -0.035147,
+          "lo": -0.168714,
+          "hi": 0.113843,
+          "nan": 0
+        },
+        "ukr": {
+          "point": 0.930035,
+          "lo": 0.777738,
+          "hi": 1.101531,
+          "nan": 0
+        }
+      },
+      "tokens_bits": {
+        "bul": 0.283986,
+        "pol": 0.0
+      }
+    },
+    "ntrex | mistral bul/deu": {
+      "same_text": {
+        "bul": {
+          "point": 1.256007,
+          "lo": 1.16843,
+          "hi": 1.343497,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.492213,
+          "lo": 0.355147,
+          "hi": 0.624019,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.87411,
+          "lo": 0.813192,
+          "hi": 0.939749,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.682567,
+            "lo": 0.593369,
+            "hi": 0.774022,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.128898,
+            "lo": 1.04229,
+            "hi": 1.219588,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.905732,
+            "lo": 0.840539,
+            "hi": 0.972115,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 1.011461,
+          "lo": 0.91162,
+          "hi": 1.102763,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.452129,
+          "lo": 0.320573,
+          "hi": 0.589578,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.731795,
+          "lo": 0.673855,
+          "hi": 0.798295,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.398581,
+            "lo": 0.303075,
+            "hi": 0.496253,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.128965,
+            "lo": 1.042343,
+            "hi": 1.219732,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.763773,
+            "lo": 0.698153,
+            "hi": 0.829816,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "pol": {
+          "point": 0.506882,
+          "lo": 0.400989,
+          "hi": 0.612372,
+          "nan": 0
+        },
+        "tur": {
+          "point": 0.27855,
+          "lo": 0.14704,
+          "hi": 0.404551,
+          "nan": 0
+        },
+        "ukr": {
+          "point": 0.296814,
+          "lo": 0.187892,
+          "hi": 0.412193,
+          "nan": 0
+        }
+      },
+      "tokens_bits": {
+        "bul": 0.283986,
+        "deu": 6.7e-05
+      }
+    },
+    "ntrex | third language on Mistral": {
+      "verdict": "узгоджується"
+    },
+    "wmt24pp | llama2": {
+      "per_token": {
+        "pol": {
+          "point": 0.26772,
+          "lo": 0.166886,
+          "hi": 0.369069,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.367243,
+          "lo": 0.269479,
+          "hi": 0.462607,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.317481,
+          "lo": 0.273949,
+          "hi": 0.361013,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "without_english": {
+          "pol": {
+            "point": 0.596001,
+            "lo": 0.532861,
+            "hi": 0.659275,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.103402,
+            "lo": -0.002968,
+            "hi": 0.221847,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.349702,
+            "lo": 0.291251,
+            "hi": 0.408629,
+            "nan": 0
+          }
+        }
+      },
+      "same_text": {
+        "pol": {
+          "point": 0.25491,
+          "lo": 0.147054,
+          "hi": 0.368327,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.368658,
+          "lo": 0.265788,
+          "hi": 0.471832,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.311784,
+          "lo": 0.265501,
+          "hi": 0.360861,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "without_english": {
+          "pol": {
+            "point": 0.596001,
+            "lo": 0.532861,
+            "hi": 0.659275,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.103402,
+            "lo": -0.002968,
+            "hi": 0.221847,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.349702,
+            "lo": 0.291251,
+            "hi": 0.408629,
+            "nan": 0
+          }
+        }
+      },
+      "against_base": {
+        "pol": {
+          "point": 0.144532,
+          "lo": 0.064742,
+          "hi": 0.242558,
+          "nan": 0,
+          "verdict": "подешевшала"
+        },
+        "deu": {
+          "point": 0.270638,
+          "lo": 0.168688,
+          "hi": 0.375216,
+          "nan": 0,
+          "verdict": "подешевшала"
+        },
+        "own_language_cheaper": {
+          "point": -0.09112,
+          "lo": -0.140545,
+          "hi": -0.043388,
+          "nan": 0
+        },
+        "same_language_dearer_in_the_sibling": {
+          "point": 0.440821,
+          "lo": 0.389513,
+          "hi": 0.500227,
+          "nan": 0
+        },
+        "difference": {
+          "point": 0.531941,
+          "lo": 0.44933,
+          "hi": 0.62114,
+          "nan": 0
+        },
+        "mostly": "подорожчання в «браті»"
+      },
+      "untaught_per_token": {
+        "bul": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "ces": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "ell": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "tur": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "ukr": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        }
+      }
+    },
+    "wmt24pp | mistral bul/pol": {
+      "same_text": {
+        "bul": {
+          "point": 1.33936,
+          "lo": 1.238037,
+          "hi": 1.437159,
+          "nan": 0
+        },
+        "pol": {
+          "point": 1.029958,
+          "lo": 0.948236,
+          "hi": 1.111352,
+          "nan": 0
+        },
+        "mean": {
+          "point": 1.184659,
+          "lo": 1.136001,
+          "hi": 1.231788,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.339947,
+            "lo": 1.267511,
+            "hi": 1.407452,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.215019,
+            "lo": 1.115385,
+            "hi": 1.316133,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.277483,
+            "lo": 1.221012,
+            "hi": 1.334779,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 1.039922,
+          "lo": 0.950113,
+          "hi": 1.129845,
+          "nan": 0
+        },
+        "pol": {
+          "point": 0.999254,
+          "lo": 0.912889,
+          "hi": 1.086704,
+          "nan": 0
+        },
+        "mean": {
+          "point": 1.019588,
+          "lo": 0.975842,
+          "hi": 1.064621,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.030344,
+            "lo": 0.962078,
+            "hi": 1.095367,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.215019,
+            "lo": 1.115385,
+            "hi": 1.316133,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.122682,
+            "lo": 1.06856,
+            "hi": 1.177527,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "deu": {
+          "point": 0.055485,
+          "lo": -0.062909,
+          "hi": 0.16223,
+          "nan": 0
+        },
+        "tur": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "ukr": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        }
+      },
+      "tokens_bits": {
+        "bul": 0.309603,
+        "pol": 0.0
+      }
+    },
+    "wmt24pp | mistral bul/deu": {
+      "same_text": {
+        "bul": {
+          "point": 1.172972,
+          "lo": 0.97571,
+          "hi": 1.359149,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.446669,
+          "lo": 0.300586,
+          "hi": 0.590423,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.80982,
+          "lo": 0.741709,
+          "hi": 0.881351,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.694444,
+            "lo": 0.596565,
+            "hi": 0.803071,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.003665,
+            "lo": 0.948538,
+            "hi": 1.060147,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.849055,
+            "lo": 0.785751,
+            "hi": 0.915558,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 0.792284,
+          "lo": 0.65757,
+          "hi": 0.977026,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.411268,
+          "lo": 0.284511,
+          "hi": 0.538153,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.601776,
+          "lo": 0.559779,
+          "hi": 0.659608,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.384841,
+            "lo": 0.29132,
+            "hi": 0.488719,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.003665,
+            "lo": 0.948538,
+            "hi": 1.060147,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.694253,
+            "lo": 0.635552,
+            "hi": 0.757092,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "pol": {
+          "point": 0.359934,
+          "lo": 0.206621,
+          "hi": 0.508637,
+          "nan": 0
+        },
+        "tur": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        },
+        "ukr": {
+          "point": null,
+          "lo": null,
+          "hi": null,
+          "nan": 10000
+        }
+      },
+      "tokens_bits": {
+        "bul": 0.309603,
+        "deu": 0.0
+      }
+    },
+    "wmt24pp | third language on Mistral": {
+      "verdict": "узгоджується"
+    }
+  },
+  "weights": {
+    "ntrex | llama2": {
+      "per_token": {
+        "pol": {
+          "point": 0.209899,
+          "lo": 0.128961,
+          "hi": 0.297505,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.390425,
+          "lo": 0.308711,
+          "hi": 0.458555,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.300162,
+          "lo": 0.268927,
+          "hi": 0.327846,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "without_english": {
+          "pol": {
+            "point": 0.348914,
+            "lo": 0.298179,
+            "hi": 0.398502,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.257289,
+            "lo": 0.187886,
+            "hi": 0.336634,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.303102,
+            "lo": 0.26437,
+            "hi": 0.348656,
+            "nan": 0
+          }
+        }
+      },
+      "same_text": {
+        "pol": {
+          "point": 0.228279,
+          "lo": 0.136478,
+          "hi": 0.323046,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.382953,
+          "lo": 0.307106,
+          "hi": 0.44883,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.305616,
+          "lo": 0.268781,
+          "hi": 0.344753,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "without_english": {
+          "pol": {
+            "point": 0.348914,
+            "lo": 0.298179,
+            "hi": 0.398502,
+            "nan": 0
+          },
+          "deu": {
+            "point": 0.257289,
+            "lo": 0.187886,
+            "hi": 0.336634,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.303102,
+            "lo": 0.26437,
+            "hi": 0.348656,
+            "nan": 0
+          }
+        }
+      },
+      "untaught_per_token": {
+        "ukr": {
+          "point": -0.134356,
+          "lo": -0.217519,
+          "hi": -0.046119,
+          "nan": 0
+        }
+      }
+    },
+    "ntrex | mistral bul/pol": {
+      "same_text": {
+        "bul": {
+          "point": 1.544777,
+          "lo": 1.458764,
+          "hi": 1.634613,
+          "nan": 0
+        },
+        "pol": {
+          "point": 0.775525,
+          "lo": 0.652266,
+          "hi": 0.896614,
+          "nan": 0
+        },
+        "mean": {
+          "point": 1.160151,
+          "lo": 1.111632,
+          "hi": 1.208622,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.487772,
+            "lo": 1.410801,
+            "hi": 1.563904,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.082329,
+            "lo": 1.023252,
+            "hi": 1.146025,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.28505,
+            "lo": 1.23034,
+            "hi": 1.340241,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 1.262935,
+          "lo": 1.162806,
+          "hi": 1.351279,
+          "nan": 0
+        },
+        "pol": {
+          "point": 0.731036,
+          "lo": 0.630886,
+          "hi": 0.826062,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.996985,
+          "lo": 0.949355,
+          "hi": 1.042068,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "bielik-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 1.203786,
+            "lo": 1.124194,
+            "hi": 1.284208,
+            "nan": 0
+          },
+          "pol": {
+            "point": 1.082329,
+            "lo": 1.023252,
+            "hi": 1.146025,
+            "nan": 0
+          },
+          "mean": {
+            "point": 1.143057,
+            "lo": 1.089469,
+            "hi": 1.197339,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "deu": {
+          "point": 0.10828,
+          "lo": 0.030061,
+          "hi": 0.204925,
+          "nan": 0
+        }
+      }
+    },
+    "ntrex | mistral bul/deu": {
+      "same_text": {
+        "bul": {
+          "point": 1.234056,
+          "lo": 1.125191,
+          "hi": 1.348431,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.366556,
+          "lo": 0.251923,
+          "hi": 0.475961,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.800306,
+          "lo": 0.74753,
+          "hi": 0.854529,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.755497,
+            "lo": 0.651843,
+            "hi": 0.857504,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.026113,
+            "lo": 0.946292,
+            "hi": 1.101693,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.890805,
+            "lo": 0.829731,
+            "hi": 0.952896,
+            "nan": 0
+          }
+        }
+      },
+      "per_token": {
+        "bul": {
+          "point": 0.94505,
+          "lo": 0.822789,
+          "hi": 1.064233,
+          "nan": 0
+        },
+        "deu": {
+          "point": 0.341256,
+          "lo": 0.236685,
+          "hi": 0.442928,
+          "nan": 0
+        },
+        "mean": {
+          "point": 0.643153,
+          "lo": 0.591492,
+          "hi": 0.694052,
+          "nan": 0
+        },
+        "verdict": "повторено",
+        "models": [
+          "bggpt-7b",
+          "leolm-7b"
+        ],
+        "without_english": {
+          "bul": {
+            "point": 0.471511,
+            "lo": 0.365078,
+            "hi": 0.576335,
+            "nan": 0
+          },
+          "deu": {
+            "point": 1.02618,
+            "lo": 0.946361,
+            "hi": 1.101768,
+            "nan": 0
+          },
+          "mean": {
+            "point": 0.748845,
+            "lo": 0.687714,
+            "hi": 0.810569,
+            "nan": 0
+          }
+        }
+      },
+      "unit": "same_text",
+      "verdict": "повторено",
+      "untaught_same_text": {
+        "pol": {
+          "point": 0.442419,
+          "lo": 0.324532,
+          "hi": 0.560231,
+          "nan": 0
+        }
+      }
+    },
+    "ntrex | third language on Mistral": {
+      "verdict": "узгоджується"
+    }
+  },
+  "seed": 0,
+  "boot": 10000,
+  "commits": {
+    "raw": "dc3e9819",
+    "support": "4a629e91"
+  }
+}
