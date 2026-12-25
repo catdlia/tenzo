@@ -12,12 +12,12 @@ batch() { local f=$A/../batch.$(pairof $1); [ -s "$f" ] || return 1; cat "$f"; }
 if [ "$1" = step1 ]; then
   B=$HOME/tenzo-refs/bits-raw/_colab_da17; src=(); for f in "$B"/step1/dev/gemma-2-9b-it/{fp,u16,u8}/*/meta.json; do [ -f "$f" ] && src+=("$f"); done
   [ ${#src[@]} = 6 ] || exit 4
-  msg="data(bits-colab): order D-A17, step 1 bf16 gates of gemma-2-9b-it, batch 1, Colab A100, 9dc48dd6"
+  msg="data(bits-colab): order D-A17, step 1 bf16 gates of gemma-2-9b-it, batch 1, Colab A100, 1cb5ff03"
 elif [ "$1" = meta ]; then
   src=(); for f in "$A/$2/$3"/{fp,u16,u8}/*/meta.json; do [ -f "$f" ] && src+=("$f"); done
   [ ${#src[@]} = 6 ] || exit 4
   bs=$(batch "$3") || exit 6
-  msg="data(bits-colab): order D-A17, $3 $2 meta, batch $bs, Colab A100, bf16, 9dc48dd6"
+  msg="data(bits-colab): order D-A17, $3 $2 meta, batch $bs, Colab A100, bf16, 1cb5ff03"
 else
   src=("$A/power_$2.json"); [ -f "${src[0]}" ] || exit 4
   bs=$(batch "$2") || exit 6

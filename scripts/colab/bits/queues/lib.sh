@@ -294,12 +294,12 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   [ $g -eq 0 ] || da12stop "red gate of $m: write core"; return $g; }
 
 # ---- order D-A17 in bf16 (core, 26 Dec 01:26; replaces the letters of 25 Dec): translation with a compressed KV cache, four
-# sibling pairs, agent2/2026-12-25-ds 9dc48dd6 (bits_da17.py approved by agy 8363d084). A100 only, 35 units in all, no new model
+# sibling pairs, agent2/2026-12-25-ds 1cb5ff03 (core 26 Dec 01:59; agy 31eaf3d9; from 9dc48dd6 only generate.py differs: last-position logits). A100 only, 35 units in all, no new model
 # after the 32nd. Step 1 (gemma-2-9b-it, 4 sentences) checks the bf16 gates: red stops the whole order. Then every probe model is
 # timed, and a forecast over 35 units stops the order before the probes. A red gate later stops its pair only. It starts only when
 # D-A16 of the first base has all its main measurements (here it follows D-A16 in the same session). One batch size per pair, chosen
 # by a memory test on its longest prompts (meta.json does not hold it: it goes into the letter).
-A17=9dc48dd6142dd5d5a87498d79404ef4ad4fc2766
+A17=1cb5ff0325a40ad6b771da01031d7927213ec242
 W17=/content/da17
 da17lim() { cat /content/queues/da17.lim 2>/dev/null || cat /content/queues/lim 2>/dev/null || echo 3600; }
 da17el() { echo $(($(date +%s) - $(cat $W17/t0))); }
