@@ -2,6 +2,7 @@
 """Rules D1-D6 of results/2026-12-22_support/PLAN.md: delta against the declared languages of a model and against language adaptation.
 
     python scripts/bits_support.py            reads results/2026-12-22_{bits,support}/data, writes results/2026-12-22_support/{delta.csv, verdicts.json}
+    python scripts/bits_support.py d2         D2 on NTREX with the two Llama-2 pairs (PLAN.md section 17) -> d2_eleven.json
     python scripts/bits_support.py selftest   synthetic deltas with a known answer, false positives of D1
 """
 import csv
@@ -436,5 +437,39 @@ def delta16b(m, c, x, C):
     return np.clip(b - 4, -1, 2)
 
 
+def main_d2():
+    """Amendment D-A13 (PLAN.md section 17): D2 on NTREX with the two Llama-2 pairs, eleven pairs. Only D2 is recomputed, so that models measured
+    for later amendments (Occiglot, BgGPT-7B, Llama-2-7B) do not enter verdicts that are already closed. Same draws as main(); writes d2_eleven.json."""
+    i3 = lambda q: "{point:+.3f} [{lo:+.3f}, {hi:+.3f}]".format(**q)
+    rng = np.random.default_rng(SEED)
+    _, C = A.draws(rng), A.draws(rng)                     # main() draws flores, then ntrex: keep the same ntrex draws
+    ms = {}
+    for d in sorted([*(A.RES / "data").glob("*/windows.csv"), *(OUT / "data").glob("*/windows.csv")]):
+        if ".rot" in d.parent.name or (d.parent.name.startswith("olmo") and "legacy" in d.parent.name):
+            continue
+        m = A.Model(d.parent)
+        ms[m.name] = m
+    CARD_INV = {v: k for k, v in CARD.items()}
+    pairs = [(r["base"], r["adapted"], CARD_INV[r["lang"]], tuple(CARD_INV[t] for t in r["other_languages_also_taught"].split())) for r in csv.DictReader(open(OUT / "pairs.csv"))]
+    need = {m for p in pairs for m in p[:2]}
+    Da = {}
+    for name in need & ms.keys():
+        m = ms[name]
+        for x in LANGS:
+            if ("ntrex", "a", x, "", "u16") in m.S:
+                Da.setdefault(name, {})[x] = delta16(m, "ntrex", x, C)[0]
+    fam = {m: ms[m].family for m in ms}
+    old = d2({m: v for m, v in Da.items() if m not in ("qra-7b", "leolm-llama2-7b")}, pairs, fam)
+    new = d2(Da, pairs, fam)
+    keep = lambda r: {k: r[k] for k in r if k != "by_pair"} | {"by_pair": {p: {k: q[k] for k in ("lang", "drop", "did", "others_drop")} for p, q in r["by_pair"].items()}}
+    (OUT / "d2_eleven.json").write_text(json.dumps(dict(nine_pairs_check=keep(old), eleven_pairs=keep(new)), indent=1, ensure_ascii=False) + "\n")
+    for k, r in (("9", old), ("11", new)):
+        print(k, "pairs:", r["verdict"], "did", i3(r["did"]), "drop", i3(r["drop"]), "share", round(r["share_positive"], 2), "pairs", r["pairs"])
+    for p, q in new["by_pair"].items():
+        if "llama-2" in p:
+            print("   ", p, "did", i3(q["did"]), "drop", i3(q["drop"]))
+
+
+
 if __name__ == "__main__":
-    selftest() if sys.argv[1:] == ["selftest"] else main()
+    selftest() if sys.argv[1:] == ["selftest"] else main_d2() if sys.argv[1:] == ["d2"] else main()
