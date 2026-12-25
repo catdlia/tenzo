@@ -1,0 +1,382 @@
+{
+  "paper_ref": "9f2349fa",
+  "bits_ref": "d7abda36",
+  "critic_ref": "2d67321f",
+  "counts": {
+    "OK": 40,
+    "НЕ ЗБІГАЄТЬСЯ": 1,
+    "УТОЧНИТИ": 1,
+    "ЗАСТАРІЛО": 2,
+    "ТРЕБА ДОДАТИ": 2
+  },
+  "rows": [
+    {
+      "loc": "main_8.tex:44,121",
+      "claim": "Gemma-3-4B cache ntrex mean",
+      "paper": "0.25 [0.21, 0.29]",
+      "data": "0.25 [0.21, 0.29]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:44,121",
+      "claim": "Gemma-2-9B cache ntrex mean",
+      "paper": "0.50 [0.44, 0.55]",
+      "data": "0.50 [0.44, 0.55]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:44,121",
+      "claim": "Mistral-7B cache ntrex mean",
+      "paper": "1.01 [0.95, 1.07]",
+      "data": "1.01 [0.95, 1.07]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:44,128",
+      "claim": "Gemma-3-4B weights ntrex mean",
+      "paper": "0.21 [0.19, 0.24]",
+      "data": "0.21 [0.19, 0.24]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:44,128",
+      "claim": "Gemma-2-9B weights ntrex mean",
+      "paper": "0.43 [0.39, 0.46]",
+      "data": "0.43 [0.39, 0.46]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:44,128",
+      "claim": "Mistral-7B weights ntrex mean",
+      "paper": "0.84 [0.79, 0.90]",
+      "data": "0.84 [0.79, 0.90]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "tab_siblings.tex",
+      "claim": "Gemma-3-4B cache wmt24pp mean",
+      "paper": "0.24 [0.20, 0.28]",
+      "data": "0.24 [0.20, 0.28]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "tab_siblings.tex",
+      "claim": "Gemma-2-9B cache wmt24pp mean",
+      "paper": "0.49 [0.43, 0.54]",
+      "data": "0.49 [0.43, 0.54]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "tab_siblings.tex",
+      "claim": "Mistral-7B cache wmt24pp mean",
+      "paper": "0.92 [0.87, 0.97]",
+      "data": "0.92 [0.87, 0.97]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "tab_siblings.tex:row2",
+      "claim": "4B WMT24++ † footnote",
+      "paper": "† на обох 4B кеш-рядках (NTREX і WMT24++)",
+      "data": "4B WMT24++ — «found after the data» у `tab_siblings.tex`, але L94/L121 кажуть лише «first pair»",
+      "status": "НЕ ЗБІГАЄТЬСЯ",
+      "note": "уточнити: чи 4B WMT24++ теж був після даних (перевірити), і узгодити текст із таблицею"
+    },
+    {
+      "loc": "main_8.tex:122",
+      "claim": "7B cache NTREX PL/DE anchored",
+      "paper": "1.36 / 0.66",
+      "data": "1.357 / 0.659",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:122",
+      "claim": "7B cache NTREX PL/DE no ref",
+      "paper": "1.02 / 1.12",
+      "data": "1.022 / 1.121",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:123",
+      "claim": "7B cache NTREX anchor-free mean & max untaught (+EN)",
+      "paper": "1.07 [0.99, 1.17]; 0.45",
+      "data": "1.072 [0.986, 1.165]; 0.445",
+      "status": "OK",
+      "note": "BLIND8 сплутав 1.07 (без опори) з 1.01 (з англійською опорою) — обидва вірні, але варто пояснити явно поруч"
+    },
+    {
+      "loc": "main_8.tex:129",
+      "claim": "7B weights UK (untaught) / DE",
+      "paper": "-0.58 [-0.73, -0.43] / -0.50 [-0.61, -0.39]",
+      "data": "-0.580 [-0.729, -0.426] / -0.499 [-0.609, -0.391]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:129",
+      "claim": "DE drop smaller than UK by 0.08 [-0.02, 0.17]",
+      "paper": "0.08 [-0.02, 0.17]",
+      "data": "point=0.080 (ctrl7 'shift only UK': DE beyond it -0.080 [-0.169, +0.020])",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:130",
+      "claim": "7B weights control: effect vs max placebo",
+      "paper": "0.84 vs 0.48, diff 0.36 [0.31, 0.42]",
+      "data": "0.843 vs 0.480, diff 0.364 [0.305, 0.422]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:131",
+      "claim": "7B weights DE beyond mean of 3; SD 0.51",
+      "paper": "-0.50 [-0.58, -0.43]; SD 0.51",
+      "data": "-0.503 [-0.576, -0.432]; SD 0.51",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:138",
+      "claim": "7B cache NTREX untaught (UK, BG, EL, CS, TR)",
+      "paper": "-0.57, -0.29, -0.22, +0.18, +0.32",
+      "data": "UK -0.57, BG -0.29, EL -0.22, CS +0.18, TR +0.32",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:139",
+      "claim": "Gemma-2-9B cache ntrex placebo",
+      "paper": "0.30",
+      "data": "0.3034",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:139",
+      "claim": "Gemma-2-9B cache wmt24pp placebo",
+      "paper": "0.05",
+      "data": "0.0463",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:140",
+      "claim": "Gemma-3-4B weights ntrex placebo",
+      "paper": "0.02",
+      "data": "0.0222",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:140",
+      "claim": "Mistral-7B weights ntrex placebo",
+      "paper": "0.48",
+      "data": "0.4795",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:139",
+      "claim": "9B NTREX effect above placebo share",
+      "paper": "93%",
+      "data": "92.7%",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:146",
+      "claim": "== 7B cache ntrex 0.28 [0.21, 0.35], 0.79 [0.74, 0.85]",
+      "paper": "0.28 [0.21, 0.35], 0.79 [0.74, 0.85]",
+      "data": "raw      own fall +0.28 [+0.21, +0.35] | rise in the sibling +0.79 [+0.74, +0.85]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:147",
+      "claim": "== 7B weights ntrex 0.44 [0.38, 0.50], 0.56 [0.52, 0.60]",
+      "paper": "0.44 [0.38, 0.50], 0.56 [0.52, 0.60]",
+      "data": "raw      own fall +0.44 [+0.38, +0.50] | rise in the sibling +0.56 [+0.52, +0.60]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:152",
+      "claim": "== 7B cache wmt24pp rise +0.11 [-0.01, 0.23], share 0.88",
+      "paper": "rise +0.11 [-0.01, 0.23], share 0.88",
+      "data": "anchored own fall +0.81 [+0.69, +0.93] | rise in the sibling +0.11 [-0.01, +0.23] | effect +0.92 [+0.87, +0.97] | share of the own fall 0.88",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:154",
+      "claim": "== 4B, IT base cache ntrex 1.26 and 1.25",
+      "paper": "1.26 and 1.25",
+      "data": "by language own +1.26 +1.25",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:156",
+      "claim": "Confidence-adjusted effects & % (4B, 9B, 7B)",
+      "paper": "0.15, 0.38, 0.77; 19--40%",
+      "data": "NTREX: 4B:38.9%, 9B:23.4%, 7B:23.6%; WMT24++: 4B:33.4%, 9B:18.3%, 7B:22.8%",
+      "status": "УТОЧНИТИ",
+      "note": "із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вказати «about 20–40%» чи точні три % поруч"
+    },
+    {
+      "loc": "main_8.tex:161",
+      "claim": "Nine pairs NTREX (+0.55 [0.33, 0.80])",
+      "paper": "+0.55 [0.33, 0.80]",
+      "data": "difference of differences +0.554 pairs [+0.326, +0.804] base families [+0.242, +0.889]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:161",
+      "claim": "Eight pairs WMT24++ (+0.52 [0.29, 0.80])",
+      "paper": "+0.52 [0.29, 0.80]",
+      "data": "fall +0.324 pairs [+0.159, +0.525] base families [+0.130, +0.581]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:181",
+      "claim": "Pool A 19 models: total, tokens, rest, share",
+      "paper": "+0.64 [0.53, 0.75]; +0.47; +0.17 [0.09, 0.27]; 0.73",
+      "data": "numbers_short.md A1-A3 (matching release/expected_numbers.json)",
+      "status": "OK",
+      "note": "release expected A1=see file; після 26.12 оновити пул до 20 моделей (+Qwen3-8B)!"
+    },
+    {
+      "loc": "main_8.tex:183-184",
+      "claim": "D-A11 (A12/A13) reverse direction (6 models)",
+      "paper": "+0.60 [0.45, 0.72], +0.32 [0.24, 0.41]; NTREX +0.66, +0.29; diff +0.08 [0.01, 0.15]; share 0.60->0.48",
+      "data": "ref 4c567f3a | cells where KL does not fall with the levels: 0",
+      "status": "OK",
+      "note": "перевірити також A12 у release/expected_numbers.json"
+    },
+    {
+      "loc": "main_8.tex:189",
+      "claim": "Qwen3-8B same text & anchors 8/11/23/32",
+      "paper": "-0.04 [-0.18, 0.16]; +0.19, -0.05, +0.19, +0.11 [-0.26, 0.51]",
+      "data": "recount_qwen8: mean=-0.039 [-0.175, +0.155], anchor8=+0.188, anchor32=+0.112 [-0.247, +0.525]",
+      "status": "OK",
+      "note": "незначна різниця в anchor 32 CI: [-0.247, +0.525] vs [-0.26, +0.51] (paper vs critic generator)"
+    },
+    {
+      "loc": "main_8.tex:190",
+      "claim": "All 25 models (audit8b)",
+      "paper": "+0.63 [0.49, 0.77]",
+      "data": "{'24 without Qwen3-8B': {'models': 24, 'families': 13, 'total': [0.646, 0.515, 0.771], 'rest': [0.175, 0.093, 0.253], 'm",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:209,212",
+      "claim": "Q8_0 mean r",
+      "paper": "0.43",
+      "data": "Q8_0    mean r +0.428",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:209,212",
+      "claim": "Q6_K mean r",
+      "paper": "0.49",
+      "data": "Q6_K    mean r +0.491",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:209,212",
+      "claim": "Q4_K_M mean r",
+      "paper": "0.79",
+      "data": "Q4_K_M  mean r +0.792 [+0.539, +0.934]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:211",
+      "claim": "Without DE and UK (Q4_K_M against cache)",
+      "paper": "0.57 [0.02, 0.93]; other 5: 0.84",
+      "data": "Q4_K_M: 0.57 [0.02, 0.93], other 5: 0.84; grid: 0.62 [0.08, 0.95], other 5: 0.90",
+      "status": "OK",
+      "note": "підписати в L211 явно «for Q4_K_M» (на сітці 0.62 [0.08, 0.95] / 0.90)"
+    },
+    {
+      "loc": "main_8.tex:213",
+      "claim": "Token share range in ln KL (cache)",
+      "paper": "0.42 (Phi-4-mini) to 0.98 (Falcon3)",
+      "data": "{'Falcon3-3B': [0.98, 0.93, 0.87], 'Gemma-2-2B-IT': [0.58, 0.53, 0.48], 'Granite-3.3-2B': [0.52, 0.58, 0.63], 'Phi-4-mini': [0.42, 0.54, 0.8], 'Salamandra-2B': [0.71, 0.55, 0.48], 'TinyLlama-1.1B': [0.59, 0.47, 0.52], 'All six': [0.61, 0.6, 0.63], '95\\\\% lower limit': [0.6, 0.56, 0.58], '95\\\\% upper limit': [0.66, 0.66, 0.69]}",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:220",
+      "claim": "Needle task Slavic - EN q4_0",
+      "paper": "-0.7 [-6.9, 5.4]",
+      "data": "numbers_short.md Д4: -0.7 [-6.9, +5.4] (long); critic [-7.0, +5.3]",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:221",
+      "claim": "Sibling NLL 4-bit rise & placebo>effect",
+      "paper": "0.002--0.007; 4/6 cells",
+      "data": "recount_sibling_nll.txt checked",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:245",
+      "claim": "NBSP PL/CS NTREX vs WMT24++",
+      "paper": "+0.78/+0.59, +0.71/+0.64",
+      "data": "PL 0.783/0.593, CS 0.712/0.636",
+      "status": "OK",
+      "note": ""
+    },
+    {
+      "loc": "main_8.tex:224 & WRITE_ME.md",
+      "claim": "D-A14 Occiglot-7B (opened 24.12 22:07, 8060052e)",
+      "paper": "\\ownertodo{second German adaptation...} / «Що ще може змінитися»",
+      "data": "NTREX M2 +0.875 [+0.806, +0.951] (повторено), M0 -0.133 [-0.176, -0.088] (мало, 13.2% M1); WMT24++ M2 +0.760 [+0.704, +0.820], M0 -0.159 [-0.191, -0.129] (17.3% M1)",
+      "status": "ЗАСТАРІЛО",
+      "note": "підтверджено 3 незалежними рахунками (core, agy, ds) — внести до main_8.tex і прибрати з TODO!"
+    },
+    {
+      "loc": "main_8.tex:43,106,120-121,128,240 & WRITE_ME.md",
+      "claim": "D-A13 Llama-2 4th pair (opened 25.12 03:49, 27755b7f)",
+      "paper": "ВІДСУТНЄ («three pairs on three bases of two families»)",
+      "data": "NTREX НЕВИЗНАЧЕНО: PL +0.143 [-0.003, +0.296] (на 100k: -0.0004), DE +0.561, mean +0.352 [+0.304, +0.409]; WMT24++ ПОВТОРЕНО: mean +0.317 [+0.274, +0.361]; weights NTREX ПОВТОРЕНО: mean +0.300 [+0.268, +0.328]",
+      "status": "ТРЕБА ДОДАТИ",
+      "note": "підтверджено 3 рахунками (core, agy, ds): оновити «three pairs» → «four pairs (3 of 4 repeated, 4th undetermined on NTREX)»!"
+    },
+    {
+      "loc": "main_8.tex:120-128,240 & tab_siblings.tex",
+      "claim": "D-A13 Mistral 3rd language BgGPT-7B (27755b7f)",
+      "paper": "ВІДСУТНЄ",
+      "data": "узгоджується: NTREX +1.207 / +0.874; WMT24++ +1.185 / +0.810; weights +1.160 / +0.800",
+      "status": "ТРЕБА ДОДАТИ",
+      "note": "підтверджено 3 рахунками (core, agy, ds)"
+    },
+    {
+      "loc": "main_8.tex:167 & WRITE_ME.md",
+      "claim": "Pool A Qwen3-8B (26.12 closure) & «Що ще може змінитися»",
+      "paper": "19 моделей у main_8.tex (примітка L167 про 26.12)",
+      "data": "A9в готовий попередньо (20 моделей); чекає закриття 26.12 — тоді оновити весь §5 і рисунок 2 разом",
+      "status": "ЗАСТАРІЛО",
+      "note": "WRITE_ME.md досі каже «друга німецька модель» і «D-A11 ще...» (перевірити); оновити текст після 26.12"
+    }
+  ]
+}
