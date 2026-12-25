@@ -1223,6 +1223,12 @@
      "tokens": 28755,
      "max_tokens": 701,
      "committed_before": false
+    },
+    "ntrex_qwen_nobos_fra.ids": {
+     "sha256": "92d7d0a6e0a78a628d59f9b2529be4ec1c2167920375a20db272a4cac31af491",
+     "tokens": 9743,
+     "max_tokens": 377,
+     "committed_before": false
     }
    }
   },
