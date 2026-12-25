@@ -18,7 +18,7 @@ d0=$(dead); t0=$SECONDS
 while :; do
   sleep $(( SECONDS - t0 < MIN ? MIN - (SECONDS - t0) : 300 ))
   e > $B.now
-  if [ "$(q)" != "$(cat $B.q)" ] || grep -qvxFf $B.e $B.now || [ "$(dead)" != "$d0" ] || [ $((SECONDS - t0)) -ge $MAX ]; then break; fi
+  if [ -n "$(q | grep -vxFf $B.q)" ] || grep -qvxFf $B.e $B.now || [ "$(dead)" != "$d0" ] || [ $((SECONDS - t0)) -ge $MAX ]; then break; fi
 done
 date
 for S in $SS; do
