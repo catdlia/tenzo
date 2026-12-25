@@ -1,0 +1,237 @@
+{
+ "model": "llama-2-7b",
+ "family": "Llama-2",
+ "pool": 0,
+ "repo": "NousResearch/Llama-2-7b-hf",
+ "revision": "8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+ "ids_group": "llama2",
+ "runs": {
+  "ntrex_eng": {
+   "seconds": 144.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 2.485842858312992e-05,
+   "eager_mean_kl": 1.0373897762562776e-11,
+   "npz_sha256": "5afcaa6785dfb678043a448bcf8a03cbb062346d982d3930192814f4df2d4837",
+   "peak_gb": 14.41
+  },
+  "ntrex_ukr": {
+   "seconds": 237.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.0001957761967696925,
+   "eager_mean_kl": 1.0286050001977437e-10,
+   "npz_sha256": "16ea27f51f065b58a3307b5f2e997f5dd507325bb9faad7808e8a5fda3f9b058",
+   "peak_gb": 14.48
+  },
+  "ntrex_deu": {
+   "seconds": 188.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 2.97634281469783e-05,
+   "eager_mean_kl": 1.1788276502341536e-11,
+   "npz_sha256": "4ed162be3ba699dabfb2afde77b1b206a6fd527e034970f919dd7e13b09bbd69",
+   "peak_gb": 14.48
+  },
+  "ntrex_pol": {
+   "seconds": 244.5,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 4.079802918655062e-05,
+   "eager_mean_kl": 3.600449375168503e-11,
+   "npz_sha256": "93375b866cdd64bc025c7981f51df6c50bbd5badeba31df4943db936ad0d39ef",
+   "peak_gb": 14.59
+  },
+  "ntrex_ces": {
+   "seconds": 222.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 0.00021033895222455357,
+   "eager_mean_kl": 7.295025450623737e-11,
+   "npz_sha256": "356d0b1e9df2532df87920fa775ff8e58cfb59ca1ff29478f03600dfe0781b98",
+   "peak_gb": 14.59
+  },
+  "ntrex_bul": {
+   "seconds": 245.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 5.015550562159632e-05,
+   "eager_mean_kl": 2.171596326020273e-11,
+   "npz_sha256": "89b65364ba93db5e68f92580ecf8de4e78e9bcfb95aa39875379e275344bf652",
+   "peak_gb": 14.59
+  },
+  "ntrex_tur": {
+   "seconds": 271.2,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.13215539263723e-05,
+   "eager_mean_kl": 5.137232970411653e-11,
+   "npz_sha256": "f1fcb21a50a6e5574512c7f9deac51720cc3e6d93fb038eef44bd6a70d8cc529",
+   "peak_gb": 14.61
+  },
+  "ntrex_ell": {
+   "seconds": 641.6,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 6.202217324613457e-05,
+   "eager_mean_kl": 2.3062265255797744e-11,
+   "npz_sha256": "c650e0bb9a2b6b47b8d45f1e93722b7b86d91e5cc47344d1e5cb8f4f5383ac3d",
+   "peak_gb": 17.01
+  },
+  "wmt24pp_eng": {
+   "seconds": 152.9,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 3.811551138266367e-05,
+   "eager_mean_kl": 8.982525083634406e-12,
+   "npz_sha256": "f12ba77e0027dcc759d386cf2c2e3696a4614e929cb04e9960900175d263fe6d",
+   "peak_gb": 14.42
+  },
+  "wmt24pp_pol": {
+   "seconds": 260.3,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 8.470382447889335e-05,
+   "eager_mean_kl": 2.8075871836143337e-11,
+   "npz_sha256": "101686a974aeeb17b9c631a16b5aaf1ad80c27d8efb7cb08f20a67b71d673bda",
+   "peak_gb": 14.75
+  },
+  "wmt24pp_deu": {
+   "seconds": 212.0,
+   "windows": 32,
+   "schemes": [
+    "fp",
+    "u8",
+    "u11",
+    "u16",
+    "u23",
+    "u32",
+    "u64"
+   ],
+   "eager_max_abs_dlp": 7.535052228835326e-05,
+   "eager_mean_kl": 8.846906403080639e-12,
+   "npz_sha256": "872995205bdaac6faa28d5d05d8c940b7f39063ae0243bb3d08570270c8d37b9",
+   "peak_gb": 14.75
+  }
+ },
+ "info": {
+  "model": "NousResearch/Llama-2-7b-hf",
+  "revision": "8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+  "model_type": "llama",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "llama-2-7b",
+  "langs": "eng,pol,deu",
+  "stage": "wmt24pp",
+  "levels": "8,11,16,23,32,64",
+  "extra": "",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 4,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": true,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
