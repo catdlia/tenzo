@@ -493,7 +493,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
 
 # ---------------------------------------------------------------- measurement (legacy32 cache and weights)
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
-                  regime="legacy32", threads=0, eager_windows=2, log=print):
+                  regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, log=print):
     import bits_measure as BM
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -502,6 +502,8 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
         assert all(str(x).startswith("w") for x in schemes), f"wq stage needs w<L> schemes, got {schemes}"
     else:
         assert all(str(x).startswith("u") for x in schemes), f"cache stage needs u<L> schemes, got {schemes}"
+    BM.ROT_PRE = int(rot_pre)
+    BM.ROT_SEED = int(rot_seed)
     runner = BM.HFRunner(str(model_dir), device=device, dtype=regime, threads=threads or None, local_files_only=True, log=log)
     meter = BM.Meter(runner, 64)
     if stage == "wq":
@@ -538,6 +540,7 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
                     if wi % 8 == 7:
                         log(f"measure {run_name} {corpus} {lang} {wi+1}/{len(seqs)}")
     meta = dict(run=run_name, model_dir=str(model_dir), stage=stage, regime=regime, device=device, gpu_name=gpu_name,
+                rot_pre=int(rot_pre), rot_seed=int(rot_seed),
                 info=runner.info(), corpora={k: list(v) for k, v in corpora_langs.items()},
                 schemes=list(schemes), eager_max_abs_dlp=eager_max, eager_mean_kl=eager_kl,
                 n_eager_windows=n_eager, rows=rows)
@@ -1224,7 +1227,8 @@ def cmd_measure(a):
     else:
         sch = a.schemes
     measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in sch.split(",") if x],
-                  stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows, log=print)
+                  stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows,
+                  rot_pre=a.rot_pre, rot_seed=a.rot_seed, log=print)
 
 
 def cmd_probe(a):
@@ -1292,6 +1296,8 @@ def main():
     m.add_argument("--regime", default="legacy32")
     m.add_argument("--threads", type=int, default=0)
     m.add_argument("--eager-windows", type=int, default=2)
+    m.add_argument("--rot-pre", type=int, default=0)
+    m.add_argument("--rot-seed", type=int, default=0)
     pr = sub.add_parser("probe-verdict")
     pr.add_argument("--base-dir", required=True)
     pr.add_argument("--checkpoints", required=True, help="12.5M=DIR,25M=DIR,50M=DIR")
