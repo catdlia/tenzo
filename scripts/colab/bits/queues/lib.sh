@@ -371,3 +371,75 @@ da17main() { # PAIR: devtest of both models, if the probe said go
     da17py /content/queues/da17_check.py cells $m $(da17langs $p) || { echo "DA17 FAIL $p: red gate in the cells of $m"; return 1; }
     echo "DA17 $m done, elapsed $(da17el) s"
   done; }
+
+# ---- order D-A16 (core, 25 Dec 17:38): controlled adaptation of Llama-3.2-1B, agent2/2026-12-25-ds f1e8c442. One A100 (chosen before the start)
+# for all five training runs and all measurements; 110 units; probe first, main only if did(50M) >= 0.10 and the forecast fits. A red gate stops.
+# Data and weights stay on the VM (W16); the laptop collects only O16 (windows, meta, loss curves, hashes).
+A16=f1e8c44236799fd2c349a8a5f8b046f34f4ecd69
+FW2=af9c13333eb981300149d5ca60a8e9d659b276b9     # HuggingFaceFW/fineweb-2 as of 25 Dec, pinned before prepare
+W16=/content/da16; O16=/content/da16out
+da16lim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
+da16el() { echo $(($(date +%s) - $(cat $W16/t0))); }
+da16py() { local left=$(($(da16lim) - $(da16el))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
+da16at() { at $A16 tenzo_da16; }
+da16halt() { echo "DA16 FAIL $*"; touch /content/plan.stop; return 1; }
+da16setup() {
+  mkdir -p $W16 $O16; [ -f $W16/t0 ] || echo $(($(date +%s) - 300)) > $W16/t0
+  da16at || { da16halt checkout; return; }
+  pip install -q datasets || { da16halt "pip datasets"; return; }
+  { git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|datasets|numpy|huggingface.hub) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; echo "fineweb2 $FW2"; } | tee $O16/versions.txt
+  da16py scripts/bits_da16.py selftest > $O16/selftest.log 2>&1; local r=$?
+  grep -a "selftest RESULT" $O16/selftest.log
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (25/25 checks)" $O16/selftest.log || { grep -a FAIL $O16/selftest.log | head -5; tail -3 $O16/selftest.log; da16halt "selftest rc=$r"; return; }
+  python /content/queues/da16_check.py selftest | tail -1
+  da16py -c "from huggingface_hub import snapshot_download as s; s('unsloth/Llama-3.2-1B', revision='9535bd9b1d1dea6acafbdc4813b728796aeb28da', local_dir='$W16/base')" || { da16halt "base download"; return; }
+  touch $O16/setup.done; echo "DA16 SETUP ok, elapsed $(da16el) s of $(da16lim)"; }
+da16prepare() {
+  da16at || { da16halt checkout; return; }
+  [ -e $W16/data/meta.json ] && [ -e $O16/prepare.done ] && { echo "DA16 data is there"; return 0; }
+  local t=$(da16el)
+  da16py scripts/bits_da16.py prepare --out $W16/data --model-dir $W16/base --fineweb2-revision $FW2 2>&1 | grep --line-buffered -aE '^prepare |^\{|Error|error' | sed -u -E 's/^(.{300}).*/\1/'
+  [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $W16/data/meta.json ] || { da16halt prepare; return; }
+  python /content/queues/da16_check.py prepared $W16/data $O16 $FW2 || { da16halt "prepare summary or overlap"; return; }
+  touch $O16/prepare.done; echo "DA16 PREPARE ok in $(($(da16el) - t)) s, elapsed $(da16el) s"; }
+da16train() { # RUN
+  local run=$1 d=$W16/train/$1 res="" t
+  da16at || { da16halt checkout; return; }
+  if [ ! -e $d/train_meta.json ]; then
+    [ -e $d/latest/checkpoint.pt ] && res="--resume $d/latest/checkpoint.pt"
+    t=$(da16el)
+    da16py scripts/bits_da16.py train --run $run --data-dir $W16/data --out $W16/train --model-dir $W16/base --micro-batch 8 $res 2>&1 | grep --line-buffered -aE '^\[D-A16\]|^  step [0-9]*(1|01)/|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
+    [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $d/train_meta.json ] || { da16halt "train $run, elapsed $(da16el) s"; return; }
+    rm -f $d/latest/checkpoint.pt $d/final/checkpoint.pt      # 7 GB each; the save_pretrained weights stay for the measurement
+    echo "DA16 TRAINED $run in $(($(da16el) - t)) s, elapsed $(da16el) s"
+  fi
+  mkdir -p $O16/train/$run; cp $d/train_meta.json $d/train_log.jsonl $O16/train/$run/; touch $O16/train/$run/done; }
+da16measure() { # KIND(probe|main) NAME MODELDIR STAGE(cache|wq)
+  local k=$1 n=$2 dir=$3 st=$4 o c t p
+  o=$W16/measure/$k/$n; [ $st = wq ] && o=${o}_wq
+  case $k$st in
+    probecache) c=flores:eng,ukr,deu,pol,ces,bul,tur,ell;;
+    maincache) c="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol";;
+    mainwq) c=ntrex:eng,ukr,bul,pol;;
+    *) da16halt "measure $k $st"; return;; esac
+  da16at || { da16halt checkout; return; }
+  if [ ! -e $o/meta.json ]; then
+    t=$(da16el)
+    da16py scripts/bits_da16.py measure --model-dir $dir --out $o --run-name $n --stage $st --corpora "$c" 2>&1 | grep --line-buffered -aE 'eager|Error|out of memory|^measure .* (eng|ukr) 32' | sed -u -E 's/^(.{200}).*/\1/'
+    [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $o/meta.json ] || { da16halt "measure $k $n $st"; return; }
+    echo $(($(da16el) - t)) > $o/seconds
+    echo "DA16 MEASURED $k $n $st in $(cat $o/seconds) s, elapsed $(da16el) s"
+  fi
+  python /content/queues/da16_check.py eager $o/meta.json || { da16halt "eager gate of $k $n $st"; return; }
+  p=$O16/measure/$k/${o##*/}; mkdir -p $p; cp $o/windows.csv $o/meta.json $p/
+  [ -f $(dirname $dir)/train_meta.json ] && cp $(dirname $dir)/train_meta.json $p/      # the verdict looks for it beside the windows
+  touch $p/done; }
+da16probe() {
+  local m=$W16/measure/probe
+  da16at || { da16halt checkout; return; }
+  da16py scripts/bits_da16.py probe-verdict --base-dir $m/base --checkpoints 12.5M=$m/12.5M,25M=$m/25M,50M=$m/50M --out $O16/probe_verdict.json > $O16/probe.log 2>&1
+  [ -e $O16/probe_verdict.json ] || { tail -3 $O16/probe.log; da16halt "probe-verdict"; return; }
+  python /content/queues/da16_check.py probe $O16/probe_verdict.json; local r=$?
+  touch $O16/probe.done
+  case $r in 0) ;; 3) da16halt "the probe rule says stop: write core and coordinator"; return;; *) da16halt "probe gates"; return;; esac
+  python /content/queues/da16_check.py forecast $W16/train/UK-0/train_log.jsonl $(da16el) $(da16lim) $(cat $m/base/seconds) || { da16halt "the main runs do not fit the limit: write core"; return; }; }

@@ -1,0 +1,23 @@
+da16setup
+da16prepare
+da16train UK-0
+da16measure probe base /content/da16/base cache
+da16measure probe 12.5M /content/da16/train/UK-0/milestone_12.5M cache
+da16measure probe 25M /content/da16/train/UK-0/milestone_25M cache
+da16measure probe 50M /content/da16/train/UK-0/milestone_50M cache
+da16probe
+da16measure main base /content/da16/base cache
+da16measure main base /content/da16/base wq
+da16train UK-1
+da16measure main UK-1 /content/da16/train/UK-1/final cache
+da16measure main UK-1 /content/da16/train/UK-1/final wq
+da16train UK-2
+da16measure main UK-2 /content/da16/train/UK-2/final cache
+da16measure main UK-2 /content/da16/train/UK-2/final wq
+da16train BG-1
+da16measure main BG-1 /content/da16/train/BG-1/final cache
+da16measure main BG-1 /content/da16/train/BG-1/final wq
+da16train BG-2
+da16measure main BG-2 /content/da16/train/BG-2/final cache
+da16measure main BG-2 /content/da16/train/BG-2/final wq
+touch /content/plan.stop
