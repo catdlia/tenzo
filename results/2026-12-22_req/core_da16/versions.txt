@@ -1,0 +1,8 @@
+f1e8c44236799fd2c349a8a5f8b046f34f4ecd69
+datasets                                 5.0.1
+huggingface_hub                          1.33.0
+numpy                                    2.4.6
+torch                                    2.14.1+cu130
+transformers                             5.14.1
+NVIDIA A100-SXM4-40GB, 580.82.07, 40960 MiB
+fineweb2 af9c13333eb981300149d5ca60a8e9d659b276b9
