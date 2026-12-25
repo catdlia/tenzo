@@ -228,7 +228,7 @@ da14() { # one model, cache on NTREX and WMT24++, 8 languages; at most 6 units =
   echo "DA14 rc=$r gates=$g1,$g2 seconds $(( $(date +%s) - $(cat /content/da14.t0) ))"; return $((r + g1 + g2)); }
 
 # ---- order D-A12 (core, 25 Dec 13:15): six sibling models in real GGUF Q4_K_M, all on ONE A100, --gpus 0, no unified memory; agy 1a0dc533.
-# The limit is 12 units; boot.sh turns it into seconds from the price of the card (/content/queues/lim). No new model after 11/12 of it.
+# The limit is 25 units (core 19:27; was 12), in seconds by the price of the card (/content/queues/lim). A new pair starts only if it fits.
 # A red gate or a failure stops the plan (core: stop and write).
 DD=1a0dc5330545b5c2d8e1024b9d3de79fdcfae920
 da12lim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
@@ -268,11 +268,16 @@ da12forecast() { # four English windows of MamayLM-9B give the seconds per chunk
   clean
   python /content/queues/da12_gates.py smoke $o/mamaylm-9b.cuda || { da12stop "timing gates"; return; }
   local ids=results/2026-12-22_support/ids/ntrex_gemma2_eng.ids; [ -f $ids ] || ids=results/2026-12-22_bits/ids/ntrex_gemma2_eng.ids
-  python /content/queues/da12_gates.py forecast $o/mamaylm-9b.cuda/log.txt $ids $(da12el) $(cat /content/da12.smoke9) $(cat /content/da12.smoke4) $(da12lim)
+  python /content/queues/da12_gates.py forecast $o/mamaylm-9b.cuda/log.txt $ids $(da12el) $(cat /content/da12.smoke9) $(cat /content/da12.smoke4) $(da12lim) /content/da12
   case $? in 0) ;; 3) echo "DA12 FORECAST over the limit: models run in order until the limit, write core" ;; *) da12stop "forecast script" ;; esac; }
 da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
-  local m=$1 r g t a
-  [ $(da12el) -lt $(($(da12lim) * 11 / 12)) ] || { echo "DA12 $m skipped: 11 of 12 units reached"; return 7; }
+  local m=$1 p r g t a
+  case $m in *-9b) p=9b ;; *-7b) p=7b ;; *) p=4b ;; esac
+  [ -e /content/da12.no.$p ] && { echo "DA12 $m skipped: pair $p not started"; return 0; }
+  if [ ! -e /content/da12.go.$p ]; then # a new pair starts only if both its models fit into the rest of the limit (core 19:27)
+    python /content/queues/da12_gates.py pair $p $(da12el) $(da12lim) /content/da12
+    case $? in 0) touch /content/da12.go.$p ;; 3) touch /content/da12.no.$p; echo "DA12 $m skipped: pair $p does not fit"; return 0 ;; *) da12stop "pair forecast"; return ;; esac
+  fi
   da12at || return 9
   t=$(da12el)
   for a in 1 2; do
@@ -282,6 +287,7 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   done
   clean
   [ $r -eq 0 ] || { echo "DA12 $m crashed rc=$r, elapsed $(da12el) s"; da12stop "$m crashed"; return $r; }
+  echo $(($(da12el) - t)) > /content/da12.time.$m
   python /content/queues/da12_prep.py note $m /content/da12/gguf/$m.cuda/meta.json
   python /content/queues/da12_gates.py full /content/da12/gguf/$m.cuda $m; g=$?
   echo "DA12 $m rc=$r gates=$g model $(($(da12el) - t)) s, elapsed $(da12el) s"
