@@ -80,3 +80,19 @@
 ### 2 дрібні бажані правки (у тому самому коміті)
 - `verdict_a18` (р. 154): вимагати `ig == "gemma2"` (не пропускати `ig is None`).
 - `bits_da16.py::measure_model` / `memory_probe`: `rows_b = ["fp"] + batch` дає `rows + 1` рядків у батчі (дефолт `--rows 5` запускає 6 рядків, на відміну від `bits_measure.py`, де `--rows 5` = 5 рядків разом із `fp`). Використати `batch_schemes = max(1, rows - 1)` в обох функціях, щоб `--rows 5` означало рівно 5 рядків у батчі.
+
+---
+
+## Фінальна перевірка (коміт `f1e8c442`)
+
+Незалежний CPU selftest запущено локально з чистого `git archive f1e8c442`:
+- `python3 scripts/bits_da18_da19.py selftest`: **`PASS (31/31 checks)`**.
+- `python3 scripts/bits_da16.py selftest`: **`PASS (25/25 checks)`**.
+
+Обидва критичні баги завантажувача CSV й обидві дрібні правки підтверджено виправленими:
+- `bits_da16.py::load_windows` фільтрує `variant == "a"` (перевірено на реальному `bielik-7b.legacy32/windows.csv`: `pol fp n = 14055`, `pol u16 kl = 41.4290`, `eng u16 kl = 54.3395`).
+- `bits_da18_da19.py::load_measure_dir` направляє сирі `<corpus>_*.csv` через `D16.load_windows` і зберігає `fp` (`raw_csv_keeps_fp`: `['fp', 'u11', 'u16', 'u23', 'u32', 'u64', 'u8']`).
+- `verdict_a18` суворо вимагає `ids_group == "gemma2"` (`None` відхиляється), а `meta_eager` повертає `None`, якщо в будь-якому потрібному `runs[*]` немає `eager_max_abs_dlp`.
+- `batch_schemes_for_rows(rows) = max(1, rows - 1)` узгоджує `--rows` (разом із `fp`) у `measure_model` та `memory_probe` (перевірено на `rows=5/2/1`).
+
+### Вердикт: **остаточно `ЗГОДЕН` на запуск D-A18 і D-A19 (`f1e8c442`).**
