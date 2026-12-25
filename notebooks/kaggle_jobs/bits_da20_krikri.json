@@ -8,7 +8,9 @@
  "config": {
   "need_gpus": 2,
   "commands": [
-   "python3 scripts/bits_da20.py measure --model-dir /kaggle/input/krikri-8b --run-name krikri-8b --out /kaggle/working/out/krikri-8b --device cuda --split --rows 5 --extra \"\""
-  ]
+   "python3 scripts/bits_da20.py measure --model-dir /tmp/model --run-name krikri-8b --out /kaggle/working/out/krikri-8b --device cuda --split --rows 5 --extra \"\""
+  ],
+  "repo": "ilsp/Llama-Krikri-8B-Base",
+  "revision": "0383614fccad6679644b03319b3841d927a0db3f"
  }
 }

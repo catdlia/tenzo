@@ -20,6 +20,15 @@ if CONFIG.get("need_gpus"):
 subprocess.run(["git", "clone", "-q", "--filter=blob:none", REPO, SRC], check=True)
 subprocess.run(["git", "-C", SRC, "checkout", "-q", CONFIG["commit"]], check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"transformers=={CONFIG['transformers']}"], check=True)
+if CONFIG.get("repo"):
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "huggingface_hub"], check=True)
+        from huggingface_hub import snapshot_download
+    say("download", CONFIG["repo"], CONFIG["revision"], "-> /tmp/model")
+    snapshot_download(repo_id=CONFIG["repo"], revision=CONFIG["revision"], local_dir="/tmp/model",
+                      allow_patterns=["*.json", "*.safetensors", "*.model", "*.txt", "*.jinja"])
 versions = run(f"{sys.executable} -c \"import torch, transformers, numpy; print(torch.__version__, transformers.__version__, numpy.__version__)\"")
 say("versions", versions)
 results = []
