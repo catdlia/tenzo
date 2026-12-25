@@ -3,7 +3,7 @@
 26.12.2026, гілка `agent2/2026-12-25-ds`. Усі шляхи нижче існують або в цій гілці, або в зазначеній
 гілці `origin/...`; перевірка: `git ls-tree -r --name-only <branch> <path>`. Пакет для рецензента:
 `origin/agent2/2026-12-24-agy:release/pkg_src/reproduce.py` + `release/expected_numbers.json` (271 перевірка,
-усі поля звіряються з `reproduce.py`; `release/sources.json` фіксує коміти й джерела).
+усі поля звіряються з `release/pkg_src/reproduce.py`; `release/sources.json` фіксує коміти й джерела).
 
 ## Джерела сирих сум
 
@@ -21,7 +21,7 @@
 ## Таблиця 1 (siblings) — `paper/latex/generated/tab_siblings.tex`
 
 Генератор у гілці статті: `paper/scripts/build_table_siblings.py` (існує на
-`origin/claude/2026-12-22-paper`), вхід `results/paper/sibling_table.json` / `siblings_q4km.json` там само.
+`origin/claude/2026-12-22-paper`), вхід `results/paper/sibling_table.json` і `results/paper/siblings_q4km.json` там само.
 Наші незалежні команди з сирих CSV:
 
 ```bash
