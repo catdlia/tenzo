@@ -4,7 +4,7 @@ Command: `python3 scripts/bits_da21.py selftest`
 
 Output (exit code 0):
 ```
-Running as unit: run-p879938-i867868.scope; invocation ID: a35a71fb6abe41d6a622d392c88f2f07
+Running as unit: run-p887187-i890232.scope; invocation ID: a0e2bd8f58f14692a41feaec2f18a248
 selftest rule_not_repeated_first: ok 
 selftest rule_repeated: ok 
 selftest rule_undetermined: ok 

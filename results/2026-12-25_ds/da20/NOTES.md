@@ -25,3 +25,17 @@
   style merge difference). NTREX `eng` and `pol` match llama3 exactly. So the agy pre-start check
   "eng and pol match llama3" holds on NTREX and on WMT eng, but **not** on WMT pol; the committed Krikri
   tokenizer's Polish tokenization differs slightly from llama3 on one window.
+
+## Update 26.12 (core_18 / agy_10)
+- For Krikri on WMT24++ `eng` and `pol` the measurement now uses llama3 ids (ids_overrides), as decided in
+  PLAN @b4166f73; own `wmt24pp_krikri_{eng,pol}.ids` stay in the repo for reference. NTREX krikri ids
+  already equal llama3 on eng/pol.
+- `measure` for `krikri-8b` runs `krikri_vocab_check` (first 128256 token strings and ids equal to
+  Llama-3.1-8B; checked live on the real tokenizer files: ok=true) and writes it in meta.
+- `verdict` gates: Krikri looks up the vocab check; if it fails, window 29 of WMT24++ `pol` is removed
+  in all three models and printed; result marks `removed_wmt24pp_pol_window_29` and uses 31 windows.
+  Token gate additionally requires Krikri = base on `eng` and `pol` on both corpora.
+- Selftest now 15/15, including vocab-mismatch window-29 removal and large same_text bonus case.
+- Kaggle T4x2 job configs: `notebooks/kaggle_jobs/bits_da20_probe_krikri.json` (rows 2 and 5) and
+  `bits_da20_llama31.json`, `bits_da20_pllum.json`, `bits_da20_krikri.json` (with `--split --extra ""`),
+  template `notebooks/kaggle_da20.py`.

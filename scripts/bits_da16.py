@@ -102,7 +102,31 @@ def iter_hf_docs(dataset: str, config: str, split: str = "train", revision: str 
 
 def _ids_group(base=None):
     base = base or BASE
-    return BASE_IDS.get(base.get("name"), "llama3")
+    return base.get("ids_group") or BASE_IDS.get(base.get("name"), "llama3")
+
+
+def resolve_base(a):
+    """Resolve base from --base plus optional explicit --base-repo/--base-revision/--ids-group flags."""
+    name = getattr(a, "base", "llama-3.2-1b") or "llama-3.2-1b"
+    base = dict(BASES[name])
+    repo = getattr(a, "base_repo", None)
+    rev = getattr(a, "base_revision", None)
+    ids = getattr(a, "ids_group", None)
+    if repo:
+        base["repo"] = repo
+    if rev:
+        base["revision"] = rev
+    if ids:
+        base["ids_group"] = ids
+    if ("qwen3-1.7b" in str(base["repo"]).lower()) or ids == "qwen_nobos":
+        base["name"] = "qwen3-1.7b"
+        if not ids and "ids_group" in base:
+            pass
+        elif ids:
+            base["ids_group"] = ids
+        elif base["name"] == "qwen3-1.7b" and getattr(a, "base", None) != "qwen3-1.7b":
+            base["ids_group"] = "qwen_nobos"
+    return base
 
 
 def build_eval_13grams(ids_dir: pathlib.Path | None = None, base=None):
@@ -403,8 +427,10 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
             arr = np.concatenate(self.pieces) if self.pieces else np.zeros(0, dtype=np.uint32)
             assert len(arr) == self.filled and len(arr) == self.budget, (self.name, len(arr), self.budget)
             p = out / f"{self.name}.tokens"; arr.tofile(p)
+            overlap_pct = 100.0 * len(set(self.docs_hashes) & set(self.prior)) / max(1, len(self.docs_hashes))
             meta["slices"][self.name] = dict(lang=self.lang, tokens=int(len(arr)), path=p.name,
-                                             sha256=sha256_bytes(p.read_bytes()), n_docs=len(self.docs_hashes))
+                                             sha256=sha256_bytes(p.read_bytes()), n_docs=len(self.docs_hashes),
+                                             docs_overlap_with_llama_pct=overlap_pct)
             meta["docs"][self.name] = self.docs_hashes
             final_hits = scan_overlap_array(arr, eval_sets, eval_union)
             assert all(v == 0 for v in final_hits.values()), (self.name, final_hits)
@@ -713,9 +739,13 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=None, base_
         tok = AutoTokenizer.from_pretrained(tok_dir, revision=None if model_dir else base_revision, local_files_only=bool(model_dir))
         tok.save_pretrained(str(final))
     gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
+    overlap_pct = meta["slices"][slice_name].get("docs_overlap_with_llama_pct")
+    if overlap_pct is None:
+        overlap_pct = 100.0 if base.get("name") == "llama-3.2-1b" else None
     train_meta = dict(run=run, seed=seed, slice=slice_name, slice_sha256=meta["slices"][slice_name]["sha256"],
                       docs_digest=sha256_text("\n".join(meta["docs"][slice_name])),
-                      n_docs=meta["slices"][slice_name]["n_docs"], milestones=[f"{m/1_000_000:g}M" for m in milestones] if is_probe else [],
+                      n_docs=meta["slices"][slice_name]["n_docs"], docs_overlap_with_llama_pct=overlap_pct,
+                      milestones=[f"{m/1_000_000:g}M" for m in milestones] if is_probe else [],
                       saved_milestones=state.get("saved_milestones", []),
                       steps=state["step"], tokens_target=state["consumed_target"], tokens_eng=state["consumed_eng"],
                       seq_len=seq_len, global_batch=global_batch, micro_batch=micro_batch, lr=PEAK_LR, betas=BETAS, wd=WD,
@@ -742,7 +772,7 @@ def scheme_batches_of(schemes, batch_schemes):
 
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
                   regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, ids_group="llama3", rows=5,
-                  split=False, peak_target=None, log=print):
+                  split=False, peak_target=None, ids_overrides=None, log=print):
     import bits_measure as BM
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -773,7 +803,8 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
         scheme_batches = scheme_batches_of(schemes, batch_schemes_for_rows(rows))
         for corpus, langs in corpora_langs.items():
             for lang in langs:
-                seqs, off = BM.read_ids(corpus, ids_group, lang, 0)
+                group = (ids_overrides or {}).get((corpus, lang), ids_group)
+                seqs, off = BM.read_ids(corpus, group, lang, 0)
                 for wi, seq in enumerate(seqs):
                     from torch import no_grad
                     acc = {}
@@ -816,6 +847,8 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
                 info=runner.info(), corpora={k: list(v) for k, v in corpora_langs.items()},
                 schemes=list(schemes), eager_max_abs_dlp=eager_max, eager_mean_kl=eager_kl,
                 n_eager_windows=n_eager, rows=rows)
+    if ids_overrides:
+        meta["ids_overrides"] = {f"{c}_{l}": g for (c, l), g in ids_overrides.items()}
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
     log(f"measure {run_name}: eager max |dlp|={eager_max:.2e}, mean KL={eager_kl:.2e}; wrote {csv_path}")
     return meta
@@ -1098,7 +1131,8 @@ def nll_gate_run(base_w, run_w, taught_lang, min_drop=0.02):
 def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, probe_train_meta=None, log=print,
                  expected_base=None):
     """Main D-A16 analysis: ALL gates first (no E/N numbers on gate failure), then E/N/did/NLL/forgetting."""
-    models = ["base", "UK-1", "UK-2", "BG-1", "BG-2"]
+    models = ["base"] + list(run_dirs.keys())
+    three_runs = (set(run_dirs.keys()) == {"UK-1", "UK-2", "BG-1"})
     reasons = []
     loaded = {}
     # ---------------- gates pass (no bootstrap and no numbers before this block passes)
@@ -1192,18 +1226,33 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
                        delta_point_raw(w[m], l, clip=None, prefix=prefix) >= 2.0))
         contrasts = {}
         E_ukr_list, E_bul_list = [], []
-        for i in (1, 2):
-            for j in (1, 2):
-                e, eu, eb = effect_components(d, f"UK-{i}", f"BG-{j}")
-                contrasts[f"UK{i}-BG{j}"] = dict(ukr=ci(eu), bul=ci(eb), mean=ci(e))
+        if three_runs:
+            # PLAN §26: BG-2 cut -> E = 1/2*((UK-1 - BG-1) + (UK-2 - BG-1)), N = N(UK-1, UK-2)
+            for i in (1, 2):
+                e, eu, eb = effect_components(d, f"UK-{i}", "BG-1")
+                contrasts[f"UK{i}-BG1"] = dict(ukr=ci(eu), bul=ci(eb), mean=ci(e))
                 E_ukr_list.append(eu); E_bul_list.append(eb)
-        E_ukr = np.mean(np.stack(E_ukr_list, 0), 0)
-        E_bul = np.mean(np.stack(E_bul_list, 0), 0)
-        E_mean = 0.5 * (E_ukr + E_bul)
-        n_uk, _, _ = effect_components(d, "UK-1", "UK-2")
-        n_bg, _, _ = effect_components(d, "BG-1", "BG-2")
-        maxN = np.maximum(np.abs(n_uk), np.abs(n_bg))
-        maxN_pt = max(abs(float(n_uk[0])), abs(float(n_bg[0])))
+            E_ukr = np.mean(np.stack(E_ukr_list, 0), 0)
+            E_bul = np.mean(np.stack(E_bul_list, 0), 0)
+            E_contrast = 0.5 * (np.stack(E_ukr_list, 0).mean(0) + np.stack(E_bul_list, 0).mean(0))
+            E_mean = E_contrast
+            n_uk, _, _ = effect_components(d, "UK-1", "UK-2")
+            n_bg = None
+            maxN = np.abs(n_uk)
+            maxN_pt = abs(float(n_uk[0]))
+        else:
+            for i in (1, 2):
+                for j in (1, 2):
+                    e, eu, eb = effect_components(d, f"UK-{i}", f"BG-{j}")
+                    contrasts[f"UK{i}-BG{j}"] = dict(ukr=ci(eu), bul=ci(eb), mean=ci(e))
+                    E_ukr_list.append(eu); E_bul_list.append(eb)
+            E_ukr = np.mean(np.stack(E_ukr_list, 0), 0)
+            E_bul = np.mean(np.stack(E_bul_list, 0), 0)
+            E_mean = 0.5 * (E_ukr + E_bul)
+            n_uk, _, _ = effect_components(d, "UK-1", "UK-2")
+            n_bg, _, _ = effect_components(d, "BG-1", "BG-2")
+            maxN = np.maximum(np.abs(n_uk), np.abs(n_bg))
+            maxN_pt = max(abs(float(n_uk[0])), abs(float(n_bg[0])))
         diff_arr = E_mean - maxN
         diff_arr[0] = E_mean[0] - maxN_pt
         E_ukr_q, E_bul_q, E_q, diff_q = ci(E_ukr), ci(E_bul), ci(E_mean), ci(diff_arr)
@@ -1212,8 +1261,9 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
             d16 = w[model_name][lang][f"{prefix}16"]
             return (C @ d16["kl"]) / (C @ d16["n"])
         we_uk, we_bg = [], []
+        bg_js = (1,) if three_runs else (1, 2)
         for i in (1, 2):
-            for j in (1, 2):
+            for j in bg_js:
                 we_uk.append(0.5 * np.log2(kl16_boot(f"BG-{j}", "ukr") / kl16_boot(f"UK-{i}", "ukr")))
                 we_bg.append(0.5 * np.log2(kl16_boot(f"UK-{i}", "bul") / kl16_boot(f"BG-{j}", "bul")))
         E_we = 0.5 * (np.mean(np.stack(we_uk, 0), 0) + np.mean(np.stack(we_bg, 0), 0))
@@ -1224,11 +1274,11 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
         d_adj = {m: {l: d[m][l] - delta_noise_boot(m, l) for l in d[m]} for m in d}
         E_adj = []
         for i in (1, 2):
-            for j in (1, 2):
+            for j in bg_js:
                 E_adj.append(effect_components(d_adj, f"UK-{i}", f"BG-{j}")[0])
         E_p2_adj = ci(np.mean(np.stack(E_adj, 0), 0))
         did = {}
-        for name in ("UK-1", "UK-2", "BG-1", "BG-2"):
+        for name in run_dirs:
             taught = "ukr" if name.startswith("UK") else "bul"
             others = [l for l in present_langs if l not in ("eng", taught)]
             drop_taught = d["base"][taught] - d[name][taught]
@@ -1250,7 +1300,8 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, prob
             asym = dict(ukr=tok_counts["ukr"], bul=tok_counts["bul"],
                         bul_over_ukr_pct=100.0 * (tok_counts["bul"] / tok_counts["ukr"] - 1.0))
             log(f"{corpus}: token asymmetry UK={tok_counts['ukr']} BG={tok_counts['bul']} ({asym['bul_over_ukr_pct']:+.1f}%)")
-        out["corpora"][corpus] = dict(E=E_q, E_ukr=E_ukr_q, E_bul=E_bul_q, N_uk=ci(n_uk), N_bg=ci(n_bg),
+        out["corpora"][corpus] = dict(E=E_q, E_ukr=E_ukr_q, E_bul=E_bul_q, N_uk=ci(n_uk),
+                                      N_bg=(ci(n_bg) if n_bg is not None else None), three_runs=bool(three_runs),
                                       max_abs_N=maxN_pt, E_minus_maxN=diff_q, verdict=verdict,
                                       E_without_english=ci(E_we), E_p2_adjusted=E_p2_adj,
                                       contrasts=contrasts, did=did, nll=nll, forgetting_eng=forgetting,
@@ -1553,7 +1604,49 @@ def selftest():
         mq = train_run("UK-0", td / "r2", td / "train_q", model_dir=str(tiny), device="cpu", dtype="fp32",
                        seq_len=8, global_batch=2, micro_batch=1, save_every=0, total_steps_override=1, max_steps=1,
                        save_milestones=False, save_tokenizer=False, log=lambda *x: None, base=BASES["qwen3-1.7b"])
-        rec("base_train_meta_records_base", mq["base"]["name"] == "qwen3-1.7b", mq["base"]["name"])
+        rec("base_train_meta_records_base", mq["base"]["name"] == "qwen3-1.7b" and
+            mq.get("n_docs") == len(md2["docs"]["UK-0"]) and mq.get("docs_overlap_with_llama_pct") is not None and
+            0.0 <= mq["docs_overlap_with_llama_pct"] <= 100.0,
+            (mq["base"]["name"], mq.get("n_docs"), mq.get("docs_overlap_with_llama_pct")))
+        # micro_batch 4 and 8 (same global batch 8) are equivalent within numerical tolerance
+        for mb in (4, 8):
+            train_run("UK-0", td / "data", td / f"train_mb8_{mb}", model_dir=str(tiny), device="cpu", dtype="fp32",
+                      seq_len=8, global_batch=8, micro_batch=mb, save_every=0, total_steps_override=1, max_steps=1,
+                      save_milestones=False, save_tokenizer=False, log=lambda *x: None)
+        sa = torch.load(td / "train_mb8_4/UK-0/final/checkpoint.pt", map_location="cpu", weights_only=False)["model"]
+        sb = torch.load(td / "train_mb8_8/UK-0/final/checkpoint.pt", map_location="cpu", weights_only=False)["model"]
+        mdiff48 = max(float((sa[k].float() - sb[k].float()).abs().max()) for k in sa)
+        rec("micro_batch_4_vs_8_equivalence", mdiff48 < 1e-4, f"max_param_diff={mdiff48:.2e}")
+        # tiny Qwen3Config (qk_norm/vocab) trains and records its base
+        torch.manual_seed(1)
+        qcfg = tf.Qwen3Config(vocab_size=260, hidden_size=32, intermediate_size=64, num_hidden_layers=1,
+                              num_attention_heads=2, num_key_value_heads=1, head_dim=16, max_position_embeddings=64,
+                              bos_token_id=1, eos_token_id=0, pad_token_id=0)
+        tiny_q = td / "tiny_qwen3"; tf.Qwen3ForCausalLM(qcfg).float().save_pretrained(str(tiny_q))
+        mq2 = train_run("UK-0", td / "r2", td / "train_qwen3", model_dir=str(tiny_q), device="cpu", dtype="fp32",
+                        seq_len=8, global_batch=2, micro_batch=2, save_every=0, total_steps_override=2, max_steps=2,
+                        save_milestones=False, save_tokenizer=False, log=lambda *x: None, base=BASES["qwen3-1.7b"])
+        rec("qwen3_tiny_train_finite", mq2["loss_finite"] and mq2["base"]["name"] == "qwen3-1.7b" and
+            mq2["steps"] == 2, (mq2["steps"], mq2["base"]["name"]))
+        # explicit base flags resolve to the Qwen base without --base; default resolves to llama
+        from types import SimpleNamespace
+        rb = resolve_base(SimpleNamespace(base="llama-3.2-1b", base_repo=BASES["qwen3-1.7b"]["repo"],
+                                          base_revision=BASES["qwen3-1.7b"]["revision"], ids_group=None))
+        rd = resolve_base(SimpleNamespace(base="llama-3.2-1b", base_repo=None, base_revision=None, ids_group=None))
+        rec("base_explicit_flags_resolve", rb["name"] == "qwen3-1.7b" and rb["repo"] == BASES["qwen3-1.7b"]["repo"] and
+            _ids_group(rb) == "qwen_nobos" and rd == BASES["llama-3.2-1b"] and _ids_group(rd) == "llama3", (rb, rd))
+        # BG-2 cut: three main runs UK-1, UK-2, BG-1 -> E=1/2[(UK1-BG1)+(UK2-BG1)], N=UK1-UK2
+        runs3 = {k: v for k, v in runs.items() if k != "BG-2"}
+        res3 = analyze_main(base, runs3, {"ntrex": ["eng", "ukr", "bul", "pol"], "wmt24pp": ["eng", "ukr", "bul", "pol"]},
+                            b=20, log=lambda *x: None)
+        c3 = res3.get("corpora", {}).get("ntrex", {})
+        e_formula = 0.5 * (c3.get("contrasts", {}).get("UK1-BG1", {}).get("mean", {}).get("point", 0.0) +
+                           c3.get("contrasts", {}).get("UK2-BG1", {}).get("mean", {}).get("point", 0.0)) if c3 else 0.0
+        rec("bg2_cut_three_runs", res3["gates"]["passed"] and c3.get("three_runs") is True and
+            c3.get("N_bg") is None and set(c3.get("contrasts", {})) == {"UK1-BG1", "UK2-BG1"} and
+            abs(c3["E"]["point"] - e_formula) < 1e-12 and
+            abs(c3["max_abs_N"] - abs(c3["N_uk"]["point"])) < 1e-12,
+            (res3["gates"]["reasons"][:1], c3.get("three_runs")))
         # summary of two bases and cost cut order
         rep = "повторено в контрольованому навчанні"
         s_both = summarize_bases(dict(overall_verdict=rep), dict(overall_verdict=rep))["summary"]
@@ -1579,9 +1672,9 @@ def selftest():
 # ---------------------------------------------------------------- CLI
 def cmd_prepare(a):
     from transformers import AutoTokenizer
-    base = BASES[a.base]
-    base_repo = a.base_repo or base["repo"]
-    base_revision = a.base_revision or base["revision"]
+    base = resolve_base(a)
+    base_repo = base["repo"]
+    base_revision = base["revision"]
     tok_dir = a.model_dir or base_repo
     tok = AutoTokenizer.from_pretrained(tok_dir, revision=None if a.model_dir else base_revision,
                                         local_files_only=bool(a.model_dir))
@@ -1599,7 +1692,7 @@ def cmd_prepare(a):
         print(json.dumps({k: meta[k] for k in ("base", "eng", "disjoint_by_sha256", "final_overlap_zero",
                                                "prior_docs_exact", "prior_docs_removed")}, ensure_ascii=False))
     else:
-        assert a.base == "llama-3.2-1b", "second base requires --prior-docs DIR of the first base prepared data"
+        assert base["name"] == "llama-3.2-1b", "second base requires --prior-docs DIR of the first base prepared data"
         meta = prepare_data(a.out, tok, target, budgets=TARGET_BUDGETS, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
                             eval_sets=eval_sets, eng_docs_source=eng, log=print, base=base)
         print(json.dumps({k: meta[k] for k in ("eng", "disjoint_by_sha256", "final_overlap_zero")}, ensure_ascii=False))
@@ -1610,7 +1703,7 @@ def cmd_train(a):
                   seed=a.seed, device=a.device, dtype=a.dtype, seq_len=a.seq_len, global_batch=a.global_batch,
                   total_steps_override=a.steps, max_steps=a.max_steps, micro_batch=a.micro_batch, save_every=a.save_every,
                   log=print, threads=a.threads, resume=a.resume, save_milestones=not a.no_milestones,
-                  base=BASES[a.base])
+                  base=resolve_base(a))
     print(json.dumps(r, ensure_ascii=False)[:500])
 
 
@@ -1628,7 +1721,8 @@ def cmd_measure(a):
         sch = "w8,w11,w16,w23,w32,w64" if a.stage == "wq" else "u8,u11,u16,u23,u32,u64"
     else:
         sch = a.schemes
-    group = a.ids_group or BASE_IDS[a.base]
+    base = resolve_base(a)
+    group = a.ids_group or _ids_group(base)
     measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in sch.split(",") if x],
                   stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows,
                   rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=group, rows=a.rows, log=print)
@@ -1646,7 +1740,7 @@ def cmd_probe(a):
 def cmd_verdict(a):
     runs = dict(x.split("=", 1) for x in a.runs.split(","))
     corpora = parse_corpora(a.corpora)
-    esb = BASES[a.base]
+    esb = resolve_base(a)
     res = analyze_main(a.base_dir, runs, corpora, a.out, b=a.draws, probe_train_meta=a.probe_train_meta, log=print,
                        expected_base=esb)
     res["base_name"] = esb["name"]
@@ -1669,6 +1763,7 @@ def main():
     p.add_argument("--prior-docs", help="first-base prepared data dir or docs_sha256.json/meta.json")
     p.add_argument("--base-repo", default=None)
     p.add_argument("--base-revision", default=None)
+    p.add_argument("--ids-group", default=None)
     p.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
     p.add_argument("--eval-ids-dir", type=pathlib.Path)
     p.add_argument("--fineweb2-revision")
@@ -1682,6 +1777,7 @@ def main():
     t.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
     t.add_argument("--base-repo", default=None)
     t.add_argument("--base-revision", default=None)
+    t.add_argument("--ids-group", default=None)
     t.add_argument("--seed", type=int, default=SEED)
     t.add_argument("--device", default="cuda")
     t.add_argument("--dtype", choices=("auto", "bf16", "fp32"), default="auto")
@@ -1717,6 +1813,9 @@ def main():
     pr.add_argument("--draws", type=int, default=10000)
     v = sub.add_parser("verdict")
     v.add_argument("--base", choices=list(BASES), default="llama-3.2-1b")
+    v.add_argument("--base-repo", default=None)
+    v.add_argument("--base-revision", default=None)
+    v.add_argument("--ids-group", default=None)
     v.add_argument("--base-dir", required=True)
     v.add_argument("--runs", required=True, help="UK-1=DIR,UK-2=DIR,BG-1=DIR,BG-2=DIR")
     v.add_argument("--corpora", default="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol")

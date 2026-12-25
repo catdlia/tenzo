@@ -78,10 +78,12 @@ def longest_qwen_wmt():
 def measure_cmd(a):
     corpora = D16.parse_corpora(a.corpora)
     schemes = [x for x in (a.schemes or "u8,u11,u16,u23,u32,u64").split(",") if x]
+    target = longest_qwen_wmt()
+    peak_target = ("wmt24pp", target[0], target[1]) if target is not None else None
     D16.measure_model(a.model_dir, a.out, a.run_name, corpora, schemes, stage="cache", device=a.device,
                       regime="legacy32", threads=a.threads, eager_windows=a.eager_windows,
                       rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=a.ids_group or IDS_GROUP,
-                      rows=a.rows, split=a.split, peak_target=None, log=print)
+                      rows=a.rows, split=a.split, peak_target=peak_target, log=print)
 
 
 def memory_probe_cmd(a):

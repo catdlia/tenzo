@@ -1,0 +1,15 @@
+{
+ "slug": "tenzo-da20-probe-krikri",
+ "timeout_s": 7200,
+ "gpu": true,
+ "template": "notebooks/kaggle_da20.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da20.py memory-probe --model-dir /kaggle/input/ilsp-llama-krikri-8b-base --run-name krikri-8b --device cuda --split --rows 2 --extra \"\"",
+   "python3 scripts/bits_da20.py memory-probe --model-dir /kaggle/input/ilsp-llama-krikri-8b-base --run-name krikri-8b --device cuda --split --rows 5 --extra \"\""
+  ]
+ }
+}

@@ -4,7 +4,7 @@ Command: `python3 scripts/bits_da20.py selftest`
 
 Output (exit code 0):
 ```
-Running as unit: run-p879845-i889231.scope; invocation ID: 638d492b61004b9081952895d46d2883
+Running as unit: run-p887162-i893645.scope; invocation ID: 3caad8d8fb26475dac549b093d3e65b5
 selftest rule_not_repeated_first: ok 
 selftest rule_large_same_text_bonus_still_not_repeated: ok 
 selftest rule_repeated_three_conditions: ok 
@@ -18,6 +18,7 @@ selftest synthetic_token_bonus_positive: ok 0.20751874963942188
 selftest split_gate_caught: ok ['krikri-8b: split is not true']
 selftest peak_gate_caught: ok ['krikri-8b: missing per-GPU peak_memory_allocated cuda:0/cuda:1']
 selftest krikri_wmt_ids_committed: ok 
+selftest vocab_mismatch_removes_window29: ok True
 selftest measure_meta_fields: ok {'split': False, 'gpu_names': ['cpu'], 'peak_memory_target_window': 'ntrex_eng_0', 'peak_memory_allocated': {}}
-selftest RESULT: PASS (14/14 checks)
+selftest RESULT: PASS (15/15 checks)
 ```

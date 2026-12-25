@@ -1,0 +1,14 @@
+{
+ "slug": "tenzo-da20-pllum",
+ "timeout_s": 36000,
+ "gpu": true,
+ "template": "notebooks/kaggle_da20.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da20.py measure --model-dir /kaggle/input/pllum-8b --run-name pllum-8b --out /kaggle/working/out/pllum-8b --device cuda --split --rows 5 --extra \"\""
+  ]
+ }
+}

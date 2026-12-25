@@ -45,19 +45,77 @@ def longest_krikri_wmt():
     return best
 
 
+LLAMA_TOK_URL = "https://huggingface.co/unsloth/Meta-Llama-3.1-8B/resolve/e9a141a2091ea561b96483212645a2a05e6f99fc/tokenizer.json"
+LLAMA_TOK_LOCAL = pathlib.Path.home() / "tenzo-refs/hf-e13/unsloth__Meta-Llama-3.1-8B/tokenizer.json"
+LLAMA_TOK_CACHE = pathlib.Path("/tmp/opencode/tenzo_llama31_tokenizer.json")
+KR_VOCAB_PREFIX = 128256
+KR_IDS_OVERRIDES = {("wmt24pp", "eng"): "llama3", ("wmt24pp", "pol"): "llama3"}
+
+
+def _llama_tokenizer_path(path=None):
+    for p in ([pathlib.Path(path)] if path else []) + [LLAMA_TOK_LOCAL, LLAMA_TOK_CACHE]:
+        if p and p.exists():
+            return p
+    LLAMA_TOK_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    import urllib.request
+    data = urllib.request.urlopen(LLAMA_TOK_URL, timeout=120).read()
+    LLAMA_TOK_CACHE.write_bytes(data)
+    return LLAMA_TOK_CACHE
+
+
+def krikri_vocab_check(krikri_model_dir, llama_tokenizer=None):
+    """First 128256 Krikri vocabulary entries must match Llama-3.1-8B in both token string and id."""
+    from tokenizers import Tokenizer
+    kp = pathlib.Path(krikri_model_dir) / "tokenizer.json"
+    if not kp.exists():
+        return dict(ok=False, n_tokens=KR_VOCAB_PREFIX, first_mismatch=0, error=f"missing {kp}")
+    try:
+        lp = _llama_tokenizer_path(llama_tokenizer)
+        ktok = Tokenizer.from_file(str(kp))
+        ltok = Tokenizer.from_file(str(lp))
+        mismatch = None
+        for i in range(KR_VOCAB_PREFIX):
+            if ktok.id_to_token(i) != ltok.id_to_token(i):
+                mismatch = i
+                break
+        kv = {k: v for k, v in ktok.get_vocab(with_added_tokens=True).items() if v < KR_VOCAB_PREFIX}
+        lv = {k: v for k, v in ltok.get_vocab(with_added_tokens=True).items() if v < KR_VOCAB_PREFIX}
+        vocab_equal = kv == lv
+        ok = mismatch is None and vocab_equal
+        return dict(ok=bool(ok), n_tokens=KR_VOCAB_PREFIX, first_mismatch=mismatch, vocab_equal=bool(vocab_equal),
+                    krikri_tokenizer_sha256=D16.sha256_bytes(kp.read_bytes()),
+                    llama_tokenizer_sha256=D16.sha256_bytes(lp.read_bytes()))
+    except Exception as e:
+        return dict(ok=False, n_tokens=KR_VOCAB_PREFIX, error=str(e)[:300])
+
+
 def measure_cmd(a):
+    assert not (getattr(a, "extra", "") or "").strip(), "D-A20 uses only u<L> schemes; --extra must be empty"
     corpora = D16.parse_corpora(a.corpora)
     schemes = [x for x in (a.schemes or "u8,u11,u16,u23,u32,u64").split(",") if x]
     group = a.ids_group or MODELS.get(a.run_name)
     assert group is not None, f"unknown D-A20 model {a.run_name}; pass --ids-group"
     target = longest_krikri_wmt()
-    D16.measure_model(a.model_dir, a.out, a.run_name, corpora, schemes, stage="cache", device=a.device,
-                      regime="legacy32", threads=a.threads, eager_windows=a.eager_windows,
-                      rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=group, rows=a.rows,
-                      split=a.split, peak_target=target, log=print)
+    overrides = KR_IDS_OVERRIDES if a.run_name == "krikri-8b" else None
+    meta = D16.measure_model(a.model_dir, a.out, a.run_name, corpora, schemes, stage="cache", device=a.device,
+                             regime="legacy32", threads=a.threads, eager_windows=a.eager_windows,
+                             rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=group, rows=a.rows,
+                             split=a.split, peak_target=target, ids_overrides=overrides, log=print)
+    if a.run_name == "krikri-8b":
+        chk = krikri_vocab_check(a.model_dir, getattr(a, "llama_tokenizer", None))
+        meta_path = pathlib.Path(a.out) / "meta.json"
+        m = json.loads(meta_path.read_text(encoding="utf-8"))
+        m["krikri_vocab_check"] = chk
+        meta_path.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n")
+        if not chk.get("ok"):
+            print("D-A20 Krikri vocab gate FAILED: first 128256 token strings/ids differ from Llama-3.1-8B; "
+                  "verdict will remove wmt24pp pol window 29 in all three models", flush=True)
+        else:
+            print("D-A20 Krikri vocab gate passed: first 128256 tokens match Llama-3.1-8B", flush=True)
 
 
 def memory_probe_cmd(a):
+    assert not (getattr(a, "extra", "") or "").strip(), "D-A20 uses only u<L> schemes; --extra must be empty"
     import torch
     import bits_measure as BM
     target = longest_krikri_wmt()
@@ -94,16 +152,26 @@ def memory_probe_cmd(a):
 
 
 # ---------------------------------------------------------------- analysis
-def corpus_draws(b=B, seed=SEED):
+def corpus_draws(b=B, seed=SEED, nw_wmt=32):
     rng = np.random.default_rng(seed)
-    def one():
-        idx = rng.integers(0, 32, (b, 32))
-        C = np.zeros((b + 1, 32), dtype=float)
+    def one(nw=32):
+        idx = rng.integers(0, nw, (b, nw))
+        C = np.zeros((b + 1, nw), dtype=float)
         C[0] = 1.0
-        np.add.at(C, (np.repeat(np.arange(1, b + 1), 32), idx.ravel()), 1.0)
+        np.add.at(C, (np.repeat(np.arange(1, b + 1), nw), idx.ravel()), 1.0)
         return C
-    one()
-    return dict(ntrex=one(), wmt24pp=one())
+    one(32)
+    return dict(ntrex=one(32), wmt24pp=one(nw_wmt))
+
+
+def drop_window(w, wi):
+    """Remove window index wi from every language/scheme array of one model."""
+    for lang, by_s in w.items():
+        for sch, d in by_s.items():
+            for k in ("w", "n", "kl", "lp", "p2"):
+                if k in d and len(d[k]) > wi:
+                    d[k] = np.delete(d[k], wi)
+    return w
 
 
 def deltas(w, models, langs, C, unit="per_token"):
@@ -151,6 +219,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
         return dict(gates=dict(passed=False, reasons=[f"dirs keys must be {list(DIR_KEYS)}, got {sorted(dirs)}"]))
     loaded, metas = {}, {}
     hwset, gpunames = set(), set()
+    vocab_meta = None
     for corpus in ("ntrex", "wmt24pp"):
         for name in DIR_KEYS:
             d = dirs[name]
@@ -178,6 +247,14 @@ def verdict_da20(dirs: dict, b=B, log=print):
                 reasons.append(f"{name}: missing peak_memory_target_window")
             if m.get("ids_group") != MODELS[name]:
                 reasons.append(f"{name}: ids_group {m.get('ids_group')} != {MODELS[name]}")
+            if name == "krikri-8b":
+                vocab_meta = m.get("krikri_vocab_check")
+                if vocab_meta is None:
+                    vocab_meta = krikri_vocab_check(m.get("model_dir", "")) if m.get("model_dir") else dict(ok=False, error="missing meta check")
+                if m.get("ids_overrides") != {f"{c}_{l}": g for (c, l), g in KR_IDS_OVERRIDES.items()}:
+                    reasons.append("krikri-8b: ids_overrides for wmt24pp eng/pol (llama3) missing")
+            elif name in ("llama-3.1-8b", "pllum-8b"):
+                pass
             eg = D18.meta_eager(m)
             if eg is None:
                 reasons.append(f"{name}: eager gate missing")
@@ -202,7 +279,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
                     reasons.append(f"KL not falling {name} {corpus} {lang}")
                 if not np.isfinite(ks).all():
                     reasons.append(f"non-finite KL {name} {corpus} {lang}")
-    # PLLuM and base share the tokenizer: their tokens must match
+    # PLLuM and base share the tokenizer: their tokens must match; Krikri = base on EN and PL both corpora
     for corpus in ("ntrex", "wmt24pp"):
         ref = loaded.get(("llama-3.1-8b", corpus))
         if ref is not None:
@@ -214,6 +291,12 @@ def verdict_da20(dirs: dict, b=B, log=print):
                     if lang in ref and lang in w and "fp" in ref[lang] and "fp" in w[lang] and \
                             not np.array_equal(ref[lang]["fp"]["n"], w[lang]["fp"]["n"]):
                         reasons.append(f"tokens differ {name} vs base {corpus} {lang}")
+            wk = loaded.get(("krikri-8b", corpus))
+            if wk is not None:
+                for lang in ("eng", "pol"):
+                    if lang in ref and lang in wk and "fp" in ref[lang] and "fp" in wk[lang] and \
+                            not np.array_equal(ref[lang]["fp"]["n"], wk[lang]["fp"]["n"]):
+                        reasons.append(f"tokens differ krikri-8b vs base {corpus} {lang}")
     if len(hwset) > 1:
         reasons.append(f"different hardware across models: {sorted(map(str, hwset))}")
     if len(gpunames) > 1:
@@ -248,8 +331,14 @@ def verdict_da20(dirs: dict, b=B, log=print):
     if reasons:
         log("D-A20 GATES FAILED:", reasons)
         return dict(gates=dict(passed=False, reasons=sorted(set(reasons))))
-    out = dict(gates=dict(passed=True, reasons=[]), corpora={}, b=b)
-    Cs = corpus_draws(b)
+    remove29 = not bool(vocab_meta and vocab_meta.get("ok"))
+    if remove29:
+        log("D-A20 Krikri vocab gate FAILED: removing wmt24pp pol window 29 in all three models")
+        for m in DIR_KEYS:
+            drop_window(loaded[m, "wmt24pp"], 29)
+    out = dict(gates=dict(passed=True, reasons=[]), corpora={}, b=b, krikri_vocab_check=vocab_meta,
+               removed_wmt24pp_pol_window_29=bool(remove29))
+    Cs = corpus_draws(b, nw_wmt=(31 if remove29 else 32))
     mA, lA, mB, lB = "pllum-8b", "pol", "krikri-8b", "ell"
     for corpus in ("ntrex", "wmt24pp"):
         w = {m: loaded[m, corpus] for m in DIR_KEYS}
@@ -307,6 +396,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
             nll_taught_over_base={f"{m}|{l}": nll_total(w, m, l) / nll_total(w, "llama-3.1-8b", l)
                                   for m, l in ((mA, lA), (mB, lB))},
             gpu_names=sorted(gpunames), peak_memory_allocated={m: metas[m].get("peak_memory_allocated") for m in DIR_KEYS},
+            n_windows=len(loaded[DIR_KEYS[0], corpus]["eng"]["u16"]["kl"]),
         )
         log("D-A20 note: NTREX PLLuM-8B already appeared in D2; D-A20 measures all three models anew on T4x2")
         log(f"D-A20 {corpus}: {rule}; per_token mean {qM_p['point']:+.3f} [{qM_p['lo']:+.3f},{qM_p['hi']:+.3f}] "
@@ -344,16 +434,22 @@ def _write_windows(path, scale_by, n_by=None, nw=32, n=200):
                         f.write(f"{corpus},{lang},u{L},{wi},{nn},{k*nn:.8f},{lp:.6f},{0.3*nn:.6f}\n")
 
 
-def _meta(d, gpu_names=("NVIDIA T4", "NVIDIA T4"), split=True, peak=True, eager=1e-5, ids_group="llama3"):
+def _meta(d, gpu_names=("NVIDIA T4", "NVIDIA T4"), split=True, peak=True, eager=1e-5, ids_group="llama3",
+          vocab_ok=True, ids_overrides=None):
     d = pathlib.Path(d)
     d.mkdir(parents=True, exist_ok=True)
-    (d / "meta.json").write_text(json.dumps(dict(
+    payload = dict(
         regime="legacy32", split=split, gpu_names=list(gpu_names), gpu_name=gpu_names[0],
         peak_memory_target_window="wmt24pp_krikri_ell_8",
         peak_memory_allocated={"cuda:0": 9_000_000_000, "cuda:1": 8_500_000_000} if peak else {},
         eager_max_abs_dlp=eager, ids_group=ids_group,
         info=dict(gpus=list(gpu_names), device="cuda", torch="2.8", transformers="5.14.1"),
-        model_dir=str(d / "model"))))
+        model_dir=str(d / "model"))
+    if ids_group == "krikri":
+        payload["krikri_vocab_check"] = dict(ok=vocab_ok, n_tokens=KR_VOCAB_PREFIX)
+        payload["ids_overrides"] = ids_overrides if ids_overrides is not None else {
+            f"{c}_{l}": g for (c, l), g in KR_IDS_OVERRIDES.items()}
+    (d / "meta.json").write_text(json.dumps(payload))
 
 
 def selftest():
@@ -470,6 +566,14 @@ def selftest():
             all(f"wmt24pp_krikri_{l}.ids" in wm["groups"]["krikri"]["files"] for l in LANGS8) and
             (TARGET_IDS_DIR / "wmt24pp_krikri_eng.ids").read_bytes() ==
             (TARGET_IDS_DIR / "wmt24pp_llama3_eng.ids").read_bytes(), "")
+        # vocab mismatch: window 29 of wmt24pp pol is removed in all three models and printed
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], vocab_ok=False)
+        logs = []
+        rv = verdict_da20(dirs, b=20, log=lambda *x: logs.append(" ".join(map(str, x))))
+        rec("vocab_mismatch_removes_window29", rv["gates"]["passed"] and rv.get("removed_wmt24pp_pol_window_29") and
+            rv["corpora"]["wmt24pp"]["n_windows"] == 31 and rv["corpora"]["ntrex"]["n_windows"] == 32 and
+            any("window 29" in x for x in logs), rv.get("removed_wmt24pp_pol_window_29"))
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], vocab_ok=True)
         # measure_model smoke test on CPU: meta carries split, gpu names and the target-window peak fields
         import torch, transformers as tf
         import bits_measure as BM
@@ -505,10 +609,13 @@ def main():
     m.add_argument("--device", default="cuda"); m.add_argument("--threads", type=int, default=0)
     m.add_argument("--eager-windows", type=int, default=2); m.add_argument("--rot-pre", type=int, default=0); m.add_argument("--rot-seed", type=int, default=0)
     m.add_argument("--ids-group"); m.add_argument("--rows", type=int, default=2); m.add_argument("--split", action="store_true")
+    m.add_argument("--llama-tokenizer", help="optional path to Llama-3.1-8B tokenizer.json for the Krikri vocab gate")
+    m.add_argument("--extra", default="", help="must be empty for D-A20")
     mp = sub.add_parser("memory-probe")
     mp.add_argument("--model-dir", required=True); mp.add_argument("--run-name", default="krikri-8b")
     mp.add_argument("--device", default="cuda"); mp.add_argument("--threads", type=int, default=0)
     mp.add_argument("--ids-group"); mp.add_argument("--rows", type=int, default=2); mp.add_argument("--split", action="store_true")
+    mp.add_argument("--extra", default="", help="must be empty for D-A20")
     v = sub.add_parser("verdict")
     v.add_argument("--dirs", required=True, help="llama-3.1-8b=DIR,pllum-8b=DIR,krikri-8b=DIR")
     v.add_argument("--out", required=True); v.add_argument("--draws", type=int, default=B)

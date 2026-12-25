@@ -6,7 +6,7 @@ python3 scripts/bits_da16.py selftest
 ```
 Output (exit code 0):
 ```
-Running as unit: run-p881040-i867967.scope; invocation ID: 472c3ad5757d439383a32b05a2b60533
+Running as unit: run-p887078-i897446.scope; invocation ID: bbf4205e7874402d89cb2600ce1d09b6
 selftest delta_interpolation: ok 0.000/0.500
 selftest probe_decision_binary: ok 
 selftest probe_decision_threshold: ok 
@@ -36,9 +36,13 @@ selftest analyze_probe_gate_corrupt_no_numbers: ok
 selftest base_default_matches_explicit: ok 
 selftest base_first_bytewise_default: ok 
 selftest base_second_reuse_docs: ok prefix=True cont=True exact=True
-selftest base_train_meta_records_base: ok qwen3-1.7b
+selftest base_train_meta_records_base: ok ('qwen3-1.7b', 4, 50.0)
+selftest micro_batch_4_vs_8_equivalence: ok max_param_diff=5.88e-09
+selftest qwen3_tiny_train_finite: ok (2, 'qwen3-1.7b')
+selftest base_explicit_flags_resolve: ok ({'name': 'qwen3-1.7b', 'repo': 'Qwen/Qwen3-1.7B-Base', 'revision': 'ea980cb0a6c2ae4b936e82123acc929f1cec04c1', 'ids_group': 'qwen_nobos'}, {'name': 'llama-3.2-1b', 'repo': 'unsloth/Llama-3.2-1B', 'revision': '9535bd9b1d1dea6acafbdc4813b728796aeb28da'})
+selftest bg2_cut_three_runs: ok ([], True)
 selftest summarize_bases: ok ('повторено на двох базах двох родин', 'на одній базі з двох', 'перша база: не повторено; друга база: невизначено')
 selftest cost_cut_plan_order: ok ('повні прогони (з вагами)', 'вирізати ваги', 'вирізати ваги і BG-2 (розкид рецепта лише з UK)', 'друга база: лише проба')
 selftest analyze_expected_base_gate: ok ['BG-1: train_meta base None != llama-3.2-1b']
-selftest RESULT: PASS (32/32 checks)
+selftest RESULT: PASS (36/36 checks)
 ```
