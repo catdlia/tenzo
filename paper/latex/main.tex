@@ -60,13 +60,13 @@
 \label{sec:related}
 \begin{itemize}
 \item closest: eviction under a fixed token budget \citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept
-\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or at 8 bits on top of quantized weights, KL on the model's own answers, so not the same text \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
+\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or at 8 bits on top of quantized weights, KL on the model's own answers; it also gives the rise of NLL on the same 60 parallel documents, but for weights and for weights together with the cache, not for the cache alone \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
 \item weights by language on the same text, Ukrainian included, perplexity per English token count \citep{iakovenko-dupont-2025-comparing}: our weights column repeats the direction
-\item weights by language: accuracy \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are
+\item weights by language: accuracy, translation and judged answers, in some settings with quantized activations \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are
 \item closest for Ukrainian and \qkm{}: weights, paired questions \citep{kholodniak-2026-survive}
 \item calibration language: weights \citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}
 \item bits of the cache by layer, no comparison of languages \citep{li-etal-2025-kvtuner}
-\item opposite sign: low-rank truncation of the cache, English hardest \citep{chen-etal-2026-kvcore}; perplexity in one model, English from other data sets
+\item opposite sign: low-rank truncation of the cache, English hardest \citep{chen-etal-2026-kvcore}; rank in seven models, relative growth of perplexity in one, English from other data sets than the other languages
 \item which resource group loses more changes with the weight format \citep{mekala-etal-2025-long-context-quantization}
 \item one adapted model against its parent, weights: no protection from adaptation \citep{john-etal-2026-bavarian}
 \end{itemize}

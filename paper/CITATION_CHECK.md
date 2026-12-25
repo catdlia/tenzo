@@ -124,3 +124,13 @@ Read by helper agents from the arXiv or Anthology files, a sample of fragments a
 - `ni-etal-2022-original`: match, but about machine translation quality, not about loss under compression; cited only as motivation for the check with English as the translation.
 - `foroutan-etal-2026-parity`: match. Parity as an objective of BPE training lowers the Gini coefficient of token costs by up to 89 %.
 - Not cited, agy's reasons accepted, not opened by paper: 2608.26175, 2607.29397, 2606.15044, 2508.02256, 2606.05613. Optional, left out for space: 10.1162/tacl.a.599, 10.18653/v1/2025.naacl-short.55.
+
+## 26 December: five wordings questioned by the claims audit (ds, 23545151), read again in the arXiv PDFs
+
+- `cislabs-2026-mlquantbench`: wording completed in both skeletons (NLL on the same 60 documents exists, not for the cache alone); from the repository notes of 24.12, not opened again.
+- `marchisio-etal-2024-quantization`: wording widened: also FLORES (SacreBLEU), LLM and reward model as judge, humans; W8A8 settings quantize activations.
+- `borgersen-goodwin-2025-kquant`: formats named (Q4_K_S, Q3_K_S, Q2_K_S); matrices in English, Norwegian and Malayalam and "nonsignificant" confirmed in the abstract.
+- `chen-etal-2026-kvcore`: English sets are Alpaca, MedAlpaca, CodeAlpaca, WizardCoder, FunctionCall; the other languages come from VisR-Bench, which has no English there: "English from other data sets" confirmed. Table 1: rank, seven models; figure 5: normalized perplexity growth, Qwen3-4B only. Wording made precise.
+- `mekala-etal-2025-long-context-quantization`: no change, the sentence already speaks of resource groups (low-resource -4.7 % AWQ-int4, -8.4 % BNB-nf4; high-resource -3.8 % GPTQ-int4, -14 % BNB-nf4).
+- `pappalardo-2026-silenced`: no change, "overwhelmingly non-Latin" on the multilingual vocabulary stands in the abstract; on the two English-centric models the losses are mostly Latin.
+- `thomas-2026-lcd`: the "2-4x" of the abstract is not used by us.
