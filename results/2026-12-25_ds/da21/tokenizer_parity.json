@@ -1,0 +1,80 @@
+{
+ "base_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "de_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+ "fr_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+ "files": {
+  "ntrex_qwen_nobos_eng.ids": {
+   "sha256": "3bcab11111522414df03d26ecc1de5e5b46ea8bed5e4593853d208a4511a0017",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_deu.ids": {
+   "sha256": "dc14e897834e576a81086bdaa269492893a9c76ab8f2983a684424c873453f29",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_fra.ids": {
+   "sha256": "92d7d0a6e0a78a628d59f9b2529be4ec1c2167920375a20db272a4cac31af491",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_pol.ids": {
+   "sha256": "56bd4133a6cc8923ea3a8995077909e7876cfc7589644acafb8a61e3ee95d520",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_ces.ids": {
+   "sha256": "704b28d9d02bfc8bc6588cd78cdd247213a661cab9631aa0757c2ad8e5975cc6",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_bul.ids": {
+   "sha256": "81a57e3d23038300c9c57b71ad2f1a6e7c9233239bddf8b132082d8d155d0e37",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_tur.ids": {
+   "sha256": "d357e13488601f7d43509da368bd3c5c5cfde73977a214f9e67f94fdd2ce637d",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_ell.ids": {
+   "sha256": "eef0a2d5a7636fa38240af25040618e2fd346ec76f53cd1dde0b7fbb8d50aaab",
+   "windows": 32
+  },
+  "ntrex_qwen_nobos_ukr.ids": {
+   "sha256": "74fe8925a1ae6f69f49c5a28c947bb5a33fe615b429955aca113eff8b3a933d3",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_eng.ids": {
+   "sha256": "f627a3d6eb89376dd0d76791f1a282e23a94f03102272adfbe40246bb2a3e815",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_deu.ids": {
+   "sha256": "61b1afa630fb1c0bce63d9ca89ef14acf76b5eaab93b0bc8c6a88e4c9674b7f9",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_fra.ids": {
+   "sha256": "9bd2e87b03830c4c8285450994c3c3eaf825faaaf22cebd6e7dc78cf13e300e3",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_pol.ids": {
+   "sha256": "6ea5551ff5d3cdebbae847f7792471eec4e46d1db096e9d574b97b04dd7d72d3",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_ces.ids": {
+   "sha256": "d964ac803ad90fdd5b4b7828eb0449c9533b2a0139ac431787b392618202ce58",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_bul.ids": {
+   "sha256": "9c0c7b4eb539f05b2ced6e02310a572bfbcb0718781f2fab3f07df051db19ad1",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_tur.ids": {
+   "sha256": "b3bd23458c8bca6853e1703d12f1c4391dc6b13cfed9c731144e87c2d9deb885",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_ell.ids": {
+   "sha256": "0842c0f42a4d46bbc20ae8086c4d378868912647fe59befe4a0d62df0020a121",
+   "windows": 32
+  },
+  "wmt24pp_qwen_nobos_ukr.ids": {
+   "sha256": "7333420e8ba8cfa5f3287814c87f0f5de6813ca449b4fbe67df0bccb46555a6b",
+   "windows": 32
+  }
+ },
+ "all_same": true
+}

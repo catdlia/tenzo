@@ -1609,6 +1609,52 @@
      "max_tokens": 942
     }
    }
+  },
+  "krikri": {
+   "tokenizer_json_sha256": "1b12728a215cde26d96f3add66a7a10f0e47147afbf2e677cc0a70ba49228ada",
+   "bos": 128000,
+   "files": {
+    "wmt24pp_krikri_eng.ids": {
+     "sha256": "a05be8967399d6bf92fb1abb7eccb30f2eb23e730167df606a75cbbe63585b98",
+     "tokens": 6839,
+     "max_tokens": 316
+    },
+    "wmt24pp_krikri_ukr.ids": {
+     "sha256": "2c6480e575e73125db689d5395e616d4af719081c41ffbd09cebd18228f598a7",
+     "tokens": 11405,
+     "max_tokens": 578
+    },
+    "wmt24pp_krikri_deu.ids": {
+     "sha256": "6d58b2aab300bf541df349cd11f2b13c3c39c506cdd8374d9217a9f31f0efa8a",
+     "tokens": 10755,
+     "max_tokens": 460
+    },
+    "wmt24pp_krikri_pol.ids": {
+     "sha256": "1a0edf3468ca425f6948d6b3e708c1c6e959550546847881493b47f388a55d06",
+     "tokens": 13429,
+     "max_tokens": 613
+    },
+    "wmt24pp_krikri_ces.ids": {
+     "sha256": "6694422d93184c42424c50565eb5d3780dd171a49b2b4e4433463e24dffbfe23",
+     "tokens": 10499,
+     "max_tokens": 497
+    },
+    "wmt24pp_krikri_bul.ids": {
+     "sha256": "b2fd8493fc56cdce0dd6dc3de8bfb2a4751e2012a6d96be1858b908c8c6147ea",
+     "tokens": 13595,
+     "max_tokens": 598
+    },
+    "wmt24pp_krikri_tur.ids": {
+     "sha256": "38cf2e60896a80b37d58f50283036d9afb46627717ec055c661399aee31f7ef4",
+     "tokens": 9915,
+     "max_tokens": 432
+    },
+    "wmt24pp_krikri_ell.ids": {
+     "sha256": "7d8ae8db3ba833c3874b0e1db1b5a1b5b74185801ba146b18e29bd8040d2980c",
+     "tokens": 8492,
+     "max_tokens": 426
+    }
+   }
   }
  },
  "checks": {

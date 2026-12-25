@@ -512,7 +512,8 @@ def scheme_batches_of(schemes, batch_schemes):
 
 
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
-                  regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, ids_group="llama3", rows=5, log=print):
+                  regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, ids_group="llama3", rows=5,
+                  split=False, peak_target=None, log=print):
     import bits_measure as BM
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -523,12 +524,16 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
         assert all(str(x).startswith("u") for x in schemes), f"cache stage needs u<L> schemes, got {schemes}"
     BM.ROT_PRE = int(rot_pre)
     BM.ROT_SEED = int(rot_seed)
-    runner = BM.HFRunner(str(model_dir), device=device, dtype=regime, threads=threads or None, local_files_only=True, log=log)
+    runner = BM.HFRunner(str(model_dir), device=device, dtype=regime, threads=threads or None, local_files_only=True,
+                         device_map="balanced" if split else None, log=log)
     meter = BM.Meter(runner, 64)
     if stage == "wq":
         meter.install_weight_quantizer()
     assert int(rows) >= 1, f"rows must be >= 1, got {rows}"
-    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
+    on_cuda = str(device).startswith("cuda") and torch.cuda.is_available()
+    gpu_names = ([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())] if on_cuda else [str(device)])
+    gpu_name = gpu_names[0]
+    peak_memory_allocated = None
     csv_path = out / "windows.csv"
     cols = ["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "p2_sum"]
     eager_max = 0.0
@@ -544,6 +549,10 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
                     from torch import no_grad
                     acc = {}
                     ref_lp = None
+                    is_target = bool(peak_target is not None and tuple(peak_target) == (corpus, lang, wi))
+                    if is_target and on_cuda:
+                        for gi in range(torch.cuda.device_count()):
+                            torch.cuda.reset_peak_memory_stats(gi)
                     with no_grad():
                         for bi, batch in enumerate(scheme_batches):
                             rows_b = ["fp"] + batch
@@ -565,9 +574,15 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
                     for sch in schemes:
                         f.write(f"{corp_label},{lang},{sch},{wi},{npos},{acc[sch]:.10g},"
                                 f"{float(lp_fp_s):.10g},{float(p2_s):.10g}\n")
+                    if is_target and on_cuda:
+                        peak_memory_allocated = {f"cuda:{gi}": int(torch.cuda.max_memory_allocated(gi))
+                                                 for gi in range(torch.cuda.device_count())}
                     if wi % 8 == 7:
                         log(f"measure {run_name} {corpus} {lang} {wi+1}/{len(seqs)}")
     meta = dict(run=run_name, model_dir=str(model_dir), stage=stage, regime=regime, device=device, gpu_name=gpu_name,
+                gpu_names=gpu_names, split=bool(split), peak_memory_target_window=(
+                    f"{peak_target[0]}_{peak_target[1]}_{peak_target[2]}" if peak_target is not None else None),
+                peak_memory_allocated=peak_memory_allocated or {},
                 rot_pre=int(rot_pre), rot_seed=int(rot_seed), ids_group=ids_group, rows_per_batch=int(rows),
                 info=runner.info(), corpora={k: list(v) for k, v in corpora_langs.items()},
                 schemes=list(schemes), eager_max_abs_dlp=eager_max, eager_mean_kl=eager_kl,
