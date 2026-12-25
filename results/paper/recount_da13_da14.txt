@@ -1,0 +1,88 @@
+== cache ntrex: KL falls with levels, token counts equal inside pairs
+  Llama-2 Qra / LeoLM per token: PL +0.143 [-0.002, +0.294] | DE +0.561 [+0.391, +0.728] | mean +0.352 [+0.302, +0.408] | undetermined || no English: +0.679 [+0.594, +0.769] +0.127 [+0.066, +0.192] mean +0.403 [+0.350, +0.459]
+    untaught, second minus first: CS -0.413 [-0.585, -0.237] BG -0.411 [-0.586, -0.230] UK -0.420 [-0.623, -0.185] TR -0.167 [-0.319, +0.003] EL -0.087 [-0.241, +0.075]
+    placebo, largest of 10: UK-EL 0.167; effect minus the largest +0.185 [+0.101, +0.245]; effect above it in 1.000
+    against the mean of untaught: PL +0.443 [+0.353, +0.522] | DE +0.261 [+0.181, +0.365]
+    Polish, lower limit over 20 other seeds: -0.0092 to +0.0026
+  Llama-2, windows 0-22 per token: PL +0.118 [-0.071, +0.323] | DE +0.586 [+0.355, +0.794] | mean +0.352 [+0.292, +0.427] | undetermined || no English: +0.637 [+0.551, +0.722] +0.111 [+0.049, +0.176] mean +0.374 [+0.326, +0.425]
+    untaught, second minus first: CS -0.435 [-0.648, -0.197] BG -0.422 [-0.643, -0.174] UK -0.452 [-0.696, -0.153] TR -0.172 [-0.363, +0.044] EL -0.142 [-0.327, +0.061]
+    placebo, largest of 10: UK-EL 0.155; effect minus the largest +0.197 [+0.105, +0.278]; effect above it in 1.000
+    against the mean of untaught: PL +0.443 [+0.339, +0.532] | DE +0.261 [+0.148, +0.406]
+  Llama-2, windows 23-31 per token: PL +0.203 [+0.038, +0.358] | DE +0.476 [+0.252, +0.689] | mean +0.340 [+0.231, +0.441] | REPEATED || no English: +0.796 [+0.606, +0.979] +0.165 [+0.024, +0.329] mean +0.481 [+0.344, +0.609]
+    untaught, second minus first: CS -0.353 [-0.568, -0.154] BG -0.355 [-0.507, -0.221] UK -0.395 [-1.198, -0.118] TR -0.147 [-0.353, +0.081] EL +0.050 [-0.052, +0.155]
+    placebo, largest of 10: UK-EL 0.223; effect minus the largest +0.117 [-0.386, +0.255]; effect above it in 0.877
+    against the mean of untaught: PL +0.443 [+0.310, +0.576] | DE +0.236 [+0.039, +0.362]
+  Llama-2, windows 26-31 per token: PL +0.202 [-0.029, +0.454] | DE +0.526 [+0.222, +0.787] | mean +0.364 [+0.229, +0.504] | undetermined || no English: +0.714 [+0.576, +0.853] +0.152 [-0.035, +0.378] mean +0.433 [+0.284, +0.594]
+    untaught, second minus first: CS -0.415 [-0.685, -0.159] BG -0.382 [-0.600, -0.195] UK -0.443 [-0.915, -0.095] TR -0.193 [-0.469, +0.036] EL -0.006 [-0.061, +0.046]
+    placebo, largest of 10: UK-EL 0.219; effect minus the largest +0.145 [-0.064, +0.319]; effect above it in 0.886
+    against the mean of untaught: PL +0.490 [+0.302, +0.650] | DE +0.238 [+0.080, +0.399]
+  Llama-2, no English: own fall PL -0.018 [-0.082, +0.042] DE -0.095 [-0.181, +0.020] mean -0.057 [-0.116, +0.015] | rise in the sibling DE +0.223 [+0.099, +0.323] PL +0.697 [+0.624, +0.785] mean +0.460 [+0.381, +0.531] | rise minus fall +0.517 [+0.376, +0.632]
+    others against the base, first/second: EN +0.10/+0.56 CS +0.64/+0.59 BG +0.35/+0.52 UK +0.42/+0.50 TR +0.19/+0.49 EL +0.23/+0.61
+  Llama-2, anchored: own fall PL +0.105 [-0.009, +0.234] DE +0.403 [+0.243, +0.556] mean +0.254 [+0.141, +0.361] | rise in the sibling DE +0.158 [+0.031, +0.315] PL +0.039 [-0.100, +0.165] mean +0.098 [-0.007, +0.217] | rise minus fall -0.156 [-0.362, +0.066]
+  Mistral Bielik / LeoLM (M1) per token: PL +1.357 [+1.234, +1.472] | DE +0.659 [+0.539, +0.796] | mean +1.008 [+0.946, +1.072] | REPEATED || no English: +1.022 [+0.880, +1.165] +1.121 [+1.040, +1.208] mean +1.072 [+0.986, +1.165]
+    untaught, second minus first: CS +0.181 [+0.056, +0.321] BG -0.294 [-0.429, -0.168] UK -0.570 [-0.700, -0.448] TR +0.320 [+0.208, +0.425] EL -0.216 [-0.340, -0.093]
+    placebo, largest of 10: UK-TR 0.445; effect minus the largest +0.563 [+0.481, +0.645]; effect above it in 1.000
+    against the mean of untaught: PL +1.473 [+1.382, +1.563] | DE +0.543 [+0.470, +0.627]
+  Mistral Bielik / Occiglot (M2) per token: PL +1.215 [+1.054, +1.386] | DE +0.535 [+0.391, +0.695] | mean +0.875 [+0.805, +0.955] | REPEATED || no English: +0.706 [+0.559, +0.856] +1.102 [+1.015, +1.192] mean +0.904 [+0.818, +0.994]
+    untaught, second minus first: CS +0.014 [-0.155, +0.194] BG -0.438 [-0.600, -0.285] UK -0.773 [-0.918, -0.628] TR +0.221 [+0.092, +0.357] EL -0.328 [-0.468, -0.185]
+    placebo, largest of 10: UK-TR 0.497; effect minus the largest +0.378 [+0.293, +0.467]; effect above it in 1.000
+    against the mean of untaught: PL +1.476 [+1.377, +1.593] | DE +0.274 [+0.183, +0.374]
+    M0 = M2 - M1 -0.133 [-0.176, -0.087]; share of M1 +0.132 [+0.086, +0.174]; small
+    Occiglot minus LeoLM, no English: EN -0.133 [-0.233, -0.039] DE +0.019 [-0.052, +0.091] CS -0.291 [-0.345, -0.237] PL -0.316 [-0.410, -0.221] BG -0.294 [-0.353, -0.240] UK -0.359 [-0.451, -0.265] TR -0.203 [-0.265, -0.137] EL -0.261 [-0.309, -0.210]
+  Mistral Bielik/Occiglot, no English: own fall PL +0.270 [+0.143, +0.398] DE +0.270 [+0.197, +0.349] mean +0.270 [+0.198, +0.344] | rise in the sibling DE +0.832 [+0.757, +0.906] PL +0.436 [+0.338, +0.532] mean +0.634 [+0.573, +0.695] | rise minus fall +0.364 [+0.260, +0.465]
+    others against the base, first/second: EN +0.56/+0.03 CS +0.85/+0.35 BG +1.44/+0.40 UK +1.78/+0.41 TR +0.48/+0.16 EL +0.98/+0.11
+  Mistral Bielik/Occiglot, anchored: own fall PL +0.804 [+0.535, +1.055] DE +0.284 [+0.042, +0.509] mean +0.544 [+0.299, +0.764] | rise in the sibling DE +0.251 [-0.041, +0.565] PL +0.411 [+0.182, +0.676] mean +0.331 [+0.092, +0.608] | rise minus fall -0.213 [-0.663, +0.301]
+  Mistral BgGPT / bielik-7b same text: BG +1.579 [+1.449, +1.714] | PL +0.834 [+0.675, +0.989] | mean +1.207 [+1.136, +1.272] | REPEATED || no English: +1.428 [+1.341, +1.513] +1.104 [+0.975, +1.230] mean +1.266 [+1.183, +1.348]
+    untaught, second minus first: DE +0.186 [+0.026, +0.348] UK +0.930 [+0.778, +1.102] TR -0.035 [-0.169, +0.114]
+    placebo, largest of 3: UK-TR 0.483; effect minus the largest +0.724 [+0.642, +0.800]; effect above it in 1.000
+    against the mean of untaught: BG +1.219 [+1.124, +1.321] | PL +1.195 [+1.081, +1.306]
+  Mistral BgGPT / bielik-7b per token: BG +1.305 [+1.172, +1.450] | PL +0.850 [+0.711, +0.985] | mean +1.078 [+1.020, +1.138] | REPEATED || no English: +1.144 [+1.050, +1.236] +1.104 [+0.975, +1.230] mean +1.124 [+1.041, +1.206]
+    untaught, second minus first: DE +0.207 [+0.049, +0.388] UK +0.852 [+0.692, +1.007] TR -0.015 [-0.135, +0.112]
+    placebo, largest of 3: UK-TR 0.434; effect minus the largest +0.644 [+0.575, +0.718]; effect above it in 1.000
+    against the mean of untaught: BG +0.957 [+0.871, +1.053] | PL +1.198 [+1.122, +1.279]
+  Mistral BgGPT / leolm-7b same text: BG +1.256 [+1.168, +1.343] | DE +0.492 [+0.355, +0.624] | mean +0.874 [+0.813, +0.940] | REPEATED || no English: +0.683 [+0.593, +0.774] +1.129 [+1.042, +1.220] mean +0.906 [+0.841, +0.972]
+    untaught, second minus first: PL +0.507 [+0.401, +0.612] UK +0.297 [+0.188, +0.412] TR +0.279 [+0.147, +0.405]
+    placebo, largest of 3: PL-TR 0.114; effect minus the largest +0.760 [+0.687, +0.824]; effect above it in 1.000
+    against the mean of untaught: BG +0.895 [+0.820, +0.973] | DE +0.853 [+0.751, +0.963]
+  Mistral BgGPT / leolm-7b per token: BG +1.011 [+0.912, +1.103] | DE +0.452 [+0.321, +0.590] | mean +0.732 [+0.674, +0.798] | REPEATED || no English: +0.399 [+0.303, +0.496] +1.129 [+1.042, +1.220] mean +0.764 [+0.698, +0.830]
+    untaught, second minus first: PL +0.507 [+0.401, +0.605] UK +0.282 [+0.146, +0.393] TR +0.305 [+0.187, +0.421]
+    placebo, largest of 3: PL-UK 0.113; effect minus the largest +0.619 [+0.538, +0.694]; effect above it in 1.000
+    against the mean of untaught: BG +0.647 [+0.567, +0.730] | DE +0.817 [+0.728, +0.917]
+== cache wmt24pp: KL falls with levels, token counts equal inside pairs
+  Llama-2 Qra / LeoLM per token: PL +0.268 [+0.169, +0.366] | DE +0.367 [+0.270, +0.462] | mean +0.317 [+0.275, +0.361] | REPEATED || no English: +0.596 [+0.531, +0.660] +0.103 [-0.004, +0.222] mean +0.350 [+0.292, +0.409]
+    Polish, lower limit over 20 other seeds: +0.1670 to +0.1710
+  Llama-2, no English: own fall PL -0.005 [-0.064, +0.057] DE -0.178 [-0.256, -0.106] mean -0.091 [-0.139, -0.044] | rise in the sibling DE +0.281 [+0.200, +0.385] PL +0.601 [+0.531, +0.667] mean +0.441 [+0.388, +0.501] | rise minus fall +0.532 [+0.447, +0.622]
+    others against the base, first/second: EN +0.17/+0.48
+  Llama-2, anchored: own fall PL +0.145 [+0.064, +0.241] DE +0.271 [+0.169, +0.373] mean +0.208 [+0.133, +0.286] | rise in the sibling DE +0.097 [+0.004, +0.182] PL +0.123 [+0.023, +0.220] mean +0.110 [+0.027, +0.193] | rise minus fall -0.098 [-0.254, +0.055]
+  Mistral Bielik / LeoLM (M1) per token: PL +1.355 [+1.200, +1.506] | DE +0.485 [+0.316, +0.657] | mean +0.920 [+0.872, +0.970] | REPEATED || no English: +1.134 [+1.027, +1.239] +0.997 [+0.923, +1.071] mean +1.065 [+1.004, +1.129]
+    untaught, second minus first: CS +0.313 [+0.133, +0.504] BG -0.248 [-0.423, -0.057] UK -0.370 [-0.540, -0.193] TR +0.415 [+0.253, +0.569] EL -0.135 [-0.308, +0.017]
+    placebo, largest of 10: UK-TR 0.393; effect minus the largest +0.527 [+0.479, +0.578]; effect above it in 1.000
+    against the mean of untaught: PL +1.360 [+1.288, +1.431] | DE +0.480 [+0.423, +0.546]
+  Mistral Bielik / Occiglot (M2) per token: PL +1.143 [+0.983, +1.312] | DE +0.377 [+0.183, +0.564] | mean +0.760 [+0.703, +0.821] | REPEATED || no English: +0.735 [+0.644, +0.816] +0.955 [+0.866, +1.041] mean +0.845 [+0.780, +0.910]
+    untaught, second minus first: CS +0.106 [-0.050, +0.272] BG -0.441 [-0.585, -0.284] UK -0.681 [-0.825, -0.531] TR +0.252 [+0.093, +0.415] EL -0.323 [-0.486, -0.164]
+    placebo, largest of 10: UK-TR 0.466; effect minus the largest +0.294 [+0.230, +0.357]; effect above it in 1.000
+    against the mean of untaught: PL +1.361 [+1.291, +1.436] | DE +0.160 [+0.077, +0.242]
+    M0 = M2 - M1 -0.159 [-0.192, -0.130]; share of M1 +0.173 [+0.139, +0.209]; small
+    Occiglot minus LeoLM, no English: EN -0.086 [-0.157, -0.004] DE +0.042 [-0.015, +0.101] CS -0.345 [-0.408, -0.287] PL -0.399 [-0.479, -0.318] BG -0.349 [-0.447, -0.262] UK -0.315 [-0.411, -0.216] TR -0.292 [-0.337, -0.244] EL -0.302 [-0.361, -0.242]
+  Mistral Bielik/Occiglot, no English: own fall PL +0.429 [+0.350, +0.504] DE +0.259 [+0.184, +0.339] mean +0.344 [+0.300, +0.388] | rise in the sibling DE +0.697 [+0.595, +0.792] PL +0.306 [+0.239, +0.377] mean +0.501 [+0.442, +0.562] | rise minus fall +0.157 [+0.076, +0.239]
+    others against the base, first/second: EN +0.77/+0.23 CS +0.69/+0.26 BG +1.34/+0.35 UK +1.67/+0.48 TR +0.46/+0.18 EL +1.05/+0.17
+  Mistral Bielik/Occiglot, anchored: own fall PL +1.071 [+0.963, +1.180] DE +0.444 [+0.277, +0.616] mean +0.758 [+0.647, +0.871] | rise in the sibling DE -0.067 [-0.198, +0.063] PL +0.072 [-0.100, +0.241] mean +0.002 [-0.112, +0.123] | rise minus fall -0.756 [-0.976, -0.529]
+  Mistral BgGPT / bielik-7b same text: BG +1.339 [+1.238, +1.438] | PL +1.030 [+0.947, +1.112] | mean +1.185 [+1.137, +1.233] | REPEATED || no English: +1.340 [+1.270, +1.407] +1.215 [+1.116, +1.318] mean +1.277 [+1.221, +1.334]
+    untaught, second minus first: DE +0.055 [-0.062, +0.162]
+  Mistral BgGPT / bielik-7b per token: BG +1.040 [+0.950, +1.130] | PL +0.999 [+0.913, +1.085] | mean +1.020 [+0.976, +1.065] | REPEATED || no English: +1.030 [+0.964, +1.094] +1.215 [+1.116, +1.318] mean +1.123 [+1.069, +1.178]
+    untaught, second minus first: DE +0.074 [-0.014, +0.161]
+  Mistral BgGPT / leolm-7b same text: BG +1.173 [+0.979, +1.357] | DE +0.447 [+0.301, +0.589] | mean +0.810 [+0.741, +0.882] | REPEATED || no English: +0.694 [+0.596, +0.804] +1.004 [+0.949, +1.060] mean +0.849 [+0.787, +0.915]
+    untaught, second minus first: PL +0.360 [+0.211, +0.505]
+  Mistral BgGPT / leolm-7b per token: BG +0.792 [+0.660, +0.974] | DE +0.411 [+0.284, +0.538] | mean +0.602 [+0.560, +0.660] | REPEATED || no English: +0.385 [+0.290, +0.488] +1.004 [+0.949, +1.060] mean +0.694 [+0.636, +0.757]
+    untaught, second minus first: PL +0.355 [+0.219, +0.503]
+== weights ntrex
+  Llama-2 Qra / LeoLM per token: PL +0.210 [+0.129, +0.298] | DE +0.390 [+0.309, +0.459] | mean +0.300 [+0.269, +0.328] | REPEATED || no English: +0.349 [+0.298, +0.399] +0.257 [+0.188, +0.337] mean +0.303 [+0.264, +0.349]
+    untaught, second minus first: UK -0.134 [-0.218, -0.046]
+  Mistral BgGPT / bielik-7b same text: BG +1.545 [+1.459, +1.635] | PL +0.776 [+0.652, +0.897] | mean +1.160 [+1.112, +1.209] | REPEATED || no English: +1.488 [+1.411, +1.564] +1.082 [+1.023, +1.146] mean +1.285 [+1.230, +1.340]
+    untaught, second minus first: DE +0.108 [+0.030, +0.205]
+  Mistral BgGPT / bielik-7b per token: BG +1.263 [+1.163, +1.351] | PL +0.731 [+0.631, +0.826] | mean +0.997 [+0.949, +1.042] | REPEATED || no English: +1.204 [+1.124, +1.284] +1.082 [+1.023, +1.146] mean +1.143 [+1.089, +1.197]
+    untaught, second minus first: DE +0.158 [+0.072, +0.248]
+  Mistral BgGPT / leolm-7b same text: BG +1.234 [+1.125, +1.348] | DE +0.367 [+0.252, +0.476] | mean +0.800 [+0.748, +0.855] | REPEATED || no English: +0.755 [+0.652, +0.858] +1.026 [+0.946, +1.102] mean +0.891 [+0.830, +0.953]
+    untaught, second minus first: PL +0.442 [+0.325, +0.560]
+  Mistral BgGPT / leolm-7b per token: BG +0.945 [+0.823, +1.064] | DE +0.341 [+0.237, +0.443] | mean +0.643 [+0.591, +0.694] | REPEATED || no English: +0.472 [+0.365, +0.576] +1.026 [+0.946, +1.102] mean +0.749 [+0.688, +0.811]
+    untaught, second minus first: PL +0.456 [+0.339, +0.570]

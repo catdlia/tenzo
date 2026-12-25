@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All nine rows of the sibling table: three pairs, cache on NTREX and WMT24++, weights on NTREX. Own code, from the window sums.
+"""All twelve rows of the sibling table: four pairs, cache on NTREX and WMT24++, weights on NTREX. Own code, from the window sums.
 Surcharge = bits above 4 a language needs for the KL per token of English at 16 levels. effect = surcharge in the sibling minus surcharge in the model taught the language.
 not taught = second model minus first; placebo = largest |difference of two languages neither was taught| / 2, the same mean of two that the effect is (description, after the data).
     python3 scripts/sibling_table.py > results/paper/sibling_table.txt     # also writes results/paper/sibling_table.json"""
@@ -9,7 +9,8 @@ B, G = "origin/claude/2026-12-22-bits", "origin/claude/2026-12-23-big"; S = "res
 CODE = dict(eng="EN", deu="DE", ces="CS", pol="PL", bul="BG", ukr="UK", tur="TR", ell="EL"); rng = np.random.default_rng(0); ix = np.vstack([np.arange(32), rng.integers(0, 32, (N, 32))])
 PAIRS = (("Gemma-3-4B", "mamaylm-4b", "ukr", "bggpt-4b", "bul", (B, f"{S}/data"), (B, f"{S}/wq_siblings")),
          ("Gemma-2-9B", "mamaylm-9b", "ukr", "bggpt-9b", "bul", (G, "results/2026-12-23_big/data_9b"), (B, f"{S}/wq_siblings")),
-         ("Mistral-7B", "bielik-7b", "pol", "leolm-7b", "deu", (B, f"{S}/data"), (G, "results/2026-12-23_big/wq_7b")))
+         ("Mistral-7B", "bielik-7b", "pol", "leolm-7b", "deu", (B, f"{S}/data"), (G, "results/2026-12-23_big/wq_7b")),
+         ("Llama-2-7B", "qra-7b", "pol", "leolm-llama2-7b", "deu", (B, f"{S}/data"), (B, f"{S}/wq_da13")))
 def add(T, k, r, kl): T.setdefault(k, np.full((32, 2), np.nan))[int(r["window"])] = float(r["n"]), float(r[kl])
 def cache(src, m, c):
     T = {}
