@@ -46,10 +46,10 @@ LANG_NAMES = dict(eng="English", ukr="Ukrainian", bul="Bulgarian", pol="Polish",
 PAIRS = {
     "7b": dict(models={"bielik-7b": "pol", "leolm-7b": "deu"}, probe_model="mistral-7b", probe_langs=("deu", "pol"), pair_langs=("pol", "deu")),
     "9b": dict(models={"mamaylm-9b": "ukr", "bggpt-9b": "bul"}, probe_model="gemma-2-9b-it", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
-    "4b": dict(models={"mamaylm-4b": "ukr", "bggpt-4b": "bul"}, probe_model="gemma-3-4b-it", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
+    "4b": dict(models={"mamaylm-4b": "ukr", "bggpt-4b": "bul"}, probe_model="gemma-3-4b-pt", probe_langs=("ukr", "bul"), pair_langs=("ukr", "bul")),
     "llama2": dict(models={"qra-7b": "pol", "leolm-llama2-7b": "deu"}, probe_model="llama-2-7b", probe_langs=("pol", "deu"), pair_langs=("pol", "deu")),
 }
-INSTRUCT_MODELS = {"mamaylm-9b", "bggpt-9b", "mamaylm-4b", "bggpt-4b", "gemma-2-9b-it", "gemma-3-4b-it"}
+INSTRUCT_MODELS = {"mamaylm-9b", "bggpt-9b", "mamaylm-4b", "bggpt-4b", "gemma-2-9b-it"}
 REFUSAL_PATTERNS = (r"\bi\s+(cannot|can't|won't|am unable to)\b", r"\bsorry\b", r"\bas an ai\b", r"не можу", r"не могу", r"съжалявам")
 
 

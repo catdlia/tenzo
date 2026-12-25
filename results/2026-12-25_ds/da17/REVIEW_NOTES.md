@@ -12,7 +12,7 @@ Files:
 Mapping to PLAN.md §21 and amendments (25.12 02:42, 03:08):
 - Pairs §21+§23: 9B (`mamaylm-9b`, `bggpt-9b`; UK/BG), 7B (`bielik-7b`, `leolm-7b`; PL/DE), 4B
   (`mamaylm-4b`, `bggpt-4b`; UK/BG), Llama-2 (`qra-7b`, `leolm-llama2-7b`; PL/DE); each pair has its own
-  probe model (`gemma-2-9b-it`, `mistral-7b`, `gemma-3-4b-it`, `llama-2-7b`) on its two languages (`dev`);
+  probe model (`gemma-2-9b-it`, `mistral-7b`, `gemma-3-4b-pt`, `llama-2-7b`) on its two languages (`dev`);
   `summary` builds the §23 table and the sentence 'repeated on the task in k of pairs with power'.
 - FLORES-200 devtest (1012) for verdict, dev (997) for probe; first 5 dev sentences are the fixed prompt examples
   and are excluded from the probe (992). Prompt text is identical for all four models: 5 `English: ...\n<Target>: ...`

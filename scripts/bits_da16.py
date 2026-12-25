@@ -329,6 +329,19 @@ def sequence_from_mem(arr, seq_idx, seq_len=SEQ_LEN, pad=0):
     return chunk
 
 
+def sequence_with_labels(arr, seq_idx, seq_len=SEQ_LEN, pad=0):
+    """Return (input_ids, labels) with labels=-100 on padded positions of the last incomplete sequence."""
+    start = int(seq_idx) * seq_len
+    remain = max(0, len(arr) - start)
+    valid = min(seq_len, remain)
+    ids = np.full(seq_len, pad, dtype=np.int64)
+    lab = np.full(seq_len, -100, dtype=np.int64)
+    if valid > 0:
+        ids[:valid] = np.asarray(arr[start:start + valid], dtype=np.int64)
+        lab[:valid] = ids[:valid]
+    return ids, lab
+
+
 def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"], base_revision=BASE["revision"],
               seed=SEED, device="cuda", dtype="auto", seq_len=SEQ_LEN, global_batch=GLOBAL_BATCH,
               total_steps_override=None, max_steps=None, save_milestones=True, save_tokenizer=True, micro_batch=4, save_every=100, log=print, threads=0, resume=None):
@@ -410,14 +423,14 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
                 seq_idx = sched["eng_order"][state["e_pos"] % n_e]
                 state["e_pos"] += 1
                 state["consumed_eng"] += seq_len
-                seq = sequence_from_mem(eng, seq_idx, seq_len, pad=0)
+                seq, lab = sequence_with_labels(eng, seq_idx, seq_len, pad=0)
             else:
                 seq_idx = sched["target_order"][state["t_pos"] % n_t]
                 state["t_pos"] += 1
                 state["consumed_target"] += seq_len
-                seq = sequence_from_mem(target, seq_idx, seq_len, pad=0)
+                seq, lab = sequence_with_labels(target, seq_idx, seq_len, pad=0)
             batch_rows.append(seq)
-            batch_labels.append(seq.copy())
+            batch_labels.append(lab)
         ids_all = torch.tensor(np.stack(batch_rows), dtype=torch.long, device=device)
         labels_all = torch.tensor(np.stack(batch_labels), dtype=torch.long, device=device)
         valid_all = int((labels_all != -100).sum().item())
@@ -797,7 +810,7 @@ def nll_gate_run(base_w, run_w, taught_lang, min_drop=0.02):
     return dict(ok=bool(ok), base=rb, run=rr, ratio=rr / rb)
 
 
-def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=print):
+def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, probe_train_meta=None, log=print):
     """Main D-A16 analysis: ALL gates first (no E/N numbers on gate failure), then E/N/did/NLL/forgetting."""
     models = ["base", "UK-1", "UK-2", "BG-1", "BG-2"]
     reasons = []
@@ -858,6 +871,13 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=
             reasons.append(f"{name}: {why}")
     if train_metas:
         t_gpus = {name: tm.get("gpu_name") for name, tm in train_metas.items()}
+        if probe_train_meta is not None:
+            tp = pathlib.Path(probe_train_meta)
+            ptm = json.loads(tp.read_text(encoding="utf-8")) if tp.exists() else None
+            if not ptm or not ptm.get("gpu_name"):
+                reasons.append("probe train_meta missing or missing gpu_name")
+            else:
+                t_gpus["UK-0"] = ptm.get("gpu_name")
         if len(set(t_gpus.values())) > 1 or any(v is None for v in t_gpus.values()):
             reasons.append(f"different/missing training GPU names: {t_gpus}")
         digs = [tm.get("docs_digest") for tm in train_metas.values()]
@@ -936,12 +956,19 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=
             p2adj[l] = vals
         nll = {name: {l: nll_corpus(w[name], l) for l in present_langs} for name in models}
         forgetting = {name: nll[name].get("eng", float("nan")) / nll["base"].get("eng", float("nan")) for name in models}
+        tok_counts = {l: int(w["base"][l]["fp"]["n"].sum()) for l in present_langs}
+        asym = None
+        if "ukr" in tok_counts and "bul" in tok_counts and tok_counts["ukr"] > 0:
+            asym = dict(ukr=tok_counts["ukr"], bul=tok_counts["bul"],
+                        bul_over_ukr_pct=100.0 * (tok_counts["bul"] / tok_counts["ukr"] - 1.0))
+            log(f"{corpus}: token asymmetry UK={tok_counts['ukr']} BG={tok_counts['bul']} ({asym['bul_over_ukr_pct']:+.1f}%)")
         out["corpora"][corpus] = dict(E=E_q, E_ukr=E_ukr_q, E_bul=E_bul_q, N_uk=ci(n_uk), N_bg=ci(n_bg),
                                       max_abs_N=maxN_pt, E_minus_maxN=diff_q, verdict=verdict,
                                       E_without_english=ci(E_we), E_p2_adjusted=E_p2_adj,
                                       contrasts=contrasts, did=did, nll=nll, forgetting_eng=forgetting,
                                       p2_adjustment_u16=p2adj, clipped_cells=clipped,
-                                      nll_gate=w.get("_nll_gate", {}), scheme_prefix=prefix)
+                                      nll_gate=w.get("_nll_gate", {}), scheme_prefix=prefix,
+                                      token_counts=tok_counts, token_asymmetry_bg_vs_ukr=asym)
         log(f"{corpus} ({prefix}): E {E_q['point']:+.3f} [{E_q['lo']:+.3f},{E_q['hi']:+.3f}] "
             f"ukr {E_ukr_q['point']:+.3f} bul {E_bul_q['point']:+.3f} max|N| {maxN_pt:.3f} "
             f"E-maxN {diff_q['point']:+.3f} [{diff_q['lo']:+.3f},{diff_q['hi']:+.3f}] -> {verdict}")
@@ -1212,7 +1239,7 @@ def cmd_probe(a):
 def cmd_verdict(a):
     runs = dict(x.split("=", 1) for x in a.runs.split(","))
     corpora = parse_corpora(a.corpora)
-    res = analyze_main(a.base_dir, runs, corpora, a.out, b=a.draws, log=print)
+    res = analyze_main(a.base_dir, runs, corpora, a.out, b=a.draws, probe_train_meta=a.probe_train_meta, log=print)
     if a.weights_base and a.weights_runs:
         wruns = dict(x.split("=", 1) for x in a.weights_runs.split(","))
         wres = analyze_main(a.weights_base, wruns, {"ntrexwq": ["eng", "ukr", "bul", "pol"]}, None, b=a.draws, log=print)
@@ -1276,6 +1303,7 @@ def main():
     v.add_argument("--corpora", default="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol")
     v.add_argument("--weights-base")
     v.add_argument("--weights-runs")
+    v.add_argument("--probe-train-meta")
     v.add_argument("--out", required=True)
     v.add_argument("--draws", type=int, default=10000)
     a = ap.parse_args()

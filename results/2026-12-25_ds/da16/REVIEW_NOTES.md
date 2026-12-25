@@ -54,3 +54,10 @@ Mapping to PLAN.md §20 and §22 amendments (25.12 12:51, 13:15/13:38 reviews):
 7. `prepare_data` skips duplicate documents via a global seen_sha256 set (counted in dedup log), asserts the separator
    token is not in evaluation 13-grams, and scans the final slice arrays with an exact 13-gram overlap check instead
    of hardcoding zero.
+
+## Extra fixes after core ds_core_5/6 (25.12 16:44-16:47)
+
+- Incomplete last sequence: padded positions have labels -100 (no longer token 0 labelled as real).
+- Token asymmetry UK/BG printed and stored per corpus (`token_asymmetry_bg_vs_ukr`), clipped-cell count stored.
+- `--probe-train-meta` lets `analyze_main` gate the same training GPU type for UK-0 and the four main runs.
+- D-A17 4B probe set to `gemma-3-4b-pt` per updated PLAN §23 / core (agy confirmed).
