@@ -36,3 +36,21 @@ Mapping to PLAN.md §20 and §22 amendments (25.12 12:51, 13:15/13:38 reviews):
   sequences (probe UK-0 reaches 49,999,872 of 50M target tokens; milestone 50M is saved on that last step);
   (2) E without English anchor uses 1/2 log2 of the u16 KL ratio between sibling and taught model;
   (3) did averages the other six non-English languages (not English).
+
+## Fixes after agy review (DA16_CODE_REVIEW, 25.12 16:43)
+
+1. `--micro-batch` (default 4) with gradient accumulation weighted by non-`-100` tokens; micro-batches where
+   every label is `-100` are skipped; selftest checks micro_batch=1 vs 2 parameter equality (<1e-5, actual 3.7e-9).
+2. `measure_model` drops the llama3 BOS via `off` from `bits_measure.read_ids`: sums KL/lp/p2 over `[off:]`, n = n-off.
+3. `stage="wq"` defaults to `w8..w64`, asserts w/u scheme prefix; `analyze_main` selects prefix by corpus (`w` for
+   `ntrexwq`, `u` otherwise); selftest covers a synthetic `ntrexwq` run.
+4. `analyze_main` performs ALL gates before bootstrap and returns only gates (no E/N numbers) on failure: base eager,
+   measurement GPU/torch/transformers, token equality, KL monotone, train_meta loss_finite, same training GPU,
+   distinct docs_digest, dedup_log final_overlap_zero, NLL gate. `analyze_probe` has the same gate-first behaviour
+   (eager, same GPU, tokens, KL monotone, loss_finite, dedup).
+5. `verdict_main_rule` checks `E_mean.hi < 0.12` ("не повторено") FIRST, then "повторено".
+6. `train_run` saves atomic `latest/checkpoint.pt` every `--save-every` (default 100), resume filters milestones via
+   `saved_milestones`, and `gpu_name` is written in train_meta and measurement meta.
+7. `prepare_data` skips duplicate documents via a global seen_sha256 set (counted in dedup log), asserts the separator
+   token is not in evaluation 13-grams, and scans the final slice arrays with an exact 13-gram overlap check instead
+   of hardcoding zero.

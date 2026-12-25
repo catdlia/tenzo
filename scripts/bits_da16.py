@@ -146,6 +146,24 @@ def doc_overlaps_corpora(ids, eval_sets, union=None):
     return []
 
 
+def scan_overlap_array(arr, eval_sets, union, ngram=NGRAM, chunk=1_000_000):
+    """Exact 13-gram overlap check of a final token array against all evaluation corpora."""
+    hits = {c: 0 for c in eval_sets}
+    if len(arr) < ngram:
+        return hits
+    tail = []
+    for start in range(0, len(arr), chunk):
+        seq = tail + [int(x) for x in arr[start:start + chunk]]
+        for i in range(0, len(seq) - ngram + 1):
+            g = tuple(seq[i:i + ngram])
+            if g in union:
+                for c, es in eval_sets.items():
+                    if g in es:
+                        hits[c] += 1
+        tail = seq[-(ngram - 1):]
+    return hits
+
+
 def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAIN, eng_probe=ENG_PROBE,
                  eval_sets=None, eng_docs_source=None, log=print, max_docs=None):
     """Build exact token slices and document hashes; docs_source: callable(config)->iterable[(text,id)].
@@ -166,14 +184,20 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
     doc_hash_sets = {}
     dedup_records = []
     eval_union = set().union(*eval_sets.values())
+    sep_in_eval = any(sep in g for g in eval_union)
+    assert not sep_in_eval, f"separator token {sep} occurs in evaluation 13-grams"
+    seen_hashes = set()
+    dup_skipped = 0
 
     def build_slice(lang, slice_name, budget, source):
+        nonlocal dup_skipped
         toks = np.zeros(0, dtype=np.uint32)
         pieces = []
         filled = 0
         docs_hashes = []
-        checked = removed = 0
+        checked = removed = dup = 0
         removed_by = Counter()
+        nonlocal_seen = seen_hashes
         for text, _id in source:
             if filled >= budget:
                 break
@@ -181,6 +205,11 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
             if max_docs is not None and checked > max_docs:
                 break
             h = sha256_text(text)
+            if h in seen_hashes:
+                dup += 1
+                dup_skipped += 1
+                continue
+            seen_hashes.add(h)
             ids = tokenizer.encode(text, add_special_tokens=False)
             hits = doc_overlaps_corpora(ids, eval_sets, eval_union)
             if hits:
@@ -212,10 +241,14 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
                                           n_docs=len(docs_hashes))
         meta["docs"][slice_name] = docs_hashes
         doc_hash_sets[slice_name] = set(docs_hashes)
-        meta["dedup"][slice_name] = dict(checked=checked, removed=removed, removed_by_corpus=dict(removed_by),
-                                         final_overlap={c: 0 for c in eval_sets},
+        final_hits = scan_overlap_array(arr, eval_sets, eval_union)
+        assert all(v == 0 for v in final_hits.values()), (slice_name, final_hits)
+        meta["dedup"][slice_name] = dict(checked=checked, removed=removed, dup_skipped=dup,
+                                         removed_by_corpus=dict(removed_by), final_overlap=final_hits,
+                                         final_overlap_scanned_tokens=int(len(arr)),
+                                         separator_token=sep, separator_in_eval_ngrams=sep_in_eval,
                                          eval_ngrams={c: len(s) for c, s in eval_sets.items()})
-        log(f"prepare {slice_name}: {len(arr)} tokens from {len(docs_hashes)} docs, {checked} checked, {removed} removed")
+        log(f"prepare {slice_name}: {len(arr)} tokens from {len(docs_hashes)} docs, {checked} checked, {removed} removed, {dup} duplicate skipped, overlap {final_hits}")
         return arr, docs_hashes
 
     for lang, specs in budgets.items():
@@ -239,6 +272,7 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
     meta["docs"]["ENG"] = eng_hashes
     meta["disjoint_by_sha256"] = True
     meta["final_overlap_zero"] = all(all(v == 0 for v in rec["final_overlap"].values()) for rec in meta["dedup"].values())
+    meta["dup_skipped"] = dup_skipped
     meta_path = out / "meta.json"
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
     (out / "dedup_log.json").write_text(json.dumps(dict(records=dedup_records, slices=meta["dedup"],
@@ -297,7 +331,7 @@ def sequence_from_mem(arr, seq_idx, seq_len=SEQ_LEN, pad=0):
 
 def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"], base_revision=BASE["revision"],
               seed=SEED, device="cuda", dtype="auto", seq_len=SEQ_LEN, global_batch=GLOBAL_BATCH,
-              total_steps_override=None, max_steps=None, save_milestones=True, save_tokenizer=True, log=print, threads=0, resume=None):
+              total_steps_override=None, max_steps=None, save_milestones=True, save_tokenizer=True, micro_batch=4, save_every=100, log=print, threads=0, resume=None):
     """Continued pretraining of one run (UK-0/UK-1/UK-2/BG-1/BG-2) with the exact recipe of §20."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
     data_dir = pathlib.Path(data_dir)
@@ -307,6 +341,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
     assert not meta["dedup"] or meta.get("final_overlap_zero", True)
     slice_name = run
     assert slice_name in meta["slices"], f"slice {slice_name} not prepared"
+    assert micro_batch >= 1 and global_batch % micro_batch == 0, (micro_batch, global_batch)
     target = load_tokens(data_dir / meta["slices"][slice_name]["path"])
     eng = load_tokens(data_dir / meta["slices"]["ENG"]["path"])
     is_probe = run == "UK-0"
@@ -315,14 +350,13 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
     n_e = eng_len // seq_len
     sched = build_schedule(n_t, n_e, seed=seed, global_batch=global_batch, order_seed_eng=0)
     total_steps = sched["full_steps"] if total_steps_override is None else int(total_steps_override)
-    if max_steps is not None:
-        total_steps = min(total_steps, int(max_steps))
+    run_steps = total_steps if max_steps is None else min(total_steps, int(max_steps))
     if dtype == "auto":
         dtype = "bf16" if str(device).startswith("cuda") else "fp32"
     td = torch.bfloat16 if dtype == "bf16" else torch.float32
     if threads:
         torch.set_num_threads(threads)
-    log(f"[D-A16] train {run}: target seq {n_t}, eng seq {n_e}, steps {total_steps}, dtype {dtype}")
+    log(f"[D-A16] train {run}: target seq {n_t}, eng seq {n_e}, steps {run_steps}/{total_steps}, dtype {dtype}")
     src = model_dir or base_repo
     model = AutoModelForCausalLM.from_pretrained(src, revision=None if model_dir else base_revision,
                                                  torch_dtype=td, local_files_only=bool(model_dir))
@@ -334,7 +368,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
     if hasattr(model, "gradient_checkpointing_enable") and str(device).startswith("cuda"):
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=PEAK_LR, betas=BETAS, weight_decay=WD, eps=1e-8)
-    state = dict(step=0, t_pos=0, e_pos=0, consumed_target=0, consumed_eng=0, seed=seed)
+    state = dict(step=0, t_pos=0, e_pos=0, consumed_target=0, consumed_eng=0, seed=seed, saved_milestones=[])
     if resume:
         ck = torch.load(resume, map_location="cpu", weights_only=False)
         model.load_state_dict(ck["model"])
@@ -353,12 +387,14 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
         payload = dict(model=model.state_dict(), state=state)
         if not weights_only:
             payload["optimizer"] = opt.state_dict()
-        torch.save(payload, path)
+        tmp = path.with_name(path.name + ".tmp")
+        torch.save(payload, tmp)
+        os.replace(tmp, path)
 
     t0 = time.time()
     model.train()
-    pending_milestones = list(milestones)
-    for step in range(state["step"], total_steps):
+    pending_milestones = [m for m in milestones if m not in state.get("saved_milestones", [])]
+    for step in range(state["step"], run_steps):
         lr = lr_at(step, total_steps)
         for g in opt.param_groups:
             g["lr"] = lr
@@ -382,30 +418,46 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
                 seq = sequence_from_mem(target, seq_idx, seq_len, pad=0)
             batch_rows.append(seq)
             batch_labels.append(seq.copy())
-        ids = torch.tensor(np.stack(batch_rows), dtype=torch.long, device=device)
-        labels = torch.tensor(np.stack(batch_labels), dtype=torch.long, device=device)
-        out_m = model(input_ids=ids, labels=labels)
-        loss = out_m.loss
-        if not torch.isfinite(loss):
-            raise FloatingPointError(f"non-finite loss at step {step}: {loss}")
-        loss.backward()
+        ids_all = torch.tensor(np.stack(batch_rows), dtype=torch.long, device=device)
+        labels_all = torch.tensor(np.stack(batch_labels), dtype=torch.long, device=device)
+        valid_all = int((labels_all != -100).sum().item())
+        if valid_all == 0:
+            state["step"] = step + 1
+            continue
+        opt.zero_grad(set_to_none=True)
+        loss_val = 0.0
+        for m0 in range(0, global_batch, micro_batch):
+            ids_m = ids_all[m0:m0 + micro_batch]
+            lab_m = labels_all[m0:m0 + micro_batch]
+            valid_m = int((lab_m != -100).sum().item())
+            if valid_m == 0:
+                continue
+            out_m = model(input_ids=ids_m, labels=lab_m)
+            loss = out_m.loss
+            if not torch.isfinite(loss):
+                raise FloatingPointError(f"non-finite loss at step {step}: {loss}")
+            (loss * (valid_m / valid_all)).backward()
+            loss_val += float(loss.detach().cpu()) * (valid_m / valid_all)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         opt.zero_grad(set_to_none=True)
         state["step"] = step + 1
-        rec = dict(step=step + 1, lr=lr, loss=float(loss.detach().cpu()), tokens_target=state["consumed_target"],
+        rec = dict(step=step + 1, lr=lr, loss=loss_val, tokens_target=state["consumed_target"],
                    tokens_eng=state["consumed_eng"], seconds=round(time.time() - t0, 2))
         with open(log_p, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
-        if step % 10 == 0 or step + 1 == total_steps:
+        if step % 10 == 0 or step + 1 == run_steps:
             log(f"  step {step+1}/{total_steps} loss {rec['loss']:.4f} lr {lr:.2e} target {state['consumed_target']} eng {state['consumed_eng']}")
         if is_probe and pending_milestones and state["consumed_target"] + seq_len >= pending_milestones[0]:
             m = pending_milestones.pop(0)
             mp = out / f"milestone_{m//1_000_000}M"
             mp.mkdir(parents=True, exist_ok=True)
             model.save_pretrained(str(mp))
+            state.setdefault("saved_milestones", []).append(m)
             (mp / "meta.json").write_text(json.dumps(dict(run=run, target_tokens=m, state=state, config=dict(seed=seed,
-                seq_len=seq_len, global_batch=global_batch, lr=PEAK_LR, betas=BETAS, wd=WD)), indent=1) + "\n")
+                seq_len=seq_len, global_batch=global_batch, micro_batch=micro_batch, lr=PEAK_LR, betas=BETAS, wd=WD)), indent=1) + "\n")
+        if save_every and (state["step"] % save_every == 0) and state["step"] < total_steps:
+            save(out / "latest" / "checkpoint.pt", weights_only=False)
     final = out / "final"
     save(final / "checkpoint.pt", weights_only=False)
     model.save_pretrained(str(final))
@@ -413,13 +465,15 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
         tok_dir = model_dir or base_repo
         tok = AutoTokenizer.from_pretrained(tok_dir, revision=None if model_dir else base_revision, local_files_only=bool(model_dir))
         tok.save_pretrained(str(final))
+    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     train_meta = dict(run=run, seed=seed, slice=slice_name, slice_sha256=meta["slices"][slice_name]["sha256"],
                       docs_digest=sha256_text("\n".join(meta["docs"][slice_name])),
                       n_docs=meta["slices"][slice_name]["n_docs"], milestones=[f"{m//1_000_000}M" for m in milestones] if is_probe else [],
+                      saved_milestones=state.get("saved_milestones", []),
                       steps=state["step"], tokens_target=state["consumed_target"], tokens_eng=state["consumed_eng"],
-                      seq_len=seq_len, global_batch=global_batch, lr=PEAK_LR, betas=BETAS, wd=WD,
+                      seq_len=seq_len, global_batch=global_batch, micro_batch=micro_batch, lr=PEAK_LR, betas=BETAS, wd=WD,
                       warmup_frac=WARMUP_FRAC, min_lr_frac=MIN_LR_FRAC, dtype=dtype, base=BASE, device=str(device),
-                      loss_finite=True)
+                      gpu_name=gpu_name, data_dir=str(data_dir), loss_finite=True)
     (out / "train_meta.json").write_text(json.dumps(train_meta, ensure_ascii=False, indent=1) + "\n")
     return train_meta
 
@@ -431,11 +485,16 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     kv = dict(local_files_only=True)
+    if stage == "wq":
+        assert all(str(x).startswith("w") for x in schemes), f"wq stage needs w<L> schemes, got {schemes}"
+    else:
+        assert all(str(x).startswith("u") for x in schemes), f"cache stage needs u<L> schemes, got {schemes}"
     runner = BM.HFRunner(str(model_dir), device=device, dtype=regime, threads=threads or None, local_files_only=True, log=log)
     meter = BM.Meter(runner, 64)
     if stage == "wq":
         meter.install_weight_quantizer()
     rows = ["fp"] + list(schemes)
+    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     csv_path = out / "windows.csv"
     cols = ["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "p2_sum"]
     eager_max = 0.0
@@ -455,15 +514,17 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
                             eager_max = max(eager_max, float(np.abs(ref - w["lp_fp"]).max()))
                             eager_kl = max(eager_kl, float(kval))
                             n_eager += 1
-                    npos = w["kl"].shape[1]
+                    npos = w["kl"].shape[1] - off
+                    lp_fp_s = w["lp_fp"][off:].sum()
+                    p2_s = w["p2"][off:].sum()
                     corp_label = "ntrexwq" if stage == "wq" else corpus
-                    f.write(f"{corp_label},{lang},fp,{wi},{npos},0,{float(w['lp_fp'].sum()):.10g},{float(w['p2'].sum()):.10g}\n")
+                    f.write(f"{corp_label},{lang},fp,{wi},{npos},0,{float(lp_fp_s):.10g},{float(p2_s):.10g}\n")
                     for j, sch in enumerate(schemes):
-                        f.write(f"{corp_label},{lang},{sch},{wi},{npos},{float(w['kl'][j].sum()):.10g},"
-                                f"{float(w['lp_fp'].sum()):.10g},{float(w['p2'].sum()):.10g}\n")
+                        f.write(f"{corp_label},{lang},{sch},{wi},{npos},{float(w['kl'][j, off:].sum()):.10g},"
+                                f"{float(lp_fp_s):.10g},{float(p2_s):.10g}\n")
                     if wi % 8 == 7:
                         log(f"measure {run_name} {corpus} {lang} {wi+1}/{len(seqs)}")
-    meta = dict(run=run_name, model_dir=str(model_dir), stage=stage, regime=regime, device=device,
+    meta = dict(run=run_name, model_dir=str(model_dir), stage=stage, regime=regime, device=device, gpu_name=gpu_name,
                 info=runner.info(), corpora={k: list(v) for k, v in corpora_langs.items()},
                 schemes=list(schemes), eager_max_abs_dlp=eager_max, eager_mean_kl=eager_kl,
                 n_eager_windows=n_eager, rows=rows)
@@ -563,17 +624,21 @@ def check_measure_gates(base_dir, run_dirs, corpora_langs, stage="cache"):
 
 
 # ---------------------------------------------------------------- analysis: probe and main verdict
-def delta_point_and_boot(w, models, langs, counts, levels=(8, 11, 16, 23, 32, 64), clip=(-1.0, 2.0)):
+def scheme_prefix(corpus: str) -> str:
+    return "w" if str(corpus).endswith("wq") else "u"
+
+
+def delta_point_and_boot(w, models, langs, counts, levels=(8, 11, 16, 23, 32, 64), clip=(-1.0, 2.0), prefix="u"):
     """Return {model: {lang: boot array [B+1]}}; row 0 is the full-sample point estimate."""
     out = {}
     for m in models:
         out[m] = {}
-        en_d = w[m]["eng"]["u16"]
+        en_d = w[m]["eng"][f"{prefix}16"]
         target = (counts @ en_d["kl"]) / (counts @ en_d["n"])
         for lang in langs:
             curves = {}
             for L in levels:
-                d = w[m][lang][f"u{L}"]
+                d = w[m][lang][f"{prefix}{L}"]
                 ks = counts @ d["kl"]
                 ns = counts @ d["n"]
                 curves[L] = ks / ns
@@ -581,13 +646,13 @@ def delta_point_and_boot(w, models, langs, counts, levels=(8, 11, 16, 23, 32, 64
     return out
 
 
-def delta_point_raw(w, lang, levels=(8, 11, 16, 23, 32, 64), clip=None):
-    """Raw delta for one language of one measured model, target = that model's English u16 KL/token."""
+def delta_point_raw(w, lang, levels=(8, 11, 16, 23, 32, 64), clip=None, prefix="u"):
+    """Raw delta for one language of one measured model, target = that model's English L=16 KL/token."""
     curves = {}
     for L in levels:
-        d = w[lang][f"u{L}"]
+        d = w[lang][f"{prefix}{L}"]
         curves[L] = d["kl"].sum() / d["n"].sum()
-    en = w["eng"]["u16"]
+    en = w["eng"][f"{prefix}16"]
     target = en["kl"].sum() / en["n"].sum()
     return float(delta_from_curves(curves, target=target, levels=levels, clip=clip))
 
@@ -609,28 +674,98 @@ def windows_draws(nw=32, b=10000, seed=SEED):
     return C
 
 
+def _gpu_of_meta(m):
+    info = m.get("info", {}) if isinstance(m, dict) else {}
+    return (tuple(info.get("gpus", [])) or (info.get("device"),), m.get("gpu_name"), info.get("torch"), info.get("transformers"))
+
+
+def _train_meta_for_measure(dir_):
+    d = pathlib.Path(dir_)
+    m = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    md = m.get("model_dir")
+    cands = []
+    if md:
+        cands += [pathlib.Path(md).parent / "train_meta.json", pathlib.Path(md) / "train_meta.json"]
+    cands.append(d / "train_meta.json")
+    for c in cands:
+        if c.exists():
+            return json.loads(c.read_text(encoding="utf-8")), m
+    return None, m
+
+
+def _dedup_ok(train_meta):
+    if not train_meta or not train_meta.get("data_dir"):
+        return False, "train_meta missing data_dir"
+    p = pathlib.Path(train_meta["data_dir"]) / "dedup_log.json"
+    if not p.exists():
+        return False, f"dedup_log missing at {p}"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return bool(d.get("final_overlap_zero")), "dedup final_overlap_zero is not true"
+
+
 def probe_decision(did50: float):
     return "основні прогони 100 млн" if did50 >= 0.10 else "стоп"
 
 
 def analyze_probe(base_dir, checkpoint_dirs, out_path=None, b=10000, log=print):
-    """FLORES did for UK-0 checkpoints: (delta_base(ukr)-delta_cp(ukr)) - mean other 6 non-eng languages."""
-    base_w = load_windows(pathlib.Path(base_dir) / "windows.csv", "flores")
+    """FLORES did for UK-0 checkpoints; all measurement/training gates are checked before any number."""
+    base_path = pathlib.Path(base_dir)
+    base_meta = json.loads((base_path / "meta.json").read_text(encoding="utf-8"))
+    base_w = load_windows(base_path / "windows.csv", "flores")
+    reasons = []
+    if base_meta.get("eager_max_abs_dlp", 0.0) >= 1e-3:
+        reasons.append(f"eager gate base: {base_meta.get('eager_max_abs_dlp')}")
+    if base_meta.get("gpu_name") is None:
+        reasons.append("base meta missing gpu_name")
     others = [l for l in LANGS8 if l not in ("eng", "ukr")]
-    C = windows_draws(32, b)
-    models0 = {"base": base_w}
-    res = dict(did={}, checkpoints={}, rule="did(50M) >= 0.10 -> main 100M, else stop")
-    base_d = delta_point_and_boot(models0, ["base"], ["ukr", *others], C)
+    cp_ws = {}
     for label, d in checkpoint_dirs.items():
-        w = load_windows(pathlib.Path(d) / "windows.csv", "flores")
-        cp_d = delta_point_and_boot({"cp": w}, ["cp"], ["ukr", *others], C)
+        try:
+            m = json.loads((pathlib.Path(d) / "meta.json").read_text(encoding="utf-8"))
+            w = load_windows(pathlib.Path(d) / "windows.csv", "flores")
+        except Exception as e:
+            reasons.append(f"checkpoint {label}: cannot load ({e})")
+            continue
+        if m.get("eager_max_abs_dlp", 0.0) >= 1e-3:
+            reasons.append(f"eager gate {label}: {m.get('eager_max_abs_dlp')}")
+        if m.get("gpu_name") != base_meta.get("gpu_name"):
+            reasons.append(f"different gpu {label}: {m.get('gpu_name')} vs base {base_meta.get('gpu_name')}")
+        tm, _ = _train_meta_for_measure(d)
+        if tm is None or not tm.get("loss_finite"):
+            reasons.append(f"train_meta loss_finite missing/false for {label}")
+        else:
+            okd, why = _dedup_ok(tm)
+            if not okd:
+                reasons.append(f"{label}: {why}")
+        for lang in ("eng", "ukr", *others):
+            if lang not in w or lang not in base_w:
+                reasons.append(f"missing {label} {lang}")
+                continue
+            if not np.array_equal(w[lang]["fp"]["n"], base_w[lang]["fp"]["n"]):
+                reasons.append(f"tokens differ {label} {lang}")
+            ks = [w[lang][f"u{L}"]["kl"].sum() for L in (8, 11, 16, 23, 32, 64)]
+            ks0 = [base_w[lang][f"u{L}"]["kl"].sum() for L in (8, 11, 16, 23, 32, 64)]
+            if not all(np.diff(ks) < 0) or not all(np.diff(ks0) < 0):
+                reasons.append(f"KL not falling {label} {lang}")
+        cp_ws[label] = w
+    if reasons:
+        log("probe gates FAILED:", reasons)
+        res = dict(gates=dict(passed=False, reasons=sorted(set(reasons))))
+        if out_path:
+            pathlib.Path(out_path).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+        return res
+    C = windows_draws(32, b)
+    base_d = delta_point_and_boot({"base": base_w}, ["base"], ["ukr", *others], C, prefix="u")
+    res = dict(gates=dict(passed=True, reasons=[]), did={}, checkpoints={},
+               rule="did(50M) >= 0.10 -> main 100M, else stop")
+    for label, w in cp_ws.items():
+        cp_d = delta_point_and_boot({"cp": w}, ["cp"], ["ukr", *others], C, prefix="u")
         ukr_drop = base_d["base"]["ukr"] - cp_d["cp"]["ukr"]
         other_drop = np.mean(np.stack([base_d["base"][l] - cp_d["cp"][l] for l in others], 0), axis=0)
-        did = ukr_drop - other_drop
-        q = ci(did)
+        q = ci(ukr_drop - other_drop)
         res["did"][label] = dict(point=q["point"], lo=q["lo"], hi=q["hi"], nan=q["nan"])
         log(f"probe did {label}: {q['point']:+.4f} [{q['lo']:+.4f}, {q['hi']:+.4f}]")
-    last = sorted(res["did"], key=lambda s: float(s.rstrip("M"))) [-1] if res["did"] else None
+    last = sorted(res["did"], key=lambda s: float(s.rstrip("M")))[-1] if res["did"] else None
     if last:
         res["decision"] = probe_decision(res["did"][last]["point"])
         res["decision_at"] = last
@@ -640,19 +775,18 @@ def analyze_probe(base_dir, checkpoint_dirs, out_path=None, b=10000, log=print):
 
 
 def effect_components(delta, m1, m2, l1="ukr", l2="bul"):
-    """Four cross contrasts for (UK_i, BG_j), or two same-language N contrasts."""
     e_l1 = delta[m2][l1] - delta[m1][l1]
     e_l2 = delta[m1][l2] - delta[m2][l2]
     return 0.5 * (e_l1 + e_l2), e_l1, e_l2
 
 
 def verdict_main_rule(E_ukr, E_bul, E_mean, diff, maxN):
-    """PLAN §20: repeated iff both language lower bounds >0 and lower(E-max|N|)>0;
-    not repeated iff upper(mean E)<0.12; otherwise undetermined."""
-    if E_ukr["lo"] is not None and E_bul["lo"] is not None and E_ukr["lo"] > 0 and E_bul["lo"] > 0 and diff["lo"] > 0:
-        return "повторено в контрольованому навчанні"
+    """PLAN §20 + agy bug 5: not-repeated (mean E upper < 0.12) is checked FIRST; then repeated
+    (both language lower bounds > 0 and lower(E - max|N|) > 0); otherwise undetermined."""
     if E_mean["hi"] is not None and E_mean["hi"] < 0.12:
         return "не повторено"
+    if E_ukr["lo"] is not None and E_bul["lo"] is not None and E_ukr["lo"] > 0 and E_bul["lo"] > 0 and diff["lo"] > 0:
+        return "повторено в контрольованому навчанні"
     return "невизначено"
 
 
@@ -664,31 +798,32 @@ def nll_gate_run(base_w, run_w, taught_lang, min_drop=0.02):
 
 
 def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=print):
-    """Main D-A16 analysis: gates, E/N, did, NLL/forgetting; run_dirs keys must be UK-1, UK-2, BG-1, BG-2."""
+    """Main D-A16 analysis: ALL gates first (no E/N numbers on gate failure), then E/N/did/NLL/forgetting."""
     models = ["base", "UK-1", "UK-2", "BG-1", "BG-2"]
-    out = dict(runs=list(run_dirs), corpora={}, gates={}, signature="legacy32 cache, per_token L=16; 10k bootstrap")
     reasons = []
-    # gates: same card for all five models when recorded; tokens/eager/KL monotone; NLL gate on WMT24++
-    gpu_sets = set()
-    for d in [base_dir, *run_dirs.values()]:
-        try:
-            mm = json.loads((pathlib.Path(d) / "meta.json").read_text())
-            g = tuple(mm.get("info", {}).get("gpus", [])) or (mm.get("info", {}).get("device"),)
-            if g != (None,):
-                gpu_sets.add(g)
-        except Exception:
-            pass
-    if len(gpu_sets) > 1:
-        reasons.append(f"different cards/devices in measurement meta: {sorted(map(str, gpu_sets))}")
+    loaded = {}
+    # ---------------- gates pass (no bootstrap and no numbers before this block passes)
     for corpus, langs in corpora_langs.items():
-        base_w = load_windows(pathlib.Path(base_dir) / "windows.csv", corpus)
-        w = {"base": base_w}
-        for name, d in run_dirs.items():
-            w[name] = load_windows(pathlib.Path(d) / "windows.csv", corpus)
-        for name, d in run_dirs.items():
-            m = json.loads((pathlib.Path(d) / "meta.json").read_text())
+        prefix = scheme_prefix(corpus)
+        try:
+            base_w = load_windows(pathlib.Path(base_dir) / "windows.csv", corpus)
+            w = {"base": base_w}
+            for name, d in run_dirs.items():
+                w[name] = load_windows(pathlib.Path(d) / "windows.csv", corpus)
+        except Exception as e:
+            reasons.append(f"cannot load {corpus}: {e}")
+            continue
+        loaded[corpus] = w
+        # hardware/eager meta checks (base included)
+        metas = {}
+        for name, d in [("base", base_dir), *run_dirs.items()]:
+            m = json.loads((pathlib.Path(d) / "meta.json").read_text(encoding="utf-8"))
+            metas[name] = m
             if m.get("eager_max_abs_dlp", 0.0) >= 1e-3:
-                reasons.append(f"eager gate {name}: {m['eager_max_abs_dlp']}")
+                reasons.append(f"eager gate {name}: {m.get('eager_max_abs_dlp')}")
+        gpus = {name: _gpu_of_meta(m) for name, m in metas.items()}
+        if len(set(gpus.values())) > 1:
+            reasons.append(f"different GPU/versions in measurement meta: {sorted(map(str, set(gpus.values())))}")
         for lang in langs:
             for name in models:
                 if lang not in w[name] or "fp" not in w[name][lang]:
@@ -696,43 +831,77 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=
                     continue
                 if not np.array_equal(w[name][lang]["fp"]["n"], base_w[lang]["fp"]["n"]):
                     reasons.append(f"tokens differ {name} {corpus} {lang}")
-                ks = [w[name][lang][f"u{L}"]["kl"].sum() for L in (8, 11, 16, 23, 32, 64)]
+                ks = [w[name][lang][f"{prefix}{L}"]["kl"].sum() for L in (8, 11, 16, 23, 32, 64)]
                 if not all(np.diff(ks) < 0):
                     reasons.append(f"KL not falling {name} {corpus} {lang}")
         if corpus == "wmt24pp":
+            w["_nll_gate"] = {}
             for name, d in run_dirs.items():
                 taught = "ukr" if name.startswith("UK") else "bul"
-                g = nll_gate_run(base_w, w[name], taught, 0.02)
-                w.setdefault("_nll_gate", {})[name] = g
-                if not g["ok"]:
-                    reasons.append(f"NLL gate failed {name} {taught}: {g['ratio']:.4f} >= 0.98")
+                if taught in base_w:
+                    g = nll_gate_run(base_w, w[name], taught, 0.02)
+                    w["_nll_gate"][name] = g
+                    if not g["ok"]:
+                        reasons.append(f"NLL gate failed {name} {taught}: {g['ratio']:.4f} >= 0.98")
+    # training meta gates (loss finite, same training GPU, distinct docs digests, dedup log zero)
+    train_metas = {}
+    for name, d in run_dirs.items():
+        tm, mm = _train_meta_for_measure(d)
+        if tm is None:
+            reasons.append(f"train_meta.json missing for {name}")
+            continue
+        train_metas[name] = tm
+        if not tm.get("loss_finite"):
+            reasons.append(f"loss_finite false/missing for {name}")
+        okd, why = _dedup_ok(tm)
+        if not okd:
+            reasons.append(f"{name}: {why}")
+    if train_metas:
+        t_gpus = {name: tm.get("gpu_name") for name, tm in train_metas.items()}
+        if len(set(t_gpus.values())) > 1 or any(v is None for v in t_gpus.values()):
+            reasons.append(f"different/missing training GPU names: {t_gpus}")
+        digs = [tm.get("docs_digest") for tm in train_metas.values()]
+        if any(d is None for d in digs) or len(set(digs)) != len(digs):
+            reasons.append("training docs_digest missing or not distinct across runs")
+    if reasons:
+        log("GATES FAILED:", reasons)
+        out = dict(runs=list(run_dirs), gates=dict(passed=False, reasons=sorted(set(reasons))))
+        if out_path:
+            pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+        return out
+    # ---------------- numbers only after every gate passed
+    out = dict(runs=list(run_dirs), corpora={}, gates=dict(passed=True, reasons=[]),
+               signature="legacy32 cache/weights, per_token L=16; 10k bootstrap")
+    for corpus, langs in corpora_langs.items():
+        prefix = scheme_prefix(corpus)
+        w = loaded[corpus]
+        base_w = w["base"]
         C = windows_draws(32, b)
-        d = delta_point_and_boot(w, models, [l for l in LANGS8 if l in base_w], C)
-        # raw clipped cells count
-        clipped = sum(1 for m in models for l in LANGS8 if l in base_w and
-                      (delta_point_raw(w[m], l, clip=None) <= -1.0 or delta_point_raw(w[m], l, clip=None) >= 2.0))
-        E4, E_ukr_list, E_bul_list = [], [], []
+        present_langs = [l for l in LANGS8 if l in base_w]
+        d = delta_point_and_boot(w, models, present_langs, C, prefix=prefix)
+        clipped = sum(1 for m in models for l in present_langs if
+                      (delta_point_raw(w[m], l, clip=None, prefix=prefix) <= -1.0 or
+                       delta_point_raw(w[m], l, clip=None, prefix=prefix) >= 2.0))
         contrasts = {}
+        E_ukr_list, E_bul_list = [], []
         for i in (1, 2):
             for j in (1, 2):
                 e, eu, eb = effect_components(d, f"UK-{i}", f"BG-{j}")
-                key = f"UK{i}-BG{j}"
-                contrasts[key] = dict(ukr=ci(eu), bul=ci(eb), mean=ci(e))
-                E4.append(e); E_ukr_list.append(eu); E_bul_list.append(eb)
+                contrasts[f"UK{i}-BG{j}"] = dict(ukr=ci(eu), bul=ci(eb), mean=ci(e))
+                E_ukr_list.append(eu); E_bul_list.append(eb)
         E_ukr = np.mean(np.stack(E_ukr_list, 0), 0)
         E_bul = np.mean(np.stack(E_bul_list, 0), 0)
         E_mean = 0.5 * (E_ukr + E_bul)
-        n_uk, nu1, nu2 = effect_components(d, "UK-1", "UK-2")
-        n_bg, nb1, nb2 = effect_components(d, "BG-1", "BG-2")
+        n_uk, _, _ = effect_components(d, "UK-1", "UK-2")
+        n_bg, _, _ = effect_components(d, "BG-1", "BG-2")
         maxN = np.maximum(np.abs(n_uk), np.abs(n_bg))
         maxN_pt = max(abs(float(n_uk[0])), abs(float(n_bg[0])))
-        diff_arr = E_mean - np.maximum(maxN, 0)
+        diff_arr = E_mean - maxN
         diff_arr[0] = E_mean[0] - maxN_pt
         E_ukr_q, E_bul_q, E_q, diff_q = ci(E_ukr), ci(E_bul), ci(E_mean), ci(diff_arr)
         verdict = verdict_main_rule(E_ukr_q, E_bul_q, E_q, diff_q, maxN_pt)
-        # E without the English anchor: 1/2 log2 of the u16 KL ratio between sibling and taught model
         def kl16_boot(model_name, lang):
-            d16 = w[model_name][lang]["u16"]
+            d16 = w[model_name][lang][f"{prefix}16"]
             return (C @ d16["kl"]) / (C @ d16["n"])
         we_uk, we_bg = [], []
         for i in (1, 2):
@@ -740,77 +909,67 @@ def analyze_main(base_dir, run_dirs, corpora_langs, out_path=None, b=10000, log=
                 we_uk.append(0.5 * np.log2(kl16_boot(f"BG-{j}", "ukr") / kl16_boot(f"UK-{i}", "ukr")))
                 we_bg.append(0.5 * np.log2(kl16_boot(f"UK-{i}", "bul") / kl16_boot(f"BG-{j}", "bul")))
         E_we = 0.5 * (np.mean(np.stack(we_uk, 0), 0) + np.mean(np.stack(we_bg, 0), 0))
-        # output-sensitivity correction: subtract 1/2 log2((1-p2_lang)/(1-p2_eng)) at u16
         def delta_noise_boot(model_name, lang):
             dl = w[model_name][lang]["fp"]; de = w[model_name]["eng"]["fp"]
             pl = (C @ dl["p2"]) / (C @ dl["n"]); pe = (C @ de["p2"]) / (C @ de["n"])
             return 0.5 * np.log2((1.0 - pl) / np.maximum(1.0 - pe, 1e-12))
         d_adj = {m: {l: d[m][l] - delta_noise_boot(m, l) for l in d[m]} for m in d}
-        E_adj_list = []
+        E_adj = []
         for i in (1, 2):
             for j in (1, 2):
-                E_adj_list.append(effect_components(d_adj, f"UK-{i}", f"BG-{j}")[0])
-        E_p2_adj = ci(np.mean(np.stack(E_adj_list, 0), 0))
-        # did per run on this corpus
+                E_adj.append(effect_components(d_adj, f"UK-{i}", f"BG-{j}")[0])
+        E_p2_adj = ci(np.mean(np.stack(E_adj, 0), 0))
         did = {}
         for name in ("UK-1", "UK-2", "BG-1", "BG-2"):
             taught = "ukr" if name.startswith("UK") else "bul"
-            others = [l for l in LANGS8 if l not in ("eng", taught) and l in base_w]
+            others = [l for l in present_langs if l not in ("eng", taught)]
             drop_taught = d["base"][taught] - d[name][taught]
             drop_others = np.mean(np.stack([d["base"][l] - d[name][l] for l in others], 0), 0)
-            did[name] = ci(drop_taught - drop_others)
-        # output sensitivity adjustment (Σp² at u16) and NLL / forgetting
+            did[name] = dict(merged=ci(drop_taught - drop_others), other_languages=others)
         p2adj = {}
-        for l in LANGS8:
-            if l not in base_w:
-                continue
+        for l in present_langs:
             vals = {}
             for name in models:
                 pu = w[name][l]["fp"]["p2"].sum() / w[name][l]["fp"]["n"].sum()
                 pe = w[name]["eng"]["fp"]["p2"].sum() / w[name]["eng"]["fp"]["n"].sum()
                 vals[name] = 0.5 * math.log2((1.0 - pu) / max(1.0 - pe, 1e-12))
             p2adj[l] = vals
-        # NLL and English forgetting
-        nll = {}
-        for name in models:
-            nll[name] = {l: nll_corpus(w[name], l) for l in LANGS8 if l in w[name]}
+        nll = {name: {l: nll_corpus(w[name], l) for l in present_langs} for name in models}
         forgetting = {name: nll[name].get("eng", float("nan")) / nll["base"].get("eng", float("nan")) for name in models}
         out["corpora"][corpus] = dict(E=E_q, E_ukr=E_ukr_q, E_bul=E_bul_q, N_uk=ci(n_uk), N_bg=ci(n_bg),
                                       max_abs_N=maxN_pt, E_minus_maxN=diff_q, verdict=verdict,
                                       E_without_english=ci(E_we), E_p2_adjusted=E_p2_adj,
                                       contrasts=contrasts, did=did, nll=nll, forgetting_eng=forgetting,
                                       p2_adjustment_u16=p2adj, clipped_cells=clipped,
-                                      nll_gate=w.get("_nll_gate", {}))
-        log(f"{corpus}: E {E_q['point']:+.3f} [{E_q['lo']:+.3f},{E_q['hi']:+.3f}] ukr {E_ukr_q['point']:+.3f} bul {E_bul_q['point']:+.3f} "
-            f"max|N| {maxN_pt:.3f} E-maxN {diff_q['point']:+.3f} [{diff_q['lo']:+.3f},{diff_q['hi']:+.3f}] -> {verdict}")
+                                      nll_gate=w.get("_nll_gate", {}), scheme_prefix=prefix)
+        log(f"{corpus} ({prefix}): E {E_q['point']:+.3f} [{E_q['lo']:+.3f},{E_q['hi']:+.3f}] "
+            f"ukr {E_ukr_q['point']:+.3f} bul {E_bul_q['point']:+.3f} max|N| {maxN_pt:.3f} "
+            f"E-maxN {diff_q['point']:+.3f} [{diff_q['lo']:+.3f},{diff_q['hi']:+.3f}] -> {verdict}")
     vs = [out["corpora"][c]["verdict"] for c in out["corpora"]]
     out["overall_verdict"] = ("не повторено" if "не повторено" in vs else
                               "невизначено" if "невизначено" in vs else
                               "повторено в контрольованому навчанні" if vs and all(v == "повторено в контрольованому навчанні" for v in vs) else "невизначено")
-    out["gates"] = dict(passed=not reasons, reasons=reasons)
-    if reasons:
-        log("GATES FAILED:", reasons)
     if out_path:
         pathlib.Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     return out
 
 
 # ---------------------------------------------------------------- selftest on CPU (tiny synthetic data/model)
-def _write_synthetic_windows(path, nw=32, n=100, loss_shift=0.0, token_shift=0, taught=()):
+def _write_synthetic_windows(path, nw=32, n=100, loss_shift=0.0, token_shift=0, taught=(), prefix="u"):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    corpora = ("ntrexwq",) if prefix == "w" else ("ntrex", "wmt24pp", "flores")
     with open(path, "w", encoding="utf-8") as f:
         f.write("corpus,lang,scheme,window,n,kl_sum,lp_fp_sum,p2_sum\n")
-        for corpus in ("ntrex", "wmt24pp", "flores"):
+        for corpus in corpora:
             for lang in LANGS8:
                 for wi in range(nw):
                     nn = n + token_shift + (wi % 3)
                     lp0 = -1.8 * nn if lang in taught else -2.0 * nn
                     f.write(f"{corpus},{lang},fp,{wi},{nn},0,{lp0:.6f},{0.3*nn:.6f}\n")
                     for L in (8, 11, 16, 23, 32, 64):
-                        # monotone KL in L; language-dependent offset through u16 ratio
-                        base = math.exp(-0.5 * (math.log2(L) - 4.0) + 0.3 * (LANGS8.index(lang) if lang in LANGS8 else 0) + loss_shift)
-                        f.write(f"{corpus},{lang},u{L},{wi},{nn},{base*nn:.8f},{lp0:.6f},{0.3*nn:.6f}\n")
+                        base = math.exp(-2.0 * (math.log2(L) - 4.0) + 0.3 * (LANGS8.index(lang) if lang in LANGS8 else 0) + loss_shift)
+                        f.write(f"{corpus},{lang},{prefix}{L},{wi},{nn},{base*nn:.8f},{lp0:.6f},{0.3*nn:.6f}\n")
 
 
 def selftest():
@@ -847,6 +1006,7 @@ def selftest():
             arr = [("OVERLAP " + overlap_text, None)]
             for k in range(200):
                 arr.append((f"{lang} unique document number {k} " * 4, None))
+            arr.append(arr[1])           # duplicate in the stream must be skipped, not crash
             docs[lang] = arr
         src = lambda lang: iter(docs[lang])
         budget = {"ukr": [("UK-0", 200), ("UK-1", 200), ("UK-2", 200)],
@@ -859,6 +1019,7 @@ def selftest():
         rec("prepare_dedup_removed_overlap", meta["dedup"]["UK-0"]["removed"] >= 1 and meta["final_overlap_zero"],
             meta["dedup"]["UK-0"])
         rec("prepare_eng_probe_prefix", meta["eng"]["probe_tokens"] == 60 and meta["eng"]["main_tokens"] == 100)
+        rec("prepare_duplicate_skipped", meta["dup_skipped"] >= 1, meta["dup_skipped"])
 
         # tiny model and two-step deterministic training / resume
         import transformers as tf
@@ -869,19 +1030,28 @@ def selftest():
         tiny = pathlib.Path(td / "tiny")
         tf.LlamaForCausalLM(cfg).float().save_pretrained(str(tiny))
         m1 = train_run("UK-0", td / "data", td / "train1", model_dir=str(tiny), device="cpu", dtype="fp32",
-                       seq_len=8, global_batch=2, total_steps_override=2, max_steps=2, save_milestones=False, save_tokenizer=False,
+                       seq_len=8, global_batch=2, micro_batch=1, save_every=0, total_steps_override=2, max_steps=2, save_milestones=False, save_tokenizer=False,
                        log=lambda *x: None)
         rec("train_two_steps_finite", m1["loss_finite"] and m1["steps"] == 2, m1["steps"])
         m2 = train_run("UK-0", td / "data", td / "train_res", model_dir=str(tiny), device="cpu", dtype="fp32",
-                       seq_len=8, global_batch=2, total_steps_override=2, max_steps=1, save_milestones=False, save_tokenizer=False,
+                       seq_len=8, global_batch=2, micro_batch=1, save_every=1, total_steps_override=2, max_steps=1, save_milestones=False, save_tokenizer=False,
                        log=lambda *x: None)
         m3 = train_run("UK-0", td / "data", td / "train_res2", model_dir=str(tiny), device="cpu", dtype="fp32",
-                       seq_len=8, global_batch=2, total_steps_override=2, max_steps=2, save_milestones=False,
-                       resume=td / "train_res/UK-0/final/checkpoint.pt", save_tokenizer=False, log=lambda *x: None)
+                       seq_len=8, global_batch=2, micro_batch=1, save_every=0, total_steps_override=2, max_steps=2, save_milestones=False,
+                       resume=td / "train_res/UK-0/latest/checkpoint.pt", save_tokenizer=False, log=lambda *x: None)
         l1 = [json.loads(x)["loss"] for x in (td / "train1/UK-0/train_log.jsonl").read_text().splitlines()]
         l3 = [json.loads(x)["loss"] for x in (td / "train_res2/UK-0/train_log.jsonl").read_text().splitlines()]
         rec("train_resume_deterministic", len(l1) == 2 and len(l3) == 1 and abs(l1[-1] - l3[0]) < 1e-6,
             f"{l1} vs {l3}")
+        rec("train_latest_checkpoint_saved", (td / "train_res/UK-0/latest/checkpoint.pt").exists())
+        for mb in (1, 2):
+            train_run("UK-0", td / "data", td / f"train_mb{mb}", model_dir=str(tiny), device="cpu", dtype="fp32",
+                      seq_len=8, global_batch=2, micro_batch=mb, save_every=0, total_steps_override=1, max_steps=1,
+                      save_milestones=False, save_tokenizer=False, log=lambda *x: None)
+        s1 = torch.load(td / "train_mb1/UK-0/final/checkpoint.pt", map_location="cpu", weights_only=False)["model"]
+        s2 = torch.load(td / "train_mb2/UK-0/final/checkpoint.pt", map_location="cpu", weights_only=False)["model"]
+        mdiff = max(float((s1[k].float() - s2[k].float()).abs().max()) for k in s1)
+        rec("micro_batch_1_vs_2_equivalence", mdiff < 1e-5, f"max_param_diff={mdiff:.2e}")
         # different prepared slices have different document digests
         dig = [sha256_text("\n".join(meta["docs"][n])) for n in ("UK-1", "UK-2", "BG-1", "BG-2")]
         rec("seed_samples_distinct", len(set(dig)) == 4)
@@ -904,17 +1074,28 @@ def selftest():
             == "не визначено" or verdict_main_rule(q(-0.1, 0.2), q(-0.1, 0.2), q(-0.1, 0.3), q(-0.2, 0.1), 0.1)
             == "невизначено")
 
-        # synthetic analyze_main: gates pass and corrupted token mismatch is caught
+        # synthetic analyze_main: gates pass, corrupted token/hardware/NLL are caught
+        syn_data = td / "data_syn"
+        syn_data.mkdir()
+        (syn_data / "dedup_log.json").write_text(json.dumps({"final_overlap_zero": True}))
+        def write_meta(d, name, eager=1e-5, gpu="L4"):
+            d.mkdir(parents=True, exist_ok=True)
+            meta = dict(eager_max_abs_dlp=eager, gpu_name=gpu,
+                        info=dict(gpus=[gpu], device="cuda", torch="test", transformers="test"),
+                        model_dir=str(d / "model"))
+            (d / "meta.json").write_text(json.dumps(meta))
+            if name != "base":
+                (d / "model").mkdir(exist_ok=True)
+                (d / "train_meta.json").write_text(json.dumps(dict(loss_finite=True, gpu_name="L4",
+                    docs_digest=f"doc-{name}-{d.name}", data_dir=str(syn_data))))
         base = td / "m_base"
-        runs = {}
-        for name, shift in (("UK-1", 0.0), ("UK-2", 0.0), ("BG-1", 0.0), ("BG-2", 0.0)):
-            runs[name] = td / f"m_{name}"
+        runs = {name: td / f"m_{name}" for name in ("UK-1", "UK-2", "BG-1", "BG-2")}
         _write_synthetic_windows(base / "windows.csv", loss_shift=0.0)
-        (base / "meta.json").write_text(json.dumps(dict(eager_max_abs_dlp=1e-5)))
+        write_meta(base, "base")
         for name, d in runs.items():
             _write_synthetic_windows(d / "windows.csv", loss_shift=0.05,
                                      taught=("ukr",) if name.startswith("UK") else ("bul",))
-            (d / "meta.json").write_text(json.dumps(dict(eager_max_abs_dlp=1e-5)))
+            write_meta(d, name)
         res = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"], "wmt24pp": ["eng", "ukr", "bul", "pol"]},
                            b=50, log=lambda *x: None)
         rec("analyze_synthetic_gates_pass", res["gates"]["passed"], res["gates"]["reasons"])
@@ -922,7 +1103,55 @@ def selftest():
         res2 = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"], "wmt24pp": ["eng", "ukr", "bul", "pol"]},
                             b=10, log=lambda *x: None)
         rec("analyze_token_mismatch_caught", not res2["gates"]["passed"] and
-            any("tokens differ" in r for r in res2["gates"]["reasons"]), res2["gates"]["reasons"][:1])
+            any("tokens differ" in r for r in res2["gates"]["reasons"]) and "corpora" not in res2,
+            res2["gates"]["reasons"][:1])
+        _write_synthetic_windows(runs["UK-1"] / "windows.csv", loss_shift=0.05, taught=("ukr",))
+        # corrupted eager gate in base meta must stop before any numbers
+        write_meta(base, "base", eager=0.01)
+        res3 = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"]}, b=10, log=lambda *x: None)
+        rec("analyze_gate_failure_no_numbers", not res3["gates"]["passed"] and "corpora" not in res3)
+        write_meta(base, "base")
+        # corrupted train_meta loss_finite / dedup
+        tm_p = runs["UK-2"] / "train_meta.json"
+        tm_old = tm_p.read_text()
+        tm_p.write_text(json.dumps(dict(loss_finite=False, gpu_name="L4", docs_digest="x", data_dir=str(syn_data))))
+        res4 = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"]}, b=10, log=lambda *x: None)
+        rec("analyze_loss_finite_caught", not res4["gates"]["passed"] and "corpora" not in res4)
+        tm_p.write_text(tm_old)
+        # corrupted hardware meta
+        mm = json.loads((runs["UK-1"] / "meta.json").read_text())
+        mm["gpu_name"] = "A100"; mm["info"]["gpus"] = ["A100"]
+        (runs["UK-1"] / "meta.json").write_text(json.dumps(mm))
+        res_hw = analyze_main(base, runs, {"ntrex": ["eng", "ukr", "bul", "pol"]}, b=10, log=lambda *x: None)
+        rec("analyze_different_gpu_caught", not res_hw["gates"]["passed"] and "corpora" not in res_hw)
+        write_meta(runs["UK-1"], "UK-1")
+        # weights prefix w works in analyze_main
+        wbase = td / "w_base"
+        wruns = {name: td / f"w_{name}" for name in ("UK-1", "UK-2", "BG-1", "BG-2")}
+        _write_synthetic_windows(wbase / "windows.csv", prefix="w")
+        write_meta(wbase, "base")
+        for name, d in wruns.items():
+            _write_synthetic_windows(d / "windows.csv", prefix="w",
+                                     taught=("ukr",) if name.startswith("UK") else ("bul",))
+            write_meta(d, name)
+        wres = analyze_main(wbase, wruns, {"ntrexwq": ["eng", "ukr", "bul", "pol"]}, b=20, log=lambda *x: None)
+        rec("analyze_weights_prefix_w", wres["gates"]["passed"] and "ntrexwq" in wres["corpora"] and
+            wres["corpora"]["ntrexwq"]["scheme_prefix"] == "w", wres["gates"]["reasons"])
+        # probe analysis gates and decision
+        pbase = td / "p_base"
+        pcp = {lab: td / f"p_{lab}" for lab in ("12.5M", "25M", "50M")}
+        _write_synthetic_windows(pbase / "windows.csv")
+        write_meta(pbase, "base")
+        for lab, d in pcp.items():
+            _write_synthetic_windows(d / "windows.csv", loss_shift=-0.05 * (lab == "50M"))
+            write_meta(d, "cp")
+        pres = analyze_probe(pbase, pcp, b=20, log=lambda *x: None)
+        rec("analyze_probe_gates_and_decision", pres["gates"]["passed"] and "decision" in pres)
+        mm = json.loads((pcp["50M"] / "meta.json").read_text())
+        mm["eager_max_abs_dlp"] = 0.01
+        (pcp["50M"] / "meta.json").write_text(json.dumps(mm))
+        pres_bad = analyze_probe(pbase, pcp, b=20, log=lambda *x: None)
+        rec("analyze_probe_gate_corrupt_no_numbers", not pres_bad["gates"]["passed"] and "did" not in pres_bad)
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 
@@ -948,8 +1177,8 @@ def cmd_prepare(a):
 def cmd_train(a):
     r = train_run(a.run, a.data_dir, a.out, model_dir=a.model_dir, base_repo=a.base_repo, base_revision=a.base_revision,
                   seed=a.seed, device=a.device, dtype=a.dtype, seq_len=a.seq_len, global_batch=a.global_batch,
-                  total_steps_override=a.steps, max_steps=a.max_steps, log=print, threads=a.threads, resume=a.resume,
-                  save_milestones=not a.no_milestones)
+                  total_steps_override=a.steps, max_steps=a.max_steps, micro_batch=a.micro_batch, save_every=a.save_every,
+                  log=print, threads=a.threads, resume=a.resume, save_milestones=not a.no_milestones)
     print(json.dumps(r, ensure_ascii=False)[:500])
 
 
@@ -963,7 +1192,11 @@ def parse_corpora(spec):
 
 def cmd_measure(a):
     corpora = parse_corpora(a.corpora)
-    measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in a.schemes.split(",") if x],
+    if a.schemes is None:
+        sch = "w8,w11,w16,w23,w32,w64" if a.stage == "wq" else "u8,u11,u16,u23,u32,u64"
+    else:
+        sch = a.schemes
+    measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in sch.split(",") if x],
                   stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows, log=print)
 
 
@@ -1016,6 +1249,8 @@ def main():
     t.add_argument("--global-batch", type=int, default=GLOBAL_BATCH)
     t.add_argument("--steps", type=int)
     t.add_argument("--max-steps", type=int)
+    t.add_argument("--micro-batch", type=int, default=4)
+    t.add_argument("--save-every", type=int, default=100)
     t.add_argument("--threads", type=int, default=0)
     t.add_argument("--resume")
     t.add_argument("--no-milestones", action="store_true")
@@ -1025,7 +1260,7 @@ def main():
     m.add_argument("--run-name", required=True)
     m.add_argument("--stage", choices=("cache", "wq"), default="cache")
     m.add_argument("--corpora", default="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol")
-    m.add_argument("--schemes", default="u8,u11,u16,u23,u32,u64")
+    m.add_argument("--schemes", default=None)
     m.add_argument("--device", default="cuda")
     m.add_argument("--regime", default="legacy32")
     m.add_argument("--threads", type=int, default=0)
