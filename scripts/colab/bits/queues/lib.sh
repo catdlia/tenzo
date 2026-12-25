@@ -268,7 +268,8 @@ da12forecast() { # four English windows of MamayLM-9B give the seconds per chunk
   clean
   python /content/queues/da12_gates.py smoke $o/mamaylm-9b.cuda || { da12stop "timing gates"; return; }
   local ids=results/2026-12-22_support/ids/ntrex_gemma2_eng.ids; [ -f $ids ] || ids=results/2026-12-22_bits/ids/ntrex_gemma2_eng.ids
-  python /content/queues/da12_gates.py forecast $o/mamaylm-9b.cuda/log.txt $ids $(da12el) $(cat /content/da12.smoke9) $(cat /content/da12.smoke4) $(da12lim) || da12stop "forecast over the limit: write core"; }
+  python /content/queues/da12_gates.py forecast $o/mamaylm-9b.cuda/log.txt $ids $(da12el) $(cat /content/da12.smoke9) $(cat /content/da12.smoke4) $(da12lim)
+  case $? in 0) ;; 3) echo "DA12 FORECAST over the limit: models run in order until the limit, write core" ;; *) da12stop "forecast script" ;; esac; }
 da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   local m=$1 r g t a
   [ $(da12el) -lt $(($(da12lim) * 11 / 12)) ] || { echo "DA12 $m skipped: 11 of 12 units reached"; return 7; }
