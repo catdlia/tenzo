@@ -285,3 +285,78 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
   python /content/queues/da12_gates.py full /content/da12/gguf/$m.cuda $m; g=$?
   echo "DA12 $m rc=$r gates=$g model $(($(da12el) - t)) s, elapsed $(da12el) s"
   [ $g -eq 0 ] || da12stop "red gate of $m: write core"; return $g; }
+
+# ---- order D-A17 (core, 25 Dec 16:58): translation with a compressed KV cache, four sibling pairs, agent2/2026-12-25-ds a4fe01c1.
+# 23 units for all pairs, no new model after the 20th. boot.sh turns 23 units into seconds from the card price (/content/queues/lim).
+# One batch size per pair, chosen by a memory test on its longest prompts (meta.json does not hold it: it goes into the letter).
+# A pair goes only if probe and main both fit before the 20th unit (one pair = one session). A red gate stops that pair only.
+A17=a4fe01c1e53ca9f81b5523eef18dc9165dfa559a
+W17=/content/da17
+da17lim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
+da17el() { echo $(($(date +%s) - $(cat $W17/t0))); }
+da17max() { echo $(($(da17lim) * 20 / 23)); }
+da17py() { local left=$(($(da17lim) - $(da17el))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
+da17at() { at $A17 tenzo_da17; }
+da17halt() { echo "DA17 FAIL $*"; touch /content/plan.stop; return 1; }
+da17nochrf() { sed -u 's/, chrF++ [0-9.]*//'; }
+da17langs() { case $1 in 7b|llama2) echo pol,deu;; *) echo ukr,bul;; esac; }
+da17probemodel() { case $1 in 7b) echo mistral-7b;; 9b) echo gemma-2-9b-it;; 4b) echo gemma-3-4b-pt;; llama2) echo llama-2-7b;; esac; }
+da17models() { case $1 in 7b) echo bielik-7b leolm-7b;; 9b) echo mamaylm-9b bggpt-9b;; 4b) echo mamaylm-4b bggpt-4b;; llama2) echo qra-7b leolm-llama2-7b;; esac; }
+da17setup() {
+  mkdir -p $W17/out; echo $(($(date +%s) - 300)) > $W17/t0
+  da17at || { da17halt checkout; return; }
+  pip install -q sacrebleu==2.6.0 || { da17halt "pip sacrebleu"; return; }
+  git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|sacrebleu|numpy) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+  [ "$(sha256sum /content/flores/flores200_dataset.tar.gz | cut -c1-64)" = b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6 ] || { da17halt "FLORES archive differs from the laptop's"; return; }
+  da17py scripts/bits_da17.py selftest > $W17/selftest.log 2>&1; local r=$?
+  grep -a "selftest RESULT" $W17/selftest.log
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (43/43 checks)" $W17/selftest.log || { grep -a ': FAIL' $W17/selftest.log | head -5; tail -3 $W17/selftest.log; da17halt "selftest rc=$r"; return; }
+  echo "DA17 SELFTEST ok 43/43, elapsed $(da17el) s of $(da17lim)"; }
+da17time() { # PAIR: batch size and forecast, on the longest prompts of its probe model
+  [ $1 != 9b ] || [ -e $W17/mem9b.ok ] || return 0
+  da17at || return 9
+  da17py /content/queues/da17_check.py time $1 $(da17lim) > $W17/time_$1.log 2>&1; local r=$?
+  grep -a "^DA17TIME" $W17/time_$1.log
+  [ $r -eq 0 ] || { tail -3 $W17/time_$1.log | cut -c1-300; echo "DA17 FAIL memory/timing of pair $1 rc=$r"; }
+  echo "elapsed $(da17el) s"; return $r; }
+da17mem9b() { # core: run --limit 4 on gemma-2-9b-it, the peak under 22 GB, otherwise the 9b pair goes to A100
+  da17at || return 9
+  local s r p
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > $W17/mem9b.mem & s=$!
+  da17py scripts/bits_da17.py run --model gemma-2-9b-it --langs ukr,bul --split dev --limit 4 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/mem9b 2>&1 | da17nochrf > $W17/mem9b.log; r=${PIPESTATUS[0]}
+  kill $s; p=$(sort -n $W17/mem9b.mem | tail -1); clean
+  echo "DA17MEM 9b on this card: rc=$r, gpu peak $p MiB $(grep -aoiE 'out of memory|OutOfMemoryError' $W17/mem9b.log | head -1), elapsed $(da17el) s"
+  [ $r -eq 0 ] && [ $p -lt 22000 ] && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
+da17run() { # MODEL LANGS SPLIT BATCH
+  local t=$(da17el) r
+  da17py scripts/bits_da17.py run --model $1 --langs $2 --split $3 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/out --batch-size $4 2>&1 | da17nochrf | tee $W17/run_$1_$3.log | grep --line-buffered -aE '^  (saved|skip)|^  gate (fp|batch)|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
+  r=${PIPESTATUS[0]}
+  echo "DA17 run $1 $3 batch $4 rc=$r in $(($(da17el) - t)) s, elapsed $(da17el) s"; return $r; }
+da17probe() { # PAIR: probe on dev, its power, the decision
+  local p=$1 b probe main left
+  [ $p != 9b ] || [ -e $W17/mem9b.ok ] || return 0
+  [ -s $W17/batch.$p ] || { echo "DA17 SKIP $p: no batch size"; return 3; }
+  read probe main < $W17/fc.$p; left=$(($(da17max) - $(da17el)))
+  if [ $((probe + main)) -gt $left ]; then
+    echo "DA17 SKIP $p: forecast probe $probe + main $main s, left $left s to the 20th unit"
+    [ $p != 7b ] || da17halt "the first pair does not fit the limit: core to decide"; return 4; fi
+  da17at || return 9
+  b=$(cat $W17/batch.$p)
+  da17run $(da17probemodel $p) $(da17langs $p) dev $b || { echo "DA17 FAIL $p: probe run"; clean; return 1; }
+  da17py scripts/bits_da17.py power --pair $p --probe-root $W17/out --flores-dir /content/flores --out $W17/out/power_$p.json --b-outer 500 --b-inner 1000 > $W17/power_$p.log 2>&1 \
+    || { grep -aE '^[A-Za-z]*Error' $W17/power_$p.log | tail -2 | cut -c1-600; echo "DA17 FAIL $p: power (probe gates)"; clean; return 1; }
+  clean
+  if da17py /content/queues/da17_check.py power $W17/out/power_$p.json; then touch $W17/go.$p; echo "DA17 $p GO, elapsed $(da17el) s"
+  else echo "DA17 $p STOP by the power rule, elapsed $(da17el) s"; fi; }
+da17main() { # PAIR: devtest of both models, if the probe said go
+  local p=$1 m b
+  [ -e $W17/go.$p ] || return 0
+  b=$(cat $W17/batch.$p)
+  for m in $(da17models $p); do
+    [ $(da17el) -lt $(da17max) ] || { echo "DA17 SKIP $m: 20 units reached"; return 7; }
+    da17at || return 9
+    da17run $m $(da17langs $p) devtest $b || { echo "DA17 FAIL $p: main run of $m"; clean; return 1; }
+    clean
+    da17py /content/queues/da17_check.py cells $m $(da17langs $p) || { echo "DA17 FAIL $p: red gate in the cells of $m"; return 1; }
+    echo "DA17 $m done, elapsed $(da17el) s"
+  done; }
