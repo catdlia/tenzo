@@ -1,0 +1,78 @@
+{
+ "model": "leolm-7b",
+ "repo": "LeoLM/leo-mistral-hessianai-7b",
+ "revision": "1912201933c0def04742efb5760ddc490474a503",
+ "family": "Mistral",
+ "ids_group": "mistral",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 1,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "gpu_names": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "formats_requested": [
+  "Q4_K_M"
+ ],
+ "smoke_text": false,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 226,
+    "F32": 65
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16",
+    "output.weight": "F16"
+   },
+   "tied": false
+  },
+  "Q4_K_M": {
+   "types": {
+    "Q6_K": 33,
+    "F32": 65,
+    "Q4_K": 193
+   },
+   "bits_per_weight": 4.824038879235448,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q4_K"
+   },
+   "tied": false
+  }
+ },
+ "seconds": {
+  "files": 181.7,
+  "kl": 68.7
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "finite": true,
+  "numpy_kl_window0_relative": -1.482147737874584e-12,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -1.1371634191847946e-05,
+   "ukr": 7.732087087242157e-05,
+   "bul": 0.00014807193670773877,
+   "pol": -0.0001538737337939411,
+   "deu": 4.019323441184497e-06,
+   "tur": 0.00011104075225221166
+  },
+  "nll_ref_scheme": "Q4_K_M",
+  "bpw_in_range": true,
+  "bpw": 4.824038879235448,
+  "kl_above_self_100x": {
+   "eng": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "deu": true,
+   "tur": true
+  },
+  "pass": true
+ }
+}
