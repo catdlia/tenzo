@@ -1,0 +1,82 @@
+{
+ "model": "bielik-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "speakleash/Bielik-7B-v0.1",
+ "revision": "ac6440afc74b8184953716e909563efd987607c8",
+ "ids_group": "mistral",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 532.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "c553d64428bd69c0c25fde4fb1be716f6b7852c9f03a9aadc13f77885ef24a77",
+   "peak_gb": 15.55
+  },
+  "ntrexwq_bul": {
+   "seconds": 629.4,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "e49c91ba19675f0843221f098214425328ef7b7da15101c47d0cc9a6d38d520a",
+   "peak_gb": 15.65
+  }
+ },
+ "info": {
+  "model": "speakleash/Bielik-7B-v0.1",
+  "revision": "ac6440afc74b8184953716e909563efd987607c8",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "bielik-7b",
+  "langs": "eng,bul",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": false,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
