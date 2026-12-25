@@ -70,3 +70,24 @@ drop = max(0, kb.shape[-2] + 1 - layer.keys.shape[-2])
    - Якщо `cloud` використовуватиме `--batch-size > 1`: додати в `gate_fp_parity` дві підказки різної довжини (перевірка left-pad) і тест паритету `batch_size=1` vs `batch_size=2` під `u8`.
    - У `generate_cells` додати пропуск уже завершеної клітинки з валідним `meta.json` (захист від обриву Colab).
    - Після погодження §23 додати пари `4b` (`Gemma3ForConditionalGeneration`, `mamaylm-4b`/`bggpt-4b` у `INSTRUCT_MODELS`, проба **`gemma-3-4b-pt`**, НЕ `gemma-3-4b-it`) та `llama2`, а також `Gemma3` у `selftest`.
+
+---
+
+## Повторна перевірка (коміт `a4fe01c1`)
+
+Незалежний CPU selftest запущено локально з чистого `git archive a4fe01c1` (`PYTHONPATH=/tmp/opencode/pylibs`): **`PASS (43/43 checks)`**.
+
+- **Усі 3 блокуючі баги виправлено:**
+  1. `compute_power`: незалежні вибірки `idx_B` і `idx_A`, власна модель = стиснення на Bernoulli(0.5) від `idx_A` + `fp` на решті, `b_outer=500`, `b_inner=1000`, `order` замість константи `8`, перевірка гейтів проби; також логуються `optimistic_probability`, `half_independent_probability`, `per_language` та `n_needed`.
+  2. `python/tenzo/kv/generate.py`: `has_newline(tok)` декодує кожен токен із кешем `nl_cache`, ловить багатосимвольні токени (`"\n\n"`, `".\n"`), фіксує `stop_reason`.
+  3. `gate_no_double_quant`: враховано `drop` найстарішого токена при `sliding_window`; перевірено на `mistral` і `gemma2` при `len=24 > 16` (`prefix_diff=0.00e+00`, `prefill_kl max=0.00e+00`, `fp_parity diff=0`).
+- **Усі 3 важливі правки виконано:**
+  4. `rel_loss = ΔchrF / chrF_fp` додано в `analyze_main`; у `verdict_rule` гейт шкоди стоїть лише перед «не повторено», а за пройденого гейту шкоди й `diff_hi < 0` «не повторено» має пріоритет навіть за крихітного позитивного ефекту.
+  5. `meta.json` записує `gpu_name`, `runner_info`, `gates`, `sentence_set_sha256`; `analyze_main` перевіряє однакове залізо/GPU/версії, усі 6 ключів `gates` та однаковий `sentence_set_sha256` по 6 клітинках мови (зіпсовані `meta.json` ловляться тестами).
+  6. `gate_batch_and_repro` перевіряє `batch == single` (left-pad) і відтворюваність для `fp`/`u8`; пропуск завершеної клітинки з валідним `meta.json` додано; `Gemma3` у `selftest` є; **`PAIRS["4b"]["probe_model"]` оновлено на `gemma-3-4b-pt`** (і прибрано з `INSTRUCT_MODELS`), що відповідає `PLAN.md` §23 (`4def9333`).
+
+### Вердикт: **`ЗГОДЕН` на запуск D-A17 (`a4fe01c1`).**
+
+### Неблокуючі зауваження
+1. У `compute_power` (`bits_da17.py`, біля рядка 608) `n_needed` рахує `z = 1.96` (це 50% потужності для однієї мови), а не 80% потужності (`z = z_{0.975} + z_{0.80} = 2.80` для однієї мови; `~3.21` для сумісних 80% по двох незалежних мовах). На `probability` і `pass_` це не впливає.
+2. Експлуатаційно: `analyze_main` вимагає всі 6 ключів гейтів у `meta.json` кожної клітинки, тому `run` потрібно запускати з `--schemes fp,u16,u8` разом (дефолт), а не окремими викликами по одній схемі.

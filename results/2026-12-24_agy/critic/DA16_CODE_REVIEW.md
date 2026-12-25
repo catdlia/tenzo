@@ -58,3 +58,25 @@
 - **(б) `did` = спад навченої − середнє 6 інших неанглійських мов:** **коректна** на FLORES (відповідає D2 / §20). На WMT24++ лишаються 2 інші неанглійські мови (`bul/pol` або `ukr/pol`) — явно підписувати це у виводі.
 - **(в) Padding `-100` в останній неповній партії:** **допустимо** (`< 0.2 %` токенів), але **лише** разом із пропуском повністю `-100` мікробатчів і зважуванням за кількістю валідних токенів (Баг 1).
 - **(г) Гейт NLL (`<= 0.98` на цілих вікнах WMT24++) і `forgetting_eng`:** **коректні** після виправлення Бага 2 (`off = 1`).
+
+---
+
+## Повторна перевірка (коміт `a4fe01c1`)
+
+Незалежний CPU selftest запущено локально з чистого `git archive a4fe01c1`: **`PASS (25/25 checks)`**.
+
+- **Усі 7 блокуючих багів виправлено:**
+  1. `train_run`: `--micro-batch` (дефолт 4) зі зважуванням `valid_m / valid_all`, пропуском повністю `-100` мікробатчів (`micro_batch=1 vs 2`: `max_param_diff=3.73e-09`), gradient checkpointing на CUDA та маскуванням `-100` на неповній останній послідовності (`sequence_with_labels`).
+  2. `measure_model`: зрізає BOS (`off = 1`) у `npos`, `kl_sum`, `lp_fp_sum`, `p2_sum`.
+  3. `stage="wq"`: дефолт `w8..w64`, `assert` префікса; `scheme_prefix("ntrexwq") == "w"` у `analyze_main` (перевірено тестом).
+  4. `analyze_main` і `analyze_probe`: суворо gate-first — при провалі повертається лише `gates` без жодних чисел; додано eager `base`, `train_meta` (`loss_finite`, однакова `gpu_name` включно з `--probe-train-meta`, різні `docs_digest`, `dedup_log.json final_overlap_zero`), гейти токенів/KL/NLL.
+  5. `verdict_main_rule`: перевірка `E_mean["hi"] < 0.12` («не повторено») стоїть першою.
+  6. `--save-every` (дефолт 100): атомарний запис `latest/checkpoint.pt`, фільтрування `saved_milestones` при `resume`, `gpu_name` у `train_meta.json` та `meta.json` виміру.
+  7. `prepare_data`: глобальна множина `seen_hashes` (`dup_skipped`), `assert not sep_in_eval`, реальне сканування фінальних масивів `scan_overlap_array`.
+- **Усі 4 правки `core` (`4def9333`) виконано:** порядок правила, друк `clipped_cells` і `token_asymmetry_bg_vs_ukr`, однаковий тип GPU в `train_meta.json`, маскування `-100` на неповній послідовності.
+
+### Вердикт: **`ЗГОДЕН` на запуск D-A16 (`a4fe01c1`).**
+
+### Неблокуючі зауваження
+1. Перед запуском `prepare` на 100M токенів варто додати 3-рядкову охорону в `prepare_data::build_slice` (біля рядків 222–228): якщо на початку чергового документа `filled == budget - 1` (і `docs_hashes` не порожній), `take = budget - filled - 1 = 0` завершить цикл із `len(arr) == budget - 1` і впаде на `assert len(arr) == budget`. Якщо `budget - filled == 1`, достатньо додати `[sep]`, збільшити `filled` на 1 і зробити `break`.
+2. Експлуатаційно: `12_500_000 // 1_000_000 == 12`, тому тека проміжної точки 12.5M має назву `milestone_12M` (у `probe-verdict` передавати `12.5M=.../milestone_12M`).
