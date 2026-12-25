@@ -1,0 +1,76 @@
+{
+ "model": "mamaylm-4b",
+ "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+ "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+ "family": "Gemma-3",
+ "ids_group": "gemma3",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 1,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "gpu_names": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "formats_requested": [
+  "Q4_K_M"
+ ],
+ "smoke_text": false,
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 239,
+    "F32": 205
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 35,
+    "Q4_K": 204
+   },
+   "bits_per_weight": 5.117417444364681,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 25.0,
+  "kl": 104.5
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "finite": true,
+  "numpy_kl_window0_relative": -2.201017146319373e-12,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -2.0426466931233733e-06,
+   "ukr": 4.098895304505135e-06,
+   "bul": 1.7645926611020712e-06,
+   "pol": 2.2939888242312634e-06,
+   "deu": -3.643754004167832e-05,
+   "tur": 1.4008432791312586e-05
+  },
+  "nll_ref_scheme": "Q4_K_M",
+  "bpw_in_range": true,
+  "bpw": 5.117417444364681,
+  "kl_above_self_100x": {
+   "eng": true,
+   "ukr": true,
+   "bul": true,
+   "pol": true,
+   "deu": true,
+   "tur": true
+  },
+  "pass": true
+ }
+}
