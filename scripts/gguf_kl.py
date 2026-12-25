@@ -203,6 +203,23 @@ def _load_hf_ref(model: str):
     return ref_n, ref
 
 
+def _query_gpu_names(gpus: str) -> list[str] | None:
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": gpus},
+            timeout=10,
+        )
+        if r.returncode == 0:
+            names = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
+            return names or None
+    except Exception:
+        return None
+    return None
+
+
 def run(a):
     repo, rev, group, family = model_row(a.model)[:4]
     formats = tuple(x.strip() for x in a.formats.split(",") if x.strip())
@@ -232,7 +249,7 @@ def run(a):
         ids = {x: p if p.exists() else ROOT / f"results/2026-12-22_bits/ids/{p.name}" for x, p in ids.items()}
         from bits_measure import read_ids
         skip, = {read_ids("ntrex", group, x, 0)[1] for x in langs}            # 1 when the windows start with BOS; checks the hashes of the ids too
-    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=groups, cublas_compute=a.cublas_compute, gpus=a.gpus if a.cuda else None, formats_requested=list(formats), smoke_text=bool(a.smoke_text), formats={}, seconds={})
+    meta = dict(model=a.model, repo=repo, revision=rev, family=family, ids_group=group, device=dev, llama_commit=COMMIT, chunk=256, skip=skip, groups=groups, cublas_compute=a.cublas_compute, gpus=a.gpus if a.cuda else None, gpu_names=_query_gpu_names(a.gpus) if a.cuda else None, formats_requested=list(formats), smoke_text=bool(a.smoke_text), formats={}, seconds={})
     if not f16.exists():
         if not a.smoke_text:
             if a.model_dir:                                                  # the mount point of a dataset differs between Kaggle sessions

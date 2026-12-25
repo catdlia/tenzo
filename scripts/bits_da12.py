@@ -35,9 +35,9 @@ import gguf_kl as GK
 MAIN_FORMAT = "Q4_K_M"
 LANGS = ("eng", "ukr", "bul", "pol", "deu", "tur")
 PAIRS = (
-    ("4b", "mamaylm-4b", "bggpt-4b", "ukr", "bul", "0"),
-    ("9b", "mamaylm-9b", "bggpt-9b", "ukr", "bul", "0,1"),
-    ("7b", "bielik-7b", "leolm-7b", "pol", "deu", "0,1"),
+    ("4b", "mamaylm-4b", "bggpt-4b", "ukr", "bul", ("0",)),
+    ("9b", "mamaylm-9b", "bggpt-9b", "ukr", "bul", ("0", "0,1")),
+    ("7b", "bielik-7b", "leolm-7b", "pol", "deu", ("0", "0,1")),
 )
 ALL_MODELS = tuple(m for _, ma, mb, _, _, _ in PAIRS for m in (ma, mb))
 
@@ -158,7 +158,7 @@ def analyze(root: pathlib.Path, dev: str = "cuda", out_json: pathlib.Path | None
 
     C = BG.windows()  # Exact D-A7 NTREX window draws: SECOND draw from default_rng(0).
     results = dict(status="opened", device=dev, format=MAIN_FORMAT, pairs={})
-    for tag, ma, mb, la, lb, expected_gpus in PAIRS:
+    for tag, ma, mb, la, lb, allowed_gpus in PAIRS:
         meta_a, meta_b = present[ma], present[mb]
         fail_parts = []
         if not meta_a.get("gates", {}).get("pass", False):
@@ -169,8 +169,11 @@ def analyze(root: pathlib.Path, dev: str = "cuda", out_json: pathlib.Path | None
             ga, gb = str(meta_a.get("gpus")), str(meta_b.get("gpus"))
             if ga != gb:
                 fail_parts.append(f"gpu_mismatch: {ma}={ga} vs {mb}={gb}")
-            elif ga != expected_gpus:
-                fail_parts.append(f"unexpected_gpus: {ga} (expected {expected_gpus})")
+            elif ga not in allowed_gpus:
+                fail_parts.append(f"unexpected_gpus: {ga} (allowed {','.join(allowed_gpus)})")
+            na, nb = meta_a.get("gpu_names"), meta_b.get("gpu_names")
+            if na and nb and na != nb:
+                fail_parts.append(f"gpu_model_mismatch: {ma}={na} vs {mb}={nb}")
         if fail_parts:
             reason = "; ".join(fail_parts)
             results["pairs"][tag] = dict(models=[ma, mb], langs=[la, lb], verdict="не виміряно", reason=reason)
@@ -219,7 +222,7 @@ def analyze(root: pathlib.Path, dev: str = "cuda", out_json: pathlib.Path | None
     return results
 
 
-def _write_synth_model(root: pathlib.Path, model: str, gpus: str, effect: float, taught: str, gate_pass: bool = True, extreme_lang: str | None = None, rng=None):
+def _write_synth_model(root: pathlib.Path, model: str, gpus: str, effect: float, taught: str, gate_pass: bool = True, extreme_lang: str | None = None, rng=None, gpu_names: list[str] | None = None):
     d = root / f"{model}.cuda"
     d.mkdir(parents=True, exist_ok=True)
     for lang in LANGS:
@@ -252,6 +255,8 @@ def _write_synth_model(root: pathlib.Path, model: str, gpus: str, effect: float,
             kl_above_self_100x={l: True for l in LANGS},
         ),
     )
+    if gpu_names is not None:
+        meta["gpu_names"] = gpu_names
     meta["gates"]["pass"] = gate_pass
     del meta["gates"]["pass_"]
     (d / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
@@ -264,7 +269,8 @@ def selftest() -> int:
 
         # Case A: synthetic effect 0.4 on all 3 pairs -> all "повторено", no clip
         da = root / "case_a"
-        for _, ma, mb, la, lb, gpus in PAIRS:
+        for _, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(da, ma, gpus, 0.4, la, True, rng=rng)
             _write_synth_model(da, mb, gpus, 0.4, lb, True, rng=rng)
         buf_a = io.StringIO()
@@ -276,7 +282,8 @@ def selftest() -> int:
 
         # Case B: synthetic effect 0.0 on all 3 pairs -> all "не повторено"
         db = root / "case_b"
-        for _, ma, mb, la, lb, gpus in PAIRS:
+        for _, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(db, ma, gpus, 0.0, la, True, rng=rng)
             _write_synth_model(db, mb, gpus, 0.0, lb, True, rng=rng)
         buf_b = io.StringIO()
@@ -286,7 +293,8 @@ def selftest() -> int:
 
         # Case C: failed gate on 9B model -> 9B "не виміряно" and ZERO numeric values printed for 9B
         dc = root / "case_c"
-        for tag, ma, mb, la, lb, gpus in PAIRS:
+        for tag, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(dc, ma, gpus, 0.4, la, gate_pass=(tag != "9b"), rng=rng)
             _write_synth_model(dc, mb, gpus, 0.4, lb, gate_pass=True, rng=rng)
         buf_c = io.StringIO()
@@ -301,7 +309,8 @@ def selftest() -> int:
 
         # Case D: only 5 of 6 models present -> no numbers opened at all
         dd = root / "case_d"
-        for _, ma, mb, la, lb, gpus in PAIRS:
+        for _, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(dd, ma, gpus, 0.4, la, True, rng=rng)
             if mb != "leolm-7b":
                 _write_synth_model(dd, mb, gpus, 0.4, lb, True, rng=rng)
@@ -312,7 +321,8 @@ def selftest() -> int:
 
         # Case E: extreme ratio triggers clip boundary flag
         de = root / "case_e"
-        for tag, ma, mb, la, lb, gpus in PAIRS:
+        for tag, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(de, ma, gpus, 0.4, la, True, rng=rng)
             _write_synth_model(de, mb, gpus, 0.4, lb, True, extreme_lang=("tur" if tag == "4b" else None), rng=rng)
         re_res = analyze(de, "cuda", out_stream=io.StringIO())
@@ -332,7 +342,8 @@ def selftest() -> int:
 
         # Case G: explicit failure meta.json written when a model crashes before reaching gates (core note 14:27)
         dg = root / "case_g"
-        for tag, ma, mb, la, lb, gpus in PAIRS:
+        for tag, ma, mb, la, lb, allowed_gpus in PAIRS:
+            gpus = allowed_gpus[-1]
             _write_synth_model(dg, ma, gpus, 0.4, la, True, rng=rng)
             if mb == "bggpt-9b":
                 d_fail = dg / f"{mb}.cuda"
@@ -350,7 +361,40 @@ def selftest() -> int:
         assert "mean" not in rg["pairs"]["9b"]
         assert rg["pairs"]["4b"]["verdict"] == "повторено" and rg["pairs"]["7b"]["verdict"] == "повторено"
 
-    print("PASS: bits_da12 selftest (7/7 cases ok: effect=0.4 REPEATED, effect=0.0 NOT REPEATED, failed gate suppressed, 5/6 held back, clip flagged, Q4_K_M gates, crash meta.json)")
+        # Case H: single-GPU Colab runs ("0") allowed when matching, mismatched gpus or gpu_names rejected
+        dh_ok = root / "case_h_ok"
+        names_by_tag = {
+            "4b": ["NVIDIA L4"],
+            "7b": ["NVIDIA L4"],
+            "9b": ["NVIDIA A100-SXM4-40GB"],
+        }
+        for tag, ma, mb, la, lb, _ in PAIRS:
+            _write_synth_model(dh_ok, ma, "0", 0.4, la, True, rng=rng, gpu_names=names_by_tag[tag])
+            _write_synth_model(dh_ok, mb, "0", 0.4, lb, True, rng=rng, gpu_names=names_by_tag[tag])
+        rh_ok = analyze(dh_ok, "cuda", out_stream=io.StringIO())
+        for tag, *_ in PAIRS:
+            assert rh_ok["pairs"][tag]["verdict"] == "повторено", (tag, rh_ok["pairs"][tag])
+
+        dh_mismatch = root / "case_h_mismatch"
+        for tag, ma, mb, la, lb, _ in PAIRS:
+            ga, gb = ("0", "0,1") if tag == "9b" else ("0", "0")
+            na = ["NVIDIA L4"]
+            nb = ["NVIDIA A100-SXM4-40GB"] if tag == "7b" else ["NVIDIA L4"]
+            _write_synth_model(dh_mismatch, ma, ga, 0.4, la, True, rng=rng, gpu_names=na)
+            _write_synth_model(dh_mismatch, mb, gb, 0.4, lb, True, rng=rng, gpu_names=nb)
+        buf_hm = io.StringIO()
+        rh_m = analyze(dh_mismatch, "cuda", out_stream=buf_hm)
+        assert rh_m["pairs"]["4b"]["verdict"] == "повторено"
+        assert rh_m["pairs"]["9b"]["verdict"] == "не виміряно" and "gpu_mismatch" in rh_m["pairs"]["9b"]["reason"]
+        assert "mean" not in rh_m["pairs"]["9b"]
+        line_h9 = next(ln for ln in buf_hm.getvalue().splitlines() if ln.startswith("[9b]"))
+        assert "mean" not in line_h9 and "placebo_max" not in line_h9, line_h9
+        assert rh_m["pairs"]["7b"]["verdict"] == "не виміряно" and "gpu_model_mismatch" in rh_m["pairs"]["7b"]["reason"]
+        assert "mean" not in rh_m["pairs"]["7b"]
+        line_h7 = next(ln for ln in buf_hm.getvalue().splitlines() if ln.startswith("[7b]"))
+        assert "mean" not in line_h7 and "placebo_max" not in line_h7, line_h7
+
+    print("PASS: bits_da12 selftest (8/8 cases ok: effect=0.4 REPEATED, effect=0.0 NOT REPEATED, failed gate suppressed, 5/6 held back, clip flagged, Q4_K_M gates, crash meta.json, single-GPU Colab & GPU-match checks)")
     return 0
 
 
