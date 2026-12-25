@@ -3,7 +3,7 @@
   da12_gates.py smoke <out/model.cuda>              gates of a smoke run
   da12_gates.py cmp <dir A> <dir B>                 two smoke runs: same n, NLL within 1e-5, KL of every window within 0.1 %
   da12_gates.py full <out/model.cuda> <model>       gates of a real run and its six csv files
-  da12_gates.py forecast <log.txt> <eng.ids> <elapsed s>   exit 1 when the whole order would take more than 13100 s of L4"""
+  da12_gates.py forecast <log.txt> <eng.ids> <elapsed> <T9> <T4> <limit>   exit 1 when the whole order would pass the limit"""
 import csv
 import json
 import math
@@ -25,13 +25,15 @@ def short(G):
             f"nll_hf_max={nll} bpw={G.get('bpw')} bpw_ok={G.get('bpw_in_range')} above_self_bad={bad} numpy={G.get('numpy_kl_window0_relative')}")
 
 
-if sys.argv[1] == "forecast":
-    log, ids, el = open(sys.argv[2], errors="replace").read(), open(sys.argv[3]).read().splitlines(), float(sys.argv[4])
+if sys.argv[1] == "forecast":      # log ids elapsed T9 T4 limit: T9, T4 = seconds of the smoke runs (conversion and quantization)
+    log, ids = open(sys.argv[2], errors="replace").read(), open(sys.argv[3]).read().splitlines()
+    el, t9, t4, lim = map(float, sys.argv[4:8])
     nw, sec = re.findall(r"\[llamacpp_kl\] eng: (\d+) windows, \d+ tokens, ([\d.]+) s", log)[-1]
-    per = float(sec) / sum(math.ceil(len(l.split()) / 256) for l in ids[:int(nw)])
-    total = el + 2 * per * 318 + 600 + 4 * 900       # 318 chunk passes per 9B model; one more 9B conversion; four smaller models
-    print(f"DA12FORECAST {per:.1f} s per chunk, one 9B {per * 318:.0f} s, whole order {total / 3600:.1f} h = {total * 2.73 / 3600:.1f} units")
-    sys.exit(0 if total <= 13100 else 1)
+    k9 = float(sec) / sum(math.ceil(len(l.split()) / 256) for l in ids[:int(nw)]) * 318      # 318 chunk passes of a 9B model
+    rest = (t9 + k9) + k9 + 2 * 0.8 * (t9 + k9) + (t4 + 0.5 * k9) + 0.5 * k9      # bggpt-9b, mamaylm-9b, two 7B, two 4B
+    total = el + 1.1 * rest
+    print(f"DA12FORECAST one 9B pass {k9:.0f} s, preparation 9B {t9:.0f} s 4B {t4:.0f} s: whole order {total:.0f} s of {lim:.0f} allowed")
+    sys.exit(0 if total <= lim else 1)
 if sys.argv[1] == "cmp":
     a, b = (next(pathlib.Path(d).glob("ntrexgguf_*.csv")) for d in sys.argv[2:4])
     p, q = rows(a), rows(b)

@@ -1,4 +1,4 @@
-# STATE: черга Colab, стан на 25.12 13:30 EET
+# STATE: черга Colab, стан на 25.12 13:35 EET
 
 Гілка `claude/2026-12-19-colab`. Агент cloud.
 
@@ -18,11 +18,13 @@
 - Бюджет (пізніший лист, 12:50): рішення власника, на Colab можна витратити весь баланс (471), лишити 20 на повтори; стеля 300 більше не діє, межі дослідів пише core. Можна дві сесії, якщо Colab дає (раніше друга GPU давала HTTP 412) і сторожі стежать за обома. Картки L4, A100, G4; одне порівняння на одній карті.
 - D-A17 і D-A16 разом не більше 79 units (127.1 + 79 = 206.1), тобто вміщаються і в стару стелю; `FLOOR=313` у `alloc.sh` їм не заважає. Змінювати лише якщо замовлення вийдуть за 300.
 
-## Зараз: D-A12 (core, `cloud_core_da12`, 25.12 12:52)
+## Зараз: D-A12 (core: `cloud_core_da12`, змінено `cloud_core_da12_a100`, 25.12 13:15)
 
-- GGUF Q4_K_M, шість моделей на одній L4 (n7), код agy d496edf5, межа 10 units (13100 с; нова модель не після 11600 с). Юніти `colab-after-n7` (черга на карту), `colab-autopub-n7` (`autopub_da12.sh`), план `queues/plan_da12.txt`, функції `da12*` у `lib.sh`, гейти `da12_gates.py`. Вихід `results/2026-12-22_req/core_da12/gguf/<модель>.cuda`, сирі `~/tenzo-refs/bits-raw/_colab_da12`.
-- Поза замовленням (лист core_cloud_25): 9B не вміщаються в 22.5 ГБ, тому для них `GGML_CUDA_ENABLE_UNIFIED_MEMORY=1` (спершу mamaylm-4b з нею і без); leolm-7b: ваги .bin наперед; MamayLM-9B: tokenizer.model з BgGPT-9B (`da12_prep.py`).
-- Після всіх шести: лист core_cloud_26 (гейти, коміти, версії, units). KL не друкувати, `bits_da12.py` на результатах не запускати. Модель упала без meta: записати failure meta як `_write_failure_meta` у `notebooks/kaggle_da12.py` (d496edf5).
+- GGUF Q4_K_M, шість моделей на ОДНІЙ A100-40GB (n8), `--gpus 0`, без unified memory, код agy 1a0dc533, межа 12 units (секунди рахує `boot.sh` з ціни карти: env `UNITS=12`, файл `/content/queues/lim`; нова модель не після 11/12). L4-чергу n7 знято.
+- Юніти `colab-after-n8` (черга на карту), `colab-autopub-n8` (`autopub_da12.sh n8`), план `queues/plan_da12.txt`, функції `da12*` у `lib.sh`, гейти `da12_gates.py`, підготовка `da12_prep.py` (leolm-7b .bin; MamayLM-9B tokenizer.model з BgGPT-9B; обидва в meta.json `cloud_inputs`).
+- Порядок: build (паралельно ваги), vocab, проби 4B і 9B, прогноз (понад межу: стоп), шість моделей; **червоний гейт: стоп і лист core**.
+- Вихід `results/2026-12-22_req/core_da12/gguf/<модель>.cuda` (csv і meta.json), сирі `~/tenzo-refs/bits-raw/_colab_da12`. KL не друкувати, `bits_da12.py` на результатах не запускати.
+- Листи: core_cloud_26 (ціна A100 за годину в першому ж після видачі карти; наприкінці гейти, коміти, версії, units).
 - Замовлення D-A17 ще немає; коли прийде, пробувати другу сесію.
 
 ## Units

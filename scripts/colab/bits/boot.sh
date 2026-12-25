@@ -5,6 +5,13 @@
 cd "$(dirname "$0")/../../.." || exit 3
 W=scripts/colab/bits; S=$1; T=$2; C=$3; Q=$4
 mkdir -p /tmp/tenzo-colab-scratch/logs      # /tmp is empty after a reboot of the laptop
+# UNITS=N: the limit of the order in compute units. The price of this card is read now and gives the seconds: watchdogs and /content/queues/lim
+if [ -n "$UNITS" ]; then
+  for i in 1 2 3 4 5 6 7 8; do R=$(timeout 60 colab usage </dev/null 2>&1 | grep -oE 'Usage rate: [0-9.]+' | grep -oE '[0-9.]+$'); awk "BEGIN{exit !(${R:-0} > 0.5)}" && break; sleep 15; done
+  awk "BEGIN{exit !(${R:-0} > 0.5)}" || { R=12; echo "price unknown, taking $R units per hour"; }
+  T=$(awk "BEGIN{printf \"%d\", $UNITS / $R * 3600}"); echo $T > /tmp/tenzo-colab-scratch/lim
+  echo "DA12RATE $S: $R units per hour, limit $UNITS units = $T s"
+fi
 systemctl --user stop colab-wd-$S.timer 2>/dev/null; systemctl --user reset-failed colab-wd-$S.service 2>/dev/null
 systemd-run --user --unit=colab-wd-$S --setenv=PATH="$PATH" --on-active=$T "$(command -v colab)" stop -s "$S" || exit 4
 x() { timeout $1 colab exec -s "$S" --timeout "$@" </dev/null 2>&1 | tail -15; }
@@ -47,6 +54,7 @@ P
     timeout 90 colab upload -s "$S" $T_/plan.txt /content/queues/plan.txt </dev/null 2>&1 | tail -1
   fi
 fi
+[ -z "$UNITS" ] || timeout 90 colab upload -s "$S" /tmp/tenzo-colab-scratch/lim /content/queues/lim </dev/null 2>&1 | tail -1
 [ -n "$LEAN" ] || x 90 --env QUEUE=cpu_builds -f $W/bits_driver.py
 x 90 --env QUEUE=plan_runner -f $W/bits_driver.py
 systemctl --user reset-failed colab-collect-$S.service 2>/dev/null

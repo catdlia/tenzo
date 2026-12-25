@@ -12,7 +12,7 @@ while :; do
   for m in $M; do
     done_ $m && continue
     [ -f $A/$m.cuda/meta.json ] && [ "$(ls $A/$m.cuda/ntrexgguf_*.csv 2>/dev/null | wc -l)" = 6 ] || continue
-    r=$(scripts/colab/bits/publish_da12.sh $m "data(bits-colab): order D-A12, $m in Q4_K_M, NTREX, 6 languages, Colab L4, d496edf5" 2>&1); g=$?
+    r=$(scripts/colab/bits/publish_da12.sh $m "data(bits-colab): order D-A12, $m in Q4_K_M, NTREX, 6 languages, one Colab A100, 1a0dc533" 2>&1); g=$?
     if done_ $m; then echo "$(date +%T) PUBLISHED $m $(git log -1 --format=%h) $(echo "$r" | grep -a DA12GATE | tail -1 | cut -c1-200)" >> $L
       [ $g -eq 0 ] || echo "$(date +%T) GATEFAIL $m" >> $L
     else fail[$m]=$(( ${fail[$m]:-0} + 1 ))
