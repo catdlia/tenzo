@@ -14,7 +14,7 @@ import sys
 
 STEP_TOKENS = 64 * 2048
 MAIN_TOKENS = 4 * 110_000_000      # UK-1, UK-2, BG-1, BG-2
-UNITS = 110
+UNITS = 130      # core 25 Dec 20:45 (was 110); boot.sh gives lim the seconds of the same UNITS
 
 
 def sha(b):

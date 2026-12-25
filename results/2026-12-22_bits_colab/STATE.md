@@ -1,4 +1,4 @@
-# STATE: черга Colab, стан на 25.12 20:41 EET
+# STATE: черга Colab, стан на 25.12 20:49 EET
 
 Гілка `claude/2026-12-19-colab`. Агент cloud.
 
@@ -32,7 +32,7 @@
 
 ## Зараз: D-A16 (core `cloud_core_da16`, `_ok`), сесія n11 у черзі на A100 з 20:39
 
-- A100 (карта на всі п'ять прогонів), межа 110 units (`UNITS=110`, `FLOOR=130`), код f1e8c442, FineWeb-2 af9c1333, micro_batch 8. Листи core_cloud_28, _34.
+- A100 (карта на всі п'ять прогонів), межа **130** units (`cloud_core_da16_limit`, 20:45; була 110; `UNITS=130`, `FLOOR=150`), код f1e8c442, FineWeb-2 af9c1333, micro_batch 8. Листи core_cloud_28, _34, _35; core усе прийняв і погодив D-A16 поперед D-A17 (`_first`). D-A17 повернувся до ds, нове замовлення напише core.
 - Юніти `colab-after-n11`, `colab-autopub-n11` (`autopub_da16.sh n11`, лог `autopub_da16.log`), план `queues/plan_da16.txt`, функції `da16*` у `lib.sh`, `queues/da16_check.py`.
 - Порядок: setup (selftest 25/25), prepare, UK-0, база й три точки на FLORES, probe-verdict (стоп, якщо did(50M) < 0.10), прогноз (стоп, якщо не вміщається: при 13k ток/с ~115 units), база, UK-1, UK-2, BG-1, BG-2 (кожен вимірюється одразу).
 - Дані й ваги лише на VM (`/content/da16`); ноутбук забирає `/content/da16out` → `~/tenzo-refs/bits-raw/_colab_da16` → git `results/2026-12-22_req/core_da16/`. `verdict` не запускати.
