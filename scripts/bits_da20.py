@@ -308,6 +308,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
                                   for m, l in ((mA, lA), (mB, lB))},
             gpu_names=sorted(gpunames), peak_memory_allocated={m: metas[m].get("peak_memory_allocated") for m in DIR_KEYS},
         )
+        log("D-A20 note: NTREX PLLuM-8B already appeared in D2; D-A20 measures all three models anew on T4x2")
         log(f"D-A20 {corpus}: {rule}; per_token mean {qM_p['point']:+.3f} [{qM_p['lo']:+.3f},{qM_p['hi']:+.3f}] "
             f"PL {qA_p['point']:+.3f} EL {qB_p['point']:+.3f}; same_text mean {qM_s['point']:+.3f} "
             f"EL {qB_s['point']:+.3f}; token_bonus_ell {token_bonus_ell:+.3f}")
@@ -319,6 +320,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
     else:
         out["verdict"] = "невизначено"
     out["label"] = "CPT, ~110B Greek / ~30B Polish, Llama-3.1-8B"
+    out["note"] = "NTREX PLLuM-8B already appeared in D2 (+0.57); D-A20 is a new measurement on T4x2 all three models"
     return out
 
 
@@ -368,6 +370,8 @@ def selftest():
     def q(lo, hi):
         return dict(point=(lo + hi) / 2, lo=float(lo), hi=float(hi))
     rec("rule_not_repeated_first", da20_rule(q(0.2, 0.4), q(0.2, 0.4), q(0.2, 0.4), q(-0.05, 0.11)) == "не повторено")
+    rec("rule_large_same_text_bonus_still_not_repeated",
+        da20_rule(q(0.2, 0.4), q(0.2, 0.4), q(1.0, 1.5), q(-0.05, 0.11)) == "не повторено")
     rec("rule_repeated_three_conditions", da20_rule(q(0.1, 0.3), q(0.1, 0.3), q(0.05, 0.2), q(0.1, 0.4)) == "повторено")
     rec("rule_el_same_text_not_positive", da20_rule(q(0.1, 0.3), q(0.1, 0.3), q(-0.01, 0.2), q(0.1, 0.4)) == "невизначено")
     rec("rule_el_per_token_not_positive", da20_rule(q(0.1, 0.3), q(-0.01, 0.2), q(0.1, 0.3), q(0.1, 0.4)) == "невизначено")

@@ -65,13 +65,13 @@ def check_ids():
 
 
 def longest_qwen_wmt():
+    """Longest window of wmt24pp ell (amendment 4: memory probe on wmt24pp ell)."""
+    p = WMT_IDS_DIR / f"wmt24pp_{IDS_GROUP}_ell.ids"
     best = None
-    for p in sorted(WMT_IDS_DIR.glob(f"wmt24pp_{IDS_GROUP}_*.ids")):
-        lang = p.stem.split("_")[-1]
-        for wi, line in enumerate(p.read_text(encoding="utf-8").splitlines()):
-            n = len(line.split())
-            if best is None or n > best[2]:
-                best = (lang, wi, n)
+    for wi, line in enumerate(p.read_text(encoding="utf-8").splitlines()):
+        n = len(line.split())
+        if best is None or n > best[2]:
+            best = ("ell", wi, n)
     return best
 
 
@@ -383,6 +383,59 @@ def selftest():
         p.write_text("\n".join(out) + "\n")
         r2 = verdict_da21(dirs, b=10, log=lambda *x: None)
         rec("tokens_differ_gate_caught", not r2["gates"]["passed"] and any("tokens differ" in x for x in r2["gates"]["reasons"]), r2["gates"]["reasons"][:1])
+        # restore file; cross NLL failure must fail with no numbers
+        # rewrite all files cleanly
+        for name in DIR_KEYS:
+            sc = {}
+            for corp in ("ntrex", "wmt24pp"):
+                for lang in LANGS9:
+                    if name == "qwen3-8b-de" and lang == "deu": dv = 0.5
+                    elif name == "qwen3-8b-fr" and lang == "deu": dv = 0.9
+                    elif name == "qwen3-8b-de" and lang == "fra": dv = 0.9
+                    elif name == "qwen3-8b-fr" and lang == "fra": dv = 0.5
+                    else: dv = 0.2
+                    sc[(corp, lang)] = dv
+            nf = {}
+            if name == "qwen3-8b-de": nf[("wmt24pp", "deu")] = 0.9
+            if name == "qwen3-8b-fr": nf[("wmt24pp", "fra")] = 0.9
+            _write_windows(dirs[name] / "windows.csv", sc, LANGS9, nll_factor=nf)
+        # corrupt cross NLL: FR gets much lower lp on deu than DE -> NLL(DE,deu) < NLL(FR,deu) fails
+        pfr = dirs["qwen3-8b-fr"] / "windows.csv"
+        lns = pfr.read_text().splitlines(); outl = [lns[0]]
+        for line in lns[1:]:
+            parts = line.split(",")
+            if parts[0] == "wmt24pp" and parts[1] == "deu":
+                parts[6] = f"{float(parts[6]) * 0.8:.6f}"
+            outl.append(",".join(parts))
+        pfr.write_text("\n".join(outl) + "\n")
+        rnl = verdict_da21(dirs, b=10, log=lambda *x: None)
+        rec("cross_nll_gate_caught", not rnl["gates"]["passed"] and any("cross NLL" in x for x in rnl["gates"]["reasons"]) and "corpora" not in rnl,
+            rnl["gates"]["reasons"][:1])
+        # restore clean FR, then remove all ell rows from krikri? qwen fr model -> missing language
+        for name in DIR_KEYS:
+            sc = {}
+            for corp in ("ntrex", "wmt24pp"):
+                for lang in LANGS9:
+                    if name == "qwen3-8b-de" and lang == "deu": dv = 0.5
+                    elif name == "qwen3-8b-fr" and lang == "deu": dv = 0.9
+                    elif name == "qwen3-8b-de" and lang == "fra": dv = 0.9
+                    elif name == "qwen3-8b-fr" and lang == "fra": dv = 0.5
+                    else: dv = 0.2
+                    sc[(corp, lang)] = dv
+            nf = {}
+            if name == "qwen3-8b-de": nf[("wmt24pp", "deu")] = 0.9
+            if name == "qwen3-8b-fr": nf[("wmt24pp", "fra")] = 0.9
+            _write_windows(dirs[name] / "windows.csv", sc, LANGS9, nll_factor=nf)
+        rpass = verdict_da21(dirs, b=10, log=lambda *x: None)
+        rec("eng_not_in_placebo", all("eng" not in k.split("-") for unit in ("per_token", "same_text")
+            for k in rpass["corpora"]["ntrex"]["placebo"][unit]["pairs"]) and
+            len(rpass["corpora"]["ntrex"]["placebo"]["per_token"]["pairs"]) == 15, "")
+        pde = dirs["qwen3-8b-de"] / "windows.csv"
+        keep = [ln for ln in pde.read_text().splitlines() if not (ln.startswith("ntrex,ell,"))]
+        pde.write_text("\n".join(keep) + "\n")
+        rmiss = verdict_da21(dirs, b=10, log=lambda *x: None)
+        rec("missing_language_gate_caught", not rmiss["gates"]["passed"] and any("missing qwen3-8b-de ntrex ell" in x for x in rmiss["gates"]["reasons"]),
+            rmiss["gates"]["reasons"][:1])
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 

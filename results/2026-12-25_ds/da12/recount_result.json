@@ -120,5 +120,133 @@
     "bul-tur": 0.2180961126495109
    }
   }
+ },
+ "gates": {
+  "4b": {
+   "passed": true,
+   "reasons": [],
+   "gpu_names": [
+    "NVIDIA A100-SXM4-40GB"
+   ],
+   "gpus": "0",
+   "meta_gates": {
+    "mamaylm-4b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 5.117417444364681,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    },
+    "bggpt-4b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 5.117417444364681,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    }
+   }
+  },
+  "9b": {
+   "passed": true,
+   "reasons": [],
+   "gpu_names": [
+    "NVIDIA A100-SXM4-40GB"
+   ],
+   "gpus": "0",
+   "meta_gates": {
+    "mamaylm-9b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 4.9799940428911835,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    },
+    "bggpt-9b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 4.9799940428911835,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    }
+   }
+  },
+  "7b": {
+   "passed": true,
+   "reasons": [],
+   "gpu_names": [
+    "NVIDIA A100-SXM4-40GB"
+   ],
+   "gpus": "0",
+   "meta_gates": {
+    "bielik-7b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 4.824038879235448,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    },
+    "leolm-7b": {
+     "pass": true,
+     "finite": true,
+     "same_tokens": true,
+     "bpw": 4.824038879235448,
+     "self_kl_per_token": 0.0,
+     "bpw_in_range": true,
+     "kl_above_self_100x": {
+      "eng": true,
+      "ukr": true,
+      "bul": true,
+      "pol": true,
+      "deu": true,
+      "tur": true
+     }
+    }
+   }
+  }
  }
 }

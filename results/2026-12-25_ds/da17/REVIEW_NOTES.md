@@ -31,6 +31,8 @@ on every `inner` call and asserts `max(batch) == 1`. A tiny Gemma-2 now uses the
   - `fp_parity`, `batch_repro`, `no_double_quant` unchanged, now also exercised in bf16 for all four families.
 - `generate_cells` writes `regime` into meta; `analyze_main` and `check_probe_gates` require the same regime in
   every cell of a pair and require `regime_check` when the regime is bf16.
+- `generate_batch` and `decode_step` now compute runner.logits only for the last hidden position
+  (`last_hidden_state[:, -1:, :]`), not for all prompt positions; prefill gates still use all positions.
 - `run --regime` accepts `bf16` (new default), `legacy32`, `fp32`.
 
 ## 3. CPU speed probe
@@ -49,6 +51,11 @@ casting every Linear weight to fp32 every step. 7B bf16 (~14.5 GB) at L4 ~300 GB
 ~0.048 s/step for batch 12 (vs 0.43 s/step measured in legacy32), plus attention/overhead: forecast **0.06–0.09
 s/step** (5–7× faster). 4B ~0.04–0.06 s/step, Llama-2-7B ~0.06–0.09 s/step. Prefill also drops the per-call
 weight cast; total D-A17 forecast should fall well inside the 35-unit limit.
+
+A100 forecast: HBM ~1.5–2 TB/s and bf16 tensor cores. 7B weights ~14.5 GB stream in ~0.01 s, plus attention/KV
+and Python overhead: **~0.015–0.025 s/step** for 7B/Llama-2 and ~0.010–0.020 s/step for 4B; prefill also much
+faster than legacy32. At ~9.59 units/hour on Colab A100, even 2× conservative 0.03 s/step keeps D-A17 well
+below 35 units; the dominant remaining cost is prompt prefill and model loading, not decode.
 
 ## Selftest
 

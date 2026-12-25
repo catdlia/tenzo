@@ -64,14 +64,52 @@ def half_log(num, den):
     return np.clip(0.5 * np.log2(num / den), -1.0, 2.0)
 
 
+def load_meta(model):
+    return json.loads(git_show(f"results/2026-12-22_support/gguf_da12/{model}.cuda/meta.json"))
+
+
 def main():
     C = draws()
-    res = {"commit": COMMIT, "b": B, "seed": SEED, "pairs": {}}
+    res = {"commit": COMMIT, "b": B, "seed": SEED, "pairs": {}, "gates": {}}
     for pid, (mA, lA, mB, lB) in PAIRS.items():
+        metas = {m: load_meta(m) for m in (mA, mB)}
+        gate_reasons = []
+        for m, meta in metas.items():
+            g = meta.get("gates", {})
+            if not g.get("pass"):
+                gate_reasons.append(f"{m}: gates.pass is not true")
+            if g.get("finite") is not True:
+                gate_reasons.append(f"{m}: finite is not true")
+            if g.get("same_tokens") is not True:
+                gate_reasons.append(f"{m}: same_tokens is not true")
+            bpw = float(g.get("bpw", 0.0))
+            if not (4.5 <= bpw <= 5.3):
+                gate_reasons.append(f"{m}: bpw {bpw} outside 4.5-5.3")
+            if float(g.get("self_kl_per_token", 1.0)) > 1e-6:
+                gate_reasons.append(f"{m}: self_kl_per_token {g.get('self_kl_per_token')}")
+            nlls = g.get("nll_against_hf", {})
+            if not nlls or max(abs(float(v)) for v in nlls.values()) > 0.005:
+                gate_reasons.append(f"{m}: nll_against_hf max > 0.005")
+            if not all(g.get("kl_above_self_100x", {}).values()):
+                gate_reasons.append(f"{m}: kl_above_self_100x false")
+            gn = meta.get("gpu_names") or []
+            if len(gn) != 1:
+                gate_reasons.append(f"{m}: expected one gpu_name entry, got {gn}")
+        for key in ("gpu_names", "gpus"):
+            if metas[mA].get(key) != metas[mB].get(key):
+                gate_reasons.append(f"pair cards differ ({key}): {metas[mA].get(key)} vs {metas[mB].get(key)}")
+        res["gates"][pid] = dict(passed=not gate_reasons, reasons=gate_reasons,
+                                 gpu_names=metas[mA].get("gpu_names"), gpus=metas[mA].get("gpus"),
+                                 meta_gates={m: {k: metas[m]["gates"].get(k) for k in
+                                                 ("pass", "finite", "same_tokens", "bpw", "self_kl_per_token",
+                                                  "bpw_in_range", "kl_above_self_100x")} for m in (mA, mB)})
+        assert not gate_reasons, (pid, gate_reasons)
         models = {mA: load_model(mA), mB: load_model(mB)}
         for lang in LANGS:
             ns = {m: models[m][lang]["n"] for m in (mA, mB)}
             assert np.array_equal(ns[mA], ns[mB]), (pid, lang, "tokens differ")
+            for m in (mA, mB):
+                assert np.isfinite(models[m][lang]["kl"]).all() and np.isfinite(models[m][lang]["n"]).all(), (pid, m, lang)
         D = {}
         clipped = 0
         clipped_boot = 0
@@ -106,6 +144,8 @@ def main():
         res["pairs"][pid]["placebo_pairs"] = plac
     out = ROOT / "results/2026-12-25_ds/da12/recount_result.json"
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
+    for pid, g in res["gates"].items():
+        print("gates", pid, "passed" if g["passed"] else g["reasons"], g["gpu_names"])
     for pid, r in res["pairs"].items():
         print(pid, r["verdict"],
               f"first {r['first']['point']:+.4f} [{r['first']['lo']:+.4f}, {r['first']['hi']:+.4f}]",

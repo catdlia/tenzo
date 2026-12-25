@@ -30,7 +30,7 @@ def main():
         ax.errorbar(x, y, xerr=xe, yerr=ye, fmt="o", color=COLORS[p], capsize=3, lw=1.5, ms=6)
         ax.annotate(f"{SD_label(p)}\n({c['langA']}/{c['langB']})\ncache {x:.2f}, weights {y:.2f}",
                     (x, y), textcoords="offset points",
-                    xytext={"4b": (12, -34), "9b": (12, -8), "7b": (-104, 14), "llama2": (12, 16)}[p],
+                    xytext={"4b": (12, -34), "9b": (12, -8), "7b": (-104, 14), "llama2": (95, -48)}[p],
                     fontsize=7.2, color=COLORS[p],
                     arrowprops=dict(arrowstyle="-", color=COLORS[p], lw=0.6))
         lim = max(lim, c["mean"]["hi"], w["mean"]["hi"])

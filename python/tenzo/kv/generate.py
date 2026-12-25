@@ -128,7 +128,7 @@ def decode_step(runner, token_ids: torch.Tensor, cache, attention_mask=None, pos
     ensure_tenzo_attention(runner.model)
     out = runner.inner(input_ids=token_ids, attention_mask=attention_mask, position_ids=position_ids,
                        past_key_values=cache, use_cache=True)
-    return runner.logits(out.last_hidden_state)[:, -1, :]
+    return runner.logits(out.last_hidden_state[:, -1:, :])[:, 0, :]
 
 
 def _newline_token_ids(tokenizer, tokenizer_enc) -> set[int]:
@@ -196,7 +196,7 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
         cache = QuantizedKVCache(config=runner.config, quantizer=q)
         ensure_tenzo_attention(runner.model)
         out = runner.inner(input_ids=ids, attention_mask=mask, position_ids=pos, past_key_values=cache, use_cache=True)
-        logits = runner.logits(out.last_hidden_state)[:, -1, :]
+        logits = runner.logits(out.last_hidden_state[:, -1:, :])[:, 0, :]
         gen_ids = [[] for _ in range(B)]
         stopped = [False] * B
         stop_reason = ["max"] * B
@@ -225,7 +225,7 @@ def generate_batch(runner, tokenizer, prompts: list[list[int]], scheme: str = "f
             next_pos = mask.sum(-1, keepdim=True) - 1
             out = runner.inner(input_ids=tok_tensor, attention_mask=mask, position_ids=next_pos,
                                past_key_values=cache, use_cache=True)
-            logits = runner.logits(out.last_hidden_state)[:, -1, :]
+            logits = runner.logits(out.last_hidden_state[:, -1:, :])[:, 0, :]
         for i in range(B):
             raw_ids = gen_ids[i]
             raw_text = tokenizer.decode(raw_ids, skip_special_tokens=True) if tokenizer is not None else ""
