@@ -1,0 +1,114 @@
+{
+ "model": "bggpt-7b",
+ "family": "Mistral",
+ "pool": 0,
+ "repo": "INSAIT-Institute/BgGPT-7B-Instruct-v0.2",
+ "revision": "27d7711b0afb0aa2d5edb6a0b5780aff371b662a",
+ "ids_group": "mistral_bg",
+ "runs": {
+  "ntrexwq_eng": {
+   "seconds": 534.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "4dbd9d417eb1a88be590ebe259f9937af0b9cc25beea3870a9fddbb36bfc7706",
+   "peak_gb": 15.7
+  },
+  "ntrexwq_bul": {
+   "seconds": 566.8,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "d5de07c3ee0b572d1c1beb11ec432dd01cb3390bd3633ac620a951411f459458",
+   "peak_gb": 15.73
+  },
+  "ntrexwq_pol": {
+   "seconds": 635.9,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "d95934f3f31de9342e69c96e85d979416b9301c466df76d5573ae575c0b3b44d",
+   "peak_gb": 15.82
+  },
+  "ntrexwq_deu": {
+   "seconds": 587.2,
+   "windows": 32,
+   "schemes": [
+    "w8",
+    "w11",
+    "w16",
+    "w23",
+    "w32",
+    "w64"
+   ],
+   "eager_max_abs_dlp": 0.0,
+   "eager_mean_kl": 0.0,
+   "npz_sha256": "d116871e7ad62175f01ac89188b518afd22b4a5bef698fe9214603606c2f1667",
+   "peak_gb": 15.82
+  }
+ },
+ "info": {
+  "model": "INSAIT-Institute/BgGPT-7B-Instruct-v0.2",
+  "revision": "27d7711b0afb0aa2d5edb6a0b5780aff371b662a",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "args": {
+  "model": "bggpt-7b",
+  "langs": "eng,bul,pol,deu",
+  "stage": "wq",
+  "levels": "8,11,16,23,32,64",
+  "extra": "noq,q4_0,q8_0,kivi2,kivi4",
+  "regime": "legacy32",
+  "device": "cuda",
+  "split": false,
+  "rows": 5,
+  "chunk": 64,
+  "threads": 0,
+  "max_windows": 0,
+  "eager_windows": 2,
+  "rot_seed": 0,
+  "no_lstar": false,
+  "rot_pre": 0,
+  "perturb": 0
+ }
+}
