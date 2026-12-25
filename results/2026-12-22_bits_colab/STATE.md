@@ -4,7 +4,7 @@
 
 ## Зараз: денна черга 24.12 ЗАКІНЧЕНА, сесій і сервісів немає
 
-- **D-A11 ГОТОВО** (core, `cloud_7_da11`): 6 з 6 моделей, гейти PASS, T4 (n4), ~4.4 units. Сирі файли `~/tenzo-refs/bits-raw/_colab_da11/bits`, у git `results/2026-12-22_req/core_da11`. Звіт у core_cloud_20.
+- **D-A11 ГОТОВО** (core, `cloud_7_da11`): 6 з 6 моделей, гейти PASS, T4 (n4), ~4.6 units. Сирі файли `~/tenzo-refs/bits-raw/_colab_da11/bits`, у git `results/2026-12-22_req/core_da11`. Звіт у core_cloud_20.
 - **D-A13 ГОТОВО** (core, `cloud_8_da13`): 59 пар, гейти PASS, L4 (n6), ~15.8 units. git `core_da13/{bits,wq}`, сирі `~/tenzo-refs/bits-raw/_colab_da13`, звіти core_cloud_21..23.
 - **D-A14 ГОТОВО** (core, `cloud_9_da14`): 16/16, гейти PASS, ~5.2 units, версії n5 і n6 однакові. git `core_da14` (7bb538fb, 7cc76b5f), звіт core_cloud_24.
 - **24.12 ~20:15 ноутбук завис, n5 загинула** (4.09 units; разом 110.25 із 300). D-A14: 14 з 16 (копія `~/tenzo-refs/bits-raw/_colab_da14_n5`), NTREX 8/8 у git (7bb538fb), бракує `wmt24pp_tur`, `wmt24pp_ell`. D-A13: нічого не збережено.
