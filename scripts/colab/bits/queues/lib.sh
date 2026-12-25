@@ -373,7 +373,7 @@ da17main() { # PAIR: devtest of both models, if the probe said go
   done; }
 
 # ---- order D-A16 (core, 25 Dec 17:38): controlled adaptation of Llama-3.2-1B, agent2/2026-12-25-ds f1e8c442. One A100 (chosen before the start)
-# for all five training runs and all measurements; 130 units (core 20:45); probe first, main only if did(50M) >= 0.10 and the forecast fits. A red gate stops.
+# for all five training runs and all measurements; 150 units (core 22:01); probe first, main only if did(50M) >= 0.10 and the forecast fits. A red gate stops.
 # Data and weights stay on the VM (W16); the laptop collects only O16 (windows, meta, loss curves, hashes).
 A16=f1e8c44236799fd2c349a8a5f8b046f34f4ecd69
 FW2=af9c13333eb981300149d5ca60a8e9d659b276b9     # HuggingFaceFW/fineweb-2 as of 25 Dec, pinned before prepare

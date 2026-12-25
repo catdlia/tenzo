@@ -14,7 +14,7 @@ import sys
 
 STEP_TOKENS = 64 * 2048
 MAIN_TOKENS = 4 * 110_000_000      # UK-1, UK-2, BG-1, BG-2
-UNITS = 130      # core 25 Dec 20:45 (was 110); boot.sh gives lim the seconds of the same UNITS
+UNITS = 150      # core 25 Dec 22:01 (110, then 130); lim holds the seconds of the same units at this card's price
 
 
 def sha(b):
