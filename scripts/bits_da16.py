@@ -498,7 +498,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
 
 # ---------------------------------------------------------------- measurement (legacy32 cache and weights)
 def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="cache", device="cuda",
-                  regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, log=print):
+                  regime="legacy32", threads=0, eager_windows=2, rot_pre=0, rot_seed=0, ids_group="llama3", rows=5, log=print):
     import bits_measure as BM
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -522,30 +522,39 @@ def measure_model(model_dir, out_dir, run_name, corpora_langs, schemes, stage="c
     n_eager = 0
     with open(csv_path, "w", encoding="utf-8") as f:
         f.write(",".join(cols) + "\n")
+        scheme_batches = [schemes[i:i + rows] for i in range(0, len(schemes), rows)]
         for corpus, langs in corpora_langs.items():
             for lang in langs:
-                seqs, off = BM.read_ids(corpus, "llama3", lang, 0)
+                seqs, off = BM.read_ids(corpus, ids_group, lang, 0)
                 for wi, seq in enumerate(seqs):
                     from torch import no_grad
+                    acc = {}
+                    ref_lp = None
                     with no_grad():
-                        w = meter.window(seq, rows, BM.MainHook(rows, runner.device))
-                        if wi < eager_windows:
-                            ref, kval = meter.eager_check(seq)
-                            eager_max = max(eager_max, float(np.abs(ref - w["lp_fp"]).max()))
-                            eager_kl = max(eager_kl, float(kval))
-                            n_eager += 1
-                    npos = w["kl"].shape[1] - off
-                    lp_fp_s = w["lp_fp"][off:].sum()
-                    p2_s = w["p2"][off:].sum()
+                        for bi, batch in enumerate(scheme_batches):
+                            rows_b = ["fp"] + batch
+                            w = meter.window(seq, rows_b, BM.MainHook(rows_b, runner.device))
+                            if bi == 0:
+                                npos = w["kl"].shape[1] - off
+                                lp_fp_s = w["lp_fp"][off:].sum()
+                                p2_s = w["p2"][off:].sum()
+                                ref_lp = w["lp_fp"]
+                                if wi < eager_windows:
+                                    ref, kval = meter.eager_check(seq)
+                                    eager_max = max(eager_max, float(np.abs(ref - ref_lp).max()))
+                                    eager_kl = max(eager_kl, float(kval))
+                                    n_eager += 1
+                            for j, sch in enumerate(batch):
+                                acc[sch] = float(w["kl"][j, off:].sum())
                     corp_label = "ntrexwq" if stage == "wq" else corpus
                     f.write(f"{corp_label},{lang},fp,{wi},{npos},0,{float(lp_fp_s):.10g},{float(p2_s):.10g}\n")
-                    for j, sch in enumerate(schemes):
-                        f.write(f"{corp_label},{lang},{sch},{wi},{npos},{float(w['kl'][j, off:].sum()):.10g},"
+                    for sch in schemes:
+                        f.write(f"{corp_label},{lang},{sch},{wi},{npos},{acc[sch]:.10g},"
                                 f"{float(lp_fp_s):.10g},{float(p2_s):.10g}\n")
                     if wi % 8 == 7:
                         log(f"measure {run_name} {corpus} {lang} {wi+1}/{len(seqs)}")
     meta = dict(run=run_name, model_dir=str(model_dir), stage=stage, regime=regime, device=device, gpu_name=gpu_name,
-                rot_pre=int(rot_pre), rot_seed=int(rot_seed),
+                rot_pre=int(rot_pre), rot_seed=int(rot_seed), ids_group=ids_group, rows_per_batch=int(rows),
                 info=runner.info(), corpora={k: list(v) for k, v in corpora_langs.items()},
                 schemes=list(schemes), eager_max_abs_dlp=eager_max, eager_mean_kl=eager_kl,
                 n_eager_windows=n_eager, rows=rows)
@@ -565,7 +574,15 @@ def load_windows(csv_path, corpus=None):
                 continue
             d = rows.setdefault(r["lang"], {}).setdefault(r["scheme"], {})
             w = int(r["window"])
-            d[w] = dict(n=int(r["n"]), kl=float(r["kl_sum"]), lp=float(r["lp_fp_sum"]), p2=float(r["p2_sum"]))
+            klv = float(r["kl"]) if "kl" in r and r["kl"] != "" else float(r["kl_sum"])
+            if "lp_fp_sum" in r and r["lp_fp_sum"] != "":
+                lpv = float(r["lp_fp_sum"])
+            elif "nfp" in r and r["nfp"] != "":
+                lpv = -float(r["nfp"])
+            else:
+                lpv = 0.0
+            p2v = float(r["p2_sum"]) if "p2_sum" in r and r["p2_sum"] != "" else float("nan")
+            d[w] = dict(n=int(r["n"]), kl=klv, lp=lpv, p2=p2v)
     out = {}
     for lang, by_s in rows.items():
         out[lang] = {}
@@ -1233,7 +1250,7 @@ def cmd_measure(a):
         sch = a.schemes
     measure_model(a.model_dir, a.out, a.run_name, corpora, [x for x in sch.split(",") if x],
                   stage=a.stage, device=a.device, regime=a.regime, threads=a.threads, eager_windows=a.eager_windows,
-                  rot_pre=a.rot_pre, rot_seed=a.rot_seed, log=print)
+                  rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=a.ids_group, rows=a.rows, log=print)
 
 
 def cmd_probe(a):
@@ -1303,6 +1320,8 @@ def main():
     m.add_argument("--eager-windows", type=int, default=2)
     m.add_argument("--rot-pre", type=int, default=0)
     m.add_argument("--rot-seed", type=int, default=0)
+    m.add_argument("--ids-group", default="llama3")
+    m.add_argument("--rows", type=int, default=5)
     pr = sub.add_parser("probe-verdict")
     pr.add_argument("--base-dir", required=True)
     pr.add_argument("--checkpoints", required=True, help="12.5M=DIR,25M=DIR,50M=DIR")

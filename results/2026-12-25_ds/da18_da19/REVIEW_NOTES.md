@@ -26,3 +26,21 @@ D-A19 (PLAN §23 + agy review):
 - Stability across both corpora: both new rotations repeated -> `стійко до обертання`; any `не повторено` ->
   reported with rotation number and corpus; otherwise `невизначено для обертання k`. Beside: max|effect(k) −
   effect(0)| and mean of three rotations.
+
+## Fixes after agy DA18_DA19_CODE_REVIEW (25.12)
+
+1. Measurement now takes `--ids-group` (required/inferred: gemma2 for Gemma-2 models, mistral for Mistral/Bielik/LeoLM)
+   and stores it in meta; `verdict_a18`/`verdict_rot` verify it. `bits_da16.measure_model` has `--rows` (default 5)
+   and batches scheme rows like bits_measure.py; `memory-probe` uses the same `--rows`.
+2. Unified loader: compact `windows.csv` (`kl`, `nfp`, variant a), our `windows.csv`, and raw `<corpus>_<lang>.csv`
+   folders all load; meta parser reads `eager_max_abs_dlp` from top level or `max` over `runs[corpus_lang]` and fails
+   when missing; `rot_pre/rot_seed` read from `args` or top level; GPU/torch/transformers parsed from `info`/`gpu_name`.
+   For 9B all rotations require identical hardware; for 7B rot1/rot2 must share exact GPU/torch/transformers and all
+   three must be exactly `NVIDIA L4` (L40S rejected); rot0 version differences are logged separately.
+3. `verdict_rot` now fails the gate on missing languages, checks identical token counts `n` across models/rotations,
+   reports `max_abs_diff_vs_rot0` from point estimates (row 0), not over bootstrap tails, and keeps CI of the difference.
+4. `verdict_a18` checks the exact set of four model dirs, guards all required WMT24++ keys/languages before NLL,
+   adds `verdicts_inst`, L40S-instruct comparison, and the exact §22 wording when there is no fall against the
+   pretrained base.
+5. Selftest: real `BM.ROT_PRE` 0/1/2 matrices orthogonal and distinct; real compact `bielik-7b` windows/meta load;
+   corrupted `runs[*].eager_max_abs_dlp` caught; missing model, missing language, different tokens, L40S rejected.
