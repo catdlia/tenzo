@@ -1,0 +1,13 @@
+da12build
+da12vocab
+da12smoke mamaylm-4b smoke_plain
+da12smoke mamaylm-4b smoke_um um
+da12cmp
+da12smoke mamaylm-9b smoke9 um
+da12forecast
+da12 bggpt-9b um
+da12 mamaylm-9b um
+da12 bielik-7b
+da12 leolm-7b
+da12 bggpt-4b
+da12 mamaylm-4b

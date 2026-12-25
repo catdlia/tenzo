@@ -226,3 +226,57 @@ da14() { # one model, cache on NTREX and WMT24++, 8 languages; at most 6 units =
   python /content/queues/da13_gates.py /content/da14/bits occiglot-7b ntrex $LG; g1=$?
   python /content/queues/da13_gates.py /content/da14/bits occiglot-7b wmt24pp $LG; g2=$?
   echo "DA14 rc=$r gates=$g1,$g2 seconds $(( $(date +%s) - $(cat /content/da14.t0) ))"; return $((r + g1 + g2)); }
+
+# ---- order D-A12 (core, 25 Dec; cloud_core_da12): six sibling models in real GGUF Q4_K_M, one L4, agy's commit unchanged.
+# 10 units = 13100 s from READY; no new model after 11600 s. Every failure up to the forecast stops the plan (no idle units).
+DD=d496edf55c9868956742f1c67bd5937dfca2afe4
+da12el() { echo $(($(date +%s) - $(cat /content/da12.t0))); }
+da12py() { local left=$((13100 - $(da12el))); [ $left -gt 0 ] || return 124; PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
+da12stop() { echo "DA12 FAIL $*"; touch /content/plan.stop; return 1; }
+da12run() { da12py scripts/gguf_kl.py run --work /content/w12 --cuda --cublas-compute f32 --gpus 0 --formats Q4_K_M "$@"; }
+da12build() {
+  echo $(($(date +%s) - 240)) > /content/da12.t0
+  at $DD tenzo_da12 || { da12stop checkout; return; }
+  pip list 2>/dev/null | grep -iE '^(torch|transformers|sentencepiece|huggingface.hub) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; nproc
+  da12py scripts/gguf_kl.py build --work /content/w12 --cuda || { tail -c 2000 /content/w12/build.log; da12stop build; return; }
+  echo "DA12 BUILD ok, elapsed $(da12el) s"; }
+da12vocab() {
+  at $DD tenzo_da12 || { da12stop checkout; return; }
+  da12py /content/queues/da12_prep.py vocab && da12py scripts/gguf_kl.py vocab --work /content/w12 --da12 || { da12stop vocab; return; }
+  echo "DA12 VOCAB ok, elapsed $(da12el) s"; }
+da12smoke() { # MODEL NAME [um]: two synthetic windows, f16 and Q4 kept for later; um = unified memory (9B does not fit in 22.5 GB)
+  local m=$1 o=/content/da12/$2 s r
+  at $DD tenzo_da12 || { da12stop checkout; return; }
+  [ "$3" = um ] && export GGML_CUDA_ENABLE_UNIFIED_MEMORY=1
+  da12py /content/queues/da12_prep.py hf $m || { da12stop "prep $m"; return; }
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > /tmp/da12.mem & s=$!
+  da12run --model $m --out $o --smoke-text --keep; r=$?
+  kill $s; echo "DA12MEM $m gpu peak $(sort -n /tmp/da12.mem | tail -1) MiB, RAM $(free -g | awk 'NR==2{print $3"/"$2}') GB, um=${GGML_CUDA_ENABLE_UNIFIED_MEMORY:-0}"
+  clean
+  [ $r -eq 0 ] && python /content/queues/da12_gates.py smoke $o/$m.cuda || { da12stop "smoke $m rc=$r"; return; }
+  echo "DA12 SMOKE ok $m, elapsed $(da12el) s"; }
+da12cmp() { python /content/queues/da12_gates.py cmp /content/da12/smoke_plain/mamaylm-4b.cuda /content/da12/smoke_um/mamaylm-4b.cuda || da12stop "unified memory changes the numbers"; }
+da12forecast() { # four English windows of MamayLM-9B give the seconds per chunk with paging
+  local o=/content/da12/timing
+  at $DD tenzo_da12 || { da12stop checkout; return; }
+  export GGML_CUDA_ENABLE_UNIFIED_MEMORY=1
+  da12run --model mamaylm-9b --out $o --langs eng --max-windows 4 --keep || { da12stop "timing run"; return; }
+  clean
+  python /content/queues/da12_gates.py smoke $o/mamaylm-9b.cuda || { da12stop "timing gates"; return; }
+  local ids=results/2026-12-22_support/ids/ntrex_gemma2_eng.ids; [ -f $ids ] || ids=results/2026-12-22_bits/ids/ntrex_gemma2_eng.ids
+  python /content/queues/da12_gates.py forecast $o/mamaylm-9b.cuda/log.txt $ids $(da12el) || da12stop "forecast over 10 units: write core"; }
+da12() { # MODEL [um]: NTREX, six languages; one retry, as agy's Kaggle wrapper does
+  local m=$1 r g t
+  [ $(da12el) -lt 11600 ] || { echo "DA12 $m skipped: 9 units reached"; return 7; }
+  at $DD tenzo_da12 || return 9
+  [ "$2" = um ] && export GGML_CUDA_ENABLE_UNIFIED_MEMORY=1
+  t=$(da12el)
+  for g in 1 2; do
+    da12py /content/queues/da12_prep.py hf $m && da12run --model $m --out /content/da12/gguf --langs eng,ukr,bul,pol,deu,tur; r=$?
+    [ $r -eq 0 ] || [ $r -eq 124 ] && break
+    echo "RETRY $m rc=$r"
+  done
+  clean
+  [ $r -eq 0 ] || { echo "DA12 $m crashed rc=$r, elapsed $(da12el) s"; rm -rf /content/w12/$m; return $r; }
+  python /content/queues/da12_gates.py full /content/da12/gguf/$m.cuda $m; g=$?
+  echo "DA12 $m rc=$r gates=$g um=${GGML_CUDA_ENABLE_UNIFIED_MEMORY:-0} model $(($(da12el) - t)) s, elapsed $(da12el) s"; return $g; }

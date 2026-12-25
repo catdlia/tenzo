@@ -12,7 +12,7 @@ x 90 --env WATCHDOG_S=$T -f $W/vm_watchdog.py | tee /tmp/tenzo-colab-scratch/boo
 x 900 --env COMMIT=$C -f $W/setup2.py | tee /tmp/tenzo-colab-scratch/boot_$S.log | grep -q "SETUP OK" || { echo "SETUP FAILED, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 5; }
 cp $W/queues/$Q /tmp/tenzo-colab-scratch/plan.txt || exit 7
 for f in $W/queues/lib.sh $W/queues/plan_runner.sh $W/compat_check.py /tmp/tenzo-colab-scratch/plan.txt; do timeout 90 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1 & done; wait
-for f in da11_gates.py da13_gates.py da14_card.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
+for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
 if [ -z "$LEAN" ]; then      # LEAN=1: an order that needs neither llama.cpp build (D-A11)
 cp ~/tenzo-refs/long-raw/colab/llamacpp_build_t4_7b923e6.tar.gz /tmp/tenzo-colab-scratch/build_t4.tar.gz
 cp ~/tenzo-refs/bits-raw/_builds/ggufkl_build_t4_b218050.tar.gz /tmp/tenzo-colab-scratch/build_kl_t4.tar.gz
