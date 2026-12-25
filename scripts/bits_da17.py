@@ -594,16 +594,17 @@ def compute_power(probe_root: pathlib.Path, pair: str, flores_dir: pathlib.Path,
             passes += int(ok)
             passes_opt += int(ok_opt)
             passes_half += int(ok_half)
-        n_needed = {}
+        n_needed, n_needed_joint_per = {}, {}
         for lang in langs:
             mean_eff = 0.5 * point_loss[lang]
             se = float(np.mean(se_eff[lang])) if se_eff[lang] else float("nan")
             if mean_eff > 0 and np.isfinite(se) and se > 0:
-                z = 1.96
-                n_needed[lang] = int(math.ceil(n_target * (z * se / mean_eff) ** 2))
+                n_needed[lang] = int(math.ceil(n_target * (2.80 * se / mean_eff) ** 2))
+                n_needed_joint_per[lang] = int(math.ceil(n_target * (3.21 * se / mean_eff) ** 2))
             else:
                 n_needed[lang] = None
-        n_needed_joint = max([v for v in n_needed.values() if v is not None], default=None)
+                n_needed_joint_per[lang] = None
+        n_needed_joint = max([v for v in n_needed_joint_per.values() if v is not None], default=None)
         out["power"][scheme] = dict(probability=passes / b_outer, threshold=0.8,
                                     pass_=bool(passes / b_outer >= 0.8), n_pass=passes,
                                     optimistic_probability=passes_opt / b_outer,

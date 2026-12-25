@@ -223,6 +223,11 @@ def prepare_data(out_dir, tokenizer, docs_source, budgets=None, eng_main=ENG_MAI
                 continue
             if docs_hashes and sep is not None:
                 # separator prevents cross-document 13-grams; count it in the token budget
+                if budget - filled <= 1:
+                    if budget - filled == 1:
+                        pieces.append(np.array([sep], dtype=np.uint32))
+                        filled += 1
+                    break
                 if filled + 1 + take > budget:
                     take = budget - filled - 1
                 if take <= 0:
@@ -463,7 +468,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
             log(f"  step {step+1}/{total_steps} loss {rec['loss']:.4f} lr {lr:.2e} target {state['consumed_target']} eng {state['consumed_eng']}")
         if is_probe and pending_milestones and state["consumed_target"] + seq_len >= pending_milestones[0]:
             m = pending_milestones.pop(0)
-            mp = out / f"milestone_{m//1_000_000}M"
+            mp = out / f"milestone_{m/1_000_000:g}M"
             mp.mkdir(parents=True, exist_ok=True)
             model.save_pretrained(str(mp))
             state.setdefault("saved_milestones", []).append(m)
@@ -481,7 +486,7 @@ def train_run(run: str, data_dir, out_dir, model_dir=None, base_repo=BASE["repo"
     gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     train_meta = dict(run=run, seed=seed, slice=slice_name, slice_sha256=meta["slices"][slice_name]["sha256"],
                       docs_digest=sha256_text("\n".join(meta["docs"][slice_name])),
-                      n_docs=meta["slices"][slice_name]["n_docs"], milestones=[f"{m//1_000_000}M" for m in milestones] if is_probe else [],
+                      n_docs=meta["slices"][slice_name]["n_docs"], milestones=[f"{m/1_000_000:g}M" for m in milestones] if is_probe else [],
                       saved_milestones=state.get("saved_milestones", []),
                       steps=state["step"], tokens_target=state["consumed_target"], tokens_eng=state["consumed_eng"],
                       seq_len=seq_len, global_batch=global_batch, micro_batch=micro_batch, lr=PEAK_LR, betas=BETAS, wd=WD,
