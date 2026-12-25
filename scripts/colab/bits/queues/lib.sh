@@ -297,10 +297,12 @@ da12() { # MODEL: NTREX, six languages; one retry, as agy's Kaggle wrapper does
 # 23 units for all pairs, no new model after the 20th. boot.sh turns 23 units into seconds from the card price (/content/queues/lim).
 # One batch size per pair, chosen by a memory test on its longest prompts (meta.json does not hold it: it goes into the letter).
 # A pair goes only if probe and main both fit before the 20th unit (one pair = one session). A red gate stops that pair only.
+# core 25 Dec 19:39: if L4 is not given within an hour after D-A12, all four pairs go to A100 with 35 units (20/23 of it for new models).
 A17=a4fe01c1e53ca9f81b5523eef18dc9165dfa559a
 W17=/content/da17
 da17lim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
 da17el() { echo $(($(date +%s) - $(cat $W17/t0))); }
+da17units() { nvidia-smi --query-gpu=name --format=csv,noheader | grep -q A100 && echo 35 || echo 23; }
 da17max() { echo $(($(da17lim) * 20 / 23)); }
 da17py() { local left=$(($(da17lim) - $(da17el))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
 da17at() { at $A17 tenzo_da17; }
@@ -322,18 +324,18 @@ da17setup() {
 da17time() { # PAIR: batch size and forecast, on the longest prompts of its probe model
   [ $1 != 9b ] || [ -e $W17/mem9b.ok ] || return 0
   da17at || return 9
-  da17py /content/queues/da17_check.py time $1 $(da17lim) > $W17/time_$1.log 2>&1; local r=$?
+  da17py /content/queues/da17_check.py time $1 $(da17lim) $(da17units) > $W17/time_$1.log 2>&1; local r=$?
   grep -a "^DA17TIME" $W17/time_$1.log
   [ $r -eq 0 ] || { tail -3 $W17/time_$1.log | cut -c1-300; echo "DA17 FAIL memory/timing of pair $1 rc=$r"; }
   echo "elapsed $(da17el) s"; return $r; }
-da17mem9b() { # core: run --limit 4 on gemma-2-9b-it, the peak under 22 GB, otherwise the 9b pair goes to A100
+da17mem9b() { # core: run --limit 4 on gemma-2-9b-it; on L4 the peak under 22 GB, otherwise the 9b pair goes to A100 (there it only has to run)
   da17at || return 9
   local s r p
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 1 > $W17/mem9b.mem & s=$!
   da17py scripts/bits_da17.py run --model gemma-2-9b-it --langs ukr,bul --split dev --limit 4 --schemes fp,u16,u8 --flores-dir /content/flores --out $W17/mem9b 2>&1 | da17nochrf > $W17/mem9b.log; r=${PIPESTATUS[0]}
   kill $s; p=$(sort -n $W17/mem9b.mem | tail -1); clean
   echo "DA17MEM 9b on this card: rc=$r, gpu peak $p MiB $(grep -aoiE 'out of memory|OutOfMemoryError' $W17/mem9b.log | head -1), elapsed $(da17el) s"
-  [ $r -eq 0 ] && [ $p -lt 22000 ] && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
+  [ $r -eq 0 ] && { [ $p -lt 22000 ] || [ $(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits) -gt 30000 ]; } && touch $W17/mem9b.ok || { grep -a Error $W17/mem9b.log | tail -2 | cut -c1-300; echo "DA17 SKIP 9b on this card: A100 by core's rule"; }; }
 da17run() { # MODEL LANGS SPLIT BATCH
   local t=$(da17el) r s
   nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > $W17/run_$1_$3.mem & s=$!

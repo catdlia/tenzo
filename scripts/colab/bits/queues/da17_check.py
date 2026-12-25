@@ -42,7 +42,7 @@ def timing(pair, lim):
         return time.time() - t, max(len(r["ids"]) for r in res)
 
     gen(1, 4)
-    for b in (16, 12, 8, 6, 4, 2, 1):
+    for b in ((32, 24) if total > 30 * 2 ** 30 else ()) + (16, 12, 8, 6, 4, 2, 1):   # 32, 24 only on a 40 GB card
         try:
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
@@ -68,9 +68,10 @@ def timing(pair, lim):
     typ = sum(mx) / len(mx)
     one = (pre + typ * step) / b
     probe, main = 5952 * one * 1.05 + 120, 12144 * one * 1.05 + 480
+    u = float(sys.argv[4]) if len(sys.argv) > 4 else 23.0      # the order's units on this card
     print(f"DA17TIME {pair} ({model}): B={b}, peak {peak / 2 ** 30:.1f} of {total / 2 ** 30:.1f} GiB, longest prompt {len(prompts[0])} tokens, "
           f"prefill {pre:.1f} s, step {step:.3f} s, steps per batch ~{typ:.0f}, {one:.2f} s per sentence: "
-          f"probe {probe:.0f} s = {probe * 23 / lim:.1f} units, main {main:.0f} s = {main * 23 / lim:.1f} units", flush=True)
+          f"probe {probe:.0f} s = {probe * u / lim:.1f} units, main {main:.0f} s = {main * u / lim:.1f} units", flush=True)
     (W / f"batch.{pair}").write_text(str(b))
     (W / f"fc.{pair}").write_text(f"{probe:.0f} {main:.0f}\n")
 
