@@ -1,0 +1,17 @@
+{
+ "slug": "tenzo-da21-probe-qwen38b",
+ "timeout_s": 7200,
+ "gpu": true,
+ "template": "notebooks/kaggle_da21.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da21.py memory-probe --model-dir /tmp/model --device cuda --split --rows 2",
+   "python3 scripts/bits_da21.py memory-probe --model-dir /tmp/model --device cuda --split --rows 5"
+  ],
+  "repo": "Qwen/Qwen3-8B-Base",
+  "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4"
+ }
+}

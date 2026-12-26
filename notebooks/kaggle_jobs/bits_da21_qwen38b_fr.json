@@ -1,0 +1,16 @@
+{
+ "slug": "tenzo-da21-qwen38b-fr",
+ "timeout_s": 36000,
+ "gpu": true,
+ "template": "notebooks/kaggle_da21.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da21.py measure --model-dir /tmp/model --run-name qwen3-8b-fr --out /kaggle/working/out/qwen3-8b-fr --device cuda --split --rows 5"
+  ],
+  "repo": "lightonai/Qwen3-8B-FR",
+  "revision": "a53d601e18842b62bd43b3718cf3900ba2d7bbf6"
+ }
+}
