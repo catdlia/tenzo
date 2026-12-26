@@ -261,6 +261,23 @@ def _meta_has_code_c3abde3c(meta: dict) -> bool:
     return any(PEAK_CODE_C3ABDE3C in v.lower() for v in vals)
 
 
+def _kernel_meta_commit(name: str, d, kernel_metas=None):
+    """Commit from explicit kernel_metas[name] or kernel_meta.json in DIR/parent DIR; None if absent/unreadable."""
+    if kernel_metas and name in kernel_metas:
+        candidates = [pathlib.Path(kernel_metas[name])]
+    else:
+        candidates = [pathlib.Path(d) / "kernel_meta.json", pathlib.Path(d).parent / "kernel_meta.json"]
+    for p in candidates:
+        if p.is_file():
+            try:
+                km = json.loads(p.read_text(encoding="utf-8"))
+                commit = km.get("config", {}).get("commit") if isinstance(km, dict) and isinstance(km.get("config"), dict) else None
+                return str(commit) if commit is not None else None
+            except Exception:
+                return None
+    return None
+
+
 def _load_probe_peaks(probe):
     """Read a memory-probe JSON: oom=false and cuda:0/cuda:1 peaks >= 0 (nested or flat). Returns (peaks, error)."""
     if probe is None:
@@ -286,7 +303,7 @@ def _load_probe_peaks(probe):
     return {"cuda:0": peaks_src["cuda:0"], "cuda:1": peaks_src["cuda:1"]}, None
 
 
-def verdict_da20(dirs: dict, b=B, log=print, probe_peaks=None):
+def verdict_da20(dirs: dict, b=B, log=print, probe_peaks=None, kernel_metas=None):
     reasons = []
     probe_values, probe_error = _load_probe_peaks(probe_peaks)
     resolved_peaks = {}
@@ -321,13 +338,19 @@ def verdict_da20(dirs: dict, b=B, log=print, probe_peaks=None):
                            and not isinstance(peaks[k], bool) and peaks[k] >= 0 for k in ("cuda:0", "cuda:1"))
             if peaks_ok:
                 resolved_peaks[name] = {"cuda:0": peaks["cuda:0"], "cuda:1": peaks["cuda:1"]}
-            elif not peaks and _meta_has_code_c3abde3c(m) and probe_values is not None:
-                resolved_peaks[name] = dict(probe_values)
-                used_probe_peaks = True
+            elif not peaks:
+                km_commit = _kernel_meta_commit(name, d, kernel_metas) or ""
+                code_ok = _meta_has_code_c3abde3c(m) or km_commit.startswith(PEAK_CODE_C3ABDE3C)
+                window_ok = m.get("peak_memory_target_window") == "pol_20_613"
+                if code_ok and window_ok and probe_values is not None:
+                    resolved_peaks[name] = dict(probe_values)
+                    used_probe_peaks = True
+                else:
+                    reasons.append(f"{name}: missing per-GPU peak_memory_allocated cuda:0/cuda:1")
+                    if code_ok and window_ok and probe_peaks is not None and probe_error:
+                        reasons.append(f"probe peaks: {probe_error}")
             else:
                 reasons.append(f"{name}: missing per-GPU peak_memory_allocated cuda:0/cuda:1")
-                if not peaks and _meta_has_code_c3abde3c(m) and probe_peaks is not None and probe_error:
-                    reasons.append(f"probe peaks: {probe_error}")
             if not m.get("peak_memory_target_window"):
                 reasons.append(f"{name}: missing peak_memory_target_window")
             if m.get("ids_group") != MODELS[name]:
@@ -510,12 +533,12 @@ def _write_windows(path, scale_by, n_by=None, nw=32, n=200):
 
 
 def _meta(d, gpu_names=("NVIDIA T4", "NVIDIA T4"), split=True, peak=True, eager=1e-5, ids_group="llama3",
-          vocab_ok=True, ids_overrides=None, code=None):
+          vocab_ok=True, ids_overrides=None, code=None, peak_window="wmt24pp_krikri_ell_8"):
     d = pathlib.Path(d)
     d.mkdir(parents=True, exist_ok=True)
     payload = dict(
         regime="legacy32", split=split, gpu_names=list(gpu_names), gpu_name=gpu_names[0],
-        peak_memory_target_window="wmt24pp_krikri_ell_8",
+        peak_memory_target_window=peak_window,
         peak_memory_allocated={"cuda:0": 9_000_000_000, "cuda:1": 8_500_000_000} if peak else {},
         eager_max_abs_dlp=eager, ids_group=ids_group,
         info=dict(gpus=list(gpu_names), device="cuda", torch="2.8", transformers="5.14.1"),
@@ -637,23 +660,52 @@ def selftest():
         (dirs["krikri-8b"] / "meta.json").write_text(json.dumps(m))
         r2 = verdict_da20(dirs, b=10, log=lambda *x: None)
         rec("peak_gate_caught", not r2["gates"]["passed"] and any("peak" in x for x in r2["gates"]["reasons"]), r2["gates"]["reasons"][:1])
-        # empty peaks are allowed only with meta code c3abde3c and a valid --probe-peaks file (oom=false, both cards)
+        # empty peaks are allowed only with meta code c3abde3c OR kernel_meta commit c3abde3c, target window
+        # pol_20_613 (real schema: meta.json has no code field), and a valid --probe-peaks file (oom=false, both cards)
         probe_path = td / "probe_peaks.json"
         probe_ok = {"oom": False, "peak_memory_allocated": {"cuda:0": 9_597_000_000, "cuda:1": 10_176_000_000}}
         probe_path.write_text(json.dumps(probe_ok))
+        def _kernel_meta(path, commit="c3abde3c05a7ae71192a71492d7a996ab1699cf8"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"config": {"commit": commit}, "results": [{"exit": 0}]}))
+        # real schema: meta.json has no code; kernel_meta.json sits in DIR with config.commit c3abde3c...
         for nm in DIR_KEYS:
-            _meta(dirs[nm], ids_group=MODELS[nm], peak=False, code="c3abde3c")
+            _meta(dirs[nm], ids_group=MODELS[nm], peak=False, peak_window="pol_20_613")
+            _kernel_meta(dirs[nm] / "kernel_meta.json")
+            assert "code" not in json.loads((dirs[nm] / "meta.json").read_text())
         r_nop = verdict_da20(dirs, b=10, log=lambda *x: None)
         rec("empty_peaks_without_probe_caught", not r_nop["gates"]["passed"] and any("peak" in x for x in r_nop["gates"]["reasons"]), r_nop["gates"]["reasons"][:1])
         r_prb = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
-        rec("empty_peaks_with_code_and_probe_pass", r_prb["gates"]["passed"] and r_prb.get("peaks_source") == "probe" and
+        rec("empty_peaks_with_kernel_meta_and_probe_pass", r_prb["gates"]["passed"] and r_prb.get("peaks_source") == "probe" and
             all(r_prb["corpora"]["ntrex"]["peak_memory_allocated"][nm] == probe_ok["peak_memory_allocated"] for nm in DIR_KEYS),
             {"peaks_source": r_prb.get("peaks_source"), "peaks": r_prb.get("corpora", {}).get("ntrex", {}).get("peak_memory_allocated")})
-        # wrong code or invalid probe stays rejected
-        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="deadbeef")
+        # wrong kernel-metadata commit is rejected
+        _kernel_meta(dirs["krikri-8b"] / "kernel_meta.json", "deadbeef")
+        r_badcommit = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
+        rec("empty_peaks_kernel_meta_bad_commit_caught", not r_badcommit["gates"]["passed"] and any("peak" in x for x in r_badcommit["gates"]["reasons"]), r_badcommit["gates"]["reasons"][:1])
+        _kernel_meta(dirs["krikri-8b"] / "kernel_meta.json")
+        # wrong peak_memory_target_window is rejected even with valid commit+probe
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, peak_window="pol_20_613_wrong")
+        r_badwin = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
+        rec("empty_peaks_wrong_target_window_caught", not r_badwin["gates"]["passed"] and any("peak" in x for x in r_badwin["gates"]["reasons"]), r_badwin["gates"]["reasons"][:1])
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, peak_window="pol_20_613")
+        # explicit --kernel-metas mapping works when kernel_meta.json is not next to meta.json
+        ext_maps = {}
+        for nm in DIR_KEYS:
+            (dirs[nm] / "kernel_meta.json").unlink()
+            ext = td / f"km_{nm}.json"; _kernel_meta(ext); ext_maps[nm] = str(ext)
+        r_ext = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path), kernel_metas=ext_maps)
+        rec("empty_peaks_explicit_kernel_metas_pass", r_ext["gates"]["passed"] and r_ext.get("peaks_source") == "probe", r_ext.get("peaks_source"))
+        # existing meta["code"] check stays accepted (and wrong code rejected) without kernel_meta.json
+        for nm in DIR_KEYS:
+            _meta(dirs[nm], ids_group=MODELS[nm], peak=False, code="c3abde3c", peak_window="pol_20_613")
+        r_code = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
+        rec("empty_peaks_with_meta_code_and_probe_pass", r_code["gates"]["passed"] and r_code.get("peaks_source") == "probe", r_code.get("peaks_source"))
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="deadbeef", peak_window="pol_20_613")
         r_badcode = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
-        rec("empty_peaks_wrong_code_caught", not r_badcode["gates"]["passed"] and any("peak" in x for x in r_badcode["gates"]["reasons"]), r_badcode["gates"]["reasons"][:1])
-        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="c3abde3c")
+        rec("empty_peaks_wrong_meta_code_caught", not r_badcode["gates"]["passed"] and any("peak" in x for x in r_badcode["gates"]["reasons"]), r_badcode["gates"]["reasons"][:1])
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="c3abde3c", peak_window="pol_20_613")
+        # invalid probe files are rejected
         probe_bad = {"oom": True, "peak_memory_allocated": {"cuda:0": 9_597_000_000, "cuda:1": 10_176_000_000}}
         probe_bad_path = td / "probe_bad.json"; probe_bad_path.write_text(json.dumps(probe_bad))
         r_badprobe = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_bad_path))
@@ -760,6 +812,7 @@ def main():
     v.add_argument("--dirs", required=True, help="llama-3.1-8b=DIR,pllum-8b=DIR,krikri-8b=DIR")
     v.add_argument("--out", required=True); v.add_argument("--draws", type=int, default=B)
     v.add_argument("--probe-peaks", help="memory-probe JSON (oom=false, cuda:0/cuda:1) used when meta peaks are empty on code c3abde3c")
+    v.add_argument("--kernel-metas", help="optional name=kernel_meta.json pairs (otherwise kernel_meta.json in DIR or parent DIR)")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(selftest())
@@ -769,7 +822,8 @@ def main():
         memory_probe_cmd(a)
     elif a.cmd == "verdict":
         dirs = dict(x.split("=", 1) for x in a.dirs.split(","))
-        res = verdict_da20(dirs, b=a.draws, log=print, probe_peaks=a.probe_peaks)
+        km = dict(x.split("=", 1) for x in a.kernel_metas.split(",")) if a.kernel_metas else None
+        res = verdict_da20(dirs, b=a.draws, log=print, probe_peaks=a.probe_peaks, kernel_metas=km)
         pathlib.Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
 
 

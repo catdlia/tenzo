@@ -60,7 +60,7 @@ D-A19/D-A20/D-A21/D-A16b не відкривалися.
 | D-A16 | `results/2026-12-25_ds/da16/recount_da16.py` (і `recount_da16_first_base.py`) | 9/9 PASS | `scripts/bits_da16.py selftest` 36/36 (`da16/SELFTEST.md`) | перша база відкрита й перерахована; друга база не відкривалася |
 | D-A17 | `results/2026-12-25_ds/da17/recount_da17.py` (і `diagnose_guard.py`) | 12/12 PASS | `scripts/bits_da17.py selftest` 80/80 (`da17/SELFTEST.md`, `SELFTEST_TF514.md`) | закрито `core @4ee1d1ae` як «не виміряно»; вади коду не знайдено |
 | D-A18 / D-A19 | `results/2026-12-25_ds/da18_da19/recount_da18_da19.py` (і `recount_da18_first_base.py`) | 13/13 PASS | `scripts/bits_da18_da19.py selftest` 31/31 (`da18_da19/SELFTEST.md`) | D-A18 відкрито й перераховано (§1 #17); D-A19 не перераховувати (очікує 7B, один лист на обидві пари) |
-| D-A20 | `results/2026-12-25_ds/da20/recount_da20.py` | 11/11 PASS | `scripts/bits_da20.py selftest` 23/23; `da20/test_kaggle_da20.py` 40/40 (`da20/SELFTEST.md`, `DRYRUN.md`) | не відкривалися |
+| D-A20 | `results/2026-12-25_ds/da20/recount_da20.py` | 11/11 PASS | `scripts/bits_da20.py selftest` 27/27; `da20/test_kaggle_da20.py` 40/40 (`da20/SELFTEST.md`, `DRYRUN.md`) | не відкривалися |
 | D-A21 | `results/2026-12-25_ds/da21/recount_da21.py` | 10/10 PASS | `scripts/bits_da21.py selftest` 11/11 (`da21/SELFTEST.md`); `tokenizer_parity.json` | не відкривалися |
 
 ## 3. Сліпі перевірники гейтів (без друку чисел; реальні дані не відкривалися)
