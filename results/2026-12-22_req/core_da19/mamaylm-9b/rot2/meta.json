@@ -1,0 +1,57 @@
+{
+ "run": "mamaylm-9b",
+ "model_dir": "/content/da18/models/mamaylm-9b",
+ "stage": "cache",
+ "regime": "legacy32",
+ "device": "cuda",
+ "gpu_name": "NVIDIA A100-SXM4-40GB",
+ "rot_pre": 2,
+ "rot_seed": 0,
+ "ids_group": "gemma2",
+ "rows_per_batch": 5,
+ "info": {
+  "model": "/content/da18/models/mamaylm-9b",
+  "revision": null,
+  "model_type": "gemma2",
+  "layers": 42,
+  "heads": 16,
+  "kv_heads": 8,
+  "head_dim": 256,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB"
+  ],
+  "cuda": "13.0"
+ },
+ "corpora": {
+  "ntrex": [
+   "eng",
+   "ukr",
+   "bul"
+  ],
+  "wmt24pp": [
+   "eng",
+   "ukr",
+   "bul"
+  ]
+ },
+ "schemes": [
+  "u8",
+  "u11",
+  "u16",
+  "u23",
+  "u32",
+  "u64"
+ ],
+ "eager_max_abs_dlp": 9.912573551629222e-05,
+ "eager_mean_kl": 4.372682555425393e-11,
+ "n_eager_windows": 12,
+ "rows": 5
+}
