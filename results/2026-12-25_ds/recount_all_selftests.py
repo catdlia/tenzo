@@ -9,6 +9,7 @@ Runs:
   da21/recount_da21.py selftest
   da20/test_kaggle_da20.py
   da20/verify_da20_gates.py selftest
+  da9/verify_da9_gates.py selftest
   figs/plot_da17_template.py --selftest
   figs/plot_da20_template.py --selftest
   figs/plot_da21_template.py --selftest
@@ -39,6 +40,7 @@ TESTS = [
     ("recount_da21", [sys.executable, f"{D}/da21/recount_da21.py", "selftest"], True),
     ("test_kaggle_da20", [sys.executable, f"{D}/da20/test_kaggle_da20.py"], True),
     ("verify_da20_gates", [sys.executable, f"{D}/da20/verify_da20_gates.py", "selftest"], True),
+    ("verify_da9_gates", [sys.executable, f"{D}/da9/verify_da9_gates.py", "selftest"], True),
     ("plot_da17_template", [sys.executable, f"{D}/figs/plot_da17_template.py", "--selftest"], False),
     ("plot_da20_template", [sys.executable, f"{D}/figs/plot_da20_template.py", "--selftest"], False),
     ("plot_da21_template", [sys.executable, f"{D}/figs/plot_da21_template.py", "--selftest"], False),
