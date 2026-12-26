@@ -14,3 +14,14 @@ R=data/results/2026-12-22_req
 python -B code/scripts/bits_da18_da19.py verdict-rot --manifest manifest_9b.json --pair 9b --out verdict_rot_9b.json
 ```
 Opened once, 26.12. The 7B pair is opened when its rotations are in.
+
+7B pair (data at cd3431cb): rotation 0 is the earlier L4 run kept in this repository,
+`results/2026-12-22_support/data/{bielik-7b,leolm-7b}.legacy32/`; rotations 1 and 2 are
+`results/2026-12-22_req/core_da19/{bielik-7b,leolm-7b}/rot<k>/` (L4, n12).
+```
+# manifest_7b.json:
+# {"pair":"7b","models":{
+#   "bielik-7b":{"lang":"pol","dirs":{"0":"results/2026-12-22_support/data/bielik-7b.legacy32","1":"$R/core_da19/bielik-7b/rot1","2":"$R/core_da19/bielik-7b/rot2"}},
+#   "leolm-7b":{"lang":"deu","dirs":{"0":"results/2026-12-22_support/data/leolm-7b.legacy32","1":"$R/core_da19/leolm-7b/rot1","2":"$R/core_da19/leolm-7b/rot2"}}}}
+python -B code/scripts/bits_da18_da19.py verdict-rot --manifest manifest_7b.json --pair 7b --out verdict_rot_7b.json
+```
