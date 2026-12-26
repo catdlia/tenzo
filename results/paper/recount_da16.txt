@@ -1,0 +1,15 @@
+ref 4c92d71e
+== cache ntrex: UK +0.471 [+0.414, +0.525] | BG +0.440 [+0.385, +0.497] | E +0.455 [+0.417, +0.494] | N UK-1/UK-2 -0.009 [-0.032, +0.017], BG-1/BG-2 +0.018 [-0.004, +0.042] | E-max|N| +0.437 [+0.392, +0.474] | rule: REPEATED
+   cross contrasts: UK-1/BG-1 +0.460 UK-1/BG-2 +0.442 UK-2/BG-1 +0.469 UK-2/BG-2 +0.451
+   surcharge UK, BG: base +0.29 +0.37 UK-1 +0.12 +0.47 UK-2 +0.18 +0.54 BG-1 +0.63 +0.06 BG-2 +0.61 +0.07
+   without the English anchor (half log2 KL at 16): E +0.498 [+0.459, +0.538]; clipped cells: 0
+   NLL per token, trained language against base: UK-1 -0.048 UK-2 -0.048 BG-1 -0.171 BG-2 -0.171 | English: UK-1 +0.018 UK-2 +0.020 BG-1 +0.023 BG-2 +0.023
+== cache wmt24pp: UK +0.509 [+0.452, +0.561] | BG +0.450 [+0.409, +0.495] | E +0.479 [+0.451, +0.508] | N UK-1/UK-2 -0.017 [-0.044, +0.009], BG-1/BG-2 +0.019 [-0.003, +0.040] | E-max|N| +0.461 [+0.421, +0.488] | rule: REPEATED
+   cross contrasts: UK-1/BG-1 +0.480 UK-1/BG-2 +0.462 UK-2/BG-1 +0.497 UK-2/BG-2 +0.479
+   surcharge UK, BG: base +0.26 +0.28 UK-1 +0.12 +0.42 UK-2 +0.13 +0.47 BG-1 +0.65 -0.01 BG-2 +0.62 -0.00
+   without the English anchor (half log2 KL at 16): E +0.540 [+0.510, +0.573]; clipped cells: 0
+   NLL per token, trained language against base: UK-1 -0.052 UK-2 -0.058 BG-1 -0.144 BG-2 -0.150 | English: UK-1 +0.018 UK-2 +0.016 BG-1 +0.021 BG-2 +0.019
+== weights ntrex: UK +0.341 [+0.306, +0.379] | BG +0.364 [+0.337, +0.392] | E +0.353 [+0.330, +0.377] | N UK-1/UK-2 -0.004 [-0.016, +0.007], BG-1/BG-2 +0.012 [-0.001, +0.024] | E-max|N| +0.341 [+0.315, +0.366] | rule: REPEATED
+   cross contrasts: UK-1/BG-1 +0.356 UK-1/BG-2 +0.345 UK-2/BG-1 +0.361 UK-2/BG-2 +0.349
+   surcharge UK, BG: base +0.23 +0.25 UK-1 +0.10 +0.36 UK-2 +0.09 +0.36 BG-1 +0.44 -0.02 BG-2 +0.44 +0.01
+   without the English anchor (half log2 KL at 16): E +0.379 [+0.358, +0.402]; clipped cells: 0
