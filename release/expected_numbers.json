@@ -95,7 +95,7 @@
     {"id": "V5_c", "label": "Same text 6 models, cache", "path": "V5.cache.point", "expected": 0.709, "tol": 0.003},
     {"id": "G1", "label": "D-A7 Q4_K_M rule verdict", "path": "G1.verdict", "expected": "confirmed"},
     {"id": "G2", "label": "D-A7 Q4_K_M r vs cache", "path": "G2.point", "expected": 0.792, "tol": 0.003},
-    {"id": "G2_lo", "label": "D-A7 Q4_K_M r (lo)", "path": "G2.lo", "expected": 0.539, "tol": 0.015},
+    {"id": "G2_lo", "label": "D-A7 Q4_K_M r (lo)", "path": "G2.lo", "expected": 0.550, "tol": 0.008},
     {"id": "G2_hi", "label": "D-A7 Q4_K_M r (hi)", "path": "G2.hi", "expected": 0.934, "tol": 0.008},
     {"id": "G3", "label": "D-A7 cross-window r", "path": "G3.point", "expected": 0.769, "tol": 0.005},
     {"id": "G4", "label": "D-A7 NLL slope", "path": "G4.point", "expected": 0.93, "tol": 0.01, "fmt": "{:+.2f}"},
