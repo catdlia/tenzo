@@ -2,15 +2,16 @@
 
 Скрипт: `results/2026-12-25_ds/repro/audit_main_tex_numbers.py` (лише `git show`, paper/ не змінюється).
 
-- paper: `origin/claude/2026-12-22-paper` @ `c21cf8e338898a50eb813c1a438e0b0519f5dc5a`
-- NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `31eaf3d99eed2fc0af8d9959b7de71b44b0a64c9` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
-- закриті JSON: `origin/claude/2026-12-22-bits` @ `26e592648446ca19646181af758dbcced2e22f99`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
+- paper: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86`
+- NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `5a134e4acd514a4d6f3a567a3b69589d646aaa84` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
+- закриті JSON: `origin/claude/2026-12-22-bits` @ `8b8fc5e7f5b5b575eb1af7d5581a5ad16befa03f`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
 - джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.
-- Примітка: попередній прохід бачив paper `47dedfca`; у `c21cf8e3` paper уже виправив 1.18 (BgGPT),
-  абстракт (кеш 3/4, ваги 4/4), формулювання про впевненість (a fifth to two fifths),
-  † (обидва корпуси 4B) і знак Occiglot/LeoLM; решта нижче — за поточним `c21cf8e3`.
+- `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
+- Примітка: у `6116f648` paper перевів кінці інтервалів на `core_intervals.json` (bits @ 8b8fc5e7):
+  колишні 6 CI-меж (0.29/0.30, [0.29,0.80]/[0.28,0.79], 0.72/0.73, 0.15/0.14, 0.64/0.65, 0.54/0.55) тепер збігаються з core;
+  також виправлено 1.17→1.16, Llama-2 own hi 0.12→0.11, B1 hi 0.30→0.29, G12 [0.02,0.93]→[0.01,0.93] і таблиця r lower 0.54→0.55.
 
-**Підсумок прямих перевірок за закритими JSON:** OK: 37, ІНШИЙ БУТСТРЕП SEED (numbers_short.md): 6 (усього 43).
+**Підсумок прямих перевірок за закритими JSON:** OK: 43 (усього 43).
 
 ## 1. Прямі перевірки чисел `main_8.tex` за закритими JSON
 
@@ -27,7 +28,7 @@
 | 9 | main_8.tex:138 | control: 0.84 vs 0.48, diff 0.36 [0.31, 0.42], SD 0.51 | 0.84, 0.48, 0.36, 0.31, 0.42 | 0.8430, 0.4795, 0.3635, 0.3054, 0.4221 | **OK** | weights_control_7b.json effect/largest/SD |
 | 10 | main_8.tex:139 | untaught spread SD 0.51 | 0.51 | 0.5119 | **OK** | weights_control_7b.json SD |
 | 11 | main_8.tex:139 | DE beyond mean of 3: -0.50 [-0.58, -0.43] | -0.50, -0.58, -0.43 | -0.5029, -0.5761, -0.4323 | **OK** | weights_control_7b.json DE net all |
-| 12 | main_8.tex:125 | Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.29] | 0.35, 0.30, 0.41, +0.14, -0.00, 0.29 | 0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | da13_cache.json ntrex llama2 — PL CI hi 0.29 у paper; JSON 0.2985/бутстреп paper 0.294 — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.29 vs 0.2985 |
+| 12 | main_8.tex:125 | Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.30] | 0.35, 0.30, 0.41, +0.14, -0.00, 0.30 | 0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985 | **OK** | da13_cache.json ntrex llama2 — paper@6116f648: PL CI hi 0.30 = core_intervals hi 0.29853 (раніше 0.29 з paper seed) |
 | 13 | main_8.tex:125 | Llama-2 WMT24++ mean 0.32 [0.27, 0.36] | 0.32, 0.27, 0.36 | 0.3175, 0.2744, 0.3611 | **OK** | da13_cache.json wmt24pp llama2 |
 | 14 | main_8.tex:136 | Llama-2 weights mean 0.30 [0.27, 0.33] | 0.30, 0.27, 0.33 | 0.3002, 0.2680, 0.3290 | **OK** | da13_weights.json ntrex llama2 |
 | 15 | main_8.tex:126 | Llama-2 untaught CS/BG/UK -0.41 to -0.42 | -0.41, -0.42 | -0.4107, -0.4205 | **OK** | da13_cache.json ntrex llama2 untaught |
@@ -42,13 +43,13 @@
 | 24 | main_8.tex:140 | Q4_K_M largest contrast 0.03, 0.08, 0.31 | 0.03, 0.08, 0.31 | 0.0282, 0.0840, 0.3088 | **OK** | da12_q4km.json placebo_max |
 | 25 | main_8.tex:110 | Q4_K_M 4.8--5.1 bits per weight caption | 4.8, 5.1 | 4.8240, 5.1174 | **OK** | da12_q4km.json bpw |
 | 26 | main_8.tex:172 | D2 11 pairs NTREX +0.53 [0.34, 0.74] | +0.53, 0.34, 0.74 | 0.5260, 0.3404, 0.7369 | **OK** | d2_eleven.json eleven_pairs did |
-| 27 | main_8.tex:172 | D2 WMT24++ 8 pairs +0.52 [0.29, 0.80] | +0.52, 0.29, 0.80 | 0.5162, 0.2836, 0.7899 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | d2_beside.json wmt24pp all did — JSON: 0.5162 [0.2836, 0.7899]; paper CI [0.291, 0.798] з власної вибірки — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.29 vs 0.2836; 0.80 vs 0.7899 |
+| 27 | main_8.tex:172 | D2 WMT24++ 8 pairs +0.52 [0.28, 0.79] | +0.52, 0.28, 0.79 | 0.5162, 0.2836, 0.7899 | **OK** | d2_beside.json wmt24pp all did — paper@6116f648: [0.28, 0.79] = core_intervals [0.283626, 0.789880] (раніше [0.29, 0.80]) |
 | 28 | main_8.tex:173 | other three pairs +0.25, +0.57, +0.80 | +0.25, +0.57, +0.80 | 0.2467, 0.5719, 0.8015 | **OK** | d2_eleven.json other three non-sibling did |
-| 29 | main_8.tex:194 | reverse direction +0.60 [0.45, 0.72], +0.32 [0.24, 0.41] | +0.60, 0.45, 0.72, +0.32, 0.24, 0.41 | 0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | direction.json same_text — paper HI 0.722 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.72 vs 0.7265 |
+| 29 | main_8.tex:194 | reverse direction +0.60 [0.45, 0.73], +0.32 [0.24, 0.41] | +0.60, 0.45, 0.73, +0.32, 0.24, 0.41 | 0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148 | **OK** | direction.json same_text — paper@6116f648: hi 0.73 = core_intervals hi 0.726516 (раніше 0.72); вердикт той самий |
 | 30 | main_8.tex:194 | against +0.66 and +0.29 on NTREX | +0.66, +0.29 | 0.6585, 0.2909 | **OK** | direction.json ntrex same_text/per_token |
-| 31 | main_8.tex:195 | original matters by 0.08 [0.01, 0.15] | 0.08, 0.01, 0.15 | 0.0800, 0.0087, 0.1439 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | direction.json direction_effect_wmt18 — paper HI 0.1451 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.15 vs 0.1439 |
-| 32 | main_8.tex:220 | grid r=0.86 [0.64, 0.97] | 0.86, 0.64, 0.97 | 0.8625, 0.6545, 0.9715 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | weights.json order — paper LO 0.644 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.64 vs 0.6545 |
-| 33 | main_8.tex:220 | Q4_K_M r 0.79 [0.54, 0.93] | 0.79, 0.54, 0.93 | 0.7917, 0.5504, 0.9341 | **ІНШИЙ БУТСТРЕП SEED (numbers_short.md)** | gguf.json order — paper LO 0.539 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18); розбіжні: 0.54 vs 0.5504 |
+| 31 | main_8.tex:195 | original matters by 0.08 [0.01, 0.14] | 0.08, 0.01, 0.14 | 0.0800, 0.0087, 0.1439 | **OK** | direction.json direction_effect_wmt18 — paper@6116f648: hi 0.14 = core_intervals hi 0.143860 (раніше 0.15); вердикт той самий |
+| 32 | main_8.tex:220 | grid r=0.86 [0.65, 0.97] | 0.86, 0.65, 0.97 | 0.8625, 0.6545, 0.9715 | **OK** | weights.json order — paper@6116f648: lo 0.65 = core_intervals lo 0.654475 (раніше 0.64); вердикт той самий |
+| 33 | main_8.tex:220 | Q4_K_M r 0.79 [0.55, 0.93] | 0.79, 0.55, 0.93 | 0.7917, 0.5504, 0.9341 | **OK** | gguf.json order — paper@6116f648: lo 0.55 = core_intervals lo 0.550447 (раніше 0.54); вердикт той самий |
 | 34 | main_8.tex:223 | Q8_0 0.43, Q6_K 0.49 | 0.43, 0.49 | 0.4282, 0.4914 | **OK** | gguf.json Q8_0/Q6_K order |
 | 35 | main_8.tex:221 | TinyLlama 0.25 | 0.25 | 0.2486 | **OK** | gguf.json TinyLlama order |
 | 36 | main_8.tex:256 | without PL/CS r 0.76 (Q4KM) and 0.85 (grid) | 0.76, 0.85 | 0.7629, 0.8465 | **OK** | nbsp_check.json all seven |
@@ -60,15 +61,35 @@
 | 42 | tab_text_cost.tex | tab_text_cost r TinyLlama-1.1B | 0.25 | 0.2486 | **OK** | gguf.json order.by_model |
 | 43 | tab_siblings.tex / main_8.tex:124 | 4B WMT24++ dagger footnote matches text (both corpora) | dagger on both 4B cache rows; text: on both corpora (0.25, 0.24) | cache_siblings.json 4b ntrex 0.2454, wmt24pp 0.2402 | **OK** | tab_siblings.tex vs main_8.tex (paper c21cf8e3) — виправлено в paper c21cf8e3 (було лише 'first pair') |
 
+## 1b. Колишні 6 CI-меж і `core_intervals.json` (paper@6116f648)
+
+Перевірка за `core_intervals.json` (усі 15 інтервалів; core commit `8b8fc5e7`).
+
+| Колишня межа | Було | У main_8.tex зараз | core_intervals | Статус | Розбіжність |
+|---|---|---|---|---|---|
+| Llama-2 NTREX, Polish (+0.14 [-0.00, hi]) | hi 0.29 → 0.30 | +0.14, -0.00, 0.30 | 0.14343, -0.00490, 0.29853 | **OK** |  |
+| D2 WMT24++, 8 pairs (+0.52 [lo, hi]) | lo/hi [0.29, 0.80] → [0.28, 0.79] | +0.52, 0.28, 0.79 | 0.51616, 0.28363, 0.78988 | **OK** |  |
+| Reverse translation same text (+0.60 [0.45, hi]) | same_text hi 0.72 → 0.73 | +0.60, 0.45, 0.73 | 0.59676, 0.44859, 0.72652 | **OK** |  |
+| Original matters, WMT18 (0.08 [lo, hi]) | hi 0.15 → 0.14 | 0.08, 0.01, 0.14 | 0.07996, 0.00865, 0.14386 | **OK** |  |
+| Order r, our grid (r=0.86 [lo, 0.97]) | grid lo 0.64 → 0.65 | 0.86, 0.65, 0.97 | 0.86251, 0.65448, 0.97154 | **OK** |  |
+| Order r, Q4_K_M (0.79 [0.55, hi]) | Q4KM lo 0.54 → 0.55 | 0.79, 0.55, 0.93 | 0.79170, 0.55045, 0.93407 | **OK** |  |
+
+Усі 15 інтервалів `core_intervals.json` присутні в main_8/main (округлення до 2 знаків): **15/15 OK**.
+Таблиця `tab_text_cost.tex`, нижня/верхня межа r: lo = 0.55 vs core 0.55045 (OK); hi = 0.93 vs core 0.93407 (OK) (core Q4_K_M lo/hi; paper@6116f648 виправив нижню 0.54→0.55).
+
+Колишні 6 CI-меж: **6/6 груп OK**; статусів ІНШИЙ БУТСТРЕП SEED більше немає.
+
 ## 2. Звірка з `NUMBERS.md` (24.12) і поточним `main_8.tex`
 
-NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ c21cf8e3` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
+NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ 6116f648` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
 
-Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 2.
+Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 4.
 
 | Де (24.12) | Твердження | Було в тексті | Статус 24.12 | Чому немає зараз |
 |---|---|---|---|---|
+| `main_8.tex:123` | 7B cache NTREX anchor-free mean & max untaught (+EN) | 1.07 [0.99, 1.17]; 0.45 | **OK** | BLIND8 сплутав 1.07 (без опори) з 1.01 (з англійською опорою) — обидва вірні, але варто пояснити явно поруч |
 | `main_8.tex:156` | Confidence-adjusted effects & % (4B, 9B, 7B) | 0.15, 0.38, 0.77; 19--40% | **УТОЧНИТИ** | із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вк |
+| `main_8.tex:183-184` | D-A11 (A12/A13) reverse direction (6 models) | +0.60 [0.45, 0.72], +0.32 [0.24, 0.41]; NTREX +0.66, +0.29; diff +0.08 [0.01, 0.15]; share 0.60->0.48 | cells where KL does not fall with the levels: 0 | **OK** |
 | `main_8.tex:167 & WRITE_ME.md` | Pool A Qwen3-8B (26.12 closure) & «Що ще може змінитися» | 19 моделей у main_8.tex (примітка L167 про 26.12) | **ЗАСТАРІЛО** | WRITE_ME.md досі каже «друга німецька модель» і «D-A11 ще...» (перевірити); оновити текст після 26.12 |
 
 Рядки NUMBERS.md, які позначені як проблеми/оновлення і станом на поточний main_8.tex:
@@ -88,23 +109,17 @@ NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `
 
 | Рядок | Число | Контекст |
 |---|---|---|
-| 125 | `-0.009` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.29] |
-| 125 | `+0.003` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.29] |
+| 125 | `-0.009` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
+| 125 | `+0.003` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
 | 130 | `1.56` | \item how the effect on Mistral-7B splits between the two languages depends on the reference, Polish / German: $1.36$ / $0.66$ against English, $1.02$ |
 | 141 | `0.06` | \item next to it: sizes near those of our grid in Table~\ref{tab:siblings}, but by another measure; with one formula for both, \qkm{} against our 16 l |
 | 159 | `+0.83` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
 | 159 | `+1.11` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
-| 161 | `+0.06` | \item Llama-2-7B, without the reference: the taught language did \emph{not} get cheaper than in the base, change of the loss $+0.06$ $[-0.02, 0.12]$ o |
+| 161 | `+0.06` | \item Llama-2-7B, without the reference: the taught language did \emph{not} get cheaper than in the base, change of the loss $+0.06$ $[-0.02, 0.11]$ o |
 | 193 | `+0.07` | \item the rest is relative to English and \emph{uneven}: near zero for Greek, below zero in 33 of 133 cells; against German $+0.07$ $[-0.01, 0.18]$ %  |
 | 197 | `+0.12` | \item Ukrainian per token: rule written before the data, on its own closed list of 14 models named with the rule, 13 of them measured; two are Gemma-2 |
 | 232 | `0.007` | \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak a |
 
 ## 4. Висновки для ручної перевірки
 
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:125): Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.29] — у тексті `0.35, 0.30, 0.41, +0.14, -0.00, 0.29`, у даних `0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985`. Межі: 0.29 vs 0.2985. PL CI hi 0.29 у paper; JSON 0.2985/бутстреп paper 0.294 — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:172): D2 WMT24++ 8 pairs +0.52 [0.29, 0.80] — у тексті `+0.52, 0.29, 0.80`, у даних `0.5162, 0.2836, 0.7899`. Межі: 0.29 vs 0.2836; 0.80 vs 0.7899. JSON: 0.5162 [0.2836, 0.7899]; paper CI [0.291, 0.798] з власної вибірки — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:194): reverse direction +0.60 [0.45, 0.72], +0.32 [0.24, 0.41] — у тексті `+0.60, 0.45, 0.72, +0.32, 0.24, 0.41`, у даних `0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148`. Межі: 0.72 vs 0.7265. paper HI 0.722 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:195): original matters by 0.08 [0.01, 0.15] — у тексті `0.08, 0.01, 0.15`, у даних `0.0800, 0.0087, 0.1439`. Межі: 0.15 vs 0.1439. paper HI 0.1451 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:220): grid r=0.86 [0.64, 0.97] — у тексті `0.86, 0.64, 0.97`, у даних `0.8625, 0.6545, 0.9715`. Межі: 0.64 vs 0.6545. paper LO 0.644 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
-- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** (main_8.tex:220): Q4_K_M r 0.79 [0.54, 0.93] — у тексті `0.79, 0.54, 0.93`, у даних `0.7917, 0.5504, 0.9341`. Межі: 0.54 vs 0.5504. paper LO 0.539 з власної вибірки; вердикт той самий — інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18).
 - NUMBERS.md (24.12) відстає від поточного main_8.tex: D-A14, D-A13 (Llama-2 і BgGPT-7B), D-A12 Q4_K_M, перехід на 11 пар D2 і Qwen3-8B/25 моделей уже внесені в текст, але в NUMBERS.md ще позначені як «відсутнє/застаріле»; нові числа перевірено вище за закритими JSON.

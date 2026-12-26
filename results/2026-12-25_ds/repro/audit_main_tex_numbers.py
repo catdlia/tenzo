@@ -25,6 +25,7 @@ PAPER_REF = "origin/claude/2026-12-22-paper"
 NUM_REF = "origin/agent2/2026-12-24-agy"
 BITS_REF = "origin/claude/2026-12-22-bits"
 NUMBERS_PATH = "results/2026-12-24_agy/numbers/NUMBERS.md"
+CORE_INTERVALS_PATH = "results/paper/core_intervals.json"
 SUPPORT = "results/2026-12-22_support/"
 ALLOWED_JSON = (
     "cache_siblings.json", "d2_beside.json", "d2_eleven.json", "da12_q4km.json",
@@ -97,6 +98,9 @@ def main() -> int:
     tab_sib = show(PAPER_REF, "paper/latex/generated/tab_siblings.tex")
     tab_cost = show(PAPER_REF, "paper/latex/generated/tab_text_cost.tex")
     numbers_md = show(NUM_REF, NUMBERS_PATH)
+    corej = json.loads(show(PAPER_REF, CORE_INTERVALS_PATH))
+    ci = corej["intervals"]
+    tex_main = show(PAPER_REF, "paper/latex/main.tex")
     J = {n: jload(n) for n in ALLOWED_JSON}
 
     cs = J["cache_siblings.json"]
@@ -224,11 +228,11 @@ def main() -> int:
     l2n = dc["ntrex | llama2"]["per_token"]
     l2w = dc["wmt24pp | llama2"]["per_token"]
     l2w_w = dw["ntrex | llama2"]["per_token"]
-    add("da13_cache.json ntrex llama2", "Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.29]",
+    add("da13_cache.json ntrex llama2", "Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.30]",
         r"where the mean is \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ but Polish alone \$([+-]?[0-9.]+)\$ \$\[(-?[0-9.]+), ([0-9.]+)\]",
         [l2n["mean"]["point"], l2n["mean"]["lo"], l2n["mean"]["hi"],
          l2n["pol"]["point"], l2n["pol"]["lo"], l2n["pol"]["hi"]],
-        "PL CI hi 0.29 у paper; JSON 0.2985/бутстреп paper 0.294", seed_ci=True)
+        "paper@6116f648: PL CI hi 0.30 = core_intervals hi 0.29853 (раніше 0.29 з paper seed)")
     add("da13_cache.json wmt24pp llama2", "Llama-2 WMT24++ mean 0.32 [0.27, 0.36]",
         r"met on WMT24\+\+, \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [l2w["mean"]["point"], l2w["mean"]["lo"], l2w["mean"]["hi"]])
@@ -295,10 +299,10 @@ def main() -> int:
     add("d2_eleven.json eleven_pairs did", "D2 11 pairs NTREX +0.53 [0.34, 0.74]",
         r"eleven pairs on NTREX, \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [d2e["did"]["point"], d2e["did"]["lo"], d2e["did"]["hi"]])
-    add("d2_beside.json wmt24pp all did", "D2 WMT24++ 8 pairs +0.52 [0.29, 0.80]",
+    add("d2_beside.json wmt24pp all did", "D2 WMT24++ 8 pairs +0.52 [0.28, 0.79]",
         r"; on WMT24\+\+ \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$",
         [d2b["wmt24pp | all"]["did"]["point"], d2b["wmt24pp | all"]["did"]["lo"], d2b["wmt24pp | all"]["did"]["hi"]],
-        "JSON: 0.5162 [0.2836, 0.7899]; paper CI [0.291, 0.798] з власної вибірки", seed_ci=True)
+        "paper@6116f648: [0.28, 0.79] = core_intervals [0.283626, 0.789880] (раніше [0.29, 0.80])")
     add("d2_eleven.json other three non-sibling did", "other three pairs +0.25, +0.57, +0.80",
         r"the other three: \$([+-]?[0-9.]+)\$, \$([+-]?[0-9.]+)\$, \$([+-]?[0-9.]+)\$",
         [d2e["by_pair"]["tinyllama-1.1b -> qra-1b"]["did"]["point"],
@@ -308,7 +312,7 @@ def main() -> int:
     # ---------------- D-A11 reverse direction ----------------
     dsame = dirj["same_text"]
     dpt = dirj["per_token"]
-    add("direction.json same_text", "reverse direction +0.60 [0.45, 0.72], +0.32 [0.24, 0.41]",
+    add("direction.json same_text", "reverse direction +0.60 [0.45, 0.73], +0.32 [0.24, 0.41]",
         r"\$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on the same text and \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ per token",
         [dsame["surcharge_when_english_is_the_translation"]["point"],
          dsame["surcharge_when_english_is_the_translation"]["lo"],
@@ -316,25 +320,25 @@ def main() -> int:
          dpt["surcharge_when_english_is_the_translation"]["point"],
          dpt["surcharge_when_english_is_the_translation"]["lo"],
          dpt["surcharge_when_english_is_the_translation"]["hi"]],
-        "paper HI 0.722 з власної вибірки; вердикт той самий", seed_ci=True)
+        "paper@6116f648: hi 0.73 = core_intervals hi 0.726516 (раніше 0.72); вердикт той самий")
     add("direction.json ntrex same_text/per_token", "against +0.66 and +0.29 on NTREX",
         r"against \$([+-]?[0-9.]+)\$ and \$([+-]?[0-9.]+)\$ on NTREX",
         [dsame["surcharge_ntrex"]["point"], dpt["surcharge_ntrex"]["point"]])
-    add("direction.json direction_effect_wmt18", "original matters by 0.08 [0.01, 0.15]",
+    add("direction.json direction_effect_wmt18", "original matters by 0.08 [0.01, 0.14]",
         r"inside WMT18 the surcharge is larger by \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [dsame["direction_effect_wmt18"]["point"], dsame["direction_effect_wmt18"]["lo"],
          dsame["direction_effect_wmt18"]["hi"]],
-        "paper HI 0.1451 з власної вибірки; вердикт той самий", seed_ci=True)
+        "paper@6116f648: hi 0.14 = core_intervals hi 0.143860 (раніше 0.15); вердикт той самий")
 
     # ---------------- order of languages (weights/cache/Q4_K_M) ----------------
-    add("weights.json order", "grid r=0.86 [0.64, 0.97]",
+    add("weights.json order", "grid r=0.86 [0.65, 0.97]",
         r"\$r=([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on our grid",
         [wt["order"]["point"], wt["order"]["lo"], wt["order"]["hi"]],
-        "paper LO 0.644 з власної вибірки; вердикт той самий", seed_ci=True)
-    add("gguf.json order", "Q4_K_M r 0.79 [0.54, 0.93]",
+        "paper@6116f648: lo 0.65 = core_intervals lo 0.654475 (раніше 0.64); вердикт той самий")
+    add("gguf.json order", "Q4_K_M r 0.79 [0.55, 0.93]",
         r"\$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ for \\qkm\{\}",
         [gg["order"]["point"], gg["order"]["lo"], gg["order"]["hi"]],
-        "paper LO 0.539 з власної вибірки; вердикт той самий", seed_ci=True)
+        "paper@6116f648: lo 0.55 = core_intervals lo 0.550447 (раніше 0.54); вердикт той самий")
     add("gguf.json Q8_0/Q6_K order", "Q8_0 0.43, Q6_K 0.49",
         r"\\qe\{\} \$([0-9.]+)\$ and \\qs\{\} \$([0-9.]+)\$",
         [gg["by_format"]["Q8_0"]["order"]["point"], gg["by_format"]["Q6_K"]["order"]["point"]])
@@ -422,6 +426,74 @@ def main() -> int:
         )
         rows.append(dict(loc=loc, claim=claim, paper=papercell, status=status, present=present, note=note))
 
+    # ---------------- core_intervals.json checks (paper@6116f648) ----------------
+    former_core = []
+
+    def add_core(label: str, pattern: str, keys: list[str], old: str) -> None:
+        m = re.search(pattern, tex, flags=re.S)
+        if not m:
+            former_core.append(dict(label=label, paper="—", core="—", status="НЕ ЗНАЙДЕНО", old=old, note=""))
+            return
+        groups = list(m.groups())
+        exp = []
+        for k in keys:
+            exp += [ci[k]["point"], ci[k]["lo"], ci[k]["hi"]]
+        if len(groups) != len(exp):
+            former_core.append(dict(label=label, paper=str(groups), core=str(exp), status="ПОМИЛКА ШАБЛОНУ", old=old, note=""))
+            return
+        sts = [rounded_compare(g, e) for g, e in zip(groups, exp)]
+        rank = {"OK": 0, "РОЗБІЖНІСТЬ ОКРУГЛЕННЯ": 1, "РОЗБІЖНІСТЬ": 2}
+        worst = max(sts, key=lambda x: rank[x])
+        detail = "; ".join(f"{g} vs {e:.5f}" for g, e, st in zip(groups, exp, sts) if st != "OK")
+        former_core.append(dict(label=label, paper=", ".join(groups),
+                                core=", ".join(f"{e:.5f}" for e in exp),
+                                status=worst, old=old, note=detail))
+
+    add_core("Llama-2 NTREX, Polish (+0.14 [-0.00, hi])",
+             r"Polish alone \$([+-]?[0-9.]+)\$ \$\[(-?[0-9.]+), (-?[0-9.]+)\]",
+             ["Llama-2 NTREX, Polish"], "hi 0.29 → 0.30")
+    add_core("D2 WMT24++, 8 pairs (+0.52 [lo, hi])",
+             r"on WMT24\+\+ \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
+             ["base-adapted pairs, WMT24++, 8"], "lo/hi [0.29, 0.80] → [0.28, 0.79]")
+    add_core("Reverse translation same text (+0.60 [0.45, hi])",
+             r"\$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on the same text",
+             ["English is the translation, same text"], "same_text hi 0.72 → 0.73")
+    add_core("Original matters, WMT18 (0.08 [lo, hi])",
+             r"inside WMT18 the surcharge is larger by \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
+             ["original matters, WMT18"], "hi 0.15 → 0.14")
+    add_core("Order r, our grid (r=0.86 [lo, 0.97])",
+             r"\$r=([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on our grid",
+             ["order, our grid"], "grid lo 0.64 → 0.65")
+    add_core("Order r, Q4_K_M (0.79 [0.55, hi])",
+             r"on our grid, \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ for \\qkm\{\}",
+             ["order, Q4_K_M"], "Q4KM lo 0.54 → 0.55")
+
+    # every one of the 15 core_intervals must stand in main_8/main rounded to 2 decimals (same check as scripts/core_intervals.py --check)
+    core_presence = []
+    for k, r in ci.items():
+        ok_in = False
+        for f in r["where"].split():
+            t = tex if f == "main_8" else tex_main
+            cands = [f"$[{r['lo']:.2f}, {r['hi']:.2f}]$", f"$[{-r['hi']:.2f}, {-r['lo']:.2f}]$"]
+            pt = f"{abs(r['point']):.2f}"
+            for x in cands:
+                pos = t.find(x)
+                if pos >= 0 and pt in t[max(0, pos - 16):pos]:
+                    ok_in = True
+                    break
+            if ok_in:
+                break
+        core_presence.append(dict(key=k, where=r["where"], point=r["point"], lo=r["lo"], hi=r["hi"],
+                                  status="OK" if ok_in else "НЕ ЗНАЙДЕНО"))
+    # table lower/upper limit r (Q4_K_M) must also match core_intervals
+    core_table = {}
+    for field, pat in (("lo", r"95\\% lower limit & [^&]+ & [^&]+ & [^&]+ & [^&]+ & ([0-9.]+)"),
+                       ("hi", r"95\\% upper limit & [^&]+ & [^&]+ & [^&]+ & [^&]+ & ([0-9.]+)")):
+        m = re.search(pat, tab_cost)
+        val = ci["order, Q4_K_M"][field]
+        st = rounded_compare(m.group(1), val) if m else "НЕ ЗНАЙДЕНО"
+        core_table[field] = dict(paper=m.group(1) if m else "—", core=f"{val:.5f}", status=st)
+
     # ---------------- report ----------------
     counts: dict[str, int] = {}
     for c in checks:
@@ -434,9 +506,10 @@ def main() -> int:
     out.append(f"- закриті JSON: `{BITS_REF}` @ `{bits_sha}`; відкрито лише whitelist із {len(ALLOWED_JSON)} файлів "
                f"`results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.")
     out.append(f"- джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.")
-    out.append("- Примітка: попередній прохід бачив paper `47dedfca`; у `c21cf8e3` paper уже виправив 1.18 (BgGPT),")
-    out.append("  абстракт (кеш 3/4, ваги 4/4), формулювання про впевненість (a fifth to two fifths),")
-    out.append("  † (обидва корпуси 4B) і знак Occiglot/LeoLM; решта нижче — за поточним `c21cf8e3`.\n")
+    out.append(f"- `core_intervals.json`: `{PAPER_REF}` @ `{paper_sha}` (`{CORE_INTERVALS_PATH}`, core commit `{corej.get('commit')}`)")
+    out.append("- Примітка: у `6116f648` paper перевів кінці інтервалів на `core_intervals.json` (bits @ 8b8fc5e7):")
+    out.append("  колишні 6 CI-меж (0.29/0.30, [0.29,0.80]/[0.28,0.79], 0.72/0.73, 0.15/0.14, 0.64/0.65, 0.54/0.55) тепер збігаються з core;")
+    out.append("  також виправлено 1.17→1.16, Llama-2 own hi 0.12→0.11, B1 hi 0.30→0.29, G12 [0.02,0.93]→[0.01,0.93] і таблиця r lower 0.54→0.55.\n")
     out.append("**Підсумок прямих перевірок за закритими JSON:** " +
                ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) + f" (усього {len(checks)}).\n")
     out.append("## 1. Прямі перевірки чисел `main_8.tex` за закритими JSON\n")
@@ -448,6 +521,23 @@ def main() -> int:
             notes += ("; " if (" — " in notes or c.get("note")) else " — ") + "розбіжні: " + c["detail"]
         out.append(f"| {i} | {c['loc']} | {c['claim']} | {c['paper']} | {c['data']} | **{c['status']}** | {notes} |")
     out.append("")
+    out.append("## 1b. Колишні 6 CI-меж і `core_intervals.json` (paper@6116f648)\n")
+    out.append("Перевірка за `core_intervals.json` (усі 15 інтервалів; core commit `" + str(corej.get("commit")) + "`).\n")
+    out.append("| Колишня межа | Було | У main_8.tex зараз | core_intervals | Статус | Розбіжність |")
+    out.append("|---|---|---|---|---|---|")
+    for x in former_core:
+        out.append(f"| {x['label']} | {x['old']} | {x['paper']} | {x['core']} | **{x['status']}** | {x['note']} |")
+    out.append(f"\nУсі 15 інтервалів `core_intervals.json` присутні в main_8/main (округлення до 2 знаків): "
+               f"**{sum(1 for x in core_presence if x['status'] == 'OK')}/{len(core_presence)} OK**"
+               + ("" if all(x['status'] == 'OK' for x in core_presence) else
+                  "; відсутні: " + ", ".join(x['key'] for x in core_presence if x['status'] != 'OK')) + ".")
+    out.append("Таблиця `tab_text_cost.tex`, нижня/верхня межа r: "
+               + "; ".join(f"{k} = {v['paper']} vs core {v['core']} ({v['status']})" for k, v in core_table.items())
+               + f" (core Q4_K_M lo/hi; paper@6116f648 виправив нижню 0.54→0.55).\n")
+    bad_former = [x for x in former_core if x["status"] != "OK"]
+    out.append(f"Колишні 6 CI-меж: **{len(former_core) - len(bad_former)}/{len(former_core)} груп OK**; "
+               + ("статусів ІНШИЙ БУТСТРЕП SEED більше немає." if not bad_former else
+                  "є відхилення: " + ", ".join(x["label"] + " " + x["status"] for x in bad_former)) + "\n")
     out.append("## 2. Звірка з `NUMBERS.md` (24.12) і поточним `main_8.tex`\n")
     out.append("NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ " + paper_sha[:8] +
                "` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).\n")
@@ -500,6 +590,9 @@ def main() -> int:
     for c in checks:
         if c["status"] != "OK":
             print(" ", c["status"], c["loc"], c["claim"], "| paper", c["paper"], "| data", c["data"])
+    print("core former 6:", {x["label"]: x["status"] for x in former_core})
+    print("core presence:", sum(1 for x in core_presence if x["status"] == "OK"), "/", len(core_presence),
+          "table r:", {k: v["status"] for k, v in core_table.items()})
     print("uncovered decimal mentions:", len(uncovered), "NUMBERS rows missing:", len(missing_rows))
     return 0
 
