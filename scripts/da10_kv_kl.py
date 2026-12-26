@@ -76,6 +76,7 @@ def build(a):
     cuda = [
         "-DGGML_CUDA=ON",
         "-DGGML_CUDA_NCCL=OFF",
+        "-DGGML_CUDA_NO_VMM=ON",
         f"-DGGML_CUDA_FA_QUANTS={FA_QUANTS}",
         "-DCMAKE_CUDA_ARCHITECTURES=native",
     ] if a.cuda else []
