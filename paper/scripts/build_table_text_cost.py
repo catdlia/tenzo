@@ -4,6 +4,7 @@
     python3 paper/scripts/build_table_text_cost.py           # write paper/latex/generated/tab_text_cost.tex
     python3 paper/scripts/build_table_text_cost.py --check   # exit 1 if the file differs
 """
+import json
 import pathlib
 import re
 import sys
@@ -20,8 +21,9 @@ rows = re.findall(r"^  (\S+)\s+" + r" \| ".join(c + r" x([\d.]+)" for c in esc) 
 assert len(rows) == 6, len(rows)
 total = [re.search(r"six models, " + c + r"\s+x([\d.]+) \[([\d.]+), ([\d.]+)\]", block).groups() for c in esc]
 r = re.search(r"^Q4_K_M  mean r \+([\d.]+) \[\+([\d.]+), \+([\d.]+)\]", text, re.M).groups()
+core = json.load(open(ROOT / "results/paper/core_intervals.json"))["intervals"]["order, Q4_K_M"]; assert abs(core["point"] - float(r[0])) < .001; r = (r[0], core["lo"], core["hi"])  # interval of r: committed by core
 name = lambda s: next(v for k, v in NAMES.items() if s.startswith(k))
-L = ["% written by paper/scripts/build_table_text_cost.py from results/paper/recount_gguf.txt", r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule",
+L = ["% written by paper/scripts/build_table_text_cost.py from results/paper/recount_gguf.txt and core_intervals.json", r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule",
      r"Model & Tokens & Cache & Weights & Q4\_K\_M & $r$ \\", r"\midrule"]
 L += [f"{name(x[0])} & " + " & ".join(x[1:5]) + f" & {float(x[5]):.2f} \\\\" for x in rows]
 L += [r"\midrule", "All six & " + " & ".join(t[0] for t in total) + f" & {float(r[0]):.2f} \\\\",

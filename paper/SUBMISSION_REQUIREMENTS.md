@@ -75,3 +75,7 @@
 - **Responsible NLP Checklist & Service Workload:**
   - **Direct SlavicNLP submission (`SlavicNLP/-/Submission`):** OpenReview form includes `keywords`, `paper_type`, `email_sharing`, `data_release`; does NOT show ARR's Responsible NLP Checklist or ARR's mandatory reviewer/service-contributor quota fields on the direct OpenReview schema inspected `2026-12-18` (though adhering to the Responsible NLP Checklist questions—artifacts, licenses, compute, metrics, statistical tests—is strongly recommended).
   - **ARR Commitment path:** Requires full ARR metadata, OpenReview profiles with ORCID/DBLP/Anthology links, Responsible NLP Checklist, and ARR's sustainable reviewing / service-contributor registration (applicable from Oct 2026 ARR cycle).
+
+## Before the LaTeX source is made public (arXiv, camera-ready)
+
+- Strip `%` comments from the `.tex` and `.bib` files: they name internal paths (`paper/`, `scripts/`, `results/`) and rows of `numbers_short.md`. The review version is a PDF, so nothing is visible there.

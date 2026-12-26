@@ -103,7 +103,7 @@
 \item English is the only original in these corpora; checked on texts written in Czech, German, Turkish, Polish and Ukrainian and translated into English \citep{bojar-etal-2018-findings,barrault-etal-2020-findings,kocmi-etal-2023-findings}, rule written before the data, six models up to 4B: the surcharge does not disappear, $+0.60$ $[0.45, 0.73]$ on the same text and $+0.32$ $[0.24, 0.41]$ per token, against $+0.66$ and $+0.29$ on NTREX for the same models and languages; shown is ``more than half remains'', not equality; do not compare with the mean of the large pool % A12
 \item the original matters a little, through the length of the translation: inside WMT18 the surcharge is larger by $0.08$ $[0.01, 0.14]$ when English is the original, per token no difference seen; the token share ($\frac{1}{2}\log_2$ of the token ratio over the surcharge) falls from 0.60 to 0.48, after the data; by the other measure, same text minus per token, from 0.56 to 0.46; name the measure % A12 A13
 \item Ukrainian: $+0.64$ $[0.50, 0.80]$ in total % A5
-\item Ukrainian per token: rule written before the data, 13 models: \emph{undetermined}, $+0.12$ $[-0.04, 0.30]$; next to it the description on 19 models, $+0.17$ $[0.07, 0.28]$; name both pools % B1 B4
+\item Ukrainian per token: rule written before the data, 13 models: \emph{undetermined}, $+0.12$ $[-0.04, 0.29]$; next to it the description on 19 models, $+0.17$ $[0.07, 0.28]$; name both pools % B1 B4
 \item the same rule confirmed for Polish, Czech, Turkish; Bulgarian, German and Greek undetermined % B2 B3
 \item sign per token also reversed in 2 of our 19 models, Qwen3-14B ($-0.21$) and Gemma-3-12B ($-0.16$), and outside them in Gemma-3-27B ($-0.23$; $-0.12$ without window 16) and Qwen3-8B ($-0.36$), which joins the pool after 26.12; connect to \citet{chen-etal-2026-kvcore} % B8, paper/against_us.md
 \item not only Slavic: Turkish pays about as much, Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
@@ -128,8 +128,8 @@
 \begin{itemize}
 \item Table~\ref{tab:cost}, first column first: what the number of tokens alone gives
 \item same text, both sides close in size (our grid 4 bits plus 1 for scale and minimum; \qkm{} 4.8--5.3 bits per weight, never ``4 bits''): cache 2.88, weights 2.93, \qkm{} 2.78; description, after the data % G8
-\item simulated weights against cache, order of languages, Pearson over seven languages inside a model, mean of six models: $r=0.86$ $[0.64, 0.97]$ % V1
-\item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.54, 0.93]$, five models of six % G1 G2
+\item simulated weights against cache, order of languages, Pearson over seven languages inside a model, mean of six models: $r=0.86$ $[0.65, 0.97]$ % V1
+\item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.55, 0.93]$, five models of six % G1 G2
 \item \emph{thin margin}: threshold 0.5; lower limit 0.47--0.50 without any one of the five models other than TinyLlama, 0.41 without Ukrainian % G10
 \item TinyLlama: 0.25, not explained % G2
 \item \qe{} 0.43 and \qs{} 0.49: weak; not measurement noise (order reliability 0.84--1.00); cause unknown, weights and 8-bit activations not separated % G5 G11
@@ -146,10 +146,10 @@
 \item second German adaptation of Mistral-7B \citep{occiglot-2024-7b} against the Polish one: $+0.88$ $[0.81, 0.95]$ and $+0.76$ $[0.70, 0.82]$; the two German models differ by 13\% and 17\% of the effect; data overlap, so not ``independent'' % Ge24
 \item after a correction for the confidence of the model: $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B on NTREX; description % Ge15g
 \item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper''; 66--74\% for the Mistral pair; on Llama-2-7B all of it; all without the English reference, with it the shares differ % Ge5 Ge14 Ge18
-\item eleven pairs against their bases (eight on WMT24++), eight of them the siblings themselves: rule written before the data, met on both corpora, $+0.53$ $[0.34, 0.74]$ and $+0.52$ $[0.29, 0.80]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
+\item eleven pairs against their bases (eight on WMT24++), eight of them the siblings themselves: rule written before the data, met on both corpora, $+0.53$ $[0.34, 0.74]$ and $+0.52$ $[0.28, 0.79]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
 \item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, rule written before the data, met in both; 60\% of the 9B difference, against the instruction-tuned base, is again the other language getting dearer (without the English reference) % Ge10-Ge12
 \item the same in a real format, \qkm{}, rule written before the data, met in all three pairs measured: 4B $0.17$ $[0.15, 0.20]$, 9B $0.41$ $[0.37, 0.46]$, Mistral-7B $0.85$ $[0.79, 0.90]$; Llama-2-7B not measured % Ge27
-\item weights, third pair (Polish, German): $+0.84$ $[0.79, 0.90]$, rule met; Ukrainian, taught to neither, differs by $0.58$ $[0.42, 0.73]$; the effect exceeds the largest contrast of three untaught languages, $0.48$, by $0.36$ $[0.31, 0.42]$ % Ge16 Ge17 Ge17a
+\item weights, third pair (Polish, German): $+0.84$ $[0.79, 0.90]$, rule met; Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$; the effect exceeds the largest contrast of three untaught languages, $0.48$, by $0.36$ $[0.31, 0.42]$ % Ge16 Ge17 Ge17a
 \end{itemize}
 
 \section{Conclusion}
@@ -169,7 +169,7 @@
 \item siblings: under weights one corpus, our grid and one engine format (\qkm{}, three pairs of four); cache not in an engine; two of four pairs from one producer, the fourth not established on the cache; German not separated from Ukrainian, which neither model was taught
 \item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the five models with both corpora: Polish $+0.78$ on NTREX, $+0.59$ on WMT24++, Czech $+0.71$ and $+0.64$ % A11
-\item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.08, 0.95]$ (grid) and $0.57$ $[0.02, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
+\item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.07, 0.96]$ (grid) and $0.57$ $[0.01, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
 \item causes not shown
 \end{itemize}
 

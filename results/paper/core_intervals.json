@@ -1,0 +1,125 @@
+{
+ "commit": "8b8fc5e7",
+ "intervals": {
+  "Llama-2 NTREX, Polish": {
+   "point": 0.1434277945174074,
+   "lo": -0.004902015028881121,
+   "hi": 0.2985307543377306,
+   "file": "results/2026-12-22_support/da13_cache.json",
+   "path": "ntrex | llama2 / per_token / pol",
+   "where": "main_8"
+  },
+  "Mistral siblings NTREX, no English": {
+   "point": 1.071711463862471,
+   "lo": 0.9858459342414752,
+   "hi": 1.1642372262905352,
+   "file": "results/2026-12-22_support/d2_beside.json",
+   "path": "ntrex | siblings 7b / sum",
+   "where": "main_8"
+  },
+  "Llama-2 NTREX, own language against the base": {
+   "point": 0.05665852100418434,
+   "lo": -0.015011891992738982,
+   "hi": 0.11473400427375786,
+   "file": "results/2026-12-22_support/da13_cache.json",
+   "path": "ntrex | llama2 / against_base / own_language_cheaper",
+   "where": "main_8"
+  },
+  "Llama-2 WMT24++, own language against the base": {
+   "point": 0.09111971750437231,
+   "lo": 0.04387572923444668,
+   "hi": 0.14086566796196548,
+   "file": "results/2026-12-22_support/da13_cache.json",
+   "path": "wmt24pp | llama2 / against_base / own_language_cheaper",
+   "where": "main_8"
+  },
+  "base-adapted pairs, NTREX, 11": {
+   "point": 0.5259779490326564,
+   "lo": 0.3403680707580462,
+   "hi": 0.7369212189596025,
+   "file": "results/2026-12-22_support/d2_eleven.json",
+   "path": "eleven_pairs / did",
+   "where": "main_8 main"
+  },
+  "base-adapted pairs, WMT24++, 8": {
+   "point": 0.5161645227705725,
+   "lo": 0.2836259017662116,
+   "hi": 0.7898802188231766,
+   "file": "results/2026-12-22_support/d2_beside.json",
+   "path": "wmt24pp | all / did",
+   "where": "main_8 main"
+  },
+  "English is the translation, same text": {
+   "point": 0.5967643875316978,
+   "lo": 0.4485863012937859,
+   "hi": 0.7265161934030182,
+   "file": "results/2026-12-22_support/direction.json",
+   "path": "same_text / surcharge_when_english_is_the_translation",
+   "where": "main_8 main"
+  },
+  "English is the translation, per token": {
+   "point": 0.32425364186762917,
+   "lo": 0.24082181793368404,
+   "hi": 0.41478567007727135,
+   "file": "results/2026-12-22_support/direction.json",
+   "path": "per_token / surcharge_when_english_is_the_translation",
+   "where": "main_8 main"
+  },
+  "original matters, WMT18": {
+   "point": 0.07995696297746621,
+   "lo": 0.008653004798861873,
+   "hi": 0.14385957765663732,
+   "file": "results/2026-12-22_support/direction.json",
+   "path": "same_text / direction_effect_wmt18",
+   "where": "main_8 main"
+  },
+  "Ukrainian per token, rule B1": {
+   "point": 0.11610984525963644,
+   "lo": -0.04174144103609344,
+   "hi": 0.29235171753725864,
+   "file": "results/2026-12-22_bits/verdicts.json",
+   "path": "B1 / ntrex / a",
+   "where": "main_8 main"
+  },
+  "order, our grid": {
+   "point": 0.8625057044321353,
+   "lo": 0.6544754013279539,
+   "hi": 0.97153692936756,
+   "file": "results/2026-12-22_support/weights.json",
+   "path": "order",
+   "where": "main_8 main"
+  },
+  "order, Q4_K_M": {
+   "point": 0.7917000487241141,
+   "lo": 0.550447389583454,
+   "hi": 0.9340704713938859,
+   "file": "results/2026-12-22_support/gguf.json",
+   "path": "order",
+   "where": "main_8 main"
+  },
+  "order without DE and UK, our grid": {
+   "point": 0.6208666147922864,
+   "lo": 0.07182651845740841,
+   "hi": 0.9555289874967137,
+   "file": "results/2026-12-22_support/nbsp_check.json",
+   "path": "without two others: deu, ukr / quantized weights against cache",
+   "where": "main"
+  },
+  "order without DE and UK, Q4_K_M": {
+   "point": 0.5656889397023405,
+   "lo": 0.011532156644668974,
+   "hi": 0.9290814174376515,
+   "file": "results/2026-12-22_support/nbsp_check.json",
+   "path": "without two others: deu, ukr / Q4_K_M against cache",
+   "where": "main_8 main"
+  },
+  "weights Mistral, Ukrainian": {
+   "point": 0.5795056320090506,
+   "lo": 0.42606367016468993,
+   "hi": 0.7289513003711721,
+   "file": "results/2026-12-22_support/weights_control_7b.json",
+   "path": "dearer in Bielik ukr",
+   "where": "main_8 main"
+  }
+ }
+}
