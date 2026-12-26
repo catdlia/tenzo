@@ -1,0 +1,24 @@
+[tenzo.kv] loading /tmp/model regime=legacy32 device=cuda device_map=balanced
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   0%|          | 1/399 [00:05<34:20,  5.18s/it]Loading weights:   9%|▉         | 37/399 [00:05<00:36,  9.82it/s]Loading weights:  14%|█▍        | 56/399 [00:05<00:21, 16.03it/s]Loading weights:  18%|█▊        | 72/399 [00:05<00:14, 22.26it/s]Loading weights:  22%|██▏       | 86/399 [00:05<00:10, 29.67it/s]Loading weights:  25%|██▌       | 100/399 [00:05<00:07, 38.29it/s]Loading weights:  28%|██▊       | 113/399 [00:05<00:06, 47.59it/s]Loading weights:  32%|███▏      | 126/399 [00:08<00:17, 15.54it/s]Loading weights:  34%|███▍      | 135/399 [00:09<00:20, 12.77it/s]Loading weights:  36%|███▌      | 142/399 [00:10<00:23, 11.08it/s]Loading weights:  37%|███▋      | 147/399 [00:10<00:20, 12.46it/s]Loading weights:  40%|███▉      | 158/399 [00:10<00:13, 17.78it/s]Loading weights:  43%|████▎     | 170/399 [00:10<00:09, 24.90it/s]Loading weights:  46%|████▌     | 182/399 [00:10<00:06, 33.37it/s]Loading weights:  48%|████▊     | 191/399 [00:11<00:06, 31.67it/s]Loading weights:  50%|████▉     | 198/399 [00:11<00:07, 26.74it/s]Loading weights:  51%|█████     | 204/399 [00:12<00:13, 13.95it/s]Loading weights:  52%|█████▏    | 208/399 [00:12<00:12, 15.08it/s]Loading weights:  53%|█████▎    | 212/399 [00:13<00:15, 12.33it/s]Loading weights:  54%|█████▍    | 215/399 [00:14<00:20,  8.82it/s]Loading weights:  55%|█████▍    | 219/399 [00:14<00:17, 10.47it/s]Loading weights:  56%|█████▌    | 222/399 [00:14<00:15, 11.46it/s]Loading weights:  56%|█████▌    | 224/399 [00:14<00:18,  9.45it/s]Loading weights:  57%|█████▋    | 226/399 [00:15<00:28,  6.12it/s]Loading weights:  58%|█████▊    | 230/399 [00:15<00:20,  8.35it/s]Loading weights:  58%|█████▊    | 232/399 [00:16<00:18,  9.17it/s]Loading weights:  59%|█████▉    | 235/399 [00:16<00:19,  8.33it/s]Loading weights:  59%|█████▉    | 237/399 [00:17<00:29,  5.46it/s]Loading weights:  60%|██████    | 241/399 [00:17<00:20,  7.83it/s]Loading weights:  61%|██████    | 243/399 [00:17<00:17,  8.75it/s]Loading weights:  62%|██████▏   | 246/399 [00:18<00:18,  8.07it/s]Loading weights:  62%|██████▏   | 248/399 [00:18<00:16,  9.27it/s]Loading weights:  64%|██████▍   | 257/399 [00:18<00:07, 19.95it/s]Loading weights:  67%|██████▋   | 268/399 [00:18<00:03, 33.02it/s]Loading weights:  70%|███████   | 281/399 [00:18<00:02, 48.31it/s]Loading weights:  74%|███████▍  | 296/399 [00:18<00:01, 67.27it/s]Loading weights:  76%|███████▋  | 305/399 [00:18<00:02, 45.82it/s]Loading weights:  78%|███████▊  | 312/399 [00:19<00:02, 35.68it/s]Loading weights:  80%|███████▉  | 318/399 [00:20<00:04, 17.59it/s]Loading weights:  81%|████████  | 323/399 [00:20<00:05, 14.75it/s]Loading weights:  82%|████████▏ | 327/399 [00:21<00:06, 10.74it/s]Loading weights:  83%|████████▎ | 330/399 [00:21<00:06, 10.63it/s]Loading weights:  84%|████████▎ | 334/399 [00:22<00:06, 10.28it/s]Loading weights:  84%|████████▍ | 336/399 [00:23<00:08,  7.00it/s]Loading weights:  85%|████████▌ | 340/399 [00:23<00:06,  8.89it/s]Loading weights:  86%|████████▌ | 342/399 [00:23<00:05,  9.58it/s]Loading weights:  86%|████████▋ | 345/399 [00:23<00:06,  8.69it/s]Loading weights:  87%|████████▋ | 347/399 [00:24<00:09,  5.77it/s]Loading weights:  88%|████████▊ | 351/399 [00:24<00:06,  7.31it/s]Loading weights:  89%|████████▉ | 356/399 [00:25<00:06,  6.74it/s]Loading weights:  90%|████████▉ | 358/399 [00:26<00:06,  6.30it/s]Loading weights:  91%|█████████ | 362/399 [00:26<00:04,  8.49it/s]Loading weights:  91%|█████████ | 364/399 [00:26<00:03,  9.28it/s]Loading weights:  92%|█████████▏| 367/399 [00:27<00:05,  6.33it/s]Loading weights:  92%|█████████▏| 369/399 [00:27<00:05,  5.97it/s]Loading weights:  93%|█████████▎| 373/399 [00:27<00:03,  8.50it/s]Loading weights:  94%|█████████▍| 375/399 [00:28<00:02,  9.41it/s]Loading weights:  95%|█████████▍| 378/399 [00:28<00:02,  8.41it/s]Loading weights:  95%|█████████▌| 380/399 [00:29<00:03,  5.42it/s]Loading weights:  96%|█████████▌| 384/399 [00:29<00:01,  7.85it/s]Loading weights:  97%|█████████▋| 386/399 [00:29<00:01,  8.78it/s]Loading weights:  97%|█████████▋| 389/399 [00:29<00:01,  8.12it/s]Loading weights:  98%|█████████▊| 391/399 [00:30<00:01,  5.36it/s]Loading weights:  99%|█████████▉| 395/399 [00:30<00:00,  7.82it/s]Loading weights:  99%|█████████▉| 397/399 [00:31<00:00,  8.80it/s]Loading weights: 100%|██████████| 399/399 [00:31<00:00, 12.83it/s]
+{
+ "oom": false,
+ "window": "wmt24pp_qwen_nobos_ell_5",
+ "tokens": 1614,
+ "tokens_ids_meta": 1614,
+ "rows": 2,
+ "batch_rows": 2,
+ "split": true,
+ "gpu_names": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "peak_memory_allocated": {
+  "cuda:0": 10399016960,
+  "cuda:1": 10645047296
+ },
+ "peak_gb": {
+  "cuda:0": 10.399,
+  "cuda:1": 10.645
+ },
+ "device": "cuda"
+}
