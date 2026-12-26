@@ -253,7 +253,7 @@
 \item weights: our grid, one corpus; on Mistral-7B six languages, at 9B and on Llama-2-7B four; one format of an engine, \qkm{}, three pairs of four, six languages
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item order of languages: models up to 4B, depends on the set of languages
-\item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, five models with both corpora: Polish $+0.78$ and $+0.59$, Czech $+0.71$ and $+0.64$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
+\item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, seven models with both corpora: Polish $+0.81$ and $+0.67$, Czech $+0.75$ and $+0.69$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
 \item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B one of two possible bases; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; causes not shown
 \end{itemize}
 
