@@ -1,0 +1,23 @@
+===== evaluator: official
+  Llama-3.1-8B: f16 en 90.1 pl 87.2 uk 85.2 cs 70.1 | q4_0 en 89.9 pl 83.9 uk 85.8 cs 63.3
+    delta -2.5 [-4.7, -0.3] pp -> L3 confirmed | Gamma points +3.0 [-1.2, +7.3], logits +0.15 [-0.23, +0.49], share +0.041 [-0.009, +0.093]; retained 0.967
+  Qwen2.5-7B: f16 en 86.0 pl 87.9 uk 77.0 cs 74.4 | q4_0 en 0.0 pl 0.0 uk 0.0 cs 0.0
+    delta -81.3 [-83.8, -78.8] pp -> L3 confirmed | Gamma points -6.2 [-10.8, -1.5], logits -0.71 [-1.11, -0.38], share +0.000 [+0.000, +0.000]; retained 0.000 FLOOR, not informative about languages
+  Gemma-3-4B (MK only): f16 en 92.2 pl 80.5 uk 73.5 cs 81.0 | q4_0 en 89.5 pl 77.8 uk 72.5 cs 80.0
+    delta -1.9 [-3.5, -0.3] pp -> L3 undetermined | Gamma points -1.2 [-4.3, +1.8], logits -0.23 [-0.54, +0.07], share -0.010 [-0.047, +0.025]; retained 0.978
+  all three (Llama-3.1-8B, Qwen2.5-7B, Gemma-3-4B): delta -28.6 [-29.8, -27.3] pp -> L3 confirmed; Gamma points -1.5 [-3.9, +1.0], logits -0.26 [-0.48, -0.07], share +0.010 [-0.011, +0.031]; retained 0.648 -> L4 depends on scale
+  without Qwen2.5-7B (Llama-3.1-8B, Gemma-3-4B): delta -2.2 [-3.6, -0.8] pp -> L3 confirmed; Gamma points +0.9 [-1.7, +3.6], logits -0.04 [-0.28, +0.20], share +0.016 [-0.016, +0.047]; retained 0.972 -> L4 undetermined
+  models not on the floor (description) (Llama-3.1-8B, Gemma-3-4B): delta -2.2 [-3.6, -0.8] pp -> L3 confirmed; Gamma points +0.9 [-1.7, +3.6], logits -0.04 [-0.28, +0.20], share +0.016 [-0.016, +0.047]; retained 0.972 -> L4 undetermined
+===== evaluator: in_tags_joined
+  Llama-3.1-8B: f16 en 90.1 pl 87.2 uk 85.2 cs 70.1 | q4_0 en 89.9 pl 83.9 uk 85.8 cs 63.1
+    delta -2.5 [-4.7, -0.3] pp -> L3 confirmed | Gamma points +3.0 [-1.1, +7.4], logits +0.15 [-0.23, +0.49], share +0.041 [-0.009, +0.093]; retained 0.966
+  Qwen2.5-7B: f16 en 86.0 pl 87.9 uk 77.0 cs 74.4 | q4_0 en 0.0 pl 0.0 uk 0.0 cs 0.0
+    delta -81.3 [-83.8, -78.8] pp -> L3 confirmed | Gamma points -6.2 [-10.8, -1.5], logits -0.71 [-1.11, -0.38], share +0.000 [+0.000, +0.000]; retained 0.000 FLOOR, not informative about languages
+  Gemma-3-4B (MK only): f16 en 92.2 pl 80.5 uk 73.5 cs 81.0 | q4_0 en 89.5 pl 77.8 uk 72.5 cs 80.0
+    delta -1.9 [-3.5, -0.3] pp -> L3 undetermined | Gamma points -1.2 [-4.3, +1.8], logits -0.23 [-0.54, +0.07], share -0.010 [-0.047, +0.025]; retained 0.978
+  all three (Llama-3.1-8B, Qwen2.5-7B, Gemma-3-4B): delta -28.6 [-29.8, -27.3] pp -> L3 confirmed; Gamma points -1.5 [-3.9, +1.0], logits -0.26 [-0.48, -0.07], share +0.011 [-0.011, +0.032]; retained 0.648 -> L4 depends on scale
+  without Qwen2.5-7B (Llama-3.1-8B, Gemma-3-4B): delta -2.2 [-3.6, -0.8] pp -> L3 confirmed; Gamma points +0.9 [-1.7, +3.6], logits -0.04 [-0.28, +0.20], share +0.016 [-0.016, +0.047]; retained 0.972 -> L4 undetermined
+  models not on the floor (description) (Llama-3.1-8B, Gemma-3-4B): delta -2.2 [-3.6, -0.8] pp -> L3 confirmed; Gamma points +0.9 [-1.7, +3.6], logits -0.04 [-0.28, +0.20], share +0.016 [-0.016, +0.047]; retained 0.972 -> L4 undetermined
+evaluators all three: same
+evaluators without Qwen2.5-7B: same
+evaluators models not on the floor (description): same
