@@ -2,16 +2,16 @@
 
 Скрипт: `results/2026-12-25_ds/repro/audit_main_tex_numbers.py` (лише `git show`, paper/ не змінюється).
 
-- paper: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86`
+- paper: `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844`
 - NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `916f86c66f912bec529ba259c4a430a368e4add4` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
-- закриті JSON: `origin/claude/2026-12-22-bits` @ `8b8fc5e7f5b5b575eb1af7d5581a5ad16befa03f`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
+- закриті JSON: `origin/claude/2026-12-22-bits` @ `0e853668d69373932c41fe730c99e1a544152a85`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
 - джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.
-- `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
+- `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
 - Примітка: у `6116f648` paper перевів кінці інтервалів на `core_intervals.json` (bits @ 8b8fc5e7):
   колишні 6 CI-меж (0.29/0.30, [0.29,0.80]/[0.28,0.79], 0.72/0.73, 0.15/0.14, 0.64/0.65, 0.54/0.55) тепер збігаються з core;
   також виправлено 1.17→1.16, Llama-2 own hi 0.12→0.11, B1 hi 0.30→0.29, G12 [0.02,0.93]→[0.01,0.93] і таблиця r lower 0.54→0.55.
 
-**Підсумок прямих перевірок за закритими JSON:** OK: 43 (усього 43).
+**Підсумок прямих перевірок за закритими JSON:** OK: 45 (усього 45).
 
 ## 1. Прямі перевірки чисел `main_8.tex` за закритими JSON
 
@@ -53,13 +53,15 @@
 | 34 | main_8.tex:223 | Q8_0 0.43, Q6_K 0.49 | 0.43, 0.49 | 0.4282, 0.4914 | **OK** | gguf.json Q8_0/Q6_K order |
 | 35 | main_8.tex:221 | TinyLlama 0.25 | 0.25 | 0.2486 | **OK** | gguf.json TinyLlama order |
 | 36 | main_8.tex:256 | without PL/CS r 0.76 (Q4KM) and 0.85 (grid) | 0.76, 0.85 | 0.7629, 0.8465 | **OK** | nbsp_check.json all seven |
-| 37 | tab_text_cost.tex | tab_text_cost r Falcon3-3B | 0.98 | 0.9819 | **OK** | gguf.json order.by_model |
-| 38 | tab_text_cost.tex | tab_text_cost r Gemma-2-2B-IT | 0.88 | 0.8776 | **OK** | gguf.json order.by_model |
-| 39 | tab_text_cost.tex | tab_text_cost r Granite-3.3-2B | 0.88 | 0.8768 | **OK** | gguf.json order.by_model |
-| 40 | tab_text_cost.tex | tab_text_cost r Phi-4-mini | 0.82 | 0.8224 | **OK** | gguf.json order.by_model |
-| 41 | tab_text_cost.tex | tab_text_cost r Salamandra-2B | 0.94 | 0.9429 | **OK** | gguf.json order.by_model |
-| 42 | tab_text_cost.tex | tab_text_cost r TinyLlama-1.1B | 0.25 | 0.2486 | **OK** | gguf.json order.by_model |
-| 43 | tab_siblings.tex / main_8.tex:124 | 4B WMT24++ dagger footnote matches text (both corpora) | dagger on both 4B cache rows; text: on both corpora (0.25, 0.24) | cache_siblings.json 4b ntrex 0.2454, wmt24pp 0.2402 | **OK** | tab_siblings.tex vs main_8.tex (paper c21cf8e3) — виправлено в paper c21cf8e3 (було лише 'first pair') |
+| 37 | main_8.tex:256 | seven models: PL +0.81 and +0.67, CS +0.75 and +0.69 | +0.81, +0.67, +0.75, +0.69 | 0.8143, 0.6731, 0.7486, 0.6897 | **OK** | A11 7-model recount (paper@e6c4b9bf, 8b8fc5e7) — A11 now uses all 7 eligible models on 8b8fc5e7 (5 old + falcon3-3b, phi-4-mini after WMT24++ added); legacy-5 values 0.78/0.59/0.71/0.64 are obsolete |
+| 38 | main_8.tex | A11 model count wording: seven models (not legacy five) | seven models | 7 models (6 families), paper@e6c4b9bf | **OK** | paper@e6c4b9bf A11 decision |
+| 39 | tab_text_cost.tex | tab_text_cost r Falcon3-3B | 0.98 | 0.9819 | **OK** | gguf.json order.by_model |
+| 40 | tab_text_cost.tex | tab_text_cost r Gemma-2-2B-IT | 0.88 | 0.8776 | **OK** | gguf.json order.by_model |
+| 41 | tab_text_cost.tex | tab_text_cost r Granite-3.3-2B | 0.88 | 0.8768 | **OK** | gguf.json order.by_model |
+| 42 | tab_text_cost.tex | tab_text_cost r Phi-4-mini | 0.82 | 0.8224 | **OK** | gguf.json order.by_model |
+| 43 | tab_text_cost.tex | tab_text_cost r Salamandra-2B | 0.94 | 0.9429 | **OK** | gguf.json order.by_model |
+| 44 | tab_text_cost.tex | tab_text_cost r TinyLlama-1.1B | 0.25 | 0.2486 | **OK** | gguf.json order.by_model |
+| 45 | tab_siblings.tex / main_8.tex:124 | 4B WMT24++ dagger footnote matches text (both corpora) | dagger on both 4B cache rows; text: on both corpora (0.25, 0.24) | cache_siblings.json 4b ntrex 0.2454, wmt24pp 0.2402 | **OK** | tab_siblings.tex vs main_8.tex (paper c21cf8e3) — виправлено в paper c21cf8e3 (було лише 'first pair') |
 
 ## 1b. Колишні 6 CI-меж і `core_intervals.json` (paper@6116f648)
 
@@ -81,15 +83,16 @@
 
 ## 2. Звірка з `NUMBERS.md` (24.12) і поточним `main_8.tex`
 
-NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ 6116f648` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
+NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ e6c4b9bf` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
 
-Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 4.
+Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 5.
 
 | Де (24.12) | Твердження | Було в тексті | Статус 24.12 | Чому немає зараз |
 |---|---|---|---|---|
 | `main_8.tex:123` | 7B cache NTREX anchor-free mean & max untaught (+EN) | 1.07 [0.99, 1.17]; 0.45 | **OK** | BLIND8 сплутав 1.07 (без опори) з 1.01 (з англійською опорою) — обидва вірні, але варто пояснити явно поруч |
 | `main_8.tex:156` | Confidence-adjusted effects & % (4B, 9B, 7B) | 0.15, 0.38, 0.77; 19--40% | **УТОЧНИТИ** | із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вк |
 | `main_8.tex:183-184` | D-A11 (A12/A13) reverse direction (6 models) | +0.60 [0.45, 0.72], +0.32 [0.24, 0.41]; NTREX +0.66, +0.29; diff +0.08 [0.01, 0.15]; share 0.60->0.48 | cells where KL does not fall with the levels: 0 | **OK** |
+| `main_8.tex:245` | NBSP PL/CS NTREX vs WMT24++ | +0.78/+0.59, +0.71/+0.64 | **OK** |  |
 | `main_8.tex:167 & WRITE_ME.md` | Pool A Qwen3-8B (26.12 closure) & «Що ще може змінитися» | 19 моделей у main_8.tex (примітка L167 про 26.12) | **ЗАСТАРІЛО** | WRITE_ME.md досі каже «друга німецька модель» і «D-A11 ще...» (перевірити); оновити текст після 26.12 |
 
 Рядки NUMBERS.md, які позначені як проблеми/оновлення і станом на поточний main_8.tex:

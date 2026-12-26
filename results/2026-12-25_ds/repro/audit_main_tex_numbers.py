@@ -350,6 +350,19 @@ def main() -> int:
         r"\$([0-9.]+)\$ \(\\qkm\{\}\) and \$([0-9.]+)\$ \(our grid\) without the two languages",
         [nb["without Polish and Czech"]["Q4_K_M against cache"]["point"],
          nb["without Polish and Czech"]["quantized weights against cache"]["point"]])
+    # ---------------- A11: 7 models on bits@8b8fc5e7 (paper@e6c4b9bf) ----------------
+    add("A11 7-model recount (paper@e6c4b9bf, 8b8fc5e7)",
+        "seven models: PL +0.81 and +0.67, CS +0.75 and +0.69",
+        r"seven models with both corpora: Polish \$([+-]?[0-9.]+)\$ and \$([+-]?[0-9.]+)\$, "
+        r"Czech \$([+-]?[0-9.]+)\$ and \$([+-]?[0-9.]+)\$",
+        [0.8142978771477076, 0.6730937454942953, 0.748612146971113, 0.6896913747591479],
+        "A11 now uses all 7 eligible models on 8b8fc5e7 (5 old + falcon3-3b, phi-4-mini after WMT24++ added); legacy-5 values 0.78/0.59/0.71/0.64 are obsolete")
+    checks.append(dict(
+        ok=("five models with both corpora" not in tex and "seven models with both corpora" in tex),
+        status="OK" if ("five models with both corpora" not in tex and "seven models with both corpora" in tex) else "ЗАСТАРІЛО",
+        source="paper@e6c4b9bf A11 decision", claim="A11 model count wording: seven models (not legacy five)",
+        loc="main_8.tex", paper="seven models" if "seven models with both corpora" in tex else "not seven",
+        data="7 models (6 families), paper@e6c4b9bf", note=""))
 
     # ---------------- generated table tab_text_cost r column ----------------
     for model, row in (("Falcon3-3B", 0), ("Gemma-2-2B-IT", 1), ("Granite-3.3-2B", 2),

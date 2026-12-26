@@ -3,8 +3,8 @@
 Дата: 2026-12-26. Гілка: `agent2/2026-12-25-ds`. Скрипт: `results/2026-12-25_ds/repro/audit_expected_vs_core_intervals.py` (read-only `git show`).
 
 - `release/expected_numbers.json`: `origin/agent2/2026-12-24-agy` @ `916f86c66f912bec529ba259c4a430a368e4add4` (`G2_lo` 0.539→0.550 у `5a134e4a`; `V1_lo` 0.644→0.654 і `E7_nt_lo` 0.324→0.323 у `916f86c6`).
-- `results/paper/core_intervals.json`: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86` (core commit `8b8fc5e7`).
-- закриті bits JSON: `origin/claude/2026-12-22-bits` @ `8b8fc5e7f5b5b575eb1af7d5581a5ad16befa03f` (`results/2026-12-22_support/*.json`; дані D-A9/16–21 не відкривалися).
+- `results/paper/core_intervals.json`: `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844` (core commit `8b8fc5e7`).
+- закриті bits JSON: `origin/claude/2026-12-22-bits` @ `0e853668d69373932c41fe730c99e1a544152a85` (`results/2026-12-22_support/*.json`; дані D-A9/16–21 не відкривалися).
 
 ## Підсумок
 
@@ -56,7 +56,7 @@
 
 ## 2b. Чернетка `expected_numbers_v7_additions.json`: усі 94 записи
 
-Файл: `expected_numbers_v7_additions.json` (коміт `a8b10a5e`, 94 записи: E7 5, E22 23, E23 8, E24 16, E25 17, E27 25). Звірено всі 94 проти закритих bits JSON @ `8b8fc5e7` (джерела: `d2_eleven.json`, `da13_cache.json`, `da13_weights.json`, `da14_control.json`, `da12_q4km.json`) і, де є перетин, проти `core_intervals.json` @ `6116f648`.
+Файл: `expected_numbers_v7_additions.json` (коміт `a8b10a5e`, 94 записи: E7 5, E22 23, E23 8, E24 16, E25 17, E27 25). Звірено всі 94 проти закритих bits JSON @ `0e853668` (джерела: `d2_eleven.json`, `da13_cache.json`, `da13_weights.json`, `da14_control.json`, `da12_q4km.json`) і, де є перетин, проти `core_intervals.json` @ `6116f648`.
 
 - **Результат: 94/94 OK**.
 - Перетин із `core_intervals.json` (6 записів чернетки, що прямо містять інтервал core): `E7_nt` OK; `E7_nt_lo` OK; `E7_nt_hi` OK; `E22_c_nt_pl` OK; `E23_own_nt` OK (знак інвертовано: core зберігає протилежний, як у main_8); `E23_own_wm` OK (знак інвертовано: core зберігає протилежний, як у main_8).

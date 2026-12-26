@@ -2,7 +2,7 @@
 
 Дата: 2026-12-26. Гілка: `agent2/2026-12-25-ds`. Скрипт: `results/2026-12-25_ds/repro/audit_bib_integrity.py`.
 
-Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86`.
+Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844`.
 
 - `paper/latex/main_8.tex`;
 - `paper/latex/references.bib` — символічне посилання; реальний файл `paper/references.bib`.

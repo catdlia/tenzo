@@ -29,7 +29,7 @@ OUT = HERE / "AUDITS_SUMMARY.md"
 AUDITS = [
     ("verify_tables.py", "README_TABLES paths/scripts/commands + raw CSV recomputations"),
     ("audit_main_tex_numbers.py", "main_8.tex numbers vs closed JSON / core_intervals"),
-    ("audit_bib_integrity.py", "bib entries vs citations (paper@6116f648)"),
+    ("audit_bib_integrity.py", "bib entries vs citations (origin paper branch)"),
     ("audit_expected_vs_core_intervals.py", "expected_numbers + v7 additions vs core_intervals"),
     ("scan_paper_release_hygiene.py", "paper/release source hygiene"),
     ("test_release_v7_pool_a.py", "v7 Pool A excludes / spec checks"),
