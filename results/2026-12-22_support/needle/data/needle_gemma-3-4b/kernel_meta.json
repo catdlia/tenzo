@@ -1,0 +1,45 @@
+{
+ "config": {
+  "commit": "56285dfa5ba36a76bbf58019ff7df4ff517a570b",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "mode": "run",
+  "langs": [
+   "en,pl",
+   "uk,cs"
+  ],
+  "runs": [
+   {
+    "args": "--model gemma-3-4b --set main --contexts 100",
+    "conds": "f16,q4_0"
+   }
+  ]
+ },
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "results": [
+  {
+   "lane": "prep",
+   "args": "--out /tmp/prep --stage prep --model gemma-3-4b --set main --contexts 100",
+   "exit": 0,
+   "seconds": 190
+  },
+  {
+   "lane": 0,
+   "args": "--out /kaggle/working/lane0 --langs en,pl --model gemma-3-4b --set main --contexts 100 --conds f16,q4_0",
+   "exit": 0,
+   "seconds": 2409
+  },
+  {
+   "lane": 1,
+   "args": "--out /kaggle/working/lane1 --langs uk,cs --model gemma-3-4b --set main --contexts 100 --conds f16,q4_0",
+   "exit": 0,
+   "seconds": 2534
+  }
+ ],
+ "elapsed_s": 2765
+}

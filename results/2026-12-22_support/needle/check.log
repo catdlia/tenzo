@@ -1,0 +1,5 @@
+llama-3.1-8b answers 4000 scored differently from the authors' evaluator 0
+qwen2.5-7b answers 4000 scored differently from the authors' evaluator 0
+gemma-3-4b answers 4000 scored differently from the authors' evaluator 0
+L3 change: -0.2856 [-0.2982, -0.2731]
+L4 Slavic - EN: -0.0147 [-0.0393, +0.0099]
