@@ -27,7 +27,7 @@ def weights(src, m):
 def sur(T):
     f = lambda l, x: np.log(T[l, x][ix, 1].sum(1) / T[l, x][ix, 0].sum(1)); return {l: crossing(np.log2(LV), np.stack([f(l, x) for x in LV], 1), f("eng", 16))[0] - 4 for l in CODE if l != "eng" and all((l, x) in T and np.isfinite(T[l, x]).all() for x in LV)}
 def main():
-    v3 = lambda v: [round(float(x), 4) for x in (v[0], *np.nanpercentile(v[1:], [2.5, 97.5]))]; rows = []
+    v3 = lambda v: [round(float(x), 6) for x in (v[0], *np.nanpercentile(v[1:], [2.5, 97.5]))]; rows = []
     for base, a, la, b, lb, cs, ws in PAIRS:
         for kind, c in (("cache", "ntrex"), ("cache", "wmt24pp"), ("weights", "ntrex")):
             A, Z = (sur(cache(cs, m, c) if kind == "cache" else weights(ws, m)) for m in (a, b)); d = {l: Z[l] - A[l] for l in A if l in Z}; x, y = d[la], -d[lb]; m = (x + y) / 2; o = [l for l in d if l not in (la, lb)]

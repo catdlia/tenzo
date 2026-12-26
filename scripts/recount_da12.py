@@ -18,7 +18,7 @@ def load(m):
 lk = lambda X, l, ix, text=False: np.log2(X[l][ix, 1].sum(1) / (1 if text else X[l][ix, 0].sum(1))) / 2
 def effect(A, la, Z, lb, ix, ref=True, text=False):
     f = lambda X, l: lk(X, l, ix, text) - (lk(X, "eng", ix, text) if ref else 0); return f(Z, la) - f(A, la), f(A, lb) - f(Z, lb), {l: f(Z, l) - f(A, l) for l in AL if l not in ("eng", la, lb)}
-v3 = lambda v: [round(float(t), 4) for t in (v[0], *ci(v))]; out = []; ix = draws(0); rows = json.load(open("results/paper/sibling_table.json")); rows = rows if isinstance(rows, list) else rows["rows"]
+v3 = lambda v: [round(float(t), 6) for t in (v[0], *ci(v))]; out = []; ix = draws(0); rows = json.load(open("results/paper/sibling_table.json")); rows = rows if isinstance(rows, list) else rows["rows"]
 for base, a, la, b, lb, cs, ws in T.PAIRS[:3]:
     A, Z = load(a), load(b); g = {m: json.loads(git("show", f"{R}:{D}/{m}.cuda/meta.json")) for m in (a, b)}
     assert all(v["gates"]["pass"] and v["gates"]["finite"] and v["gates"]["same_tokens"] for v in g.values()); f = [v["formats"]["Q4_K_M"] for v in g.values()]; assert f[0]["types"] == f[1]["types"] and g[a]["gpu_names"] == g[b]["gpu_names"]
