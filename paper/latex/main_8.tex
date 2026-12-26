@@ -44,8 +44,9 @@
 \item one clause: the same three pairs with weights in a real format, \qkm{} of \texttt{llama.cpp}: $0.17$, $0.41$, $0.85$ bits; the cache stays simulated; Llama-2 was not measured there % Ge27
 \item a sentence of its own, next to it: for the fourth pair, on Llama-2, not established on the cache (the rule asks for both languages, Polish is at zero on one of two corpora) % Ge22
 \item one clause: a second German adaptation from another group gives an effect of nearly the same size % Ge24
+\item one clause: our own training of one base, Llama-3.2-1B, to Ukrainian or to Bulgarian with the same recipe, two seeds each: the taught language is cheaper again, $0.46$ (cache) and $0.35$ (weights) bits, well above the spread between seeds; 100M tokens, one base % Ge28
 \item one range is enough: $0.25$ to $1.01$ bits (cache), $0.21$ to $0.84$ (weights), NTREX
-\item who pays (loss per token, no English in it): always the larger part is that the language gets dearer in the sibling; on Mistral-7B the taught language also gets cheaper than in the base, on Llama-2-7B it does not % Ge18 Ge23
+\item who pays (loss per token, no English in it): in the published pairs always the larger part is that the language gets dearer in the sibling (in our own training not so); on Mistral-7B the taught language also gets cheaper than in the base, on Llama-2-7B it does not % Ge18 Ge23
 \item background: the same text costs $+0.64$ bit more than in English, most of it from the number of tokens, on texts translated from English % A1 A2 A13
 \end{itemize}
 \end{abstract}
@@ -140,6 +141,17 @@
 \item \emph{a real format}, \qkm{} of \texttt{llama.cpp} on a GPU, NTREX, rule written before the data: met in all three pairs measured, both languages above zero in each; 4B $0.17$ $[0.15, 0.20]$, 9B $0.41$ $[0.37, 0.46]$, 7B $0.85$ $[0.79, 0.90]$; largest contrast of untaught languages $0.03$, $0.08$, $0.31$; Llama-2-7B not measured, so never ``four of four'' here % Ge27
 \item next to it: sizes near those of our grid in Table~\ref{tab:siblings}, but by another measure; with one formula for both, \qkm{} against our 16 levels, the effect is smaller by $0.04$, $0.06$ and $0.15$, interval below zero in each pair; so ``the effect is there in a real format'', not ``the size is the same''; description % Ge27
 \item at 7B in \qkm{} Ukrainian differs by $-0.18$, not $-0.58$, and German drops more than it by $0.23$ $[0.15, 0.32]$; Turkish moves the other way, $+0.44$; description, the claim stays on the mean % Ge27
+\end{itemize}
+
+\subsection{Only the Language Changes}
+\begin{itemize}
+\item why: siblings differ in the whole recipe; here one base, one recipe, only the language of the data changes; rule written before the data (support plan, section 20 and its amendments) % Ge28
+\item design: Llama-3.2-1B, pretrained, its card names neither Ukrainian nor Bulgarian; FineWeb-2 (reference to add), 100M tokens of Ukrainian or Bulgarian plus the same 10M of English in every run; two seeds per language, the seed changes documents and their order; no overlap with the evaluation corpora (13-grams) % Ge28
+\item measure as for the siblings; effect: mean of the four cross contrasts; spread of the recipe: the same contrast between two seeds of one language; rule: both languages above zero and the effect minus the spread above zero % Ge28
+\item met on both corpora and on the weights: cache NTREX $0.46$ $[0.42, 0.49]$, WMT24++ $0.48$ $[0.45, 0.51]$, weights $0.35$ $[0.33, 0.38]$; spread between seeds at most $0.02$; each of the four cross contrasts $0.44$--$0.50$ % Ge28
+\item next to it: training was uneven, NLL of the taught language fell by 5--6\% for Ukrainian and by 14--15\% for Bulgarian (WMT24++), English rose by about 2\%; Bulgarian has 24\% more tokens on NTREX; the effect of Ukrainian is not smaller % Ge28
+\item who pays, description: on the cache the own fall and the rise in the sibling are about equal (own share $0.47$ NTREX, $0.41$ WMT24++), on the weights the own fall is the larger part ($0.69$); so ``the larger part is the rise in the sibling'' holds for the published pairs, not for this training % Ge28
+\item what it does not show: one base at 1B, 100M tokens, 300--1000 times less than the published pairs; two seeds per language are too few to estimate the spread of a recipe; the second base (Qwen3-1.7B) not measured % Ge28
 \end{itemize}
 
 \subsection{Languages Neither Was Taught}
@@ -249,12 +261,12 @@
 \section*{Limitations}
 \begin{itemize}
 \item four pairs, two of them on Gemma and from one producer, German on the other two bases also from one producer; the fourth pair not established on the cache; intervals describe texts, not adaptations
-\item siblings differ in the whole recipe (data, merging, instructions), not only in language
+\item siblings differ in the whole recipe (data, merging, instructions), not only in language; where only the language changes, one base at 1B, 100M tokens, two seeds per language % Ge28
 \item weights: our grid, one corpus; on Mistral-7B six languages, at 9B and on Llama-2-7B four; one format of an engine, \qkm{}, three pairs of four, six languages
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item order of languages: models up to 4B, depends on the set of languages
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, seven models with both corpora: Polish $+0.81$ and $+0.67$, Czech $+0.75$ and $+0.69$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
-\item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B one of two possible bases; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; causes not shown
+\item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B one of two possible bases; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; no check on translation as a task: in the bf16 mode we could afford, the compressed cache gives a KL different from the one measured here, and the measured mode was too costly; causes not shown % Ge29
 \end{itemize}
 
 \section*{Ethical Considerations}

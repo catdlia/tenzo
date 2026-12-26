@@ -149,6 +149,7 @@
 \item eleven pairs against their bases (eight on WMT24++), eight of them the siblings themselves: rule written before the data, met on both corpora, $+0.53$ $[0.34, 0.74]$ and $+0.52$ $[0.28, 0.79]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
 \item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, rule written before the data, met in both; 60\% of the 9B difference, against the instruction-tuned base, is again the other language getting dearer (without the English reference) % Ge10-Ge12
 \item the same in a real format, \qkm{}, rule written before the data, met in all three pairs measured: 4B $0.17$ $[0.15, 0.20]$, 9B $0.41$ $[0.37, 0.46]$, Mistral-7B $0.85$ $[0.79, 0.90]$; Llama-2-7B not measured % Ge27
+\item only the language changes: our own training of Llama-3.2-1B to Ukrainian or Bulgarian, same recipe, two seeds each, 100M tokens; rule written before the data, met on both corpora and on the weights: $0.46$ $[0.42, 0.49]$, $0.48$ $[0.45, 0.51]$, weights $0.35$ $[0.33, 0.38]$; spread between seeds at most $0.02$; here the own fall is about half of it (cache) or more (weights), unlike the published pairs; one base % Ge28
 \item weights, third pair (Polish, German): $+0.84$ $[0.79, 0.90]$, rule met; Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$; the effect exceeds the largest contrast of three untaught languages, $0.48$, by $0.36$ $[0.31, 0.42]$ % Ge16 Ge17 Ge17a
 \end{itemize}
 
@@ -166,7 +167,7 @@
 \item weights: order of languages on models up to 4B, siblings up to 9B; one corpus
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item cache: simulator; base mode, not dialogue
-\item siblings: under weights one corpus, our grid and one engine format (\qkm{}, three pairs of four); cache not in an engine; two of four pairs from one producer, the fourth not established on the cache; German not separated from Ukrainian, which neither model was taught
+\item siblings: under weights one corpus, our grid and one engine format (\qkm{}, three pairs of four); cache not in an engine; two of four pairs from one producer, the fourth not established on the cache; German not separated from Ukrainian, which neither model was taught; where only the language changes, one base at 1B and 100M tokens % Ge28
 \item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the seven models with both corpora: Polish $+0.81$ on NTREX, $+0.67$ on WMT24++, Czech $+0.75$ and $+0.69$ % A11
 \item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.07, 0.96]$ (grid) and $0.57$ $[0.01, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12

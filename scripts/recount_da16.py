@@ -41,3 +41,11 @@ for stage, wq, corpora in (("cache", 0, ("ntrex", "wmt24pp")), ("weights", 1, ("
         if C == "wmt24pp" or (wq == 0 and C == "ntrex"):
             nll = lambda m, l: -R[m][C, l, "fp"][:, 2].sum() / R[m][C, l, "fp"][:, 0].sum()
             print("   NLL per token, trained language against base:", " ".join(f"{m} {nll(m, 'ukr' if m[:2] == 'UK' else 'bul') / nll('base', 'ukr' if m[:2] == 'UK' else 'bul') - 1:+.3f}" for m in RUNS[1:]), "| English:", " ".join(f"{m} {nll(m, 'eng') / nll('base', 'eng') - 1:+.3f}" for m in RUNS[1:]))
+# who pays (description, after the data): change of half log2 KL per token at 16 levels against the base, no English in it; mean over the two taught languages and the four cross pairs
+for stage, wq, corpora in (("cache", 0, ("ntrex", "wmt24pp")), ("weights", 1, ("ntrex",))):
+    R = {m: read(m, wq) for m in RUNS}; s = "w" if wq else "u"
+    for C in corpora:
+        K = {(m, l): np.log(R[m][C, l, f"{s}16"][ix, 1].sum(1) / R[m][C, l, f"{s}16"][ix, 0].sum(1)) / np.log(4) for m in RUNS for l in ("ukr", "bul", "eng")}
+        own = -np.mean([K[u, "ukr"] - K["base", "ukr"] for u in ("UK-1", "UK-2")] + [K[b, "bul"] - K["base", "bul"] for b in ("BG-1", "BG-2")], 0)
+        oth = np.mean([K[b, "ukr"] - K["base", "ukr"] for b in ("BG-1", "BG-2")] + [K[u, "bul"] - K["base", "bul"] for u in ("UK-1", "UK-2")], 0)
+        print(f"== who pays, {stage} {C}: taught language falls {q(own)}, the same language in the sibling rises {q(oth)}, own share {own[0] / (own[0] + oth[0]):.2f}; English changes", {m: round(float((K[m, 'eng'] - K['base', 'eng'])[0]), 2) for m in RUNS[1:]})

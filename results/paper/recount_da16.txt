@@ -13,3 +13,6 @@ ref 4c92d71e
    cross contrasts: UK-1/BG-1 +0.356 UK-1/BG-2 +0.345 UK-2/BG-1 +0.361 UK-2/BG-2 +0.349
    surcharge UK, BG: base +0.23 +0.25 UK-1 +0.10 +0.36 UK-2 +0.09 +0.36 BG-1 +0.44 -0.02 BG-2 +0.44 +0.01
    without the English anchor (half log2 KL at 16): E +0.379 [+0.358, +0.402]; clipped cells: 0
+== who pays, cache ntrex: taught language falls +0.236 [+0.195, +0.279], the same language in the sibling rises +0.263 [+0.225, +0.296], own share 0.47; English changes {'UK-1': 0.05, 'UK-2': -0.01, 'BG-1': 0.04, 'BG-2': 0.02}
+== who pays, cache wmt24pp: taught language falls +0.220 [+0.194, +0.249], the same language in the sibling rises +0.320 [+0.285, +0.352], own share 0.41; English changes {'UK-1': 0.01, 'UK-2': -0.01, 'BG-1': 0.03, 'BG-2': 0.02}
+== who pays, weights ntrex: taught language falls +0.261 [+0.243, +0.278], the same language in the sibling rises +0.118 [+0.101, +0.136], own share 0.69; English changes {'UK-1': -0.03, 'UK-2': -0.03, 'BG-1': -0.01, 'BG-2': -0.02}
