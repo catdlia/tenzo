@@ -1,0 +1,21 @@
+You are reviewing for a workshop on Slavic NLP held with a large NLP conference. In DIR there is a single file: main_8.tex. It is the 8-page paper plan (claims, tables, figures, limitations, closest work, bullet outlines) of a submission; full prose does not exist yet.
+
+PHASE A (strict blind review — NO web search, NO other files):
+Read main_8.tex in full. During Phase A, read ONLY this single file: no other files, no repository, no prior reviews (no REVIEWS.md, BLIND7.md, BLIND8.md), no web search. Do not write any files.
+Judge the submission on its own merits and its 8-page budget. Give:
+(1) a two-sentence summary in your own words;
+(2) the two or three strongest points, explicitly naming the single strongest point;
+(3) the weaknesses, ordered from the most serious, each with the exact claim, section, line, or number it concerns;
+(4) scores from 1 to 5 in steps of 0.5 for soundness, for excitement, and overall, and a decision: accept, borderline, or reject;
+(5) any place where a claim says more than its numbers support, or where two statements contradict each other;
+(6) structural, framing, and 8-page budget issues (including section ordering, abstract vs main text, tables/figures vs space, or any open placeholders/todos);
+(7) what concrete result or change would most improve your decision (or lower it);
+(8) your confidence from 1 to 5;
+(9) the ONE single concrete flaw or missing piece that would force you to reject this submission.
+
+Lock all Phase A scores, decisions, and text before starting Phase B. Do not revise Phase A after running Phase B.
+
+PHASE B (missed related works — web search ONLY after Phase A is locked):
+Using web search (do NOT read any local repository files and do NOT search for this project's internal names), identify 2 to 5 genuinely relevant related papers or preprints that are NOT already cited in main_8.tex and that matter for evaluating this plan (e.g., multilingual quantization, KV-cache quantization across languages, tokenization parity in compression, cross-lingual adaptation interference, continual pretraining / catastrophic forgetting, or translation direction effects). For EVERY paper you list, you must actually open/check its primary webpage or bibliographic record via web search/fetch and provide: exact title, authors, year, venue or arXiv ID, exact URL you verified, and one or two sentences explaining why it is missed and relevant. Do not cite any paper from memory without verifying its URL.
+
+Be concrete and plain. Do not soften, do not praise the plan generically, and do not guess what the authors would like to hear. Do not write any files. Return your complete review (Phase A locked + Phase B) in your final message.
