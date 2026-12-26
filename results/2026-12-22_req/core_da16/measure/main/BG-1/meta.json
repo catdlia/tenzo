@@ -1,0 +1,63 @@
+{
+ "run": "BG-1",
+ "model_dir": "/content/da16/train/BG-1/final",
+ "stage": "cache",
+ "regime": "legacy32",
+ "device": "cuda",
+ "gpu_name": "NVIDIA A100-SXM4-40GB",
+ "rot_pre": 0,
+ "rot_seed": 0,
+ "ids_group": "llama3",
+ "rows_per_batch": 5,
+ "info": {
+  "model": "/content/da16/train/BG-1/final",
+  "revision": null,
+  "model_type": "llama",
+  "layers": 16,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 64,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA A100-SXM4-40GB"
+  ],
+  "cuda": "13.0"
+ },
+ "corpora": {
+  "ntrex": [
+   "eng",
+   "ukr",
+   "deu",
+   "pol",
+   "ces",
+   "bul",
+   "tur",
+   "ell"
+  ],
+  "wmt24pp": [
+   "eng",
+   "ukr",
+   "bul",
+   "pol"
+  ]
+ },
+ "schemes": [
+  "u8",
+  "u11",
+  "u16",
+  "u23",
+  "u32",
+  "u64"
+ ],
+ "eager_max_abs_dlp": 0.00011613865109882937,
+ "eager_mean_kl": 8.20751978230676e-11,
+ "n_eager_windows": 24,
+ "rows": 5
+}
