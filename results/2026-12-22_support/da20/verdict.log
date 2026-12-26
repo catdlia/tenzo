@@ -1,0 +1,4 @@
+D-A20 note: NTREX PLLuM-8B already appeared in D2; D-A20 measures all three models anew on T4x2
+D-A20 ntrex: повторено; per_token mean +0.641 [+0.560,+0.711] PL +0.756 EL +0.527; same_text mean +0.773 EL +0.902; token_bonus_ell +0.371
+D-A20 note: NTREX PLLuM-8B already appeared in D2; D-A20 measures all three models anew on T4x2
+D-A20 wmt24pp: повторено; per_token mean +0.533 [+0.451,+0.592] PL +0.527 EL +0.540; same_text mean +0.721 EL +0.893; token_bonus_ell +0.386
