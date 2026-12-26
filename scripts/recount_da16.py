@@ -48,4 +48,4 @@ for stage, wq, corpora in (("cache", 0, ("ntrex", "wmt24pp")), ("weights", 1, ("
         K = {(m, l): np.log(R[m][C, l, f"{s}16"][ix, 1].sum(1) / R[m][C, l, f"{s}16"][ix, 0].sum(1)) / np.log(4) for m in RUNS for l in ("ukr", "bul", "eng")}
         own = -np.mean([K[u, "ukr"] - K["base", "ukr"] for u in ("UK-1", "UK-2")] + [K[b, "bul"] - K["base", "bul"] for b in ("BG-1", "BG-2")], 0)
         oth = np.mean([K[b, "ukr"] - K["base", "ukr"] for b in ("BG-1", "BG-2")] + [K[u, "bul"] - K["base", "bul"] for u in ("UK-1", "UK-2")], 0)
-        print(f"== who pays, {stage} {C}: taught language falls {q(own)}, the same language in the sibling rises {q(oth)}, own share {own[0] / (own[0] + oth[0]):.2f}; English changes", {m: round(float((K[m, 'eng'] - K['base', 'eng'])[0]), 2) for m in RUNS[1:]})
+        print(f"== who pays, {stage} {C}: taught language falls {q(own)}, the same language in the sibling rises {q(oth)}, own share {q(own / (own + oth))}; English changes", {m: round(float((K[m, 'eng'] - K['base', 'eng'])[0]), 2) for m in RUNS[1:]})
