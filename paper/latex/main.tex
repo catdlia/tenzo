@@ -38,7 +38,7 @@
 \item what is measured: KL on parallel text; cache and weights; 8 languages, 4 of them Slavic; 19 models up to 14B for the cache, 6 models up to 4B for the weights
 \item same text: $+0.64$ bit per cached number on average; about two thirds of it or a little more from the number of tokens (0.65--0.73) % A1 A2
 \item exception in the same place as ``up to 14B'': Gemma-3-27B, $+0.03$, or $+0.18$ without one English window; all 25 models $+0.63$; and, below 14B, Qwen3-8B, $-0.04$ % A9 A9a A9b
-\item order of languages: cache against \qkm{}, $r=0.79$, six models % G1 G2
+\item order of languages: cache against \qkm{}, $r=0.79$, six models; not established on six other families, $0.77$ $[0.39, 0.97]$ % G1 G2 G14
 \item adapted models: \emph{relatively} cheaper in the language of training, cache and weights % Ge1-Ge5 Ge10 Ge11
 \end{itemize}
 \end{abstract}
@@ -132,6 +132,7 @@
 \item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.55, 0.93]$, five models of six % G1 G2
 \item \emph{thin margin}: threshold 0.5; lower limit 0.47--0.50 without any one of the five models other than TinyLlama, 0.41 without Ukrainian % G10
 \item TinyLlama: 0.25, not explained % G2
+\item same rule on six other families, before their data: not established, $r=0.77$ $[0.39, 0.97]$; five models $0.88$--$0.99$, Qwen3-1.7B $-0.11$; twelve together $0.78$ $[0.56, 0.93]$, description; never ``confirmed on twelve families'' % G14
 \item \qe{} 0.43 and \qs{} 0.49: weak; not measurement noise (order reliability 0.84--1.00); cause unknown, weights and 8-bit activations not separated % G5 G11
 \item order is of each model, not of languages in general: weights of one model against the cache of others 0.37 % V4
 \end{itemize}

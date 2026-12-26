@@ -233,6 +233,8 @@
 \item sizes, said once: our grid is 4 bits plus 1 for scale and minimum; \qkm{} is 4.8--5.3 bits per weight, \qs{} 6.6--6.8, \qe{} 8.5; so never ``\qkm{} is 4 bits'' % G2a
 \item order per token is \emph{similar} at these sizes (16 levels, \qkm{}) in five of six models up to 4B, not ``the same'': $r=0.86$ $[0.65, 0.97]$ on our grid, $0.79$ $[0.55, 0.93]$ for \qkm{}, rules written before the data met % V1 G1 G2
 \item thin margin: lower limit 0.47--0.50 without one of the five models; TinyLlama $0.25$, not explained % G2 G10
+\item the same rule on six other families (EuroLLM-1.7B, OLMo-2-1B, Qwen3-1.7B, SmolLM3-3B, Llama-3.2-3B, Gemma-3-4B-PT), written before their formats were measured: \emph{not established}, $r=0.77$ $[0.39, 0.97]$; five models $0.88$--$0.99$, Qwen3-1.7B $-0.11$, not explained; ranks positive in six of six, different windows $0.72$ % G14
+\item next to it, description: all twelve models together $0.78$ $[0.56, 0.93]$, exceptions Qwen3-1.7B and TinyLlama; never ``confirmed on twelve families'' % G14
 \item \qkm{} without German and Ukrainian: $0.57$ $[0.01, 0.93]$, mostly through TinyLlama; the other five models keep $0.84$ % G12
 \item \qe{} $0.43$ and \qs{} $0.49$: weak % G5
 \item Table~\ref{tab:cost}: the token share differs by model, on the $\ln$ KL scale of the cache from 0.42 (Phi-4-mini) to 0.98 (Falcon3); the average hides this
@@ -266,7 +268,7 @@
 \item siblings differ in the whole recipe (data, merging, instructions), not only in language; where only the language changes, one base at 1B, 100M tokens, two seeds per language % Ge28
 \item weights: our grid, one corpus; on Mistral-7B six languages, at 9B and on Llama-2-7B four; one format of an engine, \qkm{}, three pairs of four, six languages
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
-\item order of languages: models up to 4B, depends on the set of languages
+\item order of languages: models up to 4B, depends on the set of languages; the \qkm{} rule met on six families, not established on six others % G14
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, seven models with both corpora: Polish $+0.81$ and $+0.67$, Czech $+0.75$ and $+0.69$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
 \item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B against the pretrained base the taught language is cheaper in one of the two models only; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; no check on translation as a task: in the bf16 mode we could afford, the compressed cache gives a KL different from the one measured here, and the measured mode was too costly; causes not shown % Ge29
 \end{itemize}
