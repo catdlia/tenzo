@@ -1,0 +1,19 @@
+cloud cd3431cb | bits 3a75ff92
+9B rot0 ntrex    ukr +0.463 [+0.381, +0.537] | bul +0.502 [+0.420, +0.590] | mean +0.482 [+0.434, +0.532] -> repeated
+9B rot0 wmt24pp  ukr +0.499 [+0.432, +0.591] | bul +0.477 [+0.385, +0.571] | mean +0.488 [+0.434, +0.553] -> repeated
+9B rot1 ntrex    ukr +0.416 [+0.330, +0.502] | bul +0.560 [+0.460, +0.663] | mean +0.488 [+0.436, +0.541] -> repeated
+9B rot1 wmt24pp  ukr +0.450 [+0.387, +0.521] | bul +0.451 [+0.374, +0.545] | mean +0.450 [+0.407, +0.504] -> repeated
+9B rot2 ntrex    ukr +0.460 [+0.386, +0.540] | bul +0.524 [+0.444, +0.609] | mean +0.492 [+0.441, +0.551] -> repeated
+9B rot2 wmt24pp  ukr +0.505 [+0.410, +0.606] | bul +0.380 [+0.320, +0.448] | mean +0.442 [+0.401, +0.485] -> repeated
+9B ntrex: max |effect(k) - effect(0)| 0.010; mean of three 0.487
+9B wmt24pp: max |effect(k) - effect(0)| 0.046; mean of three 0.460
+9B: ROBUST TO ROTATION
+7B rot0 ntrex    pol +1.357 [+1.234, +1.472] | deu +0.659 [+0.539, +0.796] | mean +1.008 [+0.946, +1.072] -> repeated
+7B rot0 wmt24pp  pol +1.355 [+1.200, +1.506] | deu +0.485 [+0.316, +0.657] | mean +0.920 [+0.872, +0.970] -> repeated
+7B rot1 ntrex    pol +1.306 [+1.165, +1.437] | deu +0.708 [+0.563, +0.866] | mean +1.007 [+0.935, +1.076] -> repeated
+7B rot1 wmt24pp  pol +1.285 [+1.148, +1.406] | deu +0.506 [+0.374, +0.657] | mean +0.896 [+0.838, +0.956] -> repeated
+7B rot2 ntrex    pol +1.268 [+1.100, +1.431] | deu +0.684 [+0.545, +0.842] | mean +0.976 [+0.917, +1.037] -> repeated
+7B rot2 wmt24pp  pol +1.389 [+1.255, +1.515] | deu +0.371 [+0.261, +0.490] | mean +0.880 [+0.812, +0.951] -> repeated
+7B ntrex: max |effect(k) - effect(0)| 0.032; mean of three 0.997
+7B wmt24pp: max |effect(k) - effect(0)| 0.040; mean of three 0.898
+7B: ROBUST TO ROTATION
