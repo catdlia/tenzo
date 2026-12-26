@@ -1,0 +1,27 @@
+{
+ "config": {
+  "commit": "c3abde3c05a7ae71192a71492d7a996ab1699cf8",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da20.py measure --model-dir /tmp/model --run-name llama-3.1-8b --out /kaggle/working/out/llama-3.1-8b --device cuda --split --rows 5 --extra \"\""
+  ],
+  "repo": "unsloth/Meta-Llama-3.1-8B",
+  "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc"
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "versions": "2.11.0+cu130 5.14.1 2.1.3",
+ "results": [
+  {
+   "command": "python3 scripts/bits_da20.py measure --model-dir /tmp/model --run-name llama-3.1-8b --out /kaggle/working/out/llama-3.1-8b --device cuda --split --rows 5 --extra \"\"",
+   "exit": 0,
+   "seconds": 8908.3
+  }
+ ]
+}
