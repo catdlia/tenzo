@@ -14,3 +14,5 @@ the expected schema is documented in each script's docstring. With no arguments 
 its help and writes nothing.
 
 Реальний D-A16 (перша база) побудовано з `recount_first_base.json`: `plot_da16.py` → `fig_da16_base1.{pdf,png}`.
+
+Реальні перерахунки: `plot_da9.py` → `fig_da9.{pdf,png}` (з `da9/recount_da9.json`); `plot_da18.py` → `fig_da18.{pdf,png}` (з `da18_da19/recount_da18.json`); `plot_da16.py` → `fig_da16_base1.{pdf,png}`.
