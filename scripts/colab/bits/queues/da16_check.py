@@ -4,6 +4,8 @@
   da16_check.py probe VERDICT.json         exit 0 main runs go, 3 the probe rule says stop, 1 the probe gates failed
   da16_check.py forecast TRAIN_LOG EL LIM T_MEASURE   exit 3 when the main runs and measurements do not fit into the limit
   da16_check.py eager META.json            exit 1 when the eager gate of a measurement is not met
+  da16_check.py rate TRAIN_LOG             tokens/s of a training run (D-A16b, for cost-plan)
+  da16_check.py decision COST.json         one word for the queue (full|noweights|nobg2|probeonly) and the forecasts
   da16_check.py selftest"""
 import gzip
 import hashlib
@@ -32,6 +34,7 @@ def prepared(data, out, fw2):
              docs_sha256_json_sha256=sha((data / "docs_sha256.json").read_bytes()), meta_json_sha256=sha(raw))
     log = (data / "dedup_log.json").read_bytes()
     s["dedup_log_sha256"] = sha(log)
+    s.update({k: m[k] for k in ("prior_docs_exact", "prior_docs_removed", "first_base_docs") if k in m})      # second base
     out.mkdir(parents=True, exist_ok=True)
     big = len(log) > 4_000_000
     (out / ("dedup_log.json.gz" if big else "dedup_log.json")).write_bytes(gzip.compress(log, mtime=0) if big else log)
@@ -53,10 +56,31 @@ def probe(path):
     return 0 if r["decision"].startswith("основні") else 3
 
 
-def forecast(log, el, lim, t_measure):
+def speed(log):
     rows = [json.loads(l) for l in pathlib.Path(log).read_text().splitlines() if l.strip()]
     d = [b["seconds"] - a["seconds"] for a, b in zip(rows, rows[1:]) if b["step"] == a["step"] + 1 and b["seconds"] > a["seconds"]]
-    rate = STEP_TOKENS / statistics.median(d)
+    return STEP_TOKENS / statistics.median(d)
+
+
+def rate(log):
+    print(f"{speed(log):.0f}")
+    return 0
+
+
+def decision(path):
+    r = json.loads(pathlib.Path(path).read_text())
+    d = r["decision"]
+    words = {"повні прогони (з вагами)": "full", "вирізати ваги": "noweights",
+             "вирізати ваги і BG-2 (розкид рецепта лише з UK)": "nobg2", "друга база: лише проба": "probeonly"}
+    if d not in words:
+        return 1
+    f = ", ".join(f"{k} {v['units']} units {v['hours']} h" for k, v in r["forecasts"].items())
+    print(f"{words[d]} ({d}; limit {r['limit_units']} units; {f})")
+    return 0
+
+
+def forecast(log, el, lim, t_measure):
+    rate = speed(log)
     train = MAIN_TOKENS / rate
     # one probe measurement = 8 language corpora of the cache; a main model has 12 of the cache and 4 of the weights
     measure = 5 * t_measure * 16 / 8
@@ -89,6 +113,10 @@ def selftest():
         assert probe(d / "v.json") == want, change
     (d / "log").write_text("".join(json.dumps(dict(step=i, seconds=10.0 * i)) + "\n" for i in range(1, 6)))
     assert forecast(d / "log", 3000, 50000, 300) == 0 and forecast(d / "log", 3000, 41293, 300) == 3
+    assert f"{speed(d / 'log'):.0f}" == "13107"
+    for text, code in (("вирізати ваги", 0), ("щось інше", 1)):
+        (d / "c.json").write_text(json.dumps(dict(decision=text, limit_units=199.7, forecasts=dict(full=dict(units=1.0, hours=0.1)))))
+        assert decision(d / "c.json") == code
     (d / "m.json").write_text(json.dumps(dict(run="x", stage="cache", eager_max_abs_dlp=1e-2, n_eager_windows=2)))
     assert eager(d / "m.json") == 1
     print("DA16CHECK selftest PASS")
@@ -98,4 +126,5 @@ def selftest():
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     sys.exit(prepared(*a) if c == "prepared" else probe(*a) if c == "probe" else eager(*a) if c == "eager"
-             else forecast(a[0], float(a[1]), float(a[2]), float(a[3])) if c == "forecast" else selftest())
+             else forecast(a[0], float(a[1]), float(a[2]), float(a[3])) if c == "forecast" else rate(*a) if c == "rate"
+             else decision(*a) if c == "decision" else selftest())

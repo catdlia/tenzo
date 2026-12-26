@@ -29,7 +29,10 @@ timeout 90 colab upload -s "$S" $P /content/queues/plan.txt </dev/null 2>&1 | ta
 for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py da17_check.py da16_check.py da18_check.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
 case $Q in plan_da17*)      # FLORES-200 dev and devtest, the laptop's own archive (checked on the VM by sha256)
   echo 'import os; os.makedirs("/content/flores", exist_ok=True)' > /tmp/tenzo-colab-scratch/mk_$S.py; x 60 -f /tmp/tenzo-colab-scratch/mk_$S.py
-  timeout 600 colab upload -s "$S" ~/tenzo-refs/datasets/flores200/flores200_dataset.tar.gz /content/flores/flores200_dataset.tar.gz </dev/null 2>&1 | tail -1;; esac
+  timeout 600 colab upload -s "$S" ~/tenzo-refs/datasets/flores200/flores200_dataset.tar.gz /content/flores/flores200_dataset.tar.gz </dev/null 2>&1 | tail -1;;
+plan_da16b*)      # D-A16b: the first base's document list (hashes only, outside git; checked on the VM by sha256)
+  echo 'import os; os.makedirs("/content/da16b/prior", exist_ok=True)' > /tmp/tenzo-colab-scratch/mk_$S.py; x 60 -f /tmp/tenzo-colab-scratch/mk_$S.py
+  timeout 600 colab upload -s "$S" ~/tenzo-refs/bits-raw/_colab_da16/prior_docs/docs_sha256.json /content/da16b/prior/docs_sha256.json </dev/null 2>&1 | tail -1;; esac
 if [ -z "$LEAN" ]; then      # LEAN=1: an order that needs neither llama.cpp build (D-A11)
 cp ~/tenzo-refs/long-raw/colab/llamacpp_build_t4_7b923e6.tar.gz /tmp/tenzo-colab-scratch/build_t4.tar.gz
 cp ~/tenzo-refs/bits-raw/_builds/ggufkl_build_t4_b218050.tar.gz /tmp/tenzo-colab-scratch/build_kl_t4.tar.gz

@@ -524,7 +524,7 @@ da19start9() { da18on || return 0; mkdir -p $O19; echo $(($(date +%s) + $(da19li
 da19setup7() { # the 7B pair: its own session on an exact L4
   da18on || return 0
   mkdir -p $O19; [ "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "NVIDIA L4" ] || { da18halt "not exactly an NVIDIA L4: the 7B rotations need it"; return; }
-  da18start $(da19lim) || return
+  da18start $(cat /content/queues/da19.lim 2>/dev/null || cat /content/queues/lim 2>/dev/null || echo 9230) || return
   da18on || return 0
   cp $W18/versions.txt $O19/versions_7b.txt; touch $O19/setup.done; echo "DA19 SETUP 7b ok"; }
 da19measure() { # MODEL ROT (eng and the pair's two languages)
@@ -541,3 +541,98 @@ da19gates() { # PAIR
   da18at || { da18halt checkout; return; }
   if [ $1 = 9b ]; then da18check rot 9b $O19 $O18; else da18check rot 7b $O19; fi || { da18halt "gates of the $1 rotations"; return; }
   touch $O19/gates_$1.done; }
+# ---- order D-A16b (core, 26 Dec 02:00): the second base Qwen3-1.7B, agent2/2026-12-25-ds 1cb5ff03 (agy 31eaf3d9); limit 199.7 units
+# (core 26 Dec 10:04: 165 + what D-A17 left). One A100 for all five runs and measurements. Probe first (did(50M) >= 0.10), then cost-plan
+# decides what is cut: weights, then BG-2, or probe only. Its decision is in $W16B/decision; lines of the cut parts skip themselves.
+A16B=1cb5ff0325a40ad6b771da01031d7927213ec242
+W16B=/content/da16b; O16B=/content/da16bout
+da16blim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
+da16bel() { echo $(($(date +%s) - $(cat $W16B/t0))); }
+da16bpy() { local left=$(($(da16blim) - $(da16bel))); [ $left -gt 0 ] || return 124; PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/scripts:$PWD/python timeout $left python "$@"; }
+da16bat() { at $A16B tenzo_da16b; }
+da16bhalt() { echo "DA16 FAIL D-A16b $*"; touch /content/plan.stop; return 1; }
+da16bcut() { # NAME STAGE KIND: true when cost-plan has cut this part
+  local d; d=$(cat $W16B/decision 2>/dev/null) || return 1
+  case $d in
+    full) return 1;;
+    noweights) [ "$2" = wq ];;
+    nobg2) [ "$2" = wq ] || [ "$1" = BG-2 ];;
+    probeonly) [ "$3" != probe ];;
+    *) return 1;;
+  esac; }
+da16bsetup() {
+  mkdir -p $W16B $O16B; [ -f $W16B/t0 ] || echo $(($(date +%s) - 300)) > $W16B/t0
+  nvidia-smi --query-gpu=name --format=csv,noheader | grep -q A100 || { da16bhalt "not an A100"; return; }
+  [ "$(sha256sum $W16B/prior/docs_sha256.json | cut -c1-64)" = 09d459265fc53a963a8397b4e49ea640a6eb2d741f6283dfc2453f796f8a2758 ] || { da16bhalt "the first base's document list is missing or differs"; return; }
+  da16bat || { da16bhalt checkout; return; }
+  pip install -q datasets || { da16bhalt "pip datasets"; return; }
+  { git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|datasets|numpy|huggingface.hub) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; echo "fineweb2 $FW2"; } | tee $O16B/versions.txt
+  da16bpy scripts/bits_da16.py selftest > $O16B/selftest.log 2>&1; local r=$?
+  grep -a "selftest RESULT" $O16B/selftest.log
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (36/36 checks)" $O16B/selftest.log || { grep -a FAIL $O16B/selftest.log | head -5; tail -3 $O16B/selftest.log; da16bhalt "selftest rc=$r"; return; }
+  python /content/queues/da16_check.py selftest | tail -1
+  da16bpy -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-1.7B-Base', revision='ea980cb0a6c2ae4b936e82123acc929f1cec04c1', local_dir='$W16B/base')" || { da16bhalt "base download"; return; }
+  touch $O16B/setup.done; echo "DA16 SETUP ok (D-A16b), elapsed $(da16bel) s of $(da16blim)"; }
+da16bprepare() {
+  da16bat || { da16bhalt checkout; return; }
+  [ -e $W16B/data/meta.json ] && [ -e $O16B/prepare.done ] && { echo "DA16 data is there"; return 0; }
+  local t=$(da16bel)
+  da16bpy scripts/bits_da16.py prepare --base qwen3-1.7b --prior-docs $W16B/prior --out $W16B/data --model-dir $W16B/base --fineweb2-revision $FW2 2>&1 | grep --line-buffered -aE '^prepare |^\{|Error|error' | sed -u -E 's/^(.{300}).*/\1/'
+  [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $W16B/data/meta.json ] || { da16bhalt prepare; return; }
+  python /content/queues/da16_check.py prepared $W16B/data $O16B $FW2 || { da16bhalt "prepare summary or overlap"; return; }
+  touch $O16B/prepare.done; echo "DA16 PREPARE ok in $(($(da16bel) - t)) s, elapsed $(da16bel) s"; }
+da16btrain() { # RUN: micro_batch 8; if UK-0 runs out of memory, 4 for all five runs (global batch 64 either way)
+  local run=$1 d=$W16B/train/$1 res t mb r
+  da16bcut $run cache main && [ $run != UK-0 ] && { echo "DA16 data: $run is cut by cost-plan"; return 0; }
+  da16bat || { da16bhalt checkout; return; }
+  if [ ! -e $d/train_meta.json ]; then
+    mb=$(cat $W16B/mb 2>/dev/null || echo 8); res=""
+    [ -e $d/latest/checkpoint.pt ] && res="--resume $d/latest/checkpoint.pt"
+    t=$(da16bel)
+    da16bpy scripts/bits_da16.py train --base qwen3-1.7b --run $run --data-dir $W16B/data --out $W16B/train --model-dir $W16B/base --micro-batch $mb $res 2>&1 | tee $W16B/train_$run.log | grep --line-buffered -aE '^\[D-A16\]|^  step [0-9]*(1|01)/|Error|out of memory' | sed -u -E 's/^(.{200}).*/\1/'
+    r=${PIPESTATUS[0]}
+    if [ $r -ne 0 ] && [ $run = UK-0 ] && [ $mb = 8 ] && grep -qa 'out of memory' $W16B/train_$run.log; then
+      echo 4 > $W16B/mb; rm -rf $d; echo "DA16 data: out of memory at micro_batch 8, all five runs take 4"; da16btrain $run; return; fi
+    [ $r -eq 0 ] && [ -e $d/train_meta.json ] || { da16bhalt "train $run rc=$r, elapsed $(da16bel) s"; return; }
+    echo $mb > $W16B/mb
+    rm -f $d/latest/checkpoint.pt $d/final/checkpoint.pt      # large; the save_pretrained weights stay for the measurement
+    echo "DA16 TRAINED $run in $(($(da16bel) - t)) s, micro_batch $mb, elapsed $(da16bel) s"
+  fi
+  mkdir -p $O16B/train/$run; cp $d/train_meta.json $d/train_log.jsonl $O16B/train/$run/; touch $O16B/train/$run/done; }
+da16bmeasure() { # KIND(probe|main) NAME MODELDIR STAGE(cache|wq)
+  local k=$1 n=$2 dir=$3 st=$4 o c t p
+  da16bcut $n $st $k && { echo "DA16 data: measure $k $n $st is cut by cost-plan"; return 0; }
+  o=$W16B/measure/$k/$n; [ $st = wq ] && o=${o}_wq
+  case $k$st in
+    probecache) c=flores:eng,ukr,deu,pol,ces,bul,tur,ell;;
+    maincache) c="ntrex:eng,ukr,deu,pol,ces,bul,tur,ell;wmt24pp:eng,ukr,bul,pol";;
+    mainwq) c=ntrex:eng,ukr,bul,pol;;
+    *) da16bhalt "measure $k $st"; return;; esac
+  da16bat || { da16bhalt checkout; return; }
+  if [ ! -e $o/meta.json ]; then
+    t=$(da16bel)
+    da16bpy scripts/bits_da16.py measure --base qwen3-1.7b --model-dir $dir --out $o --run-name $n --stage $st --corpora "$c" 2>&1 | grep --line-buffered -aE 'eager|Error|out of memory|^measure .* (eng|ukr) 32' | sed -u -E 's/^(.{200}).*/\1/'
+    [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $o/meta.json ] || { da16bhalt "measure $k $n $st"; return; }
+    echo $(($(da16bel) - t)) > $o/seconds
+    echo "DA16 MEASURED $k $n $st in $(cat $o/seconds) s, elapsed $(da16bel) s"
+  fi
+  python /content/queues/da16_check.py eager $o/meta.json || { da16bhalt "eager gate of $k $n $st"; return; }
+  p=$O16B/measure/$k/${o##*/}; mkdir -p $p; cp $o/windows.csv $o/meta.json $p/
+  [ -f $(dirname $dir)/train_meta.json ] && cp $(dirname $dir)/train_meta.json $p/
+  touch $p/done; }
+da16bprobe() {
+  local m=$W16B/measure/probe
+  da16bat || { da16bhalt checkout; return; }
+  da16bpy scripts/bits_da16.py probe-verdict --base-dir $m/base --checkpoints 12.5M=$m/12.5M,25M=$m/25M,50M=$m/50M --out $O16B/probe_verdict.json > $O16B/probe.log 2>&1
+  [ -e $O16B/probe_verdict.json ] || { tail -3 $O16B/probe.log; da16bhalt "probe-verdict"; return; }
+  python /content/queues/da16_check.py probe $O16B/probe_verdict.json; local r=$?
+  touch $O16B/probe.done
+  case $r in 0) ;; 3) da16bhalt "the probe rule says stop: write core and coordinator"; return;; *) da16bhalt "probe gates"; return;; esac; }
+da16bcost() { # the order: cost-plan at the measured speed decides; do exactly what it says
+  local rate d
+  da16bat || { da16bhalt checkout; return; }
+  rate=$(python /content/queues/da16_check.py rate $W16B/train/UK-0/train_log.jsonl) || { da16bhalt "speed of UK-0"; return; }
+  da16bpy scripts/bits_da16.py cost-plan --rate $rate --units-per-hour 9.59 --limit 199.7 --out $O16B/cost_plan.json > $O16B/cost.log 2>&1 || { tail -3 $O16B/cost.log; da16bhalt "cost-plan"; return; }
+  d=$(python /content/queues/da16_check.py decision $O16B/cost_plan.json) || { da16bhalt "unknown cost-plan decision"; return; }
+  echo "${d%% *}" > $W16B/decision; touch $O16B/cost.done
+  echo "DA16 COST rate $rate tok/s: $d; spent $(da16bel) s of $(da16blim)"; }
