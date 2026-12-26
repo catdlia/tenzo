@@ -1,0 +1,22 @@
+{
+ "oom": false,
+ "window": "wmt24pp_krikri_pol_20",
+ "tokens": 613,
+ "tokens_ids_meta": 613,
+ "rows": 5,
+ "batch_rows": 5,
+ "split": true,
+ "gpu_names": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "peak_memory_allocated": {
+  "cuda:0": 9597212672,
+  "cuda:1": 10175916032
+ },
+ "peak_gb": {
+  "cuda:0": 9.597,
+  "cuda:1": 10.176
+ },
+ "device": "cuda"
+}
