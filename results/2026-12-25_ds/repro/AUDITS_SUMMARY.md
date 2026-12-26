@@ -1,6 +1,6 @@
 # Зведення read-only repro / hygiene / filter аудитів
 
-Оновлено: 2026-12-26 04:33 UTC. Гілка `agent2/2026-12-25-ds` @ `ef296076`. Запуск: `python3 results/2026-12-25_ds/repro/run_repro_audits.py`.
+Оновлено: 2026-12-26 08:07 UTC. Гілка `agent2/2026-12-25-ds` @ `c5fb0d83`. Запуск: `python3 results/2026-12-25_ds/repro/run_repro_audits.py`.
 
 **Підсумок: PASS (7/7 аудитів exit 0).**
 

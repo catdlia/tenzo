@@ -2,11 +2,11 @@
 
 Скрипт: `results/2026-12-25_ds/repro/audit_main_tex_numbers.py` (лише `git show`, paper/ не змінюється).
 
-- paper: `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844`
+- paper: `origin/claude/2026-12-22-paper` @ `773c8351328d1b8bb287aa891daf5bc5f8c13eaf`
 - NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `916f86c66f912bec529ba259c4a430a368e4add4` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
-- закриті JSON: `origin/claude/2026-12-22-bits` @ `0e853668d69373932c41fe730c99e1a544152a85`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
+- закриті JSON: `origin/claude/2026-12-22-bits` @ `4ee1d1ae64a4ff7b1202f1b9267d938d938119c8`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
 - джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.
-- `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
+- `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `773c8351328d1b8bb287aa891daf5bc5f8c13eaf` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
 - Примітка: у `6116f648` paper перевів кінці інтервалів на `core_intervals.json` (bits @ 8b8fc5e7):
   колишні 6 CI-меж (0.29/0.30, [0.29,0.80]/[0.28,0.79], 0.72/0.73, 0.15/0.14, 0.64/0.65, 0.54/0.55) тепер збігаються з core;
   також виправлено 1.17→1.16, Llama-2 own hi 0.12→0.11, B1 hi 0.30→0.29, G12 [0.02,0.93]→[0.01,0.93] і таблиця r lower 0.54→0.55.
@@ -17,43 +17,43 @@
 
 | # | Де | Твердження | У main_8.tex | У даних | Статус | Джерело / примітка |
 |---|---|---|---|---|---|---|
-| 1 | main_8.tex:124 | first pair cache 0.25 and 0.24 on both corpora | 0.25, 0.24 | 0.2454, 0.2402 | **OK** | cache_siblings.json 4b ntrex/wmt24pp mean |
-| 2 | main_8.tex:124 | Gemma-2-9B 0.50 and Mistral-7B 1.01 | 0.50, 1.01 | 0.4960, 1.0078 | **OK** | cache_siblings.json 9b/7b ntrex mean |
+| 1 | main_8.tex:125 | first pair cache 0.25 and 0.24 on both corpora | 0.25, 0.24 | 0.2454, 0.2402 | **OK** | cache_siblings.json 4b ntrex/wmt24pp mean |
+| 2 | main_8.tex:125 | Gemma-2-9B 0.50 and Mistral-7B 1.01 | 0.50, 1.01 | 0.4960, 1.0078 | **OK** | cache_siblings.json 9b/7b ntrex mean |
 | 3 | tab_siblings.tex | tab_siblings MamayLM (UK) & cache, WMT24++ mean | 0.24 | 0.2402 | **OK** | cache_siblings.json 4b wmt24pp |
 | 4 | tab_siblings.tex | tab_siblings MamayLM (UK) & cache, WMT24++ mean | 0.49 | 0.4896 | **OK** | cache_siblings.json 9b wmt24pp |
 | 5 | tab_siblings.tex | tab_siblings Bielik (PL) & cache, WMT24++ mean | 0.92 | 0.9198 | **OK** | cache_siblings.json 7b wmt24pp |
-| 6 | main_8.tex:130 | 7B cache NTREX 1.36 / 0.66 anchored | 1.36, 0.66 | 1.3568, 0.6587 | **OK** | cache_siblings.json 7b ntrex pol/deu |
-| 7 | main_8.tex:136 | weights means 0.21, 0.43, 0.84 | 0.21, 0.43, 0.84 | 0.2141, 0.4268, 0.8430 | **OK** | weights_siblings.json/9b/7b ntrex mean |
-| 8 | main_8.tex:137 | 7B weights UK -0.58 [-0.73, -0.43], DE -0.50 [-0.61, -0.39] | -0.58, -0.73, -0.43, -0.50, -0.61, -0.39 | -0.5795, -0.7290, -0.4261, -0.4994, -0.6092, -0.3907 | **OK** | weights_control_7b.json dearer in Bielik |
-| 9 | main_8.tex:138 | control: 0.84 vs 0.48, diff 0.36 [0.31, 0.42], SD 0.51 | 0.84, 0.48, 0.36, 0.31, 0.42 | 0.8430, 0.4795, 0.3635, 0.3054, 0.4221 | **OK** | weights_control_7b.json effect/largest/SD |
-| 10 | main_8.tex:139 | untaught spread SD 0.51 | 0.51 | 0.5119 | **OK** | weights_control_7b.json SD |
-| 11 | main_8.tex:139 | DE beyond mean of 3: -0.50 [-0.58, -0.43] | -0.50, -0.58, -0.43 | -0.5029, -0.5761, -0.4323 | **OK** | weights_control_7b.json DE net all |
-| 12 | main_8.tex:125 | Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.30] | 0.35, 0.30, 0.41, +0.14, -0.00, 0.30 | 0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985 | **OK** | da13_cache.json ntrex llama2 — paper@6116f648: PL CI hi 0.30 = core_intervals hi 0.29853 (раніше 0.29 з paper seed) |
-| 13 | main_8.tex:125 | Llama-2 WMT24++ mean 0.32 [0.27, 0.36] | 0.32, 0.27, 0.36 | 0.3175, 0.2744, 0.3611 | **OK** | da13_cache.json wmt24pp llama2 |
-| 14 | main_8.tex:136 | Llama-2 weights mean 0.30 [0.27, 0.33] | 0.30, 0.27, 0.33 | 0.3002, 0.2680, 0.3290 | **OK** | da13_weights.json ntrex llama2 |
-| 15 | main_8.tex:126 | Llama-2 untaught CS/BG/UK -0.41 to -0.42 | -0.41, -0.42 | -0.4107, -0.4205 | **OK** | da13_cache.json ntrex llama2 untaught |
-| 16 | main_8.tex:129 | BgGPT-7B 1.21/1.19 vs Bielik and 0.87/0.81 vs LeoLM | 1.21, 1.18, 0.87, 0.81 | 1.2065, 1.1847, 0.8741, 0.8098 | **OK** | da13_cache.json mistral third language same_text |
-| 17 | main_8.tex:129 | BgGPT vocabulary Bulgarian 0.28 and 0.31 bits | 0.28, 0.31 | 0.2840, 0.3096 | **OK** | da13_cache.json tokens_bits bul |
-| 18 | main_8.tex:136 | BgGPT weights 1.16 and 0.80 | 1.16, 0.80 | 1.1602, 0.8003 | **OK** | da13_weights.json same_text |
-| 19 | main_8.tex:127 | Occiglot 0.88 [0.81, 0.95] and 0.76 [0.70, 0.82] | 0.88, 0.81, 0.95, 0.76, 0.70, 0.82 | 0.8751, 0.8058, 0.9524, 0.7604, 0.7024, 0.8198 | **OK** | da14_control.json ociglot mean |
-| 20 | main_8.tex:127 | two German models differ by -0.13 and -0.16 | -0.13, -0.16 | -0.1327, -0.1594 | **OK** | da14_control.json two_german_models |
-| 21 | main_8.tex:127 | 13% and 17% of the effect | 13, 17 | 13.1670, 17.3328 | **OK** | da14_control.json share_of_the_effect |
-| 22 | main_8.tex:127 | without reference (Occiglot minus LeoLM): Polish -0.32/-0.40; German +0.02/+0.04 | -0.32, -0.40, +0.02, +0.04 | -0.3161, -0.3985, 0.0193, 0.0417 | **OK** | da14_control.json without_english two German (paper convention) — paper c21cf8e3 явно задав конвенцію: loss Occiglot - LeoLM; у JSON поле deu має протилежний знак (leolm-occiglot), тому в перевірці воно інвертоване: +0.0193/+0.0417 |
-| 23 | main_8.tex:140 | Q4_K_M 4B 0.17 [0.15, 0.20], 9B 0.41 [0.37, 0.46], 7B 0.85 [0.79, 0.90] | 0.17, 0.15, 0.20, 0.41, 0.37, 0.46, 0.85, 0.79, 0.90 | 0.1745, 0.1480, 0.2021, 0.4135, 0.3668, 0.4584, 0.8464, 0.7918, 0.9030 | **OK** | da12_q4km.json means |
-| 24 | main_8.tex:140 | Q4_K_M largest contrast 0.03, 0.08, 0.31 | 0.03, 0.08, 0.31 | 0.0282, 0.0840, 0.3088 | **OK** | da12_q4km.json placebo_max |
-| 25 | main_8.tex:110 | Q4_K_M 4.8--5.1 bits per weight caption | 4.8, 5.1 | 4.8240, 5.1174 | **OK** | da12_q4km.json bpw |
-| 26 | main_8.tex:172 | D2 11 pairs NTREX +0.53 [0.34, 0.74] | +0.53, 0.34, 0.74 | 0.5260, 0.3404, 0.7369 | **OK** | d2_eleven.json eleven_pairs did |
-| 27 | main_8.tex:172 | D2 WMT24++ 8 pairs +0.52 [0.28, 0.79] | +0.52, 0.28, 0.79 | 0.5162, 0.2836, 0.7899 | **OK** | d2_beside.json wmt24pp all did — paper@6116f648: [0.28, 0.79] = core_intervals [0.283626, 0.789880] (раніше [0.29, 0.80]) |
-| 28 | main_8.tex:173 | other three pairs +0.25, +0.57, +0.80 | +0.25, +0.57, +0.80 | 0.2467, 0.5719, 0.8015 | **OK** | d2_eleven.json other three non-sibling did |
-| 29 | main_8.tex:194 | reverse direction +0.60 [0.45, 0.73], +0.32 [0.24, 0.41] | +0.60, 0.45, 0.73, +0.32, 0.24, 0.41 | 0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148 | **OK** | direction.json same_text — paper@6116f648: hi 0.73 = core_intervals hi 0.726516 (раніше 0.72); вердикт той самий |
-| 30 | main_8.tex:194 | against +0.66 and +0.29 on NTREX | +0.66, +0.29 | 0.6585, 0.2909 | **OK** | direction.json ntrex same_text/per_token |
-| 31 | main_8.tex:195 | original matters by 0.08 [0.01, 0.14] | 0.08, 0.01, 0.14 | 0.0800, 0.0087, 0.1439 | **OK** | direction.json direction_effect_wmt18 — paper@6116f648: hi 0.14 = core_intervals hi 0.143860 (раніше 0.15); вердикт той самий |
-| 32 | main_8.tex:220 | grid r=0.86 [0.65, 0.97] | 0.86, 0.65, 0.97 | 0.8625, 0.6545, 0.9715 | **OK** | weights.json order — paper@6116f648: lo 0.65 = core_intervals lo 0.654475 (раніше 0.64); вердикт той самий |
-| 33 | main_8.tex:220 | Q4_K_M r 0.79 [0.55, 0.93] | 0.79, 0.55, 0.93 | 0.7917, 0.5504, 0.9341 | **OK** | gguf.json order — paper@6116f648: lo 0.55 = core_intervals lo 0.550447 (раніше 0.54); вердикт той самий |
-| 34 | main_8.tex:223 | Q8_0 0.43, Q6_K 0.49 | 0.43, 0.49 | 0.4282, 0.4914 | **OK** | gguf.json Q8_0/Q6_K order |
-| 35 | main_8.tex:221 | TinyLlama 0.25 | 0.25 | 0.2486 | **OK** | gguf.json TinyLlama order |
-| 36 | main_8.tex:256 | without PL/CS r 0.76 (Q4KM) and 0.85 (grid) | 0.76, 0.85 | 0.7629, 0.8465 | **OK** | nbsp_check.json all seven |
-| 37 | main_8.tex:256 | seven models: PL +0.81 and +0.67, CS +0.75 and +0.69 | +0.81, +0.67, +0.75, +0.69 | 0.8143, 0.6731, 0.7486, 0.6897 | **OK** | A11 7-model recount (paper@e6c4b9bf, 8b8fc5e7) — A11 now uses all 7 eligible models on 8b8fc5e7 (5 old + falcon3-3b, phi-4-mini after WMT24++ added); legacy-5 values 0.78/0.59/0.71/0.64 are obsolete |
+| 6 | main_8.tex:131 | 7B cache NTREX 1.36 / 0.66 anchored | 1.36, 0.66 | 1.3568, 0.6587 | **OK** | cache_siblings.json 7b ntrex pol/deu |
+| 7 | main_8.tex:137 | weights means 0.21, 0.43, 0.84 | 0.21, 0.43, 0.84 | 0.2141, 0.4268, 0.8430 | **OK** | weights_siblings.json/9b/7b ntrex mean |
+| 8 | main_8.tex:138 | 7B weights UK -0.58 [-0.73, -0.43], DE -0.50 [-0.61, -0.39] | -0.58, -0.73, -0.43, -0.50, -0.61, -0.39 | -0.5795, -0.7290, -0.4261, -0.4994, -0.6092, -0.3907 | **OK** | weights_control_7b.json dearer in Bielik |
+| 9 | main_8.tex:139 | control: 0.84 vs 0.48, diff 0.36 [0.31, 0.42], SD 0.51 | 0.84, 0.48, 0.36, 0.31, 0.42 | 0.8430, 0.4795, 0.3635, 0.3054, 0.4221 | **OK** | weights_control_7b.json effect/largest/SD |
+| 10 | main_8.tex:140 | untaught spread SD 0.51 | 0.51 | 0.5119 | **OK** | weights_control_7b.json SD |
+| 11 | main_8.tex:140 | DE beyond mean of 3: -0.50 [-0.58, -0.43] | -0.50, -0.58, -0.43 | -0.5029, -0.5761, -0.4323 | **OK** | weights_control_7b.json DE net all |
+| 12 | main_8.tex:126 | Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.30] | 0.35, 0.30, 0.41, +0.14, -0.00, 0.30 | 0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985 | **OK** | da13_cache.json ntrex llama2 — paper@6116f648: PL CI hi 0.30 = core_intervals hi 0.29853 (раніше 0.29 з paper seed) |
+| 13 | main_8.tex:126 | Llama-2 WMT24++ mean 0.32 [0.27, 0.36] | 0.32, 0.27, 0.36 | 0.3175, 0.2744, 0.3611 | **OK** | da13_cache.json wmt24pp llama2 |
+| 14 | main_8.tex:137 | Llama-2 weights mean 0.30 [0.27, 0.33] | 0.30, 0.27, 0.33 | 0.3002, 0.2680, 0.3290 | **OK** | da13_weights.json ntrex llama2 |
+| 15 | main_8.tex:127 | Llama-2 untaught CS/BG/UK -0.41 to -0.42 | -0.41, -0.42 | -0.4107, -0.4205 | **OK** | da13_cache.json ntrex llama2 untaught |
+| 16 | main_8.tex:130 | BgGPT-7B 1.21/1.19 vs Bielik and 0.87/0.81 vs LeoLM | 1.21, 1.18, 0.87, 0.81 | 1.2065, 1.1847, 0.8741, 0.8098 | **OK** | da13_cache.json mistral third language same_text |
+| 17 | main_8.tex:130 | BgGPT vocabulary Bulgarian 0.28 and 0.31 bits | 0.28, 0.31 | 0.2840, 0.3096 | **OK** | da13_cache.json tokens_bits bul |
+| 18 | main_8.tex:137 | BgGPT weights 1.16 and 0.80 | 1.16, 0.80 | 1.1602, 0.8003 | **OK** | da13_weights.json same_text |
+| 19 | main_8.tex:128 | Occiglot 0.88 [0.81, 0.95] and 0.76 [0.70, 0.82] | 0.88, 0.81, 0.95, 0.76, 0.70, 0.82 | 0.8751, 0.8058, 0.9524, 0.7604, 0.7024, 0.8198 | **OK** | da14_control.json ociglot mean |
+| 20 | main_8.tex:128 | two German models differ by -0.13 and -0.16 | -0.13, -0.16 | -0.1327, -0.1594 | **OK** | da14_control.json two_german_models |
+| 21 | main_8.tex:128 | 13% and 17% of the effect | 13, 17 | 13.1670, 17.3328 | **OK** | da14_control.json share_of_the_effect |
+| 22 | main_8.tex:128 | without reference (Occiglot minus LeoLM): Polish -0.32/-0.40; German +0.02/+0.04 | -0.32, -0.40, +0.02, +0.04 | -0.3161, -0.3985, 0.0193, 0.0417 | **OK** | da14_control.json without_english two German (paper convention) — paper c21cf8e3 явно задав конвенцію: loss Occiglot - LeoLM; у JSON поле deu має протилежний знак (leolm-occiglot), тому в перевірці воно інвертоване: +0.0193/+0.0417 |
+| 23 | main_8.tex:141 | Q4_K_M 4B 0.17 [0.15, 0.20], 9B 0.41 [0.37, 0.46], 7B 0.85 [0.79, 0.90] | 0.17, 0.15, 0.20, 0.41, 0.37, 0.46, 0.85, 0.79, 0.90 | 0.1745, 0.1480, 0.2021, 0.4135, 0.3668, 0.4584, 0.8464, 0.7918, 0.9030 | **OK** | da12_q4km.json means |
+| 24 | main_8.tex:141 | Q4_K_M largest contrast 0.03, 0.08, 0.31 | 0.03, 0.08, 0.31 | 0.0282, 0.0840, 0.3088 | **OK** | da12_q4km.json placebo_max |
+| 25 | main_8.tex:111 | Q4_K_M 4.8--5.1 bits per weight caption | 4.8, 5.1 | 4.8240, 5.1174 | **OK** | da12_q4km.json bpw |
+| 26 | main_8.tex:184 | D2 11 pairs NTREX +0.53 [0.34, 0.74] | +0.53, 0.34, 0.74 | 0.5260, 0.3404, 0.7369 | **OK** | d2_eleven.json eleven_pairs did |
+| 27 | main_8.tex:184 | D2 WMT24++ 8 pairs +0.52 [0.28, 0.79] | +0.52, 0.28, 0.79 | 0.5162, 0.2836, 0.7899 | **OK** | d2_beside.json wmt24pp all did — paper@6116f648: [0.28, 0.79] = core_intervals [0.283626, 0.789880] (раніше [0.29, 0.80]) |
+| 28 | main_8.tex:185 | other three pairs +0.25, +0.57, +0.80 | +0.25, +0.57, +0.80 | 0.2467, 0.5719, 0.8015 | **OK** | d2_eleven.json other three non-sibling did |
+| 29 | main_8.tex:206 | reverse direction +0.60 [0.45, 0.73], +0.32 [0.24, 0.41] | +0.60, 0.45, 0.73, +0.32, 0.24, 0.41 | 0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148 | **OK** | direction.json same_text — paper@6116f648: hi 0.73 = core_intervals hi 0.726516 (раніше 0.72); вердикт той самий |
+| 30 | main_8.tex:206 | against +0.66 and +0.29 on NTREX | +0.66, +0.29 | 0.6585, 0.2909 | **OK** | direction.json ntrex same_text/per_token |
+| 31 | main_8.tex:207 | original matters by 0.08 [0.01, 0.14] | 0.08, 0.01, 0.14 | 0.0800, 0.0087, 0.1439 | **OK** | direction.json direction_effect_wmt18 — paper@6116f648: hi 0.14 = core_intervals hi 0.143860 (раніше 0.15); вердикт той самий |
+| 32 | main_8.tex:232 | grid r=0.86 [0.65, 0.97] | 0.86, 0.65, 0.97 | 0.8625, 0.6545, 0.9715 | **OK** | weights.json order — paper@6116f648: lo 0.65 = core_intervals lo 0.654475 (раніше 0.64); вердикт той самий |
+| 33 | main_8.tex:232 | Q4_K_M r 0.79 [0.55, 0.93] | 0.79, 0.55, 0.93 | 0.7917, 0.5504, 0.9341 | **OK** | gguf.json order — paper@6116f648: lo 0.55 = core_intervals lo 0.550447 (раніше 0.54); вердикт той самий |
+| 34 | main_8.tex:235 | Q8_0 0.43, Q6_K 0.49 | 0.43, 0.49 | 0.4282, 0.4914 | **OK** | gguf.json Q8_0/Q6_K order |
+| 35 | main_8.tex:233 | TinyLlama 0.25 | 0.25 | 0.2486 | **OK** | gguf.json TinyLlama order |
+| 36 | main_8.tex:268 | without PL/CS r 0.76 (Q4KM) and 0.85 (grid) | 0.76, 0.85 | 0.7629, 0.8465 | **OK** | nbsp_check.json all seven |
+| 37 | main_8.tex:268 | seven models: PL +0.81 and +0.67, CS +0.75 and +0.69 | +0.81, +0.67, +0.75, +0.69 | 0.8143, 0.6731, 0.7486, 0.6897 | **OK** | A11 7-model recount (paper@e6c4b9bf, 8b8fc5e7) — A11 now uses all 7 eligible models on 8b8fc5e7 (5 old + falcon3-3b, phi-4-mini after WMT24++ added); legacy-5 values 0.78/0.59/0.71/0.64 are obsolete |
 | 38 | main_8.tex | A11 model count wording: seven models (not legacy five) | seven models | 7 models (6 families), paper@e6c4b9bf | **OK** | paper@e6c4b9bf A11 decision |
 | 39 | tab_text_cost.tex | tab_text_cost r Falcon3-3B | 0.98 | 0.9819 | **OK** | gguf.json order.by_model |
 | 40 | tab_text_cost.tex | tab_text_cost r Gemma-2-2B-IT | 0.88 | 0.8776 | **OK** | gguf.json order.by_model |
@@ -83,7 +83,7 @@
 
 ## 2. Звірка з `NUMBERS.md` (24.12) і поточним `main_8.tex`
 
-NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ e6c4b9bf` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
+NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ 773c8351` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
 
 Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 5.
 
@@ -112,16 +112,16 @@ NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `
 
 | Рядок | Число | Контекст |
 |---|---|---|
-| 125 | `-0.009` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
-| 125 | `+0.003` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
-| 130 | `1.56` | \item how the effect on Mistral-7B splits between the two languages depends on the reference, Polish / German: $1.36$ / $0.66$ against English, $1.02$ |
-| 141 | `0.06` | \item next to it: sizes near those of our grid in Table~\ref{tab:siblings}, but by another measure; with one formula for both, \qkm{} against our 16 l |
-| 159 | `+0.83` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
-| 159 | `+1.11` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
-| 161 | `+0.06` | \item Llama-2-7B, without the reference: the taught language did \emph{not} get cheaper than in the base, change of the loss $+0.06$ $[-0.02, 0.11]$ o |
-| 193 | `+0.07` | \item the rest is relative to English and \emph{uneven}: near zero for Greek, below zero in 33 of 133 cells; against German $+0.07$ $[-0.01, 0.18]$ %  |
-| 197 | `+0.12` | \item Ukrainian per token: rule written before the data, on its own closed list of 14 models named with the rule, 13 of them measured; two are Gemma-2 |
-| 232 | `0.007` | \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak a |
+| 126 | `-0.009` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
+| 126 | `+0.003` | \item Llama-2-7B, in the same paragraph: \emph{undetermined} on NTREX, where the mean is $0.35$ $[0.30, 0.41]$ but Polish alone $+0.14$ $[-0.00, 0.30] |
+| 131 | `1.56` | \item how the effect on Mistral-7B splits between the two languages depends on the reference, Polish / German: $1.36$ / $0.66$ against English, $1.02$ |
+| 142 | `0.06` | \item next to it: sizes near those of our grid in Table~\ref{tab:siblings}, but by another measure; with one formula for both, \qkm{} against our 16 l |
+| 171 | `+0.83` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
+| 171 | `+1.11` | \item the rise in the sibling is \emph{not} special to that language (cache, 7B, NTREX): German in the Polish-taught model $+0.83$, five untaught lang |
+| 173 | `+0.06` | \item Llama-2-7B, without the reference: the taught language did \emph{not} get cheaper than in the base, change of the loss $+0.06$ $[-0.02, 0.11]$ o |
+| 205 | `+0.07` | \item the rest is relative to English and \emph{uneven}: near zero for Greek, below zero in 33 of 133 cells; against German $+0.07$ $[-0.01, 0.18]$ %  |
+| 209 | `+0.12` | \item Ukrainian per token: rule written before the data, on its own closed list of 14 models named with the rule, 13 of them measured; two are Gemma-2 |
+| 244 | `0.007` | \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak a |
 
 ## 4. Висновки для ручної перевірки
 

@@ -12,3 +12,5 @@ the repository.
 The `--input JSON --out PNG` mode of D-A17/D-A20/D-A21 plots an already-computed analysis JSON;
 the expected schema is documented in each script's docstring. With no arguments each script prints
 its help and writes nothing.
+
+Реальний D-A16 (перша база) побудовано з `recount_first_base.json`: `plot_da16.py` → `fig_da16_base1.{pdf,png}`.

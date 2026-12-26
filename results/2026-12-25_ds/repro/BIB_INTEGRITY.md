@@ -2,7 +2,7 @@
 
 Дата: 2026-12-26. Гілка: `agent2/2026-12-25-ds`. Скрипт: `results/2026-12-25_ds/repro/audit_bib_integrity.py`.
 
-Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844`.
+Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `773c8351328d1b8bb287aa891daf5bc5f8c13eaf`.
 
 - `paper/latex/main_8.tex`;
 - `paper/latex/references.bib` — символічне посилання; реальний файл `paper/references.bib`.
@@ -127,8 +127,8 @@
 - `main_8.tex:8`: `paper/scripts/build_table_text_cost.py.` — _% Table 1: scripts/sibling_table.py, then paper/scripts/build_table_siblings.py. Table 2: paper/scripts/build_table_text_cost.py._
 - `main_8.tex:9`: `figures/fig_who_pays_*.pdf` — _% Figure 1: figures/fig_who_pays_*.pdf, drawn from the same window sums. Figure 2: paper/scripts/plot_paper_figures.py._
 - `main_8.tex:9`: `paper/scripts/plot_paper_figures.py.` — _% Figure 1: figures/fig_who_pays_*.pdf, drawn from the same window sums. Figure 2: paper/scripts/plot_paper_figures.py._
-- `main_8.tex:59`: `paper/novelty.md` — _\item what we did not find in the literature: models adapted from one base to different languages, compared under compression; wording ``we did not find'', never ``first'' % paper/_
-- `main_8.tex:265`: `paper/AI_DISCLOSURE_TODO.md` — _% The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)_
+- `main_8.tex:60`: `paper/novelty.md` — _\item what we did not find in the literature: models adapted from one base to different languages, compared under compression; wording ``we did not find'', never ``first'' % paper/_
+- `main_8.tex:277`: `paper/AI_DISCLOSURE_TODO.md` — _% The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)_
 - `paper/references.bib:2`: `paper/CITATION_CHECK.md` — _% Second check of every entry cited in main.tex: 2026-12-21, see paper/CITATION_CHECK.md_
 - `paper/references.bib:7`: `results/2026-12-19_pi_llamacpp/CITATION_AUDIT.md` — _% See results/2026-12-19_pi_llamacpp/CITATION_AUDIT.md for full mapping and audit notes._
 

@@ -2,15 +2,15 @@
 
 Дата: 2026-12-26. Гілка: `agent2/2026-12-25-ds`. Скрипт: `results/2026-12-25_ds/repro/scan_paper_release_hygiene.py`.
 
-Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `e6c4b9bf7fcd7c88a9446cb4d54916eba7fb8844`. `paper/` не редагувався.
+Джерело (лише `git show`, read-only): `origin/claude/2026-12-22-paper` @ `773c8351328d1b8bb287aa891daf5bc5f8c13eaf`. `paper/` не редагувався.
 
 Файлів у `paper/latex/`: 29; проскановано текстових файлів (включно з `references.bib` -> `paper/references.bib`): 20.
 
 ## Підсумок
 
 - **Критичних проблем: 0**.
-- **Попереджень: 3**: коментарі з внутрішніми шляхами/примітками: 86; файли paper/latex/, не задіяні з main_8.tex: 21; email лише в UPSTREAM_ACL_README.md: 1.
-- Коментарів `%` усього в `.tex`/`.bib`: 344; з внутрішніми шляхами/примітками: 86.
+- **Попереджень: 3**: коментарі з внутрішніми шляхами/примітками: 98; файли paper/latex/, не задіяні з main_8.tex: 21; email лише в UPSTREAM_ACL_README.md: 1.
+- Коментарів `%` усього в `.tex`/`.bib`: 356; з внутрішніми шляхами/примітками: 98.
 - `\includegraphics`: 3 посилань; неіснуючих: 0.
 - Файлів `paper/latex/`, не задіяних із `main_8.tex`: **21** із 29.
 - Email: 1 (у рукописі: 0); абсолютних шляхів: 0; неанонімних `\author`: 0; ідентифікуючих команд: 0; згадок власника/репо: 0.
@@ -50,8 +50,10 @@
 | `paper/latex/main.tex` | 149 | Ge | `Ge7 Ge8` |
 | `paper/latex/main.tex` | 150 | Ge | `Ge10-Ge12` |
 | `paper/latex/main.tex` | 151 | Ge | `Ge27` |
-| `paper/latex/main.tex` | 152 | Ge | `Ge16 Ge17 Ge17a` |
-| `paper/latex/main.tex` | 181 | шлях | `The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)` |
+| `paper/latex/main.tex` | 152 | Ge | `Ge28` |
+| `paper/latex/main.tex` | 153 | Ge | `Ge16 Ge17 Ge17a` |
+| `paper/latex/main.tex` | 170 | Ge | `Ge28` |
+| `paper/latex/main.tex` | 182 | шлях | `The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)` |
 | `paper/latex/main_8.tex` | 3 | шлях | `SlavicNLP 2027 @ EACL 2027, LONG paper, review version. Plan: paper/outline_8_train.md; guide for the owner: paper/WRITE_ME.md.` |
 | `paper/latex/main_8.tex` | 5 | шлях | `Limits (paper/SUBMISSION_REQUIREMENTS.md): 8 pages of content; Limitations, Ethics, references and appendix do not count.` |
 | `paper/latex/main_8.tex` | 7 | шлях, Ge | `"% Ge1" after a bullet = row of paper/numbers_short.md; its column "Не можна" lists what must not be claimed.` |
@@ -61,47 +63,57 @@
 | `paper/latex/main_8.tex` | 44 | Ge | `Ge27` |
 | `paper/latex/main_8.tex` | 45 | Ge | `Ge22` |
 | `paper/latex/main_8.tex` | 46 | Ge | `Ge24` |
-| `paper/latex/main_8.tex` | 48 | Ge | `Ge18 Ge23` |
-| `paper/latex/main_8.tex` | 59 | шлях | `paper/novelty.md` |
-| `paper/latex/main_8.tex` | 124 | Ge | `Ge1-Ge3 Ge13` |
-| `paper/latex/main_8.tex` | 125 | Ge | `Ge22` |
+| `paper/latex/main_8.tex` | 47 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 49 | Ge | `Ge18 Ge23` |
+| `paper/latex/main_8.tex` | 60 | шлях | `paper/novelty.md` |
+| `paper/latex/main_8.tex` | 125 | Ge | `Ge1-Ge3 Ge13` |
 | `paper/latex/main_8.tex` | 126 | Ge | `Ge22` |
-| `paper/latex/main_8.tex` | 127 | Ge | `Ge24` |
+| `paper/latex/main_8.tex` | 127 | Ge | `Ge22` |
 | `paper/latex/main_8.tex` | 128 | Ge | `Ge24` |
-| `paper/latex/main_8.tex` | 129 | Ge | `Ge25` |
-| `paper/latex/main_8.tex` | 130 | Ge | `Ge15v` |
+| `paper/latex/main_8.tex` | 129 | Ge | `Ge24` |
+| `paper/latex/main_8.tex` | 130 | Ge | `Ge25` |
 | `paper/latex/main_8.tex` | 131 | Ge | `Ge15v` |
-| `paper/latex/main_8.tex` | 136 | Ge | `Ge10 Ge11 Ge16 Ge22 Ge25` |
-| `paper/latex/main_8.tex` | 137 | Ge | `Ge17` |
-| `paper/latex/main_8.tex` | 138 | Ge | `Ge17a` |
+| `paper/latex/main_8.tex` | 132 | Ge | `Ge15v` |
+| `paper/latex/main_8.tex` | 137 | Ge | `Ge10 Ge11 Ge16 Ge22 Ge25` |
+| `paper/latex/main_8.tex` | 138 | Ge | `Ge17` |
 | `paper/latex/main_8.tex` | 139 | Ge | `Ge17a` |
-| `paper/latex/main_8.tex` | 140 | Ge | `Ge27` |
+| `paper/latex/main_8.tex` | 140 | Ge | `Ge17a` |
 | `paper/latex/main_8.tex` | 141 | Ge | `Ge27` |
 | `paper/latex/main_8.tex` | 142 | Ge | `Ge27` |
-| `paper/latex/main_8.tex` | 148 | Ge | `Ge15` |
-| `paper/latex/main_8.tex` | 149 | Ge | `Ge15a` |
-| `paper/latex/main_8.tex` | 150 | Ge | `Ge15a Ge17a` |
-| `paper/latex/main_8.tex` | 156 | Ge | `Ge14` |
-| `paper/latex/main_8.tex` | 157 | Ge | `Ge18` |
-| `paper/latex/main_8.tex` | 158 | Ge | `Ge18` |
-| `paper/latex/main_8.tex` | 159 | Ge | `Ge18a` |
-| `paper/latex/main_8.tex` | 161 | Ge | `Ge23` |
-| `paper/latex/main_8.tex` | 162 | Ge | `Ge18` |
-| `paper/latex/main_8.tex` | 163 | Ge | `Ge18` |
-| `paper/latex/main_8.tex` | 164 | Ge | `Ge19` |
-| `paper/latex/main_8.tex` | 165 | Ge | `Ge6` |
-| `paper/latex/main_8.tex` | 166 | Ge | `Ge15b` |
-| `paper/latex/main_8.tex` | 167 | Ge | `Ge15g` |
-| `paper/latex/main_8.tex` | 172 | Ge | `Ge7` |
-| `paper/latex/main_8.tex` | 173 | Ge | `Ge7` |
-| `paper/latex/main_8.tex` | 174 | Ge | `Ge8` |
-| `paper/latex/main_8.tex` | 175 | Ge | `Ge9` |
-| `paper/latex/main_8.tex` | 231 | Ge | `D4 Ge21` |
-| `paper/latex/main_8.tex` | 232 | Ge | `Ge20` |
-| `paper/latex/main_8.tex` | 234 | Ge | `Ge27` |
-| `paper/latex/main_8.tex` | 235 | Ge | `Ge24` |
-| `paper/latex/main_8.tex` | 256 | Ge | `A11 Ge16 G13` |
-| `paper/latex/main_8.tex` | 265 | шлях | `The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)` |
+| `paper/latex/main_8.tex` | 143 | Ge | `Ge27` |
+| `paper/latex/main_8.tex` | 148 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 149 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 150 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 151 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 152 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 153 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 154 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 160 | Ge | `Ge15` |
+| `paper/latex/main_8.tex` | 161 | Ge | `Ge15a` |
+| `paper/latex/main_8.tex` | 162 | Ge | `Ge15a Ge17a` |
+| `paper/latex/main_8.tex` | 168 | Ge | `Ge14` |
+| `paper/latex/main_8.tex` | 169 | Ge | `Ge18` |
+| `paper/latex/main_8.tex` | 170 | Ge | `Ge18` |
+| `paper/latex/main_8.tex` | 171 | Ge | `Ge18a` |
+| `paper/latex/main_8.tex` | 173 | Ge | `Ge23` |
+| `paper/latex/main_8.tex` | 174 | Ge | `Ge18` |
+| `paper/latex/main_8.tex` | 175 | Ge | `Ge18` |
+| `paper/latex/main_8.tex` | 176 | Ge | `Ge19` |
+| `paper/latex/main_8.tex` | 177 | Ge | `Ge6` |
+| `paper/latex/main_8.tex` | 178 | Ge | `Ge15b` |
+| `paper/latex/main_8.tex` | 179 | Ge | `Ge15g` |
+| `paper/latex/main_8.tex` | 184 | Ge | `Ge7` |
+| `paper/latex/main_8.tex` | 185 | Ge | `Ge7` |
+| `paper/latex/main_8.tex` | 186 | Ge | `Ge8` |
+| `paper/latex/main_8.tex` | 187 | Ge | `Ge9` |
+| `paper/latex/main_8.tex` | 243 | Ge | `D4 Ge21` |
+| `paper/latex/main_8.tex` | 244 | Ge | `Ge20` |
+| `paper/latex/main_8.tex` | 246 | Ge | `Ge27` |
+| `paper/latex/main_8.tex` | 247 | Ge | `Ge24` |
+| `paper/latex/main_8.tex` | 264 | Ge | `Ge28` |
+| `paper/latex/main_8.tex` | 268 | Ge | `A11 Ge16 G13` |
+| `paper/latex/main_8.tex` | 269 | Ge | `Ge29` |
+| `paper/latex/main_8.tex` | 277 | шлях | `The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)` |
 | `paper/latex/pending.tex` | 2 | шлях | `results/paper/claims_v2.md. Every use prints a visible mark in the PDF.` |
 | `paper/latex/references.bib` | 2 | шлях | `Second check of every entry cited in main.tex: 2026-12-21, see paper/CITATION_CHECK.md` |
 | `paper/latex/references.bib` | 7 | шлях | `See results/2026-12-19_pi_llamacpp/CITATION_AUDIT.md for full mapping and audit notes.` |
@@ -117,8 +129,8 @@
 Перевірені включення:
 
 - `paper/latex/main.tex:93`: `figures/fig_surcharge` -> `paper/latex/figures/fig_surcharge.pdf`
-- `paper/latex/main_8.tex:116`: `figures/fig_who_pays_ntrex` -> `paper/latex/figures/fig_who_pays_ntrex.pdf`
-- `paper/latex/main_8.tex:185`: `figures/fig_surcharge` -> `paper/latex/figures/fig_surcharge.pdf`
+- `paper/latex/main_8.tex:117`: `figures/fig_who_pays_ntrex` -> `paper/latex/figures/fig_who_pays_ntrex.pdf`
+- `paper/latex/main_8.tex:197`: `figures/fig_surcharge` -> `paper/latex/figures/fig_surcharge.pdf`
 
 ## 3. Невикористані файли в `paper/latex/` (відносно `main_8.tex`)
 
