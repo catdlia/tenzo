@@ -51,12 +51,20 @@ D-A16/17/18/19/20/21 не відкривалися.**
 |---|---|---|---|---|
 | D-A9 | `results/2026-12-25_ds/da9/verify_da9_gates.py` | `--dir <MODEL>.cuda` `[--smoke]`, або `selftest` | 17/17 PASS | не відкривалися (лише `meta.json` + розмір/заголовок/кількість рядків CSV; KL не читаються/не друкуються) |
 | D-A20 | `results/2026-12-25_ds/da20/verify_da20_gates.py` | `--dirs llama-3.1-8b=DIR,pllum-8b=DIR,krikri-8b=DIR`, або `selftest` | 16/16 PASS | не відкривалися (лише гейти; KL/`did`/`delta` не друкуються) |
+| D-A17 | `results/2026-12-25_ds/da17/verify_da17_gates.py` | `--root DIR --pair {7b,9b,4b,llama2} [--split devtest] --flores-dir DIR [--power PATH]`, `--probe-root DIR --pair ... --flores-dir DIR`, або `selftest` | 25/25 PASS | не відкривалися (лише гейти; KL/`did`/ratio/`chrF`-числа не друкуються) |
+| D-A18 / D-A19 | `results/2026-12-25_ds/da18_da19/verify_da18_da19_gates.py` | `da18 --dirs pretrained=DIR,instruct=DIR,mamaylm-9b=DIR,bggpt-9b=DIR`; `da19 --manifest PATH [--pair 7b|9b]`; або `selftest` | 32/32 PASS | не відкривалися (гейти D-A18 A100; D-A19 7B rot 1,2 на L4; 9B rot 0–2 на A100; KL/NLL не друкуються) |
+| D-A21 | `results/2026-12-25_ds/da21/verify_da21_gates.py` | `--dirs qwen3-8b=DIR,qwen3-8b-de=DIR,qwen3-8b-fr=DIR [--ids-root ROOT]`, або `selftest` | 20/20 PASS | не відкривалися (лише гейти; KL/`did`/ratio/NLL-числа не друкуються) |
 
 Додано 26.12 (задача 1Б, `ds_agy_24`): `results/2026-12-25_ds/da16/verify_da16_gates.py` — сліпий перевірник
 гейтів D-A16 (`--base-dir DIR --runs UK-1=DIR,... [--base ...] [--probe-train-meta PATH]`, `selftest` 25/25);
 реальні дані D-A16 не відкривалися, KL/`did` не друкуються.
+Додано 26.12 (`ds_agy_26`): сліпі перевірники D-A17 (25/25), D-A18/D-A19 (32/32), D-A21 (20/20) — реальні дані
+не відкривалися; плюс read-only сканер гігієни `paper/latex/`: `results/2026-12-25_ds/repro/scan_paper_release_hygiene.py`
+→ `PAPER_HYGIENE.md` (0 критичних, попередження: 86 коментарів із нотатками/шляхами, 21 файл не з `main_8.tex`,
+1 стандартний email у `UPSTREAM_ACL_README.md`).
 
 ## 4. Зведений запуск selftest-ів
 
 `results/2026-12-25_ds/recount_all_selftests.py` (CPU, `/tmp/opencode`): після підключення
-`da16/verify_da16_gates.py` — **12/12 PASS**; повний журнал у `results/2026-12-25_ds/SELFTEST_ALL.md`.
+`da16/verify_da16_gates.py`, `da17/verify_da17_gates.py`, `da18_da19/verify_da18_da19_gates.py` і
+`da21/verify_da21_gates.py` — **15/15 PASS**; повний журнал у `results/2026-12-25_ds/SELFTEST_ALL.md`.
