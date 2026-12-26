@@ -171,7 +171,7 @@
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item cache: simulator; base mode, not dialogue
 \item siblings: under weights one corpus, our grid and one engine format (\qkm{}, three pairs of five); cache not in an engine; two of five pairs from one producer, the Llama-2 pair not established on the cache, the Llama-3.1-8B pair on the cache only; German not separated from Ukrainian, which neither model was taught; where only the language changes, one base at 1B and 100M tokens % Ge28
-\item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model
+\item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model; on three more models (Llama-3.1-8B, Gemma-3-4B, Qwen2.5-7B) the drop at \texttt{q4\_0} is $2.5$ and $1.9$ points, Qwen2.5-7B falls to zero, and whether Slavic languages lose more depends on the scale % D5
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the seven models with both corpora: Polish $+0.81$ on NTREX, $+0.67$ on WMT24++, Czech $+0.75$ and $+0.69$ % A11
 \item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.07, 0.96]$ (grid) and $0.57$ $[0.01, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
 \item causes not shown

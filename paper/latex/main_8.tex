@@ -248,6 +248,8 @@
 \label{sec:where}
 \begin{itemize}
 \item task: number search, one model, 4-bit cache, no difference between languages seen, Slavic minus English $-0.7$ points $[-6.9, 5.4]$; siblings not measured on a task, and KL this small need not show there \citep{nikolic-etal-2026-displacement}: at 4 bits more than ten thousand parallel questions would be needed, Belebele has 900 % D4 Ge21
+\item the same task on three more models, 8192 tokens, \texttt{q4\_0} cache with rotation in \texttt{llama.cpp}, rules written before the data; by model: Llama-3.1-8B $-2.5$ $[-4.7, -0.3]$ points, Gemma-3-4B $-1.9$ $[-3.5, -0.3]$ (single-number questions only), Qwen2.5-7B $-81.3$ (0\% in all languages); the drop is confirmed by the rule, mean $-28.6$ $[-29.8, -27.3]$, but the mean rests on Qwen2.5-7B, without it $-2.2$ $[-3.6, -0.8]$ % D5
+\item whether Slavic languages lose more than English depends on the scale: points $-1.5$ $[-3.9, 1.0]$, logits $-0.26$ $[-0.48, -0.07]$, share kept $+0.010$ $[-0.011, 0.031]$; without Qwen2.5-7B undetermined; Qwen2.5-7B at the floor, says nothing about languages; three named models, the intervals generalise to contexts, not to models; Gemma on another card, f16 against \texttt{q4\_0} within one model and card % D5
 \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; \emph{at 4 bits the placebo is larger than the effect in four of six cells} % Ge20
 \item light formats: \qe{}, \qs{}
 \item siblings in a real format: weights only, \qkm{}, three pairs, NTREX; no base model there, so who pays is not known in it; the cache of an engine not measured % Ge27
