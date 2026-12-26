@@ -1,0 +1,36 @@
+data 63f12980
+== ntrex: KL falls with L in all; token counts equal to the base (PLLuM, Krikri): EN == DE == CS =x PL == BG =x UK =x TR =x EL =x
+  per token: PL +0.756 [+0.347, +1.081] | EL +0.527 [+0.191, +0.906] | mean +0.641 [+0.561, +0.708]
+    no English anchor: PL +0.582 [+0.396, +0.750] | EL +0.614 [+0.520, +0.706] | mean +0.598 [+0.509, +0.689]
+    placebo, largest of 10: DE-UK 0.336; mean minus it +0.306 [+0.169, +0.400]
+    untaught, Krikri minus PLLuM: DE -0.096 CS +0.001 BG +0.065 UK +0.575 TR -0.069
+    against the base, no English: own fall PL +0.283 [+0.112, +0.441] EL +0.142 [+0.055, +0.230] | rise in the sibling EL(PLLuM) +0.472 [+0.399, +0.546] PL(Krikri) +0.298 [+0.233, +0.365]
+    against the base, anchored: own fall PL +0.538 [+0.161, +0.851] EL +0.198 [-0.011, +0.454] | rise in the sibling EL(PLLuM) +0.329 [+0.020, +0.636] PL(Krikri) +0.217 [-0.030, +0.433]
+  same text: PL +0.644 [+0.354, +0.885] | EL +0.902 [+0.527, +1.291] | mean +0.773 [+0.663, +0.870]
+    no English anchor: PL +0.582 [+0.396, +0.750] | EL +0.985 [+0.888, +1.081] | mean +0.783 [+0.693, +0.877]
+    placebo, largest of 10: DE-UK 0.303; mean minus it +0.470 [+0.321, +0.550]
+    untaught, Krikri minus PLLuM: DE -0.029 CS +0.072 BG +0.083 UK +0.577 TR -0.023
+    against the base, no English: own fall PL +0.283 [+0.112, +0.441] EL +0.514 [+0.426, +0.602] | rise in the sibling EL(PLLuM) +0.472 [+0.399, +0.546] PL(Krikri) +0.298 [+0.233, +0.365]
+    against the base, anchored: own fall PL +0.435 [+0.174, +0.658] EL +0.574 [+0.333, +0.829] | rise in the sibling EL(PLLuM) +0.328 [-0.010, +0.649] PL(Krikri) +0.208 [-0.044, +0.440]
+  EL tokens Krikri / base 0.5975; bonus 0.5*log2(base/Krikri) 0.3715; same text minus per token EL +0.3751
+  NLL PLLuM PL / base: same text 0.8883, per token 0.8883
+  NLL Krikri EL / base: same text 0.8352, per token 1.3978
+  -> ntrex: REPEATED
+== wmt24pp: KL falls with L in all; token counts equal to the base (PLLuM, Krikri): EN == DE == CS =x PL == BG =x UK =x TR =x EL =x
+  per token: PL +0.527 [+0.344, +0.664] | EL +0.540 [+0.447, +0.626] | mean +0.533 [+0.448, +0.592]
+    no English anchor: PL +0.550 [+0.395, +0.666] | EL +0.510 [+0.449, +0.574] | mean +0.530 [+0.449, +0.599]
+    placebo, largest of 10: UK-TR 0.283; mean minus it +0.250 [+0.137, +0.315]
+    untaught, Krikri minus PLLuM: DE -0.096 CS -0.049 BG -0.021 UK +0.435 TR -0.131
+    against the base, no English: own fall PL +0.315 [+0.156, +0.437] EL +0.134 [+0.082, +0.189] | rise in the sibling EL(PLLuM) +0.376 [+0.321, +0.433] PL(Krikri) +0.235 [+0.174, +0.296]
+    against the base, anchored: own fall PL +0.396 [+0.219, +0.516] EL +0.261 [+0.170, +0.363] | rise in the sibling EL(PLLuM) +0.279 [+0.165, +0.390] PL(Krikri) +0.131 [+0.027, +0.244]
+  same text: PL +0.549 [+0.449, +0.659] | EL +0.893 [+0.782, +1.006] | mean +0.721 [+0.665, +0.783]
+    no English anchor: PL +0.550 [+0.395, +0.666] | EL +0.895 [+0.823, +0.973] | mean +0.723 [+0.640, +0.797]
+    placebo, largest of 10: UK-TR 0.303; mean minus it +0.418 [+0.341, +0.476]
+    untaught, Krikri minus PLLuM: DE -0.112 CS +0.041 BG -0.116 UK +0.471 TR -0.134
+    against the base, no English: own fall PL +0.315 [+0.156, +0.437] EL +0.519 [+0.462, +0.580] | rise in the sibling EL(PLLuM) +0.376 [+0.321, +0.433] PL(Krikri) +0.235 [+0.174, +0.296]
+    against the base, anchored: own fall PL +0.402 [+0.286, +0.512] EL +0.657 [+0.562, +0.757] | rise in the sibling EL(PLLuM) +0.236 [+0.137, +0.348] PL(Krikri) +0.147 [+0.046, +0.256]
+  EL tokens Krikri / base 0.5860; bonus 0.5*log2(base/Krikri) 0.3855; same text minus per token EL +0.3527
+  NLL PLLuM PL / base: same text 0.8983, per token 0.8983
+  NLL Krikri EL / base: same text 0.8524, per token 1.4545
+  -> wmt24pp: REPEATED
+VERDICT: REPEATED
