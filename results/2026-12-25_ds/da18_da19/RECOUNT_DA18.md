@@ -39,3 +39,9 @@ Measure: no_anchor = 0.5·log2(KL16_base(taught)/KL16_model(taught)) on u16 per 
 (`ukr`, `bul`, `mean`, CI, вердикт), combined `verdicts_pre` / `verdicts_inst` і `summary_pre` збігаються
 з core verdict до 0 (машинна точність). Core також має `sibling_l40s` (обидва корпуси «повторено») і
 `sibling_verdict_disagrees=false`; на A100 «брати» теж «повторено» на обох корпусах.
+
+## Сліпий перевірник гейтів
+
+`results/2026-12-25_ds/da18_da19/verify_da18_da19_gates.py da18` на розгорнутих із `f00f0a09` meta/CSV:
+PASS усі 9 гейтів (dirs, eager, rotation, ids_group, hardware, shape, kl_falling, tokens, nll_gate), `RESULT: PASS`;
+`verify_da18_da19_gates.py selftest` — 32/32 PASS. Числа KL/NLL перевірником не друкувалися.
