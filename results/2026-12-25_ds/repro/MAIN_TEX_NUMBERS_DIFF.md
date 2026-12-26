@@ -3,7 +3,7 @@
 Скрипт: `results/2026-12-25_ds/repro/audit_main_tex_numbers.py` (лише `git show`, paper/ не змінюється).
 
 - paper: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86`
-- NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `5a134e4acd514a4d6f3a567a3b69589d646aaa84` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
+- NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `916f86c66f912bec529ba259c4a430a368e4add4` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
 - закриті JSON: `origin/claude/2026-12-22-bits` @ `8b8fc5e7f5b5b575eb1af7d5581a5ad16befa03f`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
 - джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.
 - `core_intervals.json`: `origin/claude/2026-12-22-paper` @ `6116f648778286157e10f9ff15a90b239149aa86` (`results/paper/core_intervals.json`, core commit `8b8fc5e7`)
