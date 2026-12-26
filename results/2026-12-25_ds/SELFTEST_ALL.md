@@ -7,19 +7,20 @@
 systemd-run --user --scope -q -p MemoryMax=4G python3 results/2026-12-25_ds/recount_all_selftests.py --log results/2026-12-25_ds/SELFTEST_ALL.md
 ```
 
-Підсумок: **9/9 PASS**.
+Підсумок: **10/10 PASS**.
 
 | # | selftest | команда | exit | результат | час, с | статус |
 |---|---|---|---|---|---|---|
 | 1 | `recount_da16` | `results/2026-12-25_ds/da16/recount_da16.py selftest` | 0 | `selftest RESULT: PASS (9/9 checks)` | 0.55 | **OK** |
-| 2 | `recount_da17` | `results/2026-12-25_ds/da17/recount_da17.py selftest` | 0 | `selftest RESULT: PASS (12/12 checks)` | 0.09 | **OK** |
+| 2 | `recount_da17` | `results/2026-12-25_ds/da17/recount_da17.py selftest` | 0 | `selftest RESULT: PASS (12/12 checks)` | 0.10 | **OK** |
 | 3 | `recount_da18_da19` | `results/2026-12-25_ds/da18_da19/recount_da18_da19.py selftest` | 0 | `selftest RESULT: PASS (13/13 checks)` | 0.67 | **OK** |
-| 4 | `recount_da20` | `results/2026-12-25_ds/da20/recount_da20.py selftest` | 0 | `selftest RESULT: PASS (11/11 checks)` | 0.44 | **OK** |
-| 5 | `recount_da21` | `results/2026-12-25_ds/da21/recount_da21.py selftest` | 0 | `selftest RESULT: PASS (10/10 checks)` | 0.40 | **OK** |
-| 6 | `test_kaggle_da20` | `results/2026-12-25_ds/da20/test_kaggle_da20.py` | 0 | `RESULT: PASS (40/40 checks)` | 1.82 | **OK** |
-| 7 | `plot_da17_template` | `results/2026-12-25_ds/figs/plot_da17_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da17_plot_iwajxhk6/fig_da17_selftest.png` | 0.58 | **OK** |
-| 8 | `plot_da20_template` | `results/2026-12-25_ds/figs/plot_da20_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da20_plot_zr_vzpz1/fig_da20_selftest.png` | 0.58 | **OK** |
-| 9 | `plot_da21_template` | `results/2026-12-25_ds/figs/plot_da21_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da21_plot_v27rnn1f/fig_da21_selftest.png` | 0.60 | **OK** |
+| 4 | `recount_da20` | `results/2026-12-25_ds/da20/recount_da20.py selftest` | 0 | `selftest RESULT: PASS (11/11 checks)` | 0.45 | **OK** |
+| 5 | `recount_da21` | `results/2026-12-25_ds/da21/recount_da21.py selftest` | 0 | `selftest RESULT: PASS (10/10 checks)` | 0.42 | **OK** |
+| 6 | `test_kaggle_da20` | `results/2026-12-25_ds/da20/test_kaggle_da20.py` | 0 | `RESULT: PASS (40/40 checks)` | 1.83 | **OK** |
+| 7 | `verify_da20_gates` | `results/2026-12-25_ds/da20/verify_da20_gates.py selftest` | 0 | `selftest RESULT: PASS (16/16 checks)` | 0.48 | **OK** |
+| 8 | `plot_da17_template` | `results/2026-12-25_ds/figs/plot_da17_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da17_plot_gbo0irfj/fig_da17_selftest.png` | 0.58 | **OK** |
+| 9 | `plot_da20_template` | `results/2026-12-25_ds/figs/plot_da20_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da20_plot_dmrccxv2/fig_da20_selftest.png` | 0.55 | **OK** |
+| 10 | `plot_da21_template` | `results/2026-12-25_ds/figs/plot_da21_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da21_plot_xu1kmks9/fig_da21_selftest.png` | 0.57 | **OK** |
 
 Результати (рядки `RESULT`/`wrote`):
 
@@ -29,8 +30,9 @@ systemd-run --user --scope -q -p MemoryMax=4G python3 results/2026-12-25_ds/reco
 - **recount_da20**: `selftest RESULT: PASS (11/11 checks)`
 - **recount_da21**: `selftest RESULT: PASS (10/10 checks)`
 - **test_kaggle_da20**: `RESULT: PASS (40/40 checks)`
-- **plot_da17_template**: `wrote /tmp/opencode/tenzo_da17_plot_iwajxhk6/fig_da17_selftest.png`
-- **plot_da20_template**: `wrote /tmp/opencode/tenzo_da20_plot_zr_vzpz1/fig_da20_selftest.png`
-- **plot_da21_template**: `wrote /tmp/opencode/tenzo_da21_plot_v27rnn1f/fig_da21_selftest.png`
+- **verify_da20_gates**: `selftest RESULT: PASS (16/16 checks)`
+- **plot_da17_template**: `wrote /tmp/opencode/tenzo_da17_plot_gbo0irfj/fig_da17_selftest.png`
+- **plot_da20_template**: `wrote /tmp/opencode/tenzo_da20_plot_dmrccxv2/fig_da20_selftest.png`
+- **plot_da21_template**: `wrote /tmp/opencode/tenzo_da21_plot_xu1kmks9/fig_da21_selftest.png`
 
 Синтетичні PNG/PDF шаблонів створюються в `/tmp/opencode/tenzo_da*_plot_*`; у репозиторій не комітяться. `TMPDIR` тимчасового запуску видаляється після завершення.

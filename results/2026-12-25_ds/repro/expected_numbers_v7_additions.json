@@ -1,0 +1,673 @@
+{
+ "description": "Draft v7 additions/replacements for release/expected_numbers.json (E7 11-pair update; E22 D-A13 Llama-2; E23 who pays Llama-2; E24 D-A14 Occiglot; E25 D-A13 BgGPT-7B; E27 D-A12 Q4_K_M). Paths for new keys are proposed for section_e and must match the v7 code.",
+ "open_items": [
+  "E7_ng/E7_ng_n and E7_l_nt change if _d2 runs over 11 pairs (6 non-Gemma, 9 legacy); decide recalculation vs explicit legacy filters.",
+  "E8_* stay 9-pair/8-pair/legacy: p2 noise is unavailable for new models; sensitivity not computed for 11 pairs.",
+  "E27 differences vs simulated grid (0.04/0.06/0.15) and 7B German drop diff 0.23 are paper-only (recount_da12.py), not in da12_q4km.json.",
+  "E24 without_english.two German JSON deu has opposite sign to paper wording; center convention documented in note."
+ ],
+ "checks": [
+  {
+   "id": "E7_nt",
+   "label": "D2 NTREX 11 pairs DiD",
+   "path": "E7.ntrex.did",
+   "expected": 0.526,
+   "tol": 0.003
+  },
+  {
+   "id": "E7_nt_lo",
+   "label": "D2 NTREX 11 pairs DiD (lo)",
+   "path": "E7.ntrex.lo",
+   "expected": 0.34,
+   "tol": 0.008
+  },
+  {
+   "id": "E7_nt_hi",
+   "label": "D2 NTREX 11 pairs DiD (hi)",
+   "path": "E7.ntrex.hi",
+   "expected": 0.737,
+   "tol": 0.008
+  },
+  {
+   "id": "E7_nt_dr",
+   "label": "D2 NTREX 11 pairs fall",
+   "path": "E7.ntrex.drop",
+   "expected": 0.311,
+   "tol": 0.003
+  },
+  {
+   "id": "E7_nt_n",
+   "label": "D2 NTREX pair count",
+   "path": "E7.ntrex.n_pairs",
+   "expected": 11,
+   "tol": 0
+  },
+  {
+   "id": "E22_c_nt",
+   "label": "D-A13 Llama-2 cache ntrex mean",
+   "path": "E22.cache_ntrex.mean",
+   "expected": 0.352,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_c_nt_lo",
+   "label": "D-A13 Llama-2 cache ntrex mean (lo)",
+   "path": "E22.cache_ntrex.mean.lo",
+   "expected": 0.302,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_c_nt_hi",
+   "label": "D-A13 Llama-2 cache ntrex mean (hi)",
+   "path": "E22.cache_ntrex.mean.hi",
+   "expected": 0.408,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_c_nt_pl",
+   "label": "D-A13 Llama-2 cache ntrex PL",
+   "path": "E22.cache_ntrex.pol",
+   "expected": 0.143,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_c_nt_de",
+   "label": "D-A13 Llama-2 cache ntrex DE",
+   "path": "E22.cache_ntrex.deu",
+   "expected": 0.561,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_c_wm",
+   "label": "D-A13 Llama-2 cache wmt24pp mean",
+   "path": "E22.cache_wmt24pp.mean",
+   "expected": 0.317,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_c_wm_lo",
+   "label": "D-A13 Llama-2 cache wmt24pp mean (lo)",
+   "path": "E22.cache_wmt24pp.mean.lo",
+   "expected": 0.274,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_c_wm_hi",
+   "label": "D-A13 Llama-2 cache wmt24pp mean (hi)",
+   "path": "E22.cache_wmt24pp.mean.hi",
+   "expected": 0.361,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_c_wm_pl",
+   "label": "D-A13 Llama-2 cache wmt24pp PL",
+   "path": "E22.cache_wmt24pp.pol",
+   "expected": 0.268,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_c_wm_de",
+   "label": "D-A13 Llama-2 cache wmt24pp DE",
+   "path": "E22.cache_wmt24pp.deu",
+   "expected": 0.367,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_v_nt",
+   "label": "D-A13 Llama-2 NTREX cache verdict",
+   "path": "E22.cache_ntrex.verdict",
+   "expected": "undetermined",
+   "tol": 0
+  },
+  {
+   "id": "E22_v_wm",
+   "label": "D-A13 Llama-2 WMT24++ cache verdict",
+   "path": "E22.cache_wmt24pp.verdict",
+   "expected": "REPEATED",
+   "tol": 0
+  },
+  {
+   "id": "E22_w_nt",
+   "label": "D-A13 Llama-2 weights NTREX mean",
+   "path": "E22.weights_ntrex.mean",
+   "expected": 0.3,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_w_nt_lo",
+   "label": "D-A13 Llama-2 weights NTREX mean (lo)",
+   "path": "E22.weights_ntrex.mean.lo",
+   "expected": 0.268,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_w_nt_hi",
+   "label": "D-A13 Llama-2 weights NTREX mean (hi)",
+   "path": "E22.weights_ntrex.mean.hi",
+   "expected": 0.329,
+   "tol": 0.008
+  },
+  {
+   "id": "E22_w_nt_pl",
+   "label": "D-A13 Llama-2 weights NTREX PL",
+   "path": "E22.weights_ntrex.pol",
+   "expected": 0.21,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_w_nt_de",
+   "label": "D-A13 Llama-2 weights NTREX DE",
+   "path": "E22.weights_ntrex.deu",
+   "expected": 0.39,
+   "tol": 0.003
+  },
+  {
+   "id": "E22_v_w_nt",
+   "label": "D-A13 Llama-2 weights NTREX verdict",
+   "path": "E22.weights_ntrex.verdict",
+   "expected": "REPEATED",
+   "tol": 0
+  },
+  {
+   "id": "E22_unt_ces",
+   "label": "D-A13 Llama-2 untaught ces NTREX",
+   "path": "E22.untaught_ntrex.ces",
+   "expected": -0.413,
+   "tol": 0.005
+  },
+  {
+   "id": "E22_unt_bul",
+   "label": "D-A13 Llama-2 untaught bul NTREX",
+   "path": "E22.untaught_ntrex.bul",
+   "expected": -0.411,
+   "tol": 0.005
+  },
+  {
+   "id": "E22_unt_ukr",
+   "label": "D-A13 Llama-2 untaught ukr NTREX",
+   "path": "E22.untaught_ntrex.ukr",
+   "expected": -0.42,
+   "tol": 0.005
+  },
+  {
+   "id": "E22_unt_tur",
+   "label": "D-A13 Llama-2 untaught tur NTREX",
+   "path": "E22.untaught_ntrex.tur",
+   "expected": -0.167,
+   "tol": 0.005
+  },
+  {
+   "id": "E22_unt_ell",
+   "label": "D-A13 Llama-2 untaught ell NTREX",
+   "path": "E22.untaught_ntrex.ell",
+   "expected": -0.087,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_own_nt",
+   "label": "D-A13 Llama-2 own fall NTREX",
+   "path": "E23.ntrex.own_language_cheaper",
+   "expected": -0.057,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_own_wm",
+   "label": "D-A13 Llama-2 own fall WMT24++",
+   "path": "E23.wmt24pp.own_language_cheaper",
+   "expected": -0.091,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_rise_nt",
+   "label": "D-A13 Llama-2 sibling rise NTREX",
+   "path": "E23.ntrex.same_language_dearer_in_the_sibling",
+   "expected": 0.46,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_rise_wm",
+   "label": "D-A13 Llama-2 sibling rise WMT24++",
+   "path": "E23.wmt24pp.same_language_dearer_in_the_sibling",
+   "expected": 0.441,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_ab_de_nt",
+   "label": "D-A13 Llama-2 DE vs base ntrex",
+   "path": "E23.ntrex.against_base.deu",
+   "expected": 0.403,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_ab_pl_nt",
+   "label": "D-A13 Llama-2 PL vs base ntrex",
+   "path": "E23.ntrex.against_base.pol",
+   "expected": 0.105,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_ab_de_wm",
+   "label": "D-A13 Llama-2 DE vs base wmt24pp",
+   "path": "E23.wmt24pp.against_base.deu",
+   "expected": 0.271,
+   "tol": 0.005
+  },
+  {
+   "id": "E23_ab_pl_wm",
+   "label": "D-A13 Llama-2 PL vs base wmt24pp",
+   "path": "E23.wmt24pp.against_base.pol",
+   "expected": 0.145,
+   "tol": 0.005
+  },
+  {
+   "id": "E24_n",
+   "label": "D-A14 Occiglot ntrex mean",
+   "path": "E24.ntrex.mean",
+   "expected": 0.875,
+   "tol": 0.003
+  },
+  {
+   "id": "E24_n_lo",
+   "label": "D-A14 Occiglot ntrex mean (lo)",
+   "path": "E24.ntrex.mean.lo",
+   "expected": 0.806,
+   "tol": 0.008
+  },
+  {
+   "id": "E24_n_hi",
+   "label": "D-A14 Occiglot ntrex mean (hi)",
+   "path": "E24.ntrex.mean.hi",
+   "expected": 0.952,
+   "tol": 0.008
+  },
+  {
+   "id": "E24_two_n",
+   "label": "D-A14 two German models ntrex",
+   "path": "E24.ntrex.two_german_models",
+   "expected": -0.133,
+   "tol": 0.003
+  },
+  {
+   "id": "E24_share_n",
+   "label": "D-A14 share of effect ntrex",
+   "path": "E24.ntrex.share_of_the_effect",
+   "expected": -0.132,
+   "tol": 0.005
+  },
+  {
+   "id": "E24_wo_pol_n",
+   "label": "D-A14 without English Polish ntrex",
+   "path": "E24.ntrex.without_english.pol",
+   "expected": -0.316,
+   "tol": 0.005,
+   "note": "Occiglot minus LeoLM (paper convention)"
+  },
+  {
+   "id": "E24_wo_de_n",
+   "label": "D-A14 without English German ntrex",
+   "path": "E24.ntrex.without_english.deu",
+   "expected": -0.019,
+   "tol": 0.005,
+   "note": "JSON deu = LeoLM minus Occiglot; paper prints -this (+0.02/+0.04)"
+  },
+  {
+   "id": "E24_w",
+   "label": "D-A14 Occiglot wmt24pp mean",
+   "path": "E24.wmt24pp.mean",
+   "expected": 0.76,
+   "tol": 0.003
+  },
+  {
+   "id": "E24_w_lo",
+   "label": "D-A14 Occiglot wmt24pp mean (lo)",
+   "path": "E24.wmt24pp.mean.lo",
+   "expected": 0.702,
+   "tol": 0.008
+  },
+  {
+   "id": "E24_w_hi",
+   "label": "D-A14 Occiglot wmt24pp mean (hi)",
+   "path": "E24.wmt24pp.mean.hi",
+   "expected": 0.82,
+   "tol": 0.008
+  },
+  {
+   "id": "E24_two_w",
+   "label": "D-A14 two German models wmt24pp",
+   "path": "E24.wmt24pp.two_german_models",
+   "expected": -0.159,
+   "tol": 0.003
+  },
+  {
+   "id": "E24_share_w",
+   "label": "D-A14 share of effect wmt24pp",
+   "path": "E24.wmt24pp.share_of_the_effect",
+   "expected": -0.173,
+   "tol": 0.005
+  },
+  {
+   "id": "E24_wo_pol_w",
+   "label": "D-A14 without English Polish wmt24pp",
+   "path": "E24.wmt24pp.without_english.pol",
+   "expected": -0.399,
+   "tol": 0.005,
+   "note": "Occiglot minus LeoLM (paper convention)"
+  },
+  {
+   "id": "E24_wo_de_w",
+   "label": "D-A14 without English German wmt24pp",
+   "path": "E24.wmt24pp.without_english.deu",
+   "expected": -0.042,
+   "tol": 0.005,
+   "note": "JSON deu = LeoLM minus Occiglot; paper prints -this (+0.02/+0.04)"
+  },
+  {
+   "id": "E24_v",
+   "label": "D-A14 Occiglot verdict",
+   "path": "E24.direction",
+   "expected": "REPEATED",
+   "tol": 0
+  },
+  {
+   "id": "E24_size",
+   "label": "D-A14 Occiglot size verdict",
+   "path": "E24.size",
+   "expected": "small",
+   "tol": 0
+  },
+  {
+   "id": "E25_c_n_bp",
+   "label": "D-A13 BgGPT-7B ntrex bul/pol same_text",
+   "path": "E25.cache_ntrex_mistral_bul/pol.mean",
+   "expected": 1.207,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_c_n_bp_lo",
+   "label": "D-A13 BgGPT-7B ntrex bul/pol same_text (lo)",
+   "path": "E25.cache_ntrex_mistral_bul/pol.mean.lo",
+   "expected": 1.135,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_n_bp_hi",
+   "label": "D-A13 BgGPT-7B ntrex bul/pol same_text (hi)",
+   "path": "E25.cache_ntrex_mistral_bul/pol.mean.hi",
+   "expected": 1.274,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_n_bd",
+   "label": "D-A13 BgGPT-7B ntrex bul/deu same_text",
+   "path": "E25.cache_ntrex_mistral_bul/deu.mean",
+   "expected": 0.874,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_c_n_bd_lo",
+   "label": "D-A13 BgGPT-7B ntrex bul/deu same_text (lo)",
+   "path": "E25.cache_ntrex_mistral_bul/deu.mean.lo",
+   "expected": 0.813,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_n_bd_hi",
+   "label": "D-A13 BgGPT-7B ntrex bul/deu same_text (hi)",
+   "path": "E25.cache_ntrex_mistral_bul/deu.mean.hi",
+   "expected": 0.941,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_w_bp",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/pol same_text",
+   "path": "E25.cache_wmt24pp_mistral_bul/pol.mean",
+   "expected": 1.185,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_c_w_bp_lo",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/pol same_text (lo)",
+   "path": "E25.cache_wmt24pp_mistral_bul/pol.mean.lo",
+   "expected": 1.135,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_w_bp_hi",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/pol same_text (hi)",
+   "path": "E25.cache_wmt24pp_mistral_bul/pol.mean.hi",
+   "expected": 1.232,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_w_bd",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/deu same_text",
+   "path": "E25.cache_wmt24pp_mistral_bul/deu.mean",
+   "expected": 0.81,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_c_w_bd_lo",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/deu same_text (lo)",
+   "path": "E25.cache_wmt24pp_mistral_bul/deu.mean.lo",
+   "expected": 0.741,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_c_w_bd_hi",
+   "label": "D-A13 BgGPT-7B wmt24pp bul/deu same_text (hi)",
+   "path": "E25.cache_wmt24pp_mistral_bul/deu.mean.hi",
+   "expected": 0.88,
+   "tol": 0.01
+  },
+  {
+   "id": "E25_w_n_bp",
+   "label": "D-A13 BgGPT-7B ntrex | mistral bul/pol weights same_text",
+   "path": "E25.weights_ntrex_mistral_bul/pol.mean",
+   "expected": 1.16,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_w_n_bd",
+   "label": "D-A13 BgGPT-7B ntrex | mistral bul/deu weights same_text",
+   "path": "E25.weights_ntrex_mistral_bul/deu.mean",
+   "expected": 0.8,
+   "tol": 0.005
+  },
+  {
+   "id": "E25_tok_nt",
+   "label": "D-A13 BgGPT-7B Bulgarian token part NTREX",
+   "path": "E25.tokens_ntrex.bul",
+   "expected": 0.284,
+   "tol": 0.003
+  },
+  {
+   "id": "E25_tok_wm",
+   "label": "D-A13 BgGPT-7B Bulgarian token part WMT24++",
+   "path": "E25.tokens_wmt24pp.bul",
+   "expected": 0.31,
+   "tol": 0.003
+  },
+  {
+   "id": "E25_v",
+   "label": "D-A13 BgGPT-7B verdict",
+   "path": "E25.verdict",
+   "expected": "consistent",
+   "tol": 0
+  },
+  {
+   "id": "E27_4b",
+   "label": "D-A12 Q4_K_M 4b sibling mean",
+   "path": "E27.4b.mean",
+   "expected": 0.175,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_4b_lo",
+   "label": "D-A12 Q4_K_M 4b sibling mean (lo)",
+   "path": "E27.4b.mean.lo",
+   "expected": 0.148,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_4b_hi",
+   "label": "D-A12 Q4_K_M 4b sibling mean (hi)",
+   "path": "E27.4b.mean.hi",
+   "expected": 0.202,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_4b_first",
+   "label": "D-A12 Q4_K_M 4b first taught language",
+   "path": "E27.4b.first",
+   "expected": 0.182,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_4b_second",
+   "label": "D-A12 Q4_K_M 4b second taught language",
+   "path": "E27.4b.second",
+   "expected": 0.167,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_4b_pl",
+   "label": "D-A12 Q4_K_M 4b placebo max",
+   "path": "E27.4b.placebo_max",
+   "expected": 0.028,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_4b_bpw",
+   "label": "D-A12 Q4_K_M 4b bits per weight",
+   "path": "E27.4b.bpw",
+   "expected": 5.117,
+   "tol": 0.005
+  },
+  {
+   "id": "E27_9b",
+   "label": "D-A12 Q4_K_M 9b sibling mean",
+   "path": "E27.9b.mean",
+   "expected": 0.414,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_9b_lo",
+   "label": "D-A12 Q4_K_M 9b sibling mean (lo)",
+   "path": "E27.9b.mean.lo",
+   "expected": 0.367,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_9b_hi",
+   "label": "D-A12 Q4_K_M 9b sibling mean (hi)",
+   "path": "E27.9b.mean.hi",
+   "expected": 0.458,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_9b_first",
+   "label": "D-A12 Q4_K_M 9b first taught language",
+   "path": "E27.9b.first",
+   "expected": 0.426,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_9b_second",
+   "label": "D-A12 Q4_K_M 9b second taught language",
+   "path": "E27.9b.second",
+   "expected": 0.401,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_9b_pl",
+   "label": "D-A12 Q4_K_M 9b placebo max",
+   "path": "E27.9b.placebo_max",
+   "expected": 0.084,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_9b_bpw",
+   "label": "D-A12 Q4_K_M 9b bits per weight",
+   "path": "E27.9b.bpw",
+   "expected": 4.98,
+   "tol": 0.005
+  },
+  {
+   "id": "E27_7b",
+   "label": "D-A12 Q4_K_M 7b sibling mean",
+   "path": "E27.7b.mean",
+   "expected": 0.846,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_7b_lo",
+   "label": "D-A12 Q4_K_M 7b sibling mean (lo)",
+   "path": "E27.7b.mean.lo",
+   "expected": 0.792,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_7b_hi",
+   "label": "D-A12 Q4_K_M 7b sibling mean (hi)",
+   "path": "E27.7b.mean.hi",
+   "expected": 0.903,
+   "tol": 0.008
+  },
+  {
+   "id": "E27_7b_first",
+   "label": "D-A12 Q4_K_M 7b first taught language",
+   "path": "E27.7b.first",
+   "expected": 1.281,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_7b_second",
+   "label": "D-A12 Q4_K_M 7b second taught language",
+   "path": "E27.7b.second",
+   "expected": 0.412,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_7b_pl",
+   "label": "D-A12 Q4_K_M 7b placebo max",
+   "path": "E27.7b.placebo_max",
+   "expected": 0.309,
+   "tol": 0.003
+  },
+  {
+   "id": "E27_7b_bpw",
+   "label": "D-A12 Q4_K_M 7b bits per weight",
+   "path": "E27.7b.bpw",
+   "expected": 4.824,
+   "tol": 0.005
+  },
+  {
+   "id": "E27_v",
+   "label": "D-A12 Q4_K_M verdict",
+   "path": "E27.verdict",
+   "expected": "REPEATED",
+   "tol": 0
+  },
+  {
+   "id": "E27_w23",
+   "label": "D-A12 Q4_K_M 7B windows 23-31 mean",
+   "path": "E27.7b.windows_23_31_mean",
+   "expected": 0.836,
+   "tol": 0.005
+  },
+  {
+   "id": "E27_unt_uk",
+   "label": "D-A12 Q4_K_M 7B untaught UK",
+   "path": "E27.7b.untaught_signed.ukr",
+   "expected": -0.179,
+   "tol": 0.005
+  },
+  {
+   "id": "E27_unt_tr",
+   "label": "D-A12 Q4_K_M 7B untaught TR",
+   "path": "E27.7b.untaught_signed.tur",
+   "expected": 0.439,
+   "tol": 0.005
+  }
+ ]
+}
