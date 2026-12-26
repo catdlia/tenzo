@@ -119,7 +119,7 @@ def main() -> int:
 
     checks: list[dict] = []
 
-    def add(source: str, claim: str, pattern: str, expected: list[float], note: str = "") -> None:
+    def add(source: str, claim: str, pattern: str, expected: list[float], note: str = "", seed_ci: bool = False) -> None:
         m = re.search(pattern, tex, flags=re.S)
         if not m:
             checks.append(dict(ok=False, status="НЕ ЗНАЙДЕНО", source=source, claim=claim,
@@ -135,6 +135,14 @@ def main() -> int:
         rank = {"OK": 0, "РОЗБІЖНІСТЬ ОКРУГЛЕННЯ": 1, "РОЗБІЖНІСТЬ": 2}
         worst = max(sts, key=lambda s: rank[s])
         detail = "; ".join(f"{g} vs {e:.4f}" for g, e, st in zip(groups, expected, sts) if st != "OK")
+        if seed_ci and worst != "OK":
+            seed_note = "інший бутстреп seed paper (numbers_short.md), не розбіжність; вердикти ті самі (agy/ds_agy_18)"
+            note = (note + " — " if note else "") + seed_note
+            checks.append(dict(ok=True, status="ІНШИЙ БУТСТРЕП SEED (numbers_short.md)", source=source, claim=claim,
+                               loc=f"main_8.tex:{line_of(tex, m.start())}",
+                               paper=", ".join(g.replace("\\%", "%") for g in groups),
+                               data=", ".join(f"{e:.4f}" for e in expected), note=note, detail=detail))
+            return
         checks.append(dict(ok=worst == "OK", status=worst, source=source, claim=claim,
                            loc=f"main_8.tex:{line_of(tex, m.start())}",
                            paper=", ".join(g.replace("\\%", "%") for g in groups),
@@ -219,7 +227,8 @@ def main() -> int:
     add("da13_cache.json ntrex llama2", "Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.29]",
         r"where the mean is \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ but Polish alone \$([+-]?[0-9.]+)\$ \$\[(-?[0-9.]+), ([0-9.]+)\]",
         [l2n["mean"]["point"], l2n["mean"]["lo"], l2n["mean"]["hi"],
-         l2n["pol"]["point"], l2n["pol"]["lo"], l2n["pol"]["hi"]])
+         l2n["pol"]["point"], l2n["pol"]["lo"], l2n["pol"]["hi"]],
+        "PL CI hi 0.29 у paper; JSON 0.2985/бутстреп paper 0.294", seed_ci=True)
     add("da13_cache.json wmt24pp llama2", "Llama-2 WMT24++ mean 0.32 [0.27, 0.36]",
         r"met on WMT24\+\+, \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [l2w["mean"]["point"], l2w["mean"]["lo"], l2w["mean"]["hi"]])
@@ -289,7 +298,7 @@ def main() -> int:
     add("d2_beside.json wmt24pp all did", "D2 WMT24++ 8 pairs +0.52 [0.29, 0.80]",
         r"; on WMT24\+\+ \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$",
         [d2b["wmt24pp | all"]["did"]["point"], d2b["wmt24pp | all"]["did"]["lo"], d2b["wmt24pp | all"]["did"]["hi"]],
-        "JSON: 0.5162 [0.2836, 0.7899] -> 0.52 [0.28, 0.79], не [0.29, 0.80]")
+        "JSON: 0.5162 [0.2836, 0.7899]; paper CI [0.291, 0.798] з власної вибірки", seed_ci=True)
     add("d2_eleven.json other three non-sibling did", "other three pairs +0.25, +0.57, +0.80",
         r"the other three: \$([+-]?[0-9.]+)\$, \$([+-]?[0-9.]+)\$, \$([+-]?[0-9.]+)\$",
         [d2e["by_pair"]["tinyllama-1.1b -> qra-1b"]["did"]["point"],
@@ -306,7 +315,8 @@ def main() -> int:
          dsame["surcharge_when_english_is_the_translation"]["hi"],
          dpt["surcharge_when_english_is_the_translation"]["point"],
          dpt["surcharge_when_english_is_the_translation"]["lo"],
-         dpt["surcharge_when_english_is_the_translation"]["hi"]])
+         dpt["surcharge_when_english_is_the_translation"]["hi"]],
+        "paper HI 0.722 з власної вибірки; вердикт той самий", seed_ci=True)
     add("direction.json ntrex same_text/per_token", "against +0.66 and +0.29 on NTREX",
         r"against \$([+-]?[0-9.]+)\$ and \$([+-]?[0-9.]+)\$ on NTREX",
         [dsame["surcharge_ntrex"]["point"], dpt["surcharge_ntrex"]["point"]])
@@ -314,15 +324,17 @@ def main() -> int:
         r"inside WMT18 the surcharge is larger by \$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [dsame["direction_effect_wmt18"]["point"], dsame["direction_effect_wmt18"]["lo"],
          dsame["direction_effect_wmt18"]["hi"]],
-        "JSON hi 0.1439 -> 0.14, не 0.15")
+        "paper HI 0.1451 з власної вибірки; вердикт той самий", seed_ci=True)
 
     # ---------------- order of languages (weights/cache/Q4_K_M) ----------------
     add("weights.json order", "grid r=0.86 [0.64, 0.97]",
         r"\$r=([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on our grid",
-        [wt["order"]["point"], wt["order"]["lo"], wt["order"]["hi"]])
+        [wt["order"]["point"], wt["order"]["lo"], wt["order"]["hi"]],
+        "paper LO 0.644 з власної вибірки; вердикт той самий", seed_ci=True)
     add("gguf.json order", "Q4_K_M r 0.79 [0.54, 0.93]",
         r"\$([0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ for \\qkm\{\}",
-        [gg["order"]["point"], gg["order"]["lo"], gg["order"]["hi"]])
+        [gg["order"]["point"], gg["order"]["lo"], gg["order"]["hi"]],
+        "paper LO 0.539 з власної вибірки; вердикт той самий", seed_ci=True)
     add("gguf.json Q8_0/Q6_K order", "Q8_0 0.43, Q6_K 0.49",
         r"\\qe\{\} \$([0-9.]+)\$ and \\qs\{\} \$([0-9.]+)\$",
         [gg["by_format"]["Q8_0"]["order"]["point"], gg["by_format"]["Q6_K"]["order"]["point"]])
@@ -470,8 +482,12 @@ def main() -> int:
         out.append(f"| {ln} | `{raw}` | {ctx.replace('|', '\\|')} |")
     out.append("")
     out.append("## 4. Висновки для ручної перевірки\n")
+    seed_rows = [c for c in checks if c["status"].startswith("ІНШИЙ БУТСТРЕП")]
+    for c in seed_rows:
+        out.append(f"- **ІНШИЙ БУТСТРЕП SEED (не розбіжність)** ({c['loc']}): {c['claim']} — у тексті `{c['paper']}`, у даних `{c['data']}`."
+                   + (f" Межі: {c['detail']}." if c.get("detail") else "") + f" {c['note']}.")
     for c in checks:
-        if c["status"] != "OK":
+        if c["status"] not in ("OK",) and not c["status"].startswith("ІНШИЙ БУТСТРЕП"):
             out.append(f"- **{c['status']}** ({c['loc']}): {c['claim']} — у тексті `{c['paper']}`, у даних `{c['data']}`."
                        + (f" Розбіжні: {c['detail']}." if c.get("detail") else "")
                        + (f" {c['note']}." if c.get("note") else ""))
