@@ -1,11 +1,11 @@
 # Release v7: специфікація нових даних, Pool A, ліцензій і expected_numbers
 
-Дата: 2026-12-26. Read-only до `release/`, `paper/`, чужих гілок; нічого не змінювалося. Джерела: `origin/claude/2026-12-22-bits` @ `6b384dbf` (повний хеш `6b384dbfb911db26d3fd23abeb8b9fc57b3cccb0`; v6 pin `1370bd02` — `1370bd02f5245550c7411a8cc59a8348de142ffb`) і `origin/claude/2026-12-22-paper` @ `c21cf8e3`.
+Дата: 2026-12-26. Read-only до `release/`, `paper/`, чужих гілок; нічого не змінювалося. Джерела: `origin/claude/2026-12-22-bits` @ `6b384dbf` (повний хеш `6b384dbfb911db26d3fd23abeb8b9fc57b3cccb0`; v6 pin `1370bd02` — `1370bd02f5245550c7411a8cc59a8348de142ffb`) і `origin/claude/2026-12-22-paper` @ `0d9f2d23`.
 Файли-супутники в цій теці: `release_v7_manifest.json` (машиночитний manifest, з якого згенеровано таблиці нижче), `expected_numbers_v7_additions.json` (чернетка JSON-додатку для `release/expected_numbers.json`), `test_release_v7_pool_a.py` (перевірка всього цього).
 
 ## 1. `release/sources.json` — що змінити
 - `commits.bits`: `1370bd02f5245550c7411a8cc59a8348de142ffb` → **`6b384dbfb911db26d3fd23abeb8b9fc57b3cccb0`** (включає D-A13/A14/D2-11/D-A12; `bits_da11` можна лишити `5159d63dfaa6c06286049e63e9b5df861ac9f08d` або теж поставити на цей хеш).
-- `commits.paper`: `e4727c0c74291115bbf2e34216ca98942a7b3624` → **`c21cf8e3`** (для build не використовується, але pin актуальний).
+- `commits.paper`: `e4727c0c74291115bbf2e34216ca98942a7b3624` → **`0d9f2d23`** (для build не використовується, але pin актуальний; `agy_paper_7`: прибрано подвійне округлення — `Mistral WMT24++ DE` тепер `−0.49`, `Q4_K_M Gemma-3-4B TR +0.04 → +0.03`, `sibling_table.json`/`siblings_q4km.json` мають 6 знаків; у `main_8.tex` D-A11 тепер `0.73` і `0.14`; `WRITE_ME.md` оновлено, рядок про 20 моделей лишається — 25 моделей це додаток, пул §5 ще 19).
 - `datasets` (було 18, стане 20): додати `weights_gguf_da12` (`ref:bits`, `src:results/2026-12-22_support/gguf_da12`, `dst:weights/gguf_da12`, `filter:gguf`) і `weights_wq_da13` (`src:results/2026-12-22_support/wq_da13`, `dst:weights/wq_da13`, `filter:wq_siblings`); існуючий `cache_support` (src `results/2026-12-22_support/data`, filter `support_data`) після підняття pin сам додасть 5 нових каталогів моделей.
 - `description` sources.json: оновити на рядки G1–G19, A1–A13, Ґ22–Ґ27 (D-A11/A12/A13/A14/D2-11).
 
