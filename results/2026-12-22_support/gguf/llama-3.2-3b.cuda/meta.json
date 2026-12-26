@@ -1,0 +1,132 @@
+{
+ "model": "llama-3.2-3b",
+ "repo": "unsloth/Llama-3.2-3B",
+ "revision": "d4446454d87d51aa42e1fb174f25acc5f8762331",
+ "family": "Llama-3",
+ "ids_group": "llama3",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 6,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "formats": {
+  "F16": {
+   "types": {
+    "F32": 58,
+    "F16": 197
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q8_0": {
+   "types": {
+    "F32": 58,
+    "Q8_0": 197
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": true
+  },
+  "Q6_K": {
+   "types": {
+    "F32": 58,
+    "Q6_K": 197
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q5_K_M": {
+   "types": {
+    "F32": 58,
+    "Q6_K": 29,
+    "Q5_K": 168
+   },
+   "bits_per_weight": 5.761398408812729,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 58,
+    "Q6_K": 29,
+    "Q4_K": 168
+   },
+   "bits_per_weight": 5.007420440636475,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q3_K_M": {
+   "types": {
+    "F32": 58,
+    "Q6_K": 1,
+    "Q3_K": 112,
+    "Q4_K": 81,
+    "Q5_K": 3
+   },
+   "bits_per_weight": 4.180125458996328,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q2_K": {
+   "types": {
+    "F32": 58,
+    "Q6_K": 1,
+    "Q2_K": 112,
+    "Q3_K": 84
+   },
+   "bits_per_weight": 3.3752294981640145,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 704.5,
+  "kl": 2497.2
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -3.816531549682978e-06,
+   "ukr": -9.109093624726228e-06,
+   "deu": 1.1746927752742664e-06,
+   "pol": 6.801985076743122e-06,
+   "ces": -1.1203541507853743e-06,
+   "bul": 3.093962387401561e-06,
+   "tur": 3.368202361464512e-06,
+   "ell": 2.313620479199585e-06
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": 5.679900993982301e-13,
+  "finite": true,
+  "pass": true
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "model": "gemma-3-4b-pt",
+ "repo": "unsloth/gemma-3-4b-pt",
+ "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+ "family": "Gemma-3",
+ "ids_group": "gemma3",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 6,
+ "cublas_compute": "f32",
+ "gpus": "0,1",
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 239,
+    "F32": 205
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q8_0": {
+   "types": {
+    "F32": 205,
+    "Q8_0": 239
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": true
+  },
+  "Q6_K": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 239
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q5_K_M": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 35,
+    "Q5_K": 204
+   },
+   "bits_per_weight": 5.818063531945442,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 35,
+    "Q4_K": 204
+   },
+   "bits_per_weight": 5.117417444364681,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q3_K_M": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 1,
+    "Q3_K": 136,
+    "Q4_K": 98,
+    "Q5_K": 4
+   },
+   "bits_per_weight": 4.310314703770955,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q2_K": {
+   "types": {
+    "F32": 205,
+    "Q6_K": 1,
+    "Q2_K": 136,
+    "Q3_K": 102
+   },
+   "bits_per_weight": 3.5488603732950468,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 855.4,
+  "kl": 2634.3
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -9.722229105890712e-06,
+   "ukr": 2.4386514658747416e-06,
+   "deu": -1.4486664933199833e-05,
+   "pol": 2.532407887834154e-06,
+   "ces": 8.00068653883379e-06,
+   "bul": 2.721475673994611e-05,
+   "tur": 2.1040279953865593e-05,
+   "ell": 2.8996587159602072e-05
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": 7.667200208061331e-12,
+  "finite": true,
+  "pass": true
+ }
+}

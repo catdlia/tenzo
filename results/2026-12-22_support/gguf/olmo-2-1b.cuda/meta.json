@@ -1,0 +1,139 @@
+{
+ "model": "olmo-2-1b",
+ "repo": "allenai/OLMo-2-0425-1B",
+ "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+ "family": "OLMo-2",
+ "ids_group": "olmo2",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 1,
+ "groups": 3,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 114,
+    "F32": 65
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16",
+    "output.weight": "F16"
+   },
+   "tied": false
+  },
+  "Q8_0": {
+   "types": {
+    "Q8_0": 114,
+    "F32": 65
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "output.weight": "Q8_0",
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": false
+  },
+  "Q6_K": {
+   "types": {
+    "Q6_K": 114,
+    "F32": 65
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": false
+  },
+  "Q5_K_M": {
+   "types": {
+    "Q6_K": 17,
+    "F32": 65,
+    "Q5_K": 97
+   },
+   "bits_per_weight": 5.7671257062146895,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q5_K"
+   },
+   "tied": false
+  },
+  "Q4_K_M": {
+   "types": {
+    "Q6_K": 17,
+    "F32": 65,
+    "Q4_K": 97
+   },
+   "bits_per_weight": 5.018538135593221,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q4_K"
+   },
+   "tied": false
+  },
+  "Q3_K_M": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 65,
+    "Q3_K": 65,
+    "Q4_K": 45,
+    "Q5_K": 3
+   },
+   "bits_per_weight": 4.175141242937853,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q3_K"
+   },
+   "tied": false
+  },
+  "Q2_K": {
+   "types": {
+    "Q6_K": 1,
+    "F32": 65,
+    "Q2_K": 65,
+    "Q3_K": 48
+   },
+   "bits_per_weight": 3.3903601694915255,
+   "embeddings": {
+    "output.weight": "Q6_K",
+    "token_embd.weight": "Q2_K"
+   },
+   "tied": false
+  }
+ },
+ "seconds": {
+  "files": 366.0,
+  "kl": 953.9
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -2.916079747938838e-05,
+   "ukr": 4.992625746158552e-06,
+   "deu": 2.2570624600648515e-05,
+   "pol": 1.9946626772515685e-07,
+   "ces": -4.003586281386973e-06,
+   "bul": -1.716073156221576e-05,
+   "tur": 1.3020216441228527e-05,
+   "ell": -1.405610936899837e-05
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [],
+  "numpy_kl_window0_relative": -3.944622406493181e-12,
+  "finite": true,
+  "pass": true
+ }
+}

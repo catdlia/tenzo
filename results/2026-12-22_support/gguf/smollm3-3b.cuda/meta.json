@@ -1,0 +1,149 @@
+{
+ "model": "smollm3-3b",
+ "repo": "HuggingFaceTB/SmolLM3-3B-Base",
+ "revision": "d78a42f79198603e614095753484a04c10c2b940",
+ "family": "SmolLM3",
+ "ids_group": "smollm3",
+ "device": "cuda",
+ "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+ "chunk": 256,
+ "skip": 0,
+ "groups": 6,
+ "cublas_compute": "f32",
+ "gpus": "0",
+ "formats": {
+  "F16": {
+   "types": {
+    "F16": 253,
+    "F32": 73
+   },
+   "bits_per_weight": 16.0,
+   "embeddings": {
+    "token_embd.weight": "F16"
+   },
+   "tied": true
+  },
+  "Q8_0": {
+   "types": {
+    "F32": 73,
+    "Q8_0": 253
+   },
+   "bits_per_weight": 8.5,
+   "embeddings": {
+    "token_embd.weight": "Q8_0"
+   },
+   "tied": true
+  },
+  "Q6_K": {
+   "types": {
+    "F32": 73,
+    "Q6_K": 253
+   },
+   "bits_per_weight": 6.5625,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q5_K_M": {
+   "types": {
+    "F32": 73,
+    "Q6_K": 37,
+    "Q5_K": 216
+   },
+   "bits_per_weight": 5.7375,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q4_K_M": {
+   "types": {
+    "F32": 73,
+    "Q6_K": 37,
+    "Q4_K": 216
+   },
+   "bits_per_weight": 4.961029411764706,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q3_K_M": {
+   "types": {
+    "F32": 73,
+    "Q6_K": 1,
+    "Q3_K": 144,
+    "Q4_K": 104,
+    "Q5_K": 4
+   },
+   "bits_per_weight": 4.065441176470588,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  },
+  "Q2_K": {
+   "types": {
+    "F32": 73,
+    "Q6_K": 1,
+    "Q2_K": 144,
+    "Q3_K": 72,
+    "Q4_K": 36
+   },
+   "bits_per_weight": 3.2387148337595906,
+   "embeddings": {
+    "token_embd.weight": "Q6_K"
+   },
+   "tied": true
+  }
+ },
+ "seconds": {
+  "files": 673.1,
+  "kl": 2385.6
+ },
+ "gates": {
+  "self_kl_per_token": 0.0,
+  "same_tokens": true,
+  "nll_against_hf": {
+   "eng": -1.3776184680791559e-06,
+   "ukr": -1.0713395293127093e-06,
+   "deu": 1.2828075031112718e-06,
+   "pol": 7.85974535677525e-07,
+   "ces": -5.344655442107715e-06,
+   "bul": 1.8092394125091005e-06,
+   "tur": -4.807212740653988e-06,
+   "ell": 4.709588967699574e-07
+  },
+  "order_ok": {
+   "eng": true,
+   "ukr": true,
+   "deu": true,
+   "pol": true,
+   "ces": true,
+   "bul": true,
+   "tur": true,
+   "ell": true
+  },
+  "neighbours_out_of_order": [
+   [
+    "eng",
+    "Q5_K_M",
+    "Q4_K_M"
+   ],
+   [
+    "deu",
+    "Q5_K_M",
+    "Q4_K_M"
+   ],
+   [
+    "ell",
+    "Q5_K_M",
+    "Q4_K_M"
+   ]
+  ],
+  "numpy_kl_window0_relative": 2.4560353750757713e-12,
+  "finite": true,
+  "pass": true
+ }
+}
