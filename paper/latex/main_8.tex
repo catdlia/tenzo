@@ -130,6 +130,7 @@
 \item a third language on Mistral-7B, Bulgarian \citep{insait-2024-bggpt7b}: ``consistent'', the best verdict its rule allows: against Bielik $1.21$ and $1.18$, against LeoLM $0.87$ and $0.81$ (NTREX, WMT24++, same text), above zero per token too; but its vocabulary was extended, which alone gives Bulgarian $0.28$ and $0.31$ bits, and it is instruction-tuned: training and new vocabulary cannot be told apart % Ge25
 \item how the effect on Mistral-7B splits between the two languages depends on the reference, Polish / German: $1.36$ / $0.66$ against English, $1.02$ / $1.12$ without a reference, $1.56$ / $0.58$ against five untaught languages; \emph{only the mean is determined by the data}; description % Ge15v
 \item on Mistral-7B the Polish model is more fragile overall: without a reference every language except Polish loses less in the German one (NTREX); a shift common to all languages cancels in the mean, $1.07$ $[0.99, 1.16]$ without the English reference ($1.01$ with it); the largest contrast of untaught languages, English included, is $0.45$; description % Ge15v
+\item rotation of the cache quantizer: two other random rotations for the 9B and Mistral-7B pairs, rule written before the data: repeated with each on both corpora, the mean moves by at most $0.05$ bits (9B $0.48$, $0.49$, $0.49$ and Mistral-7B $1.01$, $1.01$, $0.98$ on NTREX); the 4B and Llama-2-7B pairs not re-run % Ge31
 \end{itemize}
 
 \subsection{Weights}
