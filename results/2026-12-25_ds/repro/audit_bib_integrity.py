@@ -327,7 +327,8 @@ def audit() -> dict:
         critical.append(f"author-identifying LaTeX commands: {len(anon_cmds)}")
     warnings = []
     if rel_unique:
-        warnings.append(f"відносні внутрішні шляхи в коментарях: {len(rel_unique)} рядків")
+        rel_lines = len({(h["src"], h["line"]) for h in rel_unique})
+        warnings.append(f"відносні внутрішні шляхи в коментарях: {len(rel_unique)} згадок у {rel_lines} рядках")
     if year_warn:
         warnings.append(f"рік у суфіксі ключа != year: {len(year_warn)}")
     if skipped:
@@ -427,7 +428,9 @@ def render(r: dict) -> str:
         L.append(f"  - рядок {x['line']}: `{x['cmd']}{{{x['value']}}}`")
     L.append("- Автори в записах `.bib` — це метадані цитованих робіт (не автори рукопису); їх не анонімізують.\n")
     if r["rel_paths"]:
+        rel_lines = len({(h["src"], h["line"]) for h in r["rel_paths"]})
         L.append("### Попередження: відносні внутрішні шляхи в тек/коментарях\n")
+        L.append(f"Згадок: {len(r['rel_paths'])} у {rel_lines} рядках джерел.\n")
         L.append("Це не абсолютні домашні шляхи й не рендериться в PDF (лише рядки коментарів `%`), "
                  "але в review-версії джерела лишаються посилання на внутрішню структуру проєкту; "
                  "варто прибрати перед публікацією source. Звичайні `\\includegraphics{figures/...}` "
