@@ -9,7 +9,7 @@ q() { ls $QD | grep -E '^(cloud|colab)_' | sort; }
 e() { local S f
   for S in $SS; do
     [ -f $T/logs/$S.log ] && tr '\r' '\n' < $T/logs/$S.log | grep -aE "$PAT" | sed "s/^/$S: /"
-    journalctl --user -u colab-after-$S --no-pager -o cat | grep -E 'SETUP FAILED|NO VM WATCHDOG|balance .* below|exists already|BOOT OK|^[A-Z0-9]*RATE ' | sed "s/^/$S: /"
+    journalctl --user -u colab-after-$S --no-pager -o cat | grep -E 'SETUP FAILED|NO VM WATCHDOG|QUEUE NOT STARTED|MISSING |queue not up|balance .* below|exists already|BOOT OK|^[A-Z0-9]*RATE ' | sed "s/^/$S: /"
   done
   for f in $T/autopub.log $T/autopub_da17.log $T/autopub_da16.log $T/autopub_da16b.log $T/autopub_da18.log; do [ -f $f ] && grep -aE 'PUBFAIL|GATEFAIL|MILESTONE|[0-9] END$' $f | sed "s/^/pub: /"; done; }
 dead() { local S; for S in $SS; do systemctl --user is-active -q colab-after-$S.service || systemctl --user is-active -q colab-collect-$S.service || echo $S; done; }

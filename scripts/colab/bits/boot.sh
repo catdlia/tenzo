@@ -68,8 +68,18 @@ P
   fi
 fi
 [ -z "$UNITS" ] || timeout 90 colab upload -s "$S" /tmp/tenzo-colab-scratch/lim_$S /content/queues/lim </dev/null 2>&1 | tail -1
+# The queue's own files must be there and the runner must be up, or the card idles while billed (n12, 26 Dec: a hung
+# `colab exec` lost the start and BOOT OK was still printed). plan_runner.sh holds a lock: a repeated start is harmless.
+has() { timeout 90 colab ls -s "$S" $1 </dev/null 2>&1 | grep -qxF "$2"; }
+give_up() { echo "$*, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 8; }
+need="$W/queues/lib.sh:lib.sh $W/queues/plan_runner.sh:plan_runner.sh $P:plan.txt"; [ -z "$UNITS" ] || need="$need /tmp/tenzo-colab-scratch/lim_$S:lim"
+for e in $need; do
+  for i in 1 2 3; do has /content/queues ${e#*:} && break; timeout 90 colab upload -s "$S" ${e%%:*} /content/queues/${e#*:} </dev/null 2>&1 | tail -1; done
+  has /content/queues ${e#*:} || give_up "MISSING ${e#*:}"
+done
 [ -n "$LEAN" ] || x 90 --env QUEUE=cpu_builds -f $W/bits_driver.py
-x 90 --env QUEUE=plan_runner -f $W/bits_driver.py
+for i in 1 2 3 4; do x 90 --env QUEUE=plan_runner -f $W/bits_driver.py; sleep 20; has /content plan.done && break; echo "queue not up, try $i"; done
+has /content plan.done || give_up "QUEUE NOT STARTED"
 systemctl --user reset-failed colab-collect-$S.service 2>/dev/null
 systemd-run --user --unit=colab-collect-$S --setenv=PATH="$PATH" --property=MemoryMax=1G "$PWD/$W/collect_loop.sh" "$S" 240 plan_runner
 echo "BOOT OK $S $Q $(date +%T)"
