@@ -204,20 +204,14 @@ def verdict_l4(gp, gl, gf):
         return "підтверджено"
     if gp["hi"] < 0.02 and gf["hi"] < 0.025:
         return "різниця менша 2 в. п."
-    # "залежить від шкали": points say one thing, another scale does not support it,
-    # or the three scales do not even agree on the sign.
-    points_pos = gp["lo"] > 0.0
-    points_neg = gp["hi"] < 0.0
-    logit_pos = gl["lo"] > 0.0
-    logit_neg = gl["hi"] < 0.0
-    frac_pos = gf["lo"] > 0.0
-    frac_neg = gf["hi"] < 0.0
-    if (points_pos and (gl["lo"] <= 0.0 or gf["lo"] <= 0.0)) or \
-       (points_neg and (logit_pos or frac_pos)) or \
-       (logit_pos and frac_neg) or (logit_neg and frac_pos):
+    # "залежить від шкали": points alone make a rule verdict (confirmed or
+    # less than 2 pp), but another scale does not support it. If points
+    # themselves say nothing (CI includes 0 and hi >= 2 pp), it is undetermined.
+    points_say_confirmed = gp["lo"] > 0.0 and gp["point"] >= 0.02
+    points_say_less2 = gp["hi"] < 0.02
+    if points_say_confirmed and (gl["lo"] <= 0.0 or gf["lo"] <= 0.0):
         return "залежить від шкали"
-    signs = (np.sign(gp["point"]), np.sign(gl["point"]), np.sign(gf["point"]))
-    if not (signs[0] == signs[1] == signs[2]):
+    if points_say_less2 and gf["hi"] >= 0.025:
         return "залежить від шкали"
     return "невизначено"
 

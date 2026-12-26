@@ -50,7 +50,7 @@ logit scale; Γ fraction = same on loss fraction `1 − q4/f16`.
 | Models | Γ points, в. п. [95 %] | Γ logits [95 %] | Γ fraction [95 %] | L4 verdict |
 |---|---:|---:|---:|---|
 | **All 3 (rule)** | **−1.47 [−3.92, +0.99]** | **−0.262 [−0.479, −0.070]** | **+0.0104 [−0.0107, +0.0313]** | **залежить від шкали** |
-| Without Qwen2.5-7B (description) | +0.92 [−1.73, +3.65] | −0.038 [−0.282, +0.197] | +0.0155 [−0.0160, +0.0469] | залежить від шкали |
+| Without Qwen2.5-7B (description) | +0.92 [−1.73, +3.65] | −0.038 [−0.282, +0.197] | +0.0155 [−0.0160, +0.0469] | невизначено |
 | Llama-3.1-8B (description) | +3.00 [−1.17, +7.33] | +0.150 [−0.231, +0.491] | +0.0408 [−0.0093, +0.0928] | — |
 | Qwen2.5-7B (on floor; description) | −6.25 [−10.83, −1.50] | −0.710 [−1.113, −0.382] | 0.0000 [0.0000, 0.0000] | — |
 | Gemma-3-4B (description) | −1.17 [−4.33, +1.83] | −0.226 [−0.536, +0.066] | −0.0098 [−0.0466, +0.0248] | — |
@@ -61,10 +61,13 @@ Rule verdict for all 3 (unchanged, includes the floor model):
 - "різниця менша 2 в. п." requires points upper < 2 pp **and** fraction upper
   < 0.025 → fraction upper is +0.0313 > 0.025, not met;
 - result: **залежить від шкали**. The scales disagree on the sign (points
-  −1.47 pp, logits −0.262, fraction +0.0104 / +1.04 pp), and the fraction upper
-  bound also exceeds 0.025, so the rule verdict is "depends on the scale". The
-  rule verdict is reported as is; Γ for non-floor models (Llama, Gemma) and
-  everything without Qwen2.5-7B is description only.
+  −1.47 pp, logits −0.262, fraction +0.0104 / +1.04 pp): points alone would say
+  "less than 2 pp" (upper +0.99 < 2 pp), but the fraction upper bound +0.0313
+  exceeds 0.025, so the rule verdict is "depends on the scale". The rule verdict
+  is reported as is; Γ for non-floor models (Llama, Gemma) and everything without
+  Qwen2.5-7B is description only. For the description without Qwen2.5-7B, the L4
+  label is **невизначено**: points themselves say nothing (CI +0.92 [−1.73,
+  +3.65] spans 0 and upper > 2 pp), per core/paper `needle_nofloor.json`.
 
 ## Per-language detail
 
