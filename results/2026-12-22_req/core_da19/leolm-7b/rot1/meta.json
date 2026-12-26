@@ -1,0 +1,57 @@
+{
+ "run": "leolm-7b",
+ "model_dir": "/content/da18/models/leolm-7b",
+ "stage": "cache",
+ "regime": "legacy32",
+ "device": "cuda",
+ "gpu_name": "NVIDIA L4",
+ "rot_pre": 1,
+ "rot_seed": 0,
+ "ids_group": "mistral",
+ "rows_per_batch": 5,
+ "info": {
+  "model": "/content/da18/models/leolm-7b",
+  "revision": null,
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "corpora": {
+  "ntrex": [
+   "eng",
+   "pol",
+   "deu"
+  ],
+  "wmt24pp": [
+   "eng",
+   "pol",
+   "deu"
+  ]
+ },
+ "schemes": [
+  "u8",
+  "u11",
+  "u16",
+  "u23",
+  "u32",
+  "u64"
+ ],
+ "eager_max_abs_dlp": 8.899037670495602e-05,
+ "eager_mean_kl": 2.6517509555189965e-11,
+ "n_eager_windows": 12,
+ "rows": 5
+}
