@@ -2,18 +2,21 @@
 
 Скрипт: `results/2026-12-25_ds/repro/audit_main_tex_numbers.py` (лише `git show`, paper/ не змінюється).
 
-- paper: `origin/claude/2026-12-22-paper` @ `47dedfcafedebeed64e70ab4d9898fc5d5070c2e`
+- paper: `origin/claude/2026-12-22-paper` @ `c21cf8e338898a50eb813c1a438e0b0519f5dc5a`
 - NUMBERS.md: `origin/agent2/2026-12-24-agy` @ `31eaf3d99eed2fc0af8d9959b7de71b44b0a64c9` (`results/2026-12-24_agy/numbers/NUMBERS.md`)
-- закриті JSON: `origin/claude/2026-12-22-bits` @ `9ca9d178ac32e534c89969b60cbc7908cd90e847`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
+- закриті JSON: `origin/claude/2026-12-22-bits` @ `26e592648446ca19646181af758dbcced2e22f99`; відкрито лише whitelist із 16 файлів `results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.
 - джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.
+- Примітка: попередній прохід бачив paper `47dedfca`; у `c21cf8e3` paper уже виправив 1.18 (BgGPT),
+  абстракт (кеш 3/4, ваги 4/4), формулювання про впевненість (a fifth to two fifths),
+  † (обидва корпуси 4B) і знак Occiglot/LeoLM; решта нижче — за поточним `c21cf8e3`.
 
-**Підсумок прямих перевірок за закритими JSON:** OK: 34, РОЗБІЖНІСТЬ: 1, РОЗБІЖНІСТЬ ОКРУГЛЕННЯ: 7, УТОЧНИТИ (NUMBERS.md рядок 18): 1, УТОЧНИТИ (NUMBERS.md): 1, УТОЧНИТИ (формулювання): 1 (усього 45).
+**Підсумок прямих перевірок за закритими JSON:** OK: 37, РОЗБІЖНІСТЬ ОКРУГЛЕННЯ: 6 (усього 43).
 
 ## 1. Прямі перевірки чисел `main_8.tex` за закритими JSON
 
 | # | Де | Твердження | У main_8.tex | У даних | Статус | Джерело / примітка |
 |---|---|---|---|---|---|---|
-| 1 | main_8.tex:124 | first pair cache 0.25 | 0.25 | 0.2454 | **OK** | cache_siblings.json 4b ntrex mean |
+| 1 | main_8.tex:124 | first pair cache 0.25 and 0.24 on both corpora | 0.25, 0.24 | 0.2454, 0.2402 | **OK** | cache_siblings.json 4b ntrex/wmt24pp mean |
 | 2 | main_8.tex:124 | Gemma-2-9B 0.50 and Mistral-7B 1.01 | 0.50, 1.01 | 0.4960, 1.0078 | **OK** | cache_siblings.json 9b/7b ntrex mean |
 | 3 | tab_siblings.tex | tab_siblings MamayLM (UK) & cache, WMT24++ mean | 0.24 | 0.2402 | **OK** | cache_siblings.json 4b wmt24pp |
 | 4 | tab_siblings.tex | tab_siblings MamayLM (UK) & cache, WMT24++ mean | 0.49 | 0.4896 | **OK** | cache_siblings.json 9b wmt24pp |
@@ -28,13 +31,13 @@
 | 13 | main_8.tex:125 | Llama-2 WMT24++ mean 0.32 [0.27, 0.36] | 0.32, 0.27, 0.36 | 0.3175, 0.2744, 0.3611 | **OK** | da13_cache.json wmt24pp llama2 |
 | 14 | main_8.tex:136 | Llama-2 weights mean 0.30 [0.27, 0.33] | 0.30, 0.27, 0.33 | 0.3002, 0.2680, 0.3290 | **OK** | da13_weights.json ntrex llama2 |
 | 15 | main_8.tex:126 | Llama-2 untaught CS/BG/UK -0.41 to -0.42 | -0.41, -0.42 | -0.4107, -0.4205 | **OK** | da13_cache.json ntrex llama2 untaught |
-| 16 | main_8.tex:129 | BgGPT-7B 1.21/1.19 vs Bielik and 0.87/0.81 vs LeoLM | 1.21, 1.19, 0.87, 0.81 | 1.2065, 1.1847, 0.8741, 0.8098 | **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** | da13_cache.json mistral third language same_text — розбіжні: 1.19 vs 1.1847 |
+| 16 | main_8.tex:129 | BgGPT-7B 1.21/1.19 vs Bielik and 0.87/0.81 vs LeoLM | 1.21, 1.18, 0.87, 0.81 | 1.2065, 1.1847, 0.8741, 0.8098 | **OK** | da13_cache.json mistral third language same_text |
 | 17 | main_8.tex:129 | BgGPT vocabulary Bulgarian 0.28 and 0.31 bits | 0.28, 0.31 | 0.2840, 0.3096 | **OK** | da13_cache.json tokens_bits bul |
 | 18 | main_8.tex:136 | BgGPT weights 1.16 and 0.80 | 1.16, 0.80 | 1.1602, 0.8003 | **OK** | da13_weights.json same_text |
 | 19 | main_8.tex:127 | Occiglot 0.88 [0.81, 0.95] and 0.76 [0.70, 0.82] | 0.88, 0.81, 0.95, 0.76, 0.70, 0.82 | 0.8751, 0.8058, 0.9524, 0.7604, 0.7024, 0.8198 | **OK** | da14_control.json ociglot mean |
 | 20 | main_8.tex:127 | two German models differ by -0.13 and -0.16 | -0.13, -0.16 | -0.1327, -0.1594 | **OK** | da14_control.json two_german_models |
 | 21 | main_8.tex:127 | 13% and 17% of the effect | 13, 17 | 13.1670, 17.3328 | **OK** | da14_control.json share_of_the_effect |
-| 22 | main_8.tex:127 | without reference: Polish -0.32/-0.40; German JSON is -0.02/-0.04, paper prints +0.02/+0.04 | -0.32, -0.40, +0.02, +0.04 | -0.3161, -0.3985, -0.0193, -0.0417 | **РОЗБІЖНІСТЬ** | da14_control.json without_english two German (sign check) — Знак німецької: у JSON обидва -0.02/-0.04; у тексті +0.02/+0.04 (ознака/знак потребує узгодження); розбіжні: +0.02 vs -0.0193; +0.04 vs -0.0417 |
+| 22 | main_8.tex:127 | without reference (Occiglot minus LeoLM): Polish -0.32/-0.40; German +0.02/+0.04 | -0.32, -0.40, +0.02, +0.04 | -0.3161, -0.3985, 0.0193, 0.0417 | **OK** | da14_control.json without_english two German (paper convention) — paper c21cf8e3 явно задав конвенцію: loss Occiglot - LeoLM; у JSON поле deu має протилежний знак (leolm-occiglot), тому в перевірці воно інвертоване: +0.0193/+0.0417 |
 | 23 | main_8.tex:140 | Q4_K_M 4B 0.17 [0.15, 0.20], 9B 0.41 [0.37, 0.46], 7B 0.85 [0.79, 0.90] | 0.17, 0.15, 0.20, 0.41, 0.37, 0.46, 0.85, 0.79, 0.90 | 0.1745, 0.1480, 0.2021, 0.4135, 0.3668, 0.4584, 0.8464, 0.7918, 0.9030 | **OK** | da12_q4km.json means |
 | 24 | main_8.tex:140 | Q4_K_M largest contrast 0.03, 0.08, 0.31 | 0.03, 0.08, 0.31 | 0.0282, 0.0840, 0.3088 | **OK** | da12_q4km.json placebo_max |
 | 25 | main_8.tex:110 | Q4_K_M 4.8--5.1 bits per weight caption | 4.8, 5.1 | 4.8240, 5.1174 | **OK** | da12_q4km.json bpw |
@@ -55,24 +58,23 @@
 | 40 | tab_text_cost.tex | tab_text_cost r Phi-4-mini | 0.82 | 0.8224 | **OK** | gguf.json order.by_model |
 | 41 | tab_text_cost.tex | tab_text_cost r Salamandra-2B | 0.94 | 0.9429 | **OK** | gguf.json order.by_model |
 | 42 | tab_text_cost.tex | tab_text_cost r TinyLlama-1.1B | 0.25 | 0.2486 | **OK** | gguf.json order.by_model |
-| 43 | main_8.tex | confidence-adjusted share 19--40% | 19--40% | 4B/9B/7B: 38.9/23.4/23.6% NTREX, 33.4/18.3/22.8% WMT24++ (18.4–38.9%) | **УТОЧНИТИ (NUMBERS.md)** | NUMBERS.md рядок 36 — округлення в NUMBERS.md: діапазон 18–39% або ~20–40% |
-| 44 | main_8.tex abstract | abstract: three pairs of four for cache and weights | in three pairs of four ... simulated cache and simulated weights | cache 3/4 (Llama-2 NTREX undetermined), weights 4/4 (Llama-2 NTREX 0.30) | **УТОЧНИТИ (формулювання)** | cache_siblings.json + weights_siblings.json + da13_cache/weights.json — у §4.1/§4.2 сказано прямо: ваги — всі 4 пари, кеш — 3 з 4; в абстракті це злито |
-| 45 | tab_siblings.tex / main_8.tex:121 | 4B WMT24++ dagger footnote vs text 'first pair' | dagger on both 4B cache rows | text names only the first pair as finding | **УТОЧНИТИ (NUMBERS.md рядок 18)** | tab_siblings.tex vs main_8.tex — узгодити, чи WMT24++ 4B теж був після даних |
+| 43 | tab_siblings.tex / main_8.tex:124 | 4B WMT24++ dagger footnote matches text (both corpora) | dagger on both 4B cache rows; text: on both corpora (0.25, 0.24) | cache_siblings.json 4b ntrex 0.2454, wmt24pp 0.2402 | **OK** | tab_siblings.tex vs main_8.tex (paper c21cf8e3) — виправлено в paper c21cf8e3 (було лише 'first pair') |
 
 ## 2. Звірка з `NUMBERS.md` (24.12) і поточним `main_8.tex`
 
-NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ 47dedfca` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
+NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `paper @ c21cf8e3` уже містить зміни 25–26.12. Нижче — чи кожен рядок NUMBERS.md ще знаходиться в тексті (усі його числа входять у текст).
 
-Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 1.
+Рядків у NUMBERS.md: 46; чисел paper-клітинки немає в поточному main_8.tex: 2.
 
 | Де (24.12) | Твердження | Було в тексті | Статус 24.12 | Чому немає зараз |
 |---|---|---|---|---|
+| `main_8.tex:156` | Confidence-adjusted effects & % (4B, 9B, 7B) | 0.15, 0.38, 0.77; 19--40% | **УТОЧНИТИ** | із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вк |
 | `main_8.tex:167 & WRITE_ME.md` | Pool A Qwen3-8B (26.12 closure) & «Що ще може змінитися» | 19 моделей у main_8.tex (примітка L167 про 26.12) | **ЗАСТАРІЛО** | WRITE_ME.md досі каже «друга німецька модель» і «D-A11 ще...» (перевірити); оновити текст після 26.12 |
 
 Рядки NUMBERS.md, які позначені як проблеми/оновлення і станом на поточний main_8.tex:
 
 - ``tab_siblings.tex:row2`` — 4B WMT24++ † footnote: status24=`**НЕ ЗБІГАЄТЬСЯ**`, paper-числа в поточному тексті: є. уточнити: чи 4B WMT24++ теж був після даних (перевірити), і узгодити текст із таблицею
-- ``main_8.tex:156`` — Confidence-adjusted effects & % (4B, 9B, 7B): status24=`**УТОЧНИТИ**`, paper-числа в поточному тексті: є. із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вказати «about 20–40%» чи точні три % поруч
+- ``main_8.tex:156`` — Confidence-adjusted effects & % (4B, 9B, 7B): status24=`**УТОЧНИТИ**`, paper-числа в поточному тексті: немає. із округлених значень Ґ15г (numbers_short.md): діапазон 18.4–38.9% ≈ «18–39%» або «19–40%» (зауваження BLIND8); варто вказати «about 20–40%» чи точні три % поруч
 - ``main_8.tex:224 & WRITE_ME.md`` — D-A14 Occiglot-7B (opened 24.12 22:07, 8060052e): status24=`**ЗАСТАРІЛО**`, paper-числа в поточному тексті: є. підтверджено 3 незалежними рахунками (core, agy, ds) — внести до main_8.tex і прибрати з TODO!
 - ``main_8.tex:43,106,120-121,128,240 & WRITE_ME.md`` — D-A13 Llama-2 4th pair (opened 25.12 03:49, 27755b7f): status24=`**ТРЕБА ДОДАТИ**`, paper-числа в поточному тексті: є. підтверджено 3 рахунками (core, agy, ds): оновити «three pairs» → «four pairs (3 of 4 repeated, 4th undetermined on NTREX)»!
 - ``main_8.tex:120-128,240 & tab_siblings.tex`` — D-A13 Mistral 3rd language BgGPT-7B (27755b7f): status24=`**ТРЕБА ДОДАТИ**`, paper-числа в поточному тексті: є. підтверджено 3 рахунками (core, agy, ds)
@@ -100,14 +102,9 @@ NUMBERS.md складено за `paper @ 9f2349fa`; поточна гілка `
 ## 4. Висновки для ручної перевірки
 
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:125): Llama-2 NTREX mean 0.35 [0.30, 0.41] and PL +0.14 [-0.00, 0.29] — у тексті `0.35, 0.30, 0.41, +0.14, -0.00, 0.29`, у даних `0.3521, 0.3019, 0.4076, 0.1434, -0.0049, 0.2985`. Розбіжні: 0.29 vs 0.2985.
-- **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:129): BgGPT-7B 1.21/1.19 vs Bielik and 0.87/0.81 vs LeoLM — у тексті `1.21, 1.19, 0.87, 0.81`, у даних `1.2065, 1.1847, 0.8741, 0.8098`. Розбіжні: 1.19 vs 1.1847.
-- **РОЗБІЖНІСТЬ** (main_8.tex:127): without reference: Polish -0.32/-0.40; German JSON is -0.02/-0.04, paper prints +0.02/+0.04 — у тексті `-0.32, -0.40, +0.02, +0.04`, у даних `-0.3161, -0.3985, -0.0193, -0.0417`. Розбіжні: +0.02 vs -0.0193; +0.04 vs -0.0417. Знак німецької: у JSON обидва -0.02/-0.04; у тексті +0.02/+0.04 (ознака/знак потребує узгодження).
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:172): D2 WMT24++ 8 pairs +0.52 [0.29, 0.80] — у тексті `+0.52, 0.29, 0.80`, у даних `0.5162, 0.2836, 0.7899`. Розбіжні: 0.29 vs 0.2836; 0.80 vs 0.7899. JSON: 0.5162 [0.2836, 0.7899] -> 0.52 [0.28, 0.79], не [0.29, 0.80].
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:194): reverse direction +0.60 [0.45, 0.72], +0.32 [0.24, 0.41] — у тексті `+0.60, 0.45, 0.72, +0.32, 0.24, 0.41`, у даних `0.5968, 0.4486, 0.7265, 0.3243, 0.2408, 0.4148`. Розбіжні: 0.72 vs 0.7265.
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:195): original matters by 0.08 [0.01, 0.15] — у тексті `0.08, 0.01, 0.15`, у даних `0.0800, 0.0087, 0.1439`. Розбіжні: 0.15 vs 0.1439. JSON hi 0.1439 -> 0.14, не 0.15.
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:220): grid r=0.86 [0.64, 0.97] — у тексті `0.86, 0.64, 0.97`, у даних `0.8625, 0.6545, 0.9715`. Розбіжні: 0.64 vs 0.6545.
 - **РОЗБІЖНІСТЬ ОКРУГЛЕННЯ** (main_8.tex:220): Q4_K_M r 0.79 [0.54, 0.93] — у тексті `0.79, 0.54, 0.93`, у даних `0.7917, 0.5504, 0.9341`. Розбіжні: 0.54 vs 0.5504.
-- **УТОЧНИТИ (NUMBERS.md)** (main_8.tex): confidence-adjusted share 19--40% — у тексті `19--40%`, у даних `4B/9B/7B: 38.9/23.4/23.6% NTREX, 33.4/18.3/22.8% WMT24++ (18.4–38.9%)`. округлення в NUMBERS.md: діапазон 18–39% або ~20–40%.
-- **УТОЧНИТИ (формулювання)** (main_8.tex abstract): abstract: three pairs of four for cache and weights — у тексті `in three pairs of four ... simulated cache and simulated weights`, у даних `cache 3/4 (Llama-2 NTREX undetermined), weights 4/4 (Llama-2 NTREX 0.30)`. у §4.1/§4.2 сказано прямо: ваги — всі 4 пари, кеш — 3 з 4; в абстракті це злито.
-- **УТОЧНИТИ (NUMBERS.md рядок 18)** (tab_siblings.tex / main_8.tex:121): 4B WMT24++ dagger footnote vs text 'first pair' — у тексті `dagger on both 4B cache rows`, у даних `text names only the first pair as finding`. узгодити, чи WMT24++ 4B теж був після даних.
 - NUMBERS.md (24.12) відстає від поточного main_8.tex: D-A14, D-A13 (Llama-2 і BgGPT-7B), D-A12 Q4_K_M, перехід на 11 пар D2 і Qwen3-8B/25 моделей уже внесені в текст, але в NUMBERS.md ще позначені як «відсутнє/застаріле»; нові числа перевірено вище за закритими JSON.

@@ -145,8 +145,9 @@ def main() -> int:
         add(source, claim, pattern, expected, note)
 
     # ---------------- siblings cache ----------------
-    add("cache_siblings.json 4b ntrex mean", "first pair cache 0.25",
-        r"first pair is a finding \(\$([0-9.]+)\$\)", [cs["4b ntrex"]["mean"]["point"]])
+    add("cache_siblings.json 4b ntrex/wmt24pp mean", "first pair cache 0.25 and 0.24 on both corpora",
+        r"first pair is a finding, on both corpora \(\$([0-9.]+)\$, \$([0-9.]+)\$\)",
+        [cs["4b ntrex"]["mean"]["point"], cs["4b wmt24pp"]["mean"]["point"]])
     add("cache_siblings.json 9b/7b ntrex mean", "Gemma-2-9B 0.50 and Mistral-7B 1.01",
         r"on Gemma-2-9B \(\$([0-9.]+)\$\) and Mistral-7B \(\$([0-9.]+)\$\)",
         [cs["9b ntrex"]["mean"]["point"], cs["7b ntrex"]["mean"]["point"]])
@@ -261,10 +262,10 @@ def main() -> int:
         [abs(d14["ntrex"]["share_of_the_effect"]) * 100, abs(d14["wmt24pp"]["share_of_the_effect"]) * 100])
     w14n = d14["ntrex"]["without_english"]["two German"]
     w14w = d14["wmt24pp"]["without_english"]["two German"]
-    add("da14_control.json without_english two German (sign check)", "without reference: Polish -0.32/-0.40; German JSON is -0.02/-0.04, paper prints +0.02/+0.04",
-        r"in Polish \(\$(-?[0-9.]+)\$, \$(-?[0-9.]+)\$\) and not in German \(\$([+-]?[0-9.]+)\$, \$([+-]?[0-9.]+)\$\)",
-        [w14n["pol"]["point"], w14w["pol"]["point"], w14n["deu"]["point"], w14w["deu"]["point"]],
-        "Знак німецької: у JSON обидва -0.02/-0.04; у тексті +0.02/+0.04 (ознака/знак потребує узгодження)")
+    add("da14_control.json without_english two German (paper convention)", "without reference (Occiglot minus LeoLM): Polish -0.32/-0.40; German +0.02/+0.04",
+        r"Polish \$(-?[0-9.]+)\$ and \$(-?[0-9.]+)\$, German \$([+-]?[0-9.]+)\$ and \$([+-]?[0-9.]+)\$ \(minus: loses less in Occiglot\)",
+        [w14n["pol"]["point"], w14w["pol"]["point"], -w14n["deu"]["point"], -w14w["deu"]["point"]],
+        "paper c21cf8e3 явно задав конвенцію: loss Occiglot - LeoLM; у JSON поле deu має протилежний знак (leolm-occiglot), тому в перевірці воно інвертоване: +0.0193/+0.0417")
 
     # ---------------- D-A12 real Q4_K_M ----------------
     q4 = d12["pairs"]
@@ -286,7 +287,7 @@ def main() -> int:
         r"eleven pairs on NTREX, \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]",
         [d2e["did"]["point"], d2e["did"]["lo"], d2e["did"]["hi"]])
     add("d2_beside.json wmt24pp all did", "D2 WMT24++ 8 pairs +0.52 [0.29, 0.80]",
-        r"; on WMT24\+\+ \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$ on WMT24\+\+",
+        r"; on WMT24\+\+ \$([+-]?[0-9.]+)\$ \$\[([0-9.]+), ([0-9.]+)\]\$",
         [d2b["wmt24pp | all"]["did"]["point"], d2b["wmt24pp | all"]["did"]["lo"], d2b["wmt24pp | all"]["did"]["hi"]],
         "JSON: 0.5162 [0.2836, 0.7899] -> 0.52 [0.28, 0.79], не [0.29, 0.80]")
     add("d2_eleven.json other three non-sibling did", "other three pairs +0.25, +0.57, +0.80",
@@ -351,18 +352,20 @@ def main() -> int:
                            claim="confidence-adjusted share 19--40%", loc="main_8.tex",
                            paper="19--40%", data="4B/9B/7B: 38.9/23.4/23.6% NTREX, 33.4/18.3/22.8% WMT24++ (18.4–38.9%)",
                            note="округлення в NUMBERS.md: діапазон 18–39% або ~20–40%"))
-    if "three pairs of four" in tex.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]:
+    abs_txt = tex.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
+    if "three pairs of four" in abs_txt and "under simulated weights in all four" not in abs_txt:
         checks.append(dict(ok=False, status="УТОЧНИТИ (формулювання)", source="cache_siblings.json + weights_siblings.json + da13_cache/weights.json",
                            claim="abstract: three pairs of four for cache and weights", loc="main_8.tex abstract",
                            paper="in three pairs of four ... simulated cache and simulated weights",
                            data="cache 3/4 (Llama-2 NTREX undetermined), weights 4/4 (Llama-2 NTREX 0.30)",
                            note="у §4.1/§4.2 сказано прямо: ваги — всі 4 пари, кеш — 3 з 4; в абстракті це злито"))
-    dag = re.search(r"MamayLM \(UK\) & cache, WMT24\+\+ .*?\\rlap\{\$\^\{\\dagger\}\$\}", tab_sib)
-    if dag and "first pair is a finding" in tex:
-        checks.append(dict(ok=False, status="УТОЧНИТИ (NUMBERS.md рядок 18)", source="tab_siblings.tex vs main_8.tex",
-                           claim="4B WMT24++ dagger footnote vs text 'first pair'", loc="tab_siblings.tex / main_8.tex:121",
-                           paper="dagger on both 4B cache rows", data="text names only the first pair as finding",
-                           note="узгодити, чи WMT24++ 4B теж був після даних"))
+    # dagger footnote: paper c21cf8e3 explicitly says the first pair is a finding on both corpora
+    if "first pair is a finding, on both corpora" in tex:
+        checks.append(dict(ok=True, status="OK", source="tab_siblings.tex vs main_8.tex (paper c21cf8e3)",
+                           claim="4B WMT24++ dagger footnote matches text (both corpora)", loc="tab_siblings.tex / main_8.tex:124",
+                           paper="dagger on both 4B cache rows; text: on both corpora (0.25, 0.24)",
+                           data="cache_siblings.json 4b ntrex 0.2454, wmt24pp 0.2402",
+                           note="виправлено в paper c21cf8e3 (було лише 'first pair')"))
 
     # ---------------- scan remaining decimal mentions ----------------
     num_re = re.compile(r"\$([+-]?[0-9]+\.[0-9]+)\$|([+-]?[0-9]+\.[0-9]+)\\%|\$\\mathbf\{([+-]?[0-9]+\.[0-9]+)\}\$")
@@ -418,7 +421,10 @@ def main() -> int:
     out.append(f"- NUMBERS.md: `{NUM_REF}` @ `{num_sha}` (`{NUMBERS_PATH}`)")
     out.append(f"- закриті JSON: `{BITS_REF}` @ `{bits_sha}`; відкрито лише whitelist із {len(ALLOWED_JSON)} файлів "
                f"`results/2026-12-22_support/*.json`; дані D-A9/16/17/18/19/20/21 не відкривалися.")
-    out.append(f"- джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.\n")
+    out.append(f"- джерела звірки: лише `main_8.tex`, `generated/tab_siblings.tex`, `generated/tab_text_cost.tex`, NUMBERS.md і закриті JSON.")
+    out.append("- Примітка: попередній прохід бачив paper `47dedfca`; у `c21cf8e3` paper уже виправив 1.18 (BgGPT),")
+    out.append("  абстракт (кеш 3/4, ваги 4/4), формулювання про впевненість (a fifth to two fifths),")
+    out.append("  † (обидва корпуси 4B) і знак Occiglot/LeoLM; решта нижче — за поточним `c21cf8e3`.\n")
     out.append("**Підсумок прямих перевірок за закритими JSON:** " +
                ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) + f" (усього {len(checks)}).\n")
     out.append("## 1. Прямі перевірки чисел `main_8.tex` за закритими JSON\n")
