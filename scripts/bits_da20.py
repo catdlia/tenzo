@@ -126,11 +126,12 @@ def measure_cmd(a):
     group = a.ids_group or MODELS.get(a.run_name)
     assert group is not None, f"unknown D-A20 model {a.run_name}; pass --ids-group"
     target = longest_krikri_wmt()
+    peak_target = ("wmt24pp", target[0], target[1]) if target is not None else None
     overrides = KR_IDS_OVERRIDES if a.run_name == "krikri-8b" else None
     meta = D16.measure_model(a.model_dir, a.out, a.run_name, corpora, schemes, stage="cache", device=a.device,
                              regime="legacy32", threads=a.threads, eager_windows=a.eager_windows,
                              rot_pre=a.rot_pre, rot_seed=a.rot_seed, ids_group=group, rows=a.rows,
-                             split=a.split, peak_target=target, ids_overrides=overrides, log=print)
+                             split=a.split, peak_target=peak_target, ids_overrides=overrides, log=print)
     if a.run_name == "krikri-8b":
         chk = krikri_vocab_check(a.model_dir, getattr(a, "llama_tokenizer", None))
         meta_path = pathlib.Path(a.out) / "meta.json"
@@ -623,6 +624,29 @@ def selftest():
         rec("measure_meta_fields", meta.get("split") is False and meta.get("gpu_names") == ["cpu"] and
             meta.get("peak_memory_target_window") == "ntrex_eng_0" and "peak_memory_allocated" in meta and
             meta.get("rows_per_batch") == 2, {k: meta.get(k) for k in ("split", "gpu_names", "peak_memory_target_window", "peak_memory_allocated")})
+        # measure_cmd must pass a (corpus, lang, wi) peak_target: longest_krikri_wmt() returns (lang, wi, tokens)
+        # and D16.measure_model checks tuple(peak_target) == (corpus, lang, wi), producing wmt24pp_pol_20.
+        from types import SimpleNamespace
+        cap = {}
+        orig_measure = D16.measure_model
+        def fake_measure(*args, **kwargs):
+            cap.update(kwargs)
+            return {"ok": True}
+        try:
+            D16.measure_model = fake_measure
+            measure_cmd(SimpleNamespace(run_name="pllum-8b", extra="", corpora="ntrex:eng",
+                                        schemes="u16", ids_group=None, model_dir=str(mdir),
+                                        out=str(td / "fake_out"), device="cpu", threads=0,
+                                        eager_windows=0, rot_pre=0, rot_seed=0, rows=2,
+                                        split=False, llama_tokenizer=None))
+        finally:
+            D16.measure_model = orig_measure
+        pt = cap.get("peak_target")
+        tgt = longest_krikri_wmt()
+        rec("measure_cmd_peak_target_window", tgt == ("pol", 20, 613) and pt == ("wmt24pp", "pol", 20) and
+            f"{pt[0]}_{pt[1]}_{pt[2]}" == "wmt24pp_pol_20" and
+            f"{pt[1]}_{pt[2]}_{tgt[2]}" == "pol_20_613" and f"{pt[1]}_{pt[2]}_{tgt[2]}" != "wmt24pp_pol_20",
+            {"longest_krikri_wmt": tgt, "peak_target": pt, "window": f"{pt[0]}_{pt[1]}_{pt[2]}" if pt else None})
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 

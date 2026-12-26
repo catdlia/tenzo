@@ -21,5 +21,6 @@ selftest krikri_wmt_ids_committed: ok []
 selftest krikri_ids_corrupt_sha_caught: ok ['wmt24pp: sha256 mismatch wmt24pp_krikri_pol.ids']
 selftest vocab_mismatch_removes_window29: ok True
 selftest measure_meta_fields: ok {'split': False, 'gpu_names': ['cpu'], 'peak_memory_target_window': 'ntrex_eng_0', 'peak_memory_allocated': {}}
-selftest RESULT: PASS (16/16 checks)
+selftest measure_cmd_peak_target_window: ok {'longest_krikri_wmt': ('pol', 20, 613), 'peak_target': ('wmt24pp', 'pol', 20), 'window': 'wmt24pp_pol_20'}
+selftest RESULT: PASS (17/17 checks)
 ```
