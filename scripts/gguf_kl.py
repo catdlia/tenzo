@@ -52,7 +52,7 @@ def build(a):
     assert head == COMMIT, f"llama.cpp {head} is not the pinned {COMMIT}"
     j = f"-j{os.cpu_count()}"
     common = ["-DCMAKE_BUILD_TYPE=Release", "-DGGML_NATIVE=ON"]
-    cuda = ["-DGGML_CUDA=ON", "-DGGML_CUDA_NCCL=OFF", "-DCMAKE_CUDA_ARCHITECTURES=native"] if a.cuda else []
+    cuda = ["-DGGML_CUDA=ON", "-DGGML_CUDA_NCCL=OFF", "-DGGML_CUDA_NO_VMM=ON", "-DCMAKE_CUDA_ARCHITECTURES=native"] if a.cuda else []  # NO_VMM: the CUDA 13 Kaggle image has no CUDA::cuda_driver target (realkv A1); memory pool only, no arithmetic change
     sh(["cmake", "-S", ROOT / "tools/llamacpp_score", "-B", a.work / "b_kl", f"-DLLAMA_CPP_DIR={ll}", *common, *cuda], a.work / "build.log")
     sh(["cmake", "--build", a.work / "b_kl", "--target", "llamacpp_kl", j], a.work / "build.log")
     sh(["cmake", "-S", ll, "-B", a.work / "b_q", *common, "-DLLAMA_BUILD_TOOLS=ON", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_SERVER=OFF",
