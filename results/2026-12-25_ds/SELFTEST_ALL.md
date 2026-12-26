@@ -7,21 +7,22 @@
 systemd-run --user --scope -q -p MemoryMax=4G python3 results/2026-12-25_ds/recount_all_selftests.py --log results/2026-12-25_ds/SELFTEST_ALL.md
 ```
 
-Підсумок: **11/11 PASS**.
+Підсумок: **12/12 PASS**.
 
 | # | selftest | команда | exit | результат | час, с | статус |
 |---|---|---|---|---|---|---|
-| 1 | `recount_da16` | `results/2026-12-25_ds/da16/recount_da16.py selftest` | 0 | `selftest RESULT: PASS (9/9 checks)` | 0.53 | **OK** |
-| 2 | `recount_da17` | `results/2026-12-25_ds/da17/recount_da17.py selftest` | 0 | `selftest RESULT: PASS (12/12 checks)` | 0.09 | **OK** |
-| 3 | `recount_da18_da19` | `results/2026-12-25_ds/da18_da19/recount_da18_da19.py selftest` | 0 | `selftest RESULT: PASS (13/13 checks)` | 0.67 | **OK** |
-| 4 | `recount_da20` | `results/2026-12-25_ds/da20/recount_da20.py selftest` | 0 | `selftest RESULT: PASS (11/11 checks)` | 0.43 | **OK** |
+| 1 | `recount_da16` | `results/2026-12-25_ds/da16/recount_da16.py selftest` | 0 | `selftest RESULT: PASS (9/9 checks)` | 0.52 | **OK** |
+| 2 | `recount_da17` | `results/2026-12-25_ds/da17/recount_da17.py selftest` | 0 | `selftest RESULT: PASS (12/12 checks)` | 0.10 | **OK** |
+| 3 | `recount_da18_da19` | `results/2026-12-25_ds/da18_da19/recount_da18_da19.py selftest` | 0 | `selftest RESULT: PASS (13/13 checks)` | 0.68 | **OK** |
+| 4 | `recount_da20` | `results/2026-12-25_ds/da20/recount_da20.py selftest` | 0 | `selftest RESULT: PASS (11/11 checks)` | 0.44 | **OK** |
 | 5 | `recount_da21` | `results/2026-12-25_ds/da21/recount_da21.py selftest` | 0 | `selftest RESULT: PASS (10/10 checks)` | 0.40 | **OK** |
-| 6 | `test_kaggle_da20` | `results/2026-12-25_ds/da20/test_kaggle_da20.py` | 0 | `RESULT: PASS (40/40 checks)` | 1.78 | **OK** |
+| 6 | `test_kaggle_da20` | `results/2026-12-25_ds/da20/test_kaggle_da20.py` | 0 | `RESULT: PASS (40/40 checks)` | 1.79 | **OK** |
 | 7 | `verify_da20_gates` | `results/2026-12-25_ds/da20/verify_da20_gates.py selftest` | 0 | `selftest RESULT: PASS (16/16 checks)` | 0.48 | **OK** |
 | 8 | `verify_da9_gates` | `results/2026-12-25_ds/da9/verify_da9_gates.py selftest` | 0 | `selftest RESULT: PASS (17/17 checks)` | 0.05 | **OK** |
-| 9 | `plot_da17_template` | `results/2026-12-25_ds/figs/plot_da17_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da17_plot_7bbn4u5l/fig_da17_selftest.png` | 0.59 | **OK** |
-| 10 | `plot_da20_template` | `results/2026-12-25_ds/figs/plot_da20_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da20_plot_0pcqyi65/fig_da20_selftest.png` | 0.55 | **OK** |
-| 11 | `plot_da21_template` | `results/2026-12-25_ds/figs/plot_da21_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da21_plot_widzlr6w/fig_da21_selftest.png` | 0.58 | **OK** |
+| 9 | `verify_da16_gates` | `results/2026-12-25_ds/da16/verify_da16_gates.py selftest` | 0 | `selftest RESULT: PASS (25/25 checks)` | 0.93 | **OK** |
+| 10 | `plot_da17_template` | `results/2026-12-25_ds/figs/plot_da17_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da17_plot_1drqlf32/fig_da17_selftest.png` | 0.58 | **OK** |
+| 11 | `plot_da20_template` | `results/2026-12-25_ds/figs/plot_da20_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da20_plot_1tcrl60c/fig_da20_selftest.png` | 0.56 | **OK** |
+| 12 | `plot_da21_template` | `results/2026-12-25_ds/figs/plot_da21_template.py --selftest` | 0 | `wrote /tmp/opencode/tenzo_da21_plot_d9cb0f1_/fig_da21_selftest.png` | 0.57 | **OK** |
 
 Результати (рядки `RESULT`/`wrote`):
 
@@ -33,8 +34,9 @@ systemd-run --user --scope -q -p MemoryMax=4G python3 results/2026-12-25_ds/reco
 - **test_kaggle_da20**: `RESULT: PASS (40/40 checks)`
 - **verify_da20_gates**: `selftest RESULT: PASS (16/16 checks)`
 - **verify_da9_gates**: `selftest RESULT: PASS (17/17 checks)`
-- **plot_da17_template**: `wrote /tmp/opencode/tenzo_da17_plot_7bbn4u5l/fig_da17_selftest.png`
-- **plot_da20_template**: `wrote /tmp/opencode/tenzo_da20_plot_0pcqyi65/fig_da20_selftest.png`
-- **plot_da21_template**: `wrote /tmp/opencode/tenzo_da21_plot_widzlr6w/fig_da21_selftest.png`
+- **verify_da16_gates**: `selftest RESULT: PASS (25/25 checks)`
+- **plot_da17_template**: `wrote /tmp/opencode/tenzo_da17_plot_1drqlf32/fig_da17_selftest.png`
+- **plot_da20_template**: `wrote /tmp/opencode/tenzo_da20_plot_1tcrl60c/fig_da20_selftest.png`
+- **plot_da21_template**: `wrote /tmp/opencode/tenzo_da21_plot_d9cb0f1_/fig_da21_selftest.png`
 
 Синтетичні PNG/PDF шаблонів створюються в `/tmp/opencode/tenzo_da*_plot_*`; у репозиторій не комітяться. `TMPDIR` тимчасового запуску видаляється після завершення.
