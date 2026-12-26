@@ -1,0 +1,20 @@
+ref 1c5df35b 6 models: eurollm-1.7b.cuda (EuroLLM), gemma-3-4b-pt.cuda (Gemma-3), llama-3.2-3b.cuda (Llama-3), olmo-2-1b.cuda (OLMo-2), qwen3-1.7b.cuda (Qwen3), smollm3-3b.cuda (SmolLM3)
+r(Q4_K_M, cache) +0.775 [+0.381, +0.969] | by model eurollm-1.7b +0.98 gemma-3-4b-pt +0.99 llama-3.2-3b +0.88 olmo-2-1b +0.93 qwen3-1.7b -0.11 smollm3-3b +0.98
+rank correlation > 0 in 6 of 6; different windows +0.724 -> RULE: undetermined
+  without eurollm-1.7b     +0.734 [lower +0.274]
+  without gemma-3-4b-pt    +0.732 [lower +0.288]
+  without llama-3.2-3b     +0.753 [lower +0.288]
+  without olmo-2-1b        +0.744 [lower +0.274]
+  without qwen3-1.7b       +0.952 [lower +0.859]
+  without smollm3-3b       +0.734 [lower +0.274]
+  eurollm-1.7b     Q4_K_M DE +0.01 CS +0.04 PL +0.00 BG +0.01 UK -0.02 TR +0.05 EL -0.12 | cache DE +0.07 CS +0.09 PL +0.06 BG +0.07 UK +0.06 TR +0.10 EL -0.08
+  gemma-3-4b-pt    Q4_K_M DE +0.16 CS +0.17 PL +0.09 BG +0.04 UK +0.04 TR +0.14 EL -0.11 | cache DE +0.10 CS +0.13 PL +0.05 BG -0.06 UK -0.05 TR +0.08 EL -0.21
+  llama-3.2-3b     Q4_K_M DE +0.17 CS +0.29 PL +0.18 BG +0.26 UK +0.23 TR +0.31 EL +0.16 | cache DE +0.18 CS +0.35 PL +0.26 BG +0.37 UK +0.28 TR +0.32 EL +0.21
+  olmo-2-1b        Q4_K_M DE +0.24 CS +0.43 PL +0.41 BG +0.30 UK +0.29 TR +0.41 EL +0.14 | cache DE +0.12 CS +0.23 PL +0.24 BG +0.11 UK +0.15 TR +0.18 EL -0.06
+  qwen3-1.7b       Q4_K_M DE -0.06 CS -0.05 PL -0.04 BG -0.07 UK -0.14 TR +0.08 EL -0.41 | cache DE +0.12 CS +0.19 PL +0.26 BG +0.24 UK +0.18 TR +0.28 EL +0.27
+  smollm3-3b       Q4_K_M DE -0.10 CS +0.71 PL +0.43 BG +0.36 UK +0.51 TR +0.75 EL -0.15 | cache DE -0.07 CS +0.70 PL +0.52 BG +0.46 UK +0.52 TR +0.62 EL -0.11
+
+### --all (description)
+ref 1c5df35b 12 models: eurollm-1.7b.cuda (EuroLLM), falcon3-3b.cuda (Falcon3), gemma-2-2b-it.cuda (Gemma-2), gemma-3-4b-pt.cuda (Gemma-3), granite-3.3-2b.cuda (Granite), llama-3.2-3b.cuda (Llama-3), olmo-2-1b.cuda (OLMo-2), phi-4-mini.cuda (Phi), qwen3-1.7b.cuda (Qwen3), salamandra-2b.cuda (Salamandra), smollm3-3b.cuda (SmolLM3), tinyllama-1.1b.cuda (TinyLlama)
+r(Q4_K_M, cache) +0.783 [+0.555, +0.932] | by model eurollm-1.7b +0.98 falcon3-3b +0.98 gemma-2-2b-it +0.88 gemma-3-4b-pt +0.99 granite-3.3-2b +0.88 llama-3.2-3b +0.88 olmo-2-1b +0.93 phi-4-mini +0.82 qwen3-1.7b -0.11 salamandra-2b +0.94 smollm3-3b +0.98 tinyllama-1.1b +0.25
+rank correlation > 0 in 12 of 12; different windows +0.747
