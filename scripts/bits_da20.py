@@ -244,8 +244,53 @@ def nll_total(w, model, lang):
     return float(-w[model][lang]["fp"]["lp"].sum())
 
 
-def verdict_da20(dirs: dict, b=B, log=print):
+PEAK_CODE_C3ABDE3C = "c3abde3c"
+
+
+def _meta_has_code_c3abde3c(meta: dict) -> bool:
+    """True when measurement meta names the c3abde3c code (top-level or info code field)."""
+    vals = []
+    for k in ("code", "code_commit", "commit", "git_commit", "code_sha", "code_version", "git_sha"):
+        if meta.get(k) is not None:
+            vals.append(str(meta.get(k)))
+    info = meta.get("info")
+    if isinstance(info, dict):
+        for k in ("code", "code_commit", "commit", "git_commit", "code_sha", "code_version", "git_sha"):
+            if info.get(k) is not None:
+                vals.append(str(info.get(k)))
+    return any(PEAK_CODE_C3ABDE3C in v.lower() for v in vals)
+
+
+def _load_probe_peaks(probe):
+    """Read a memory-probe JSON: oom=false and cuda:0/cuda:1 peaks >= 0 (nested or flat). Returns (peaks, error)."""
+    if probe is None:
+        return None, None
+    try:
+        data = probe if isinstance(probe, dict) else json.loads(pathlib.Path(probe).read_text(encoding="utf-8"))
+    except Exception as e:
+        return None, f"cannot read probe peaks: {e}"
+    if not isinstance(data, dict):
+        return None, "probe peaks must be a JSON object"
+    if data.get("oom") is not False:
+        return None, f"probe oom is {data.get('oom')!r}, need false"
+    raw = data.get("peak_memory_allocated")
+    if isinstance(raw, dict):
+        peaks_src = raw
+    else:
+        peaks_src = {k: data.get(k) for k in ("cuda:0", "cuda:1")}
+    good = all(
+        k in peaks_src and isinstance(peaks_src[k], (int, float)) and not isinstance(peaks_src[k], bool)
+        and float(peaks_src[k]) >= 0 for k in ("cuda:0", "cuda:1"))
+    if not good:
+        return None, f"probe peaks need cuda:0 and cuda:1 >= 0, got {peaks_src}"
+    return {"cuda:0": peaks_src["cuda:0"], "cuda:1": peaks_src["cuda:1"]}, None
+
+
+def verdict_da20(dirs: dict, b=B, log=print, probe_peaks=None):
     reasons = []
+    probe_values, probe_error = _load_probe_peaks(probe_peaks)
+    resolved_peaks = {}
+    used_probe_peaks = False
     if set(dirs.keys()) != set(DIR_KEYS):
         return dict(gates=dict(passed=False, reasons=[f"dirs keys must be {list(DIR_KEYS)}, got {sorted(dirs)}"]))
     loaded, metas = {}, {}
@@ -272,8 +317,17 @@ def verdict_da20(dirs: dict, b=B, log=print):
             else:
                 gpunames.add(tuple(gn))
             peaks = m.get("peak_memory_allocated") or {}
-            if not all(k in peaks and peaks[k] is not None and peaks[k] >= 0 for k in ("cuda:0", "cuda:1")):
+            peaks_ok = all(k in peaks and peaks[k] is not None and isinstance(peaks[k], (int, float))
+                           and not isinstance(peaks[k], bool) and peaks[k] >= 0 for k in ("cuda:0", "cuda:1"))
+            if peaks_ok:
+                resolved_peaks[name] = {"cuda:0": peaks["cuda:0"], "cuda:1": peaks["cuda:1"]}
+            elif not peaks and _meta_has_code_c3abde3c(m) and probe_values is not None:
+                resolved_peaks[name] = dict(probe_values)
+                used_probe_peaks = True
+            else:
                 reasons.append(f"{name}: missing per-GPU peak_memory_allocated cuda:0/cuda:1")
+                if not peaks and _meta_has_code_c3abde3c(m) and probe_peaks is not None and probe_error:
+                    reasons.append(f"probe peaks: {probe_error}")
             if not m.get("peak_memory_target_window"):
                 reasons.append(f"{name}: missing peak_memory_target_window")
             if m.get("ids_group") != MODELS[name]:
@@ -357,7 +411,8 @@ def verdict_da20(dirs: dict, b=B, log=print):
         for m in DIR_KEYS:
             drop_window(loaded[m, "wmt24pp"], 29)
     out = dict(gates=dict(passed=True, reasons=[]), corpora={}, b=b, krikri_vocab_check=vocab_meta,
-               removed_wmt24pp_pol_window_29=bool(remove29))
+               removed_wmt24pp_pol_window_29=bool(remove29),
+               peaks_source=("probe" if used_probe_peaks else "meta"))
     Cs = corpus_draws(b, nw_wmt=(31 if remove29 else 32))
     mA, lA, mB, lB = "pllum-8b", "pol", "krikri-8b", "ell"
     for corpus in ("ntrex", "wmt24pp"):
@@ -415,7 +470,7 @@ def verdict_da20(dirs: dict, b=B, log=print):
             placebo=placebo, against_base=against, without_english=no_anchor,
             nll_taught_over_base={f"{m}|{l}": nll_total(w, m, l) / nll_total(w, "llama-3.1-8b", l)
                                   for m, l in ((mA, lA), (mB, lB))},
-            gpu_names=sorted(gpunames), peak_memory_allocated={m: metas[m].get("peak_memory_allocated") for m in DIR_KEYS},
+            gpu_names=sorted(gpunames), peak_memory_allocated={m: resolved_peaks[m] for m in DIR_KEYS},
             n_windows=len(loaded[DIR_KEYS[0], corpus]["eng"]["u16"]["kl"]),
         )
         log("D-A20 note: NTREX PLLuM-8B already appeared in D2; D-A20 measures all three models anew on T4x2")
@@ -455,7 +510,7 @@ def _write_windows(path, scale_by, n_by=None, nw=32, n=200):
 
 
 def _meta(d, gpu_names=("NVIDIA T4", "NVIDIA T4"), split=True, peak=True, eager=1e-5, ids_group="llama3",
-          vocab_ok=True, ids_overrides=None):
+          vocab_ok=True, ids_overrides=None, code=None):
     d = pathlib.Path(d)
     d.mkdir(parents=True, exist_ok=True)
     payload = dict(
@@ -465,6 +520,8 @@ def _meta(d, gpu_names=("NVIDIA T4", "NVIDIA T4"), split=True, peak=True, eager=
         eager_max_abs_dlp=eager, ids_group=ids_group,
         info=dict(gpus=list(gpu_names), device="cuda", torch="2.8", transformers="5.14.1"),
         model_dir=str(d / "model"))
+    if code is not None:
+        payload["code"] = code
     if ids_group == "krikri":
         payload["krikri_vocab_check"] = dict(ok=vocab_ok, n_tokens=KR_VOCAB_PREFIX)
         payload["ids_overrides"] = ids_overrides if ids_overrides is not None else {
@@ -580,6 +637,36 @@ def selftest():
         (dirs["krikri-8b"] / "meta.json").write_text(json.dumps(m))
         r2 = verdict_da20(dirs, b=10, log=lambda *x: None)
         rec("peak_gate_caught", not r2["gates"]["passed"] and any("peak" in x for x in r2["gates"]["reasons"]), r2["gates"]["reasons"][:1])
+        # empty peaks are allowed only with meta code c3abde3c and a valid --probe-peaks file (oom=false, both cards)
+        probe_path = td / "probe_peaks.json"
+        probe_ok = {"oom": False, "peak_memory_allocated": {"cuda:0": 9_597_000_000, "cuda:1": 10_176_000_000}}
+        probe_path.write_text(json.dumps(probe_ok))
+        for nm in DIR_KEYS:
+            _meta(dirs[nm], ids_group=MODELS[nm], peak=False, code="c3abde3c")
+        r_nop = verdict_da20(dirs, b=10, log=lambda *x: None)
+        rec("empty_peaks_without_probe_caught", not r_nop["gates"]["passed"] and any("peak" in x for x in r_nop["gates"]["reasons"]), r_nop["gates"]["reasons"][:1])
+        r_prb = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
+        rec("empty_peaks_with_code_and_probe_pass", r_prb["gates"]["passed"] and r_prb.get("peaks_source") == "probe" and
+            all(r_prb["corpora"]["ntrex"]["peak_memory_allocated"][nm] == probe_ok["peak_memory_allocated"] for nm in DIR_KEYS),
+            {"peaks_source": r_prb.get("peaks_source"), "peaks": r_prb.get("corpora", {}).get("ntrex", {}).get("peak_memory_allocated")})
+        # wrong code or invalid probe stays rejected
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="deadbeef")
+        r_badcode = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_path))
+        rec("empty_peaks_wrong_code_caught", not r_badcode["gates"]["passed"] and any("peak" in x for x in r_badcode["gates"]["reasons"]), r_badcode["gates"]["reasons"][:1])
+        _meta(dirs["krikri-8b"], ids_group=MODELS["krikri-8b"], peak=False, code="c3abde3c")
+        probe_bad = {"oom": True, "peak_memory_allocated": {"cuda:0": 9_597_000_000, "cuda:1": 10_176_000_000}}
+        probe_bad_path = td / "probe_bad.json"; probe_bad_path.write_text(json.dumps(probe_bad))
+        r_badprobe = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_bad_path))
+        rec("empty_peaks_oom_probe_caught", not r_badprobe["gates"]["passed"] and any("peak" in x for x in r_badprobe["gates"]["reasons"]) and any("probe" in x for x in r_badprobe["gates"]["reasons"]), r_badprobe["gates"]["reasons"][:2])
+        probe_miss = {"oom": False, "peak_memory_allocated": {"cuda:0": 9_597_000_000}}
+        probe_miss_path = td / "probe_missing.json"; probe_miss_path.write_text(json.dumps(probe_miss))
+        r_missprobe = verdict_da20(dirs, b=10, log=lambda *x: None, probe_peaks=str(probe_miss_path))
+        rec("empty_peaks_missing_card_probe_caught", not r_missprobe["gates"]["passed"] and any("peak" in x for x in r_missprobe["gates"]["reasons"]), r_missprobe["gates"]["reasons"][:1])
+        # restore regular metas with peaks and check peaks_source=meta
+        for nm in DIR_KEYS:
+            _meta(dirs[nm], ids_group=MODELS[nm], peak=True)
+        r_meta = verdict_da20(dirs, b=10, log=lambda *x: None)
+        rec("regular_peaks_source_meta", r_meta["gates"]["passed"] and r_meta.get("peaks_source") == "meta", r_meta.get("peaks_source"))
         # committed krikri WMT ids check
         wm = json.loads((TARGET_IDS_DIR.parent / "ids_meta.json").read_text())
         rec("krikri_wmt_ids_committed", "krikri" in wm["groups"] and
@@ -672,6 +759,7 @@ def main():
     v = sub.add_parser("verdict")
     v.add_argument("--dirs", required=True, help="llama-3.1-8b=DIR,pllum-8b=DIR,krikri-8b=DIR")
     v.add_argument("--out", required=True); v.add_argument("--draws", type=int, default=B)
+    v.add_argument("--probe-peaks", help="memory-probe JSON (oom=false, cuda:0/cuda:1) used when meta peaks are empty on code c3abde3c")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(selftest())
@@ -681,7 +769,7 @@ def main():
         memory_probe_cmd(a)
     elif a.cmd == "verdict":
         dirs = dict(x.split("=", 1) for x in a.dirs.split(","))
-        res = verdict_da20(dirs, b=a.draws, log=print)
+        res = verdict_da20(dirs, b=a.draws, log=print, probe_peaks=a.probe_peaks)
         pathlib.Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
 
 
