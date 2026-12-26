@@ -177,7 +177,7 @@ def check_kv_mib(contexts: dict) -> tuple[bool, dict]:
 
 
 def eval_gates(ctx_meta, sums, ref_n, ref_nll, cuda, cublas_compute, check_fa_device,
-               dump_dir=None, first_ids=None, skip=0, smoke=False) -> dict:
+               dump_dir=None, first_ids=None, skip=0, smoke=False, first_lang=None) -> dict:
     """Evaluate all 10 pre-registered D-A10 gates without printing per-language KL."""
     contexts = ctx_meta.get("contexts", {})
     langs = sorted(sums)
@@ -223,7 +223,8 @@ def eval_gates(ctx_meta, sums, ref_n, ref_nll, cuda, cublas_compute, check_fa_de
             nv = f16_p.stat().st_size // 4 // (len(first_ids) - 1)
             for q in ("q4_0", "q4_0_norot"):
                 if (p_dump / f"{q}.f32").exists():
-                    ref_kl = sums[langs[0]][q][0]["kl_sum"]
+                    dump_lang = first_lang if first_lang is not None else langs[0]
+                    ref_kl = sums[dump_lang][q][0]["kl_sum"]
                     if ref_kl == 0:
                         np_rel[q] = 0.0 if dump_kl(p_dump, first_ids, q, nv, skip) == 0 else float("inf")
                     else:
@@ -306,7 +307,7 @@ def smoke(a):
         sh(cmd, log, _cuda_env(a))
         ctx_meta = json.loads(meta_path.read_text(encoding="utf-8"))
         sums = {"eng": read_sums(m_out / "ntrexkv_eng.csv")}
-        gates = eval_gates(ctx_meta, sums, {}, {}, a.cuda, a.cublas_compute, True, dump_dir, first_ids, skip, smoke=True)
+        gates = eval_gates(ctx_meta, sums, {}, {}, a.cuda, a.cublas_compute, True, dump_dir, first_ids, skip, smoke=True, first_lang="eng")
         report["models"][name] = {"skip": skip, "gates": gates, "contexts": ctx_meta["contexts"]}
         say("smoke", name, "pass=" + str(gates["pass"]), "rot=" + str(gates["rotation_ok"]), "fa=" + str(gates["fa_on_cuda"]))
         all_ok = all_ok and gates["pass"]
@@ -382,7 +383,7 @@ def run(a):
                     ref_nll[r["lang"], int(r["window"])] = float(r["nfp"])
                     ref_n[r["lang"], int(r["window"])] = int(r["n"])
     first_ids = list(map(int, open(ids[langs[0]], encoding="utf-8").readline().split()))
-    gates = eval_gates(ctx_meta, sums, ref_n, ref_nll, a.cuda, a.cublas_compute, False, dump_dir, first_ids, skip, smoke=False)
+    gates = eval_gates(ctx_meta, sums, ref_n, ref_nll, a.cuda, a.cublas_compute, False, dump_dir, first_ids, skip, smoke=False, first_lang=langs[0])
     meta = {
         "model": a.model, "repo": repo, "revision": rev, "family": family, "ids_group": group,
         "device": dev, "llama_commit": COMMIT, "chunk": 256, "skip": skip,
@@ -439,7 +440,35 @@ def selftest():
     g_bad_ord = eval_gates(mk_ctx(), mk_sums(q8=0.06, q5=0.05, q4=0.04), {}, {}, True, "f32", True, smoke=True)
     assert (not g_bad_ord["pass"]) and (not all(g_bad_ord["order_ok"].values())), g_bad_ord
 
-    print("da10_kv_kl selftest: PASS (clean dual-cache ok; 5 intentional bugs caught)")
+    # Check 6: unsorted multi-language sums compare window-0 dump against first_lang ("eng"), not sorted[0] ("bul").
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        f16_z = np.array([[0.0, 1.0, 2.0, 0.5], [1.0, 0.0, 0.5, 2.0]], dtype=np.float32)
+        q4_z = np.array([[0.1, 0.9, 1.8, 0.6], [0.8, 0.2, 0.7, 1.9]], dtype=np.float32)
+        q4_nr_z = np.array([[0.3, 0.7, 1.5, 0.9], [0.5, 0.4, 0.9, 1.6]], dtype=np.float32)
+        f16_z.tofile(td_p / "f16.f32")
+        q4_z.tofile(td_p / "q4_0.f32")
+        q4_nr_z.tofile(td_p / "q4_0_norot.f32")
+        syn_ids = [10, 11, 12]
+        eng_q4_kl = dump_kl(td_p, syn_ids, "q4_0", 4, 0)
+        eng_nr_kl = dump_kl(td_p, syn_ids, "q4_0_norot", 4, 0)
+        multi_sums = {
+            "eng": {k: {0: {"n": 100.0, "kl_sum": v, "nfp": 200.0, "nq": 200.0, "top1": 1.0}}
+                    for k, v in {"self": 1e-6, "q8_0": 0.001, "q5_0": 0.005, "q4_0": eng_q4_kl, "q4_0_norot": eng_nr_kl}.items()},
+            "bul": {k: {0: {"n": 100.0, "kl_sum": v, "nfp": 200.0, "nq": 200.0, "top1": 1.0}}
+                    for k, v in {"self": 1e-6, "q8_0": 0.002, "q5_0": 0.01, "q4_0": eng_q4_kl * 2.0, "q4_0_norot": eng_nr_kl * 2.0}.items()},
+        }
+        ref_n = {(x, 0): 100.0 for x in ("eng", "bul")}
+        ref_nll = {(x, 0): 200.0 for x in ("eng", "bul")}
+        g_multi_ok = eval_gates(mk_ctx(), multi_sums, ref_n, ref_nll, True, "f32", False,
+                                dump_dir=td_p, first_ids=syn_ids, skip=0, smoke=False, first_lang="eng")
+        assert g_multi_ok["pass"] and all(abs(v) <= 1e-6 for v in g_multi_ok["numpy_kl_window0_relative"].values()), g_multi_ok
+        g_multi_bad = eval_gates(mk_ctx(), multi_sums, ref_n, ref_nll, True, "f32", False,
+                                 dump_dir=td_p, first_ids=syn_ids, skip=0, smoke=False, first_lang=None)
+        assert not g_multi_bad["pass"], g_multi_bad
+
+    print("da10_kv_kl selftest: PASS (clean dual-cache ok; 5 intentional bugs caught; unsorted first_lang dump check ok)")
 
 
 if __name__ == "__main__":
