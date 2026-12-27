@@ -1,0 +1,43 @@
+{
+ "run": "UK-0",
+ "seed": 0,
+ "slice": "UK-0",
+ "slice_sha256": "ca7f1511676b0ddc59bc0e1a672bc552008a656172d3a6c089d3237ad7842e19",
+ "docs_digest": "23748e262074fb5803f392721b2ef9b4bb0ffb8a8bd73b91d68bcd5112c1f949",
+ "n_docs": 28669,
+ "docs_overlap_with_llama_pct": 100.0,
+ "milestones": [
+  "12.5M",
+  "25M",
+  "50M"
+ ],
+ "saved_milestones": [
+  12500000,
+  25000000,
+  50000000
+ ],
+ "steps": 420,
+ "tokens_target": 49999872,
+ "tokens_eng": 4999168,
+ "seq_len": 2048,
+ "global_batch": 64,
+ "micro_batch": 4,
+ "lr": 5e-05,
+ "betas": [
+  0.9,
+  0.95
+ ],
+ "wd": 0.1,
+ "warmup_frac": 0.02,
+ "min_lr_frac": 0.1,
+ "dtype": "bf16",
+ "base": {
+  "name": "qwen3-1.7b",
+  "repo": "Qwen/Qwen3-1.7B-Base",
+  "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
+ },
+ "device": "cuda",
+ "gpu_name": "NVIDIA A100-SXM4-40GB",
+ "data_dir": "/content/da16b/data",
+ "loss_finite": true
+}
