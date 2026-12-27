@@ -379,6 +379,8 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
         def __init__(self, name, lang, budget):
             self.name, self.lang, self.budget = name, lang, budget
             self.prior = prior[name]; self.ptr = 0; self.done = False
+            self.prior_pos = {h: i for i, h in enumerate(self.prior)}
+            self.prior_dup_skipped = 0
             self.pieces = []; self.filled = 0; self.docs_hashes = []
             self.checked = self.removed = self.dup = self.removed_prior = 0
             self.accepted_prior = []
@@ -441,6 +443,7 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
                                             eval_ngrams={c: len(s) for c, s in eval_sets.items()},
                                             prior_total_docs=len(self.prior), prior_consumed_docs=self.ptr,
                                             prior_removed=self.removed_prior,
+                                            prior_dup_skipped=self.prior_dup_skipped,
                                             prior_exact_prefix=(self.removed_prior == 0 and
                                                                 self.accepted_prior == self.prior[:len(self.accepted_prior)] and
                                                                 self.docs_hashes[:len(self.accepted_prior)] == self.accepted_prior))
@@ -463,7 +466,11 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
             b = owner.get(h)
             if b is None:
                 continue
-            if b.prior[b.ptr] != h:
+            i = b.prior_pos[h]
+            if i < b.ptr:
+                b.prior_dup_skipped += 1
+                continue
+            if i > b.ptr:
                 raise RuntimeError(f"prior document order differs for {b.name} at {b.ptr}: expected {b.prior[b.ptr]}, got {h}")
             if not b.done:
                 b.feed(text, h, is_prior=True)
@@ -493,10 +500,14 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
         except StopIteration:
             raise RuntimeError("English stream ended before all prior ENG documents were found")
         h = sha256_text(text)
-        if h != eb.prior[eb.ptr]:
-            if h in set(eb.prior):
-                raise RuntimeError(f"prior ENG document order differs at {eb.ptr}")
+        i = eb.prior_pos.get(h)
+        if i is None:
             continue
+        if i < eb.ptr:
+            eb.prior_dup_skipped += 1
+            continue
+        if i > eb.ptr:
+            raise RuntimeError(f"prior ENG document order differs at {eb.ptr}")
         if not eb.done:
             eb.feed(text, h, is_prior=True)
         else:
@@ -508,7 +519,7 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
         except StopIteration:
             raise RuntimeError("English stream ended before ENG budget was filled")
         h = sha256_text(text)
-        if h in set(eb.prior):
+        if h in eb.prior_pos:
             continue
         eb.feed(text, h, is_prior=False)
     eng_arr = eb.finish()
@@ -521,13 +532,15 @@ def prepare_data_reuse(out_dir, tokenizer, docs_source, prior_docs, budgets=None
         assert not (set(meta["docs"][a]) & set(eng_hashes)), ("target/eng doc overlap", a)
     meta["eng"] = dict(main_tokens=min(eng_main, len(eng_arr)), probe_tokens=min(eng_probe, len(eng_arr)),
                        subset_prefix=True, sha256=sha256_bytes(eng_arr[:eng_probe].tobytes()),
-                       main_sha256=sha256_bytes(eng_arr.tobytes()), n_docs=len(eng_hashes))
+                       main_sha256=sha256_bytes(eng_arr.tobytes()), n_docs=len(eng_hashes),
+                       prior_dup_skipped=eb.prior_dup_skipped)
     meta["docs"]["ENG"] = eng_hashes
     meta["disjoint_by_sha256"] = True
     meta["final_overlap_zero"] = all(all(v == 0 for v in rec["final_overlap"].values()) for rec in meta["dedup"].values())
     meta["dup_skipped"] = dup_skipped
     meta["prior_docs_exact"] = all(meta["dedup"][n]["prior_exact_prefix"] for n in need)
     meta["prior_docs_removed"] = sum(meta["dedup"][n]["prior_removed"] for n in need)
+    meta["prior_dup_skipped"] = {n: meta["dedup"][n]["prior_dup_skipped"] for n in need}
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
     (out / "dedup_log.json").write_text(json.dumps(dict(records=dedup_records, slices=meta["dedup"],
                                                         final_overlap_zero=meta["final_overlap_zero"]), ensure_ascii=False, indent=1) + "\n")
@@ -1600,6 +1613,60 @@ def selftest():
             md2["final_overlap_zero"] and prefix_ok and cont_used and disjoint_ok and md2["prior_docs_exact"] and
             all(md2["slices"][n]["tokens"] == b for n, b in [("UK-0", 200), ("UK-1", 200), ("UK-2", 200), ("BG-1", 200), ("BG-2", 200)]),
             f"prefix={prefix_ok} cont={cont_used} exact={md2['prior_docs_exact']}")
+        # prior walk in reuse: a repeat of an already-taken document is skipped and counted;
+        # a real permutation still fails; a repeat after a run's list is exhausted is skipped too.
+        def _doc(prefix, i):
+            return f"{prefix}{i:06d}"
+        ua = [_doc("ua", i) for i in range(3)]
+        ub = [_doc("ub", i) for i in range(3)]
+        bg = [_doc("bg", i) for i in range(3)]
+        en = [_doc("en", i) for i in range(3)]
+        def _reuse_case(tag, u_stream, b_stream, e_stream, u_lists, b_lists, e_list):
+            prior = {f"UK-{i}": [sha256_text(x) for x in lst] for i, lst in enumerate(u_lists)}
+            prior.update({f"BG-{i + 1}": [sha256_text(x) for x in lst] for i, lst in enumerate(b_lists)})
+            prior["ENG"] = [sha256_text(x) for x in e_list]
+            budgets = {"ukr": [(f"UK-{i}", 26) for i in range(len(u_lists))],
+                       "bul": [(f"BG-{i + 1}", 26) for i in range(len(b_lists))]}
+            streams = {"ukr": [(x, None) for x in u_stream], "bul": [(x, None) for x in b_stream]}
+            eng = [(x, None) for x in e_stream]
+            return prepare_data_reuse(td / tag, tok, lambda lang: iter(streams[lang]), prior,
+                                      budgets=budgets, eng_main=26, eng_probe=16, eval_sets=dummy_eval,
+                                      eng_docs_source=lambda: iter(eng), log=lambda *x: None, base=BASES["qwen3-1.7b"])
+        m_clean_reuse = _reuse_case("reuse_dup_clean", ua, bg, en, [ua], [bg], en)
+        m_dup_reuse = _reuse_case("reuse_dup_skip", [ua[0], ua[1], ua[0], ua[2]],
+                                  [bg[0], bg[1], bg[1], bg[2]], [en[0], en[1], en[0], en[2]], [ua], [bg], en)
+        names_reuse = ("UK-0", "BG-1", "ENG")
+        same_docs_reuse = all(m_dup_reuse["docs"][n] == m_clean_reuse["docs"][n] for n in names_reuse)
+        same_bytes_reuse = all((td / "reuse_dup_skip" / f"{n}.tokens").read_bytes() ==
+                               (td / "reuse_dup_clean" / f"{n}.tokens").read_bytes() for n in names_reuse)
+        dup_cnts = (m_dup_reuse["dedup"]["UK-0"]["prior_dup_skipped"],
+                    m_dup_reuse["dedup"]["BG-1"]["prior_dup_skipped"],
+                    m_dup_reuse["dedup"]["ENG"]["prior_dup_skipped"],
+                    m_dup_reuse["eng"]["prior_dup_skipped"],
+                    m_dup_reuse["prior_dup_skipped"])
+        rec("base_reuse_prior_duplicate_skip", same_docs_reuse and same_bytes_reuse and
+            m_dup_reuse["prior_docs_exact"] and dup_cnts == (1, 1, 1, 1, {"UK-0": 1, "BG-1": 1, "ENG": 1}),
+            f"counts={dup_cnts} same={same_docs_reuse and same_bytes_reuse}")
+        m_ex_clean = _reuse_case("reuse_exh_clean", ua + ub, bg, en, [ua, ub], [bg], en)
+        m_ex_dup = _reuse_case("reuse_exh_skip", [ua[0], ua[1], ua[2], ub[0], ua[0], ub[1], ub[2]],
+                               bg, en, [ua, ub], [bg], en)
+        same_ex = all(m_ex_dup["docs"][n] == m_ex_clean["docs"][n] for n in ("UK-0", "UK-1", "BG-1", "ENG"))
+        ex_counts = (m_ex_dup["dedup"]["UK-0"]["prior_dup_skipped"],
+                     m_ex_dup["dedup"]["UK-1"]["prior_dup_skipped"],
+                     m_ex_dup["dedup"]["ENG"]["prior_dup_skipped"])
+        rec("base_reuse_prior_duplicate_exhausted_list", same_ex and m_ex_dup["prior_docs_exact"] and
+            ex_counts == (1, 0, 0), f"counts={ex_counts} same={same_ex}")
+        def _reuse_reorder_fails(tag, u_stream, b_stream, e_stream, needle):
+            try:
+                _reuse_case(tag, u_stream, b_stream, e_stream, [ua], [bg], en)
+            except RuntimeError as e:
+                return needle in str(e)
+            return False
+        perm_u = _reuse_reorder_fails("reuse_perm_u", [ua[0], ua[2], ua[1]], bg, en,
+                                      "prior document order differs for UK-0")
+        perm_e = _reuse_reorder_fails("reuse_perm_e", ua, bg, [en[0], en[2], en[1]],
+                                      "prior ENG document order differs")
+        rec("base_reuse_prior_permutation_fails", perm_u and perm_e, f"ukr={perm_u} eng={perm_e}")
         # second base training meta records the requested base
         mq = train_run("UK-0", td / "r2", td / "train_q", model_dir=str(tiny), device="cpu", dtype="fp32",
                        seq_len=8, global_batch=2, micro_batch=1, save_every=0, total_steps_override=1, max_steps=1,
