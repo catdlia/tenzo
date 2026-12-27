@@ -240,6 +240,8 @@
 \item next to it, description: all twelve models together $0.78$ $[0.56, 0.93]$, exceptions Qwen3-1.7B and TinyLlama; never ``confirmed on twelve families'' % G14
 \item \qkm{} without German and Ukrainian: $0.57$ $[0.01, 0.93]$, mostly through TinyLlama; the other five models keep $0.84$ % G12
 \item \qe{} $0.43$ and \qs{} $0.49$: weak % G5
+\item real cache of \texttt{llama.cpp} (7b923e6), default \texttt{q4\_0} with the Hadamard rotation, the six models up to 4B, rule written before the data: order of the seven languages inside a model the same as in the cache simulator, $r=+0.99$ $[0.93, 0.99]$, Spearman positive in 6 of 6, different windows $+0.95$; not new independent evidence, the simulator already contains the rotated \texttt{q4\_0}, so the engine does what the simulator predicted % G15
+\item without the rotation, as before b8624 (rest of the code new): not established by the rule, $r=+0.76$ $[0.34, 0.98]$, the spread from TinyLlama ($r=-0.22$); as visible: equal noise at the output alone gives $r=+0.40$ $[-0.01, 0.76]$, the engine above it $+0.59$ $[0.23, 0.96]$ with the rotation, $+0.36$ $[0.16, 0.60]$ without % G15
 \item Table~\ref{tab:cost}: the token share differs by model, on the $\ln$ KL scale of the cache from 0.42 (Phi-4-mini) to 0.98 (Falcon3); the average hides this
 \end{itemize}
 
@@ -252,7 +254,7 @@
 \item whether Slavic languages lose more than English depends on the scale: points $-1.5$ $[-3.9, 1.0]$, logits $-0.26$ $[-0.48, -0.07]$, share kept $+0.010$ $[-0.011, 0.031]$; without Qwen2.5-7B undetermined; Qwen2.5-7B at the floor, says nothing about languages; three named models, the intervals generalise to contexts, not to models; Gemma on another card, f16 against \texttt{q4\_0} within one model and card % D5
 \item loss on the real text (rise of NLL, cache, description): same direction in the three pairs measured so (not Llama-2-7B), clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; \emph{at 4 bits the placebo is larger than the effect in four of six cells} % Ge20
 \item light formats: \qe{}, \qs{}
-\item siblings in a real format: weights only, \qkm{}, three pairs, NTREX; no base model there, so who pays is not known in it; the cache of an engine not measured % Ge27
+\item siblings in a real format: weights only, \qkm{}, three pairs, NTREX; no base model there, so who pays is not known in it; the cache of an engine not measured for the siblings % Ge27
 \item another adaptation to the same language: one control only, German on Mistral-7B, with overlapping data (Section~\ref{sec:adapted}); producer and recipe are not excluded % Ge24
 \item large models: Gemma-3-27B
 \end{itemize}
@@ -275,7 +277,7 @@
 \item English is the only original in the main corpora; the check with English as the translation covers six models up to 4B, not Bulgarian or Greek % A12
 \item order of languages: models up to 4B, depends on the set of languages; the \qkm{} rule met on six families, not established on six others % G14
 \item Polish and Czech NTREX windows contain no-break spaces, WMT24++ has none in these languages; same text, seven models with both corpora: Polish $+0.81$ and $+0.67$, Czech $+0.75$ and $+0.69$; the third pair keeps its effect on the windows without them ($0.82$, weights); they do not drive $r$ either: $0.76$ (\qkm{}) and $0.85$ (our grid) without the two languages, $0.78$ and $0.82$ on the six windows free of them % A11 Ge16 G13
-\item cache in a simulator only; weights of the siblings in a simulator and in one engine format; at 9B against the pretrained base the taught language is cheaper in one of the two models only; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; no check on translation as a task: in the bf16 mode we could afford, the compressed cache gives a KL different from the one measured here, and the measured mode was too costly; causes not shown % Ge29
+\item cache in a simulator, except the order of languages under \texttt{q4\_0} of \texttt{llama.cpp} on six models up to 4B; weights of the siblings in a simulator and in one engine format; at 9B against the pretrained base the taught language is cheaper in one of the two models only; base mode, not dialogue; cost in KL, a loss of the distribution and not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; no check on translation as a task: in the bf16 mode we could afford, the compressed cache gives a KL different from the one measured here, and the measured mode was too costly; causes not shown % Ge29
 \end{itemize}
 
 \section*{Ethical Considerations}
