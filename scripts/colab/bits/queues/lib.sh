@@ -548,7 +548,8 @@ da19gates() { # PAIR
 A16B=538fbe40a43097087d9ccde1d522889848f622fb
 # 27 Dec 04:28: the balance fell to 200.00 with no session, so the limit is 179, not 199.7 (the reserve of 20 stays whole).
 # 27 Dec 07:02 (cloud_req_core_30): after the stop at prepare, watchdog UNITS=165 and cost-plan 159; A16B waits for the fix of ds.
-L16B=159
+# 27 Dec 18:58 (cloud_req_core_33): cost-plan limit 164, watchdog stays 165: only the weights are to be cut, BG-2 stays.
+L16B=164
 W16B=/content/da16b; O16B=/content/da16bout
 da16blim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
 da16bel() { echo $(($(date +%s) - $(cat $W16B/t0))); }
