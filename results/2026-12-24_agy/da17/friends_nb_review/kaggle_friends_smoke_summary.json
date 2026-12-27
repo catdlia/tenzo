@@ -1,0 +1,24 @@
+{
+  "nb_commit": "95d689f6bd6a9565afb0de38fa493a3e628bf9aa",
+  "tenzo_commit": "ac96cf3eaafa2531572ef9cb58c7feb10478e376",
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "selftest_rc": 0,
+  "selftest_elapsed_s": 33.1,
+  "selftest_tail": "selftest RESULT: PASS (126/126 checks)",
+  "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "checks": {
+    "drive_required_block": true,
+    "a100_guard_block": true,
+    "budget_250_cap_block": true,
+    "session1_pause_exit42": true,
+    "watchdog_state_failfast": true,
+    "session2_resume_completed": true,
+    "zip_manifest_balance_audit": true,
+    "low_chrf_stop_and_zip": true
+  },
+  "completed_zip_files": 42,
+  "low_chrf_zip_files": 15,
+  "total_elapsed_s": 200.1,
+  "result": "PASS"
+}
