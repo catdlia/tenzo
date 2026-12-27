@@ -1,0 +1,65 @@
+{
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "n_vocab": 131072,
+  "n_ctx": 1280,
+  "chunk": 256,
+  "skip": 0,
+  "check_fa_device": false,
+  "debug_break_norot": false,
+  "contexts": {
+    "f16": {
+      "type": "f16",
+      "kv_mib": 110.0000,
+      "n_rot_k": [0],
+      "n_rot_v": [0],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    },
+    "self": {
+      "type": "f16",
+      "kv_mib": 110.0000,
+      "n_rot_k": [0],
+      "n_rot_v": [0],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    },
+    "q8_0": {
+      "type": "q8_0",
+      "kv_mib": 58.4400,
+      "n_rot_k": [256],
+      "n_rot_v": [64],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    },
+    "q5_0": {
+      "type": "q5_0",
+      "kv_mib": 37.8100,
+      "n_rot_k": [256],
+      "n_rot_v": [64],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    },
+    "q4_0": {
+      "type": "q4_0",
+      "kv_mib": 30.9400,
+      "n_rot_k": [256],
+      "n_rot_v": [64],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    },
+    "q4_0_norot": {
+      "type": "q4_0",
+      "kv_mib": 30.9400,
+      "n_rot_k": [0],
+      "n_rot_v": [0],
+      "fa_enabled_log": true,
+      "fa_nodes": 0,
+      "fa_devices": []
+    }
+  }
+}
