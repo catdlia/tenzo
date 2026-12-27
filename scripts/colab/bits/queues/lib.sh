@@ -545,6 +545,8 @@ da19gates() { # PAIR
 # (core 26 Dec 10:04: 165 + what D-A17 left). One A100 for all five runs and measurements. Probe first (did(50M) >= 0.10), then cost-plan
 # decides what is cut: weights, then BG-2, or probe only. Its decision is in $W16B/decision; lines of the cut parts skip themselves.
 A16B=1cb5ff0325a40ad6b771da01031d7927213ec242
+# 27 Dec 04:28: the balance fell to 200.00 with no session, so the limit is 179, not 199.7 (the reserve of 20 stays whole).
+L16B=179
 W16B=/content/da16b; O16B=/content/da16bout
 da16blim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
 da16bel() { echo $(($(date +%s) - $(cat $W16B/t0))); }
@@ -632,7 +634,7 @@ da16bcost() { # the order: cost-plan at the measured speed decides; do exactly w
   local rate d
   da16bat || { da16bhalt checkout; return; }
   rate=$(python /content/queues/da16_check.py rate $W16B/train/UK-0/train_log.jsonl) || { da16bhalt "speed of UK-0"; return; }
-  da16bpy scripts/bits_da16.py cost-plan --rate $rate --units-per-hour 9.59 --limit 199.7 --out $O16B/cost_plan.json > $O16B/cost.log 2>&1 || { tail -3 $O16B/cost.log; da16bhalt "cost-plan"; return; }
+  da16bpy scripts/bits_da16.py cost-plan --rate $rate --units-per-hour 9.59 --limit $L16B --out $O16B/cost_plan.json > $O16B/cost.log 2>&1 || { tail -3 $O16B/cost.log; da16bhalt "cost-plan"; return; }
   d=$(python /content/queues/da16_check.py decision $O16B/cost_plan.json) || { da16bhalt "unknown cost-plan decision"; return; }
   echo "${d%% *}" > $W16B/decision; touch $O16B/cost.done
   echo "DA16 COST rate $rate tok/s: $d; spent $(da16bel) s of $(da16blim)"; }
