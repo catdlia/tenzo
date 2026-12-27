@@ -100,10 +100,10 @@ def top_markdown() -> str:
 
 1. Відкрийте цей блокнот у Colab.
 2. Виберіть GPU **A100**: `Runtime` → `Change runtime type` → `A100 GPU` (A100-SXM4-40GB).
-3. За потреби (ліміти HF Hub) додайте `HF_TOKEN` у **Colab Secrets** (🔑). Токен читається лише з `google.colab.userdata.get("HF_TOKEN")`, ніколи не друкується і не пишеться у файли.
-4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"`, `"llama2"`), `SPENT_BEFORE_UNITS` (уже витрачені units попередніх пар) і за потреби `PAIR_UNIT_LIMIT` (межа пари; `None` → `min(1.25 × оцінка, 250 − витрачене)`). Порядок пар жорсткий: 1) 7B, 2) 9B, 3) 4B, 4) Llama-2. Пара не стартує, якщо `витрачене + оцінка > 250`. Опційно увімкніть `USE_GOOGLE_DRIVE = True`.
-5. Натисніть **Run all**. Клітинка 4 виконує пробу (`dev`, `legacy32`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія/сторож зупинила запуск, повторіть клітинку 4: стан, завершені клітинки та `.partial.jsonl` зберігаються. Сторож пари = `min(1.25 × оцінка, 250 − витрачене)`; перевищив — пара зупиняється цілою («не виміряно»).
-6. Після завершення клітинка 5 створить **один** `da17_<PAIR>_<status>_<UTC>.zip` з виходами, meta, гейтами, sha256-маніфестом і почне завантаження; надішліть цей `.zip` власнику.
+3. Токен HF не потрібен: усі 12 моделей відкриті (`gated=False`). Якщо HF Hub поверне 429 (ліміт запитів), блокнот попросить повторити клітинку 4 пізніше.
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"`, `"llama2"`), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **Значення SPENT_BEFORE_UNITS вам надішле власник; не міняйте PAIR_UNIT_LIMIT.** Порядок пар жорсткий: 1) 7B, 2) 9B, 3) 4B, 4) Llama-2. Пара не стартує, якщо `витрачене + оцінка > 250`. `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
+5. Натисніть **Run all**. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями. Клітинка 4 виконує пробу (`dev`, `legacy32`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія/сторож зупинила запуск, повторіть клітинку 4: стан, завершені клітинки та `.partial.jsonl` на Drive зберігаються. Сторож пари = `min(1.25 × оцінка, 250 − витрачене)`; перевищив — пара зупиняється цілою («не виміряно»).
+6. Після завершення впишіть у клітинці 5 `COLAB_BALANCE_AFTER` з інтерфейсу Colab (якщо доступно) і виконайте клітинку 5: вона створить **один** `da17_<PAIR>_<status>_<UTC>.zip` з виходами, meta, гейтами, sha256-маніфестом і почне завантаження; надішліть цей `.zip` власнику.
 
 ## Пари, порядок і ціна (PLAN.md §27, оцінка)
 
@@ -119,7 +119,7 @@ def top_markdown() -> str:
 |---|---|---|---|
 {model_table}
 
-Примітка: усі 12 поточних моделей `BM.MODELS` мають `gated=False, private=False` (перевірено на HF API); `HF_TOKEN` рекомендовано лише проти лімітів запитів Hub. Якщо план `core` додасть обмежені моделі, таблицю буде оновлено. Один запуск = одна пара; не запускайте кілька пар одночасно.
+Примітка: усі 12 поточних моделей `BM.MODELS` мають `gated=False, private=False` (перевірено на HF API), токен не потрібен; при 429 HF Hub блокнот просить повторити пізніше. Якщо план `core` додасть обмежені моделі, таблицю буде оновлено. Один запуск = одна пара; не запускайте кілька пар одночасно.
 """
 
 
@@ -127,8 +127,9 @@ CELL1 = f'''PAIR = "7b"
 
 # SYNC WITH core_38_friends PLAN
 # PLAN.md §27 (04f6831a): exact pair order, estimates, 250-unit cap and pair watchdog.
-SPENT_BEFORE_UNITS = 0.0
+SPENT_BEFORE_UNITS = 0.0  # надішле власник; не міняйте PAIR_UNIT_LIMIT
 PAIR_UNIT_LIMIT = None
+COLAB_BALANCE_BEFORE = None  # units баланс з інтерфейсу Colab до старту (число або None)
 TOTAL_UNITS_CAP = {TOTAL_UNITS_CAP}
 TENZO_COMMIT = "{TENZO_COMMIT}"
 REPO_URL = "{REPO_URL}"
@@ -137,15 +138,16 @@ FLORES_SHA256 = "{FLORES_SHA256}"
 UNITS_PER_HOUR = {UNITS_PER_HOUR}
 CHECKPOINT_EVERY = 32
 SMOKE_MODE = False
-USE_GOOGLE_DRIVE = False
+USE_GOOGLE_DRIVE = True
 DRIVE_DIR = "/content/drive/MyDrive/tenzo_da17"
 PAIR_ORDER = {json.dumps(PAIR_ORDER)}
 
 PAIR_CONFIG = {json.dumps(PAIR_CONFIG, ensure_ascii=False, indent=4)}
 
-import hashlib, json, logging, os, pathlib, re, shutil, subprocess, sys, time, urllib.request, zipfile
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.request, zipfile
 from datetime import datetime, timezone
 
+SESSION_START_WALL = time.time()
 if PAIR not in PAIR_CONFIG:
     raise ValueError(f"Невідома пара: {{PAIR!r}}. Допустимі: {{PAIR_ORDER}}")
 PC = PAIR_CONFIG[PAIR]
@@ -169,7 +171,9 @@ else:
 '''
 
 
-CELL2 = '''# Перевірка A100 + оцінка бюджету + безпечний HF_TOKEN
+CELL2 = '''# Перевірка Drive, A100 + оцінка бюджету (без HF-токена)
+if not SMOKE_MODE and not USE_GOOGLE_DRIVE:
+    raise RuntimeError("USE_GOOGLE_DRIVE має бути True: без Google Drive обрив сесії обнулить watchdog_state.json і завершені клітинки. Увімкніть USE_GOOGLE_DRIVE = True і перезапустіть, або запустіть у SMOKE_MODE.")
 if not PAIR_FITS_TOTAL:
     raise RuntimeError(f"Пара {PAIR} не стартує: витрачено {SPENT_BEFORE_UNITS:.1f} + оцінка {PC['estimate_units']} > {TOTAL_UNITS_CAP:.0f} units")
 if PAIR_WATCHDOG_UNITS <= 0:
@@ -199,37 +203,10 @@ OUT_ROOT.mkdir(parents=True, exist_ok=True)
 LOG_DIR = OUT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-_HF_TOKEN_VALUE = ""
-if not SMOKE_MODE:
-    try:
-        from google.colab import userdata
-        _tok = userdata.get("HF_TOKEN")
-        if _tok:
-            _HF_TOKEN_VALUE = str(_tok)
-    except Exception:
-        _HF_TOKEN_VALUE = ""
-if _HF_TOKEN_VALUE:
-    os.environ["HF_TOKEN"] = _HF_TOKEN_VALUE
-
-class _ScrubFilter(logging.Filter):
-    def filter(self, record):
-        try:
-            msg = record.getMessage()
-            if _HF_TOKEN_VALUE and _HF_TOKEN_VALUE in msg:
-                record.msg = msg.replace(_HF_TOKEN_VALUE, "[REDACTED]")
-                record.args = ()
-        except Exception:
-            pass
-        return True
-
-for _h in list(logging.getLogger().handlers):
-    _h.addFilter(_ScrubFilter())
-for _name in ("huggingface_hub", "transformers", "tenacity"):
-    logging.getLogger(_name).addFilter(_ScrubFilter())
-
 _free_gb = shutil.disk_usage(str(OUT_ROOT)).free / 1e9 if hasattr(shutil, "disk_usage") else -1.0
 print(f"PAIR={PAIR} (order {PC['order']}/{len(PAIR_ORDER)}) gpu={gpu_name} VRAM={total_vram_gb:.1f} GB batch_size={BATCH_SIZE}")
-print(f"HF_TOKEN: {'present' if _HF_TOKEN_VALUE else 'absent'}")
+print(f"HF Hub: без токена; 12 моделей gated=False; при 429 — повторіть пізніше")
+print(f"Облік: стінний час сесії від SESSION_START_WALL; COLAB_BALANCE_BEFORE={COLAB_BALANCE_BEFORE}")
 print(f"Оцінка пари: {PC['estimate_hours']:.1f} год A100 / {PC['estimate_units']} units "
       f"(проба {PC['probe_units']}, основне {PC['main_units']}); витрачено до: {SPENT_BEFORE_UNITS:.1f} units")
 print(f"Сторож пари: {PAIR_WATCHDOG_UNITS:.2f} units = {PAIR_WATCHDOG_UNITS/UNITS_PER_HOUR:.2f} год A100; "
@@ -317,7 +294,15 @@ CELL4 = '''# Прогін пари під сторожем: Probe -> power -> Ma
 WATCHDOG_PATH = OUT_ROOT / "watchdog_state.json"
 POWER_PATH = OUT_ROOT / f"power_{PAIR}.json"
 
+def _refresh_clock(st):
+    base = float(st.get("prior_sessions_seconds", 0.0))
+    s0 = float(st.get("session_start_wall", SESSION_START_WALL))
+    st["elapsed_seconds"] = base + max(0.0, time.time() - s0)
+    st["estimated_units"] = st["elapsed_seconds"] / 3600.0 * UNITS_PER_HOUR
+    return st
+
 def _save_state(st):
+    _refresh_clock(st)
     tmp = WATCHDOG_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\\n", encoding="utf-8")
     tmp.replace(WATCHDOG_PATH)
@@ -325,22 +310,32 @@ def _save_state(st):
 def _load_state():
     if WATCHDOG_PATH.exists():
         st = json.loads(WATCHDOG_PATH.read_text(encoding="utf-8"))
+        if st.get("pair") != PAIR:
+            raise RuntimeError(f"watchdog_state pair mismatch: {st.get('pair')} != {PAIR}")
+        if abs(float(st.get("watchdog_units_limit", PAIR_WATCHDOG_UNITS)) - float(PAIR_WATCHDOG_UNITS)) > 1e-9:
+            raise RuntimeError(f"watchdog_state limit mismatch: {st.get('watchdog_units_limit')} != {PAIR_WATCHDOG_UNITS}")
+        st.setdefault("runs", 0)
+        st.setdefault("sessions", 1)
+        old_start = st.get("session_start_wall")
+        if old_start is not None and abs(float(old_start) - float(SESSION_START_WALL)) <= 1e-6:
+            st.setdefault("prior_sessions_seconds", float(st.get("elapsed_seconds", 0.0)))
+        else:
+            st["prior_sessions_seconds"] = float(st.get("elapsed_seconds", 0.0))
+            st["session_start_wall"] = float(SESSION_START_WALL)
+            st["sessions"] = int(st.get("sessions", 1)) + 1
     else:
-        st = {"pair": PAIR, "elapsed_seconds": 0.0, "estimated_units": 0.0,
+        st = {"pair": PAIR, "prior_sessions_seconds": 0.0,
+              "session_start_wall": float(SESSION_START_WALL), "sessions": 1,
+              "elapsed_seconds": 0.0, "estimated_units": 0.0,
               "spent_before_units": SPENT_BEFORE_UNITS, "watchdog_units_limit": PAIR_WATCHDOG_UNITS,
               "runs": 0, "status": "not_started"}
-    if st.get("pair") != PAIR:
-        raise RuntimeError(f"watchdog_state pair mismatch: {st.get('pair')} != {PAIR}")
-    if abs(float(st.get("watchdog_units_limit", PAIR_WATCHDOG_UNITS)) - float(PAIR_WATCHDOG_UNITS)) > 1e-9:
-        raise RuntimeError(f"watchdog_state limit mismatch: {st.get('watchdog_units_limit')} != {PAIR_WATCHDOG_UNITS}")
-    st.setdefault("elapsed_seconds", 0.0)
-    st.setdefault("estimated_units", 0.0)
-    st.setdefault("runs", 0)
+    _refresh_clock(st)
     st["TENZO_COMMIT"] = TENZO_COMMIT
     st["package_id"] = PACKAGE_ID
     return st
 
 def _remaining_seconds(st):
+    _refresh_clock(st)
     budget = float(PAIR_WATCHDOG_UNITS) / UNITS_PER_HOUR * 3600.0
     return max(0.0, budget - float(st.get("elapsed_seconds", 0.0)))
 
@@ -351,19 +346,22 @@ def _cli_limit(st):
     return rem
 
 def _run_cli(st, args, log_name):
-    t0 = time.time()
     log_path = LOG_DIR / log_name
     with open(log_path, "ab") as lf:
         p = subprocess.run([sys.executable, str(REPO_DIR / "scripts/bits_da17.py"), *args],
                            cwd=str(REPO_DIR), stdout=lf, stderr=subprocess.STDOUT, env=os.environ.copy())
-    elapsed = time.time() - t0
-    st["elapsed_seconds"] = float(st.get("elapsed_seconds", 0.0)) + elapsed
-    st["estimated_units"] = st["elapsed_seconds"] / 3600.0 * UNITS_PER_HOUR
     st["runs"] = int(st.get("runs", 0)) + 1
     st["last_log"] = log_name
     st["last_rc"] = int(p.returncode)
     _save_state(st)
     return int(p.returncode)
+
+def _is_hf_429(log_name):
+    try:
+        txt = (LOG_DIR / log_name).read_text(encoding="utf-8", errors="replace")[-40000:]
+    except Exception:
+        return False
+    return bool(re.search(r"(HTTP[^\\n]*429|429[^\\n]*Too Many Requests|Too Many Requests|rate.?limit)", txt, re.I))
 
 def run_cell4():
     st = _load_state()
@@ -391,6 +389,11 @@ def run_cell4():
 
     def _after_rc(rc, phase):
         if rc != 42 and rc != 0:
+            if _is_hf_429(st.get("last_log", "")):
+                st["status"] = "paused_hf429"
+                _save_state(st)
+                print("HF Hub повернув 429 (ліміт запитів). Повторіть клітинку 4 пізніше.")
+                return "paused_hf429"
             raise RuntimeError(f"{phase} failed rc={rc}; див. {LOG_DIR / st.get('last_log', 'log')}")
         if rc == 42:
             if _remaining_seconds(st) <= 0.0:
@@ -488,7 +491,7 @@ def run_cell4():
         raise RuntimeError(f"cell GPU {gpu_names} != current GPU {gpu_name}")
     st["status"] = "completed"
     _save_state(st)
-    print(f"PAIR={PAIR}: completed, elapsed={st['elapsed_seconds']:.1f}s, units~{st['estimated_units']:.1f}")
+    print(f"PAIR={PAIR}: completed, session_wall={st['elapsed_seconds']:.1f}s, units~{st['estimated_units']:.1f}, sessions={st.get('sessions', 1)}")
     return "completed"
 
 RUN_STATUS = run_cell4()
@@ -496,16 +499,25 @@ RUN_STATUS = run_cell4()
 
 
 CELL5 = '''# Один zip + manifest + run_env + очищені логи + автоматичний аудит витоків
+# Впишіть баланс units з інтерфейсу Colab після сесії (число або None) і виконайте клітинку.
+COLAB_BALANCE_AFTER = None
+
+def _colab_units_spent():
+    if COLAB_BALANCE_BEFORE is None or COLAB_BALANCE_AFTER is None:
+        return None
+    before = float(COLAB_BALANCE_BEFORE)
+    after = float(COLAB_BALANCE_AFTER)
+    if after > before:
+        raise ValueError(f"COLAB_BALANCE_AFTER ({after}) > COLAB_BALANCE_BEFORE ({before}); впишіть баланс units з інтерфейсу Colab")
+    return round(before - after, 4)
+
 def run_cell5():
     import tempfile
     st = json.loads(WATCHDOG_PATH.read_text(encoding="utf-8")) if WATCHDOG_PATH.exists() else {"status": globals().get("RUN_STATUS", "unknown")}
     status = str(st.get("status", globals().get("RUN_STATUS", "unknown")))
-    token_b = _HF_TOKEN_VALUE.encode("utf-8") if _HF_TOKEN_VALUE else b""
-
-    def _scrub(data, rel):
-        if token_b:
-            data = data.replace(token_b, b"[REDACTED]")
-        return data
+    _colab_spent = _colab_units_spent()
+    _wall_units = float(st.get("estimated_units", 0.0))
+    _accounted_units = float(_colab_spent) if _colab_spent is not None else _wall_units
 
     run_env = {
         "pair": PAIR, "smoke_mode": bool(SMOKE_MODE), "gpu_name": gpu_name,
@@ -524,16 +536,16 @@ def run_cell5():
                 for p in sorted(base.rglob("*")):
                     if p.is_file():
                         rel = str(p.relative_to(OUT_ROOT))
-                        files[rel] = _scrub(p.read_bytes(), rel)
+                        files[rel] = p.read_bytes()
         for fname in ("watchdog_state.json", f"power_{PAIR}.json"):
             p = OUT_ROOT / fname
             if p.exists():
-                files[fname] = _scrub(p.read_bytes(), fname)
+                files[fname] = p.read_bytes()
         if LOG_DIR.exists():
             for p in sorted(LOG_DIR.iterdir()):
                 if p.is_file():
                     rel = f"logs/{p.name}"
-                    files[rel] = _scrub(p.read_bytes(), rel)
+                    files[rel] = p.read_bytes()
         env_bytes = (json.dumps(run_env, ensure_ascii=False, indent=1) + "\\n").encode("utf-8")
         files["run_env.json"] = env_bytes
 
@@ -547,8 +559,6 @@ def run_cell5():
         }
         leaks = []
         for rel, data in sorted(files.items()):
-            if token_b and token_b in data:
-                leaks.append((rel, "HF_TOKEN_VALUE"))
             for name, pat in patterns.items():
                 m = pat.search(data)
                 if m:
@@ -565,7 +575,13 @@ def run_cell5():
                     "gpu_name": gpu_name, "regime": "legacy32", "package_id": PACKAGE_ID,
                     "created_utc": created, "smoke_mode": bool(SMOKE_MODE),
                     "elapsed_seconds": float(st.get("elapsed_seconds", 0.0)),
-                    "estimated_units": float(st.get("estimated_units", 0.0)),
+                    "estimated_units": _wall_units,
+                    "sessions": int(st.get("sessions", 1)),
+                    "accounting": "colab_balance_difference" if _colab_spent is not None else "session_wall_time",
+                    "accounted_units": _accounted_units,
+                    "colab_balance_before": None if COLAB_BALANCE_BEFORE is None else float(COLAB_BALANCE_BEFORE),
+                    "colab_balance_after": None if COLAB_BALANCE_AFTER is None else float(COLAB_BALANCE_AFTER),
+                    "colab_units_spent": _colab_spent,
                     "watchdog_units_limit": float(PAIR_WATCHDOG_UNITS),
                     "spent_before_units": float(SPENT_BEFORE_UNITS),
                     "files": manifest_files}
@@ -573,8 +589,6 @@ def run_cell5():
         for name, pat in patterns.items():
             if pat.search(manifest_bytes):
                 leaks.append(("manifest.json", name))
-        if token_b and token_b in manifest_bytes:
-            leaks.append(("manifest.json", "HF_TOKEN_VALUE"))
         if leaks:
             raise RuntimeError(f"LEAK AUDIT FAILED: {leaks}")
         (stage / "manifest.json").write_bytes(manifest_bytes)
@@ -635,14 +649,13 @@ def guide_text() -> str:
 
 1. Відкрийте `notebooks/da17_friends_legacy32.ipynb` у Colab.
 2. Виберіть **GPU A100** (`Runtime` → `Change runtime type` → `A100 GPU`, одна карта A100-SXM4-40GB).
-3. За бажанням додайте `HF_TOKEN` у **Colab Secrets** (🔑): токен читається лише з `google.colab.userdata`, не друкується і не потрапляє в zip. Для 12 поточних відкритих моделей (`gated=False`) він не обов'язковий; рекомендований лише проти лімітів HF Hub.
-4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`; жорсткий порядок 1) 7B, 2) 9B, 3) 4B, 4) Llama-2), `SPENT_BEFORE_UNITS` (витрачені units попередніх пар) і за потреби `PAIR_UNIT_LIMIT`. Пара не стартує, якщо `SPENT_BEFORE_UNITS + estimate_units > 250`. Сторож пари = `min(1.25 × estimate_units, 250 − SPENT_BEFORE_UNITS)` units; перевищив — пара зупиняється цілою. `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN` (точні оцінки з §27; після першої проби core перерахує пари 2–4). Опційно `USE_GOOGLE_DRIVE = True` для збереження при обривах.
-5. Запустіть `Run all`. Клітинка 4 виконує: проба (`dev`, `legacy32`, `fp,u16,u8`) → `power` → якщо `u8 power ≥ 0.8` і `chrF_fp ≥ 20`, основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася або сторож/пауза зупинили запуск, повторно запустіть клітинку 4: `watchdog_state.json`, завершені клітинки з sha256 і `.partial.jsonl` продовжать із того самого місця (та сама карта, той самий код/пакет).
-6. Клітинка 5 створює один `da17_<PAIR>_<status>_<UTC>.zip` (виходи перекладів, meta з комітом/картою/режимом/пакетом/часом/units/гейтами, sha256-маніфест), перевіряє всі файли на токени/логіни/email і починає завантаження. Надішліть цей `.zip` власнику. Не запускайте кілька пар одночасно.
+3. Токен HF не потрібен: усі 12 моделей відкриті (`gated=False`). Якщо HF Hub поверне 429, блокнот попросить повторити клітинку 4 пізніше.
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`; жорсткий порядок 1) 7B, 2) 9B, 3) 4B, 4) Llama-2), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **Значення SPENT_BEFORE_UNITS вам надішле власник; не міняйте PAIR_UNIT_LIMIT.** Пара не стартує, якщо `SPENT_BEFORE_UNITS + estimate_units > 250`. Сторож пари = `min(1.25 × estimate_units, 250 − SPENT_BEFORE_UNITS)` units; перевищив — пара зупиняється цілою. `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN` (точні оцінки з §27; після першої проби core перерахує пари 2–4). `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
+5. Запустіть `Run all`. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями; якщо заповнено `COLAB_BALANCE_BEFORE`/`COLAB_BALANCE_AFTER`, в облік береться їх різниця. Клітинка 4 виконує: проба (`dev`, `legacy32`, `fp,u16,u8`) → `power` → якщо `u8 power ≥ 0.8` і `chrF_fp ≥ 20`, основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася або сторож/пауза зупинили запуск, повторно запустіть клітинку 4: `watchdog_state.json`, завершені клітинки з sha256 і `.partial.jsonl` на Drive продовжать із того самого місця (та сама карта, той самий код/пакет).
+6. Після завершення впишіть у клітинці 5 `COLAB_BALANCE_AFTER` з інтерфейсу Colab (якщо доступно) і виконайте клітинку 5: вона створює один `da17_<PAIR>_<status>_<UTC>.zip` (виходи перекладів, meta з комітом/картою/режимом/пакетом/часом/units/гейтами, sha256-маніфест), перевіряє всі файли на токени/логіни/email і починає завантаження. Надішліть цей `.zip` власнику. Не запускайте кілька пар одночасно.
 
 `SMOKE_MODE = True` призначено лише для локального CPU-димовика на крихітній моделі; друзі залишають `SMOKE_MODE = False`.
 """
-
 
 def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     errs = []
@@ -666,12 +679,17 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
             errs.append(f"forbidden private-branch/reference string in notebook: {forbidden}")
     if "bf16" in text_all:
         errs.append("notebook must not mention bf16/bf16_kv32 (only legacy32)")
+    for forbidden in ("HF_TOKEN", "userdata", "Colab Secrets"):
+        if forbidden in text_all:
+            errs.append(f"notebook must not mention token/Secrets: {forbidden}")
     md = "".join(cells[0].get("source", []))
     for repo, _ in MODEL_REPOS.values():
         if repo not in md:
             errs.append(f"markdown table missing repo {repo}")
     if "gated=False" not in md or "6 кроків" not in md or "250" not in md:
         errs.append("markdown missing license note, 6 steps or 250-unit cap")
+    if "SPENT_BEFORE_UNITS вам надішле власник; не міняйте PAIR_UNIT_LIMIT" not in md:
+        errs.append("markdown missing owner-spent/PAIR_UNIT_LIMIT instruction")
     code = ["".join(c.get("source", [])) for c in cells[1:]]
     for i, src in enumerate(code, 1):
         try:
@@ -688,6 +706,18 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         errs.append("cell1 missing SMOKE_MODE = False")
     if "SPENT_BEFORE_UNITS" not in code[0] or "PAIR_UNIT_LIMIT" not in code[0] or "PAIR_WATCHDOG_UNITS" not in code[0]:
         errs.append("cell1 missing spent/limit/watchdog arguments")
+    if "COLAB_BALANCE_BEFORE" not in code[0]:
+        errs.append("cell1 missing COLAB_BALANCE_BEFORE")
+    if "USE_GOOGLE_DRIVE = True" not in code[0]:
+        errs.append("cell1 must default USE_GOOGLE_DRIVE = True")
+    if "SESSION_START_WALL = time.time()" not in code[0]:
+        errs.append("cell1 missing SESSION_START_WALL")
+    if "USE_GOOGLE_DRIVE" not in code[1] or "Google Drive" not in code[1]:
+        errs.append("cell2 missing Google Drive requirement stop")
+    if "SESSION_START_WALL" not in code[3] or "prior_sessions_seconds" not in code[3]:
+        errs.append("cell4 missing session wall-clock accounting")
+    if "paused_hf429" not in code[3] or "429" not in code[3]:
+        errs.append("cell4 missing HF 429 retry-later handling")
     for pair in PAIR_ORDER:
         if pair not in code[0]:
             errs.append(f"PAIR_CONFIG missing pair {pair}")
@@ -701,7 +731,11 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         errs.append("cell4 must not run verdict")
     if "LEAK_AUDIT" not in code[4] or "manifest.json" not in code[4]:
         errs.append("cell5 missing leak audit/manifest")
-    for field in ("gpu_name", "regime", "package_id", "elapsed_seconds", "estimated_units"):
+    if "COLAB_BALANCE_AFTER" not in code[4]:
+        errs.append("cell5 missing COLAB_BALANCE_AFTER")
+    for field in ("gpu_name", "regime", "package_id", "elapsed_seconds", "estimated_units",
+                  "colab_balance_before", "colab_balance_after", "colab_units_spent",
+                  "accounted_units", "sessions"):
         if f'"{field}"' not in code[4]:
             errs.append(f"cell5 manifest missing field {field}")
     for pat in ("hf_", "ghp_", "github_pat_", "AIza", "sk-"):

@@ -1,22 +1,31 @@
+NO_TOKEN_MENTIONS_OK
+DRIVE_REQUIRED_OK: USE_GOOGLE_DRIVE має бути True: без Google Drive обрив сесії обнулить watchdog_state.json і завершені клітинки. Увімкніт
 CPU_LOCK_OK: Потрібен GPU A100: CUDA недоступна. Виберіть Runtime → Change runtime type → A100 GPU. Зупинка до завантаження моделей.
+BUDGET_CAP_OK: Пара 7b не стартує: витрачено 240.0 + оцінка 59 > 250 units
 --- exec cell2 ---
-PAIR=7b gpu=SMOKE_CPU VRAM=0.0 GB batch_size=1
-HF_TOKEN: absent
-Оцінка пари: 6.50 год A100 / 62.5 units (межа сторожa; 9.59 units/год)
-Сторож: до 23400 с; вільно на диску: 4.9 GB
+PAIR=7b (order 1/4) gpu=SMOKE_CPU VRAM=0.0 GB batch_size=1
+HF Hub: без токена; 12 моделей gated=False; при 429 — повторіть пізніше
+Облік: стінний час сесії від SESSION_START_WALL; COLAB_BALANCE_BEFORE=120.0
+Оцінка пари: 6.2 год A100 / 59 units (проба 19, основне 40); витрачено до: 0.0 units
+Сторож пари: 73.75 units = 7.69 год A100; межа 250, наростаючим після пари 59
+Сторож: до 27685 с; вільно на диску: 4.9 GB
 OUT_ROOT=/tmp/opencode/da17_smoke/work/da17_7b
 --- exec cell3 ---
 FLORES-200 SHA-256 OK: b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6
 selftest PASS
+PACKAGE_ID: 3a64e93fb2f44c9cc1284bc24a8f8a1ecab0755bfd95a0acdd826a1fafcb3f3a
 --- exec cell4 (pause) ---
 PAIR: сторож зупинив probe (exit 42); перезапустіть клітинку 4 для продовження
 PAUSE_OK paused 1
 --- exec cell4 (resume) ---
-PAIR=7b: completed, elapsed=29.8s, units~0.1
+PAIR=7b: completed, session_wall=33.2s, units~0.1, sessions=1
+HF429_DETECT_OK
+SESSION_CLOCK_OK 33.19 1
 --- exec cell5 ---
 LEAK_AUDIT: PASS
-ZIP: /tmp/opencode/da17_smoke/work/da17_7b_completed_20261227T204608Z.zip
-MANIFEST_SHA256: 0172d74a8812404d4d4e957652a2df3b328a2f9e520c172a54595809e4c54960
-ZIP_SHA256: c7e6f151adef8c849231b374b9beb1982ac78132776584d7390ff76fbd9c78ce
-ZIP_OK da17_7b_completed_20261227T204608Z.zip files 42 leak PASS
+ZIP: /tmp/opencode/da17_smoke/work/da17_7b_completed_20261227T210649Z.zip
+MANIFEST_SHA256: 7937b5fafca850fba39b5d0d3ec2de0cfcaed65a80d627c61ec1583aa42864d8
+ZIP_SHA256: 86785dad4c4583c9abd95485e9ae4be7ee53aa80f05f3dcadd017542db9f6c63
+ZIP_OK da17_7b_completed_20261227T210649Z.zip files 42 leak PASS
+MULTISESSION_CARRY_OK 33.19 -> 33.19 sessions 2
 SMOKE_ALL_OK
