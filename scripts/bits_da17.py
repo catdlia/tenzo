@@ -583,18 +583,33 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
             cell = out_root / split / model_name / sch / lang
             ssha = hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"])
             if (cell / "outputs.jsonl").exists() and (cell / "meta.json").exists():
+                old_meta = json.loads((cell / "meta.json").read_text(encoding="utf-8"))
+                outputs_raw = (cell / "outputs.jsonl").read_text(encoding="utf-8")
+                mismatches = []
+                if old_meta.get("gpu_name") != gpu_name:
+                    mismatches.append(f"gpu_name {old_meta.get('gpu_name')!r} != {gpu_name!r}")
+                if package_id is not None and old_meta.get("package_id") != package_id:
+                    mismatches.append(f"package_id {old_meta.get('package_id')!r} != {package_id!r}")
+                if code_commit is not None and old_meta.get("code_commit") != code_commit:
+                    mismatches.append(f"code_commit {old_meta.get('code_commit')!r} != {code_commit!r}")
+                if old_meta.get("regime") != regime:
+                    mismatches.append(f"regime {old_meta.get('regime')!r} != {regime!r}")
+                if old_meta.get("outputs_sha256") and sha256_text(outputs_raw) != old_meta.get("outputs_sha256"):
+                    mismatches.append("outputs_sha256 mismatch")
+                if old_meta.get("n_sentences") != len(d["idx"]):
+                    mismatches.append(f"n_sentences {old_meta.get('n_sentences')} != {len(d['idx'])}")
+                if old_meta.get("sentence_set_sha256") != ssha:
+                    mismatches.append("sentence_set_sha256 mismatch")
+                if mismatches:
+                    raise RuntimeError(f"completed cell mismatch {split}/{model_name}/{sch}/{lang}: " + "; ".join(mismatches))
                 try:
-                    old_meta = json.loads((cell / "meta.json").read_text(encoding="utf-8"))
-                    old_rows = [json.loads(x) for x in (cell / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
-                    if (old_meta.get("n_sentences") == len(d["idx"]) and len(old_rows) == len(d["idx"])
-                            and old_meta.get("sentence_set_sha256") == ssha
-                            and old_meta.get("regime") == regime
-                            and not gate_cell(old_rows, old_meta, model_name, lang)):
-                        log(f"  skip completed {split}/{model_name}/{sch}/{lang}")
-                        _partial_path(cell).unlink(missing_ok=True)
-                        continue
-                except Exception:
-                    pass
+                    old_rows = [json.loads(x) for x in outputs_raw.splitlines()]
+                except Exception as e:
+                    raise RuntimeError(f"completed cell mismatch {split}/{model_name}/{sch}/{lang}: invalid outputs.jsonl: {e}")
+                if len(old_rows) == len(d["idx"]) and not gate_cell(old_rows, old_meta, model_name, lang):
+                    log(f"  skip completed {split}/{model_name}/{sch}/{lang}")
+                    _partial_path(cell).unlink(missing_ok=True)
+                    continue
             header = dict(model=model_name, scheme=sch, lang=lang, split=split, regime=regime,
                           sentence_set_sha256=ssha, n_sentences=len(d["idx"]),
                           max_new_tokens=max_new_tokens, prompt_examples=prompt_examples,
@@ -1523,6 +1538,37 @@ def selftest():
                              int(ip_meta.get("checkpoint_restarts", 0)) >= (1 if sch == "fp" else 0))
         rec("checkpoint_resume_exact_legacy32", same_ids_hyp and same_outputs and not partial.exists(),
             f"ids_hyp={same_ids_hyp} bytes={same_outputs}")
+        # completed-cell identity/hash mismatches must fail fast (no silent skip/overwrite)
+        import shutil as _shutil
+        bad_gpu = td / "chk_done_gpu"
+        _shutil.copytree(cont_root, bad_gpu)
+        mpath = bad_gpu / "devtest/checkpoint-test/fp/deu/meta.json"
+        mm = json.loads(mpath.read_text(encoding="utf-8")); mm["gpu_name"] = "other-gpu"
+        mpath.write_text(json.dumps(mm), encoding="utf-8")
+        rej_gpu = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, bad_gpu, ["fp"], **chk_kw)
+        except RuntimeError as e:
+            rej_gpu = "completed cell mismatch" in str(e) and "gpu_name" in str(e)
+        bad_pkg = td / "chk_done_pkg"
+        _shutil.copytree(cont_root, bad_pkg)
+        rej_pkg = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, bad_pkg, ["fp"],
+                           package_id="pkg-other", code_commit="commit-other", **chk_kw)
+        except RuntimeError as e:
+            rej_pkg = "completed cell mismatch" in str(e) and "package_id" in str(e)
+        bad_out = td / "chk_done_out"
+        _shutil.copytree(cont_root, bad_out)
+        opath = bad_out / "devtest/checkpoint-test/fp/deu/outputs.jsonl"
+        opath.write_text(opath.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        rej_out = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, bad_out, ["fp"], **chk_kw)
+        except RuntimeError as e:
+            rej_out = "completed cell mismatch" in str(e) and "outputs_sha256" in str(e)
+        rec("completed_cell_mismatch_rejected", rej_gpu and rej_pkg and rej_out,
+            f"gpu={rej_gpu} package={rej_pkg} outputs={rej_out}")
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 
