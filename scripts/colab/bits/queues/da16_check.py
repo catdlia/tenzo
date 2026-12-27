@@ -44,15 +44,25 @@ def prepared(data, out, fw2):
     return 0 if m["final_overlap_zero"] and m["disjoint_by_sha256"] else 1
 
 
+REMOVED_PRIOR = {"UK-0": 1538, "UK-1": 2928, "UK-2": 3026, "BG-1": 700, "BG-2": 664}     # cloud_req_core_32: as on the first attempt
+
+
 def gate(data):
-    """cloud_req_core_31: ENG skips exactly one repeat of the first base's list, the other runs none, and prior_docs_exact."""
+    """cloud_req_core_32: ENG skips exactly one repeat of the first base's list and the other runs none; the 13-gram filter cuts as
+    many first-base documents as before; every list is walked to its end; zero final overlap."""
     m = json.loads((pathlib.Path(data) / "meta.json").read_text())
-    skipped, bad = m.get("prior_dup_skipped"), []
-    if skipped != {k: int(k == "ENG") for k in m["docs"]}:
-        bad.append(f"prior_dup_skipped {skipped}")
-    if m.get("prior_docs_exact") is not True:
-        bad.append(f"prior_docs_exact {m.get('prior_docs_exact')}, removed_prior " + str({k: v.get("prior_removed") for k, v in m["dedup"].items()}))
-    print("DA16 GATE " + ("FAIL: " + "; ".join(bad) if bad else "ok"), flush=True)
+    names, d, bad = [*REMOVED_PRIOR, "ENG"], m.get("dedup", {}), []
+    if m.get("prior_dup_skipped") != {k: int(k == "ENG") for k in names}:
+        bad.append(f"prior_dup_skipped {m.get('prior_dup_skipped')}")
+    removed = {k: d.get(k, {}).get("prior_removed") for k in REMOVED_PRIOR}
+    if removed != REMOVED_PRIOR:
+        bad.append(f"removed_prior {removed}")
+    walked = {k: (d.get(k, {}).get("prior_consumed_docs"), d.get(k, {}).get("prior_total_docs")) for k in names}
+    if any(a is None or a != b for a, b in walked.values()):
+        bad.append(f"prior lists walked {walked}")
+    if m.get("final_overlap_zero") is not True:
+        bad.append("final overlap is not zero")
+    print("DA16 GATE " + ("FAIL: " + "; ".join(bad) if bad else f"ok (core_32), ENG removed_prior {d['ENG'].get('prior_removed')}"), flush=True)
     return 1 if bad else 0
 
 
@@ -119,9 +129,15 @@ def selftest():
     (d / "data/docs_sha256.json").write_text(json.dumps(meta["docs"]))
     (d / "data/dedup_log.json").write_text("{}")
     assert prepared(d / "data", d / "out", "rev") == 0 and json.loads((d / "out/prepare.json").read_text())["docs_list_sha256"]["UK-0"] == sha(b"a")
-    for skip, exact, want in (({"UK-0": 0, "ENG": 1}, True, 0), ({"UK-0": 0, "ENG": 2}, True, 1), ({"UK-0": 0, "ENG": 1}, False, 1)):
-        (d / "data/meta.json").write_text(json.dumps({**meta, "docs": {"UK-0": ["a"], "ENG": ["b"]}, "prior_dup_skipped": skip, "prior_docs_exact": exact}))
-        assert gate(d / "data") == want, (skip, exact)
+    names = [*REMOVED_PRIOR, "ENG"]
+    ok = dict(prior_dup_skipped={k: int(k == "ENG") for k in names}, final_overlap_zero=True,
+              dedup={k: dict(prior_removed=REMOVED_PRIOR.get(k, 7), prior_consumed_docs=9, prior_total_docs=9) for k in names})
+    cases = [({}, 0), (dict(final_overlap_zero=False), 1), (dict(prior_dup_skipped={k: 0 for k in names}), 1),
+             (dict(dedup={**ok["dedup"], "UK-1": {**ok["dedup"]["UK-1"], "prior_removed": 2927}}), 1),
+             (dict(dedup={**ok["dedup"], "ENG": {**ok["dedup"]["ENG"], "prior_consumed_docs": 8}}), 1)]
+    for change, want in cases:
+        (d / "data/meta.json").write_text(json.dumps({**meta, **ok, **change}))
+        assert gate(d / "data") == want, change
     base = dict(gates=dict(passed=True, reasons=[]), did={"50M": dict(point=0.2, lo=0.1, hi=0.3)}, decision_at="50M", decision="основні прогони 100 млн")
     for change, want in ((dict(), 0), (dict(decision="стоп"), 3), (dict(gates=dict(passed=False, reasons=["x"])), 1), (dict(decision_at="25M"), 1)):
         (d / "v.json").write_text(json.dumps({**base, **change}))
