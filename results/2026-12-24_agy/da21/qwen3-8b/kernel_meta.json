@@ -1,0 +1,27 @@
+{
+ "config": {
+  "commit": "3d31936af831e90f41669a82aed35ccdf7bad69f",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "need_gpus": 2,
+  "commands": [
+   "python3 scripts/bits_da21.py measure --model-dir /tmp/model --run-name qwen3-8b --out /kaggle/working/out/qwen3-8b --device cuda --split --rows 5"
+  ],
+  "repo": "Qwen/Qwen3-8B-Base",
+  "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4"
+ },
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "versions": "2.11.0+cu130 5.14.1 2.1.3",
+ "results": [
+  {
+   "command": "python3 scripts/bits_da21.py measure --model-dir /tmp/model --run-name qwen3-8b --out /kaggle/working/out/qwen3-8b --device cuda --split --rows 5",
+   "exit": 0,
+   "seconds": 10963.7
+  }
+ ]
+}
