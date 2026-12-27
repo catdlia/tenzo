@@ -470,7 +470,7 @@ def _write_partial(cell: pathlib.Path, header: dict, rows: list[dict]) -> None:
     _atomic_write_text(_partial_path(cell), "\n".join(lines) + "\n")
 
 
-def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: list[str]) -> list[dict] | None:
+def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: list[str]) -> tuple[list[dict], int] | None:
     p = _partial_path(cell)
     if not p.exists():
         return None
@@ -484,7 +484,8 @@ def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: lis
         raise RuntimeError(f"partial checkpoint unreadable or malformed ({p}): {e}") from e
     if not isinstance(h, dict) or h.get("_da17_partial") != 1:
         raise RuntimeError(f"partial checkpoint header missing/invalid ({p})")
-    for key in ("model", "scheme", "lang", "split", "regime", "sentence_set_sha256", "n_sentences"):
+    for key in ("model", "scheme", "lang", "split", "regime", "sentence_set_sha256", "n_sentences",
+                "gpu_name", "package_id", "code_commit"):
         if h.get(key) != header.get(key):
             raise RuntimeError(f"partial checkpoint mismatch for {key} ({p}): {h.get(key)!r} != {header.get(key)!r}")
     if len(rows) > len(idx):
@@ -496,12 +497,12 @@ def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: lis
             raise RuntimeError(f"partial checkpoint index prefix mismatch at {pos} ({p}): {row.get('index')!r} != {int(idx[pos])}")
         if row.get("prompt_sha256") != sha256_text(prompts[pos]):
             raise RuntimeError(f"partial checkpoint prompt hash mismatch at {pos} ({p})")
-    return rows
+    return rows, int(h.get("restarts", 0)) + 1
 
 
 def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_root, schemes, max_new_tokens=MAX_NEW_TOKENS,
                    batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print,
-                   gate_only=False, checkpoint_every=0, max_seconds=None, clock=None):
+                   gate_only=False, checkpoint_every=0, max_seconds=None, clock=None, package_id=None, code_commit=None):
     flores_dir = pathlib.Path(flores_dir).expanduser()
     out_root = pathlib.Path(out_root)
     if checkpoint_every < 0:
@@ -596,10 +597,16 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                     pass
             header = dict(model=model_name, scheme=sch, lang=lang, split=split, regime=regime,
                           sentence_set_sha256=ssha, n_sentences=len(d["idx"]),
-                          max_new_tokens=max_new_tokens, prompt_examples=prompt_examples)
-            rows = _load_partial(cell, header, [int(x) for x in d["idx"]], d["prompts"]) or []
-            if rows:
-                log(f"  resume {split}/{model_name}/{sch}/{lang}: {len(rows)}/{len(d['idx'])} rows from partial")
+                          max_new_tokens=max_new_tokens, prompt_examples=prompt_examples,
+                          gpu_name=gpu_name, package_id=package_id or "", code_commit=code_commit or "",
+                          restarts=0)
+            loaded = _load_partial(cell, header, [int(x) for x in d["idx"]], d["prompts"])
+            if loaded is None:
+                rows, restarts = [], 0
+            else:
+                rows, restarts = loaded
+                header["restarts"] = restarts
+                log(f"  resume {split}/{model_name}/{sch}/{lang}: {len(rows)}/{len(d['idx'])} rows from partial (restart #{restarts})")
             t0 = time.time()
             pos = len(rows)
             n = len(d["idx"])
@@ -625,11 +632,14 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                 if checkpoint_every > 0:
                     _write_partial(cell, header, rows)
             cell.mkdir(parents=True, exist_ok=True)
-            _atomic_write_text(cell / "outputs.jsonl",
-                               "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
+            outputs_text = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n"
+            _atomic_write_text(cell / "outputs.jsonl", outputs_text)
             meta = dict(experiment="D-A17", model=model_name, scheme=sch, lang=lang, split=split,
                         regime=regime, device=device, max_new_tokens=max_new_tokens, prompt_examples=prompt_examples,
                         n_sentences=len(rows), sentence_set_sha256=ssha,
+                        outputs_sha256=sha256_text(outputs_text),
+                        package_id=package_id or "", code_commit=code_commit or "",
+                        checkpoint_restarts=int(restarts),
                         flores_hashes=d["hashes"], gates=gates, chrF_signature=sig,
                         prompt_template="English: <en>\\n<Target>: <tgt>, 5 dev examples, target prefix",
                         counts=dict(truncated=sum(r["truncated"] for r in rows), empty=sum(r["empty"] for r in rows),
@@ -1481,8 +1491,19 @@ def selftest():
                            checkpoint_every=2, **chk_kw)
         except RuntimeError as e:
             bad_index = "partial checkpoint" in str(e)
-        rec("checkpoint_corrupt_partial_rejected", bad_hash and bad_regime and bad_index,
-            f"hash={bad_hash} regime={bad_regime} index={bad_index}")
+        corrupt4 = td / "chk_corrupt4"
+        bad_dir4 = corrupt4 / "devtest" / "checkpoint-test" / "fp" / "deu"
+        bad_dir4.mkdir(parents=True, exist_ok=True)
+        ph4 = json.loads(plines[0]); ph4["package_id"] = "wrong-package"
+        (bad_dir4 / ".partial.jsonl").write_text("\n".join([json.dumps(ph4)] + plines[1:]) + "\n", encoding="utf-8")
+        bad_pkg = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, corrupt4, ["fp"],
+                           checkpoint_every=2, **chk_kw)
+        except RuntimeError as e:
+            bad_pkg = "partial checkpoint" in str(e)
+        rec("checkpoint_corrupt_partial_rejected", bad_hash and bad_regime and bad_index and bad_pkg,
+            f"hash={bad_hash} regime={bad_regime} index={bad_index} package={bad_pkg}")
         # resume interrupted run and compare with continuous run bit-for-bit
         generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, int_root, ["fp", "u8"],
                        checkpoint_every=2, **chk_kw)
@@ -1496,6 +1517,10 @@ def selftest():
             same_ids_hyp &= ([r.get("ids") for r in cr] == [r.get("ids") for r in ir] and
                              [r.get("hyp") for r in cr] == [r.get("hyp") for r in ir])
             same_outputs &= (cp / "outputs.jsonl").read_bytes() == (ip / "outputs.jsonl").read_bytes()
+            ip_bytes = (ip / "outputs.jsonl").read_bytes()
+            ip_meta = json.loads((ip / "meta.json").read_text(encoding="utf-8"))
+            same_ids_hyp &= (ip_meta.get("outputs_sha256") == sha256_bytes(ip_bytes) and
+                             int(ip_meta.get("checkpoint_restarts", 0)) >= (1 if sch == "fp" else 0))
         rec("checkpoint_resume_exact_legacy32", same_ids_hyp and same_outputs and not partial.exists(),
             f"ids_hyp={same_ids_hyp} bytes={same_outputs}")
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
@@ -1522,7 +1547,9 @@ def cmd_run(a):
                        a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
                        gate_only=getattr(a, "gate_only", False),
                        checkpoint_every=getattr(a, "checkpoint_every", 0),
-                       max_seconds=getattr(a, "max_seconds", None))
+                       max_seconds=getattr(a, "max_seconds", None),
+                       package_id=getattr(a, "package_id", None),
+                       code_commit=getattr(a, "code_commit", None))
     except TimeLimitReached as e:
         print(f"[D-A17] time limit reached, partial saved: {e}", flush=True)
         sys.exit(TIME_LIMIT_EXIT)
@@ -1546,6 +1573,8 @@ def main():
     r.add_argument("--gate-only", action="store_true")
     r.add_argument("--checkpoint-every", type=int, default=0)
     r.add_argument("--max-seconds", type=float, default=None)
+    r.add_argument("--package-id", default=None)
+    r.add_argument("--code-commit", default=None)
     r.add_argument("--threads", type=int, default=0)
     r.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
     r.add_argument("--batch-size", type=int, default=1)
