@@ -1,291 +1,308 @@
 #!/usr/bin/env python3
-"""Independent D-A21 recount skeleton (Qwen3-8B-DE / -FR). Synthetic CPU selftest only; no real data read.
+"""Independent D-A21 recount from raw windows.csv @ f3c836d6 (branch agent2/2026-12-24-agy).
 
-Own code; does not import scripts/bits_da21.py / bits_da20.py / bits_da16.py.
+Own code; no imports of scripts/bits_da21.py / bits_da20.py / bits_da16.py.
+Core results/2026-12-22_support/da21/verdict.json (branch claude/2026-12-22-bits) is not opened before own numbers.
+
+Rule PLAN §24 (with agy review), separately for NTREX and WMT24++, per token, L=16, paired bootstrap 10 000
+(seed 0, default_rng(0) window draws):
+  effect for deu = delta(FR model, deu) - delta(DE model, deu);
+  effect for fra = delta(DE model, fra) - delta(FR model, fra);
+  mean = 0.5*(effect_deu + effect_fra);
+  "не повторено" first if mean hi < 0.12;
+  "повторено" if both deu and fra lower bounds > 0; else "невизначено";
+  overall = worst corpus.
+Gate: cross NLL on WMT24++: NLL(DE, deu) < NLL(FR, deu) and NLL(FR, fra) < NLL(DE, fra).
 """
 from __future__ import annotations
-import argparse, csv, json, math, pathlib, sys
+
+import csv
+import io
+import json
+import math
+import pathlib
+import subprocess
+import sys
+
 import numpy as np
 
-LEVELS = (8, 11, 16, 23, 32, 64)
-LANGS9 = ("eng", "deu", "fra", "pol", "ces", "bul", "tur", "ell", "ukr")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+HERE = pathlib.Path(__file__).resolve().parent
+REF = "f3c836d6"
+BASE = "results/2026-12-24_agy/da21"
 MODELS = ("qwen3-8b", "qwen3-8b-de", "qwen3-8b-fr")
-TEACH = {"qwen3-8b-de": "deu", "qwen3-8b-fr": "fra"}
-UNTAUGHT6 = ["ukr", "pol", "ces", "bul", "tur", "ell"]
+LANGS = ("eng", "deu", "fra", "pol", "ces", "bul", "tur", "ell", "ukr")
+UNTAUGHT = ("ukr", "pol", "ces", "bul", "tur", "ell")
+LEVELS = (8, 11, 16, 23, 32, 64)
 B, SEED = 10000, 0
+CORPORA = ("ntrex", "wmt24pp")
 
 
-def load_windows(d, corpus):
-    p = pathlib.Path(d) / "windows.csv"
-    raw = {}
-    with open(p, encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r.get("corpus") != corpus or r.get("variant", "a") != "a":
-                continue
-            sch = r["scheme"]
-            key = "fp" if sch == "fp" else (int(sch[1:]) if sch.startswith("u") and sch[1:].isdigit() and int(sch[1:]) in LEVELS else None)
-            if key is None or r["lang"] not in LANGS9:
-                continue
-            raw.setdefault(r["lang"], {}).setdefault(key, {})[int(r["window"])] = (
-                float(r["n"]), float(r.get("kl", r.get("kl_sum", 0.0))), float(r.get("lp_fp_sum", 0)))
+def show(path: str) -> str:
+    return subprocess.check_output(["git", "-C", str(ROOT), "show", f"{REF}:{BASE}/{path}"], text=True)
+
+
+def load_windows(name: str, corpus: str, nw: int):
+    rows = {}
+    for r in csv.DictReader(io.StringIO(show(f"{name}/windows.csv"))):
+        if r["corpus"] != corpus:
+            continue
+        sch = r["scheme"]
+        key = "fp" if sch == "fp" else (int(sch[1:]) if sch.startswith("u") and sch[1:].isdigit() and int(sch[1:]) in LEVELS else None)
+        if key is None:
+            continue
+        by = rows.setdefault(r["lang"], {}).setdefault(key, {})
+        by[int(r["window"])] = (float(r["n"]), float(r["kl_sum"]), float(r["lp_fp_sum"]))
     out = {}
-    for lang, byL in raw.items():
+    for lang, bys in rows.items():
         out[lang] = {}
-        for key, byw in byL.items():
+        for key, byw in bys.items():
             ws = sorted(byw)
-            out[lang][key] = dict(n=np.array([byw[w][0] for w in ws]), kl=np.array([byw[w][1] for w in ws]),
-                                  lp=np.array([byw[w][2] for w in ws]), w=np.array(ws))
+            assert ws == list(range(nw)), (name, corpus, lang, key, len(ws), nw)
+            out[lang][key] = dict(n=np.array([byw[w][0] for w in ws]),
+                                  kl=np.array([byw[w][1] for w in ws]),
+                                  lp=np.array([byw[w][2] for w in ws]))
     return out
 
 
-def draws(nw=32, b=B, seed=SEED):
-    rng = np.random.default_rng(seed)
-    def one():
-        idx = rng.integers(0, nw, (b, nw))
-        C = np.zeros((b + 1, nw), dtype=float); C[0] = 1.0
-        np.add.at(C, (np.repeat(np.arange(1, b + 1), nw), idx.ravel()), 1.0)
-        return C
-    one(); return dict(ntrex=one(), wmt24pp=one())
+def one_draws(rng, nw: int, b: int = B):
+    idx = rng.integers(0, nw, (b, nw))
+    C = np.zeros((b + 1, nw), dtype=float)
+    C[0] = 1.0
+    np.add.at(C, (np.repeat(np.arange(1, b + 1), nw), idx.ravel()), 1.0)
+    return C
 
 
-def cross_delta(curves, target, clip=(-1.0, 2.0)):
-    xs = np.log2(np.array(LEVELS, dtype=float))
-    y = np.log(np.maximum(np.stack([curves[L] for L in LEVELS], -1), 1e-300))
+def make_draws(nw_ntrex: int, nw_wmt: int):
+    rng = np.random.default_rng(SEED)
+    one_draws(rng, nw_ntrex)  # same stream position as draws() in the earlier sibling recounts: first draw discarded
+    return dict(ntrex=one_draws(rng, nw_ntrex), wmt24pp=one_draws(rng, nw_wmt))
+
+
+def delta_from_curves(curves: dict, target, levels=LEVELS, clip=(-1.0, 2.0)):
+    ls = sorted(levels)
+    bits = np.log2(np.array(ls, dtype=float))
+    kk = np.stack([curves[L] for L in ls], -1)
+    y = np.log(np.maximum(kk, 1e-300))
     t = np.log(np.maximum(np.asarray(target, dtype=float), 1e-300))
-    above = y > t[..., None]; n = len(LEVELS)
+    above = y > t[..., None]
+    n = len(ls)
     last = np.where(above.any(-1), n - 1 - np.argmax(above[..., ::-1], -1), -1)
     i = np.clip(last, 0, n - 2)
     y0 = np.take_along_axis(y, i[..., None], -1)[..., 0]
     y1 = np.take_along_axis(y, i[..., None] + 1, -1)[..., 0]
     den = np.where(np.abs(y1 - y0) < 1e-300, 1e-300, y1 - y0)
-    b = xs[i] + (t - y0) * (xs[i + 1] - xs[i]) / den
+    b = bits[i] + (t - y0) * (bits[i + 1] - bits[i]) / den
     d = b - 4.0
-    d = np.where((b < xs[0] - 1) | (b > xs[-1] + 1), np.nan, d)
-    return np.clip(d, clip[0], clip[1])
+    d = np.where((b < bits[0] - 1) | (b > bits[-1] + 1), np.nan, d)
+    if clip is not None:
+        d = np.clip(d, clip[0], clip[1])
+    return d
 
 
-def ci(arr):
-    arr = np.asarray(arr, float); good = arr[1:][np.isfinite(arr[1:])]
-    return dict(point=float(arr[0]), lo=float(np.percentile(good, 2.5)), hi=float(np.percentile(good, 97.5)))
-
-
-def deltas(w, models, langs, C, unit):
+def deltas(w: dict, models, langs, C: np.ndarray, unit: str):
     out = {m: {} for m in models}
     for m in models:
         en = w[m]["eng"][16]
-        target = (C @ en["kl"]) / (C @ en["n"]) if unit == "per_token" else C @ en["kl"]
+        if unit == "per_token":
+            target = (C @ en["kl"]) / (C @ en["n"])
+            denom = lambda d: C @ d["n"]
+        else:
+            target = C @ en["kl"]
+            denom = lambda d: 1.0
         for lang in langs:
-            curves = {L: ((C @ w[m][lang][L]["kl"]) / (C @ w[m][lang][L]["n"]) if unit == "per_token"
-                          else C @ w[m][lang][L]["kl"]) for L in LEVELS}
-            out[m][lang] = cross_delta(curves, target)
+            curves = {L: (C @ w[m][lang][L]["kl"]) / denom(w[m][lang][L]) for L in LEVELS}
+            out[m][lang] = delta_from_curves(curves, target=target)
     return out
 
 
-def rule_da21(qDE, qFR, qM):
-    if qM["hi"] is not None and qM["hi"] < 0.12:
+def ci(arr) -> dict:
+    arr = np.asarray(arr, float)
+    good = arr[1:][np.isfinite(arr[1:])]
+    return dict(point=float(arr[0]), lo=float(np.percentile(good, 2.5)), hi=float(np.percentile(good, 97.5)),
+                nan=int((~np.isfinite(arr[1:])).sum()))
+
+
+def fmt(q: dict) -> str:
+    return f"{q['point']:+.4f} [{q['lo']:+.4f}, {q['hi']:+.4f}]"
+
+
+def nll_total(w: dict, model: str, lang: str) -> float:
+    d = w[model][lang]["fp"]
+    return float(-d["lp"].sum())
+
+
+def rule(per_deu, per_fra, per_mean):
+    if per_mean["hi"] < 0.12:
         return "не повторено"
-    if qDE["lo"] is not None and qDE["lo"] > 0 and qFR["lo"] is not None and qFR["lo"] > 0:
+    if per_deu["lo"] > 0 and per_fra["lo"] > 0:
         return "повторено"
     return "невизначено"
 
 
-def nll_total(w, model, lang):
-    return float(-w[model][lang]["fp"]["lp"].sum())
-
-
-def analyze(dirs, b=B, log=print):
+def main() -> int:
     reasons = []
-    if set(dirs) != set(MODELS):
-        return dict(gates=dict(passed=False, reasons=["wrong dirs"]))
     loaded, metas = {}, {}
-    hwset = set()
-    for corpus in ("ntrex", "wmt24pp"):
+    hwset, gnset = set(), set()
+    # Determine window counts per corpus from base and assert all models/languages match.
+    nws = {}
+    base_rows = list(csv.DictReader(io.StringIO(show("qwen3-8b/windows.csv"))))
+    for corpus in CORPORA:
+        ws = sorted({int(r["window"]) for r in base_rows if r["corpus"] == corpus})
+        assert ws == list(range(len(ws)))
+        nws[corpus] = len(ws)
+    for corpus in CORPORA:
         for name in MODELS:
-            try:
-                m = json.loads((pathlib.Path(dirs[name]) / "meta.json").read_text())
-                w = load_windows(dirs[name], corpus)
-            except Exception as e:
-                reasons.append(f"{name}/{corpus}: {e}"); continue
-            metas.setdefault(name, m); loaded[name, corpus] = w
+            m = json.loads(show(f"{name}/meta.json"))
+            w = load_windows(name, corpus, nws[corpus])
+            metas.setdefault(name, m)
+            loaded[name, corpus] = w
             if m.get("regime") != "legacy32":
-                reasons.append(f"{name}: regime != legacy32")
-            if m.get("ids_group") != "qwen_nobos":
-                reasons.append(f"{name}: ids_group != qwen_nobos")
-            if float(m.get("eager_max_abs_dlp", 1.0)) >= 1e-3:
-                reasons.append(f"{name}: eager gate")
+                reasons.append(f"{name}: regime {m.get('regime')} != legacy32")
+            if not m.get("split"):
+                reasons.append(f"{name}: split is not true")
+            gn = m.get("gpu_names") or []
+            if len(gn) != 2:
+                reasons.append(f"{name}: expected two gpu_names, got {gn}")
+            else:
+                gnset.add(tuple(gn))
+            eg = m.get("eager_max_abs_dlp")
+            if eg is None or eg >= 1e-3:
+                reasons.append(f"{name}: eager gate {eg}")
             info = m.get("info", {})
             if not info.get("torch") or not info.get("transformers") or not info.get("gpus"):
                 reasons.append(f"{name}: incomplete hardware")
             else:
                 hwset.add((tuple(info["gpus"]), info.get("torch"), info.get("transformers")))
-            for lang in LANGS9:
-                if lang not in w or 16 not in w[lang] or "fp" not in w[lang]:
-                    reasons.append(f"missing {name} {corpus} {lang}"); continue
-                if any(L not in w[lang] for L in LEVELS):
-                    reasons.append(f"missing scheme {name} {corpus} {lang}"); continue
+            for lang in LANGS:
+                if lang not in w or "fp" not in w[lang] or any(L not in w[lang] for L in LEVELS):
+                    reasons.append(f"missing {name} {corpus} {lang}")
+                    continue
                 ks = [w[lang][L]["kl"].sum() for L in LEVELS]
                 if not np.isfinite(ks).all() or not all(np.diff(ks) < 0):
-                    reasons.append(f"KL not falling {name} {corpus} {lang}")
-    for corpus in ("ntrex", "wmt24pp"):
-        ref = loaded.get(("qwen3-8b", corpus))
-        if ref is None:
-            continue
-        for name in MODELS:
-            w = loaded.get((name, corpus))
-            if w is None:
-                continue
-            for lang in LANGS9:
-                if lang in ref and lang in w and "fp" in ref[lang] and "fp" in w[lang]:
-                    if not np.array_equal(ref[lang]["fp"]["n"], w[lang]["fp"]["n"]):
-                        reasons.append(f"tokens differ {name} vs base {corpus} {lang}")
+                    reasons.append(f"KL not falling/finite {name} {corpus} {lang}")
     if len(hwset) > 1:
-        reasons.append("different hardware")
-    req = all((m, "wmt24pp") in loaded and all(l in loaded[m, "wmt24pp"] for l in ("deu", "fra")) for m in MODELS)
-    if not req:
-        reasons.append("missing WMT data for cross NLL gate")
-    else:
-        wde = loaded["qwen3-8b-de", "wmt24pp"]; wfr = loaded["qwen3-8b-fr", "wmt24pp"]
-        if not nll_total({0: wde}, 0, "deu") < nll_total({0: wfr}, 0, "deu"):
-            reasons.append("cross NLL gate: DE deu not lower than FR deu")
-        if not nll_total({0: wfr}, 0, "fra") < nll_total({0: wde}, 0, "fra"):
-            reasons.append("cross NLL gate: FR fra not lower than DE fra")
+        reasons.append(f"different hardware: {sorted(map(str, hwset))}")
+    if len(gnset) > 1:
+        reasons.append(f"different GPU names: {sorted(gnset)}")
+    # Vocabulary/token identity gate: tokens (fp n) equal on all 9 languages and both corpora.
+    for corpus in CORPORA:
+        wb = loaded["qwen3-8b", corpus]
+        for name in ("qwen3-8b-de", "qwen3-8b-fr"):
+            w = loaded[name, corpus]
+            for lang in LANGS:
+                if lang in wb and lang in w and not np.array_equal(wb[lang]["fp"]["n"], w[lang]["fp"]["n"]):
+                    reasons.append(f"tokens differ {name} vs base {corpus} {lang}")
+    # Cross NLL gate on WMT24++.
+    wb = loaded["qwen3-8b", "wmt24pp"]
+    wde = loaded["qwen3-8b-de", "wmt24pp"]
+    wfr = loaded["qwen3-8b-fr", "wmt24pp"]
+    nll_cross = dict(
+        nll_de_deu=nll_total({"qwen3-8b-de": wde}, "qwen3-8b-de", "deu"),
+        nll_fr_deu=nll_total({"qwen3-8b-fr": wfr}, "qwen3-8b-fr", "deu"),
+        nll_fr_fra=nll_total({"qwen3-8b-fr": wfr}, "qwen3-8b-fr", "fra"),
+        nll_de_fra=nll_total({"qwen3-8b-de": wde}, "qwen3-8b-de", "fra"),
+    )
+    nll_cross["gate_pass"] = bool(nll_cross["nll_de_deu"] < nll_cross["nll_fr_deu"] and
+                                  nll_cross["nll_fr_fra"] < nll_cross["nll_de_fra"])
+    if not nll_cross["gate_pass"]:
+        reasons.append(f"cross NLL gate failed on WMT24++: {nll_cross}")
     if reasons:
-        log("D-A21 GATES FAILED:", reasons)
-        return dict(gates=dict(passed=False, reasons=sorted(set(reasons))))
-    Cs = draws(b=b)
-    out = dict(gates=dict(passed=True, reasons=[]), corpora={})
-    mDE, lDE, mFR, lFR = "qwen3-8b-de", "deu", "qwen3-8b-fr", "fra"
-    for corpus in ("ntrex", "wmt24pp"):
-        w = {m: loaded[m, corpus] for m in MODELS}; C = Cs[corpus]
-        dP = deltas(w, MODELS, LANGS9, C, "per_token")
-        dS = deltas(w, MODELS, LANGS9, C, "same_text")
-        eDE_p = dP[mFR][lDE] - dP[mDE][lDE]
-        eFR_p = dP[mDE][lFR] - dP[mFR][lFR]
-        eM_p = 0.5 * (eDE_p + eFR_p)
-        eDE_s = dS[mFR][lDE] - dS[mDE][lDE]
-        eFR_s = dS[mDE][lFR] - dS[mFR][lFR]
-        eM_s = 0.5 * (eDE_s + eFR_s)
-        qDE_p, qFR_p, qM_p = ci(eDE_p), ci(eFR_p), ci(eM_p)
-        qDE_s, qFR_s, qM_s = ci(eDE_s), ci(eFR_s), ci(eM_s)
-        verdict = rule_da21(qDE_p, qFR_p, qM_p)
-        plac = {}
-        for i in range(len(UNTAUGHT6)):
-            for j in range(i + 1, len(UNTAUGHT6)):
-                x, y = UNTAUGHT6[i], UNTAUGHT6[j]
-                arr = np.abs((dP[mFR][x] - dP[mDE][x]) - (dP[mFR][y] - dP[mDE][y])) / 2
-                plac[f"{x}-{y}"] = ci(arr)
-        out["corpora"][corpus] = dict(per_token=dict(langA=qDE_p, langB=qFR_p, mean=qM_p),
-                                      same_text=dict(langA=qDE_s, langB=qFR_s, mean=qM_s),
-                                      verdict=verdict, placebo={"pairs": plac},
-                                      n_windows=len(w["qwen3-8b"]["eng"][16]["kl"]))
-        log(f"D-A21 {corpus}: {verdict} per_token {qM_p['point']:+.3f} [{qM_p['lo']:+.3f},{qM_p['hi']:+.3f}]")
-    vs = [out["corpora"][c]["verdict"] for c in ("ntrex", "wmt24pp")]
-    out["verdict"] = "не повторено" if "не повторено" in vs else "повторено" if all(v == "повторено" for v in vs) else "невизначено"
-    return out
+        print("GATES FAILED:", sorted(set(reasons)))
+        return 1
 
-
-def _w(path, scale=None, n_by=None, nll_by=None):
-    path = pathlib.Path(path); path.parent.mkdir(parents=True, exist_ok=True)
-    scale = scale or {}; n_by = n_by or {}; nll_by = nll_by or {}
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("corpus,lang,scheme,window,n,kl_sum,lp_fp_sum,p2_sum\n")
-        for corpus in ("ntrex", "wmt24pp"):
-            for lang in LANGS9:
-                nn = n_by.get((corpus, lang), 200)
-                for wi in range(32):
-                    lp = -2.0 * nn * nll_by.get((corpus, lang), 1.0)
-                    f.write(f"{corpus},{lang},fp,{wi},{nn},0,{lp:.6f},{0.3*nn:.6f}\n")
-                    for L in LEVELS:
-                        dv = scale.get((corpus, lang), 0.2)
-                        k = math.exp(-2.0 * (math.log2(L) - 4.0)) * 2.0 ** (2.0 * dv)
-                        f.write(f"{corpus},{lang},u{L},{wi},{nn},{k*nn:.8f},{lp:.6f},{0.3*nn:.6f}\n")
-
-
-def _meta(d, eager=1e-5):
-    d = pathlib.Path(d); d.mkdir(parents=True, exist_ok=True)
-    (d / "meta.json").write_text(json.dumps(dict(regime="legacy32", ids_group="qwen_nobos",
-        eager_max_abs_dlp=eager, info=dict(gpus=["NVIDIA L4"], device="cuda", torch="t", transformers="f"))))
-
-
-def selftest():
-    import tempfile
-    ok = True; checks = []
-    def rec(name, cond, info=""):
-        nonlocal ok
-        checks.append(dict(name=name, ok=bool(cond), info=str(info)))
-        print(f"selftest {name}: {'ok' if cond else 'FAIL'} {info}", flush=True)
-        ok = ok and bool(cond)
-    def q(lo, hi): return dict(point=(lo + hi) / 2, lo=float(lo), hi=float(hi))
-    rec("rule_not_repeated_first", rule_da21(q(0.1, 0.3), q(0.1, 0.3), q(-0.05, 0.11)) == "не повторено")
-    rec("rule_repeated", rule_da21(q(0.1, 0.3), q(0.1, 0.3), q(0.1, 0.4)) == "повторено")
-    rec("rule_undetermined", rule_da21(q(-0.01, 0.2), q(0.1, 0.3), q(0.1, 0.4)) == "невизначено")
-    with tempfile.TemporaryDirectory() as td:
-        td = pathlib.Path(td); dirs = {m: td / m for m in MODELS}
-        for m in MODELS: _meta(dirs[m])
-        def base_scale(name):
-            sc = {}
-            for c in ("ntrex", "wmt24pp"):
-                for l in LANGS9:
-                    if name == "qwen3-8b-de" and l == "deu": dv = 0.5
-                    elif name == "qwen3-8b-fr" and l == "deu": dv = 0.9
-                    elif name == "qwen3-8b-de" and l == "fra": dv = 0.9
-                    elif name == "qwen3-8b-fr" and l == "fra": dv = 0.5
-                    else: dv = 0.2
-                    sc[(c, l)] = dv
-            return sc
-        def write_clean():
-            for m in MODELS:
-                nll = {}
-                if m == "qwen3-8b-de": nll[("wmt24pp", "deu")] = 0.9
-                if m == "qwen3-8b-fr": nll[("wmt24pp", "fra")] = 0.9
-                _w(dirs[m] / "windows.csv", scale=base_scale(m), nll_by=nll)
-        write_clean()
-        r = analyze(dirs, b=20, log=lambda *x: None)
-        rec("synthetic_pass", r["gates"]["passed"], r["gates"]["reasons"][:1])
-        rec("synthetic_repeated", r.get("verdict") == "повторено", r.get("verdict"))
-        rec("placebo_six_without_eng", len(r["corpora"]["ntrex"]["placebo"]["pairs"]) == 15 and
-            all("eng" not in k.split("-") for k in r["corpora"]["ntrex"]["placebo"]["pairs"]), "")
-        # cross NLL failure: FR gets much lower lp on deu (NLL FR deu < NLL DE deu)
-        p = dirs["qwen3-8b-fr"] / "windows.csv"
-        lines = p.read_text().splitlines(); outl = [lines[0]]
-        for line in lines[1:]:
-            parts = line.split(",")
-            if parts[0] == "wmt24pp" and parts[1] == "deu":
-                parts[6] = f"{float(parts[6]) * 0.8:.6f}"
-            outl.append(",".join(parts))
-        p.write_text("\n".join(outl) + "\n")
-        r = analyze(dirs, b=10, log=lambda *x: None)
-        rec("cross_nll_failure_caught", not r["gates"]["passed"] and any("cross NLL" in x for x in r["gates"]["reasons"]) and "corpora" not in r,
-            r["gates"]["reasons"][:1])
-        write_clean()
-        # different tokens caught
-        _w(dirs["qwen3-8b-fr"] / "windows.csv", scale=base_scale("qwen3-8b-fr"), n_by={("ntrex", "pol"): 201},
-           nll_by={("wmt24pp", "fra"): 0.9})
-        r = analyze(dirs, b=10, log=lambda *x: None)
-        rec("token_mismatch_caught", not r["gates"]["passed"] and any("tokens differ" in x for x in r["gates"]["reasons"]), r["gates"]["reasons"][:1])
-        write_clean()
-        # missing language caught
-        p = dirs["qwen3-8b-de"] / "windows.csv"
-        keep = [ln for ln in p.read_text().splitlines() if not ln.startswith("ntrex,ell,")]
-        p.write_text("\n".join(keep) + "\n")
-        r = analyze(dirs, b=10, log=lambda *x: None)
-        rec("missing_language_caught", not r["gates"]["passed"] and any("missing qwen3-8b-de ntrex ell" in x for x in r["gates"]["reasons"]), r["gates"]["reasons"][:1])
-        # eager gate caught
-        write_clean(); _meta(dirs["qwen3-8b-de"], eager=0.01)
-        r = analyze(dirs, b=10, log=lambda *x: None)
-        rec("eager_gate_caught", not r["gates"]["passed"] and any("eager" in x for x in r["gates"]["reasons"]), r["gates"]["reasons"][:1])
-    print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
-    return 0 if ok else 1
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("selftest")
-    a = ap.parse_args()
-    if a.cmd == "selftest":
-        sys.exit(selftest())
+    Cs = make_draws(nws["ntrex"], nws["wmt24pp"])
+    out = dict(source_ref=REF, bootstrap=dict(draws=B, seed=SEED, method="paired over windows, default_rng(0)"),
+               gates=dict(passed=True, cross_nll_wmt24pp=nll_cross, hardware=sorted(map(str, hwset))[0]),
+               n_windows=nws, corpora={})
+    mA, lA = "qwen3-8b-de", "deu"
+    mB, lB = "qwen3-8b-fr", "fra"
+    for corpus in CORPORA:
+        w = {m: loaded[m, corpus] for m in MODELS}
+        C = Cs[corpus]
+        dP = deltas(w, MODELS, LANGS, C, "per_token")
+        dS = deltas(w, MODELS, LANGS, C, "same_text")
+        eA_p = dP[mB][lA] - dP[mA][lA]
+        eB_p = dP[mA][lB] - dP[mB][lB]
+        eM_p = 0.5 * (eA_p + eB_p)
+        eA_s = dS[mB][lA] - dS[mA][lA]
+        eB_s = dS[mA][lB] - dS[mB][lB]
+        eM_s = 0.5 * (eA_s + eB_s)
+        qA_p, qB_p, qM_p = ci(eA_p), ci(eB_p), ci(eM_p)
+        qA_s, qB_s, qM_s = ci(eA_s), ci(eB_s), ci(eM_s)
+        v = rule(qA_p, qB_p, qM_p)
+        cp = dict(
+            per_token={lA: qA_p, lB: qB_p, "mean": qM_p},
+            same_text={lA: qA_s, lB: qB_s, "mean": qM_s},
+            verdict=v,
+        )
+        # Without English anchor: 0.5*log2(KL_sibling / KL_own) at L=16; per token or same text.
+        no_anchor = {}
+        for unit in ("per_token", "same_text"):
+            raw = {}
+            for lang, own, sib in ((lA, mA, mB), (lB, mB, mA)):
+                def kl16(m):
+                    d = w[m][lang][16]
+                    return (C @ d["kl"]) / (C @ d["n"]) if unit == "per_token" else (C @ d["kl"])
+                raw[lang] = 0.5 * np.log2(kl16(sib) / kl16(own))
+            no_anchor[unit] = {lang: ci(raw[lang]) for lang in (lA, lB)}
+            no_anchor[unit]["mean"] = ci(0.5 * (raw[lA] + raw[lB]))
+        cp["without_english"] = no_anchor
+        # Against base: delta(base) - delta(model), both units.
+        against = {}
+        for model, lang in ((mA, lA), (mB, lB)):
+            for unit, dlt in (("per_token", dP), ("same_text", dS)):
+                against[f"{model}|{unit}|{lang}"] = ci(dlt["qwen3-8b"][lang] - dlt[model][lang])
+        cp["against_base"] = against
+        # NLL ratios to base (taught model/language); also cross values for transparency.
+        base_nll = {lang: nll_total(w, "qwen3-8b", lang) for lang in (lA, lB)}
+        cp["nll_taught_over_base"] = {
+            f"{mA}|{lA}": nll_total(w, mA, lA) / base_nll[lA],
+            f"{mB}|{lB}": nll_total(w, mB, lB) / base_nll[lB],
+        }
+        cp["nll_cross"] = {
+            f"{mA}|{lA}_over_{mB}": nll_total(w, mA, lA) / nll_total(w, mB, lA),
+            f"{mB}|{lB}_over_{mA}": nll_total(w, mB, lB) / nll_total(w, mA, lB),
+        }
+        cp["nll_ratios"] = {
+            "DE_deu_over_FR_deu": nll_total(w, mA, lA) / nll_total(w, mB, lA),
+            "FR_fra_over_DE_fra": nll_total(w, mB, lB) / nll_total(w, mA, lB),
+            "DE_deu_over_base_deu": nll_total(w, mA, lA) / base_nll[lA],
+            "FR_fra_over_base_fra": nll_total(w, mB, lB) / base_nll[lB],
+            "base_deu_over_DE_deu": base_nll[lA] / nll_total(w, mA, lA),
+            "base_fra_over_FR_fra": base_nll[lB] / nll_total(w, mB, lB),
+        }
+        # Placebo over six untaught non-English languages: max |effect(x)-effect(y)|/2.
+        placebo = {}
+        for unit, dlt in (("per_token", dP), ("same_text", dS)):
+            pairs = {}
+            for i in range(len(UNTAUGHT)):
+                for j in range(i + 1, len(UNTAUGHT)):
+                    x, y = UNTAUGHT[i], UNTAUGHT[j]
+                    diff = np.abs((dlt[mB][x] - dlt[mA][x]) - (dlt[mB][y] - dlt[mA][y])) / 2
+                    pairs[f"{x}-{y}"] = ci(diff)
+            best = max(pairs, key=lambda k: pairs[k]["point"])
+            placebo[unit] = dict(max_pair=best, max_point=pairs[best]["point"], max_ci=pairs[best], pairs=pairs)
+        cp["placebo"] = placebo
+        out["corpora"][corpus] = cp
+        print(f"=== {corpus} (bootstrap {B}) ===")
+        for unit, qs in (("per_token", cp["per_token"]), ("same_text", cp["same_text"])):
+            print(f"  {unit}: deu {fmt(qs[lA])}; fra {fmt(qs[lB])}; mean {fmt(qs['mean'])}")
+        print(f"  verdict: {v}")
+        print(f"  without_english: " + "; ".join(
+            f"{unit} mean {fmt(no_anchor[unit]['mean'])} deu {fmt(no_anchor[unit][lA])} fra {fmt(no_anchor[unit][lB])}"
+            for unit in ("per_token", "same_text")))
+        print("  against_base: " + "; ".join(f"{k} {fmt(q)}" for k, q in against.items()))
+        print(f"  nll_over_base: {cp['nll_taught_over_base']} cross: {cp['nll_cross']}")
+        print("  placebo: " + "; ".join(f"{u} {placebo[u]['max_pair']} {fmt(placebo[u]['max_ci'])}" for u in ("per_token", "same_text")))
+    # Worst corpus for overall verdict.
+    rank = {"не повторено": 2, "невизначено": 1, "повторено": 0}
+    overall = max((out["corpora"][c]["verdict"] for c in CORPORA), key=lambda x: rank[x])
+    out["verdict"] = overall
+    print(f"OVERALL verdict: {overall}")
+    (HERE / "recount_da21.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
