@@ -1,0 +1,442 @@
+{
+  "commit": "b63fbcf941c6efe31b01b67175dd24088aeb8fe8",
+  "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "torch": "2.11.0+cpu",
+  "transformers": "5.20.2",
+  "selftest_rc": 0,
+  "selftest_elapsed_s": 27.4,
+  "runs": [
+    {
+      "tag": "gemma-3-4b-pt__bf16",
+      "model": "gemma-3-4b-pt",
+      "langs": "ukr,bul",
+      "regime": "bf16",
+      "rc": 0,
+      "elapsed_s": 411.1,
+      "meta_gate_exists": true,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": true,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.0075469309524851405,
+              "mean_kl_legacy32": 0.007466630155086645,
+              "ratio": 1.0107546236696605,
+              "in_range": true
+            },
+            "u8": {
+              "mean_kl_bf16": 0.0445228104481192,
+              "mean_kl_legacy32": 0.03748386728212013,
+              "ratio": 1.1877859376947655,
+              "in_range": true
+            }
+          }
+        },
+        "prefill_kl_u16": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.007546930952485146,
+          "mean_bits_measure": 0.007546930952485146,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u16": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 68,
+          "expected_calls": 68,
+          "tokens": 2210,
+          "expected_tokens": 2210,
+          "double_quant_detectable": true
+        },
+        "prefill_kl_u8": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.04452281044811921,
+          "mean_bits_measure": 0.04452281044811921,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u8": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 68,
+          "expected_calls": 68,
+          "tokens": 2210,
+          "expected_tokens": 2210,
+          "double_quant_detectable": true
+        }
+      },
+      "log_tail": [
+        "[D-A17] gemma-3-4b-pt dev langs=['ukr', 'bul'] schemes=['fp', 'u16', 'u8'] regime=bf16 device=cpu",
+        "  ukr: 4 sentences, prompt tokens max 529",
+        "  bul: 4 sentences, prompt tokens max 508",
+        "  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate bf16 vs legacy32: {'ok': True, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.0075469309524851405, 'mean_kl_legacy32': 0.007466630155086645, 'ratio': 1.0107546236696605, 'in_range': True}, 'u8': {'mean_kl_bf16': 0.0445228104481192, 'mean_kl_legacy32': 0.03748386728212013, 'ratio': 1.1877859376947655, 'in_range': True}}}",
+        "  gate prefill KL u16: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.007546930952485146, 'mean_bits_measure': 0.007546930952485146, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u16: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 68, 'expected_calls': 68, 'tokens': 2210, 'expected_tokens': 2210, 'double_quant_detectable': True}",
+        "  gate prefill KL u8: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.04452281044811921, 'mean_bits_measure': 0.04452281044811921, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u8: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 68, 'expected_calls': 68, 'tokens': 2210, 'expected_tokens': 2210, 'double_quant_detectable': True}",
+        "{\"experiment\": \"D-A17\", \"model\": \"gemma-3-4b-pt\", \"split\": \"dev\", \"regime\": \"bf16\", \"device\": \"cpu\", \"gate_only\": true, \"gates\": {\"fp_prefill\": {\"ok\": true, \"max_abs_diff\": 0.0, \"tol\": 1e-05, \"reference_batch\": 1}, \"regime_check\": {\"ok\": true, \"min_ratio\": 0.75, \"max_ratio\": 1.35, \"schemes\": {\"u16\": {\"mean_kl_bf16\": 0.0075469309524851405, \"mean_kl_legacy32\": 0.007466630155086645, \"ratio\": 1.0107546236696605, \"in_range\": true}, \"u8\": {\"mean_kl_bf16\": 0.0445228104481192, \"mean_kl_legacy32\": 0.03748386728212013, \"ratio\": 1.1877859376947655, \"in_range\": true}}}, \"prefill_kl_u16\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.007546930952485146, \"mean_bits_measure\": 0.007546930952485146, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u16\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 68, \"expected_calls\": 68, \"tokens\": 2210, \"expected_tokens\": 2210, \"double_quant_detectable\": true}, \"prefill_kl_u8\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.04452281044811921, \"mean_bits_measure\": 0.04452281044811921, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u8\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 68, \"expected_calls\": 68, \"tokens\": 2210, \"expected_tokens\": 2210, \"double_quant_detectable\": true}}, \"runner_info\": {\"model\": \"unsloth/gemma-3-4b-pt\", \"revision\": null, \"model_type\": \"gemma3\", \"layers\": 34, \"heads\": 8, \"kv_heads\": 4, \"head_dim\": 256, \"regime\": \"bf16\", \"layer_major\": false, \"device\": \"cpu\", \"threads\": 4, \"torch\": \"2.11.0+cpu\", \"transformers\": \"5.20.2\", \"numpy\": \"2.1.3\", \"tf32\": false}, \"gpu_name\": \"cpu\"}"
+      ]
+    },
+    {
+      "tag": "gemma-3-4b-pt__bf16_kv32",
+      "model": "gemma-3-4b-pt",
+      "langs": "ukr,bul",
+      "regime": "bf16_kv32",
+      "rc": 1,
+      "elapsed_s": 152.8,
+      "meta_gate_exists": false,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": false,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.010216775734971463,
+              "mean_kl_legacy32": 0.007466630155086645,
+              "ratio": 1.3683248698224701,
+              "in_range": false
+            },
+            "u8": {
+              "mean_kl_bf16": 0.04413351331111357,
+              "mean_kl_legacy32": 0.03748386728212013,
+              "ratio": 1.1774002127087173,
+              "in_range": true
+            }
+          }
+        }
+      },
+      "log_tail": [
+        "    generate_cells(runner, tok, a.model, a.langs.split(\",\"), a.split, a.flores_dir, a.out, a.schemes.split(\",\"),",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   gate_only=getattr(a, \"gate_only\", False))",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/tmp/tenzo_da17/scripts/bits_da17.py\", line 479, in generate_cells",
+        "    assert grc[\"ok\"], f\"{regime} vs legacy32 KL guard failed: {grc}\"",
+        "           ~~~^^^^^^",
+        "AssertionError: bf16_kv32 vs legacy32 KL guard failed: {'ok': False, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.010216775734971463, 'mean_kl_legacy32': 0.007466630155086645, 'ratio': 1.3683248698224701, 'in_range': False}, 'u8': {'mean_kl_bf16': 0.04413351331111357, 'mean_kl_legacy32': 0.03748386728212013, 'ratio': 1.1774002127087173, 'in_range': True}}}"
+      ]
+    },
+    {
+      "tag": "gemma-2-9b-it__bf16_kv32",
+      "model": "gemma-2-9b-it",
+      "langs": "ukr,bul",
+      "regime": "bf16_kv32",
+      "rc": 1,
+      "elapsed_s": 527.4,
+      "meta_gate_exists": false,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": false,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.0022829598625639953,
+              "mean_kl_legacy32": 0.0035848554078647993,
+              "ratio": 0.6368345728966973,
+              "in_range": false
+            },
+            "u8": {
+              "mean_kl_bf16": 0.009536874237035243,
+              "mean_kl_legacy32": 0.012530643878640004,
+              "ratio": 0.7610841333773756,
+              "in_range": true
+            }
+          }
+        }
+      },
+      "log_tail": [
+        "    generate_cells(runner, tok, a.model, a.langs.split(\",\"), a.split, a.flores_dir, a.out, a.schemes.split(\",\"),",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   gate_only=getattr(a, \"gate_only\", False))",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/tmp/tenzo_da17/scripts/bits_da17.py\", line 479, in generate_cells",
+        "    assert grc[\"ok\"], f\"{regime} vs legacy32 KL guard failed: {grc}\"",
+        "           ~~~^^^^^^",
+        "AssertionError: bf16_kv32 vs legacy32 KL guard failed: {'ok': False, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.0022829598625639953, 'mean_kl_legacy32': 0.0035848554078647993, 'ratio': 0.6368345728966973, 'in_range': False}, 'u8': {'mean_kl_bf16': 0.009536874237035243, 'mean_kl_legacy32': 0.012530643878640004, 'ratio': 0.7610841333773756, 'in_range': True}}}"
+      ]
+    },
+    {
+      "tag": "gemma-2-9b-it__bf16",
+      "model": "gemma-2-9b-it",
+      "langs": "ukr,bul",
+      "regime": "bf16",
+      "rc": 0,
+      "elapsed_s": 862.4,
+      "meta_gate_exists": true,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": true,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.003983488316145497,
+              "mean_kl_legacy32": 0.0035848554078647993,
+              "ratio": 1.1111991594991917,
+              "in_range": true
+            },
+            "u8": {
+              "mean_kl_bf16": 0.011529123603492081,
+              "mean_kl_legacy32": 0.012530643878640004,
+              "ratio": 0.9200743166234949,
+              "in_range": true
+            }
+          }
+        },
+        "prefill_kl_u16": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.003983488316145494,
+          "mean_bits_measure": 0.003983488316145494,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u16": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        },
+        "prefill_kl_u8": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.011529123603492078,
+          "mean_bits_measure": 0.011529123603492078,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u8": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        }
+      },
+      "log_tail": [
+        "[D-A17] gemma-2-9b-it dev langs=['ukr', 'bul'] schemes=['fp', 'u16', 'u8'] regime=bf16 device=cpu",
+        "  ukr: 4 sentences, prompt tokens max 531",
+        "  bul: 4 sentences, prompt tokens max 512",
+        "  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate bf16 vs legacy32: {'ok': True, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.003983488316145497, 'mean_kl_legacy32': 0.0035848554078647993, 'ratio': 1.1111991594991917, 'in_range': True}, 'u8': {'mean_kl_bf16': 0.011529123603492081, 'mean_kl_legacy32': 0.012530643878640004, 'ratio': 0.9200743166234949, 'in_range': True}}}",
+        "  gate prefill KL u16: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.003983488316145494, 'mean_bits_measure': 0.003983488316145494, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u16: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "  gate prefill KL u8: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.011529123603492078, 'mean_bits_measure': 0.011529123603492078, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u8: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "{\"experiment\": \"D-A17\", \"model\": \"gemma-2-9b-it\", \"split\": \"dev\", \"regime\": \"bf16\", \"device\": \"cpu\", \"gate_only\": true, \"gates\": {\"fp_prefill\": {\"ok\": true, \"max_abs_diff\": 0.0, \"tol\": 1e-05, \"reference_batch\": 1}, \"regime_check\": {\"ok\": true, \"min_ratio\": 0.75, \"max_ratio\": 1.35, \"schemes\": {\"u16\": {\"mean_kl_bf16\": 0.003983488316145497, \"mean_kl_legacy32\": 0.0035848554078647993, \"ratio\": 1.1111991594991917, \"in_range\": true}, \"u8\": {\"mean_kl_bf16\": 0.011529123603492081, \"mean_kl_legacy32\": 0.012530643878640004, \"ratio\": 0.9200743166234949, \"in_range\": true}}}, \"prefill_kl_u16\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.003983488316145494, \"mean_bits_measure\": 0.003983488316145494, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u16\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}, \"prefill_kl_u8\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.011529123603492078, \"mean_bits_measure\": 0.011529123603492078, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u8\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}}, \"runner_info\": {\"model\": \"unsloth/gemma-2-9b-it\", \"revision\": null, \"model_type\": \"gemma2\", \"layers\": 42, \"heads\": 16, \"kv_heads\": 8, \"head_dim\": 256, \"regime\": \"bf16\", \"layer_major\": false, \"device\": \"cpu\", \"threads\": 4, \"torch\": \"2.11.0+cpu\", \"transformers\": \"5.20.2\", \"numpy\": \"2.1.3\", \"tf32\": false}, \"gpu_name\": \"cpu\"}"
+      ]
+    },
+    {
+      "tag": "mamaylm-9b__bf16_kv32",
+      "model": "mamaylm-9b",
+      "langs": "ukr,bul",
+      "regime": "bf16_kv32",
+      "rc": 0,
+      "elapsed_s": 999.9,
+      "meta_gate_exists": true,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": true,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.0018542868794347422,
+              "mean_kl_legacy32": 0.0016296132851628784,
+              "ratio": 1.1378692701620974,
+              "in_range": true
+            },
+            "u8": {
+              "mean_kl_bf16": 0.009280414383626708,
+              "mean_kl_legacy32": 0.008846428932215494,
+              "ratio": 1.0490576994103005,
+              "in_range": true
+            }
+          }
+        },
+        "prefill_kl_u16": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.0018542868794347417,
+          "mean_bits_measure": 0.0018542868794347417,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u16": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        },
+        "prefill_kl_u8": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.00928041438362671,
+          "mean_bits_measure": 0.00928041438362671,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u8": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        }
+      },
+      "log_tail": [
+        "[D-A17] mamaylm-9b dev langs=['ukr', 'bul'] schemes=['fp', 'u16', 'u8'] regime=bf16_kv32 device=cpu",
+        "  ukr: 4 sentences, prompt tokens max 531",
+        "  bul: 4 sentences, prompt tokens max 512",
+        "  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate bf16_kv32 vs legacy32: {'ok': True, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.0018542868794347422, 'mean_kl_legacy32': 0.0016296132851628784, 'ratio': 1.1378692701620974, 'in_range': True}, 'u8': {'mean_kl_bf16': 0.009280414383626708, 'mean_kl_legacy32': 0.008846428932215494, 'ratio': 1.0490576994103005, 'in_range': True}}}",
+        "  gate prefill KL u16: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.0018542868794347417, 'mean_bits_measure': 0.0018542868794347417, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u16: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "  gate prefill KL u8: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.00928041438362671, 'mean_bits_measure': 0.00928041438362671, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u8: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "{\"experiment\": \"D-A17\", \"model\": \"mamaylm-9b\", \"split\": \"dev\", \"regime\": \"bf16_kv32\", \"device\": \"cpu\", \"gate_only\": true, \"gates\": {\"fp_prefill\": {\"ok\": true, \"max_abs_diff\": 0.0, \"tol\": 1e-05, \"reference_batch\": 1}, \"regime_check\": {\"ok\": true, \"min_ratio\": 0.75, \"max_ratio\": 1.35, \"schemes\": {\"u16\": {\"mean_kl_bf16\": 0.0018542868794347422, \"mean_kl_legacy32\": 0.0016296132851628784, \"ratio\": 1.1378692701620974, \"in_range\": true}, \"u8\": {\"mean_kl_bf16\": 0.009280414383626708, \"mean_kl_legacy32\": 0.008846428932215494, \"ratio\": 1.0490576994103005, \"in_range\": true}}}, \"prefill_kl_u16\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.0018542868794347417, \"mean_bits_measure\": 0.0018542868794347417, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u16\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}, \"prefill_kl_u8\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.00928041438362671, \"mean_bits_measure\": 0.00928041438362671, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u8\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}}, \"runner_info\": {\"model\": \"INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1\", \"revision\": null, \"model_type\": \"gemma2\", \"layers\": 42, \"heads\": 16, \"kv_heads\": 8, \"head_dim\": 256, \"regime\": \"bf16_kv32\", \"layer_major\": false, \"device\": \"cpu\", \"threads\": 4, \"torch\": \"2.11.0+cpu\", \"transformers\": \"5.20.2\", \"numpy\": \"2.1.3\", \"tf32\": false}, \"gpu_name\": \"cpu\"}"
+      ]
+    },
+    {
+      "tag": "bggpt-9b__bf16_kv32",
+      "model": "bggpt-9b",
+      "langs": "bul,ukr",
+      "regime": "bf16_kv32",
+      "rc": 0,
+      "elapsed_s": 967.2,
+      "meta_gate_exists": true,
+      "gates": {
+        "fp_prefill": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "regime_check": {
+          "ok": true,
+          "min_ratio": 0.75,
+          "max_ratio": 1.35,
+          "schemes": {
+            "u16": {
+              "mean_kl_bf16": 0.002511481810080281,
+              "mean_kl_legacy32": 0.0018723766953882702,
+              "ratio": 1.3413336196002381,
+              "in_range": true
+            },
+            "u8": {
+              "mean_kl_bf16": 0.008509330595222218,
+              "mean_kl_legacy32": 0.007534598654131185,
+              "ratio": 1.1293674667802767,
+              "in_range": true
+            }
+          }
+        },
+        "prefill_kl_u16": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.002511481810080296,
+          "mean_bits_measure": 0.002511481810080296,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u16": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        },
+        "prefill_kl_u8": {
+          "ok": true,
+          "max_abs_diff": 0.0,
+          "mean_ours": 0.008509330595222176,
+          "mean_bits_measure": 0.008509330595222176,
+          "tol": 1e-05,
+          "reference_batch": 1
+        },
+        "no_double_quant_u8": {
+          "ok": true,
+          "prefix_ok": true,
+          "max_prefix_diff": 0.0,
+          "calls": 84,
+          "expected_calls": 84,
+          "tokens": 2730,
+          "expected_tokens": 2730,
+          "double_quant_detectable": true
+        }
+      },
+      "log_tail": [
+        "[D-A17] bggpt-9b dev langs=['bul', 'ukr'] schemes=['fp', 'u16', 'u8'] regime=bf16_kv32 device=cpu",
+        "  bul: 4 sentences, prompt tokens max 512",
+        "  ukr: 4 sentences, prompt tokens max 531",
+        "  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate bf16_kv32 vs legacy32: {'ok': True, 'min_ratio': 0.75, 'max_ratio': 1.35, 'schemes': {'u16': {'mean_kl_bf16': 0.002511481810080281, 'mean_kl_legacy32': 0.0018723766953882702, 'ratio': 1.3413336196002381, 'in_range': True}, 'u8': {'mean_kl_bf16': 0.008509330595222218, 'mean_kl_legacy32': 0.007534598654131185, 'ratio': 1.1293674667802767, 'in_range': True}}}",
+        "  gate prefill KL u16: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.002511481810080296, 'mean_bits_measure': 0.002511481810080296, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u16: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "  gate prefill KL u8: {'ok': True, 'max_abs_diff': 0.0, 'mean_ours': 0.008509330595222176, 'mean_bits_measure': 0.008509330595222176, 'tol': 1e-05, 'reference_batch': 1}",
+        "  gate no-double-quant u8: {'ok': True, 'prefix_ok': True, 'max_prefix_diff': 0.0, 'calls': 84, 'expected_calls': 84, 'tokens': 2730, 'expected_tokens': 2730, 'double_quant_detectable': True}",
+        "{\"experiment\": \"D-A17\", \"model\": \"bggpt-9b\", \"split\": \"dev\", \"regime\": \"bf16_kv32\", \"device\": \"cpu\", \"gate_only\": true, \"gates\": {\"fp_prefill\": {\"ok\": true, \"max_abs_diff\": 0.0, \"tol\": 1e-05, \"reference_batch\": 1}, \"regime_check\": {\"ok\": true, \"min_ratio\": 0.75, \"max_ratio\": 1.35, \"schemes\": {\"u16\": {\"mean_kl_bf16\": 0.002511481810080281, \"mean_kl_legacy32\": 0.0018723766953882702, \"ratio\": 1.3413336196002381, \"in_range\": true}, \"u8\": {\"mean_kl_bf16\": 0.008509330595222218, \"mean_kl_legacy32\": 0.007534598654131185, \"ratio\": 1.1293674667802767, \"in_range\": true}}}, \"prefill_kl_u16\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.002511481810080296, \"mean_bits_measure\": 0.002511481810080296, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u16\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}, \"prefill_kl_u8\": {\"ok\": true, \"max_abs_diff\": 0.0, \"mean_ours\": 0.008509330595222176, \"mean_bits_measure\": 0.008509330595222176, \"tol\": 1e-05, \"reference_batch\": 1}, \"no_double_quant_u8\": {\"ok\": true, \"prefix_ok\": true, \"max_prefix_diff\": 0.0, \"calls\": 84, \"expected_calls\": 84, \"tokens\": 2730, \"expected_tokens\": 2730, \"double_quant_detectable\": true}}, \"runner_info\": {\"model\": \"INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0\", \"revision\": null, \"model_type\": \"gemma2\", \"layers\": 42, \"heads\": 16, \"kv_heads\": 8, \"head_dim\": 256, \"regime\": \"bf16_kv32\", \"layer_major\": false, \"device\": \"cpu\", \"threads\": 4, \"torch\": \"2.11.0+cpu\", \"transformers\": \"5.20.2\", \"numpy\": \"2.1.3\", \"tf32\": false}, \"gpu_name\": \"cpu\"}"
+      ]
+    }
+  ]
+}
