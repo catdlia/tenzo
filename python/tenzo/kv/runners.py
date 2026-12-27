@@ -14,6 +14,9 @@ Compute regimes of HFRunner:
           computation as fp32 on bf16-valued weights, in the memory of legacy: a 7B model needs ~17 GB instead of 31 GB.
   bf16    weights and activations bf16, no fp32 upcast/casts (D-A17 generation): TF32 disabled; the u<L> quantizer keeps
           its Hadamard/grid arithmetic in fp32 and returns bf16; logits, log-softmax and KL are computed in fp32/fp64.
+  bf16_kv32  weights stay bf16 in memory; embeddings, norms, residual stream, MLP and o_proj run in bf16, while q_proj,
+          k_proj and v_proj upcast input/weight/bias to fp32 per call and RoPE returns fp32 cos/sin, so Q, K, V,
+          attention matmuls and KV-cache quantization (including HF eager) run in fp32.
 
 `dtype="auto"` picks legacy on CPU and fp32 on CUDA. Scores of the two regimes are not interchangeable.
 """
@@ -50,7 +53,7 @@ class HFRunner:
         self.device = torch.device(device)
         if dtype == "auto":
             dtype = "legacy" if self.device.type == "cpu" and device_map is None else "fp32"
-        assert dtype in ("legacy", "legacy32", "fp32", "bf16"), dtype
+        assert dtype in ("legacy", "legacy32", "fp32", "bf16", "bf16_kv32"), dtype
         self.regime = dtype
         if threads:
             torch.set_num_threads(threads)
@@ -78,13 +81,16 @@ class HFRunner:
         self._eager = False
         self._layer_f32: dict = {}
         self._prerope_handles: list = []
-        if dtype == "bf16":
+        if dtype in ("bf16", "bf16_kv32"):
             bad = sorted({str(p.dtype) for p in self.model.parameters()})
-            assert bad == ["torch.bfloat16"], f"bf16 regime expects all parameters bf16, got {bad}"
+            assert bad == ["torch.bfloat16"], f"{dtype} regime expects all parameters bf16, got {bad}"
         if dtype == "legacy32":
             self._upcast_non_linear()
         if dtype in ("legacy", "legacy32"):
             self._install_fp32_linear_cast()
+        self._kv32_forwards: dict = {}
+        if dtype == "bf16_kv32":
+            self._install_bf16_kv32()
 
         head = self.model.get_output_embeddings()
         self.lm_w = head.weight
@@ -120,14 +126,54 @@ class HFRunner:
 
                 mod.forward = _fwd
 
+    def _install_bf16_kv32(self) -> None:
+        """bf16_kv32: q/k/v projections return fp32 (input, weight and bias upcast per call), o_proj casts the fp32
+        attention output back to bf16, and rotary embeddings return fp32 cos/sin. All weights stay bf16 in memory."""
+        def qkv_fwd(m):
+            def _fwd(x):
+                w = m.weight.float()
+                b = m.bias.float() if m.bias is not None else None
+                return F.linear(x.float(), w, b)
+            return _fwd
+
+        def o_fwd(m):
+            def _fwd(x):
+                return F.linear(x.to(m.weight.dtype), m.weight, m.bias)
+            return _fwd
+
+        for name, mod in self.model.named_modules():
+            if isinstance(mod, torch.nn.Linear):
+                base = name.rsplit(".", 1)[-1]
+                if base in ("q_proj", "k_proj", "v_proj"):
+                    fwd = qkv_fwd(mod)
+                elif base == "o_proj":
+                    fwd = o_fwd(mod)
+                else:
+                    continue
+                self._kv32_forwards[mod] = fwd
+                mod.forward = fwd
+        for name, mod in self.model.named_modules():
+            if mod in self._kv32_forwards:
+                continue
+            if name.endswith("rotary_emb") or name.endswith("rotary_emb_local") or type(mod).__name__.endswith("RotaryEmbedding"):
+                orig = mod.forward
+
+                def _rf(x, position_ids, *args, _orig=orig, **kwargs):
+                    cos, sin = _orig(x.float(), position_ids, *args, **kwargs)
+                    return cos.float(), sin.float()
+
+                self._kv32_forwards[mod] = _rf
+                mod.forward = _rf
+
     def enter_legacy32(self) -> None:
-        """Temporarily turn this bf16 runner into the legacy32 computation for the descriptive KL guard.
+        """Temporarily turn this bf16 / bf16_kv32 runner into the legacy32 computation for the descriptive KL guard.
 
         Weights in bf16 memory (except the upcast non-linear parameters) are cast to fp32 per Linear call,
-        exactly as a freshly loaded legacy32 runner; exit_legacy32 restores the bf16 runner bit for bit.
+        exactly as a freshly loaded legacy32 runner; exit_legacy32 restores the previous regime bit for bit.
         """
-        assert self.regime == "bf16", f"enter_legacy32 needs a bf16 runner, got {self.regime}"
+        assert self.regime in ("bf16", "bf16_kv32"), f"enter_legacy32 needs a bf16 or bf16_kv32 runner, got {self.regime}"
         self._sw_regime = self.regime
+        self._sw_layer_major = self.layer_major
         self._sw_forwards = {}
         for name, mod in self.model.named_modules():
             if isinstance(mod, torch.nn.Linear) and name != "lm_head":
@@ -147,10 +193,12 @@ class HFRunner:
         self._layer_f32.clear()
         self._install_fp32_linear_cast()
         self.regime = "legacy32"
+        self.layer_major = self.config.model_type in LAYER_MAJOR_TYPES
 
     def exit_legacy32(self) -> None:
-        """Undo enter_legacy32 and return to the pristine bf16 runner."""
-        assert getattr(self, "_sw_regime", None) == "bf16", "enter_legacy32 was not called"
+        """Undo enter_legacy32 and return to the previous bf16 / bf16_kv32 runner bit for bit."""
+        assert getattr(self, "_sw_regime", None) in ("bf16", "bf16_kv32"), "enter_legacy32 was not called"
+        saved = self._sw_regime
         for mod, fwd in self._sw_forwards.items():
             mod.forward = fwd
         self._layer_f32.clear()
@@ -158,7 +206,9 @@ class HFRunner:
             p.data = p.data.to(torch.bfloat16)
         self._sw_upcast = []
         self._sw_forwards = {}
-        self.regime = "bf16"
+        self.regime = saved
+        self.layer_major = self._sw_layer_major
+        self._sw_layer_major = False
         bad = sorted({str(p.dtype) for p in self.model.parameters()})
         assert bad == ["torch.bfloat16"], f"exit_legacy32 left parameters {bad}"
         self.state.hook = None

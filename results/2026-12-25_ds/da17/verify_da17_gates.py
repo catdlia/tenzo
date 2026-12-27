@@ -13,7 +13,7 @@ for the pair's probe model and both probe languages.
 Gates (no KL/did/ratio/chrF numbers are printed): cells, rows (count, n=1012 devtest / 992 dev, contiguous
 indices), outcomes (<2% truncated, <1% empty, <1% refusal/wrong-script for instruct models), chrf_fp (>=20),
 gates (recorded fp_prefill/fp_parity/batch_repro/prefill_kl_u16/no_double_quant_u16/prefill_kl_u8/
-no_double_quant_u8, plus regime_check for bf16; prefill reference_batch==1), regime (same valid regime),
+no_double_quant_u8, plus regime_check for bf16/bf16_kv32; prefill reference_batch==1), regime (same valid regime),
 hardware (same GPU/torch/transformers and GPU name), hashes (same sentence_set_sha256 per language),
 refs (row index and ref_sha256 against FLORES-200), optional power (--power: power.json has u8 pass_ true,
 both u16/u8 entries). Prints PASS/FAIL, REASONS, exit 0/1. Never opens any real D-A17 data unless pointed
@@ -174,7 +174,7 @@ def verify_gates(pair: str, *, root: str | None = None, probe_root: str | None =
             reasons["gates"].append(f"{model}/{sch}/{lang}: missing gates in meta")
         else:
             reg = meta.get("regime")
-            req = list(REQUIRED_GATES) + (["regime_check"] if reg == "bf16" else [])
+            req = list(REQUIRED_GATES) + (["regime_check"] if reg in ("bf16", "bf16_kv32") else [])
             for k in req:
                 g = gmeta.get(k)
                 if not isinstance(g, dict) or g.get("ok") is not True:
@@ -193,7 +193,7 @@ def verify_gates(pair: str, *, root: str | None = None, probe_root: str | None =
     for key, (rows, meta) in cells.items():
         label = "/".join(key)
         reg = meta.get("regime")
-        if reg not in ("bf16", "legacy32", "fp32"):
+        if reg not in ("bf16", "bf16_kv32", "legacy32", "fp32"):
             reasons["regime"].append(f"{label}: missing/invalid regime")
         else:
             regimes.add(reg)
@@ -314,7 +314,7 @@ def _write_cell(base: pathlib.Path, split: str, model: str, sch: str, lang: str,
     gates = {k: dict(ok=True) for k in REQUIRED_GATES}
     for k in PREFILL_GATES:
         gates[k]["reference_batch"] = prefill_batch
-    if regime == "bf16":
+    if regime in ("bf16", "bf16_kv32"):
         gates["regime_check"] = dict(ok=True)
     if bad_gate:
         gates[bad_gate] = dict(gates.get(bad_gate, {}), ok=False)

@@ -1,0 +1,48 @@
+{
+ "model": "/home/illia/tenzo-refs/hf/qwen2.5-0.5b",
+ "device": "cpu",
+ "lang": "ukr",
+ "split": "dev",
+ "n_tokens": 64,
+ "seq_sha256": "a468ad0cfd623e0c1d2145ed549ecdcc590485fa1be465f9926d1d37b9371b0d",
+ "results": {
+  "bf16": {
+   "ok": false,
+   "min_ratio": 0.75,
+   "max_ratio": 1.35,
+   "schemes": {
+    "u16": {
+     "mean_kl_bf16": 1.051265709998192,
+     "mean_kl_legacy32": 1.277081304321329,
+     "ratio": 0.8231783727793739,
+     "in_range": true
+    },
+    "u8": {
+     "mean_kl_bf16": 4.904021689329825,
+     "mean_kl_legacy32": 2.986971422717618,
+     "ratio": 1.6418040199621426,
+     "in_range": false
+    }
+   }
+  },
+  "bf16_kv32": {
+   "ok": true,
+   "min_ratio": 0.75,
+   "max_ratio": 1.35,
+   "schemes": {
+    "u16": {
+     "mean_kl_bf16": 1.3059564504304806,
+     "mean_kl_legacy32": 1.277081304321329,
+     "ratio": 1.0226102645238366,
+     "in_range": true
+    },
+    "u8": {
+     "mean_kl_bf16": 3.3674964487245154,
+     "mean_kl_legacy32": 2.986971422717618,
+     "ratio": 1.1273949335814826,
+     "in_range": true
+    }
+   }
+  }
+ }
+}

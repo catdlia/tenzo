@@ -43,7 +43,7 @@ def check_meta_gates(metas, power):
         if m.get("scheme") not in SCHEMES:
             reasons.append(f"bad scheme {m.get('scheme')}")
         reg = m.get("regime")
-        if reg not in ("bf16", "legacy32", "fp32"):
+        if reg not in ("bf16", "bf16_kv32", "legacy32", "fp32"):
             reasons.append("missing regime in meta")
         else:
             regimes.add(reg)
@@ -56,7 +56,7 @@ def check_meta_gates(metas, power):
         if not m.get("sentence_set_sha256"):
             reasons.append("missing sentence_set_sha256")
         gates = m.get("gates") or {}
-        req = list(REQUIRED) + (["regime_check"] if reg == "bf16" else [])
+        req = list(REQUIRED) + (["regime_check"] if reg in ("bf16", "bf16_kv32") else [])
         for k in req:
             if not (gates.get(k) or {}).get("ok"):
                 reasons.append(f"gate {k} not passed")

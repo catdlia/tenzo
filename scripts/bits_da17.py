@@ -277,7 +277,7 @@ def gate_prefill_fp(runner: HFRunner, seq: list[int], tol: float = 1e-5):
 def gate_regime_bf16_vs_legacy32(runner: HFRunner, seq: list[int], schemes=("u16", "u8"),
                                  min_ratio: float = 0.75, max_ratio: float = 1.35):
     """Descriptive bf16 vs legacy32 KL guard (same weights, same sequence, same B=2 meter batch): ratio in [0.75, 1.35]."""
-    assert runner.regime == "bf16", f"regime guard needs bf16 runner, got {runner.regime}"
+    assert runner.regime in ("bf16", "bf16_kv32"), f"regime guard needs bf16 or bf16_kv32 runner, got {runner.regime}"
     schemes = [s for s in schemes if s.startswith("u")]
     meter = BM.Meter(runner, 64)
     res = {s: {} for s in schemes}
@@ -429,7 +429,8 @@ def resolve_model(name: str, model_dir: str | None):
     return repo, rev, name
 
 
-def load_model_and_tokenizer(name: str, model_dir: str | None, device: str, regime: str, threads: int, log=print):
+def load_model_and_tokenizer(name: str, model_dir: str | None, device: str, regime: str, threads: int, log=print,
+                             device_map=None):
     repo, rev, short = resolve_model(name, model_dir)
     kw = dict(local_files_only=bool(model_dir))
     tok_dir = model_dir or repo
@@ -439,12 +440,13 @@ def load_model_and_tokenizer(name: str, model_dir: str | None, device: str, regi
         tokenizer.pad_token = tokenizer.eos_token if tokenizer.eos_token is not None else tokenizer.unk_token
     tokenizer.padding_side = "left"
     runner = HFRunner(model_dir or repo, device=device, dtype=regime, threads=threads or None,
-                      revision=None if model_dir else rev, local_files_only=bool(model_dir), log=log)
+                      device_map=device_map, revision=None if model_dir else rev, local_files_only=bool(model_dir), log=log)
     return runner, tokenizer
 
 
 def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_root, schemes, max_new_tokens=MAX_NEW_TOKENS,
-                   batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print):
+                   batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print,
+                   gate_only=False):
     flores_dir = pathlib.Path(flores_dir).expanduser()
     out_root = pathlib.Path(out_root)
     log(f"[D-A17] {model_name} {split} langs={langs} schemes={schemes} regime={regime} device={device}")
@@ -470,11 +472,11 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
     log(f"  gate prefill fp (B=1): {gfp}")
     gates["fp_prefill"] = gfp
     assert gfp["ok"], f"fp prefill parity gate failed: {gfp}"
-    if regime == "bf16":
+    if regime in ("bf16", "bf16_kv32"):
         grc = gate_regime_bf16_vs_legacy32(runner, seq_gate, tuple(x for x in ("u16", "u8") if x in schemes))
-        log(f"  gate bf16 vs legacy32: {grc}")
+        log(f"  gate {regime} vs legacy32: {grc}")
         gates["regime_check"] = grc
-        assert grc["ok"], f"bf16 vs legacy32 KL guard failed: {grc}"
+        assert grc["ok"], f"{regime} vs legacy32 KL guard failed: {grc}"
     for sch in schemes:
         if sch.startswith("u"):
             g = gate_prefill_kl(runner, seq_gate, sch, meter=meter)
@@ -485,6 +487,17 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
             log(f"  gate no-double-quant {sch}: {g2}")
             gates[f"no_double_quant_{sch}"] = g2
             assert g2["ok"], f"no-double-quant gate failed for {sch}: {g2}"
+    sig = chrf_signature()
+    runner_info = runner.info()
+    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
+    if gate_only:
+        gate_dir = out_root / split / model_name
+        gate_dir.mkdir(parents=True, exist_ok=True)
+        gate_meta = dict(experiment="D-A17", model=model_name, split=split, regime=regime, device=device,
+                         gate_only=True, gates=gates, runner_info=runner_info, gpu_name=gpu_name)
+        (gate_dir / "meta_gate.json").write_text(json.dumps(gate_meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps(gate_meta, ensure_ascii=False), flush=True)
+        return gates
     if "fp" in schemes:
         eos = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
         pids = data[langs[0]]["prompt_ids"][:2]
@@ -503,9 +516,6 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
             log(f"  gate batch/repro: {gbr['ok']}")
             gates["batch_repro"] = gbr
             assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
-    sig = chrf_signature()
-    runner_info = runner.info()
-    gpu_name = (torch.cuda.get_device_name(0) if str(device).startswith("cuda") and torch.cuda.is_available() else str(device))
     for sch in schemes:
         for lang in langs:
             d = data[lang]
@@ -577,11 +587,11 @@ def check_probe_gates(probe_root: pathlib.Path, pair: str):
             reasons += [f"{sch}/{lang}: {r}" for r in gate_cell(rows, meta, spec["probe_model"], lang)]
             gates = meta.get("gates", {})
             regime = meta.get("regime")
-            if regime not in ("bf16", "legacy32", "fp32"):
+            if regime not in ("bf16", "bf16_kv32", "legacy32", "fp32"):
                 reasons.append(f"{sch}/{lang}: missing regime in meta")
             else:
                 regimes.add(regime)
-            req = list(required) + (["regime_check"] if regime == "bf16" else [])
+            req = list(required) + (["regime_check"] if regime in ("bf16", "bf16_kv32") else [])
             for k in req:
                 if not gates.get(k, {}).get("ok"):
                     reasons.append(f"{sch}/{lang}: gate {k} not passed")
@@ -771,7 +781,7 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
             hw.add((gpu, info.get("torch"), info.get("transformers")))
             gpu_names.add(tuple([meta.get("gpu_name")]) if meta.get("gpu_name") else gpu)
         regime = meta.get("regime")
-        if regime not in ("bf16", "legacy32", "fp32"):
+        if regime not in ("bf16", "bf16_kv32", "legacy32", "fp32"):
             gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing regime in meta"]
             regime = None
         else:
@@ -780,7 +790,7 @@ def analyze_main(root: pathlib.Path, pair: str, split: str, flores_dir: pathlib.
         if not isinstance(gmeta, dict):
             gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + ["missing gates in meta"]
         else:
-            req = required_gates + (["regime_check"] if regime == "bf16" else [])
+            req = required_gates + (["regime_check"] if regime in ("bf16", "bf16_kv32") else [])
             for k in req:
                 if not gmeta.get(k, {}).get("ok"):
                     gate_fail[m, sch, lang] = gate_fail.get((m, sch, lang), []) + [f"gate {k} not passed"]
@@ -1121,6 +1131,116 @@ def selftest():
             rec(f"bf16_vs_legacy32_ratio_{arch}", grc["ok"] and r_bf.regime == "bf16" and
                 all(p.dtype == torch.bfloat16 for p in r_bf.model.parameters()),
                 str({k: round(v["ratio"], 3) for k, v in grc["schemes"].items()}))
+        # bf16_kv32 regime: q/k/v and attention/KV in fp32, o_proj/residual/MLP/embeddings/norms bf16;
+        # tiny Gemma-2, Gemma-3 (q_norm/k_norm + alternating sliding/full) and Llama
+        def _tiny_gemma3_alt(tdpath):
+            import transformers as _tf
+            torch.manual_seed(0)
+            sizes = dict(vocab_size=64, hidden_size=64, intermediate_size=96, num_hidden_layers=2,
+                         num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=128,
+                         bos_token_id=1, eos_token_id=2, pad_token_id=0)
+            cfg = _tf.Gemma3TextConfig(**sizes, head_dim=32, query_pre_attn_scalar=8, sliding_window=16,
+                                       layer_types=["sliding_attention", "full_attention"])
+            m = _tf.Gemma3ForCausalLM(cfg).float().eval()
+            tdpath.mkdir(parents=True, exist_ok=True)
+            m.save_pretrained(str(tdpath))
+            return tdpath
+
+        longseq = [1] + [5 + (i % 20) for i in range(23)]
+        for arch in ("llama", "gemma2", "gemma3"):
+            md_kv = td / f"{arch}_bf16_kv32"
+            if arch == "gemma3":
+                _tiny_gemma3_alt(md_kv)
+            else:
+                _tiny_model(arch, md_kv)
+            r_kv = HFRunner(str(md_kv), device="cpu", dtype="bf16_kv32", threads=2, local_files_only=True, log=lambda s: None)
+            seq_kv = longseq if arch in ("gemma2", "gemma3") else seq
+            rec(f"bf16_kv32_dtype_{arch}", r_kv.regime == "bf16_kv32" and
+                all(p.dtype == torch.bfloat16 for p in r_kv.model.parameters()), "")
+            # dtype path: q/k/v fp32, o_proj input fp32 -> output bf16, rotary fp32, norms/MLP/residual bf16
+            obs = {k: set() for k in ("qkv", "q_norm", "k_norm", "o_in", "o_out", "rot", "in_norm", "mlp_in", "mlp_out")}
+            handles = []
+            def _h(mod, key, pre=False):
+                if pre:
+                    handles.append(mod.register_forward_pre_hook(lambda m, args, k=key: obs[k].add(str(args[0].dtype))))
+                else:
+                    handles.append(mod.register_forward_hook(lambda m, i, o, k=key: obs[k].add(str(o.dtype))))
+            for name, mod in r_kv.model.named_modules():
+                base = name.rsplit(".", 1)[-1]
+                if isinstance(mod, torch.nn.Linear):
+                    if base in ("q_proj", "k_proj", "v_proj"):
+                        _h(mod, "qkv")
+                    elif base == "o_proj":
+                        _h(mod, "o_in", pre=True); _h(mod, "o_out")
+                    elif base in ("gate_proj", "up_proj"):
+                        _h(mod, "mlp_in", pre=True)
+                    elif base == "down_proj":
+                        _h(mod, "mlp_out")
+                elif base in ("q_norm", "k_norm"):
+                    _h(mod, base)
+                elif base == "input_layernorm":
+                    _h(mod, "in_norm")
+                elif "rotary_emb" in name:
+                    def _rot_obs(m, i, o):
+                        for t in o:
+                            obs["rot"].add(str(t.dtype))
+                    handles.append(mod.register_forward_hook(_rot_obs))
+            with torch.no_grad():
+                hk = r_kv.inner(input_ids=torch.tensor([seq_kv], dtype=torch.long), use_cache=False).last_hidden_state
+            for hnd in handles:
+                hnd.remove()
+            path_ok = (obs["qkv"] == {"torch.float32"} and obs["o_in"] == {"torch.float32"} and
+                       obs["o_out"] == {"torch.bfloat16"} and obs["rot"] == {"torch.float32"} and
+                       obs["in_norm"] == {"torch.bfloat16"} and obs["mlp_in"] == {"torch.bfloat16"} and
+                       obs["mlp_out"] == {"torch.bfloat16"} and str(hk.dtype) == "torch.bfloat16")
+            if arch == "gemma3":
+                path_ok = path_ok and obs["q_norm"] == {"torch.float32"} and obs["k_norm"] == {"torch.float32"}
+            if arch in ("gemma2", "gemma3"):
+                lts = list(getattr(r_kv.config.get_text_config(), "layer_types", None) or
+                           [getattr(l, "attention_type", None) for l in r_kv.inner.layers])
+                path_ok = path_ok and set(lts) == {"sliding_attention", "full_attention"}
+            rec(f"bf16_kv32_dtype_path_{arch}", path_ok, str({k: sorted(v) for k, v in obs.items() if v}) + f" layers={lts if arch in ('gemma2','gemma3') else '-'}")
+            gpf = gate_prefill_fp(r_kv, seq_kv)
+            rec(f"bf16_kv32_fp_prefill_{arch}", gpf["ok"], f"max={gpf['max_abs_diff']:.2e}")
+            for sch in ("u16", "u8"):
+                gkl = gate_prefill_kl(r_kv, seq_kv, sch)
+                rec(f"bf16_kv32_prefill_kl_{sch}_{arch}", gkl["ok"], f"max={gkl['max_abs_diff']:.2e}")
+                gdq = gate_no_double_quant(r_kv, seq_kv, sch)
+                rec(f"bf16_kv32_no_double_quant_{sch}_{arch}", gdq["ok"], f"prefix_diff={gdq['max_prefix_diff']:.2e}")
+            bad_ref_sch = "u8" if arch == "llama" else "u16"
+            other_sch = "u16" if bad_ref_sch == "u8" else "u8"
+            gbad = gate_prefill_kl(r_kv, seq_kv, bad_ref_sch, reference_scheme=other_sch)
+            rec(f"bf16_kv32_prefill_kl_corrupt_caught_{arch}", not gbad["ok"], f"max={gbad['max_abs_diff']:.2e}")
+            gpar = gate_fp_parity(r_kv, prompts, tok, max_new_tokens=8, pad_id=0, eos_ids=[2])
+            rec(f"bf16_kv32_fp_generate_parity_{arch}", gpar["ok"], f"diff={gpar['max_token_diff']}")
+            bad_ref = [gpar["reference"][0][:-1]] + gpar["reference"][1:]
+            rec(f"bf16_kv32_fp_parity_corrupt_caught_{arch}", gpar["ours"] != bad_ref, "")
+            gbr2 = gate_batch_and_repro(r_kv, tok, four, schemes=("fp", "u8"), max_new_tokens=6, pad_id=0, eos_ids=[2])
+            rec(f"bf16_kv32_batch_repro_{arch}", gbr2["ok"], "")
+            grc = gate_regime_bf16_vs_legacy32(r_kv, seq_kv, ("u16", "u8"))
+            rec(f"bf16_kv32_vs_legacy32_ratio_{arch}", grc["ok"] and r_kv.regime == "bf16_kv32" and
+                all(p.dtype == torch.bfloat16 for p in r_kv.model.parameters()),
+                str({k: round(v["ratio"], 3) for k, v in grc["schemes"].items()}))
+            # exact switch: enter_legacy32 == fresh legacy32, exit restores bf16_kv32 bit for bit
+            inp = torch.tensor([seq_kv], dtype=torch.long)
+            with torch.no_grad():
+                h0 = r_kv.inner(input_ids=inp, use_cache=False).last_hidden_state.clone()
+            r_leg_fresh = HFRunner(str(md_kv), device="cpu", dtype="legacy32", threads=2, local_files_only=True,
+                                   log=lambda s: None)
+            r_kv.enter_legacy32()
+            with torch.no_grad():
+                hs = r_kv.inner(input_ids=inp, use_cache=False).last_hidden_state.clone()
+                hl = r_leg_fresh.inner(input_ids=inp, use_cache=False).last_hidden_state.clone()
+            sw_leg = float((hs - hl).abs().max())
+            r_kv.exit_legacy32()
+            with torch.no_grad():
+                h2 = r_kv.inner(input_ids=inp, use_cache=False).last_hidden_state.clone()
+            sw_exit = float((h0.float() - h2.float()).abs().max())
+            rec(f"bf16_kv32_enter_legacy32_exact_{arch}", sw_leg == 0.0,
+                f"maxdiff={sw_leg:.2e} regime_inside={r_kv.regime}")
+            rec(f"bf16_kv32_exit_legacy32_exact_{arch}", sw_exit == 0.0 and torch.equal(h0, h2) and
+                r_kv.regime == "bf16_kv32" and all(p.dtype == torch.bfloat16 for p in r_kv.model.parameters()),
+                f"maxdiff={sw_exit:.2e}")
         gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"], {k: (v["batch_equals_single"], v["reproducible"]) for k, v in gbr["details"].items()})
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
@@ -1236,9 +1356,11 @@ def verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=None):
 
 
 def cmd_run(a):
-    runner, tok = load_model_and_tokenizer(a.model, a.model_dir, a.device, a.regime, a.threads)
+    runner, tok = load_model_and_tokenizer(a.model, a.model_dir, a.device, a.regime, a.threads,
+                                           device_map=getattr(a, "device_map", None))
     generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
-                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples)
+                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
+                   gate_only=getattr(a, "gate_only", False))
 
 
 def main():
@@ -1254,7 +1376,9 @@ def main():
     r.add_argument("--flores-dir", default="~/tenzo-refs/datasets/flores200")
     r.add_argument("--out", required=True)
     r.add_argument("--device", default="cuda")
-    r.add_argument("--regime", choices=("bf16", "legacy32", "fp32"), default="bf16")
+    r.add_argument("--regime", choices=("bf16", "bf16_kv32", "legacy32", "fp32"), default="bf16")
+    r.add_argument("--device-map", default=None)
+    r.add_argument("--gate-only", action="store_true")
     r.add_argument("--threads", type=int, default=0)
     r.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
     r.add_argument("--batch-size", type=int, default=1)
