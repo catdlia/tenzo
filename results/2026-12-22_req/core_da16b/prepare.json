@@ -1,0 +1,311 @@
+{
+ "fineweb2_revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+ "fineweb_edu_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+ "base": {
+  "name": "qwen3-1.7b",
+  "repo": "Qwen/Qwen3-1.7B-Base",
+  "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
+ },
+ "ngram": 13,
+ "budgets": {
+  "ukr": [
+   [
+    "UK-0",
+    50000000
+   ],
+   [
+    "UK-1",
+    100000000
+   ],
+   [
+    "UK-2",
+    100000000
+   ]
+  ],
+  "bul": [
+   [
+    "BG-1",
+    100000000
+   ],
+   [
+    "BG-2",
+    100000000
+   ]
+  ]
+ },
+ "slices": {
+  "UK-0": {
+   "lang": "ukr",
+   "tokens": 50000000,
+   "path": "UK-0.tokens",
+   "sha256": "ca7f1511676b0ddc59bc0e1a672bc552008a656172d3a6c089d3237ad7842e19",
+   "n_docs": 28669,
+   "docs_overlap_with_llama_pct": 100.0
+  },
+  "UK-1": {
+   "lang": "ukr",
+   "tokens": 100000000,
+   "path": "UK-1.tokens",
+   "sha256": "7de869b935a26995196f59abd11d97dff5c196902279274477f7a90d141d1f22",
+   "n_docs": 67414,
+   "docs_overlap_with_llama_pct": 100.0
+  },
+  "UK-2": {
+   "lang": "ukr",
+   "tokens": 100000000,
+   "path": "UK-2.tokens",
+   "sha256": "9ede19c297ee8d7ce4be590bed6eee64db2859e928d26105cef4083457c7b700",
+   "n_docs": 71293,
+   "docs_overlap_with_llama_pct": 100.0
+  },
+  "BG-1": {
+   "lang": "bul",
+   "tokens": 100000000,
+   "path": "BG-1.tokens",
+   "sha256": "220b456ad771eedc09e0fb3e0f809dfa8cd6260eb8086be0649f6242d2c41223",
+   "n_docs": 74476,
+   "docs_overlap_with_llama_pct": 100.0
+  },
+  "BG-2": {
+   "lang": "bul",
+   "tokens": 100000000,
+   "path": "BG-2.tokens",
+   "sha256": "5fb424fa570aece3b9eb5b4f464acfe9a47364a3e7a76fc104092d02afce45e3",
+   "n_docs": 73679,
+   "docs_overlap_with_llama_pct": 100.0
+  },
+  "ENG": {
+   "lang": "eng",
+   "tokens": 10000000,
+   "path": "ENG.tokens",
+   "sha256": "af0aaa32a214e34c59505748c961166e301ab555fcabf9ed7442b09cbb87bef6",
+   "n_docs": 9641,
+   "docs_overlap_with_llama_pct": 100.0
+  }
+ },
+ "eng": {
+  "main_tokens": 10000000,
+  "probe_tokens": 5000000,
+  "subset_prefix": true,
+  "sha256": "c05aa23b405da25a14ff9ef4710b15f75639afdc600f0b555d7260d2d2378992",
+  "main_sha256": "af0aaa32a214e34c59505748c961166e301ab555fcabf9ed7442b09cbb87bef6",
+  "n_docs": 9641,
+  "prior_dup_skipped": 1
+ },
+ "disjoint_by_sha256": true,
+ "final_overlap_zero": true,
+ "dup_skipped": 0,
+ "dedup": {
+  "UK-0": {
+   "checked": 38097,
+   "removed": 1538,
+   "dup_skipped": 0,
+   "removed_by_corpus": {
+    "flores": 507,
+    "wmt24pp": 721,
+    "ntrex": 341
+   },
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 50000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 38097,
+   "prior_consumed_docs": 38097,
+   "prior_removed": 1538,
+   "prior_dup_skipped": 0,
+   "prior_exact_prefix": false
+  },
+  "UK-1": {
+   "checked": 93221,
+   "removed": 2928,
+   "dup_skipped": 0,
+   "removed_by_corpus": {
+    "flores": 920,
+    "wmt24pp": 1397,
+    "ntrex": 648
+   },
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 100000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 93221,
+   "prior_consumed_docs": 93221,
+   "prior_removed": 2928,
+   "prior_dup_skipped": 0,
+   "prior_exact_prefix": false
+  },
+  "UK-2": {
+   "checked": 92738,
+   "removed": 3026,
+   "dup_skipped": 0,
+   "removed_by_corpus": {
+    "wmt24pp": 1410,
+    "flores": 928,
+    "ntrex": 742
+   },
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 100000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 92738,
+   "prior_consumed_docs": 92738,
+   "prior_removed": 3026,
+   "prior_dup_skipped": 0,
+   "prior_exact_prefix": false
+  },
+  "BG-1": {
+   "checked": 79645,
+   "removed": 700,
+   "dup_skipped": 0,
+   "removed_by_corpus": {
+    "flores": 272,
+    "wmt24pp": 218,
+    "ntrex": 210
+   },
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 100000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 79645,
+   "prior_consumed_docs": 79645,
+   "prior_removed": 700,
+   "prior_dup_skipped": 0,
+   "prior_exact_prefix": false
+  },
+  "BG-2": {
+   "checked": 79445,
+   "removed": 664,
+   "dup_skipped": 0,
+   "removed_by_corpus": {
+    "flores": 275,
+    "ntrex": 167,
+    "wmt24pp": 222
+   },
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 100000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 79445,
+   "prior_consumed_docs": 79445,
+   "prior_removed": 664,
+   "prior_dup_skipped": 0,
+   "prior_exact_prefix": false
+  },
+  "ENG": {
+   "checked": 9905,
+   "removed": 0,
+   "dup_skipped": 0,
+   "removed_by_corpus": {},
+   "final_overlap": {
+    "flores": 0,
+    "ntrex": 0,
+    "wmt24pp": 0
+   },
+   "final_overlap_scanned_tokens": 10000000,
+   "separator_token": 151643,
+   "separator_in_eval_ngrams": false,
+   "eval_ngrams": {
+    "flores": 101253,
+    "ntrex": 107553,
+    "wmt24pp": 116443
+   },
+   "prior_total_docs": 9905,
+   "prior_consumed_docs": 9905,
+   "prior_removed": 0,
+   "prior_dup_skipped": 1,
+   "prior_exact_prefix": true
+  }
+ },
+ "docs_list_sha256": {
+  "UK-0": "23748e262074fb5803f392721b2ef9b4bb0ffb8a8bd73b91d68bcd5112c1f949",
+  "UK-1": "630397f33c6a78faa045001a70e77fc5de2adee011b656e1d10d7de1c7e516ce",
+  "UK-2": "80884ed2a74d01acdcf009006d538774bbc790a666ce648bbc821f0d36ea42e0",
+  "BG-1": "0938e33484089c8d9ad23193b74a142b98418d583d3e69c82ec7ad9bb2c0395c",
+  "BG-2": "09b044a867e94da8c2799b616e0ae24081f67af3b126a5914f2809e7218085c1",
+  "ENG": "fb06a6ebf99687de4985518b26e8a97b5e253aa82f4eb57ab1388cf873eb6bb2"
+ },
+ "docs_sha256_json_sha256": "a6c4e2b55a6b2439f6403b34785918f625a0a7bbcae7d0602630d4c40c3324b3",
+ "meta_json_sha256": "4b6f4928389e74322fa8f0845ec18b42f51bf75a8cce86394477f9877ff3d476",
+ "dedup_log_sha256": "b8540bcabd6aa582bc25fdfc7bac9b2247c527d6fcd698a498ea0476e71de880",
+ "prior_docs_exact": false,
+ "prior_docs_removed": 8856,
+ "prior_dup_skipped": {
+  "UK-0": 0,
+  "UK-1": 0,
+  "UK-2": 0,
+  "BG-1": 0,
+  "BG-2": 0,
+  "ENG": 1
+ },
+ "first_base_docs": {
+  "UK-0": {
+   "n_docs": 38097,
+   "list_sha256": "9e3e00b41169dad0a37a67245a80503b415779ac717df903b7fb2b67093b99bc"
+  },
+  "UK-1": {
+   "n_docs": 93221,
+   "list_sha256": "0d1158303a31910be6a794d3e6107e912a159c4bacdc9dd017bae16aacb0a29b"
+  },
+  "UK-2": {
+   "n_docs": 92738,
+   "list_sha256": "d42b91911f7b8c33015c9a9ec3336f82c76c5f1ac612b77bc79a75f7242dd7d9"
+  },
+  "BG-1": {
+   "n_docs": 79645,
+   "list_sha256": "2dafce2330109daeba6246b9d69150331cab6eea56923107e5f27e43c14143a1"
+  },
+  "BG-2": {
+   "n_docs": 79445,
+   "list_sha256": "ffc3d1d41658cfae84d1bdc222d86dd1ce7aab15cae5d5a8527d3eb54b9c28a4"
+  },
+  "ENG": {
+   "n_docs": 9905,
+   "list_sha256": "6805e49c18d4e1aa04f130118183a9a76189deb1339daf5b8f5855d1c6bd214b"
+  }
+ }
+}
