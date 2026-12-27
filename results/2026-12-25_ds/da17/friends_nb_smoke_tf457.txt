@@ -1,11 +1,11 @@
 NO_TOKEN_MENTIONS_OK
-DRIVE_REQUIRED_OK: USE_GOOGLE_DRIVE має бути True: без Google Drive обрив сесії обнулить watchdog_state.json і завершені клітинки. Увімкніт
-CPU_LOCK_OK: Потрібен GPU A100: CUDA недоступна. Виберіть Runtime → Change runtime type → A100 GPU. Зупинка до завантаження моделей.
+DRIVE_REQUIRED_OK: USE_GOOGLE_DRIVE має бути True: без Google Drive обрив сесії обнулить watchdog_state.json і завершені клітинки
+CPU_LOCK_OK: Потрібен GPU A100: CUDA недоступна. Виберіть Runtime → Change runtime type → A100 GPU. Зупинка до завантаження
 BUDGET_CAP_OK: Пара 7b не стартує: витрачено 240.0 + оцінка 59 > 250 units
 --- exec cell2 ---
 PAIR=7b (order 1/4) gpu=SMOKE_CPU VRAM=0.0 GB batch_size=1
 HF Hub: без токена; 12 моделей gated=False; при 429 — повторіть пізніше
-Облік: стінний час сесії від SESSION_START_WALL; COLAB_BALANCE_BEFORE=120.0
+Облік: стінний час сесії SESSION_ID=dee608e0204e від 2026-12-27T21:10:42Z; COLAB_BALANCE_BEFORE=120.0
 Оцінка пари: 6.2 год A100 / 59 units (проба 19, основне 40); витрачено до: 0.0 units
 Сторож пари: 73.75 units = 7.69 год A100; межа 250, наростаючим після пари 59
 Сторож: до 27685 с; вільно на диску: 4.9 GB
@@ -13,19 +13,39 @@ OUT_ROOT=/tmp/opencode/da17_smoke/work/da17_7b
 --- exec cell3 ---
 FLORES-200 SHA-256 OK: b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6
 selftest PASS
-PACKAGE_ID: 3a64e93fb2f44c9cc1284bc24a8f8a1ecab0755bfd95a0acdd826a1fafcb3f3a
+PACKAGE_ID: faa3f6b3ca4f9f0747dbb37d02a22dbe4210feab9475dd175cc69358a89316ff
 --- exec cell4 (pause) ---
 PAIR: сторож зупинив probe (exit 42); перезапустіть клітинку 4 для продовження
-PAUSE_OK paused 1
---- exec cell4 (resume) ---
-PAIR=7b: completed, session_wall=33.2s, units~0.1, sessions=1
+PAUSE_OK runs 1 sessions 1
+STATE_FAILFAST_OK gpu_name/package_id/TENZO_COMMIT
+PAIR: сторож зупинив probe (exit 42); перезапустіть клітинку 4 для продовження
+SAME_SESSION_OK sessions=1 elapsed 32.36
+--- exec cell4 (second session resume) ---
+PAIR=7b: completed, session_wall=90.1s, units~0.2, sessions=2
+TWO_SESSIONS_OK 90.07 entries 2
 HF429_DETECT_OK
-SESSION_CLOCK_OK 33.19 1
 --- exec cell5 ---
 LEAK_AUDIT: PASS
-ZIP: /tmp/opencode/da17_smoke/work/da17_7b_completed_20261227T210649Z.zip
-MANIFEST_SHA256: 7937b5fafca850fba39b5d0d3ec2de0cfcaed65a80d627c61ec1583aa42864d8
-ZIP_SHA256: 86785dad4c4583c9abd95485e9ae4be7ee53aa80f05f3dcadd017542db9f6c63
-ZIP_OK da17_7b_completed_20261227T210649Z.zip files 42 leak PASS
-MULTISESSION_CARRY_OK 33.19 -> 33.19 sessions 2
+ZIP: /tmp/opencode/da17_smoke/work/da17_7b_completed_20261227T211212Z.zip
+MANIFEST_SHA256: 89cad3dc5268375fadff395e968005629134d9b56421d8c801882cb5a576bb0c
+ZIP_SHA256: 7ea7aafe2279f69b3d28a5cea5c346af2a3d9311736a4b7e6b388347eccaadbd
+ZIP_OK da17_7b_completed_20261227T211212Z.zip files 42 leak PASS
+PAIR=7b (order 1/4) gpu=SMOKE_CPU VRAM=0.0 GB batch_size=1
+HF Hub: без токена; 12 моделей gated=False; при 429 — повторіть пізніше
+Облік: стінний час сесії SESSION_ID=c86bb22d9607 від 2026-12-27T21:12:12Z; COLAB_BALANCE_BEFORE=None
+Оцінка пари: 6.2 год A100 / 59 units (проба 19, основне 40); витрачено до: 0.0 units
+Сторож пари: 73.75 units = 7.69 год A100; межа 250, наростаючим після пари 59
+Сторож: до 27685 с; вільно на диску: 4.9 GB
+OUT_ROOT=/tmp/opencode/da17_smoke/work_low/da17_7b
+FLORES-200 SHA-256 OK: b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6
+selftest PASS
+PACKAGE_ID: faa3f6b3ca4f9f0747dbb37d02a22dbe4210feab9475dd175cc69358a89316ff
+PAIR: проба chrF_fp < 20 (deu=0.00, pol=0.00) -> стоп без power (немає потужності); переходьте до клітинки 5, zip проби збережеться
+LOW_CHRF_OK {'deu': 0.0, 'pol': 0.0} ['deu', 'pol']
+УВАГА: COLAB_BALANCE_AFTER = None. Впишіть баланс units з інтерфейсу Colab у клітинку 5 і перезапустіть клітинку 5 перед надсиланням zip власнику.
+LEAK_AUDIT: PASS
+ZIP: /tmp/opencode/da17_smoke/work_low/da17_7b_stopped_low_chrf_20261227T211231Z.zip
+MANIFEST_SHA256: 4e6e95984c1c16a2adb6ae70ac9569a00099b80621eafb6c444791795c5f3970
+ZIP_SHA256: aa03cf0eda00764f7ef13069ecb786678ba8755e53201df44c43fc77e2a7d79d
+LOW_CHRF_ZIP_OK da17_7b_stopped_low_chrf_20261227T211231Z.zip leak PASS
 SMOKE_ALL_OK

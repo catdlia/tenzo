@@ -123,4 +123,5 @@ selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.5}
 selftest checkpoint_timeout_partial_saved: ok timeout=True partial=True
 selftest checkpoint_corrupt_partial_rejected: ok hash=True regime=True index=True package=True
 selftest checkpoint_resume_exact_legacy32: ok ids_hyp=True bytes=True
-selftest RESULT: PASS (125/125 checks)
+selftest completed_cell_mismatch_rejected: ok gpu=True package=True outputs=True
+selftest RESULT: PASS (126/126 checks)
