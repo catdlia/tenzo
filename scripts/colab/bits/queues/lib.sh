@@ -575,11 +575,25 @@ da16bsetup() {
   python /content/queues/da16_check.py selftest | tail -1
   da16bpy -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-1.7B-Base', revision='ea980cb0a6c2ae4b936e82123acc929f1cec04c1', local_dir='$W16B/base')" || { da16bhalt "base download"; return; }
   touch $O16B/setup.done; echo "DA16 SETUP ok (D-A16b), elapsed $(da16bel) s of $(da16blim)"; }
+# datasets streaming can hang while python shuts down (27 Dec: the A100 idled 58 min after an error), so run the script and leave
+# without teardown: the exit code always reaches the queue.
+HARDEXIT='import os, runpy, sys, traceback
+sys.argv = sys.argv[1:]
+rc = 1
+try:
+    runpy.run_path(sys.argv[0], run_name="__main__")
+    rc = 0
+except SystemExit as e:
+    if isinstance(e.code, str): print(e.code, file=sys.stderr)
+    rc = e.code if isinstance(e.code, int) else int(e.code is not None)
+except BaseException:
+    traceback.print_exc()
+sys.stdout.flush(); sys.stderr.flush(); os._exit(rc)'
 da16bprepare() {
   da16bat || { da16bhalt checkout; return; }
   [ -e $W16B/data/meta.json ] && [ -e $O16B/prepare.done ] && { echo "DA16 data is there"; return 0; }
   local t=$(da16bel)
-  da16bpy scripts/bits_da16.py prepare --base qwen3-1.7b --prior-docs $W16B/prior --out $W16B/data --model-dir $W16B/base --fineweb2-revision $FW2 2>&1 | grep --line-buffered -aE '^prepare |^\{|Error|error' | sed -u -E 's/^(.{300}).*/\1/'
+  da16bpy -c "$HARDEXIT" scripts/bits_da16.py prepare --base qwen3-1.7b --prior-docs $W16B/prior --out $W16B/data --model-dir $W16B/base --fineweb2-revision $FW2 2>&1 | grep --line-buffered -aE '^prepare |^\{|Error|error' | sed -u -E 's/^(.{300}).*/\1/'
   [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $W16B/data/meta.json ] || { da16bhalt prepare; return; }
   python /content/queues/da16_check.py prepared $W16B/data $O16B $FW2 || { da16bhalt "prepare summary or overlap"; return; }
   touch $O16B/prepare.done; echo "DA16 PREPARE ok in $(($(da16bel) - t)) s, elapsed $(da16bel) s"; }
