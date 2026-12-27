@@ -544,7 +544,8 @@ da19gates() { # PAIR
 # ---- order D-A16b (core, 26 Dec 02:00): the second base Qwen3-1.7B, agent2/2026-12-25-ds 1cb5ff03 (agy 31eaf3d9); limit 199.7 units
 # (core 26 Dec 10:04: 165 + what D-A17 left). One A100 for all five runs and measurements. Probe first (did(50M) >= 0.10), then cost-plan
 # decides what is cut: weights, then BG-2, or probe only. Its decision is in $W16B/decision; lines of the cut parts skip themselves.
-A16B=1cb5ff0325a40ad6b771da01031d7927213ec242
+# 27 Dec 07:04 (cloud_agy_1): the fix of ds for repeats of already-taken prior documents, agy agrees; its selftest has 39 checks.
+A16B=538fbe40a43097087d9ccde1d522889848f622fb
 # 27 Dec 04:28: the balance fell to 200.00 with no session, so the limit is 179, not 199.7 (the reserve of 20 stays whole).
 # 27 Dec 07:02 (cloud_req_core_30): after the stop at prepare, watchdog UNITS=165 and cost-plan 159; A16B waits for the fix of ds.
 L16B=159
@@ -572,7 +573,7 @@ da16bsetup() {
   { git rev-parse HEAD; pip list 2>/dev/null | grep -iE '^(torch|transformers|datasets|numpy|huggingface.hub) '; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; echo "fineweb2 $FW2"; } | tee $O16B/versions.txt
   da16bpy scripts/bits_da16.py selftest > $O16B/selftest.log 2>&1; local r=$?
   grep -a "selftest RESULT" $O16B/selftest.log
-  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (36/36 checks)" $O16B/selftest.log || { grep -a FAIL $O16B/selftest.log | head -5; tail -3 $O16B/selftest.log; da16bhalt "selftest rc=$r"; return; }
+  [ $r -eq 0 ] && grep -qaF "selftest RESULT: PASS (39/39 checks)" $O16B/selftest.log || { grep -a FAIL $O16B/selftest.log | head -5; tail -3 $O16B/selftest.log; da16bhalt "selftest rc=$r"; return; }
   python /content/queues/da16_check.py selftest | tail -1
   da16bpy -c "from huggingface_hub import snapshot_download as s; s('Qwen/Qwen3-1.7B-Base', revision='ea980cb0a6c2ae4b936e82123acc929f1cec04c1', local_dir='$W16B/base')" || { da16bhalt "base download"; return; }
   touch $O16B/setup.done; echo "DA16 SETUP ok (D-A16b), elapsed $(da16bel) s of $(da16blim)"; }
