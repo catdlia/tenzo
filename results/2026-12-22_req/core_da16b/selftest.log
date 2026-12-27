@@ -6,21 +6,21 @@ selftest prepare_disjoint_docs: ok
 selftest prepare_dedup_removed_overlap: ok {'checked': 3, 'removed': 1, 'dup_skipped': 0, 'removed_by_corpus': {'flores': 1}, 'final_overlap': {'flores': 0}, 'final_overlap_scanned_tokens': 200, 'separator_token': 0, 'separator_in_eval_ngrams': False, 'eval_ngrams': {'flores': 46}}
 selftest prepare_eng_probe_prefix: ok 
 selftest prepare_duplicate_skipped: ok 2
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 860.72it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 863.38it/s]
 [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 4806.31it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1220.69it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 5631.20it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1207.69it/s]
 selftest train_two_steps_finite: ok 2
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 10030.22it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1333.22it/s]
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 11025.55it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1331.53it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 7918.76it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1287.78it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6776.85it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1271.39it/s]
 selftest train_resume_deterministic: ok [5.541752099990845, 5.54835057258606] vs [5.54835057258606]
 selftest train_latest_checkpoint_saved: ok 
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 8228.16it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1367.11it/s]
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 7402.80it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1321.04it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6799.74it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1338.32it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 9341.43it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1311.95it/s]
 selftest micro_batch_1_vs_2_equivalence: ok max_param_diff=3.73e-09
 selftest seed_samples_distinct: ok 
 selftest nll_gate_pass_and_fail: ok 0.950/0.995
@@ -38,21 +38,24 @@ selftest analyze_probe_gate_corrupt_no_numbers: ok
 selftest base_default_matches_explicit: ok 
 selftest base_first_bytewise_default: ok 
 selftest base_second_reuse_docs: ok prefix=True cont=True exact=True
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 14979.66it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1357.82it/s]
+selftest base_reuse_prior_duplicate_skip: ok counts=(1, 1, 1, 1, {'UK-0': 1, 'BG-1': 1, 'ENG': 1}) same=True
+selftest base_reuse_prior_duplicate_exhausted_list: ok counts=(1, 0, 0) same=True
+selftest base_reuse_prior_permutation_fails: ok ukr=True eng=True
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 10000.33it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1294.54it/s]
 selftest base_train_meta_records_base: ok ('qwen3-1.7b', 4, 50.0)
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 8710.91it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1394.38it/s]
-Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 9346.64it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1240.55it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 10159.80it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1343.90it/s]
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 7441.11it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1434.93it/s]
 selftest micro_batch_4_vs_8_equivalence: ok max_param_diff=5.41e-09
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1149.44it/s]
-Loading weights:   0%|          | 0/14 [00:00<?, ?it/s]Loading weights: 100%|██████████| 14/14 [00:00<00:00, 5700.44it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1281.88it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1157.69it/s]
+Loading weights:   0%|          | 0/14 [00:00<?, ?it/s]Loading weights: 100%|██████████| 14/14 [00:00<00:00, 9759.06it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1268.69it/s]
 selftest qwen3_tiny_train_finite: ok (2, 'qwen3-1.7b')
 selftest base_explicit_flags_resolve: ok ({'name': 'qwen3-1.7b', 'repo': 'Qwen/Qwen3-1.7B-Base', 'revision': 'ea980cb0a6c2ae4b936e82123acc929f1cec04c1', 'ids_group': 'qwen_nobos'}, {'name': 'llama-3.2-1b', 'repo': 'unsloth/Llama-3.2-1B', 'revision': '9535bd9b1d1dea6acafbdc4813b728796aeb28da'})
 selftest bg2_cut_three_runs: ok ([], True)
 selftest summarize_bases: ok ('повторено на двох базах двох родин', 'на одній базі з двох', 'перша база: не повторено; друга база: невизначено')
 selftest cost_cut_plan_order: ok ('повні прогони (з вагами)', 'вирізати ваги', 'вирізати ваги і BG-2 (розкид рецепта лише з UK)', 'друга база: лише проба')
 selftest analyze_expected_base_gate: ok ['BG-1: train_meta base None != llama-3.2-1b']
-selftest RESULT: PASS (36/36 checks)
+selftest RESULT: PASS (39/39 checks)
