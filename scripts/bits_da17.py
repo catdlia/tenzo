@@ -444,11 +444,71 @@ def load_model_and_tokenizer(name: str, model_dir: str | None, device: str, regi
     return runner, tokenizer
 
 
+TIME_LIMIT_EXIT = 42
+
+
+class TimeLimitReached(Exception):
+    """Raised at a chunk boundary when --max-seconds is reached; partial progress is saved."""
+
+
+def _atomic_write_text(path: pathlib.Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def _partial_path(cell: pathlib.Path) -> pathlib.Path:
+    return cell / ".partial.jsonl"
+
+
+def _write_partial(cell: pathlib.Path, header: dict, rows: list[dict]) -> None:
+    h = dict(header)
+    h["_da17_partial"] = 1
+    lines = [json.dumps(h, ensure_ascii=False, separators=(",", ":"))]
+    lines += [json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows]
+    _atomic_write_text(_partial_path(cell), "\n".join(lines) + "\n")
+
+
+def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: list[str]) -> list[dict] | None:
+    p = _partial_path(cell)
+    if not p.exists():
+        return None
+    try:
+        lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if not lines:
+            raise ValueError("empty file")
+        h = json.loads(lines[0])
+        rows = [json.loads(ln) for ln in lines[1:]]
+    except Exception as e:
+        raise RuntimeError(f"partial checkpoint unreadable or malformed ({p}): {e}") from e
+    if not isinstance(h, dict) or h.get("_da17_partial") != 1:
+        raise RuntimeError(f"partial checkpoint header missing/invalid ({p})")
+    for key in ("model", "scheme", "lang", "split", "regime", "sentence_set_sha256", "n_sentences"):
+        if h.get(key) != header.get(key):
+            raise RuntimeError(f"partial checkpoint mismatch for {key} ({p}): {h.get(key)!r} != {header.get(key)!r}")
+    if len(rows) > len(idx):
+        raise RuntimeError(f"partial checkpoint has more rows than sentences ({p}): {len(rows)} > {len(idx)}")
+    for pos, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise RuntimeError(f"partial checkpoint row {pos} is not an object ({p})")
+        if row.get("index") != int(idx[pos]):
+            raise RuntimeError(f"partial checkpoint index prefix mismatch at {pos} ({p}): {row.get('index')!r} != {int(idx[pos])}")
+        if row.get("prompt_sha256") != sha256_text(prompts[pos]):
+            raise RuntimeError(f"partial checkpoint prompt hash mismatch at {pos} ({p})")
+    return rows
+
+
 def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_root, schemes, max_new_tokens=MAX_NEW_TOKENS,
                    batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print,
-                   gate_only=False):
+                   gate_only=False, checkpoint_every=0, max_seconds=None, clock=None):
     flores_dir = pathlib.Path(flores_dir).expanduser()
     out_root = pathlib.Path(out_root)
+    if checkpoint_every < 0:
+        raise ValueError("checkpoint_every must be >= 0")
+    now = clock or time.monotonic
+    t_start = now()
+    deadline = (t_start + max_seconds) if (max_seconds is not None and max_seconds > 0) else None
     log(f"[D-A17] {model_name} {split} langs={langs} schemes={schemes} regime={regime} device={device}")
     # Load dev once for few-shot examples
     data = {}
@@ -520,35 +580,56 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
         for lang in langs:
             d = data[lang]
             cell = out_root / split / model_name / sch / lang
+            ssha = hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"])
             if (cell / "outputs.jsonl").exists() and (cell / "meta.json").exists():
                 try:
                     old_meta = json.loads((cell / "meta.json").read_text(encoding="utf-8"))
                     old_rows = [json.loads(x) for x in (cell / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
                     if (old_meta.get("n_sentences") == len(d["idx"]) and len(old_rows) == len(d["idx"])
-                            and old_meta.get("sentence_set_sha256") == hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"])
+                            and old_meta.get("sentence_set_sha256") == ssha
+                            and old_meta.get("regime") == regime
                             and not gate_cell(old_rows, old_meta, model_name, lang)):
                         log(f"  skip completed {split}/{model_name}/{sch}/{lang}")
+                        _partial_path(cell).unlink(missing_ok=True)
                         continue
                 except Exception:
                     pass
+            header = dict(model=model_name, scheme=sch, lang=lang, split=split, regime=regime,
+                          sentence_set_sha256=ssha, n_sentences=len(d["idx"]),
+                          max_new_tokens=max_new_tokens, prompt_examples=prompt_examples)
+            rows = _load_partial(cell, header, [int(x) for x in d["idx"]], d["prompts"]) or []
+            if rows:
+                log(f"  resume {split}/{model_name}/{sch}/{lang}: {len(rows)}/{len(d['idx'])} rows from partial")
             t0 = time.time()
-            res = GEN.generate_batch(runner, tokenizer, d["prompt_ids"], scheme=sch, max_new_tokens=max_new_tokens,
-                                     batch_size=batch_size, stop_on_newline=True, eos_token_ids=[tokenizer.eos_token_id],
-                                     pad_id=tokenizer.pad_token_id)
-            rows = []
-            for i, r in enumerate(res):
-                text = r["text"].strip()
-                row = dict(index=int(d["idx"][i]), src_sha256=sha256_text(d["srcs"][i]), ref_sha256=sha256_text(d["refs"][i]),
-                           prompt_sha256=sha256_text(d["prompts"][i]), hyp=text, raw_text=r["raw_text"],
-                           ids=r["ids"], truncated=bool(r["truncated"]), empty=bool(not text),
-                           refusal=bool(refusal_like(text)), wrong_script=bool(wrong_script(text, lang)),
-                           stop=r["stop"])
-                rows.append(row)
+            pos = len(rows)
+            n = len(d["idx"])
+            while pos < n:
+                if deadline is not None and now() >= deadline:
+                    if rows:
+                        _write_partial(cell, header, rows)
+                    raise TimeLimitReached(f"max_seconds reached after {pos}/{n} rows for {split}/{model_name}/{sch}/{lang}")
+                end = n if checkpoint_every == 0 else min(n, pos + checkpoint_every)
+                res = GEN.generate_batch(runner, tokenizer, d["prompt_ids"][pos:end], scheme=sch, max_new_tokens=max_new_tokens,
+                                         batch_size=batch_size, stop_on_newline=True, eos_token_ids=[tokenizer.eos_token_id],
+                                         pad_id=tokenizer.pad_token_id)
+                for j, r in enumerate(res):
+                    i = pos + j
+                    text = r["text"].strip()
+                    rows.append(dict(index=int(d["idx"][i]), src_sha256=sha256_text(d["srcs"][i]),
+                                     ref_sha256=sha256_text(d["refs"][i]), prompt_sha256=sha256_text(d["prompts"][i]),
+                                     hyp=text, raw_text=r["raw_text"], ids=r["ids"],
+                                     truncated=bool(r["truncated"]), empty=bool(not text),
+                                     refusal=bool(refusal_like(text)), wrong_script=bool(wrong_script(text, lang)),
+                                     stop=r["stop"]))
+                pos = end
+                if checkpoint_every > 0:
+                    _write_partial(cell, header, rows)
             cell.mkdir(parents=True, exist_ok=True)
-            (cell / "outputs.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+            _atomic_write_text(cell / "outputs.jsonl",
+                               "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
             meta = dict(experiment="D-A17", model=model_name, scheme=sch, lang=lang, split=split,
                         regime=regime, device=device, max_new_tokens=max_new_tokens, prompt_examples=prompt_examples,
-                        n_sentences=len(rows), sentence_set_sha256=hash_sentence(d["idx"], d["srcs"], d["refs"], d["prompts"]),
+                        n_sentences=len(rows), sentence_set_sha256=ssha,
                         flores_hashes=d["hashes"], gates=gates, chrF_signature=sig,
                         prompt_template="English: <en>\\n<Target>: <tgt>, 5 dev examples, target prefix",
                         counts=dict(truncated=sum(r["truncated"] for r in rows), empty=sum(r["empty"] for r in rows),
@@ -557,7 +638,8 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                         seconds=round(time.time() - t0, 1))
             if sch == "fp":
                 meta["chrf_fp"] = corpus_chrf([r["hyp"] for r in rows], d["refs"])
-            (cell / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
+            _atomic_write_text(cell / "meta.json", json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
+            _partial_path(cell).unlink(missing_ok=True)
             log(f"  saved {split}/{model_name}/{sch}/{lang}: {len(rows)} rows, {meta['seconds']}s"
                 + (f", chrF++ {meta['chrf_fp']:.2f}" if "chrf_fp" in meta else ""))
     return gates
@@ -1339,6 +1421,83 @@ def selftest():
         pw2 = compute_power(probe, "7b", fl, None, b_outer=4, b_inner=4, seed=0, log=lambda *x: None)
         rec("power_synthetic_fp_u16_u8", all(s in pw2["power"] and 0.0 <= pw2["power"][s]["probability"] <= 1.0 for s in ("u16", "u8")),
             str({s: pw2["power"][s]["probability"] for s in ("u16", "u8")}))
+        # checkpoint/resume and watchdog time limit on tiny legacy32 model
+        (fl / "eng_Latn.dev").write_text("\n".join(dev997) + "\n", encoding="utf-8")
+        (fl / "eng_Latn.devtest").write_text("\n".join(test_sent) + "\n", encoding="utf-8")
+        r_chk = HFRunner(str(md), device="cpu", dtype="legacy32", threads=2, local_files_only=True, log=lambda s: None)
+        cont_root, int_root = td / "chk_cont", td / "chk_int"
+        chk_kw = dict(max_new_tokens=4, batch_size=1, regime="legacy32", device="cpu", limit=4, log=lambda *x: None)
+        generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, cont_root, ["fp", "u8"],
+                       checkpoint_every=2, **chk_kw)
+        seq = iter([0.0, 0.0, 100.0])
+        def fake_clock():
+            try:
+                return next(seq)
+            except StopIteration:
+                return 100.0
+        got_timeout = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, int_root, ["fp", "u8"],
+                           checkpoint_every=2, max_seconds=50.0, clock=fake_clock, **chk_kw)
+        except TimeLimitReached:
+            got_timeout = True
+        partial = int_root / "devtest" / "checkpoint-test" / "fp" / "deu" / ".partial.jsonl"
+        rec("checkpoint_timeout_partial_saved", got_timeout and TIME_LIMIT_EXIT == 42 and partial.exists(),
+            f"timeout={got_timeout} partial={partial.exists()}")
+        # corrupted partial: wrong sentence_set_sha256
+        corrupt_root = td / "chk_corrupt"
+        bad_dir = corrupt_root / "devtest" / "checkpoint-test" / "fp" / "deu"
+        bad_dir.mkdir(parents=True, exist_ok=True)
+        plines = partial.read_text(encoding="utf-8").splitlines()
+        ph = json.loads(plines[0]); ph["sentence_set_sha256"] = "0" * 64
+        (bad_dir / ".partial.jsonl").write_text("\n".join([json.dumps(ph)] + plines[1:]) + "\n", encoding="utf-8")
+        bad_hash = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, corrupt_root, ["fp"],
+                           checkpoint_every=2, **chk_kw)
+        except RuntimeError as e:
+            bad_hash = "partial checkpoint" in str(e)
+        # corrupted partial: wrong regime
+        corrupt2 = td / "chk_corrupt2"
+        bad_dir2 = corrupt2 / "devtest" / "checkpoint-test" / "fp" / "deu"
+        bad_dir2.mkdir(parents=True, exist_ok=True)
+        ph2 = json.loads(plines[0]); ph2["regime"] = "bf16"
+        (bad_dir2 / ".partial.jsonl").write_text("\n".join([json.dumps(ph2)] + plines[1:]) + "\n", encoding="utf-8")
+        bad_regime = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, corrupt2, ["fp"],
+                           checkpoint_every=2, **chk_kw)
+        except RuntimeError as e:
+            bad_regime = "partial checkpoint" in str(e)
+        # corrupted partial: wrong index prefix
+        corrupt3 = td / "chk_corrupt3"
+        bad_dir3 = corrupt3 / "devtest" / "checkpoint-test" / "fp" / "deu"
+        bad_dir3.mkdir(parents=True, exist_ok=True)
+        prow = json.loads(plines[2]); prow["index"] = int(prow["index"]) + 7
+        (bad_dir3 / ".partial.jsonl").write_text("\n".join([plines[0], plines[1], json.dumps(prow)]) + "\n", encoding="utf-8")
+        bad_index = False
+        try:
+            generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, corrupt3, ["fp"],
+                           checkpoint_every=2, **chk_kw)
+        except RuntimeError as e:
+            bad_index = "partial checkpoint" in str(e)
+        rec("checkpoint_corrupt_partial_rejected", bad_hash and bad_regime and bad_index,
+            f"hash={bad_hash} regime={bad_regime} index={bad_index}")
+        # resume interrupted run and compare with continuous run bit-for-bit
+        generate_cells(r_chk, tok, "checkpoint-test", ["deu"], "devtest", fl, int_root, ["fp", "u8"],
+                       checkpoint_every=2, **chk_kw)
+        same_ids_hyp = True
+        same_outputs = True
+        for sch in ("fp", "u8"):
+            cp = cont_root / "devtest/checkpoint-test" / sch / "deu"
+            ip = int_root / "devtest/checkpoint-test" / sch / "deu"
+            cr = [json.loads(x) for x in (cp / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+            ir = [json.loads(x) for x in (ip / "outputs.jsonl").read_text(encoding="utf-8").splitlines()]
+            same_ids_hyp &= ([r.get("ids") for r in cr] == [r.get("ids") for r in ir] and
+                             [r.get("hyp") for r in cr] == [r.get("hyp") for r in ir])
+            same_outputs &= (cp / "outputs.jsonl").read_bytes() == (ip / "outputs.jsonl").read_bytes()
+        rec("checkpoint_resume_exact_legacy32", same_ids_hyp and same_outputs and not partial.exists(),
+            f"ids_hyp={same_ids_hyp} bytes={same_outputs}")
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'} ({sum(c['ok'] for c in checks)}/{len(checks)} checks)")
     return 0 if ok else 1
 
@@ -1358,9 +1517,15 @@ def verdict_rule(effA_q, effB_q, harmA_q, harmB_q, diff_hi=None):
 def cmd_run(a):
     runner, tok = load_model_and_tokenizer(a.model, a.model_dir, a.device, a.regime, a.threads,
                                            device_map=getattr(a, "device_map", None))
-    generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
-                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
-                   gate_only=getattr(a, "gate_only", False))
+    try:
+        generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
+                       a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
+                       gate_only=getattr(a, "gate_only", False),
+                       checkpoint_every=getattr(a, "checkpoint_every", 0),
+                       max_seconds=getattr(a, "max_seconds", None))
+    except TimeLimitReached as e:
+        print(f"[D-A17] time limit reached, partial saved: {e}", flush=True)
+        sys.exit(TIME_LIMIT_EXIT)
 
 
 def main():
@@ -1379,6 +1544,8 @@ def main():
     r.add_argument("--regime", choices=("bf16", "bf16_kv32", "legacy32", "fp32"), default="bf16")
     r.add_argument("--device-map", default=None)
     r.add_argument("--gate-only", action="store_true")
+    r.add_argument("--checkpoint-every", type=int, default=0)
+    r.add_argument("--max-seconds", type=float, default=None)
     r.add_argument("--threads", type=int, default=0)
     r.add_argument("--max-new-tokens", type=int, default=MAX_NEW_TOKENS)
     r.add_argument("--batch-size", type=int, default=1)
