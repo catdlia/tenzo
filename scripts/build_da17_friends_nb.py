@@ -7,7 +7,8 @@ Usage:
   python3 scripts/build_da17_friends_nb.py build --out PATH
 
 The notebook is self-contained for Colab A100 friends: fixed public commit checkout,
-FLORES-200 SHA-256, legacy32 probe -> power -> main watchdog runs, one zip + leak audit.
+FLORES-200 SHA-256, legacy32 probe -> power -> main watchdog runs under PLAN §27,
+per-cell checkpoints/hashes, one zip + leak audit.
 """
 from __future__ import annotations
 
@@ -20,35 +21,41 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NB_PATH = ROOT / "notebooks/da17_friends_legacy32.ipynb"
 GUIDE_PATH = ROOT / "notebooks/DA17_FRIENDS_GUIDE_UK.md"
-TENZO_COMMIT = "b1eafaf1515ad492c3fd5944a38ff856d9e5f3ed"
+TENZO_COMMIT = "69bafce45277bd5c4f7cf3b88ed7a88be885d598"
 REPO_URL = "https://github.com/catdlia/tenzo.git"
 FLORES_URL = "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
 FLORES_SHA256 = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 UNITS_PER_HOUR = 9.59
+TOTAL_UNITS_CAP = 250.0
+PAIR_ORDER = ["7b", "9b", "4b", "llama2"]
 
 PAIR_CONFIG = {
     "7b": {
-        "probe_model": "mistral-7b", "probe_langs": ["deu", "pol"], "pair_langs": ["pol", "deu"],
+        "order": 1, "probe_model": "mistral-7b", "probe_langs": ["deu", "pol"], "pair_langs": ["pol", "deu"],
         "models": {"bielik-7b": "pol", "leolm-7b": "deu"},
-        "max_hours": 6.5, "max_units": 62.5,
+        "estimate_hours": 6.2, "probe_units": 19, "main_units": 40, "estimate_units": 59,
+        "cumulative_after_units": 59, "plan_watchdog_units": 74,
         "batch_40gb": 12, "batch_80gb": 24,
     },
     "9b": {
-        "probe_model": "gemma-2-9b-it", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
+        "order": 2, "probe_model": "gemma-2-9b-it", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
         "models": {"mamaylm-9b": "ukr", "bggpt-9b": "bul"},
-        "max_hours": 6.5, "max_units": 62.5,
+        "estimate_hours": 8.0, "probe_units": 25, "main_units": 52, "estimate_units": 77,
+        "cumulative_after_units": 136, "plan_watchdog_units": 96,
         "batch_40gb": 4, "batch_80gb": 8,
     },
     "4b": {
-        "probe_model": "gemma-3-4b-pt", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
+        "order": 3, "probe_model": "gemma-3-4b-pt", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
         "models": {"mamaylm-4b": "ukr", "bggpt-4b": "bul"},
-        "max_hours": 6.5, "max_units": 62.5,
+        "estimate_hours": 4.0, "probe_units": 12, "main_units": 26, "estimate_units": 38,
+        "cumulative_after_units": 174, "plan_watchdog_units": 47,
         "batch_40gb": 8, "batch_80gb": 16,
     },
     "llama2": {
-        "probe_model": "llama-2-7b", "probe_langs": ["pol", "deu"], "pair_langs": ["pol", "deu"],
+        "order": 4, "probe_model": "llama-2-7b", "probe_langs": ["pol", "deu"], "pair_langs": ["pol", "deu"],
         "models": {"qra-7b": "pol", "leolm-llama2-7b": "deu"},
-        "max_hours": 6.5, "max_units": 62.5,
+        "estimate_hours": 7.8, "probe_units": 25, "main_units": 50, "estimate_units": 75,
+        "cumulative_after_units": 249, "plan_watchdog_units": 94,
         "batch_40gb": 8, "batch_80gb": 16,
     },
 }
@@ -70,30 +77,47 @@ MODEL_REPOS = {
 
 
 def top_markdown() -> str:
-    rows = []
-    for pair, cfg in PAIR_CONFIG.items():
-        for model, repo_info in [(cfg["probe_model"], MODEL_REPOS[cfg["probe_model"]])]:
-            rows.append(f"| {pair} | {model} (проба) | `{repo_info[0]}` | Ні (gated=False) |")
-        for model in cfg["models"]:
+    model_rows = []
+    for pair in PAIR_ORDER:
+        cfg = PAIR_CONFIG[pair]
+        rows = [(cfg["probe_model"], "проба")]
+        rows += [(m, "брат") for m in cfg["models"]]
+        for model, role in rows:
             repo = MODEL_REPOS[model][0]
-            rows.append(f"| {pair} | {model} (брат) | `{repo}` | Ні (gated=False) |")
-    table = "\n".join(rows)
+            model_rows.append(f"| {pair} | {model} ({role}) | `{repo}` | Ні (gated=False) |")
+    model_table = "\n".join(model_rows)
+    budget_rows = []
+    for pair in PAIR_ORDER:
+        c = PAIR_CONFIG[pair]
+        budget_rows.append(
+            f"| {c['order']} | {pair} | {', '.join(c['pair_langs'])} | {c['probe_model']} | "
+            f"{c['estimate_hours']:.1f} | {c['probe_units']} / {c['main_units']} / **{c['estimate_units']}** | "
+            f"{c['plan_watchdog_units']} | {c['cumulative_after_units']} |")
+    budget_table = "\n".join(budget_rows)
     return f"""# D-A17: запуск пари «братів» на Colab A100 (`legacy32`)
 
 ## Що зробити (6 кроків)
 
 1. Відкрийте цей блокнот у Colab.
-2. Виберіть GPU **A100**: `Runtime` → `Change runtime type` → `A100 GPU`.
-3. За потреби (ліміти HF Hub) додайте `HF_TOKEN` у **Colab Secrets** (🔑). Токен читається лише з `google.colab.userdata.get("HF_TOKEN")`, ніколи не друкується і не пишеться у файли; без нього теж можна запускати поточні відкриті моделі.
-4. У клітинці 1 у першому рядку вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`). У клітинці 1 є словник `PAIR_CONFIG` з позначкою `SYNC WITH core_38_friends PLAN`; у ньому зараз орієнтовні межі годин/units з `PLAN.md` §21/§23, точні значення буде оновлено від `core_38_friends`. Опційно увімкніть `USE_GOOGLE_DRIVE = True` для збереження при обривах.
-5. Натисніть **Execute all** (`Runtime` → `Run all`). Клітинка 4 сама робить проба (`dev`) → `power` → (якщо проба пройшла) основне (`devtest`); `verdict` не запускається. Сторож може зупинити запуск із кодом 42 — тоді просто повторно запустіть клітинку 4 (стан і `.partial.jsonl` зберігаються).
-6. Після завершення клітинка 5 створить **один** `da17_<PAIR>_<status>_<UTC>.zip` і почне його завантаження; надішліть цей `.zip` власнику.
+2. Виберіть GPU **A100**: `Runtime` → `Change runtime type` → `A100 GPU` (A100-SXM4-40GB).
+3. За потреби (ліміти HF Hub) додайте `HF_TOKEN` у **Colab Secrets** (🔑). Токен читається лише з `google.colab.userdata.get("HF_TOKEN")`, ніколи не друкується і не пишеться у файли.
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"`, `"llama2"`), `SPENT_BEFORE_UNITS` (уже витрачені units попередніх пар) і за потреби `PAIR_UNIT_LIMIT` (межа пари; `None` → `min(1.25 × оцінка, 250 − витрачене)`). Порядок пар жорсткий: 1) 7B, 2) 9B, 3) 4B, 4) Llama-2. Пара не стартує, якщо `витрачене + оцінка > 250`. Опційно увімкніть `USE_GOOGLE_DRIVE = True`.
+5. Натисніть **Run all**. Клітинка 4 виконує пробу (`dev`, `legacy32`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія/сторож зупинила запуск, повторіть клітинку 4: стан, завершені клітинки та `.partial.jsonl` зберігаються. Сторож пари = `min(1.25 × оцінка, 250 − витрачене)`; перевищив — пара зупиняється цілою («не виміряно»).
+6. Після завершення клітинка 5 створить **один** `da17_<PAIR>_<status>_<UTC>.zip` з виходами, meta, гейтами, sha256-маніфестом і почне завантаження; надішліть цей `.zip` власнику.
 
-## Пари, моделі та ліцензії на HF
+## Пари, порядок і ціна (PLAN.md §27, оцінка)
+
+| № | пара | мови (код) | проба (база) | A100, год | units: проба / основне / разом | сторож | наростаючим |
+|---|---|---|---:|---:|---|---:|---:|
+{budget_table}
+
+Межа **250 units** на все D-A17; центральна оцінка чотирьох пар 249. `PAIR_CONFIG` має позначку `# SYNC WITH core_38_friends PLAN`; після першої проби `core` перерахує оцінки пар 2–4, межа/порядок не змінюються.
+
+## Моделі, HF repository та ліцензії
 
 | Пара | Модель | HF repository | Чи потрібна ліцензія на HF |
 |---|---|---|---|
-{table}
+{model_table}
 
 Примітка: усі 12 поточних моделей `BM.MODELS` мають `gated=False, private=False` (перевірено на HF API); `HF_TOKEN` рекомендовано лише проти лімітів запитів Hub. Якщо план `core` додасть обмежені моделі, таблицю буде оновлено. Один запуск = одна пара; не запускайте кілька пар одночасно.
 """
@@ -102,7 +126,10 @@ def top_markdown() -> str:
 CELL1 = f'''PAIR = "7b"
 
 # SYNC WITH core_38_friends PLAN
-# Provisional values from PLAN.md §21/§23; replace thresholds/order/hours/units when core_38_friends arrives.
+# PLAN.md §27 (04f6831a): exact pair order, estimates, 250-unit cap and pair watchdog.
+SPENT_BEFORE_UNITS = 0.0
+PAIR_UNIT_LIMIT = None
+TOTAL_UNITS_CAP = {TOTAL_UNITS_CAP}
 TENZO_COMMIT = "{TENZO_COMMIT}"
 REPO_URL = "{REPO_URL}"
 FLORES_URL = "{FLORES_URL}"
@@ -112,6 +139,7 @@ CHECKPOINT_EVERY = 32
 SMOKE_MODE = False
 USE_GOOGLE_DRIVE = False
 DRIVE_DIR = "/content/drive/MyDrive/tenzo_da17"
+PAIR_ORDER = {json.dumps(PAIR_ORDER)}
 
 PAIR_CONFIG = {json.dumps(PAIR_CONFIG, ensure_ascii=False, indent=4)}
 
@@ -119,8 +147,12 @@ import hashlib, json, logging, os, pathlib, re, shutil, subprocess, sys, time, u
 from datetime import datetime, timezone
 
 if PAIR not in PAIR_CONFIG:
-    raise ValueError(f"Невідома пара: {{PAIR!r}}. Допустимі: {{sorted(PAIR_CONFIG)}}")
+    raise ValueError(f"Невідома пара: {{PAIR!r}}. Допустимі: {{PAIR_ORDER}}")
 PC = PAIR_CONFIG[PAIR]
+_WATCHDOG_CAP = TOTAL_UNITS_CAP - float(SPENT_BEFORE_UNITS)
+_WATCHDOG_FORMULA = min(1.25 * float(PC["estimate_units"]), _WATCHDOG_CAP)
+PAIR_WATCHDOG_UNITS = _WATCHDOG_FORMULA if PAIR_UNIT_LIMIT is None else min(float(PAIR_UNIT_LIMIT), _WATCHDOG_CAP)
+PAIR_FITS_TOTAL = (float(SPENT_BEFORE_UNITS) + float(PC["estimate_units"]) <= TOTAL_UNITS_CAP)
 if SMOKE_MODE:
     GPU_TOTAL_GB = 0.0
     BATCH_SIZE = 1
@@ -138,6 +170,10 @@ else:
 
 
 CELL2 = '''# Перевірка A100 + оцінка бюджету + безпечний HF_TOKEN
+if not PAIR_FITS_TOTAL:
+    raise RuntimeError(f"Пара {PAIR} не стартує: витрачено {SPENT_BEFORE_UNITS:.1f} + оцінка {PC['estimate_units']} > {TOTAL_UNITS_CAP:.0f} units")
+if PAIR_WATCHDOG_UNITS <= 0:
+    raise RuntimeError(f"Пара {PAIR}: сторож {PAIR_WATCHDOG_UNITS:.2f} units <= 0 (перевірте SPENT_BEFORE_UNITS і PAIR_UNIT_LIMIT)")
 if not SMOKE_MODE:
     import torch
     if not torch.cuda.is_available():
@@ -145,6 +181,8 @@ if not SMOKE_MODE:
     gpu_name = torch.cuda.get_device_name(0)
     if "A100" not in gpu_name:
         raise RuntimeError(f"Потрібен GPU A100, а обрано: {gpu_name}. Зупинка до завантаження моделей.")
+    if torch.cuda.device_count() != 1:
+        raise RuntimeError(f"Потрібна одна карта A100 на пару, а видно {torch.cuda.device_count()} GPU")
     total_vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
     if total_vram_gb < 30:
         raise RuntimeError(f"Замало VRAM для A100-режиму: {total_vram_gb:.1f} GB")
@@ -190,16 +228,18 @@ for _name in ("huggingface_hub", "transformers", "tenacity"):
     logging.getLogger(_name).addFilter(_ScrubFilter())
 
 _free_gb = shutil.disk_usage(str(OUT_ROOT)).free / 1e9 if hasattr(shutil, "disk_usage") else -1.0
-print(f"PAIR={PAIR} gpu={gpu_name} VRAM={total_vram_gb:.1f} GB batch_size={BATCH_SIZE}")
+print(f"PAIR={PAIR} (order {PC['order']}/{len(PAIR_ORDER)}) gpu={gpu_name} VRAM={total_vram_gb:.1f} GB batch_size={BATCH_SIZE}")
 print(f"HF_TOKEN: {'present' if _HF_TOKEN_VALUE else 'absent'}")
-_pair_budget_sec = min(PC["max_hours"] * 3600.0, PC["max_units"] / UNITS_PER_HOUR * 3600.0)
-print(f"Оцінка пари: {PC['max_hours']:.2f} год A100 / {PC['max_units']:.1f} units (межа сторожa; {UNITS_PER_HOUR} units/год)")
-print(f"Сторож: до {_pair_budget_sec:.0f} с; вільно на диску: {_free_gb:.1f} GB")
+print(f"Оцінка пари: {PC['estimate_hours']:.1f} год A100 / {PC['estimate_units']} units "
+      f"(проба {PC['probe_units']}, основне {PC['main_units']}); витрачено до: {SPENT_BEFORE_UNITS:.1f} units")
+print(f"Сторож пари: {PAIR_WATCHDOG_UNITS:.2f} units = {PAIR_WATCHDOG_UNITS/UNITS_PER_HOUR:.2f} год A100; "
+      f"межа 250, наростаючим після пари {PC['cumulative_after_units']}")
+print(f"Сторож: до {PAIR_WATCHDOG_UNITS/UNITS_PER_HOUR*3600:.0f} с; вільно на диску: {_free_gb:.1f} GB")
 print(f"OUT_ROOT={OUT_ROOT}")
 '''
 
 
-CELL3 = '''# Фіксований checkout + залежності + FLORES-200 SHA-256 + selftest
+CELL3 = '''# Фіксований checkout + залежності + FLORES-200 SHA-256 + selftest + PACKAGE_ID
 if SMOKE_MODE:
     REPO_DIR = pathlib.Path(os.environ.get("DA17_SMOKE_REPO", str(pathlib.Path.cwd())))
     FLORES_DIR = pathlib.Path(os.environ.get("DA17_SMOKE_FLORES_DIR", str(pathlib.Path.home() / "tenzo-refs/datasets/flores200")))
@@ -238,17 +278,38 @@ if h != FLORES_SHA256:
 print(f"FLORES-200 SHA-256 OK: {h}")
 
 try:
-    import sacrebleu  # noqa: F401
+    import sacrebleu as _sacrebleu_mod
 except Exception:
     if SMOKE_MODE:
         raise
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "sacrebleu"], check=True)
+    import sacrebleu as _sacrebleu_mod
 
 if not (SMOKE_MODE and os.environ.get("DA17_SMOKE_SKIP_SELFTEST", "0") == "1"):
     _st = subprocess.run([sys.executable, str(REPO_DIR / "scripts/bits_da17.py"), "selftest"], cwd=str(REPO_DIR))
     if _st.returncode != 0:
         raise RuntimeError("bits_da17.py selftest failed")
 print("selftest PASS")
+
+def _ver(name):
+    try:
+        m = __import__(name)
+        return str(getattr(m, "__version__", "unknown"))
+    except Exception:
+        return "not installed"
+import numpy as _np
+try:
+    import torch as _torch_for_pkg
+    _torch_ver = str(_torch_for_pkg.__version__)
+    _cuda_ver = str(getattr(_torch_for_pkg.version, "cuda", None))
+except Exception:
+    _torch_ver, _cuda_ver = "not installed", None
+PACKAGE_INFO = {"code_commit": TENZO_COMMIT, "flores_sha256": h,
+                "python": sys.version.split()[0], "torch": _torch_ver, "cuda": _cuda_ver,
+                "transformers": _ver("transformers"), "sacrebleu": _ver("sacrebleu"),
+                "numpy": _ver("numpy")}
+PACKAGE_ID = hashlib.sha256(json.dumps(PACKAGE_INFO, sort_keys=True).encode("utf-8")).hexdigest()
+print(f"PACKAGE_ID: {PACKAGE_ID}")
 '''
 
 
@@ -266,18 +327,21 @@ def _load_state():
         st = json.loads(WATCHDOG_PATH.read_text(encoding="utf-8"))
     else:
         st = {"pair": PAIR, "elapsed_seconds": 0.0, "estimated_units": 0.0,
-              "max_hours": PC["max_hours"], "max_units": PC["max_units"],
+              "spent_before_units": SPENT_BEFORE_UNITS, "watchdog_units_limit": PAIR_WATCHDOG_UNITS,
               "runs": 0, "status": "not_started"}
     if st.get("pair") != PAIR:
         raise RuntimeError(f"watchdog_state pair mismatch: {st.get('pair')} != {PAIR}")
+    if abs(float(st.get("watchdog_units_limit", PAIR_WATCHDOG_UNITS)) - float(PAIR_WATCHDOG_UNITS)) > 1e-9:
+        raise RuntimeError(f"watchdog_state limit mismatch: {st.get('watchdog_units_limit')} != {PAIR_WATCHDOG_UNITS}")
     st.setdefault("elapsed_seconds", 0.0)
     st.setdefault("estimated_units", 0.0)
     st.setdefault("runs", 0)
     st["TENZO_COMMIT"] = TENZO_COMMIT
+    st["package_id"] = PACKAGE_ID
     return st
 
 def _remaining_seconds(st):
-    budget = min(PC["max_hours"] * 3600.0, PC["max_units"] / UNITS_PER_HOUR * 3600.0)
+    budget = float(PAIR_WATCHDOG_UNITS) / UNITS_PER_HOUR * 3600.0
     return max(0.0, budget - float(st.get("elapsed_seconds", 0.0)))
 
 def _cli_limit(st):
@@ -307,10 +371,10 @@ def run_cell4():
         print(f"PAIR={PAIR}: уже completed")
         return "completed"
     if _remaining_seconds(st) <= 0.0:
-        st["status"] = "stopped_budget"
+        st["status"] = "stopped_watchdog"
         _save_state(st)
-        print(f"PAIR={PAIR}: бюджет вичерпано, зупинка")
-        return "stopped_budget"
+        print(f"PAIR={PAIR}: сторож {PAIR_WATCHDOG_UNITS:.2f} units вичерпано; пара зупинена цілою (не виміряно)")
+        return "stopped_watchdog"
     device = "cpu" if SMOKE_MODE else "cuda"
     max_new = int(os.environ.get("DA17_SMOKE_MAX_NEW_TOKENS", "4")) if SMOKE_MODE else 256
     smoke_model = os.environ.get("DA17_SMOKE_MODEL_DIR", "")
@@ -319,38 +383,59 @@ def run_cell4():
         a = ["--model", model_name, "--langs", ",".join(langs), "--schemes", "fp,u16,u8",
              "--split", split, "--flores-dir", str(FLORES_DIR), "--out", str(OUT_ROOT),
              "--device", device, "--regime", "legacy32", "--batch-size", str(BATCH_SIZE),
-             "--max-new-tokens", str(max_new), "--checkpoint-every", str(CHECKPOINT_EVERY)]
+             "--max-new-tokens", str(max_new), "--checkpoint-every", str(CHECKPOINT_EVERY),
+             "--package-id", PACKAGE_ID, "--code-commit", TENZO_COMMIT]
         if SMOKE_MODE:
             a += ["--model-dir", smoke_model, "--limit", str(limit_override if limit_override is not None else smoke_limit)]
         return a
+
+    def _after_rc(rc, phase):
+        if rc != 42 and rc != 0:
+            raise RuntimeError(f"{phase} failed rc={rc}; див. {LOG_DIR / st.get('last_log', 'log')}")
+        if rc == 42:
+            if _remaining_seconds(st) <= 0.0:
+                st["status"] = "stopped_watchdog"
+                _save_state(st)
+                print(f"PAIR={PAIR}: сторож {PAIR_WATCHDOG_UNITS:.2f} units перевищено; пара зупинена цілою (не виміряно)")
+                return "stopped_watchdog"
+            st["status"] = "paused"
+            _save_state(st)
+            print(f"PAIR: сторож зупинив {phase} (exit 42); перезапустіть клітинку 4 для продовження")
+            return "paused"
+        if _remaining_seconds(st) <= 0.0:
+            st["status"] = "stopped_watchdog"
+            _save_state(st)
+            print(f"PAIR={PAIR}: сторож {PAIR_WATCHDOG_UNITS:.2f} units перевищено після {phase}; пара зупинена цілою")
+            return "stopped_watchdog"
+        return None
 
     probe_model = PC["probe_model"]
     probe_langs = list(PC["probe_langs"])
     log_name = f"probe_{probe_model}.log"
     lim = _cli_limit(st)
     if lim <= 0.0:
-        st["status"] = "paused"
+        st["status"] = "stopped_watchdog" if _remaining_seconds(st) <= 0.0 else "paused"
         _save_state(st)
-        return "paused"
+        print(f"PAIR={PAIR}: {st['status']}")
+        return st["status"]
     rc = _run_cli(st, ["run", *common_args(probe_model, "dev", probe_langs), "--max-seconds", f"{lim:.6f}"], log_name)
-    if rc == 42:
-        st["status"] = "paused"
-        _save_state(st)
-        print("PAIR: сторож зупинив probe (exit 42); перезапустіть клітинку 4 для продовження")
-        return "paused"
-    if rc != 0:
-        raise RuntimeError(f"probe run failed rc={rc}; див. {LOG_DIR / log_name}")
+    stop = _after_rc(rc, "probe")
+    if stop:
+        return stop
     if not SMOKE_MODE:
         for lang in probe_langs:
             mp = OUT_ROOT / "dev" / probe_model / "fp" / lang / "meta.json"
             if not mp.exists():
                 raise RuntimeError(f"missing probe meta: {mp}")
-            chrf_fp = json.loads(mp.read_text(encoding="utf-8")).get("chrf_fp", 0.0)
-            if chrf_fp < PC.get("probe_chrf_fp_min", 20.0):
+            m_probe = json.loads(mp.read_text(encoding="utf-8"))
+            chrf_fp = m_probe.get("chrf_fp", 0.0)
+            if chrf_fp < 20.0:
                 st["status"] = "stopped_probe_chrf"
                 _save_state(st)
-                print(f"PAIR: probe chrF_fp={chrf_fp:.2f} < 20 для {lang} -> стоп")
+                print(f"PAIR: probe chrF_fp={chrf_fp:.2f} < 20 для {lang} -> стоп (немає потужності)")
                 return "stopped_probe_chrf"
+            if m_probe.get("regime") != "legacy32":
+                raise RuntimeError("probe meta regime is not legacy32")
     if SMOKE_MODE:
         POWER_PATH.write_text(json.dumps({"pair": PAIR, "smoke": True,
             "power": {"u16": {"probability": 1.0, "threshold": 0.8, "pass_": True},
@@ -367,25 +452,40 @@ def run_cell4():
     if not pw.get("power", {}).get("u8", {}).get("pass_"):
         st["status"] = "stopped_no_power"
         _save_state(st)
-        print("PAIR: u8 power < 0.8 -> стоп")
+        print("PAIR: u8 power < 0.8 -> стоп (немає потужності)")
         return "stopped_no_power"
     for model_name in PC["models"]:
         lim = _cli_limit(st)
         if lim <= 0.0:
-            st["status"] = "paused"
+            st["status"] = "stopped_watchdog" if _remaining_seconds(st) <= 0.0 else "paused"
             _save_state(st)
-            print("PAIR: час/бюджет вичерпано перед main; перезапустіть клітинку 4")
-            return "paused"
+            print(f"PAIR={PAIR}: {st['status']} перед main")
+            return st["status"]
         log_name = f"main_{model_name}.log"
         rc = _run_cli(st, ["run", *common_args(model_name, "devtest", list(PC["pair_langs"])),
                            "--max-seconds", f"{lim:.6f}"], log_name)
-        if rc == 42:
-            st["status"] = "paused"
-            _save_state(st)
-            print(f"PAIR: сторож зупинив main {model_name} (exit 42); перезапустіть клітинку 4")
-            return "paused"
-        if rc != 0:
-            raise RuntimeError(f"main run failed for {model_name} rc={rc}; див. {LOG_DIR / log_name}")
+        stop = _after_rc(rc, f"main {model_name}")
+        if stop:
+            return stop
+    # Verify every produced meta: legacy32, same package/code, same GPU name in normal mode.
+    metas = []
+    for pth in sorted((OUT_ROOT / "dev").rglob("meta.json")) + sorted((OUT_ROOT / "devtest").rglob("meta.json")):
+        if pth.name == "meta_gate.json":
+            continue
+        metas.append(json.loads(pth.read_text(encoding="utf-8")))
+    if not metas:
+        raise RuntimeError("no cell meta.json produced")
+    gpu_names = set()
+    for mm in metas:
+        if mm.get("regime") != "legacy32":
+            raise RuntimeError(f"meta regime {mm.get('regime')} != legacy32")
+        if mm.get("package_id") != PACKAGE_ID or mm.get("code_commit") != TENZO_COMMIT:
+            raise RuntimeError("meta package_id/code_commit mismatch")
+        gpu_names.add(str(mm.get("gpu_name")))
+    if len(gpu_names) != 1:
+        raise RuntimeError(f"different GPU names across cells: {sorted(gpu_names)}")
+    if not SMOKE_MODE and gpu_names != {gpu_name}:
+        raise RuntimeError(f"cell GPU {gpu_names} != current GPU {gpu_name}")
     st["status"] = "completed"
     _save_state(st)
     print(f"PAIR={PAIR}: completed, elapsed={st['elapsed_seconds']:.1f}s, units~{st['estimated_units']:.1f}")
@@ -407,20 +507,13 @@ def run_cell5():
             data = data.replace(token_b, b"[REDACTED]")
         return data
 
-    def _pkgver(name):
-        try:
-            mod = __import__(name)
-            return str(getattr(mod, "__version__", "unknown"))
-        except Exception:
-            return "not installed"
-
     run_env = {
         "pair": PAIR, "smoke_mode": bool(SMOKE_MODE), "gpu_name": gpu_name,
-        "total_vram_gb": round(float(total_vram_gb), 3),
-        "python": sys.version.split()[0],
-        "torch": _pkgver("torch"), "cuda": getattr(__import__("torch").version, "cuda", None) if _pkgver("torch") != "not installed" else None,
-        "transformers": _pkgver("transformers"), "sacrebleu": _pkgver("sacrebleu"),
-        "numpy": _pkgver("numpy"),
+        "total_vram_gb": round(float(total_vram_gb), 3), "regime": "legacy32",
+        "code_commit": TENZO_COMMIT, "package_id": PACKAGE_ID,
+        "python": PACKAGE_INFO["python"], "torch": PACKAGE_INFO["torch"], "cuda": PACKAGE_INFO["cuda"],
+        "transformers": PACKAGE_INFO["transformers"], "sacrebleu": PACKAGE_INFO["sacrebleu"],
+        "numpy": PACKAGE_INFO["numpy"],
     }
     stage = pathlib.Path(tempfile.mkdtemp(prefix="da17_pkg_", dir=str(OUT_ROOT.parent)))
     try:
@@ -468,8 +561,14 @@ def run_cell5():
             dst.write_bytes(data)
         created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         manifest = {"pair": PAIR, "status": status, "TENZO_COMMIT": TENZO_COMMIT,
-                    "FLORES_SHA256": FLORES_SHA256, "created_utc": created,
-                    "smoke_mode": bool(SMOKE_MODE), "files": manifest_files}
+                    "code_commit": TENZO_COMMIT, "FLORES_SHA256": FLORES_SHA256,
+                    "gpu_name": gpu_name, "regime": "legacy32", "package_id": PACKAGE_ID,
+                    "created_utc": created, "smoke_mode": bool(SMOKE_MODE),
+                    "elapsed_seconds": float(st.get("elapsed_seconds", 0.0)),
+                    "estimated_units": float(st.get("estimated_units", 0.0)),
+                    "watchdog_units_limit": float(PAIR_WATCHDOG_UNITS),
+                    "spent_before_units": float(SPENT_BEFORE_UNITS),
+                    "files": manifest_files}
         manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\\n").encode("utf-8")
         for name, pat in patterns.items():
             if pat.search(manifest_bytes):
@@ -522,7 +621,7 @@ def build_notebook(commit: str = TENZO_COMMIT) -> dict:
     return {
         "cells": cells,
         "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-                      "language_info": {"name": "python", "version": "3"}, "colab": {"provenance": []}},
+                     "language_info": {"name": "python", "version": "3"}, "colab": {"provenance": []}},
         "nbformat": 4, "nbformat_minor": 5,
     }
 
@@ -535,11 +634,11 @@ def guide_text() -> str:
     return """# D-A17: інструкція для друзів (Colab A100, legacy32)
 
 1. Відкрийте `notebooks/da17_friends_legacy32.ipynb` у Colab.
-2. Виберіть **GPU A100** (`Runtime` → `Change runtime type` → `A100 GPU`).
-3. За бажанням додайте `HF_TOKEN` у **Colab Secrets** (🔑) — він читається лише з `google.colab.userdata`, не друкується і не потрапляє в zip. Для поточних 12 відкритих моделей (`gated=False`) токен не обов'язковий; рекомендований лише проти лімітів HF Hub.
-4. У клітинці 1 перший рядок — `PAIR = "7b"` (або `"9b"`, `"4b"`, `"llama2"`). Словник `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN`; зараз у ньому орієнтовні межі годин/units, їх буде оновлено після `core_38_friends`. За бажанням увімкніть `USE_GOOGLE_DRIVE = True` для збереження при обривах.
-5. Запустіть `Run all`. Клітинка 4 виконує: проба (`dev`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`) для обох моделей пари. `verdict` не запускається. Якщо сторож зупинив запуск (exit 42), просто повторно запустіть клітинку 4; `watchdog_state.json` і `.partial.jsonl` збережуть прогрес.
-6. Клітинка 5 створює один `da17_<PAIR>_<status>_<UTC>.zip`, перевіряє всі файли на витоки токенів/email і починає завантаження. Надішліть цей `.zip` власнику. Не запускайте кілька пар в одному акаунті одночасно.
+2. Виберіть **GPU A100** (`Runtime` → `Change runtime type` → `A100 GPU`, одна карта A100-SXM4-40GB).
+3. За бажанням додайте `HF_TOKEN` у **Colab Secrets** (🔑): токен читається лише з `google.colab.userdata`, не друкується і не потрапляє в zip. Для 12 поточних відкритих моделей (`gated=False`) він не обов'язковий; рекомендований лише проти лімітів HF Hub.
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`; жорсткий порядок 1) 7B, 2) 9B, 3) 4B, 4) Llama-2), `SPENT_BEFORE_UNITS` (витрачені units попередніх пар) і за потреби `PAIR_UNIT_LIMIT`. Пара не стартує, якщо `SPENT_BEFORE_UNITS + estimate_units > 250`. Сторож пари = `min(1.25 × estimate_units, 250 − SPENT_BEFORE_UNITS)` units; перевищив — пара зупиняється цілою. `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN` (точні оцінки з §27; після першої проби core перерахує пари 2–4). Опційно `USE_GOOGLE_DRIVE = True` для збереження при обривах.
+5. Запустіть `Run all`. Клітинка 4 виконує: проба (`dev`, `legacy32`, `fp,u16,u8`) → `power` → якщо `u8 power ≥ 0.8` і `chrF_fp ≥ 20`, основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася або сторож/пауза зупинили запуск, повторно запустіть клітинку 4: `watchdog_state.json`, завершені клітинки з sha256 і `.partial.jsonl` продовжать із того самого місця (та сама карта, той самий код/пакет).
+6. Клітинка 5 створює один `da17_<PAIR>_<status>_<UTC>.zip` (виходи перекладів, meta з комітом/картою/режимом/пакетом/часом/units/гейтами, sha256-маніфест), перевіряє всі файли на токени/логіни/email і починає завантаження. Надішліть цей `.zip` власнику. Не запускайте кілька пар одночасно.
 
 `SMOKE_MODE = True` призначено лише для локального CPU-димовика на крихітній моделі; друзі залишають `SMOKE_MODE = False`.
 """
@@ -565,12 +664,14 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     for forbidden in ("claude/", "agent2/", "master", "release/"):
         if forbidden in text_all:
             errs.append(f"forbidden private-branch/reference string in notebook: {forbidden}")
+    if "bf16" in text_all:
+        errs.append("notebook must not mention bf16/bf16_kv32 (only legacy32)")
     md = "".join(cells[0].get("source", []))
     for repo, _ in MODEL_REPOS.values():
         if repo not in md:
             errs.append(f"markdown table missing repo {repo}")
-    if "gated=False" not in md or "6 кроків" not in md:
-        errs.append("markdown missing license note or 6 steps")
+    if "gated=False" not in md or "6 кроків" not in md or "250" not in md:
+        errs.append("markdown missing license note, 6 steps or 250-unit cap")
     code = ["".join(c.get("source", [])) for c in cells[1:]]
     for i, src in enumerate(code, 1):
         try:
@@ -585,14 +686,24 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         errs.append("cell1 missing 40-hex TENZO_COMMIT")
     if "SMOKE_MODE = False" not in code[0]:
         errs.append("cell1 missing SMOKE_MODE = False")
+    if "SPENT_BEFORE_UNITS" not in code[0] or "PAIR_UNIT_LIMIT" not in code[0] or "PAIR_WATCHDOG_UNITS" not in code[0]:
+        errs.append("cell1 missing spent/limit/watchdog arguments")
+    for pair in PAIR_ORDER:
+        if pair not in code[0]:
+            errs.append(f"PAIR_CONFIG missing pair {pair}")
     if "--checkpoint-every" not in code[3] or "--max-seconds" not in code[3]:
         errs.append("cell4 missing watchdog/checkpoint CLI flags")
     if "--regime" not in code[3] or "legacy32" not in code[3]:
         errs.append("cell4 missing legacy32 regime")
+    if "--package-id" not in code[3] or "--code-commit" not in code[3]:
+        errs.append("cell4 missing package/commit binding")
     if '"verdict"' in code[3] or " bits_da17.py\", \"verdict" in code[3]:
         errs.append("cell4 must not run verdict")
     if "LEAK_AUDIT" not in code[4] or "manifest.json" not in code[4]:
         errs.append("cell5 missing leak audit/manifest")
+    for field in ("gpu_name", "regime", "package_id", "elapsed_seconds", "estimated_units"):
+        if f'"{field}"' not in code[4]:
+            errs.append(f"cell5 manifest missing field {field}")
     for pat in ("hf_", "ghp_", "github_pat_", "AIza", "sk-"):
         if pat not in code[4]:
             errs.append(f"cell5 leak patterns missing {pat}")

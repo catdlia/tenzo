@@ -121,6 +121,6 @@ selftest run_gate_meta_corrupt_caught: ok ['gate prefill_kl_u8 not passed']
 selftest sentence_hash_meta_corrupt_caught: ok ['different sentence_set_sha256 for pol']
 selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.5}
 selftest checkpoint_timeout_partial_saved: ok timeout=True partial=True
-selftest checkpoint_corrupt_partial_rejected: ok hash=True regime=True index=True
+selftest checkpoint_corrupt_partial_rejected: ok hash=True regime=True index=True package=True
 selftest checkpoint_resume_exact_legacy32: ok ids_hyp=True bytes=True
 selftest RESULT: PASS (125/125 checks)
