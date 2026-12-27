@@ -1,0 +1,27 @@
+ref 7f46b64b 6 models: falcon3-3b (Falcon3), gemma-2-2b-it (Gemma-2), granite-3.3-2b (Granite), phi-4-mini (Phi), salamandra-2b (Salamandra), tinyllama-1.1b (TinyLlama)
+  gate falcon3-3b: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+  gate gemma-2-2b-it: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+  gate granite-3.3-2b: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+  gate phi-4-mini: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+  gate salamandra-2b: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+  gate tinyllama-1.1b: KL q8_0 < q5_0 < q4_0 per token in all languages: True
+equal-noise control r(iso, cache) +0.399 [-0.020, +0.759] | by model falcon3-3b +0.96 gemma-2-2b-it +0.64 granite-3.3-2b +0.45 phi-4-mini +0.05 salamandra-2b +0.80 tinyllama-1.1b -0.50
+== q4_0: r(engine, cache) +0.990 [+0.925, +0.994] | by model falcon3-3b +1.00 gemma-2-2b-it +1.00 granite-3.3-2b +1.00 phi-4-mini +0.99 salamandra-2b +0.99 tinyllama-1.1b +0.97
+   Spearman > 0 in 6 of 6 (+0.96 +1.00 +1.00 +0.96 +0.96 +0.89); different windows +0.946 -> RULE: CONFIRMED
+   engine minus equal-noise control +0.591 [+0.230, +0.973]
+== q4_0_norot: r(engine, cache) +0.759 [+0.331, +0.977] | by model falcon3-3b +1.00 gemma-2-2b-it +0.97 granite-3.3-2b +0.86 phi-4-mini +0.98 salamandra-2b +0.97 tinyllama-1.1b -0.22
+   Spearman > 0 in 5 of 6 (+0.96 +0.96 +0.96 +0.93 +0.96 +0.00); different windows +0.737 -> RULE: undetermined
+   engine minus equal-noise control +0.360 [+0.154, +0.606]
+== q5_0: r(engine, cache) +0.988 [+0.931, +0.993] | by model falcon3-3b +1.00 gemma-2-2b-it +0.99 granite-3.3-2b +1.00 phi-4-mini +0.99 salamandra-2b +0.99 tinyllama-1.1b +0.96
+   Spearman > 0 in 6 of 6 (+0.96 +1.00 +1.00 +1.00 +0.96 +0.93); different windows +0.933 (description)
+   engine minus equal-noise control +0.588 [+0.226, +0.978]
+== q8_0: r(engine, cache) +0.956 [+0.867, +0.982] | by model falcon3-3b +0.91 gemma-2-2b-it +0.94 granite-3.3-2b +0.99 phi-4-mini +0.97 salamandra-2b +0.98 tinyllama-1.1b +0.95
+   Spearman > 0 in 6 of 6 (+0.79 +0.89 +0.96 +0.96 +0.89 +1.00); different windows +0.855 (description)
+   engine minus equal-noise control +0.557 [+0.173, +0.958]
+r(q4_0, q4_0_norot) by model: falcon3-3b +1.00 gemma-2-2b-it +0.97 granite-3.3-2b +0.84 phi-4-mini +0.98 salamandra-2b +0.97 tinyllama-1.1b -0.33
+  falcon3-3b       q4_0 DE +0.10 CS +0.15 PL +0.13 BG -0.20 UK -0.15 TR +0.10 EL -0.23 | cache DE +0.11 CS +0.17 PL +0.17 BG -0.16 UK -0.12 TR +0.11 EL -0.20
+  gemma-2-2b-it    q4_0 DE +0.28 CS +0.46 PL +0.37 BG +0.28 UK +0.20 TR +0.35 EL +0.05 | cache DE +0.25 CS +0.39 PL +0.33 BG +0.23 UK +0.18 TR +0.30 EL +0.02
+  granite-3.3-2b   q4_0 DE +0.12 CS +0.33 PL +0.67 BG +0.57 UK +0.59 TR +0.54 EL +0.46 | cache DE +0.14 CS +0.31 PL +0.64 BG +0.56 UK +0.58 TR +0.50 EL +0.42
+  phi-4-mini       q4_0 DE +0.28 CS +0.60 PL +0.52 BG +0.52 UK +0.35 TR +0.64 EL +0.55 | cache DE +0.31 CS +0.59 PL +0.57 BG +0.56 UK +0.36 TR +0.68 EL +0.57
+  salamandra-2b    q4_0 DE +0.07 CS +0.18 PL +0.12 BG +0.03 UK +0.07 TR +0.35 EL -0.07 | cache DE +0.06 CS +0.15 PL +0.11 BG +0.01 UK +0.03 TR +0.30 EL -0.09
+  tinyllama-1.1b   q4_0 DE +0.35 CS +0.41 PL +0.43 BG +0.38 UK +0.31 TR +0.41 EL +0.47 | cache DE +0.27 CS +0.36 PL +0.34 BG +0.32 UK +0.22 TR +0.32 EL +0.39
