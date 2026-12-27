@@ -4,6 +4,7 @@
 # (they stay on the VM). Log /tmp/tenzo-colab-scratch/autopub_da16b.log: PUBLISHED, PUBFAIL, END.   autopub_da16b.sh <session>
 cd "$(dirname "$0")/../../.." || exit 3
 S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da16b; R=results/2026-12-22_req/core_da16b
+H=$(sed -n 's/^A16B=\(.\{8\}\).*/\1/p' scripts/colab/bits/queues/lib.sh)      # the commit of the code this run uses
 L=/tmp/tenzo-colab-scratch/autopub_da16b.log; mkdir -p "$(dirname $L)"; fail=0
 list() { ( cd "$A" 2>/dev/null || exit
   [ -e setup.done ] && ls versions.txt selftest.log 2>/dev/null
@@ -21,7 +22,7 @@ pass() {
   done < <(list)
   if [ ${#new[@]} -gt 0 ]; then
     steps=$(printf '%s\n' "${new[@]}" | sed "s#^$R/##; s#/[^/]*\$##" | sort -u | grep / | tr '\n' ' ')
-    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A16b, ${steps:-setup, data summary or cost plan}, Colab A100, 1cb5ff03" -- "${new[@]}" && git push -q origin HEAD
+    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A16b, ${steps:-setup, data summary or cost plan}, Colab A100, $H" -- "${new[@]}" && git push -q origin HEAD
     then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) ${#new[@]} files ${steps}" >> $L; fail=0
     else fail=$((fail+1)); [ $fail = 3 ] && echo "$(date +%T) PUBFAIL commit or push" >> $L; fi
   fi

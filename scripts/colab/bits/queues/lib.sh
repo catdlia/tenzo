@@ -546,7 +546,8 @@ da19gates() { # PAIR
 # decides what is cut: weights, then BG-2, or probe only. Its decision is in $W16B/decision; lines of the cut parts skip themselves.
 A16B=1cb5ff0325a40ad6b771da01031d7927213ec242
 # 27 Dec 04:28: the balance fell to 200.00 with no session, so the limit is 179, not 199.7 (the reserve of 20 stays whole).
-L16B=179
+# 27 Dec 07:02 (cloud_req_core_30): after the stop at prepare, watchdog UNITS=165 and cost-plan 159; A16B waits for the fix of ds.
+L16B=159
 W16B=/content/da16b; O16B=/content/da16bout
 da16blim() { cat /content/queues/lim 2>/dev/null || echo 3600; }
 da16bel() { echo $(($(date +%s) - $(cat $W16B/t0))); }
