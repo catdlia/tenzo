@@ -1,7 +1,7 @@
 # D-A21 independent recount: Qwen3-8B-DE / Qwen3-8B-FR on Qwen3-8B-Base (T4×2 legacy32)
 
 Raw windows: `agent2/2026-12-24-agy` @ `f3c836d6`, `results/2026-12-24_agy/da21/{qwen3-8b,qwen3-8b-de,qwen3-8b-fr}/windows.csv`.
-Own code `recount_da21.py` (no imports of `bits_da21.py` / `bits_da20.py` / `bits_da16.py`); core
+Own code `recount_da21_pair.py` (no imports of `bits_da21.py` / `bits_da20.py` / `bits_da16.py`); core
 `results/2026-12-22_support/da21/verdict.json` (claude/2026-12-22-bits) opened only after our numbers.
 Rule PLAN §24 with agy review: separately NTREX and WMT24++, per token, L=16, paired bootstrap 10 000
 (windows, `default_rng(0)`, first draw discarded then NTREX/WMT24++ as in the sibling recounts), effects:
