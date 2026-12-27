@@ -591,6 +591,9 @@ except SystemExit as e:
 except BaseException:
     traceback.print_exc()
 sys.stdout.flush(); sys.stderr.flush(); os._exit(rc)'
+# A failed prepare gate trains nothing: the card waits 20 minutes for core's word (/content/queues/da16b_go, uploaded by hand), then halts.
+da16bwait() { local i; echo "DA16 data: held for core's word: $*"
+  for i in $(seq 40); do [ -e /content/queues/da16b_go ] && { echo "DA16 data: go by core's word"; return 0; }; sleep 30; done; return 1; }
 da16bprepare() {
   da16bat || { da16bhalt checkout; return; }
   [ -e $W16B/data/meta.json ] && [ -e $O16B/prepare.done ] && { echo "DA16 data is there"; return 0; }
@@ -598,6 +601,7 @@ da16bprepare() {
   da16bpy -c "$HARDEXIT" scripts/bits_da16.py prepare --base qwen3-1.7b --prior-docs $W16B/prior --out $W16B/data --model-dir $W16B/base --fineweb2-revision $FW2 2>&1 | grep --line-buffered -aE '^prepare |^\{|Error|error' | sed -u -E 's/^(.{300}).*/\1/'
   [ ${PIPESTATUS[0]} -eq 0 ] && [ -e $W16B/data/meta.json ] || { da16bhalt prepare; return; }
   python /content/queues/da16_check.py prepared $W16B/data $O16B $FW2 || { da16bhalt "prepare summary or overlap"; return; }
+  python /content/queues/da16_check.py gate $W16B/data || da16bwait "prepare gate of cloud_req_core_31" || { da16bhalt "prepare gate of cloud_req_core_31"; return; }
   touch $O16B/prepare.done; echo "DA16 PREPARE ok in $(($(da16bel) - t)) s, elapsed $(da16bel) s"; }
 da16btrain() { # RUN: micro_batch 8; if UK-0 runs out of memory, 4 for all five runs (global batch 64 either way)
   local run=$1 d=$W16B/train/$1 res t mb r

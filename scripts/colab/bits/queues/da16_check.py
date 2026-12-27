@@ -34,7 +34,7 @@ def prepared(data, out, fw2):
              docs_sha256_json_sha256=sha((data / "docs_sha256.json").read_bytes()), meta_json_sha256=sha(raw))
     log = (data / "dedup_log.json").read_bytes()
     s["dedup_log_sha256"] = sha(log)
-    s.update({k: m[k] for k in ("prior_docs_exact", "prior_docs_removed", "first_base_docs") if k in m})      # second base
+    s.update({k: m[k] for k in ("prior_docs_exact", "prior_docs_removed", "prior_dup_skipped", "first_base_docs") if k in m})      # second base
     out.mkdir(parents=True, exist_ok=True)
     big = len(log) > 4_000_000
     (out / ("dedup_log.json.gz" if big else "dedup_log.json")).write_bytes(gzip.compress(log, mtime=0) if big else log)
@@ -42,6 +42,18 @@ def prepared(data, out, fw2):
     print("DA16 data: " + ", ".join(f"{k} {v['tokens']} tok {v['n_docs']} docs" for k, v in m["slices"].items())
           + f"; final overlap zero: {m['final_overlap_zero']}", flush=True)
     return 0 if m["final_overlap_zero"] and m["disjoint_by_sha256"] else 1
+
+
+def gate(data):
+    """cloud_req_core_31: ENG skips exactly one repeat of the first base's list, the other runs none, and prior_docs_exact."""
+    m = json.loads((pathlib.Path(data) / "meta.json").read_text())
+    skipped, bad = m.get("prior_dup_skipped"), []
+    if skipped != {k: int(k == "ENG") for k in m["docs"]}:
+        bad.append(f"prior_dup_skipped {skipped}")
+    if m.get("prior_docs_exact") is not True:
+        bad.append(f"prior_docs_exact {m.get('prior_docs_exact')}, removed_prior " + str({k: v.get("prior_removed") for k, v in m["dedup"].items()}))
+    print("DA16 GATE " + ("FAIL: " + "; ".join(bad) if bad else "ok"), flush=True)
+    return 1 if bad else 0
 
 
 def probe(path):
@@ -107,6 +119,9 @@ def selftest():
     (d / "data/docs_sha256.json").write_text(json.dumps(meta["docs"]))
     (d / "data/dedup_log.json").write_text("{}")
     assert prepared(d / "data", d / "out", "rev") == 0 and json.loads((d / "out/prepare.json").read_text())["docs_list_sha256"]["UK-0"] == sha(b"a")
+    for skip, exact, want in (({"UK-0": 0, "ENG": 1}, True, 0), ({"UK-0": 0, "ENG": 2}, True, 1), ({"UK-0": 0, "ENG": 1}, False, 1)):
+        (d / "data/meta.json").write_text(json.dumps({**meta, "docs": {"UK-0": ["a"], "ENG": ["b"]}, "prior_dup_skipped": skip, "prior_docs_exact": exact}))
+        assert gate(d / "data") == want, (skip, exact)
     base = dict(gates=dict(passed=True, reasons=[]), did={"50M": dict(point=0.2, lo=0.1, hi=0.3)}, decision_at="50M", decision="основні прогони 100 млн")
     for change, want in ((dict(), 0), (dict(decision="стоп"), 3), (dict(gates=dict(passed=False, reasons=["x"])), 1), (dict(decision_at="25M"), 1)):
         (d / "v.json").write_text(json.dumps({**base, **change}))
@@ -125,6 +140,6 @@ def selftest():
 
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
-    sys.exit(prepared(*a) if c == "prepared" else probe(*a) if c == "probe" else eager(*a) if c == "eager"
+    sys.exit(prepared(*a) if c == "prepared" else gate(*a) if c == "gate" else probe(*a) if c == "probe" else eager(*a) if c == "eager"
              else forecast(a[0], float(a[1]), float(a[2]), float(a[3])) if c == "forecast" else rate(*a) if c == "rate"
              else decision(*a) if c == "decision" else selftest())
