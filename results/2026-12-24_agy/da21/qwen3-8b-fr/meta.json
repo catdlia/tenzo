@@ -1,0 +1,84 @@
+{
+ "run": "qwen3-8b-fr",
+ "model_dir": "/tmp/model",
+ "stage": "cache",
+ "regime": "legacy32",
+ "device": "cuda",
+ "gpu_name": "Tesla T4",
+ "gpu_names": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "split": true,
+ "peak_memory_target_window": "wmt24pp_ell_5",
+ "peak_memory_allocated": {
+  "cuda:0": 12986349568,
+  "cuda:1": 13206261760
+ },
+ "rot_pre": 0,
+ "rot_seed": 0,
+ "ids_group": "qwen_nobos",
+ "rows_per_batch": 5,
+ "info": {
+  "model": "/tmp/model",
+  "revision": null,
+  "model_type": "qwen3",
+  "layers": 36,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda:0",
+  "threads": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.1.3",
+  "tf32": false,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cuda": "13.0",
+  "device_map": [
+   "0",
+   "1"
+  ]
+ },
+ "corpora": {
+  "ntrex": [
+   "eng",
+   "deu",
+   "fra",
+   "pol",
+   "ces",
+   "bul",
+   "tur",
+   "ell",
+   "ukr"
+  ],
+  "wmt24pp": [
+   "eng",
+   "deu",
+   "fra",
+   "pol",
+   "ces",
+   "bul",
+   "tur",
+   "ell",
+   "ukr"
+  ]
+ },
+ "schemes": [
+  "u8",
+  "u11",
+  "u16",
+  "u23",
+  "u32",
+  "u64"
+ ],
+ "eager_max_abs_dlp": 0.00036657643581250454,
+ "eager_mean_kl": 6.820371922302085e-10,
+ "n_eager_windows": 36,
+ "rows": 5
+}
