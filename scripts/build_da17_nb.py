@@ -48,7 +48,7 @@ REPO_URL = "__REPO_URL__"
 FLORES_URL = "__FLORES_URL__"
 FLORES_SHA256 = "__FLORES_SHA256__"
 UNITS_PER_HOUR = 9.59
-TOTAL_UNITS_CAP = 320.0
+TOTAL_UNITS_CAP = 500.0
 CHECKPOINT_EVERY = 32
 MAX_NEW_TOKENS = 256
 REGIME = "legacy32"
@@ -58,25 +58,25 @@ PROMPT_EXAMPLES = 5
 pair_order = ["7b", "9b", "4b", "llama2"]
 pair_specs = {
     "7b": {
-        "order": 1, "estimate_hours": 6.2, "estimate_units": 59, "plan_watchdog_units": 74,
+        "order": 1, "estimate_hours": 6.2, "estimate_units": 59, "plan_watchdog_units": 118,
         "probe_model": "mistral-7b", "probe_langs": ["deu", "pol"], "pair_langs": ["pol", "deu"],
         "models": {"bielik-7b": "pol", "leolm-7b": "deu"},
         "batch_40gb": 12, "batch_80gb": 24,
     },
     "9b": {
-        "order": 2, "estimate_hours": 8.0, "estimate_units": 77, "plan_watchdog_units": 96,
+        "order": 2, "estimate_hours": 8.0, "estimate_units": 77, "plan_watchdog_units": 154,
         "probe_model": "gemma-2-9b-it", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
         "models": {"mamaylm-9b": "ukr", "bggpt-9b": "bul"},
         "batch_40gb": 4, "batch_80gb": 8,
     },
     "4b": {
-        "order": 3, "estimate_hours": 4.0, "estimate_units": 38, "plan_watchdog_units": 47,
+        "order": 3, "estimate_hours": 4.0, "estimate_units": 38, "plan_watchdog_units": 76,
         "probe_model": "gemma-3-4b-pt", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
         "models": {"mamaylm-4b": "ukr", "bggpt-4b": "bul"},
         "batch_40gb": 8, "batch_80gb": 16,
     },
     "llama2": {
-        "order": 4, "estimate_hours": 7.8, "estimate_units": 75, "plan_watchdog_units": 94,
+        "order": 4, "estimate_hours": 7.8, "estimate_units": 75, "plan_watchdog_units": 150,
         "probe_model": "llama-2-7b", "probe_langs": ["pol", "deu"], "pair_langs": ["pol", "deu"],
         "models": {"qra-7b": "pol", "leolm-llama2-7b": "deu"},
         "batch_40gb": 8, "batch_80gb": 16,
@@ -88,8 +88,22 @@ pair_titles = {
     "4b": "українська / болгарська",
     "llama2": "польська / німецька",
 }
+MODEL_REPOS = {
+    "gemma-3-4b-pt": "unsloth/gemma-3-4b-pt",
+    "gemma-2-9b-it": "unsloth/gemma-2-9b-it",
+    "mamaylm-9b": "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1",
+    "bggpt-9b": "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+    "mamaylm-4b": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+    "bggpt-4b": "INSAIT-Institute/BgGPT-Gemma-3-4B-IT",
+    "mistral-7b": "mistralai/Mistral-7B-v0.1",
+    "bielik-7b": "speakleash/Bielik-7B-v0.1",
+    "leolm-7b": "LeoLM/leo-mistral-hessianai-7b",
+    "llama-2-7b": "NousResearch/Llama-2-7b-hf",
+    "qra-7b": "OPI-PG/Qra-7b",
+    "leolm-llama2-7b": "LeoLM/leo-hessianai-7b",
+}
 TERMINAL_STATUSES = {"completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog",
-                     "skipped_total_cap", "failed"}
+                     "skipped_total_cap", "failed_gate"}
 
 DRIVE_ROOT = None
 LOG_DIR = None
@@ -271,6 +285,136 @@ def _run_env_dict(pair=None):
         "sacrebleu": PACKAGE_INFO.get("sacrebleu"), "numpy": PACKAGE_INFO.get("numpy"),
         "accounting": "session_wall_time",
     }
+
+def _hf_hub_cache_dir():
+    if SMOKE:
+        val = os.environ.get("DA17_SMOKE_HF_CACHE", "")
+        return pathlib.Path(val).expanduser() if val else None
+    if os.environ.get("HF_HUB_CACHE"):
+        return pathlib.Path(os.environ["HF_HUB_CACHE"]).expanduser()
+    return pathlib.Path(os.environ.get("HF_HOME", str(pathlib.Path.home() / ".cache/huggingface"))).expanduser() / "hub"
+
+def _is_protected_path(path):
+    try:
+        p = pathlib.Path(path).resolve()
+        roots = [pathlib.Path("/content/drive")]
+        if DRIVE_ROOT is not None:
+            roots.append(pathlib.Path(DRIVE_ROOT).resolve())
+        for r in roots:
+            try:
+                p.relative_to(r)
+                return True
+            except ValueError:
+                pass
+        return False
+    except Exception:
+        return True
+
+def _cache_targets(repo_id, cache_dir):
+    if cache_dir is None:
+        return []
+    cache_dir = pathlib.Path(cache_dir)
+    slug = str(repo_id).replace("/", "--")
+    targets = []
+    base = cache_dir / f"models--{slug}"
+    if base.exists():
+        targets.append(base)
+    for p in cache_dir.glob(f"models--{slug}*.incomplete"):
+        if p.exists():
+            targets.append(p)
+    lock = cache_dir / ".locks" / f"models--{slug}"
+    if lock.exists():
+        targets.append(lock)
+    uniq = []
+    for p in targets:
+        if p not in uniq:
+            uniq.append(p)
+    return uniq
+
+def _path_size(path):
+    try:
+        p = pathlib.Path(path)
+        if p.is_file() or p.is_symlink():
+            return p.stat().st_size
+        if p.is_dir():
+            total = 0
+            for x in p.rglob("*"):
+                if x.is_file() or x.is_symlink():
+                    try:
+                        total += x.stat().st_size
+                    except Exception:
+                        pass
+            return total
+    except Exception:
+        pass
+    return 0
+
+def _cleanup_model_cache(repo_id, cache_dir, log_name=None, reason="after_run"):
+    if cache_dir is None:
+        return 0
+    cache_dir = pathlib.Path(cache_dir)
+    freed = 0
+    if _is_protected_path(cache_dir):
+        if log_name:
+            _log(log_name, f"hf cache cleanup skipped protected cache dir {cache_dir}")
+        return 0
+    for p in _cache_targets(repo_id, cache_dir):
+        if _is_protected_path(p):
+            continue
+        size = _path_size(p)
+        try:
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                p.unlink(missing_ok=True)
+            freed += size
+        except Exception:
+            pass
+    if log_name:
+        _log(log_name, f"hf cache cleanup {reason}: repo={repo_id} freed={freed/1e9:.3f} GB cache_dir={cache_dir}")
+    return freed
+
+def _cleanup_other_models(keep_repo_id, cache_dir, log_name=None, reason="disk_free"):
+    if cache_dir is None:
+        return 0
+    cache_dir = pathlib.Path(cache_dir)
+    if _is_protected_path(cache_dir):
+        if log_name:
+            _log(log_name, f"hf cache cleanup skipped protected cache dir {cache_dir}")
+        return 0
+    freed = 0
+    for model_name, repo_id in MODEL_REPOS.items():
+        if repo_id == keep_repo_id:
+            continue
+        freed += _cleanup_model_cache(repo_id, cache_dir, log_name=None, reason=reason)
+    if log_name:
+        _log(log_name, f"hf cache cleanup all-other {reason}: keep={keep_repo_id} freed={freed/1e9:.3f} GB cache_dir={cache_dir}")
+    return freed
+
+def _disk_free_gb(path):
+    try:
+        p = pathlib.Path(path)
+        while not p.exists() and p != p.parent:
+            p = p.parent
+        return shutil.disk_usage(str(p)).free / 1e9
+    except Exception:
+        return 999.0
+
+def _prepare_model_disk(model_name, log_name):
+    repo_id = MODEL_REPOS.get(model_name)
+    cache_dir = _hf_hub_cache_dir()
+    if repo_id is None or cache_dir is None:
+        return
+    if _is_protected_path(cache_dir):
+        _log(log_name, f"hf cache cleanup skipped protected cache dir {cache_dir}")
+        return
+    free_gb = float(os.environ.get("DA17_SMOKE_DISK_FREE_GB")) if (SMOKE and os.environ.get("DA17_SMOKE_DISK_FREE_GB")) else _disk_free_gb(cache_dir)
+    _log(log_name, f"hf disk free before {model_name} ({repo_id}): {free_gb:.2f} GB threshold=35.0 GB cache_dir={cache_dir}")
+    if free_gb < 35.0:
+        _log(log_name, f"hf disk low before {model_name}: cleaning other model caches")
+        _cleanup_other_models(repo_id, cache_dir, log_name=log_name, reason="disk_free")
+        free_after = float(os.environ.get("DA17_SMOKE_DISK_FREE_GB")) if (SMOKE and os.environ.get("DA17_SMOKE_DISK_FREE_GB")) else _disk_free_gb(cache_dir)
+        _log(log_name, f"hf disk free after cleanup before {model_name}: {free_after:.2f} GB")
 
 # 1) Дозвіл на Google Диск
 if SMOKE:
@@ -482,6 +626,111 @@ def _save_pair_state(pair, st):
         }
         _save_run_state()
 
+def _ensure_pair_defaults(pair, st):
+    st.setdefault("attempts", 0)
+    st.setdefault("last_error_tail", "")
+    if not isinstance(st.get("error_history"), list):
+        st["error_history"] = []
+    st.setdefault("gate_fail_sig", "")
+    st.setdefault("gate_fail_count", 0)
+    if not isinstance(st.get("sessions"), list):
+        st["sessions"] = []
+    if not st["sessions"] and float(st.get("estimated_units", 0.0)) > 0.0:
+        st["sessions"].append({"id": "legacy", "started_utc": "",
+                               "elapsed_s": float(st.get("estimated_units", 0.0)) / UNITS_PER_HOUR * 3600.0})
+    if not st.get("elapsed_seconds"):
+        st["elapsed_seconds"] = sum(float(s.get("elapsed_s", 0.0)) for s in st["sessions"])
+    st["accounting"] = "session_wall_time"
+    return st
+
+def _sanitize_tail(text):
+    txt = str(text or "")[-1500:]
+    for pat in (r"hf_[A-Za-z0-9]{8,}", r"ghp_[A-Za-z0-9]{8,}", r"github_pat_[A-Za-z0-9_]{10,}",
+                r"AIza[0-9A-Za-z_-]{10,}", r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{8,}",
+                r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"):
+        txt = re.sub(pat, "[REDACTED]", txt)
+    return txt[-1500:]
+
+def _read_log_since(log_name, log_offset=0, max_bytes=400000):
+    try:
+        with open(LOG_DIR / log_name, "rb") as f:
+            f.seek(max(0, int(log_offset)))
+            return f.read()[-max_bytes:].decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+
+def _fresh_log_tail(log_name, log_offset=0, limit=1500):
+    return _sanitize_tail(_read_log_since(log_name, log_offset)[-limit:])
+
+def _gate_signature(log_name, log_offset, phase):
+    text = _read_log_since(log_name, log_offset)
+    lines = [ln for ln in text.splitlines() if re.search(r"(?:gate failed|KL guard failed)", ln, re.I)]
+    if not lines:
+        return None
+    line = lines[-1]
+    norm = re.sub(r"\[[^\]]*\]", "", line)
+    norm = re.sub(r"\d+(?:\.\d+)?(?:e[-+]?\d+)?", "N", norm, flags=re.I)
+    norm = re.sub(r"/\S+", "PATH", norm)
+    norm = re.sub(r"\s+", " ", norm).strip()
+    return (str(phase) + "|" + norm)[:240]
+
+def _record_failure(pair, st, phase, rc, kind, tail, gate_sig=None):
+    tail = _sanitize_tail(tail)
+    st["last_error_tail"] = tail
+    hist = st.setdefault("error_history", [])
+    if not isinstance(hist, list):
+        hist = []
+        st["error_history"] = hist
+    hist.append({"session_id": SESSION_ID, "utc": _utc(), "phase": phase,
+                 "rc": int(rc), "kind": kind, "tail": tail})
+    st["error_history"] = hist[-20:]
+    if gate_sig is not None:
+        if st.get("gate_fail_sig") == gate_sig:
+            st["gate_fail_count"] = int(st.get("gate_fail_count", 0)) + 1
+        else:
+            st["gate_fail_sig"] = gate_sig
+            st["gate_fail_count"] = 1
+    _save_pair_state(pair, st)
+    return int(st.get("gate_fail_count", 0))
+
+def _retry_sleep_seconds():
+    return int(os.environ.get("DA17_SMOKE_RETRY_SLEEP", "60")) if SMOKE else 60
+
+def _smoke_fail_attempt_limit(pair):
+    if not SMOKE:
+        return None
+    val = os.environ.get("DA17_SMOKE_FAIL_ATTEMPTS", "")
+    for item in val.split(","):
+        if ":" in item:
+            p, n = item.split(":", 1)
+            if p.strip() == pair:
+                try:
+                    return int(n)
+                except Exception:
+                    return None
+    return None
+
+def _smoke_gate_fail_pairs():
+    if not SMOKE:
+        return set()
+    return {x.strip() for x in os.environ.get("DA17_SMOKE_GATE_FAIL_PAIRS", "").split(",") if x.strip()}
+
+def _attempt_pair(pair, idx, st):
+    st["attempts"] = int(st.get("attempts", 0)) + 1
+    st["status"] = "running"
+    _activate_pair_timer(pair, st)
+    _save_pair_state(pair, st)
+    try:
+        fs = _run_pair_workflow(pair, idx, st)
+    except Exception:
+        tb = traceback.format_exc()
+        _log(f"pair_{pair}.log", tb)
+        _record_failure(pair, st, "неочікувано", 1, "error", tb)
+        fs = "failed"
+    _tick_pair(pair, st)
+    _PAIR_TIMERS.pop((pair, SESSION_ID), None)
+    return fs
+
 def _hf429(log_name, log_offset=0):
     try:
         with open(LOG_DIR / log_name, "rb") as f:
@@ -601,10 +850,20 @@ def _after_cli_rc(pair, idx, st, rc, log_name, log_offset, phase):
         if _smoke_max_seconds_override(pair) is not None:
             return "paused_session"
         return "stopped_watchdog" if rem_units <= 0.05 else "paused_session"
+    fresh_tail = _fresh_log_tail(log_name, log_offset)
     if _hf429(log_name, log_offset):
+        _record_failure(pair, st, phase, rc, "hf429", fresh_tail)
         _box("Сервіс моделей тимчасово обмежив запити (429). Зачекайте 10–15 хв і виконайте «Середовище виконання → Виконати все» ще раз; прогрес збережено на Google Диску.")
         return "paused_hf429"
-    _box(f"Пара {idx} з 4 ({pair_titles[pair]}): помилка під час {phase}. Деталі в логах на Google Диску; переходжу до наступної пари.")
+    sig = _gate_signature(log_name, log_offset, phase)
+    if sig:
+        cnt = _record_failure(pair, st, phase, rc, "gate", fresh_tail, gate_sig=sig)
+        if cnt >= 2:
+            _log(f"pair_{pair}.log", f"gate failed twice: sig={sig} count={cnt}")
+            return "failed_gate"
+        return "failed"
+    _record_failure(pair, st, phase, rc, "error", fresh_tail)
+    _box(f"Пара {idx} з 4 ({pair_titles[pair]}): помилка під час {phase}. Деталі в логах на Google Диску; повторюю спробу або переходжу до наступної пари.")
     return "failed"
 
 def _run_pair_workflow(pair, idx, st):
@@ -629,17 +888,39 @@ def _run_pair_workflow(pair, idx, st):
                   "--limit", os.environ.get("DA17_SMOKE_LIMIT", "4")]
         return a
 
+    if SMOKE:
+        lim_fail = _smoke_fail_attempt_limit(pair)
+        if lim_fail is not None and int(st.get("attempts", 0)) <= lim_fail:
+            msg = "simulated transient failure: connection reset while loading model"
+            _log(f"pair_{pair}_probe.log", msg)
+            _record_failure(pair, st, "завантаження моделі", 1, "error", msg)
+            return "failed"
+        if pair in _smoke_gate_fail_pairs():
+            log_name = f"pair_{pair}_probe.log"
+            log_path = LOG_DIR / log_name
+            log_offset = log_path.stat().st_size if log_path.exists() else 0
+            msg = "AssertionError: fp prefill parity gate failed: simulated mismatch"
+            _log(log_name, msg)
+            sig = _gate_signature(log_name, log_offset, "проби")
+            tail = _fresh_log_tail(log_name, log_offset)
+            cnt = _record_failure(pair, st, "проби", 1, "gate", tail, gate_sig=sig)
+            _log(f"pair_{pair}.log", f"simulated gate failure sig={sig} count={cnt}")
+            return "failed_gate" if cnt >= 2 else "failed"
+
     if st.get("probe_completed") is not True:
         rem = _remaining_pair_seconds(pair, st)
         if rem <= 0.0:
             st["status"] = "stopped_watchdog"
             return "stopped_watchdog"
         log_name = f"pair_{pair}_probe.log"
+        _prepare_model_disk(spec["probe_model"], f"pair_{pair}.log")
         rc, log_offset = _run_cli_progress([*common_args(spec["probe_model"], "dev", spec["probe_langs"]),
                                 "--max-seconds", f"{rem:.6f}"], log_name, pair, idx, st)
         res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "проби")
         if res:
             return res
+        _cleanup_model_cache(MODEL_REPOS.get(spec["probe_model"], spec["probe_model"]),
+                             _hf_hub_cache_dir(), log_name=f"pair_{pair}.log", reason="after_run")
         low_force = SMOKE and pair in [x.strip() for x in os.environ.get("DA17_SMOKE_LOW_CHRF_PAIRS", "").split(",") if x.strip()]
         if low_force:
             chrf = {lang: 0.0 for lang in spec["probe_langs"]}
@@ -648,10 +929,14 @@ def _run_pair_workflow(pair, idx, st):
             for lang in spec["probe_langs"]:
                 mp = out_root / "dev" / spec["probe_model"] / "fp" / lang / "meta.json"
                 if not mp.exists():
+                    msg = f"missing probe meta for {lang}"
+                    _record_failure(pair, st, "перевірка проби", 1, "error", msg)
                     _box(f"Пара {idx} з 4 ({pair_titles[pair]}): не знайдено результат проби; переходжу до наступної пари.")
                     return "failed"
                 m_probe = _load_json(mp, {}) or {}
                 if m_probe.get("regime") != REGIME:
+                    msg = "probe meta regime mismatch"
+                    _record_failure(pair, st, "перевірка проби", 1, "error", msg)
                     _box(f"Пара {idx} з 4 ({pair_titles[pair]}): режим проби не збігається з потрібним; переходжу до наступної пари.")
                     return "failed"
                 chrf[lang] = round(float(m_probe.get("chrf_fp", 0.0)), 4)
@@ -681,6 +966,8 @@ def _run_pair_workflow(pair, idx, st):
                               "--probe-root", str(out_root), "--pair", pair,
                               "--flores-dir", str(FLORES_DIR), "--out", str(power_path)], log_name)
             if rc != 0:
+                tail = _fresh_log_tail(log_name, 0)
+                _record_failure(pair, st, "перевірка потужності", rc, "error", tail)
                 _box(f"Пара {idx} з 4 ({pair_titles[pair]}): не вдалося перевірити потужність проби; переходжу до наступної пари.")
                 return "failed"
         pw = _load_json(power_path, {}) or {}
@@ -701,11 +988,14 @@ def _run_pair_workflow(pair, idx, st):
             st["status"] = "stopped_watchdog"
             return "stopped_watchdog"
         log_name = f"pair_{pair}_main_{model_name}.log"
+        _prepare_model_disk(model_name, f"pair_{pair}.log")
         rc, log_offset = _run_cli_progress([*common_args(model_name, "devtest", spec["pair_langs"]),
                                 "--max-seconds", f"{rem:.6f}"], log_name, pair, idx, st)
         res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "основного прогону")
         if res:
             return res
+        _cleanup_model_cache(MODEL_REPOS.get(model_name, model_name), _hf_hub_cache_dir(),
+                             log_name=f"pair_{pair}.log", reason="after_run")
         main_done.append(model_name)
         st["main_done_models"] = main_done
         _save_pair_state(pair, st)
@@ -719,18 +1009,23 @@ def _run_pair_workflow(pair, idx, st):
                     continue
                 metas.append(_load_json(pth, {}) or {})
     if not metas:
+        _record_failure(pair, st, "перевірка метаданих", 1, "error", "no cell meta.json produced")
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): немає метаданих клітинок; переходжу до наступної пари.")
         return "failed"
     gpu_names = set(str(m.get("gpu_name")) for m in metas)
     for m in metas:
         if m.get("regime") != REGIME or m.get("package_id") != PACKAGE_ID or m.get("code_commit") != TENZO_COMMIT:
+            _record_failure(pair, st, "перевірка метаданих", 1, "error", "cell meta regime/package mismatch")
             _box(f"Пара {idx} з 4 ({pair_titles[pair]}): метадані клітинок не збігаються з режимом/пакетом; переходжу до наступної пари.")
             return "failed"
     if len(gpu_names) != 1 or (not SMOKE and gpu_names != {GPU_NAME}):
+        _record_failure(pair, st, "перевірка метаданих", 1, "error", f"gpu mismatch: {sorted(gpu_names)}")
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): клітинки пораховані на різних відеокартах; переходжу до наступної пари.")
         return "failed"
     expected_cells = 3 * len(spec["probe_langs"]) + 3 * len(spec["models"]) * len(spec["pair_langs"])
     if len(metas) != expected_cells:
+        msg = f"expected {expected_cells} cells, found {len(metas)}"
+        _record_failure(pair, st, "перевірка метаданих", 1, "error", msg)
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): очікувалося {expected_cells} клітинок, знайдено {len(metas)}; переходжу до наступної пари.")
         return "failed"
     return "completed"
@@ -739,7 +1034,7 @@ def _collect_pair_logs(pair):
     out = {}
     if LOG_DIR is not None and LOG_DIR.exists():
         for p in sorted(LOG_DIR.iterdir()):
-            if p.is_file() and (p.name.startswith(f"pair_{pair}_") or p.name in ("setup.log", "selftest.log")):
+            if p.is_file() and (p.name.startswith(f"pair_{pair}_") or p.name == f"pair_{pair}.log" or p.name in ("setup.log", "selftest.log")):
                 out[f"logs/{p.name}"] = p.read_bytes()
     out.setdefault("logs/setup.log", b"")
     return out
@@ -803,6 +1098,13 @@ def _package_pair(pair, st):
         _box(f"Пара {pair_specs[pair]['order']} з 4 ({pair_titles[pair]}): не вдалося запакувати архів. Деталі в логах на Google Диску; переходжу до наступної пари.")
         return None
 
+def _spent_before(idx):
+    total = 0.0
+    for prev in pair_order[:idx - 1]:
+        pst = _load_json(_pair_state_path(prev), {}) or {}
+        total += float(pst.get("estimated_units", 0.0))
+    return total
+
 if not globals().get("ABORT_RUN", True):
     try:
         _refresh_run_state()
@@ -821,61 +1123,68 @@ if not globals().get("ABORT_RUN", True):
                     "spent_before_units": 0.0, "estimate_units": spec["estimate_units"],
                     "plan_watchdog_units": spec["plan_watchdog_units"], "runs": 0,
                     "probe_chrf_fp": None, "low_chrf_langs": [],
+                    "attempts": 0, "last_error_tail": "", "error_history": [],
+                    "gate_fail_sig": "", "gate_fail_count": 0,
                 }
+            _ensure_pair_defaults(pair, st)
+            st["pair"] = pair
+            st["plan_watchdog_units"] = spec["plan_watchdog_units"]
+            st["estimate_units"] = spec["estimate_units"]
             orig_gpu = str(st.get("gpu_name") or "")
+            orig_pkg = str(st.get("package_id") or "")
+            orig_commit = str(st.get("TENZO_COMMIT") or "")
             status0 = str(st.get("status", "not_started"))
-            if status0 in TERMINAL_STATUSES:
+            spent_before = _spent_before(idx)
+            new_limit = min(float(spec["plan_watchdog_units"]),
+                            max(0.0, TOTAL_UNITS_CAP - spent_before))
+            compat_watchdog = False
+            if status0 == "stopped_watchdog":
+                env_ok = (orig_pkg == PACKAGE_ID and orig_commit == TENZO_COMMIT and
+                          (not orig_gpu or orig_gpu == GPU_NAME))
+                if (env_ok and new_limit > float(st.get("estimated_units", 0.0)) + 1e-6 and
+                        spent_before + float(spec["estimate_units"]) <= TOTAL_UNITS_CAP):
+                    compat_watchdog = True
+            if status0 in TERMINAL_STATUSES and not compat_watchdog:
                 if not (DRIVE_ROOT / f"da17_{pair}_{status0}.zip").exists():
                     _package_pair(pair, st)
                 print(f"Пара {idx} з 4: {pair_titles[pair]} — уже завершена, пропускаю.", flush=True)
                 continue
+            if compat_watchdog:
+                print(f"Пара {idx} з 4 ({pair_titles[pair]}): продовжую після старого сторожа з новою межею {new_limit:.0f}.", flush=True)
 
-            if orig_gpu:
-                orig_pkg = str(st.get("package_id") or "")
-                orig_commit = str(st.get("TENZO_COMMIT") or "")
-                if orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT:
-                    st["status"] = "paused_env_mismatch"
-                    _save_pair_state(pair, st)
-                    _box(f"Пара {idx} з 4 ({pair_titles[pair]}): середовище виконання (пакет або версія коду) відрізняється від попередньої сесії. Напишіть Іллі; чекпойнт збережено, переходжу до наступної пари.")
-                    continue
+            if orig_gpu and (orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT):
+                st["status"] = "paused_env_mismatch"
+                _save_pair_state(pair, st)
+                _box(f"Пара {idx} з 4 ({pair_titles[pair]}): середовище виконання (пакет або версія коду) відрізняється від попередньої сесії. Напишіть Іллі; чекпойнт збережено, переходжу до наступної пари.")
+                continue
 
-            st["pair"] = pair
-            st["accounting"] = "session_wall_time"
             st["TENZO_COMMIT"] = TENZO_COMMIT
             st["package_id"] = PACKAGE_ID
+            st["accounting"] = "session_wall_time"
             if orig_gpu and orig_gpu != GPU_NAME:
                 st["status"] = "paused_gpu_mismatch"
                 _save_pair_state(pair, st)
                 _box(f"Пара {idx} з 4 ({pair_titles[pair]}) уже запускалася на {orig_gpu}, а зараз доступна {GPU_NAME}. Перепідключіться до тієї самої моделі A100 або напишіть Іллі. Чекпойнт збережено; переходжу до наступної пари.")
                 continue
 
-            prev_pairs = pair_order[:idx - 1]
-            spent_before = 0.0
-            for prev in prev_pairs:
-                pst = _load_json(_pair_state_path(prev), {}) or {}
-                spent_before += float(pst.get("estimated_units", 0.0))
             st["spent_before_units"] = spent_before
-            st["watchdog_units_limit"] = min(float(spec["plan_watchdog_units"]),
-                                             max(0.0, TOTAL_UNITS_CAP - spent_before))
-            if spent_before + float(spec["estimate_units"]) > TOTAL_UNITS_CAP or float(st["watchdog_units_limit"]) <= 0.0:
+            st["watchdog_units_limit"] = new_limit
+            if spent_before + float(spec["estimate_units"]) > TOTAL_UNITS_CAP or new_limit <= 0.0:
                 st["status"] = "skipped_total_cap"
                 _save_pair_state(pair, st)
                 _package_pair(pair, st)
                 continue
             if not orig_gpu:
                 st["gpu_name"] = GPU_NAME
-            st["status"] = "running"
-            _activate_pair_timer(pair, st)
-            _save_pair_state(pair, st)
-            _log(f"pair_{pair}.log", f"start pair={pair} session={SESSION_ID} gpu={GPU_NAME} spent_before={spent_before}")
-            try:
-                final_status = _run_pair_workflow(pair, idx, st)
-            except Exception:
-                _log(f"pair_{pair}.log", traceback.format_exc())
-                final_status = "failed"
-                _box(f"Пара {idx} з 4 ({pair_titles[pair]}): неочікувана помилка; деталі в логах на Google Диску; переходжу до наступної пари.")
-            _tick_pair(pair, st)
-            _PAIR_TIMERS.pop((pair, SESSION_ID), None)
+            _log(f"pair_{pair}.log", f"start pair={pair} session={SESSION_ID} gpu={GPU_NAME} spent_before={spent_before} limit={new_limit}")
+
+            final_status = _attempt_pair(pair, idx, st)
+            if final_status == "failed":
+                sleep_s = _retry_sleep_seconds()
+                _box(f"Пара {idx} з 4 ({pair_titles[pair]}): тимчасова помилка. Повторюю спробу через {sleep_s} с...")
+                if sleep_s > 0:
+                    time.sleep(sleep_s)
+                final_status = _attempt_pair(pair, idx, st)
             if final_status == "paused_session":
                 st["status"] = "paused"
                 _save_pair_state(pair, st)
@@ -886,6 +1195,57 @@ if not globals().get("ABORT_RUN", True):
             _save_pair_state(pair, st)
             _package_pair(pair, st)
             _save_pair_state(pair, st)
+            if final_status == "failed":
+                _box(f"Пара {idx} з 4 ({pair_titles[pair]}): тимчасовий збій після двох спроб. Архів збережено; переходжу до наступної пари.")
+            elif final_status == "failed_gate":
+                _box(f"Пара {idx} з 4 ({pair_titles[pair]}): науковий гейт не пройдено двічі. Пара закрита, повторів більше не буде; архів збережено.")
+
+        if not SESSION_PAUSED and not globals().get("ABORT_RUN", False):
+            for idx, pair in enumerate(pair_order, 1):
+                if SESSION_PAUSED:
+                    break
+                spec = pair_specs[pair]
+                st = _load_json(_pair_state_path(pair), None)
+                if not isinstance(st, dict):
+                    continue
+                _ensure_pair_defaults(pair, st)
+                st["plan_watchdog_units"] = spec["plan_watchdog_units"]
+                status0 = str(st.get("status"))
+                if status0 not in ("failed", "paused_hf429"):
+                    continue
+                orig_gpu = str(st.get("gpu_name") or "")
+                orig_pkg = str(st.get("package_id") or "")
+                orig_commit = str(st.get("TENZO_COMMIT") or "")
+                if orig_gpu and (orig_gpu != GPU_NAME or orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT):
+                    continue
+                spent_before = _spent_before(idx)
+                new_limit = min(float(spec["plan_watchdog_units"]),
+                                max(0.0, TOTAL_UNITS_CAP - spent_before))
+                if (spent_before + float(spec["estimate_units"]) > TOTAL_UNITS_CAP or
+                        new_limit <= float(st.get("estimated_units", 0.0)) + 1e-6):
+                    continue
+                st["spent_before_units"] = spent_before
+                st["watchdog_units_limit"] = new_limit
+                sleep_s = _retry_sleep_seconds()
+                if sleep_s > 0:
+                    time.sleep(sleep_s)
+                st["status"] = "running"
+                _save_pair_state(pair, st)
+                final_status = _attempt_pair(pair, idx, st)
+                if final_status == "paused_session":
+                    st["status"] = "paused"
+                    _save_pair_state(pair, st)
+                    SESSION_PAUSED = True
+                    print("Сесію зупинено на межі батча (код 42); прогрес збережено на Google Диску. Виберіть A100 і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
+                    break
+                st["status"] = final_status
+                _save_pair_state(pair, st)
+                _package_pair(pair, st)
+                _save_pair_state(pair, st)
+                if final_status == "failed":
+                    _box(f"Пара {idx} з 4 ({pair_titles[pair]}): після повторного проходу ще тимчасова помилка; архів збережено.")
+                elif final_status == "failed_gate":
+                    _box(f"Пара {idx} з 4 ({pair_titles[pair]}): науковий гейт не пройдено двічі; пару закрито.")
         _save_run_state()
     except Exception:
         _log("setup.log", traceback.format_exc())
@@ -893,12 +1253,23 @@ if not globals().get("ABORT_RUN", True):
 '''
 
 CELL3 = r'''#@title Пакування і завершення
-def _maybe_unassign(abort_run, smoke_mode, pair_statuses, zip_ok):
-    if abort_run or smoke_mode or not zip_ok:
-        return False
+def _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok):
+    if abort_run or session_paused or not zip_ok:
+        return "none"
     if not isinstance(pair_statuses, dict) or set(pair_statuses.keys()) != set(pair_order):
+        return "none"
+    vals = set(str(v) for v in pair_statuses.values())
+    if vals <= TERMINAL_STATUSES:
+        return "immediate"
+    if "failed" in vals and vals <= (TERMINAL_STATUSES | {"failed"}):
+        return "delayed_30m"
+    return "none"
+
+def _maybe_unassign(abort_run, smoke_mode, pair_statuses, zip_ok, mode="immediate", session_paused=False):
+    if abort_run or smoke_mode:
         return False
-    if not all(pair_statuses.get(p) in TERMINAL_STATUSES for p in pair_order):
+    plan = _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok)
+    if mode not in ("immediate", "delayed_30m") or plan != mode:
         return False
     try:
         os.sync()
@@ -982,7 +1353,6 @@ else:
             raise RuntimeError("common zip sha mismatch")
         COMMON_ZIP_VERIFIED = True
         _log("package.log", f"LEAK_AUDIT: PASS common_zip={zip_path.name} sha256={zip_sha} manifest={man_sha}")
-        print("LEAK_AUDIT: PASS", flush=True)
         print(f"Підсумковий архів готовий: {zip_path.name} (на Google Диску в папці tenzo_da17).", flush=True)
         try:
             from google.colab import files as _colab_files
@@ -995,7 +1365,20 @@ else:
             w = float(os.environ.get("DA17_SMOKE_SYNC_WAIT", "0"))
             if w > 0:
                 time.sleep(w)
-        _maybe_unassign(ABORT_RUN, SMOKE, statuses, COMMON_ZIP_VERIFIED)
+        plan = _unassign_plan(ABORT_RUN, SESSION_PAUSED, statuses, COMMON_ZIP_VERIFIED)
+        if plan == "delayed_30m":
+            _box("Частина пар зупинилася через тимчасовий збій. Натисніть «Середовище виконання → Виконати все» ще раз або напишіть Іллі. Середовище вимкнеться автоматично через 30 хв.")
+            if not SMOKE:
+                time.sleep(1800)
+            else:
+                w = int(os.environ.get("DA17_SMOKE_FAIL_UNASSIGN_WAIT", "0"))
+                if w > 0:
+                    time.sleep(w)
+            _maybe_unassign(ABORT_RUN, SMOKE, statuses, COMMON_ZIP_VERIFIED,
+                            mode="delayed_30m", session_paused=SESSION_PAUSED)
+        elif plan == "immediate":
+            _maybe_unassign(ABORT_RUN, SMOKE, statuses, COMMON_ZIP_VERIFIED,
+                            mode="immediate", session_paused=SESSION_PAUSED)
     except Exception:
         _log("package.log", traceback.format_exc())
         _box("Не вдалося остаточно запакувати спільний архів. Деталі в логах на Google Диску; напишіть Іллі.")
@@ -1100,13 +1483,23 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         errs.append("TENZO_COMMIT differs from expected")
     for required in (
         'os.environ.get("DA17_SMOKE_MODE") == "1"',
-        "SESSION_START_MONOTONIC = time.monotonic()", "TOTAL_UNITS_CAP = 320.0",
+        "SESSION_START_MONOTONIC = time.monotonic()", "TOTAL_UNITS_CAP = 500.0",
         "UNITS_PER_HOUR = 9.59", '"session_wall_time"', "run_state.json", "watchdog_state.json",
         "sessions", "pair_order = [\"7b\", \"9b\", \"4b\", \"llama2\"]",
         '"estimate_units": 59', '"estimate_units": 77', '"estimate_units": 38', '"estimate_units": 75',
-        '"plan_watchdog_units": 74', '"plan_watchdog_units": 96', '"plan_watchdog_units": 47',
-        '"plan_watchdog_units": 94', "skipped_total_cap", "paused_gpu_mismatch", "paused_hf429",
+        '"plan_watchdog_units": 118', '"plan_watchdog_units": 154', '"plan_watchdog_units": 76',
+        '"plan_watchdog_units": 150', "skipped_total_cap", "paused_gpu_mismatch", "paused_hf429",
         "paused_env_mismatch", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "failed",
+        "failed_gate", 'TERMINAL_STATUSES = {"completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog",',
+        "attempts", "last_error_tail", "error_history", "gate_fail_sig", "gate_fail_count",
+        "DA17_SMOKE_RETRY_SLEEP", "DA17_SMOKE_FAIL_UNASSIGN_WAIT", "time.sleep(1800)",
+        "Частина пар зупинилася через тимчасовий збій", "30 хв.",
+        "_hf_hub_cache_dir", "MODEL_REPOS", "models--", "hf cache cleanup", "35.0",
+        "unsloth/gemma-3-4b-pt", "unsloth/gemma-2-9b-it",
+        "INSAIT-Institute/MamayLM-Gemma-2-9B-IT-v0.1", "INSAIT-Institute/BgGPT-Gemma-2-9B-IT-v1.0",
+        "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0", "INSAIT-Institute/BgGPT-Gemma-3-4B-IT",
+        "mistralai/Mistral-7B-v0.1", "speakleash/Bielik-7B-v0.1", "LeoLM/leo-mistral-hessianai-7b",
+        "NousResearch/Llama-2-7b-hf", "OPI-PG/Qra-7b", "LeoLM/leo-hessianai-7b",
         "orig_pkg", "orig_commit", "log_offset", "os.fsync", "os.sync", "flush_and_unmount",
         "_PAIR_TIMERS.pop", "expected_cells", "Підготовка середовища (1–2 хв)...",
         "Підготовка завершена. Переходжу до 4 пар перекладу.", "уже завершена, пропускаю",
@@ -1146,8 +1539,11 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     idx_flush = code[2].find("flush_and_unmount()")
     if idx_flush < 0 or idx_flush > idx_unassign:
         errs.append("drive.flush_and_unmount must precede runtime.unassign")
-    if idx_flush < 0 or idx_flush > idx_unassign:
-        errs.append("drive.flush_and_unmount must precede runtime.unassign")
+    _bad_print = "pr" + 'int("LEAK_AUDIT' + ': PASS"'
+    if _bad_print in code[2] or _bad_print in code[1]:
+        errs.append("LEAK_AUDIT PASS must be logged, not printed")
+    if "_unassign_plan" not in code[2] or 'mode="delayed_30m"' not in code[2]:
+        errs.append("delayed unassign guard missing")
     if '"--limit"' in joined and "DA17_SMOKE_LIMIT" not in joined:
         errs.append("smoke limit missing")
     return errs

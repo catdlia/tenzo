@@ -3,8 +3,8 @@ A_OK no_traceback aborted
 --- scenario B: no Drive friendly stop ---
 B_OK no_traceback aborted
 --- scenario C: exit42 session break + clean session resume + all pairs + common zip ---
-C_SESSION1_OK paused [{'id': '9762011203f6', 'started_utc': '2026-12-28T12:13:37Z', 'elapsed_s': 8.271374802978244}]
-C_OK all_completed common_zip da17_all_20261228T121521Z.zip unassign 0 downloads 1
+C_SESSION1_OK paused [{'id': 'ee6a11a77c1d', 'started_utc': '2026-12-28T14:28:32Z', 'elapsed_s': 7.306345654011238}]
+C_OK all_completed common_zip da17_all_20261228T143002Z.zip unassign 0 downloads 1
 C2_OK terminal skip + preparation messages
 --- scenario D: GPU mismatch on resume keeps checkpoint, pair2 runs ---
 D_OK gpu_mismatch pause; 9b completed; 4b stopped_low_chrf zip
@@ -16,4 +16,16 @@ F_OK isolation low_chrf + pair2 completed + common zip + leak audit
 G_OK paused_env_mismatch + pair2 completed
 --- scenario H: real git checkout in empty tmp dir before existence check ---
 H_OK real git checkout empty tmp dir + exists check after checkout
+--- scenario I: transient failure once -> auto retry same session -> completed ---
+I_OK auto retry same session attempts 2
+--- scenario J: failed after both passes -> session 2 resumes -> completed; no LEAK_AUDIT stdout ---
+J_OK failed then clean session completed attempts 4
+--- scenario K: repeated scientific gate failure -> failed_gate after exactly 2 attempts ---
+K_OK failed_gate exactly two attempts and no retry in new session
+--- scenario L: HF cache cleanup after run, disk-full cleanup, Drive protection ---
+L_OK cache cleanup after run, disk-full cleanup, Drive protection, logs
+--- scenario M: stopped_watchdog compatibility from old state + no new fields ---
+M_OK old stopped_watchdog resumed with new limit; watchdogs 118/154/76/150
+--- scenario N: delayed unassign actual message and truth table ---
+N_OK unassign plan immediate/delayed/none
 ALL_SMOKE_OK
