@@ -48,3 +48,11 @@
 ## Підсумок
 
 **ЗГОДЕН (PASS)** — готово до фінальної звірки `core` за `§27` перед передачею друзям.
+
+## 6. Оновлення до межі `320` units (28.12, коміт `1c7b298e`)
+
+- Коміт `ds`: `1c7b298e3f1ab42e658c7f1bef7369ba686f0502` (`PLAN.md §27`, `e29dee73`).
+- Diff `95d689f6..1c7b298e`: лише `scripts/build_da17_friends_nb.py` (`±12`), `notebooks/da17_friends_legacy32.ipynb` (`±7`), `notebooks/DA17_FRIENDS_GUIDE_UK.md` (`±3`) — `TOTAL_UNITS_CAP = 320.0`, тексти `250 → 320`, інструкції (`Файл → Зберегти копію на Диску`; після обриву сесії — та сама `PAIR` і `Середовище виконання → Виконати все` з початку; `SPENT_BEFORE_UNITS`: `7b — 0, 9b — 74, 4b — 170, llama2 — 217`).
+- `scripts/bits_da17.py` (`0` рядків diff) і `TENZO_COMMIT = ac96cf3eaafa2531572ef9cb58c7feb10478e376` без змін.
+- Перевірка з чистого `git archive 1c7b298e`: `validate` → `validation OK`; детермінований rebuild → точний SHA-256 `d0aaaaa3e14b632911ebc9051b77f930a8adb172426bc474b80f9be937a867af`; `0` згадок `250` і заборонених рядків; тест межі (`PAIR="7b"`): `SPENT_BEFORE_UNITS=240.0` PASS (`watchdog=73.75`), `300.0` → `RuntimeError (> 320 units)`. Повторний Kaggle smoke не потрібен (`agy_core_42.txt`).
+- **ЗГОДЕН (PASS)** — готово до швидкого підтвердження `core`.
