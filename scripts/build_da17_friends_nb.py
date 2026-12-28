@@ -26,7 +26,7 @@ REPO_URL = "https://github.com/catdlia/tenzo.git"
 FLORES_URL = "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
 FLORES_SHA256 = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 UNITS_PER_HOUR = 9.59
-TOTAL_UNITS_CAP = 250.0
+TOTAL_UNITS_CAP = 320.0
 PAIR_ORDER = ["7b", "9b", "4b", "llama2"]
 
 PAIR_CONFIG = {
@@ -98,11 +98,11 @@ def top_markdown() -> str:
 
 ## Що зробити (6 кроків)
 
-1. Відкрийте цей блокнот у Colab.
+1. Відкрийте цей блокнот у Colab і зробіть **Файл → Зберегти копію на Диску**.
 2. Виберіть GPU **A100**: `Runtime` → `Change runtime type` → `A100 GPU` (A100-SXM4-40GB).
 3. Токен HF не потрібен: усі 12 моделей відкриті (`gated=False`). Якщо HF Hub поверне 429 (ліміт запитів), блокнот попросить повторити клітинку 4 пізніше.
-4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"`, `"llama2"`), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **значення `SPENT_BEFORE_UNITS` вам надішле власник; не міняйте `PAIR_UNIT_LIMIT`**. Заповніть `COLAB_BALANCE_BEFORE` у клітинці 1 і `COLAB_BALANCE_AFTER` у клітинці 5 (баланс units з інтерфейсу Colab). Порядок пар жорсткий: 1) 7B, 2) 9B, 3) 4B, 4) Llama-2. Пара не стартує, якщо `витрачене + оцінка > 250`. `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
-5. Натисніть **Run all**. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями. Клітинка 4 виконує пробу (`dev`, `legacy32`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія/сторож зупинила запуск, повторіть клітинку 4: стан, завершені клітинки та `.partial.jsonl` на Drive зберігаються. Сторож пари = `min(1.25 × оцінка, 250 − витрачене)`; перевищив — пара зупиняється цілою («не виміряно»).
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"`, `"llama2"`), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **значення `SPENT_BEFORE_UNITS` вам надішле власник; не міняйте `PAIR_UNIT_LIMIT`**. Заповніть `COLAB_BALANCE_BEFORE` у клітинці 1 і `COLAB_BALANCE_AFTER` у клітинці 5 (баланс units з інтерфейсу Colab). Значення за парами: 7b — 0, 9b — 74, 4b — 170, llama2 — 217. Порядок пар жорсткий: 1) 7B, 2) 9B, 3) 4B, 4) Llama-2. Пара не стартує, якщо `витрачене + оцінка > 320`. `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
+5. Натисніть **Середовище виконання → Виконати все**. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями. Клітинка 4 виконує пробу (`dev`, `legacy32`) → `power` → (якщо u8 power ≥ 0.8 і chrF_fp ≥ 20) основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася, виберіть ту саму `PAIR` і виконайте **Середовище виконання → Виконати все** з початку (не лише клітинку 4): нова сесія не має змінних. Якщо лише сторож/пауза зупинили запуск у тій самій сесії, можна повторити клітинку 4: стан, завершені клітинки та `.partial.jsonl` на Drive зберігаються. Сторож пари = `min(1.25 × оцінка, 320 − витрачене)`; перевищив — пара зупиняється цілою («не виміряно»).
 6. Після завершення впишіть у клітинці 5 `COLAB_BALANCE_AFTER` з інтерфейсу Colab (якщо доступно) і виконайте клітинку 5: вона створить **один** `da17_<PAIR>_<status>_<UTC>.zip` з виходами, meta, гейтами, sha256-маніфестом і почне завантаження; надішліть цей `.zip` власнику.
 
 ## Пари, порядок і ціна (PLAN.md §27, оцінка)
@@ -111,7 +111,7 @@ def top_markdown() -> str:
 |---|---|---|---:|---:|---|---:|---:|
 {budget_table}
 
-Межа **250 units** на все D-A17; центральна оцінка чотирьох пар 249. `PAIR_CONFIG` має позначку `# SYNC WITH core_38_friends PLAN`; після першої проби `core` перерахує оцінки пар 2–4, межа/порядок не змінюються.
+Межа **320 units** на все D-A17; центральна оцінка чотирьох пар 249. `PAIR_CONFIG` має позначку `# SYNC WITH core_38_friends PLAN`; після першої проби `core` перерахує оцінки пар 2–4, межа/порядок не змінюються.
 
 ## Моделі, HF repository та ліцензії
 
@@ -126,7 +126,7 @@ def top_markdown() -> str:
 CELL1 = f'''PAIR = "7b"
 
 # SYNC WITH core_38_friends PLAN
-# PLAN.md §27 (04f6831a): exact pair order, estimates, 250-unit cap and pair watchdog.
+# PLAN.md §27 (04f6831a): exact pair order, estimates, 320-unit cap and pair watchdog.
 SPENT_BEFORE_UNITS = 0.0  # надішле власник; не міняйте PAIR_UNIT_LIMIT
 PAIR_UNIT_LIMIT = None
 COLAB_BALANCE_BEFORE = None  # units баланс з інтерфейсу Colab до старту (число або None)
@@ -212,7 +212,7 @@ print(f"Облік: стінний час сесії SESSION_ID={SESSION_ID} в�
 print(f"Оцінка пари: {PC['estimate_hours']:.1f} год A100 / {PC['estimate_units']} units "
       f"(проба {PC['probe_units']}, основне {PC['main_units']}); витрачено до: {SPENT_BEFORE_UNITS:.1f} units")
 print(f"Сторож пари: {PAIR_WATCHDOG_UNITS:.2f} units = {PAIR_WATCHDOG_UNITS/UNITS_PER_HOUR:.2f} год A100; "
-      f"межа 250, наростаючим після пари {PC['cumulative_after_units']}")
+      f"межа 320, наростаючим після пари {PC['cumulative_after_units']}")
 print(f"Сторож: до {PAIR_WATCHDOG_UNITS/UNITS_PER_HOUR*3600:.0f} с; вільно на диску: {_free_gb:.1f} GB")
 print(f"OUT_ROOT={OUT_ROOT}")
 '''
@@ -706,11 +706,11 @@ def build_text(commit: str = TENZO_COMMIT) -> str:
 def guide_text() -> str:
     return """# D-A17: інструкція для друзів (Colab A100, legacy32)
 
-1. Відкрийте `notebooks/da17_friends_legacy32.ipynb` у Colab.
+1. Відкрийте `notebooks/da17_friends_legacy32.ipynb` у Colab і зробіть **Файл → Зберегти копію на Диску**.
 2. Виберіть **GPU A100** (`Runtime` → `Change runtime type` → `A100 GPU`, одна карта A100-SXM4-40GB).
 3. Токен HF не потрібен: усі 12 моделей відкриті (`gated=False`). Якщо HF Hub поверне 429, блокнот попросить повторити клітинку 4 пізніше.
-4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`; жорсткий порядок 1) 7B, 2) 9B, 3) 4B, 4) Llama-2), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **значення `SPENT_BEFORE_UNITS` вам надішле власник; не міняйте `PAIR_UNIT_LIMIT`**. Заповніть `COLAB_BALANCE_BEFORE` у клітинці 1 і `COLAB_BALANCE_AFTER` у клітинці 5 (баланс units з інтерфейсу Colab). Пара не стартує, якщо `SPENT_BEFORE_UNITS + estimate_units > 250`. Сторож пари = `min(1.25 × estimate_units, 250 − SPENT_BEFORE_UNITS)` units; перевищив — пара зупиняється цілою. `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN` (точні оцінки з §27; після першої проби core перерахує пари 2–4). `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
-5. Запустіть `Run all`. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями; якщо заповнено `COLAB_BALANCE_BEFORE`/`COLAB_BALANCE_AFTER`, в облік береться їх різниця. Клітинка 4 виконує: проба (`dev`, `legacy32`, `fp,u16,u8`) → `power` → якщо `u8 power ≥ 0.8` і `chrF_fp ≥ 20`, основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася або сторож/пауза зупинили запуск, повторно запустіть клітинку 4: `watchdog_state.json`, завершені клітинки з sha256 і `.partial.jsonl` на Drive продовжать із того самого місця (та сама карта, той самий код/пакет).
+4. У клітинці 1 вкажіть `PAIR` (`"7b"`, `"9b"`, `"4b"` або `"llama2"`; жорсткий порядок 1) 7B, 2) 9B, 3) 4B, 4) Llama-2), `SPENT_BEFORE_UNITS` і за потреби `COLAB_BALANCE_BEFORE` з інтерфейсу Colab. **значення `SPENT_BEFORE_UNITS` вам надішле власник; не міняйте `PAIR_UNIT_LIMIT`**. Заповніть `COLAB_BALANCE_BEFORE` у клітинці 1 і `COLAB_BALANCE_AFTER` у клітинці 5 (баланс units з інтерфейсу Colab). Значення за парами: 7b — 0, 9b — 74, 4b — 170, llama2 — 217. Пара не стартує, якщо `SPENT_BEFORE_UNITS + estimate_units > 320`. Сторож пари = `min(1.25 × estimate_units, 320 − SPENT_BEFORE_UNITS)` units; перевищив — пара зупиняється цілою. `PAIR_CONFIG` має позначку `SYNC WITH core_38_friends PLAN` (точні оцінки з §27; після першої проби core перерахує пари 2–4). `USE_GOOGLE_DRIVE = True` обов'язкове: без Google Drive клітинка 2 зупиняється, бо обрив сесії обнулив би стан і сторожа.
+5. Запустіть **Середовище виконання → Виконати все**. Облік units іде від старту клітинки 1 (увесь стінний час сесії, як списує Colab) і додається між сесіями; якщо заповнено `COLAB_BALANCE_BEFORE`/`COLAB_BALANCE_AFTER`, в облік береться їх різниця. Клітинка 4 виконує: проба (`dev`, `legacy32`, `fp,u16,u8`) → `power` → якщо `u8 power ≥ 0.8` і `chrF_fp ≥ 20`, основне (`devtest`, `legacy32`) для обох моделей пари. `verdict` не запускається. Якщо сесія обірвалася, виберіть ту саму `PAIR` і виконайте **Середовище виконання → Виконати все** з початку (не лише клітинку 4): нова сесія не має змінних. Якщо лише сторож/пауза зупинили запуск у тій самій сесії, можна повторити клітинку 4: `watchdog_state.json`, завершені клітинки з sha256 і `.partial.jsonl` на Drive продовжать із того самого місця (та сама карта, той самий код/пакет).
 6. Після завершення впишіть у клітинці 5 `COLAB_BALANCE_AFTER` з інтерфейсу Colab (якщо доступно) і виконайте клітинку 5: вона створює один `da17_<PAIR>_<status>_<UTC>.zip` (виходи перекладів, meta з комітом/картою/режимом/пакетом/часом/units/гейтами, sha256-маніфест), перевіряє всі файли на токени/логіни/email і починає завантаження. Надішліть цей `.zip` власнику. Не запускайте кілька пар одночасно.
 
 `SMOKE_MODE = True` призначено лише для локального CPU-димовика на крихітній моделі; друзі залишають `SMOKE_MODE = False`.
@@ -747,8 +747,8 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     for repo, _ in MODEL_REPOS.values():
         if repo not in md:
             errs.append(f"markdown table missing repo {repo}")
-    if "gated=False" not in md or "6 кроків" not in md or "250" not in md:
-        errs.append("markdown missing license note, 6 steps or 250-unit cap")
+    if "gated=False" not in md or "6 кроків" not in md or "320" not in md:
+        errs.append("markdown missing license note, 6 steps or 320-unit cap")
     md_plain = md.replace("`", "").replace("**", "").lower()
     if "значення spent_before_units вам надішле власник; не міняйте pair_unit_limit" not in md_plain:
         errs.append("markdown missing owner-spent/PAIR_UNIT_LIMIT instruction")
