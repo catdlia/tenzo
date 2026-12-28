@@ -3,8 +3,8 @@ A_OK no_traceback aborted
 --- scenario B: no Drive friendly stop ---
 B_OK no_traceback aborted
 --- scenario C: exit42 session break + clean session resume + all pairs + common zip ---
-C_SESSION1_OK paused [{'id': 'ee6a11a77c1d', 'started_utc': '2026-12-28T14:28:32Z', 'elapsed_s': 7.306345654011238}]
-C_OK all_completed common_zip da17_all_20261228T143002Z.zip unassign 0 downloads 1
+C_SESSION1_OK paused [{'id': '45a32043d6bb', 'started_utc': '2026-12-28T14:37:40Z', 'elapsed_s': 7.247557330993004}]
+C_OK all_completed common_zip da17_all_20261228T143914Z.zip unassign 0 downloads 1
 C2_OK terminal skip + preparation messages
 --- scenario D: GPU mismatch on resume keeps checkpoint, pair2 runs ---
 D_OK gpu_mismatch pause; 9b completed; 4b stopped_low_chrf zip

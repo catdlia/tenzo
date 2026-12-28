@@ -674,7 +674,7 @@ def _gate_signature(log_name, log_offset, phase):
     norm = re.sub(r"\s+", " ", norm).strip()
     return (str(phase) + "|" + norm)[:240]
 
-def _record_failure(pair, st, phase, rc, kind, tail, gate_sig=None):
+def _record_failure(pair, st, phase, rc, kind, tail, model="", gate_sig=None):
     tail = _sanitize_tail(tail)
     st["last_error_tail"] = tail
     hist = st.setdefault("error_history", [])
@@ -682,7 +682,7 @@ def _record_failure(pair, st, phase, rc, kind, tail, gate_sig=None):
         hist = []
         st["error_history"] = hist
     hist.append({"session_id": SESSION_ID, "utc": _utc(), "phase": phase,
-                 "rc": int(rc), "kind": kind, "tail": tail})
+                 "model": str(model or ""), "rc": int(rc), "kind": kind, "tail": tail})
     st["error_history"] = hist[-20:]
     if gate_sig is not None:
         if st.get("gate_fail_sig") == gate_sig:
@@ -725,7 +725,8 @@ def _attempt_pair(pair, idx, st):
     except Exception:
         tb = traceback.format_exc()
         _log(f"pair_{pair}.log", tb)
-        _record_failure(pair, st, "неочікувано", 1, "error", tb)
+        _record_failure(pair, st, "неочікувано", 1, "technical", tb,
+                        model=str(st.get("current_model", "")))
         fs = "failed"
     _tick_pair(pair, st)
     _PAIR_TIMERS.pop((pair, SESSION_ID), None)
@@ -839,7 +840,7 @@ def _run_cli_progress(args, log_name, pair, idx, st):
     _print_progress(pair, idx, st)
     return rc, log_offset
 
-def _after_cli_rc(pair, idx, st, rc, log_name, log_offset, phase):
+def _after_cli_rc(pair, idx, st, rc, log_name, log_offset, phase, model_name=""):
     if rc == 0:
         return None
     if rc == 42:
@@ -852,17 +853,17 @@ def _after_cli_rc(pair, idx, st, rc, log_name, log_offset, phase):
         return "stopped_watchdog" if rem_units <= 0.05 else "paused_session"
     fresh_tail = _fresh_log_tail(log_name, log_offset)
     if _hf429(log_name, log_offset):
-        _record_failure(pair, st, phase, rc, "hf429", fresh_tail)
+        _record_failure(pair, st, phase, rc, "hf429", fresh_tail, model=model_name)
         _box("Сервіс моделей тимчасово обмежив запити (429). Зачекайте 10–15 хв і виконайте «Середовище виконання → Виконати все» ще раз; прогрес збережено на Google Диску.")
         return "paused_hf429"
     sig = _gate_signature(log_name, log_offset, phase)
     if sig:
-        cnt = _record_failure(pair, st, phase, rc, "gate", fresh_tail, gate_sig=sig)
+        cnt = _record_failure(pair, st, phase, rc, "gate", fresh_tail, model=model_name, gate_sig=sig)
         if cnt >= 2:
             _log(f"pair_{pair}.log", f"gate failed twice: sig={sig} count={cnt}")
             return "failed_gate"
         return "failed"
-    _record_failure(pair, st, phase, rc, "error", fresh_tail)
+    _record_failure(pair, st, phase, rc, "technical", fresh_tail, model=model_name)
     _box(f"Пара {idx} з 4 ({pair_titles[pair]}): помилка під час {phase}. Деталі в логах на Google Диску; повторюю спробу або переходжу до наступної пари.")
     return "failed"
 
@@ -893,7 +894,7 @@ def _run_pair_workflow(pair, idx, st):
         if lim_fail is not None and int(st.get("attempts", 0)) <= lim_fail:
             msg = "simulated transient failure: connection reset while loading model"
             _log(f"pair_{pair}_probe.log", msg)
-            _record_failure(pair, st, "завантаження моделі", 1, "error", msg)
+            _record_failure(pair, st, "завантаження моделі", 1, "technical", msg, model=spec["probe_model"])
             return "failed"
         if pair in _smoke_gate_fail_pairs():
             log_name = f"pair_{pair}_probe.log"
@@ -903,7 +904,7 @@ def _run_pair_workflow(pair, idx, st):
             _log(log_name, msg)
             sig = _gate_signature(log_name, log_offset, "проби")
             tail = _fresh_log_tail(log_name, log_offset)
-            cnt = _record_failure(pair, st, "проби", 1, "gate", tail, gate_sig=sig)
+            cnt = _record_failure(pair, st, "проби", 1, "gate", tail, model=spec["probe_model"], gate_sig=sig)
             _log(f"pair_{pair}.log", f"simulated gate failure sig={sig} count={cnt}")
             return "failed_gate" if cnt >= 2 else "failed"
 
@@ -913,10 +914,11 @@ def _run_pair_workflow(pair, idx, st):
             st["status"] = "stopped_watchdog"
             return "stopped_watchdog"
         log_name = f"pair_{pair}_probe.log"
+        st["current_model"] = spec["probe_model"]
         _prepare_model_disk(spec["probe_model"], f"pair_{pair}.log")
         rc, log_offset = _run_cli_progress([*common_args(spec["probe_model"], "dev", spec["probe_langs"]),
                                 "--max-seconds", f"{rem:.6f}"], log_name, pair, idx, st)
-        res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "проби")
+        res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "проби", model_name=spec["probe_model"])
         if res:
             return res
         _cleanup_model_cache(MODEL_REPOS.get(spec["probe_model"], spec["probe_model"]),
@@ -930,13 +932,13 @@ def _run_pair_workflow(pair, idx, st):
                 mp = out_root / "dev" / spec["probe_model"] / "fp" / lang / "meta.json"
                 if not mp.exists():
                     msg = f"missing probe meta for {lang}"
-                    _record_failure(pair, st, "перевірка проби", 1, "error", msg)
+                    _record_failure(pair, st, "перевірка проби", 1, "technical", msg, model=spec["probe_model"])
                     _box(f"Пара {idx} з 4 ({pair_titles[pair]}): не знайдено результат проби; переходжу до наступної пари.")
                     return "failed"
                 m_probe = _load_json(mp, {}) or {}
                 if m_probe.get("regime") != REGIME:
                     msg = "probe meta regime mismatch"
-                    _record_failure(pair, st, "перевірка проби", 1, "error", msg)
+                    _record_failure(pair, st, "перевірка проби", 1, "technical", msg, model=spec["probe_model"])
                     _box(f"Пара {idx} з 4 ({pair_titles[pair]}): режим проби не збігається з потрібним; переходжу до наступної пари.")
                     return "failed"
                 chrf[lang] = round(float(m_probe.get("chrf_fp", 0.0)), 4)
@@ -967,7 +969,8 @@ def _run_pair_workflow(pair, idx, st):
                               "--flores-dir", str(FLORES_DIR), "--out", str(power_path)], log_name)
             if rc != 0:
                 tail = _fresh_log_tail(log_name, 0)
-                _record_failure(pair, st, "перевірка потужності", rc, "error", tail)
+                _record_failure(pair, st, "перевірка потужності", rc, "technical", tail,
+                                model=spec["probe_model"])
                 _box(f"Пара {idx} з 4 ({pair_titles[pair]}): не вдалося перевірити потужність проби; переходжу до наступної пари.")
                 return "failed"
         pw = _load_json(power_path, {}) or {}
@@ -988,10 +991,11 @@ def _run_pair_workflow(pair, idx, st):
             st["status"] = "stopped_watchdog"
             return "stopped_watchdog"
         log_name = f"pair_{pair}_main_{model_name}.log"
+        st["current_model"] = model_name
         _prepare_model_disk(model_name, f"pair_{pair}.log")
         rc, log_offset = _run_cli_progress([*common_args(model_name, "devtest", spec["pair_langs"]),
                                 "--max-seconds", f"{rem:.6f}"], log_name, pair, idx, st)
-        res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "основного прогону")
+        res = _after_cli_rc(pair, idx, st, rc, log_name, log_offset, "основного прогону", model_name=model_name)
         if res:
             return res
         _cleanup_model_cache(MODEL_REPOS.get(model_name, model_name), _hf_hub_cache_dir(),
@@ -1009,23 +1013,23 @@ def _run_pair_workflow(pair, idx, st):
                     continue
                 metas.append(_load_json(pth, {}) or {})
     if not metas:
-        _record_failure(pair, st, "перевірка метаданих", 1, "error", "no cell meta.json produced")
+        _record_failure(pair, st, "перевірка метаданих", 1, "technical", "no cell meta.json produced", model="")
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): немає метаданих клітинок; переходжу до наступної пари.")
         return "failed"
     gpu_names = set(str(m.get("gpu_name")) for m in metas)
     for m in metas:
         if m.get("regime") != REGIME or m.get("package_id") != PACKAGE_ID or m.get("code_commit") != TENZO_COMMIT:
-            _record_failure(pair, st, "перевірка метаданих", 1, "error", "cell meta regime/package mismatch")
+            _record_failure(pair, st, "перевірка метаданих", 1, "technical", "cell meta regime/package mismatch", model="")
             _box(f"Пара {idx} з 4 ({pair_titles[pair]}): метадані клітинок не збігаються з режимом/пакетом; переходжу до наступної пари.")
             return "failed"
     if len(gpu_names) != 1 or (not SMOKE and gpu_names != {GPU_NAME}):
-        _record_failure(pair, st, "перевірка метаданих", 1, "error", f"gpu mismatch: {sorted(gpu_names)}")
+        _record_failure(pair, st, "перевірка метаданих", 1, "technical", f"gpu mismatch: {sorted(gpu_names)}", model="")
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): клітинки пораховані на різних відеокартах; переходжу до наступної пари.")
         return "failed"
     expected_cells = 3 * len(spec["probe_langs"]) + 3 * len(spec["models"]) * len(spec["pair_langs"])
     if len(metas) != expected_cells:
         msg = f"expected {expected_cells} cells, found {len(metas)}"
-        _record_failure(pair, st, "перевірка метаданих", 1, "error", msg)
+        _record_failure(pair, st, "перевірка метаданих", 1, "technical", msg, model="")
         _box(f"Пара {idx} з 4 ({pair_titles[pair]}): очікувалося {expected_cells} клітинок, знайдено {len(metas)}; переходжу до наступної пари.")
         return "failed"
     return "completed"
@@ -1072,6 +1076,11 @@ def _build_pair_zip(pair, st):
         "estimated_units": float(st.get("estimated_units", 0.0)),
         "watchdog_units_limit": st.get("watchdog_units_limit"),
         "spent_before_units": float(st.get("spent_before_units", 0.0)),
+        "attempts": int(st.get("attempts", 0)),
+        "error_history": st.get("error_history", []),
+        "gate_fail_sig": st.get("gate_fail_sig", ""),
+        "gate_fail_count": int(st.get("gate_fail_count", 0)),
+        "last_error_tail": st.get("last_error_tail", ""),
         "smoke_mode": bool(SMOKE),
     }
     man_sha, zip_sha = _write_zip_atomic(zip_path, files, extra, manifest_name="manifest.json")
@@ -1322,6 +1331,11 @@ else:
                 "estimated_units": float(st.get("estimated_units", 0.0)),
                 "elapsed_seconds": float(st.get("elapsed_seconds", 0.0)),
                 "watchdog_units_limit": st.get("watchdog_units_limit"),
+                "attempts": int(st.get("attempts", 0)),
+                "error_history": st.get("error_history", []),
+                "gate_fail_sig": st.get("gate_fail_sig", ""),
+                "gate_fail_count": int(st.get("gate_fail_count", 0)),
+                "last_error_tail": st.get("last_error_tail", ""),
                 "zip": st.get("zip"), "zip_sha256": st.get("zip_sha256"),
             }
         utc_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -1492,6 +1506,8 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         "paused_env_mismatch", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "failed",
         "failed_gate", 'TERMINAL_STATUSES = {"completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog",',
         "attempts", "last_error_tail", "error_history", "gate_fail_sig", "gate_fail_count",
+        '"model": str(model or "")', '"technical"', '"error_history": st.get("error_history", [])',
+        '"gate_fail_count": int(st.get("gate_fail_count", 0))',
         "DA17_SMOKE_RETRY_SLEEP", "DA17_SMOKE_FAIL_UNASSIGN_WAIT", "time.sleep(1800)",
         "Частина пар зупинилася через тимчасовий збій", "30 хв.",
         "_hf_hub_cache_dir", "MODEL_REPOS", "models--", "hf cache cleanup", "35.0",
