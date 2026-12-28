@@ -1,0 +1,14 @@
+--- scenario A: non-A100 friendly stop ---
+A_OK no_traceback aborted
+--- scenario B: no Drive friendly stop ---
+B_OK no_traceback aborted
+--- scenario C: exit42 session break + clean session resume + all pairs + common zip ---
+C_SESSION1_OK paused [{'id': '9a0d0817401a', 'started_utc': '2026-12-28T11:54:32Z', 'elapsed_s': 10.86352897802135}]
+C_OK all_completed common_zip da17_all_20261228T115631Z.zip unassign 0 downloads 1
+--- scenario D: GPU mismatch on resume keeps checkpoint, pair2 runs ---
+D_OK gpu_mismatch pause; 9b completed; 4b stopped_low_chrf zip
+--- scenario E: unassign guard helper truth table ---
+E_OK unassign guard
+--- scenario F: pair1 stopped_low_chrf isolated; pair2 completes; common zip ---
+F_OK isolation low_chrf + pair2 completed + common zip + leak audit
+ALL_SMOKE_OK
