@@ -503,7 +503,7 @@ def _teacher_forced_logits(runner: HFRunner, seqs: list[list[int]], select_posit
                        past_key_values=cache, use_cache=True)
     h = out.last_hidden_state
     hsel = torch.zeros(B, max_c, h.shape[-1], dtype=h.dtype, device=h.device)
-    valid = torch.zeros(B, max_c, dtype=torch.bool, device=h.device)
+    valid = torch.zeros(B, max_c, dtype=torch.bool)
     for b, inds in enumerate(select_positions):
         if not inds:
             continue
@@ -511,7 +511,13 @@ def _teacher_forced_logits(runner: HFRunner, seqs: list[list[int]], select_posit
         idx = torch.tensor([off + i for i in inds], dtype=torch.long, device=h.device)
         hsel[b, :len(inds)] = h[b, idx]
         valid[b, :len(inds)] = True
-    z = runner.logits(hsel)
+    V = int(runner.lm_w.shape[0])
+    z = torch.zeros(B, max_c, V, dtype=torch.float64)
+    for b in range(B):
+        zb = runner.logits(hsel[b:b + 1])[0].detach().cpu()
+        z[b] = zb
+        del zb
+    del out, h, hsel, cache
     return z, valid
 
 
@@ -584,24 +590,26 @@ def harm_equivalence_batch_kl(runner: HFRunner, prompts_ids: list[list[int]], fp
         c_seqs = [x[0] for x in chunk]
         c_sel = [x[1] for x in chunk]
         z_fb, _ = _teacher_forced_logits(runner, c_seqs, c_sel, "fp", pad_id)
-        z_sb = {s: _teacher_forced_logits(runner, c_seqs, c_sel, s, pad_id)[0] for s in schemes}
-        for local, (full, sel) in enumerate(chunk):
+        z_fs_list = []
+        for full, sel in chunk:
             n = len(sel)
             z_fs, _ = _teacher_forced_logits(runner, [full], [sel], "fp", pad_id)
-            z_fss = z_fs[0, :n, :]
-            z_fbb = z_fb[local, :n, :]
-            for s in schemes:
+            z_fs_list.append(z_fs[0, :n, :].clone())
+            del z_fs
+        for s in schemes:
+            z_sb_s, _ = _teacher_forced_logits(runner, c_seqs, c_sel, s, pad_id)
+            for local, (full, sel) in enumerate(chunk):
+                n = len(sel)
                 z_ss, _ = _teacher_forced_logits(runner, [full], [sel], s, pad_id)
-                z_sss = z_ss[0, :n, :]
-                z_sbb = z_sb[s][local, :n, :]
-                g = harm_equivalence_from_logits(z_fbb, z_sbb, z_fss, z_sss)
+                g = harm_equivalence_from_logits(z_fb[local, :n, :], z_sb_s[local, :n, :],
+                                                 z_fs_list[local], z_ss[0, :n, :])
                 acc[s]["tokens"] += n
                 acc[s]["sum_b"] += g["kl_fp_batch_mean"] * n
                 acc[s]["sum_s"] += g["kl_fp_single_mean"] * n
                 acc[s]["sum_diag"] += g["kl_single_batch_mean"] * n
-                del z_ss, z_sss, z_sbb, g
-            del z_fs, z_fss, z_fbb
-        del z_fb, z_sb
+                del z_ss, g
+            del z_sb_s
+        del z_fb, z_fs_list
     out = {}
     for s in schemes:
         n = acc[s]["tokens"]
@@ -851,16 +859,23 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
     if len(data[langs[0]]["prompt_ids"]) >= 4:
         bschemes = [x for x in ("fp", "u16", "u8") if x in schemes]
         if bschemes:
-            dev_lines = data[langs[0]].get("dev") or {}
-            gate_srcs = list(dev_lines.get("eng", []))[prompt_examples:prompt_examples + 32]
-            if not gate_srcs:
-                gate_srcs = data[langs[0]]["srcs"][:32]
-            gate_prompts = [build_prompt(dev_lines, langs[0], s, prompt_examples) for s in gate_srcs]
-            gate_prompt_ids = [tokenize_prompt(tokenizer, p) for p in gate_prompts]
+            eff_mode = _batch_gate_mode(batch_gate_mode)
+            if eff_mode == "harm_equivalence":
+                n_gate = 32 if not limit else max(4, min(32, int(limit)))
+                dev_lines = data[langs[0]].get("dev") or {}
+                gate_srcs = list(dev_lines.get("eng", []))[prompt_examples:prompt_examples + n_gate]
+                if not gate_srcs:
+                    gate_srcs = data[langs[0]]["srcs"][:n_gate]
+                gate_prompts = [build_prompt(dev_lines, langs[0], s, prompt_examples) for s in gate_srcs]
+                gate_prompt_ids = [tokenize_prompt(tokenizer, p) for p in gate_prompts]
+                gate_new = min(32, max_new_tokens)
+            else:
+                gate_prompt_ids = data[langs[0]]["prompt_ids"][:4]
+                gate_new = min(16, max_new_tokens)
             eos_g = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
             gbr = gate_batch_and_repro(runner, tokenizer, gate_prompt_ids, schemes=bschemes,
-                                       max_new_tokens=min(32, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g,
-                                       batch_size=batch_size, mode=batch_gate_mode)
+                                       max_new_tokens=gate_new, pad_id=tokenizer.pad_token_id, eos_ids=eos_g,
+                                       batch_size=batch_size, mode=eff_mode)
             summary = {sch: {k: d.get(k) for k in (
                 "mode", "gate_ok", "reproducible", "batch_equals_single", "diff_outputs", "diff_outputs_fraction",
                 "first_diff_position", "kl_single_batch_mean", "kl_fp_scheme_mean",
@@ -868,7 +883,7 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
                 "threshold_kl", "kl_ratio")}
                 for sch, d in gbr["details"].items()}
             log(f"  gate batch/repro: {gbr['ok']} mode={gbr.get('mode')} batch_size={gbr['batch_size']} "
-                f"prompts={len(gate_prompt_ids)} {json.dumps(summary, sort_keys=True)}")
+                f"prompts={len(gate_prompt_ids)} max_new_tokens={gate_new} {json.dumps(summary, sort_keys=True)}")
             gates["batch_repro"] = gbr
             assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
     for sch in schemes:
@@ -1702,6 +1717,12 @@ def selftest():
         rec("batch_repro_kl_mode_retained", _kl_ok,
             str({s: (gbr_kl["details"][s].get("kl_single_batch_mean"),
                      gbr_kl["details"][s].get("threshold_kl")) for s in ("u16", "u8")}))
+        _ztf, _vtf = _teacher_forced_logits(runner, [[1, 5, 6, 7, 8]], [[1, 2]], "fp", 0)
+        rec("teacher_forced_logits_cpu_float64",
+            _ztf.dtype == torch.float64 and _ztf.device.type == "cpu"
+            and _vtf.dtype == torch.bool and _vtf.device.type == "cpu",
+            f"dtype={_ztf.dtype} device={_ztf.device.type} shape={tuple(_ztf.shape)}")
+        del _ztf, _vtf
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
         import shutil
         fl = td / "flores"
