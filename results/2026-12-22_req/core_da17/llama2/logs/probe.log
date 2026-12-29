@@ -1,0 +1,31 @@
+
+[2026-12-29T23:03:00Z] $ /usr/bin/python3 -u scripts/bits_da17.py run --model llama-2-7b --langs pol,deu --schemes fp,u16,u8 --split dev --flores-dir /content/flores --out /content/da17c/llama2 --device cuda --regime legacy32 --batch-gate-mode harm_equivalence --batch-size 6 --max-new-tokens 256 --checkpoint-every 32 --package-id 1b8474b69a841e34fe4ed1782aa426ecd6218be6ad7470bb44147dc1470926f6 --code-commit 99907ecccd46c470845a36c57df8361874ceba33 --max-seconds 123195
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   4%|▍         | 13/291 [00:00<00:04, 64.31it/s]Loading weights:  11%|█▏        | 33/291 [00:00<00:02, 115.71it/s]Loading weights:  16%|█▌        | 47/291 [00:00<00:01, 122.32it/s]Loading weights:  21%|██        | 61/291 [00:00<00:02, 110.10it/s]Loading weights:  25%|██▌       | 74/291 [00:00<00:01, 113.64it/s]Loading weights:  30%|██▉       | 86/291 [00:00<00:01, 107.00it/s]Loading weights:  34%|███▍      | 100/291 [00:00<00:01, 114.29it/s]Loading weights:  38%|███▊      | 112/291 [00:01<00:01, 105.31it/s]Loading weights:  43%|████▎     | 126/291 [00:01<00:01, 113.67it/s]Loading weights:  47%|████▋     | 138/291 [00:01<00:01, 115.39it/s]Loading weights:  52%|█████▏    | 150/291 [00:01<00:01, 105.94it/s]Loading weights:  56%|█████▋    | 164/291 [00:01<00:01, 112.63it/s]Loading weights:  60%|██████    | 176/291 [00:01<00:01, 106.53it/s]Loading weights:  65%|██████▌   | 190/291 [00:01<00:00, 112.73it/s]Loading weights:  69%|██████▉   | 202/291 [00:01<00:00, 105.04it/s]Loading weights:  75%|███████▍  | 217/291 [00:01<00:00, 108.83it/s]Loading weights:  79%|███████▊  | 229/291 [00:02<00:00, 105.40it/s]Loading weights:  84%|████████▎ | 243/291 [00:02<00:00, 112.92it/s]Loading weights:  88%|████████▊ | 255/291 [00:02<00:00, 114.51it/s]Loading weights:  92%|█████████▏| 267/291 [00:02<00:00, 108.21it/s]Loading weights:  97%|█████████▋| 281/291 [00:02<00:00, 111.65it/s]Loading weights: 100%|██████████| 291/291 [00:02<00:00, 111.01it/s]
+[D-A17] llama-2-7b dev langs=['pol', 'deu'] schemes=['fp', 'u16', 'u8'] regime=legacy32 device=cuda
+  pol: 992 sentences, prompt tokens max 650
+  deu: 992 sentences, prompt tokens max 581
+  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}
+  gate prefill KL u16: {'ok': False, 'max_abs_diff': 0.008837067938077342, 'mean_ours': 0.005144323489070852, 'mean_bits_measure': 0.00516425080072346, 'tol': 1e-05, 'reference_batch': 1}
+Traceback (most recent call last):
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 2040, in <module>
+    main()
+    ~~~~^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 2025, in main
+    cmd_run(a)
+    ~~~~~~~^^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 1965, in cmd_run
+    generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                   code_commit=getattr(a, "code_commit", None),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   batch_gate_mode=getattr(a, "batch_gate_mode", None))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 834, in generate_cells
+    assert g["ok"], f"prefill KL gate failed for {sch}: {g}"
+           ~^^^^^^
+AssertionError: prefill KL gate failed for u16: {'ok': False, 'max_abs_diff': 0.008837067938077342, 'mean_ours': 0.005144323489070852, 'mean_bits_measure': 0.00516425080072346, 'tol': 1e-05, 'reference_batch': 1}
+[2026-12-29T23:03:30Z] rc=1 in 30 s

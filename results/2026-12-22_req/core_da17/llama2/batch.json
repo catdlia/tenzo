@@ -1,0 +1,173 @@
+{
+ "pair": "llama2",
+ "rule": "largest of 32,24,16,12,8,6,4,2,1 whose 32-or-fewer longest-prompt worst case (u8 cache, 256 new tokens) keeps 1.5 GiB free and where the run's own gate passes at that size in all schemes (core 37, 44); <= 32 because of --checkpoint-every 32",
+ "longest_prompt_tokens": 660,
+ "total_gib": 22.03,
+ "batch": 6,
+ "tried": [
+  {
+   "batch": 32,
+   "out_of_memory": true,
+   "peak_gib": 21.65,
+   "fits": false
+  },
+  {
+   "batch": 24,
+   "out_of_memory": true,
+   "peak_gib": 21.37,
+   "fits": false
+  },
+  {
+   "batch": 16,
+   "out_of_memory": true,
+   "peak_gib": 21.47,
+   "fits": false
+  },
+  {
+   "batch": 12,
+   "out_of_memory": true,
+   "peak_gib": 21.68,
+   "fits": false
+  },
+  {
+   "batch": 8,
+   "out_of_memory": false,
+   "peak_gib": 20.44,
+   "fits": true,
+   "batch_repro": {
+    "ok": false,
+    "out_of_memory": true
+   }
+  },
+  {
+   "batch": 6,
+   "fits": true,
+   "memory_test": "not repeated",
+   "batch_repro": {
+    "ok": true,
+    "mode": "harm_equivalence",
+    "prompts": 32,
+    "new_tokens": 32,
+    "batch_size": 6,
+    "seconds": 1749,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 12,
+      "diff_outputs_fraction": 0.375,
+      "first_diff_position": 0,
+      "first_diff_positions": [
+       14,
+       22,
+       3,
+       28,
+       13,
+       12,
+       0,
+       9,
+       23,
+       0,
+       13,
+       10
+      ],
+      "mode": "harm_equivalence",
+      "gate_ok": true,
+      "teacher_forcing": {
+       "ok": true,
+       "ratio": 1.2302846405275443,
+       "kl_fp_batch_mean": 0.0057658506255422555,
+       "kl_fp_single_mean": 0.004686598885823582,
+       "kl_single_batch_mean": 0.003365284914082694,
+       "min_ratio": 0.75,
+       "max_ratio": 1.33,
+       "tokens": 954,
+       "batch_size": 6,
+       "fp_reference": "teacher_forced_fp_single_continuations"
+      },
+      "kl_single_batch_mean": 0.003365284914082694,
+      "kl_fp_scheme_batch_mean": 0.0057658506255422555,
+      "kl_fp_scheme_single_mean": 0.004686598885823582,
+      "kl_fp_scheme_mean": 0.004686598885823582,
+      "harm_ratio": 1.2302846405275443,
+      "min_ratio": 0.75,
+      "max_ratio": 1.33,
+      "teacher_forcing_tokens": 954,
+      "kl_single_batch_basis": "scheme single vs batch on fp single continuations"
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 21,
+      "diff_outputs_fraction": 0.65625,
+      "first_diff_position": 3,
+      "first_diff_positions": [
+       13,
+       29,
+       15,
+       23,
+       3,
+       12,
+       13,
+       6,
+       28,
+       5,
+       9,
+       18,
+       13,
+       14,
+       7,
+       16,
+       16,
+       9,
+       10,
+       14,
+       9
+      ],
+      "mode": "harm_equivalence",
+      "gate_ok": true,
+      "teacher_forcing": {
+       "ok": true,
+       "ratio": 1.0089556652203915,
+       "kl_fp_batch_mean": 0.026831408257376205,
+       "kl_fp_single_mean": 0.026593248030888732,
+       "kl_single_batch_mean": 0.015995473277436372,
+       "min_ratio": 0.75,
+       "max_ratio": 1.33,
+       "tokens": 954,
+       "batch_size": 6,
+       "fp_reference": "teacher_forced_fp_single_continuations"
+      },
+      "kl_single_batch_mean": 0.015995473277436372,
+      "kl_fp_scheme_batch_mean": 0.026831408257376205,
+      "kl_fp_scheme_single_mean": 0.026593248030888732,
+      "kl_fp_scheme_mean": 0.026593248030888732,
+      "harm_ratio": 1.0089556652203915,
+      "min_ratio": 0.75,
+      "max_ratio": 1.33,
+      "teacher_forcing_tokens": 954,
+      "kl_single_batch_basis": "scheme single vs batch on fp single continuations"
+     }
+    }
+   }
+  }
+ ],
+ "prefill_s": 10.44,
+ "step_s": 0.3801,
+ "step_batch": 8,
+ "real_batch_s": 35.3,
+ "real_batch_new_tokens": 45.5,
+ "gate_s": 1749,
+ "forecast_probe_s": 38817,
+ "forecast_main_s": 79417
+}

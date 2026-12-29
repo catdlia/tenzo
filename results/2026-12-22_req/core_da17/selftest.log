@@ -13,8 +13,8 @@ selftest verdict_harm_gate_only_before_not_repeated: ok
 selftest verdict_tiny_positive_with_harm_is_not_repeated: ok 
 selftest batch_repro_kl_gate_synthetic_noise: ok low=4.755e-12/1.829e-01 high=5.813e-01/1.829e-01
 selftest batch_repro_harm_equivalence_synthetic_ratio: ok good=1.0 low=0.0 high=2095.1087781441142
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 648.47it/s]
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 7129.71it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 576.22it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 7075.30it/s]
 selftest prefill_kl_u16: ok max=0.00e+00
 selftest prefill_kl_u16_corrupt_caught: ok max=3.31e-04
 selftest no_double_quant_u16: ok prefix_ok=True calls=4/4
@@ -27,32 +27,32 @@ selftest fp_generate_parity: ok ours=[[29, 29, 29, 51, 40, 61, 46, 61, 46, 61], 
 selftest fp_parity_corrupt_caught: ok 
 selftest truncated_counter: ok max
 selftest sentence_hash_gate: ok 
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 752.75it/s]
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6858.24it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 708.50it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6651.09it/s]
 selftest fp_generate_parity_mistral: ok diff=0
 selftest no_double_quant_mistral_longer_than_window: ok prefix_diff=0.00e+00
 selftest prefill_kl_mistral_longer_than_window: ok max=0.00e+00
 selftest fp_parity_mistral_longer_than_window: ok diff=0
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 769.17it/s]
-Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6213.40it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 757.50it/s]
+Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 7155.48it/s]
 selftest fp_generate_parity_gemma2: ok diff=0
 selftest no_double_quant_gemma2_longer_than_window: ok prefix_diff=0.00e+00
 selftest prefill_kl_gemma2_longer_than_window: ok max=0.00e+00
 selftest fp_parity_gemma2_longer_than_window: ok diff=0
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 547.70it/s]
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 6678.83it/s]
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 610.61it/s]
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 5984.53it/s]
 selftest fp_generate_parity_gemma3: ok diff=0
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 8612.53it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 7596.41it/s]
 selftest stops_on_multichar_newline_token: ok [11]/newline
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6632.06it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 4512.55it/s]
 selftest fp_generate_parity_llama_legacy32: ok diff=0
 selftest prefill_kl_reference_is_b1: ok batches=[1] max=0.00e+00
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 807.37it/s]
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6082.90it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 788.25it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 5556.77it/s]
 selftest bf16_dtype_llama: ok 
 selftest bf16_fp_prefill_llama: ok max=0.00e+00
 selftest bf16_prefill_kl_u16_llama: ok max=0.00e+00
@@ -62,8 +62,8 @@ selftest bf16_no_double_quant_u8_llama: ok prefix_diff=0.00e+00
 selftest bf16_fp_generate_parity_llama: ok diff=0
 selftest bf16_batch_repro_llama: ok 
 selftest bf16_vs_legacy32_ratio_llama: ok {'u16': 0.906, 'u8': 0.981}
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 834.19it/s]
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6377.09it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 738.56it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 5716.54it/s]
 selftest bf16_dtype_mistral: ok 
 selftest bf16_fp_prefill_mistral: ok max=0.00e+00
 selftest bf16_prefill_kl_u16_mistral: ok max=0.00e+00
@@ -73,8 +73,8 @@ selftest bf16_no_double_quant_u8_mistral: ok prefix_diff=0.00e+00
 selftest bf16_fp_generate_parity_mistral: ok diff=0
 selftest bf16_batch_repro_mistral: ok 
 selftest bf16_vs_legacy32_ratio_mistral: ok {'u16': 0.906, 'u8': 0.981}
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 775.86it/s]
-Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6653.66it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 749.92it/s]
+Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6006.16it/s]
 selftest bf16_dtype_gemma2: ok 
 selftest bf16_fp_prefill_gemma2: ok max=0.00e+00
 selftest bf16_prefill_kl_u16_gemma2: ok max=0.00e+00
@@ -84,12 +84,12 @@ selftest bf16_no_double_quant_u8_gemma2: ok prefix_diff=0.00e+00
 selftest bf16_fp_generate_parity_gemma2: ok diff=0
 selftest bf16_batch_repro_gemma2: ok 
 selftest bf16_vs_legacy32_ratio_gemma2: ok {'u16': 0.909, 'u8': 1.016}
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 728.05it/s]
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'sliding_attention', 'full_attention'}
-Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 6867.87it/s]
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 713.92it/s]
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'full_attention', 'sliding_attention'}
+Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 5846.01it/s]
 selftest bf16_dtype_gemma3: ok 
 selftest bf16_fp_prefill_gemma3: ok max=0.00e+00
 selftest bf16_prefill_kl_u16_gemma3: ok max=0.00e+00
@@ -99,8 +99,8 @@ selftest bf16_no_double_quant_u8_gemma3: ok prefix_diff=0.00e+00
 selftest bf16_fp_generate_parity_gemma3: ok diff=0
 selftest bf16_batch_repro_gemma3: ok 
 selftest bf16_vs_legacy32_ratio_gemma3: ok {'u16': 1.01, 'u8': 1.109}
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 821.77it/s]
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6060.72it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 789.14it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6466.51it/s]
 selftest bf16_kv32_dtype_llama: ok 
 selftest bf16_kv32_dtype_path_llama: ok {'qkv': ['torch.float32'], 'o_in': ['torch.float32'], 'o_out': ['torch.bfloat16'], 'rot': ['torch.float32'], 'in_norm': ['torch.bfloat16'], 'mlp_in': ['torch.bfloat16'], 'mlp_out': ['torch.bfloat16']} layers=-
 selftest bf16_kv32_fp_prefill_llama: ok max=0.00e+00
@@ -113,11 +113,11 @@ selftest bf16_kv32_fp_generate_parity_llama: ok diff=0
 selftest bf16_kv32_fp_parity_corrupt_caught_llama: ok 
 selftest bf16_kv32_batch_repro_llama: ok 
 selftest bf16_kv32_vs_legacy32_ratio_llama: ok {'u16': 0.898, 'u8': 1.019}
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6230.49it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6635.56it/s]
 selftest bf16_kv32_enter_legacy32_exact_llama: ok maxdiff=0.00e+00 regime_inside=bf16_kv32
 selftest bf16_kv32_exit_legacy32_exact_llama: ok maxdiff=0.00e+00
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 792.72it/s]
-Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6483.11it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 749.52it/s]
+Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6039.31it/s]
 selftest bf16_kv32_dtype_gemma2: ok 
 selftest bf16_kv32_dtype_path_gemma2: ok {'qkv': ['torch.float32'], 'o_in': ['torch.float32'], 'o_out': ['torch.bfloat16'], 'rot': ['torch.float32'], 'in_norm': ['torch.bfloat16'], 'mlp_in': ['torch.bfloat16'], 'mlp_out': ['torch.bfloat16']} layers=['sliding_attention', 'full_attention']
 selftest bf16_kv32_fp_prefill_gemma2: ok max=0.00e+00
@@ -130,11 +130,11 @@ selftest bf16_kv32_fp_generate_parity_gemma2: ok diff=0
 selftest bf16_kv32_fp_parity_corrupt_caught_gemma2: ok 
 selftest bf16_kv32_batch_repro_gemma2: ok 
 selftest bf16_kv32_vs_legacy32_ratio_gemma2: ok {'u16': 1.009, 'u8': 1.05}
-Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6362.24it/s]
+Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]Loading weights: 100%|██████████| 24/24 [00:00<00:00, 6345.39it/s]
 selftest bf16_kv32_enter_legacy32_exact_gemma2: ok maxdiff=0.00e+00 regime_inside=bf16_kv32
 selftest bf16_kv32_exit_legacy32_exact_gemma2: ok maxdiff=0.00e+00
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 725.03it/s]
-Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 6888.01it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 676.50it/s]
+Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 5786.96it/s]
 selftest bf16_kv32_dtype_gemma3: ok 
 selftest bf16_kv32_dtype_path_gemma3: ok {'qkv': ['torch.float32'], 'q_norm': ['torch.float32'], 'k_norm': ['torch.float32'], 'o_in': ['torch.float32'], 'o_out': ['torch.bfloat16'], 'rot': ['torch.float32'], 'in_norm': ['torch.bfloat16'], 'mlp_in': ['torch.bfloat16'], 'mlp_out': ['torch.bfloat16']} layers=['sliding_attention', 'full_attention']
 selftest bf16_kv32_fp_prefill_gemma3: ok max=0.00e+00
@@ -147,7 +147,7 @@ selftest bf16_kv32_fp_generate_parity_gemma3: ok diff=0
 selftest bf16_kv32_fp_parity_corrupt_caught_gemma3: ok 
 selftest bf16_kv32_batch_repro_gemma3: ok 
 selftest bf16_kv32_vs_legacy32_ratio_gemma3: ok {'u16': 1.017, 'u8': 1.005}
-Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 4337.60it/s]
+Loading weights:   0%|          | 0/28 [00:00<?, ?it/s]Loading weights: 100%|██████████| 28/28 [00:00<00:00, 3586.85it/s]
 selftest bf16_kv32_enter_legacy32_exact_gemma3: ok maxdiff=0.00e+00 regime_inside=bf16_kv32
 selftest bf16_kv32_exit_legacy32_exact_gemma3: ok maxdiff=0.00e+00
 selftest batch_equals_single_and_reproducible_fp_u8: ok {'fp': (True, True, True, None, None), 'u16': (True, True, True, 0.9999997481706137, 5.027343192641736e-16), 'u8': (True, True, True, 1.000000070527468, 5.125578870058068e-16)}
@@ -160,7 +160,7 @@ selftest single_card_gate_corrupt_caught: ok ['different hardware: ["((\'A100\',
 selftest run_gate_meta_corrupt_caught: ok ['gate prefill_kl_u8 not passed']
 selftest sentence_hash_meta_corrupt_caught: ok ['different sentence_set_sha256 for pol']
 selftest power_synthetic_fp_u16_u8: ok {'u16': 1.0, 'u8': 0.5}
-Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6044.08it/s]
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]Loading weights: 100%|██████████| 21/21 [00:00<00:00, 6737.58it/s]
 selftest checkpoint_timeout_partial_saved: ok timeout=True partial=True
 selftest checkpoint_corrupt_partial_rejected: ok hash=True regime=True index=True package=True
 selftest checkpoint_resume_exact_legacy32: ok ids_hyp=True bytes=True
