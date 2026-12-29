@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Order D-A17 of core (29 Dec, cloud_req_core_34; PLAN support section 27): the pairs 4B and Llama-2 in legacy32 on one card each,
-code ac96cf3e (scripts/bits_da17.py is not changed). Run from the clone at that commit.
+code ac96cf3e (scripts/bits_da17.py is not changed). Run from the clone at that commit. Amended by cloud_req_core_35: the pair 9B on
+an A100 (limit 96), a memory probe of 9B on the L4 before 4B; every pair's limit is also min(.., balance - 20).
 
   da17c.py run               the whole order: selftest, then per pair batch test -> probe (dev) -> power -> devtest of both models
   da17c.py batch PAIR        (child) largest batch <= 32 whose worst case fits; writes W/PAIR/batch.json
   da17c.py cells PAIR MODEL  (child) gates of the six devtest cells of a main model; exit 1 when red
+  da17c.py mem9b             (child) memory peak and seconds per step of mamaylm-9b on the longest dev prompts; no chrF, no texts
   da17c.py selftest          the order's rules on made-up runs (no GPU, no model)
 
 Rules: pair limits 50 (4B) and 95 (Llama-2) units, 140 together; u8 power >= 0.8 and probe chrF_fp >= 20 to go on; a red gate stops
@@ -27,15 +29,28 @@ CODE = "ac96cf3eaafa2531572ef9cb58c7feb10478e376"
 FLORES = "/content/flores"
 FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 SELFTEST = "selftest RESULT: PASS (126/126 checks)"
-ORDER = ("4b", "llama2")
-LIMIT = {"4b": 50.0, "llama2": 95.0}
+LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
 TOTAL = 140.0
+RESERVE = 20.0      # the balance never goes under it
 CHECKPOINT = 32
 PAIRS = {   # as in bits_da17.PAIRS at ac96cf3e, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
+    "9b": dict(probe="gemma-2-9b-it", probe_langs=("ukr", "bul"), models=("mamaylm-9b", "bggpt-9b"), langs=("ukr", "bul")),
     "llama2": dict(probe="llama-2-7b", probe_langs=("pol", "deu"), models=("qra-7b", "leolm-llama2-7b"), langs=("pol", "deu")),
 }
 GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
+def plan(gpu, pairs, override=None):
+    """What this session does. A100 (core 35): 9B, then 4B. L4: 4B with the 9B memory probe before it; Llama-2 comes in a later
+    session, and not at all when 9B is ours. A pair whose status is final is skipped by pair_flow."""
+    if override:
+        return override
+    if "A100" in gpu:
+        return ["9b", "4b"]
+    if pairs.get("4b", {}).get("status") not in TERMINAL:
+        return ["mem9b", "4b"]
+    return [] if "9b" in pairs else ["llama2"]
+
+
 ECHO_RE = re.compile(r"^\s+(saved|skip|resume|gate)|sentences, prompt tokens|Error|out of memory|^DA17C|^power ")
 TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "failed_gate", "failed_technical")
 
@@ -69,12 +84,13 @@ def echo(line):
 
 
 class Order:
-    def __init__(self, rate, gpu, package, overhead_s):
+    def __init__(self, rate, gpu, package, overhead_s, balance):
         self.rate, self.gpu, self.package = rate, gpu, package
+        self.balance, self.started = balance, time.time() - overhead_s      # balance of the account when the session began
         self.pid = hashlib.sha256(json.dumps(package, sort_keys=True).encode()).hexdigest()
         self.state = load(W / "state.json") or dict(order="D-A17 cloud_req_core_34", code=CODE, sessions=[], pairs={})
         self.state["sessions"].append(dict(start=utc(), gpu=gpu, rate_units_per_hour=rate, package_id=self.pid, package=package,
-                                           overhead_s=round(overhead_s)))
+                                           overhead_s=round(overhead_s), balance=balance))
         self.overhead = overhead_s      # goes on the clock of the first pair worked on in this session
         self.pair = self.mark = None
         self.save()
@@ -96,11 +112,13 @@ class Order:
         return self.state["pairs"].get(pair, {}).get("used_s", 0.0) * self.rate / 3600
 
     def limit_s(self, pair):
-        return min(LIMIT[pair], TOTAL - sum(self.units(x) for x in ORDER if x != pair)) * 3600 / self.rate
+        others = sum(self.units(x) for x in self.state["pairs"] if x != pair) + self.state.get("mem9b", {}).get("units", 0.0)
+        return min(LIMIT[pair], TOTAL - others) * 3600 / self.rate
 
     def left(self, pair):
         self.tick()
-        return self.limit_s(pair) - self.state["pairs"][pair]["used_s"]
+        to_reserve = (self.balance - RESERVE) * 3600 / self.rate - (time.time() - self.started)
+        return min(self.limit_s(pair) - self.state["pairs"][pair]["used_s"], to_reserve)
 
     def event(self, pair, **kw):
         self.state["pairs"][pair]["events"].append(dict(utc=utc(), **kw))
@@ -284,9 +302,26 @@ class Order:
             return self.finish(pair, "failed_gate", f"cells {len(metas)} of {want}, mismatching meta: {bad}")
         self.finish(pair, "completed")
 
-    def run(self):
-        for pair in ORDER:
-            self.pair_flow(pair)
+    def mem9b(self):
+        """Core 35, item 2: does 9B fit the L4 in legacy32? At most 15 minutes, once; only memory and seconds per step."""
+        if "mem9b" in self.state:
+            return
+        t = time.time()
+        rc, text = self.child("mem9b", "mem9b", [sys.executable, "-u", __file__, "mem9b"], 900)
+        used = time.time() - t
+        self.state["mem9b"] = dict(rc=rc, seconds=round(used), units=round(used * self.rate / 3600, 2))
+        self.save()
+        self.clean_models()
+        say(f"DA17C mem9b end rc={rc}, {used:.0f} s, {self.state['mem9b']['units']} units"
+            + ("" if rc == 0 else ": " + (text.strip().splitlines() or [""])[-1][:300]))
+
+    def run(self, tasks):
+        say(f"DA17C tasks of this session: {tasks}")
+        for task in tasks:
+            if task == "mem9b":
+                self.mem9b()
+            else:
+                self.pair_flow(task)
         say("DA17C ORDER END: " + ", ".join(f"{k} {v['status']} {v['used_units']:.1f} units" for k, v in self.state["pairs"].items()))
 
 
@@ -353,6 +388,63 @@ def fit_batch(pair):
                                        forecast_main_s=round(main)))
 
 
+def mem9b():
+    import gc
+    import torch
+    sys.path[:0] = [os.path.abspath("scripts"), os.path.abspath("python")]
+    import bits_da17 as D
+    from tenzo.kv import generate as GEN
+    spec, t0 = PAIRS["9b"], time.time()
+    runner, tok = D.load_model_and_tokenizer("mamaylm-9b", None, "cuda", "legacy32", 0)
+    loaded = time.time() - t0
+    dev = {l: D.load_flores(pathlib.Path(FLORES), "dev", l)[0] for l in ("eng",) + spec["probe_langs"]}
+    prompts = sorted((D.tokenize_prompt(tok, D.build_prompt(dev, l, s)) for l in spec["probe_langs"]
+                      for s in dev["eng"][D.PROMPT_EXAMPLES:]), key=len, reverse=True)
+    total = torch.cuda.get_device_properties(0).total_memory
+    out = dict(model="mamaylm-9b", regime="legacy32", gpu=torch.cuda.get_device_name(0), total_gib=round(total / 2 ** 30, 2),
+               longest_dev_prompt_tokens=len(prompts[0]), load_s=round(loaded), tried=[], fits=None)
+
+    def gen(b, n):
+        t = time.time()
+        GEN.generate_batch(runner, tok, prompts[:b], scheme="u8", max_new_tokens=n, batch_size=b, stop_on_newline=False,
+                           eos_token_ids=[-1], pad_id=tok.pad_token_id)      # nothing is kept of the output
+        torch.cuda.synchronize()
+        return time.time() - t
+
+    say(f"DA17C mem9b: loaded in {loaded:.0f} s, {torch.cuda.memory_allocated() / 2 ** 30:.1f} of {total / 2 ** 30:.1f} GiB")
+    for b in (8, 4, 2, 1):
+        gc.collect()
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        fits, pre, whole = True, 0.0, 0.0
+        try:
+            pre = gen(b, 1)
+            whole = gen(b, 256)
+        except torch.cuda.OutOfMemoryError:
+            fits = False
+        peak = torch.cuda.max_memory_allocated()
+        step = (whole - pre) / 255 if fits else None
+        ok = fits and peak <= total - int(1.5 * 2 ** 30)
+        out["tried"].append(dict(batch=b, out_of_memory=not fits, peak_gib=round(peak / 2 ** 30, 2), prefill_s=round(pre, 2),
+                                 step_s=None if step is None else round(step, 4), margin_ok=ok))
+        say(f"DA17C mem9b B={b}: {'out of memory' if not fits else f'peak {peak / 2 ** 30:.1f} GiB, {step:.3f} s per step'}"
+            f"{', fits with 1.5 GiB free' if ok else ''}")
+        if ok:
+            lens = [[len(tok(r, add_special_tokens=False)["input_ids"]) + 2 for r in dev[l][D.PROMPT_EXAMPLES:]]
+                    for l in spec["probe_langs"]]
+            mx = [max(x[i:i + b]) for x in lens for i in range(0, len(x), b)]
+            one = (pre + sum(mx) / len(mx) * step) / b
+            seconds = (5952 + 12144) * one * 1.05 + 1800
+            rate = float(os.environ.get("DA17C_RATE", "0"))
+            out["fits"] = dict(batch=b, seconds_per_sentence=round(one, 3), pair_hours=round(seconds / 3600, 1),
+                               pair_units=round(seconds * rate / 3600, 1), rate_units_per_hour=rate)
+            say(f"DA17C mem9b: whole pair 9B at B={b} about {seconds / 3600:.1f} h = {seconds * rate / 3600:.1f} units")
+            break
+    else:
+        say("DA17C mem9b: no batch of 9B fits this card with 1.5 GiB free")
+    dump(W / "mem9b" / "mem9b.json", out)
+
+
 def cells(pair, model):
     sys.path[:0] = [os.path.abspath("scripts"), os.path.abspath("python")]
     import bits_da17 as D
@@ -400,6 +492,8 @@ def run():
     assert head == CODE and not dirty, (head, dirty)
     got = hashlib.sha256((pathlib.Path(FLORES) / "flores200_dataset.tar.gz").read_bytes()).hexdigest()
     assert got == FLORES_SHA, f"FLORES archive {got}"
+    balance = float(pathlib.Path("/content/queues/balance").read_text())
+    override = pathlib.Path("/content/queues/order")
     os.environ["DA17C_RATE"] = str(rate)
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
     say(f"DA17C card {gpu}, {rate} units per hour")
@@ -412,7 +506,8 @@ def run():
     say(f"DA17C {SELFTEST}")
     import torch
     assert torch.cuda.get_device_name(0) == gpu
-    Order(rate, torch.cuda.get_device_name(0), versions(), uptime).run()
+    o = Order(rate, torch.cuda.get_device_name(0), versions(), uptime, balance)
+    o.run(plan(o.gpu, o.state["pairs"], override.read_text().split() if override.exists() else None))
 
 
 # ---------------------------------------------------------------- selftest of the rules
@@ -423,7 +518,7 @@ def selftest():
     import tempfile
     results = []
 
-    def scenario(name, script, expect, rate=2.73, state=None, used=None):
+    def scenario(name, script, expect, rate=2.73, state=None, used=None, tasks=("4b", "llama2"), balance=500.0, gpu="Tesla L4"):
         global W
         with tempfile.TemporaryDirectory() as t:
             W = pathlib.Path(t)
@@ -437,6 +532,8 @@ def selftest():
 
                 def child(self, pair, label, argv, timeout_s):
                     calls.append(f"{pair}:{label}")
+                    if pair == "mem9b":
+                        return 0, "fine\n"
                     spec, root = PAIRS[pair], W / pair
                     acts = script.get(f"{pair}:{label}")
                     act = acts.pop(0) if acts else "ok"
@@ -466,8 +563,8 @@ def selftest():
 
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                o = Fake(rate, "Tesla L4", dict(torch="x"), 0.0)
-                o.run()
+                o = Fake(rate, gpu, dict(torch="x"), 0.0, balance)
+                o.run(plan(gpu, o.state["pairs"]) if tasks is None else list(tasks))
             got = {k: v["status"] for k, v in o.state["pairs"].items()}
             ok = expect(got, calls, o, W)
             results.append(ok)
@@ -504,6 +601,18 @@ def selftest():
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, gpu="NVIDIA A100-SXM4-40GB")}))
     scenario("a done probe whose files are missing runs again", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:probe" in c
              and "4b:power" in c, state=dict(code=CODE, sessions=[], pairs={"4b": dict(half)}))
+    a100 = "NVIDIA A100-SXM4-40GB"
+    scenario("A100: 9B then 4B", {}, lambda g, c, o, w: g == {"9b": "completed", "4b": "completed"} and c[0] == "9b:batch",
+             gpu=a100, tasks=None, rate=9.59)
+    scenario("L4: the 9B memory probe, then 4B only", {}, lambda g, c, o, w: g == {"4b": "completed"} and c[0] == "mem9b:mem9b"
+             and "mem9b" in o.state, tasks=None)
+    scenario("L4 after 4B: Llama-2", {}, lambda g, c, o, w: g == {"4b": "completed", "llama2": "completed"}, tasks=None,
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=100.0, used_units=0.1)}))
+    scenario("L4 after 4B: no Llama-2 when 9B is ours", {}, lambda g, c, o, w: not c, tasks=None,
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=100.0, used_units=0.1),
+                                                       "9b": dict(status="completed", used_s=100.0, used_units=0.1)}))
+    scenario("balance - 20 ends a pair before its own limit", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog",
+             balance=30.0, used={"probe": 0}, tasks=("4b",), rate=2.73 * 1e6)
     say(f"da17c selftest: {'PASS' if all(results) else 'FAIL'} ({sum(results)}/{len(results)})")
     raise SystemExit(0 if all(results) else 1)
 

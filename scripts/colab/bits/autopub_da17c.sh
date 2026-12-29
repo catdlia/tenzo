@@ -8,7 +8,12 @@ L=/tmp/tenzo-colab-scratch/autopub_da17c.log; mkdir -p "$(dirname $L)"
 pass() {
   local p f new
   exec 9>/tmp/tenzo-colab-scratch/git.lock; flock 9
-  for p in 4b llama2; do
+  if [ -e "$A/mem9b/mem9b.json" ] && ! cmp -s "$A/mem9b/mem9b.json" "$R/mem9b/mem9b.json"; then      # core 35, item 2
+    mkdir -p "$R/mem9b/logs" && cp "$A/mem9b/mem9b.json" "$R/mem9b/" && cp "$A"/mem9b/logs/*.log "$R/mem9b/logs/"
+    if git add "$R/mem9b" && git commit -qm "data(bits-colab): order D-A17, memory probe of 9B on the L4, ac96cf3e" -- "$R/mem9b" && git push -q origin HEAD
+    then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) mem9b" >> $L; else echo "$(date +%T) PUBFAIL mem9b" >> $L; fi
+  fi
+  for p in 9b 4b llama2; do
     [ -e "$A/$p/pair.done" ] && [ -e "$A/$p/manifest.sha256" ] || continue
     ( cd "$A/$p" && sha256sum -c --quiet manifest.sha256 >/dev/null 2>&1 ) || continue      # not all mirrored yet
     new=()

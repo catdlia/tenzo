@@ -73,7 +73,12 @@ fi
 has() { timeout 90 colab ls -s "$S" $1 </dev/null 2>&1 | grep -qxF "$2"; }
 give_up() { echo "$*, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 8; }
 need="$W/queues/lib.sh:lib.sh $W/queues/plan_runner.sh:plan_runner.sh $P:plan.txt"; [ -z "$UNITS" ] || need="$need /tmp/tenzo-colab-scratch/lim_$S:lim"
-case $Q in plan_da17c*) echo $R > /tmp/tenzo-colab-scratch/rate_vm_$S; need="$need /tmp/tenzo-colab-scratch/rate_vm_$S:rate $W/queues/da17c.py:da17c.py";; esac
+case $Q in plan_da17c*)      # the driver needs the price, the balance (20 units stay) and, if given, ORDER="pair ..." for this session
+  T_=/tmp/tenzo-colab-scratch; echo $R > $T_/rate_vm_$S
+  timeout 60 colab usage </dev/null 2>&1 | grep -oE 'balance: [0-9.]+' | grep -oE '[0-9.]+' > $T_/balance_vm_$S
+  [ -s $T_/balance_vm_$S ] || give_up "NO BALANCE"
+  need="$need $T_/rate_vm_$S:rate $T_/balance_vm_$S:balance $W/queues/da17c.py:da17c.py"
+  if [ -n "$ORDER" ]; then echo "$ORDER" > $T_/order_vm_$S; need="$need $T_/order_vm_$S:order"; fi;; esac
 for e in $need; do
   for i in 1 2 3; do has /content/queues ${e#*:} && break; timeout 90 colab upload -s "$S" ${e%%:*} /content/queues/${e#*:} </dev/null 2>&1 | tail -1; done
   has /content/queues ${e#*:} || give_up "MISSING ${e#*:}"
