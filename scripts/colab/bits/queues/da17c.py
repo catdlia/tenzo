@@ -381,11 +381,21 @@ def fit_batch(pair):
     say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, prefill {pre:.1f} s, step {step:.3f} s, {one:.3f} s per sentence: probe "
         f"{probe / 3600:.1f} h = {probe * rate / 3600:.1f} units, main {main / 3600:.1f} h = {main * rate / 3600:.1f} units, "
         f"limit {LIMIT[pair]:.0f} units")
-    dump(W / pair / "batch.json", dict(pair=pair, batch=b, rule="largest of 32,24,16,12,8,6,4,2,1 whose 32 longest-prompt worst case "
+    # core 36: batch_repro at the chosen batch too (bits_da17's own gate takes 4 prompts), on the probe's first batch of dev
+    ids = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], x)) for x in dev["eng"][D.PROMPT_EXAMPLES:][:b]]
+    g = D.gate_batch_and_repro(runner, tok, ids, schemes=("fp", "u8"), max_new_tokens=16, pad_id=tok.pad_token_id,
+                               eos_ids=[tok.eos_token_id])
+    repro = dict(ok=g["ok"], prompts=len(ids), schemes={k: dict(
+        batch_equals_single=v["batch_equals_single"], reproducible=v["reproducible"],
+        prompts_differing=sum(x != y for x, y in zip(v["batch_ids"], v["single_ids"]))) for k, v in g["details"].items()})
+    say(f"DA17C batch_repro at B={b}: {'PASS' if g['ok'] else 'gate failed'} {repro['schemes']}")
+    dump(W / pair / "batch.json", dict(pair=pair, batch=b, batch_repro_at_batch=repro, rule="largest of 32,24,16,12,8,6,4,2,1 whose 32 longest-prompt worst case "
                                        "(u8 cache, 256 new tokens) keeps 1.5 GiB free; <= 32 because of --checkpoint-every 32",
                                        longest_prompt_tokens=len(prompts[0]), total_gib=round(total / 2 ** 30, 2), tried=tried,
                                        prefill_s=round(pre, 2), step_s=round(step, 4), forecast_probe_s=round(probe),
                                        forecast_main_s=round(main)))
+    if not g["ok"]:
+        raise SystemExit(f"DA17C batch_repro gate failed at B={b}")
 
 
 def mem9b():
