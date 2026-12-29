@@ -24,7 +24,7 @@ pass() {
     done < <(sed 's/^[0-9a-f]*  //' "$A/$p/manifest.sha256"; echo manifest.sha256; echo pair.done)
     [ ${#new[@]} -gt 0 ] || continue
     for f in selftest.log state.json; do [ -e "$A/$f" ] && cp "$A/$f" "$R/$f" && new+=("$R/$f"); done
-    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A17, pair $p $(cat "$A/$p/pair.done"), Colab, 41df5a69" -- "${new[@]}" && git push -q origin HEAD
+    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A17, pair $p $(cat "$A/$p/pair.done"), Colab, 99907ecc" -- "${new[@]}" && git push -q origin HEAD
     then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) ${#new[@]} files, pair $p $(cat "$A/$p/pair.done")" >> $L
     else echo "$(date +%T) PUBFAIL commit or push of pair $p" >> $L; fi
   done

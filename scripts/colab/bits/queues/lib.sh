@@ -659,8 +659,8 @@ da16bcost() { # the order: cost-plan at the measured speed decides; do exactly w
 
 # ---- order D-A17 (core, 29 Dec; cloud_req_core_34, _35): pairs 4B (L4), 9B (A100), Llama-2 in legacy32, code ac96cf3e; limits
 # 50, 96, 95 units, 140 together, 20 stay; the rules are in queues/da17c.py, state and outputs in /content/da17c (mirrored to the laptop)
-# cloud_req_core_42: the queue restarts from the beginning on 41df5a69 (new batch_repro gate)
-A17C=41df5a69e292e8d91cf63169cb4ec74dbd8bfd61
+# cloud_req_core_42, _44: the queue restarts from the beginning on each new code; now 99907ecc (gate: harm equivalence)
+A17C=99907ecccd46c470845a36c57df8361874ceba33
 dc17() { mkdir -p /content/da17c; at $A17C tenzo_da17c || { echo "DA17C FAIL checkout"; return 9; }
   pip install -q sacrebleu==2.6.0 || { echo "DA17C FAIL pip sacrebleu"; return 9; }
   PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/da17c.py run; }

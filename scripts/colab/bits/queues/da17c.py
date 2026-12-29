@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Order D-A17 of core (29 Dec, cloud_req_core_34; PLAN support section 27): the pairs 4B and Llama-2 in legacy32 on one card each,
-code 41df5a69 (cloud_req_core_42: new batch_repro gate; scripts/bits_da17.py is not changed here). Run from the clone at that commit. Amended by cloud_req_core_35: the pair 9B on
+code 99907ecc (cloud_req_core_44: the batch gate is harm equivalence; scripts/bits_da17.py is not changed here). Run from the
+clone at that commit. Amended by cloud_req_core_35: the pair 9B on
 an A100 (limit 96), a memory probe of 9B on the L4 before 4B; every pair's limit is also min(.., balance - 20). cloud_req_core_38:
 with no A100 or L4 by 29.12 18:00, 4B runs whole on a T4 (limit 60). cloud_req_core_39: after the batch step a pair is not started
 if its forecast ends after 05.01 20:00 EET or needs more units than its limit leaves.
@@ -27,24 +28,24 @@ import sys
 import time
 
 W = pathlib.Path(os.environ.get("DA17C_W", "/content/da17c"))
-CODE = "41df5a69e292e8d91cf63169cb4ec74dbd8bfd61"
+CODE = "99907ecccd46c470845a36c57df8361874ceba33"
 FLORES = "/content/flores"
 FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
-SELFTEST = "selftest RESULT: PASS (128/128 checks)"
+SELFTEST = "selftest RESULT: PASS (131/131 checks)"
 LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
-TOTAL = 138.65      # 140 of the order less the 1.35 units spent on the ac96cf3e attempt of 29.12
+TOTAL = 134.65      # 140 of the order less the 5.35 units spent on 29.12 (ac96cf3e, 41df5a69 and the diagnostic)
 RESERVE = 20.0      # the balance never goes under it
 T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
 DEADLINE = 1799172000         # 05.01.2027 18:00 UTC = 20:00 EET: core 39, a later forecast end and the pair is not started
 CHECKPOINT = 32
-PAIRS = {   # as in bits_da17.PAIRS at 41df5a69, models in the order of notebooks/da17.ipynb (033b1826)
+PAIRS = {   # as in bits_da17.PAIRS at 99907ecc, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
     "9b": dict(probe="gemma-2-9b-it", probe_langs=("ukr", "bul"), models=("mamaylm-9b", "bggpt-9b"), langs=("ukr", "bul")),
     "llama2": dict(probe="llama-2-7b", probe_langs=("pol", "deu"), models=("qra-7b", "leolm-llama2-7b"), langs=("pol", "deu")),
 }
 GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
 def plan(gpu, pairs, override=None):
-    """What this session does. A100 (core 35): 9B, then 4B. L4 (core 41, 42): 4B, then Llama-2 (not when 9B is ours). T4: 4B only.
+    """What this session does (core 44). A100: 9B, then 4B. L4: 4B, then Llama-2. T4: 4B only.
     A pair whose status is final is skipped by pair_flow."""
     if override:
         return override
@@ -52,7 +53,7 @@ def plan(gpu, pairs, override=None):
         return ["4b"]
     if "A100" in gpu:
         return ["9b", "4b"]
-    return ["4b"] if "9b" in pairs else ["4b", "llama2"]
+    return ["4b", "llama2"]
 
 
 ECHO_RE = re.compile(r"^\s+(saved|skip|resume|gate)|sentences, prompt tokens|Error|out of memory|^DA17C|^power ")
@@ -217,7 +218,7 @@ class Order:
     def run_args(self, pair, model, split, langs):
         return [sys.executable, "-u", "scripts/bits_da17.py", "run", "--model", model, "--langs", ",".join(langs),
                 "--schemes", "fp,u16,u8", "--split", split, "--flores-dir", FLORES, "--out", str(W / pair), "--device", "cuda",
-                "--regime", "legacy32", "--batch-size", str(self.state["pairs"][pair]["batch"]), "--max-new-tokens", "256",
+                "--regime", "legacy32", "--batch-gate-mode", "harm_equivalence", "--batch-size", str(self.state["pairs"][pair]["batch"]), "--max-new-tokens", "256",
                 "--checkpoint-every", str(CHECKPOINT), "--package-id", self.pid, "--code-commit", CODE]
 
     def clean_models(self):
@@ -388,31 +389,25 @@ def fit_batch(pair):
         torch.cuda.synchronize()
         return time.time() - t
 
-    def gate_at(b, n):
-        """gate_batch_and_repro at batch size b on the probe's first n dev prompts; every field but the token ids (core 42)."""
-        ids = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], x)) for x in dev["eng"][D.PROMPT_EXAMPLES:][:n]]
-        g = D.gate_batch_and_repro(runner, tok, ids, schemes=("fp", "u16", "u8"), max_new_tokens=16, pad_id=tok.pad_token_id,
-                                   eos_ids=[tok.eos_token_id], batch_size=b)
-        return dict(ok=g["ok"], prompts=len(ids), batch_size=g["batch_size"], threshold_frac=g["threshold_frac"], schemes={
-            k: {x: y for x, y in v.items() if x not in ("batch_ids", "single_ids")} for k, v in g["details"].items()})
+    def gate_at(b):
+        """The gate every `bits_da17.py run` of this pair starts with, at batch size b, on the probe model: the first 32 dev
+        prompts of the pair's first language, 32 new tokens, harm equivalence (core 44). Every field but the token ids."""
+        ids = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], x)) for x in dev["eng"][D.PROMPT_EXAMPLES:][:32]]
+        t = time.time()
+        g = D.gate_batch_and_repro(runner, tok, ids, schemes=("fp", "u16", "u8"), max_new_tokens=32, pad_id=tok.pad_token_id,
+                                   eos_ids=[tok.eos_token_id], batch_size=b, mode="harm_equivalence")
+        return dict(ok=g["ok"], mode=g["mode"], prompts=len(ids), new_tokens=32, batch_size=g["batch_size"],
+                    seconds=round(time.time() - t), schemes={
+                        k: {x: y for x, y in v.items() if x not in ("batch_ids", "single_ids")} for k, v in g["details"].items()})
 
     def short(g):
         return " ".join(f"{k} {'ok' if v['gate_ok'] else 'RED'}"
-                        + (f" (KL {v['kl_single_batch_mean']:.2e} of {v['threshold_kl']:.2e})" if "threshold_kl" in v else "")
+                        + (f" (harm {v['harm_ratio']:.3f})" if v.get("harm_ratio") is not None else "")
                         for k, v in g["schemes"].items())
 
-    own = {}      # by the batch the run's own gate really makes of its 4 prompts: min(b, 4)
-
-    def own_at(b):
-        """The gate bits_da17 runs at the start of every run: 4 prompts at --batch-size b."""
-        if min(b, 4) not in own:
-            own[min(b, 4)] = gate_at(min(b, 4), 4)
-            say(f"DA17C batch {pair} own gate of bits_da17 (4 prompts, batches of {min(b, 4)}): {short(own[min(b, 4)])}")
-        return own[min(b, 4)]
-
     info = dict(pair=pair, rule="largest of 32,24,16,12,8,6,4,2,1 whose 32-or-fewer longest-prompt worst case (u8 cache, 256 new "
-                "tokens) keeps 1.5 GiB free and where batch_repro passes at that size, on b prompts and on the run's own 4 "
-                "(core 37, 42); <= 32 because of --checkpoint-every 32",
+                "tokens) keeps 1.5 GiB free and where the run's own gate passes at that size in all schemes (core 37, 44); <= 32 "
+                "because of --checkpoint-every 32",
                 longest_prompt_tokens=len(prompts[0]), total_gib=round(total / 2 ** 30, 2))
     gen(1, 4)
     tried, red, fitted, pre, whole = [], False, False, 0.0, 0.0
@@ -439,18 +434,14 @@ def fit_batch(pair):
             if not ok:
                 continue
             fitted, fitted_b = True, b
-        entry["own_gate_4"] = own_at(b)
-        if not entry["own_gate_4"]["ok"]:
-            red = True
-            continue
         try:
-            entry["batch_repro"] = gate_at(b, b)
+            entry["batch_repro"] = gate_at(b)
         except torch.cuda.OutOfMemoryError:
             entry["batch_repro"] = dict(ok=False, out_of_memory=True)
             say(f"DA17C batch {pair} batch_repro at B={b}: out of memory in the gate itself")
             continue
         say(f"DA17C batch {pair} batch_repro at B={b}: {'PASS' if entry['batch_repro']['ok'] else 'not passed'} "
-            f"{short(entry['batch_repro'])}")
+            f"{short(entry['batch_repro'])}, {entry['batch_repro']['seconds']} s")
         if entry["batch_repro"]["ok"]:
             break
         red = True
@@ -460,14 +451,15 @@ def fit_batch(pair):
     step = (whole - pre) / 255      # of the batch whose memory was tested (fitted_b)
     batch_s, new_tokens = real_batch(D, GEN, torch, runner, tok, dev, langs, b)
     one = batch_s / b
-    probe, main = 5952 * one * 1.05 + 300, 12144 * one * 1.05 + 900
+    gate_s = entry["batch_repro"]["seconds"]      # each of the three runs of the pair starts with that gate
+    probe, main = 5952 * one * 1.05 + 300 + gate_s, 12144 * one * 1.05 + 900 + 2 * gate_s
     rate = float(os.environ.get("DA17C_RATE", "0"))
     say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, step {step:.3f} s at B={fitted_b} longest, real batch {batch_s:.1f} s "
         f"({new_tokens} new tokens on average), {one:.3f} s per sentence: probe "
         f"{probe / 3600:.1f} h = {probe * rate / 3600:.1f} units, main {main / 3600:.1f} h = {main * rate / 3600:.1f} units, "
         f"limit {LIMIT[pair]:.0f} units")
     dump(W / pair / "batch.json", dict(info, batch=b, tried=tried, prefill_s=round(pre, 2), step_s=round(step, 4), step_batch=fitted_b,
-                                       real_batch_s=round(batch_s, 2), real_batch_new_tokens=new_tokens,
+                                       real_batch_s=round(batch_s, 2), real_batch_new_tokens=new_tokens, gate_s=gate_s,
                                        forecast_probe_s=round(probe), forecast_main_s=round(main)))
 
 
@@ -676,7 +668,7 @@ def selftest():
     scenario("pair limit 50 units: no new step after it", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog" and "4b:power" not in c,
              used={"probe": 51 * 3600 / 2.73})
     scenario("140 together: Llama-2 gets what 4B left", {}, lambda g, c, o, w: g["llama2"] == "completed"
-             and abs(o.limit_s("llama2") * o.rate / 3600 - 88.65) < 0.1, used={"batch": 0},
+             and abs(o.limit_s("llama2") * o.rate / 3600 - 84.65) < 0.1, used={"batch": 0},
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=50 * 3600 / 2.73, used_units=50.0)}))
     pid = hashlib.sha256(json.dumps(dict(torch="x"), sort_keys=True).encode()).hexdigest()
     half = dict(status="running", used_s=100.0, used_units=0.1, batch=16, done=["batch", "probe", "power"], failures={}, events=[],
@@ -704,11 +696,12 @@ def selftest():
              gpu=a100, tasks=None, rate=9.59)
     scenario("L4: 4B, then Llama-2 on the same card", {}, lambda g, c, o, w: g == {"4b": "completed", "llama2": "completed"}
              and c[0] == "4b:batch" and "mem9b" not in o.state, tasks=None)
-    scenario("L4 with 9B ours: 4B only", {}, lambda g, c, o, w: g.get("4b") == "completed" and "llama2" not in g, tasks=None,
+    scenario("L4 after an A100 session: Llama-2 is still ours", {}, lambda g, c, o, w: g.get("llama2") == "completed", tasks=None,
              state=dict(code=CODE, sessions=[], pairs={"9b": dict(status="completed", used_s=100.0, used_units=0.1)}))
     scenario("L4 after 4B: Llama-2", {}, lambda g, c, o, w: g == {"4b": "completed", "llama2": "completed"}, tasks=None,
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=100.0, used_units=0.1)}))
-    scenario("L4 after 4B: no Llama-2 when 9B is ours", {}, lambda g, c, o, w: not c, tasks=None,
+    scenario("L4 with 4B and 9B done: Llama-2", {}, lambda g, c, o, w: g["llama2"] == "completed" and c[0] == "llama2:batch",
+             tasks=None,
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=100.0, used_units=0.1),
                                                        "9b": dict(status="completed", used_s=100.0, used_units=0.1)}))
     scenario("balance - 20 ends a pair before its own limit", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog",
