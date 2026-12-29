@@ -1,0 +1,31 @@
+
+[2026-12-29T22:27:54Z] $ /usr/bin/python3 -u scripts/bits_da17.py run --model gemma-3-4b-pt --langs ukr,bul --schemes fp,u16,u8 --split dev --flores-dir /content/flores --out /content/da17c/4b --device cuda --regime legacy32 --batch-gate-mode harm_equivalence --batch-size 32 --max-new-tokens 256 --checkpoint-every 32 --package-id 1b8474b69a841e34fe4ed1782aa426ecd6218be6ad7470bb44147dc1470926f6 --code-commit 99907ecccd46c470845a36c57df8361874ceba33 --max-seconds 64710
+[tenzo.kv] loading unsloth/gemma-3-4b-pt regime=legacy32 device=cuda device_map=None
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:  46%|████▋     | 409/883 [00:00<00:00, 4076.30it/s]Loading weights: 100%|██████████| 883/883 [00:00<00:00, 6227.86it/s]
+[D-A17] gemma-3-4b-pt dev langs=['ukr', 'bul'] schemes=['fp', 'u16', 'u8'] regime=legacy32 device=cuda
+  ukr: 992 sentences, prompt tokens max 571
+  bul: 992 sentences, prompt tokens max 550
+  gate prefill fp (B=1): {'ok': True, 'max_abs_diff': 0.0, 'tol': 1e-05, 'reference_batch': 1}
+  gate prefill KL u16: {'ok': False, 'max_abs_diff': 0.016524467359001725, 'mean_ours': 0.007600358245188981, 'mean_bits_measure': 0.007532662946593623, 'tol': 1e-05, 'reference_batch': 1}
+Traceback (most recent call last):
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 2040, in <module>
+    main()
+    ~~~~^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 2025, in main
+    cmd_run(a)
+    ~~~~~~~^^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 1965, in cmd_run
+    generate_cells(runner, tok, a.model, a.langs.split(","), a.split, a.flores_dir, a.out, a.schemes.split(","),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                   code_commit=getattr(a, "code_commit", None),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   batch_gate_mode=getattr(a, "batch_gate_mode", None))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/tenzo_da17c/scripts/bits_da17.py", line 834, in generate_cells
+    assert g["ok"], f"prefill KL gate failed for {sch}: {g}"
+           ~^^^^^^
+AssertionError: prefill KL gate failed for u16: {'ok': False, 'max_abs_diff': 0.016524467359001725, 'mean_ours': 0.007600358245188981, 'mean_bits_measure': 0.007532662946593623, 'tol': 1e-05, 'reference_batch': 1}
+[2026-12-29T22:28:19Z] rc=1 in 25 s

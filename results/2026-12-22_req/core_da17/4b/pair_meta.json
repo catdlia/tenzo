@@ -1,0 +1,65 @@
+{
+ "status": "failed_gate",
+ "used_s": 1249.0,
+ "used_units": 0.95,
+ "batch": 32,
+ "done": [
+  "batch"
+ ],
+ "failures": {
+  "probe": 1
+ },
+ "events": [
+  {
+   "utc": "2026-12-29T22:28:19Z",
+   "step": "probe",
+   "kind": "gate",
+   "rc": 1,
+   "attempt": 1,
+   "tail": "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   a.max_new_tokens, a.batch_size, a.regime, a.device, limit=a.limit, prompt_examples=a.prompt_examples,\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n                   code_commit=getattr(a, \"code_commit\", None),\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                   batch_gate_mode=getattr(a, \"batch_gate_mode\", None))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/tenzo_da17c/scripts/bits_da17.py\", line 834, in generate_cells\n    assert g[\"ok\"], f\"prefill KL gate failed for {sch}: {g}\"\n           ~^^^^^^\nAssertionError: prefill KL gate failed for u16: {'ok': False, 'max_abs_diff': 0.016524467359001725, 'mean_ours': 0.007600358245188981, 'mean_bits_measure': 0.007532662946593623, 'tol': 1e-05, 'reference_batch': 1}"
+  }
+ ],
+ "gpu": "NVIDIA L4",
+ "package_id": "1b8474b69a841e34fe4ed1782aa426ecd6218be6ad7470bb44147dc1470926f6",
+ "forecast": {
+  "seconds": 28936,
+  "units_total": 22.9,
+  "limit_units": 50.0,
+  "end_utc": "30.12 06:45"
+ },
+ "why": "probe gemma-3-4b-pt",
+ "pair": "4b",
+ "code_commit": "99907ecccd46c470845a36c57df8361874ceba33",
+ "package": {
+  "code_commit": "99907ecccd46c470845a36c57df8361874ceba33",
+  "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "sacrebleu": "2.6.0",
+  "numpy": "2.4.6"
+ },
+ "checkpoint_every": 32,
+ "limit_units": 50.0,
+ "sessions": [
+  {
+   "start": "2026-12-29T22:10:54Z",
+   "gpu": "NVIDIA L4",
+   "rate_units_per_hour": 2.73,
+   "package_id": "1b8474b69a841e34fe4ed1782aa426ecd6218be6ad7470bb44147dc1470926f6",
+   "package": {
+    "code_commit": "99907ecccd46c470845a36c57df8361874ceba33",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 204,
+   "balance": 155.53
+  }
+ ]
+}
