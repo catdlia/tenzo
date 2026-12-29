@@ -10,7 +10,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NB_PATH = ROOT / "notebooks/da17.ipynb"
-TENZO_COMMIT = "ac96cf3eaafa2531572ef9cb58c7feb10478e376"
+TENZO_COMMIT = "41df5a69e292e8d91cf63169cb4ec74dbd8bfd61"
 FLORES_SHA256 = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 REPO_URL = "https://github.com/catdlia/tenzo.git"
 FLORES_URL = "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
