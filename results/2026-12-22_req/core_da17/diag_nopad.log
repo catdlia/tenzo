@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-3-4b-pt regime=legacy32 device=cuda device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:25<00:25, 25.71s/it]Fetching 2 files: 100%|██████████| 2/2 [00:25<00:00, 12.86s/it]
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 527/883 [00:00<00:00, 5266.10it/s]Loading weights: 100%|██████████| 883/883 [00:00<00:00, 5295.22it/s]
+DIAG gemma-3-4b-pt nopad batch 4: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 0.722 diff 0/4 lengths [16, 16, 16, 16]; u8 ratio 0.406 diff 2/4 lengths [16, 16, 16, 16]
+DIAG gemma-3-4b-pt nopad batch 2: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 1.211 diff 0/4 lengths [16, 16, 16, 16]; u8 ratio 0.544 diff 3/4 lengths [16, 16, 16, 16]
+DIAG gemma-3-4b-pt padded_control batch 4: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 0.611 diff 2/4 lengths [16, 16, 16, 16]; u8 ratio 0.536 diff 1/4 lengths [16, 16, 16, 16]
+rc=0 gemma-3-4b-pt
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-2-9b-it regime=legacy32 device=cuda device_map=None
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:51<02:34, 51.53s/it]Fetching 4 files: 100%|██████████| 4/4 [00:51<00:00, 12.88s/it]
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]Loading weights:  87%|████████▋ | 405/464 [00:00<00:00, 4039.65it/s]Loading weights: 100%|██████████| 464/464 [00:00<00:00, 4242.79it/s]
+DIAG gemma-2-9b-it nopad batch 4: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 0.756 diff 0/4 lengths [16, 16, 16, 16]; u8 ratio 1.298 diff 2/4 lengths [16, 16, 16, 16]
+DIAG gemma-2-9b-it nopad batch 2: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 1.219 diff 1/4 lengths [16, 16, 16, 16]; u8 ratio 1.678 diff 0/4 lengths [16, 16, 16, 16]
+DIAG gemma-2-9b-it padded_control batch 4: fp same=True diff 0/4 lengths [16, 16, 16, 16]; u16 ratio 1.008 diff 0/4 lengths [16, 16, 16, 16]; u8 ratio 0.919 diff 1/4 lengths [16, 16, 16, 16]
+rc=0 gemma-2-9b-it
