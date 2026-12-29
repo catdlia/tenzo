@@ -14,6 +14,7 @@ The probe checks gemma-3-4b-pt against committed legacy32 references:
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import math
@@ -497,8 +498,54 @@ def score_window(runner: ProbeRunner, seq: list[int], off: int, pad_len: int,
             kl_sum[s] += float((p0 * (lp0 - lp)).sum(-1).sum())
         del z, lp0, p0
     del z_cpu
-    return dict(n=n, fp_mean_nll=nll_sum / n,
+    return dict(n=n, fp_nll_sum=nll_sum, fp_mean_nll=nll_sum / n,
+                kl_sum={s: kl_sum[s] for s in schemes},
                 kl_mean={s: kl_sum[s] / n for s in schemes})
+
+
+def compare_window_metrics(windows_metrics: dict, ref_windows: dict, *, fp_tol: float = FP_NLL_TOL,
+                           min_ratio: float = KL_RATIO_MIN, max_ratio: float = KL_RATIO_MAX):
+    """Compare measured means against reference windows stored as sums (windows.csv format).
+
+    windows.csv stores nfp and kl as sums over n scored tokens, while score_window returns both
+    sums and means. Ratios always compare mean KL to mean KL (equivalently sum to sum).
+    """
+    fp_deltas = {}
+    kl_details = {}
+    for key, m in windows_metrics.items():
+        ref = ref_windows[key]
+        n = int(m["n"])
+        ref_n = int(ref["n"])
+        assert n == ref_n, (key, n, ref_n)
+        ref_nll = float(ref["nfp"]) / ref_n
+        ours_nll = float(m["fp_mean_nll"])
+        delta = abs(ours_nll - ref_nll)
+        ours_nfp = float(m.get("fp_nll_sum", ours_nll * n))
+        fp_deltas[key] = dict(
+            n=n,
+            ours_fp_nll=ours_nll, ref_fp_nll=ref_nll, abs_delta=delta,
+            ours_nfp=ours_nfp, ref_nfp=float(ref["nfp"]),
+        )
+        kl_details[key] = {}
+        for sch in ("u16", "u8"):
+            if "kl_sum" in m:
+                ours_kl_sum = float(m["kl_sum"][sch])
+                ours_kl_mean = ours_kl_sum / n
+            else:
+                ours_kl_mean = float(m["kl_mean"][sch])
+                ours_kl_sum = ours_kl_mean * n
+            ref_kl_sum = float(ref[f"kl_{sch}"])
+            ref_kl_mean = ref_kl_sum / ref_n
+            ratio = ours_kl_mean / ref_kl_mean if ref_kl_mean else float("nan")
+            kl_details[key][sch] = dict(
+                ours_kl_sum=ours_kl_sum, ref_kl_sum=ref_kl_sum,
+                ours_kl_mean=ours_kl_mean, ref_kl_mean=ref_kl_mean,
+                ratio=ratio,
+                in_range=bool(math.isfinite(ratio) and min_ratio <= ratio <= max_ratio),
+            )
+    fp_ok = all(v["abs_delta"] <= fp_tol for v in fp_deltas.values())
+    kl_ok = all(v["in_range"] for w in kl_details.values() for v in w.values())
+    return dict(fp_deltas=fp_deltas, kl_details=kl_details, fp_ok=bool(fp_ok), kl_ok=bool(kl_ok))
 
 
 def load_translation_prompts(flores_dir: pathlib.Path, tokenizer, n_prompts: int = 4,
@@ -651,16 +698,24 @@ def cpu_reference_generate(model_ref: str, revision: str | None, local_files_onl
     import bits_da17 as DA17
     from tenzo.kv import generate as GEN
     log(f"[probe] CPU reference generation: regime={regime} prompts={len(prompts_ids)} max_new_tokens={max_new_tokens}")
-    runner, tok2 = DA17.load_model_and_tokenizer(
-        "gemma-3-4b-pt" if not local_files_only else "gemma-3-4b-pt",
-        model_ref if local_files_only else None, "cpu", regime, threads=threads, log=log)
-    # use the same tokenizer object for decoding/stop checks; token ids are identical
-    eos = [tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else []
-    pad = tokenizer.pad_token_id if tokenizer is not None and tokenizer.pad_token_id is not None else (
-        tokenizer.eos_token_id if tokenizer is not None else 0)
-    res = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme="fp", max_new_tokens=max_new_tokens,
-                             batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
-    return [r["ids"] for r in res], [r["text"] for r in res]
+    runner = None
+    try:
+        runner, tok2 = DA17.load_model_and_tokenizer(
+            "gemma-3-4b-pt" if not local_files_only else "gemma-3-4b-pt",
+            model_ref if local_files_only else None, "cpu", regime, threads=threads, log=log)
+        # use the same tokenizer object for decoding/stop checks; token ids are identical
+        eos = [tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else []
+        pad = tokenizer.pad_token_id if tokenizer is not None and tokenizer.pad_token_id is not None else (
+            tokenizer.eos_token_id if tokenizer is not None else 0)
+        res = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme="fp", max_new_tokens=max_new_tokens,
+                                 batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos,
+                                 pad_id=pad)
+        out = ([r["ids"] for r in res], [r["text"] for r in res])
+    finally:
+        runner = None
+        tok2 = None
+        gc.collect()
+    return out
 
 
 def load_or_make_reference(args, tokenizer, prompts_ids: list[list[int]], prompt_meta: dict, log):
@@ -676,6 +731,7 @@ def load_or_make_reference(args, tokenizer, prompts_ids: list[list[int]], prompt
     tokens, texts = cpu_reference_generate(
         model_ref, None if args.model_dir else MODEL_REV, bool(args.model_dir), tokenizer, prompts_ids,
         args.max_new_tokens, regime=args.ref_regime, threads=args.threads, log=log)
+    gc.collect()
     ref = dict(model=MODEL_REPO if not args.model_dir else "<local>", revision=MODEL_REV if not args.model_dir else None,
                max_new_tokens=args.max_new_tokens, regime=args.ref_regime, scheme="fp",
                prompt_ids=prompts_ids, tokens=tokens, texts=texts, prompt_meta=prompt_meta)
@@ -807,6 +863,28 @@ def run_selftest(backend: str, keep_tmp: bool = False, log=print) -> dict:
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="da17_tpu_selftest_", dir="/tmp/opencode" if pathlib.Path("/tmp/opencode").exists() else None))
     report = {"backend": backend, "checks": {}, "all_pass": False}
     try:
+        # unit check: windows.csv stores KL/NLL sums; comparison must use KL means on both sides
+        fake_m = {"w": dict(n=10, fp_nll_sum=15.0, fp_mean_nll=1.5,
+                            kl_sum={"u16": 5.0, "u8": 2.0}, kl_mean={"u16": 0.5, "u8": 0.2})}
+        fake_ref = {"w": dict(n=10, nfp=15.0, kl_u16=5.0, kl_u8=2.0)}
+        cmp = compare_window_metrics(fake_m, fake_ref)
+        r16 = cmp["kl_details"]["w"]["u16"]
+        r8 = cmp["kl_details"]["w"]["u8"]
+        bad_ref = {"w": dict(n=10, nfp=15.0, kl_u16=10.0, kl_u8=2.0)}
+        cmp_bad = compare_window_metrics(fake_m, bad_ref)
+        unit_ok = (cmp["fp_ok"] and cmp["kl_ok"]
+                   and abs(r16["ratio"] - 1.0) < 1e-12
+                   and abs(r8["ratio"] - 1.0) < 1e-12
+                   and abs(r16["ref_kl_mean"] - 0.5) < 1e-12
+                   and r16["ours_kl_sum"] == 5.0 and r16["ref_kl_sum"] == 5.0
+                   and not cmp_bad["kl_ok"]
+                   and abs(cmp_bad["kl_details"]["w"]["u16"]["ratio"] - 0.5) < 1e-12)
+        report["checks"]["unit_compare_window_metrics"] = dict(
+            ok=bool(unit_ok), ratio_u16=r16["ratio"], ratio_u8=r8["ratio"],
+            ours_kl_sum=r16["ours_kl_sum"], ref_kl_sum=r16["ref_kl_sum"],
+            ours_kl_mean=r16["ours_kl_mean"], ref_kl_mean=r16["ref_kl_mean"],
+            bad_ref_ratio=cmp_bad["kl_details"]["w"]["u16"]["ratio"])
+        log(f"[selftest] unit compare_window_metrics: ok={unit_ok} ratio_u16={r16['ratio']} ratio_u8={r8['ratio']}")
         seqs = [[2, 5, 7, 11, 13, 17, 19, 23, 29, 31], [2, 6, 9, 12, 15, 18, 21, 24, 27, 30]]
         prompts = [[2, 5, 7], [2, 5, 7, 11, 13]]
         for kind in ("llama", "gemma", "gemma_cond"):
@@ -929,27 +1007,14 @@ def run_probe(args, log=print) -> dict:
         m = score_window(runner, seq, off, pad_len_use, schemes=("u16", "u8"), pos_chunk=args.pos_chunk)
         windows_metrics[f"flores_{lang}_w0"] = m
         log(f"[probe] flores_{lang} w0: n={m['n']} fp_nll={m['fp_mean_nll']:.9f} "
-            f"kl_u16={m['kl_mean']['u16']:.9f} kl_u8={m['kl_mean']['u8']:.9f}")
-    fp_deltas = {}
-    kl_details = {}
-    for key, m in windows_metrics.items():
-        ref = ref_windows[key]
-        assert m["n"] == ref["n"], (key, m["n"], ref["n"])
-        ref_nll = ref["nfp"] / ref["n"]
-        delta = abs(m["fp_mean_nll"] - ref_nll)
-        fp_deltas[key] = dict(n=m["n"], ours_fp_nll=m["fp_mean_nll"], ref_fp_nll=ref_nll, abs_delta=delta,
-                              ref_nfp=ref["nfp"])
-        kl_details[key] = {}
-        for sch in ("u16", "u8"):
-            ours = m["kl_mean"][sch]
-            ref_kl = ref[f"kl_{sch}"]
-            ratio = ours / ref_kl if ref_kl else float("nan")
-            kl_details[key][sch] = dict(ours_kl=ours, ref_kl=ref_kl, ratio=ratio,
-                                        in_range=bool(KL_RATIO_MIN <= ratio <= KL_RATIO_MAX))
-    fp_ok = all(v["abs_delta"] <= FP_NLL_TOL for v in fp_deltas.values())
-    kl_ok = all(v["in_range"] for w in kl_details.values() for v in w.values())
+            f"kl_sum_u16={m['kl_sum']['u16']:.9f} kl_u16_mean={m['kl_mean']['u16']:.9f} "
+            f"kl_sum_u8={m['kl_sum']['u8']:.9f} kl_u8_mean={m['kl_mean']['u8']:.9f}")
+    cmp = compare_window_metrics(windows_metrics, ref_windows, fp_tol=FP_NLL_TOL,
+                                 min_ratio=KL_RATIO_MIN, max_ratio=KL_RATIO_MAX)
+    fp_deltas, kl_details, fp_ok, kl_ok = cmp["fp_deltas"], cmp["kl_details"], cmp["fp_ok"], cmp["kl_ok"]
     checks["1_fp_nll"] = dict(ok=bool(fp_ok), tol=FP_NLL_TOL, windows=fp_deltas)
-    checks["2_kl_ratio"] = dict(ok=bool(kl_ok), min_ratio=KL_RATIO_MIN, max_ratio=KL_RATIO_MAX, windows=kl_details)
+    checks["2_kl_ratio"] = dict(ok=bool(kl_ok), min_ratio=KL_RATIO_MIN, max_ratio=KL_RATIO_MAX,
+                                reference_format="windows.csv sums divided by n to means", windows=kl_details)
     log(f"[probe] check1 fp NLL: ok={fp_ok} {json.dumps(fp_deltas, sort_keys=True)}")
     log(f"[probe] check2 KL ratios: ok={kl_ok} {json.dumps(kl_details, sort_keys=True)}")
 
@@ -970,27 +1035,61 @@ def run_probe(args, log=print) -> dict:
         prompts_ids=prompts_ids, prompt_meta=prompt_meta, seconds=trans_s)
     log(f"[probe] check3 greedy translation: ok={trans_ok} ours={ours_tokens} ref={ref_tokens}")
 
-    # ---- check 4: speed and projection
-    bench = benchmark_decode_speed(runner, prompts_ids, scheme="fp", warmup_steps=args.warmup_steps,
-                                   timed_steps=args.bench_steps, pad_id=pad,
-                                   bench_cache_tokens=args.bench_cache_tokens, log=log)
+    # ---- check 4: speed and projection (fp and u8, with prefill)
+    gc.collect()
+    bench_fp = benchmark_decode_speed(runner, prompts_ids, scheme="fp", warmup_steps=args.warmup_steps,
+                                      timed_steps=args.bench_steps, pad_id=pad,
+                                      bench_cache_tokens=args.bench_cache_tokens, log=log)
+    bench_u8 = benchmark_decode_speed(runner, prompts_ids, scheme="u8", warmup_steps=args.warmup_steps,
+                                      timed_steps=args.bench_steps, pad_id=pad,
+                                      bench_cache_tokens=args.bench_cache_tokens, log=log)
     project_batch = int(args.project_batch_size) if args.project_batch_size else len(prompts_ids)
     n_batches = int(math.ceil(args.project_sentences / project_batch))
     total_steps = n_batches * float(args.project_steps_per_batch)
-    projected_hours = total_steps * float(bench["s_per_step"]) / 3600.0
-    speed_ok = bool(math.isfinite(projected_hours) and bench["s_per_step"] > 0 and
-                    projected_hours <= args.max_projected_hours)
+
+    def _project(b: dict) -> dict:
+        decode_h = total_steps * float(b["s_per_step"]) / 3600.0
+        with_prefill_h = n_batches * (float(b["prefill_warm_s"]) +
+                                      float(args.project_steps_per_batch) * float(b["s_per_step"])) / 3600.0
+        return dict(s_per_step=float(b["s_per_step"]), compile_s=float(b["compile_s"]),
+                    prefill_warm_s=float(b["prefill_warm_s"]),
+                    projected_4b_hours=decode_h,
+                    projected_4b_hours_with_prefill=with_prefill_h)
+
+    proj_fp = _project(bench_fp)
+    proj_u8 = _project(bench_u8)
+    worst_with_prefill = max(proj_fp["projected_4b_hours_with_prefill"],
+                             proj_u8["projected_4b_hours_with_prefill"])
+    finite_ok = all(math.isfinite(x) and x > 0 for x in (
+        proj_fp["s_per_step"], proj_u8["s_per_step"],
+        proj_fp["projected_4b_hours_with_prefill"], proj_u8["projected_4b_hours_with_prefill"]))
+    speed_ok = bool(finite_ok and worst_with_prefill <= args.max_projected_hours)
     checks["4_speed_projection"] = dict(
-        ok=speed_ok, s_per_step=bench["s_per_step"], compile_s=bench["compile_s"],
-        projected_4b_hours=projected_hours, max_projected_hours=args.max_projected_hours,
+        ok=speed_ok,
+        s_per_step=proj_fp["s_per_step"], s_per_step_fp=proj_fp["s_per_step"],
+        s_per_step_u8=proj_u8["s_per_step"],
+        compile_s_fp=proj_fp["compile_s"], compile_s_u8=proj_u8["compile_s"],
+        projected_4b_hours=proj_fp["projected_4b_hours"],
+        projected_4b_hours_fp=proj_fp["projected_4b_hours"],
+        projected_4b_hours_fp_with_prefill=proj_fp["projected_4b_hours_with_prefill"],
+        projected_4b_hours_u8=proj_u8["projected_4b_hours"],
+        projected_4b_hours_u8_with_prefill=proj_u8["projected_4b_hours_with_prefill"],
+        projected_4b_hours_worst_with_prefill=worst_with_prefill,
+        ok_basis="max(fp_with_prefill, u8_with_prefill) <= max_projected_hours",
+        max_projected_hours=args.max_projected_hours,
         sentences=args.project_sentences, batch_size=project_batch,
         steps_per_batch=args.project_steps_per_batch, total_batches=n_batches,
-        total_steps=total_steps, bench=bench)
-    log(f"[probe] check4 speed: ok={speed_ok} s/step={bench['s_per_step']:.6f} "
-        f"projected={projected_hours:.3f}h (limit {args.max_projected_hours}h)")
+        total_steps=total_steps, bench_fp=bench_fp, bench_u8=bench_u8)
+    log(f"[probe] check4 speed: ok={speed_ok} "
+        f"fp s/step={proj_fp['s_per_step']:.6f} hours={proj_fp['projected_4b_hours']:.3f} "
+        f"with_prefill={proj_fp['projected_4b_hours_with_prefill']:.3f}; "
+        f"u8 s/step={proj_u8['s_per_step']:.6f} hours={proj_u8['projected_4b_hours']:.3f} "
+        f"with_prefill={proj_u8['projected_4b_hours_with_prefill']:.3f}; "
+        f"worst={worst_with_prefill:.3f}h (limit {args.max_projected_hours}h)")
 
     all_4_pass = all(checks[k]["ok"] for k in
                      ("1_fp_nll", "2_kl_ratio", "3_greedy_translation", "4_speed_projection"))
+    compile_total = proj_fp["compile_s"] + proj_u8["compile_s"]
     report = dict(
         probe="da17_tpu_probe",
         all_4_pass=bool(all_4_pass),
@@ -999,9 +1098,16 @@ def run_probe(args, log=print) -> dict:
         model=MODEL_REPO if not args.model_dir else "<local>",
         revision=None if args.model_dir else MODEL_REV,
         device_info=info,
-        compile_s=bench["compile_s"],
-        s_per_step=bench["s_per_step"],
-        projected_4b_hours=projected_hours,
+        compile_s=compile_total,
+        compile_s_fp=proj_fp["compile_s"],
+        compile_s_u8=proj_u8["compile_s"],
+        s_per_step=proj_fp["s_per_step"],
+        s_per_step_u8=proj_u8["s_per_step"],
+        projected_4b_hours=proj_fp["projected_4b_hours"],
+        projected_4b_hours_fp_with_prefill=proj_fp["projected_4b_hours_with_prefill"],
+        projected_4b_hours_u8=proj_u8["projected_4b_hours"],
+        projected_4b_hours_u8_with_prefill=proj_u8["projected_4b_hours_with_prefill"],
+        projected_4b_hours_worst_with_prefill=worst_with_prefill,
         checks=checks,
         windows=windows_metrics,
         total_seconds=time.perf_counter() - t_checks,
