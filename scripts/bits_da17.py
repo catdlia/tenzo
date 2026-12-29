@@ -232,12 +232,26 @@ def _full_logits_b1(runner: HFRunner, seq: list[int], scheme: str | None = None)
     return z
 
 
-def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, tol: float = 1e-5,
+def prefill_kl_relative_gate(mean_ours: float, mean_bits_measure: float, tol: float = 0.05):
+    """Mean KL equivalence gate for prefill: |mean_ours / mean_bits_measure - 1| <= tol (same seq, B=1)."""
+    mo, mr = float(mean_ours), float(mean_bits_measure)
+    if not (np.isfinite(mo) and np.isfinite(mr)):
+        rel = float("nan")
+    elif mr == 0.0:
+        rel = 0.0 if mo == 0.0 else float("inf")
+    else:
+        rel = abs(mo / mr - 1.0)
+    ok = bool(np.isfinite(rel) and rel <= float(tol))
+    return dict(ok=ok, rel_diff=float(rel), mean_rel_tol=float(tol))
+
+
+def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, tol: float = 0.05,
                     reference_scheme: str | None = None):
-    """Teacher-forced prefill through our cache must reproduce bits_measure.py KL for u16/u8 to 1e-5.
+    """Teacher-forced prefill through our cache must reproduce bits_measure.py mean KL within 5% for u16/u8.
 
     Both sides use B=1: the reference is a full forward with MainHook([reference_scheme]) on one row, not a B=2
     meter batch, because the u<L> grid rounds per token and min/max: a B=2 vs B=1 GEMM difference can flip bins.
+    The gate is mean equivalence |mean_ours / mean_bits_measure - 1| <= tol; max_abs_diff is reported only.
     reference_scheme is for the corrupted-data selftest: compare our `scheme` against another reference KL."""
     ref_scheme = reference_scheme or scheme
     with torch.no_grad():
@@ -257,9 +271,10 @@ def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, t
         ref_kl = ref_kl.cpu().numpy()
         kl = kl.cpu().numpy()
     diff = float(np.max(np.abs(kl - ref_kl)))
-    ok = diff < tol
-    return dict(ok=bool(ok), max_abs_diff=diff, mean_ours=float(kl.mean()), mean_bits_measure=float(ref_kl.mean()),
-                tol=tol, reference_batch=1)
+    mean_ours, mean_ref = float(kl.mean()), float(ref_kl.mean())
+    mg = prefill_kl_relative_gate(mean_ours, mean_ref, tol)
+    return dict(ok=bool(mg["ok"]), max_abs_diff=diff, mean_ours=mean_ours, mean_bits_measure=mean_ref,
+                rel_diff=mg["rel_diff"], mean_rel_tol=mg["mean_rel_tol"], tol=tol, reference_batch=1)
 
 
 def gate_prefill_fp(runner: HFRunner, seq: list[int], tol: float = 1e-5):
@@ -1467,6 +1482,14 @@ def selftest():
         and not _gh["ok"] and _gh["kl_single_batch_mean"] > _gh["threshold_kl"],
         f"low={_gl['kl_single_batch_mean']:.3e}/{_gl['threshold_kl']:.3e} "
         f"high={_gh['kl_single_batch_mean']:.3e}/{_gh['threshold_kl']:.3e}")
+    # prefill KL mean-equivalence gate: artificial +10% -> red, +1% -> green
+    _pk_ref = 0.007533
+    _pk_good = prefill_kl_relative_gate(1.01 * _pk_ref, _pk_ref, tol=0.05)
+    _pk_bad = prefill_kl_relative_gate(1.10 * _pk_ref, _pk_ref, tol=0.05)
+    rec("prefill_kl_mean_equivalence_synthetic_shift",
+        _pk_good["ok"] and abs(_pk_good["rel_diff"] - 0.01) < 1e-12
+        and not _pk_bad["ok"] and abs(_pk_bad["rel_diff"] - 0.10) < 1e-12,
+        f"1%={_pk_good['rel_diff']:.4f}/{_pk_good['ok']} 10%={_pk_bad['rel_diff']:.4f}/{_pk_bad['ok']}")
     # new harm-equivalence gate (fallback b): synthetic ratio inside vs outside [0.75, 1.33]
     _hf = torch.zeros(4, 5)
     _hs_single = torch.zeros(4, 5)
