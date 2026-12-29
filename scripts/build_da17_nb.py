@@ -50,6 +50,7 @@ FLORES_SHA256 = "__FLORES_SHA256__"
 UNITS_PER_HOUR = 9.59
 TOTAL_UNITS_CAP = 500.0
 CHECKPOINT_EVERY = 32
+BATCH_LADDER = (24, 16, 12, 8, 6, 4, 2, 1)
 MAX_NEW_TOKENS = 256
 REGIME = "legacy32"
 SCHEMES = "fp,u16,u8"
@@ -213,6 +214,8 @@ def _email_scope(rel):
     if rel.startswith("logs/"):
         return True
     if rel.startswith("power_") and rel.endswith(".json"):
+        return True
+    if rel == "batch.json":
         return True
     return rel == "meta.json" or rel.endswith("/meta.json")
 
@@ -675,6 +678,294 @@ def _ensure_pair_defaults(pair, st):
     st["accounting"] = "session_wall_time"
     return st
 
+def _fresh_pair_state(pair):
+    spec = pair_specs[pair]
+    return {
+        "pair": pair, "status": "not_started", "sessions": [],
+        "elapsed_seconds": 0.0, "estimated_units": 0.0,
+        "accounting": "session_wall_time", "TENZO_COMMIT": TENZO_COMMIT,
+        "package_id": PACKAGE_ID, "gpu_name": "", "batch_size": None,
+        "watchdog_units_limit": None, "spent_before_units": 0.0,
+        "estimate_units": spec["estimate_units"],
+        "plan_watchdog_units": spec["plan_watchdog_units"], "runs": 0,
+        "probe_chrf_fp": None, "low_chrf_langs": [],
+        "attempts": 0, "last_error_tail": "", "error_history": [],
+        "gate_fail_sig": "", "gate_fail_count": 0,
+    }
+
+def _unique_archive_path(dest_dir, name):
+    dest_dir = pathlib.Path(dest_dir)
+    cand = dest_dir / name
+    if not cand.exists():
+        return cand
+    stem = name
+    cand = dest_dir / f"{stem}_{SESSION_ID}"
+    i = 1
+    while cand.exists():
+        cand = dest_dir / f"{stem}_{SESSION_ID}_{i}"
+        i += 1
+    return cand
+
+def _move_archive(src, dest_dir):
+    src = pathlib.Path(src)
+    if not src.exists():
+        return None
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dst = _unique_archive_path(dest_dir, src.name)
+    shutil.move(str(src), str(dst))
+    return dst
+
+def _archive_old_commit_pair(pair, idx, st, orig_commit, orig_gpu, status0, out_root):
+    """Archive data from an older code commit before any terminal/GPU/env/resume check; reset st cleanly."""
+    has_old_data = bool(
+        orig_gpu or status0 not in ("not_started", "waiting_a100")
+        or (out_root / "dev").exists() or (out_root / "devtest").exists()
+        or (out_root / "batch.json").exists()
+        or list(DRIVE_ROOT.glob(f"da17_{pair}_*.zip")))
+    if not has_old_data:
+        st["TENZO_COMMIT"] = TENZO_COMMIT
+        _save_pair_state(pair, st)
+        return st, False
+    archive_root = DRIVE_ROOT / f"_old_{orig_commit[:8]}"
+    archive_root.mkdir(parents=True, exist_ok=True)
+    moved = []
+    for folder in (DRIVE_ROOT / f"pair_{pair}", out_root):
+        dst = _move_archive(folder, archive_root)
+        if dst is not None:
+            moved.append((str(folder), str(dst)))
+    for z in sorted(DRIVE_ROOT.glob(f"da17_{pair}_*.zip")):
+        dst = _move_archive(z, archive_root)
+        if dst is not None:
+            moved.append((str(z), str(dst)))
+    if isinstance(run_state, dict) and isinstance(run_state.get("pairs"), dict):
+        run_state["pairs"].pop(pair, None)
+        _save_run_state()
+    fresh = _fresh_pair_state(pair)
+    _save_pair_state(pair, fresh)
+    _log(f"pair_{pair}.log",
+         f"archived old commit={orig_commit} status={status0} gpu={orig_gpu!r} into {archive_root}: {moved}")
+    print(f"Пара {idx} з 4 ({pair_titles[pair]}): Знайшов дані від старої версії, відклав їх і починаю заново", flush=True)
+    return fresh, True
+
+def _smoke_batch_match(env_name, pair, batch):
+    if not SMOKE:
+        return False
+    val = os.environ.get(env_name, "")
+    if not val:
+        return False
+    entries = {}
+    cur = None
+    for tok in [x.strip() for x in val.split(",") if x.strip()]:
+        if ":" in tok:
+            p, rest = tok.split(":", 1)
+            cur = p.strip()
+            entries.setdefault(cur, [])
+            entries[cur].extend([c.strip() for c in rest.split("+") if c.strip()])
+        elif cur is not None:
+            entries[cur].append(tok)
+    vals = entries.get(pair, [])
+    return "all" in vals or str(batch) in vals
+
+def _batch_candidates(pair):
+    if SMOKE and os.environ.get("DA17_SMOKE_BATCH_SIZE"):
+        start_b = int(os.environ["DA17_SMOKE_BATCH_SIZE"])
+    else:
+        start_b = _select_batch_size(pair, GPU_KIND, TOTAL_VRAM_GB)
+    if start_b is None:
+        return [1]
+    cands = [b for b in BATCH_LADDER if b <= int(start_b)]
+    return cands or [1]
+
+def _batch_summary(details):
+    out = {}
+    for sch, d in details.items():
+        out[sch] = {
+            "mode": d.get("mode"), "gate_ok": d.get("gate_ok"),
+            "reproducible": d.get("reproducible"),
+            "batch_equals_single": d.get("batch_equals_single"),
+            "diff_outputs": d.get("diff_outputs"),
+            "diff_outputs_fraction": d.get("diff_outputs_fraction"),
+            "first_diff_position": d.get("first_diff_position"),
+            "kl_single_batch_mean": d.get("kl_single_batch_mean"),
+            "kl_fp_scheme_mean": d.get("kl_fp_scheme_mean"),
+            "threshold_kl": d.get("threshold_kl"),
+            "kl_ratio": d.get("kl_ratio"),
+            "teacher_forcing_tokens": d.get("teacher_forcing_tokens"),
+        }
+    return out
+
+def _batch_gate_child_code():
+    return r"""
+import json, pathlib, sys, traceback, os
+repo, model, flores, pair, B, n_prompts, max_new, out_path, device, regime, model_dir, lang, prompt_examples = sys.argv[1:15]
+sys.path[:0] = [str(pathlib.Path(repo) / "scripts"), str(pathlib.Path(repo) / "python")]
+try:
+    import torch
+    import bits_da17 as D
+    kw = dict(local_files_only=bool(model_dir))
+    runner, tok = D.load_model_and_tokenizer(
+        model, model_dir or None, device, regime, 0, log=lambda *a: print(*a, file=sys.stderr, flush=True))
+    idx, srcs, refs, dev, hashes = D.load_split(pathlib.Path(flores), "dev", lang, skip=int(prompt_examples))
+    n = min(len(srcs), max(4, int(B)))
+    ids = [D.tokenize_prompt(tok, D.build_prompt(dev, lang, srcs[i], int(prompt_examples))) for i in range(n)]
+    eos = [tok.eos_token_id] if tok.eos_token_id is not None else []
+    gbr = D.gate_batch_and_repro(runner, tok, ids[:n], schemes=("fp", "u16", "u8"),
+                                 max_new_tokens=int(max_new), pad_id=tok.pad_token_id,
+                                 eos_ids=eos, batch_size=int(B))
+    det = {}
+    for sch, d in gbr.get("details", {}).items():
+        det[sch] = {k: d.get(k) for k in (
+            "mode", "gate_ok", "reproducible", "batch_equals_single", "diff_outputs",
+            "diff_outputs_fraction", "first_diff_position", "kl_single_batch_mean",
+            "kl_fp_scheme_mean", "threshold_kl", "kl_ratio", "teacher_forcing_tokens")}
+    payload = {"ok": bool(gbr.get("ok")), "batch_size": gbr.get("batch_size", int(B)),
+               "n_prompts": n, "details": det}
+    pathlib.Path(out_path).write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+except BaseException as e:
+    print(traceback.format_exc(), file=sys.stderr, flush=True)
+    pathlib.Path(out_path).write_text(json.dumps({"ok": False, "error": repr(e)}, ensure_ascii=False) + "\n", encoding="utf-8")
+    raise
+"""
+
+def _run_batch_gate_subprocess(pair, B, n_prompts, max_new, log_name, timeout_s):
+    import tempfile as _tempfile
+    out_root = _pair_out_root(pair)
+    spec = pair_specs[pair]
+    model_dir = os.environ.get("DA17_SMOKE_MODEL_DIR", "") if SMOKE else ""
+    result_path = out_root / f".batch_gate_{B}_{os.getpid()}.json"
+    try:
+        if result_path.exists():
+            result_path.unlink()
+    except Exception:
+        pass
+    cmd = [sys.executable, "-u", "-c", _batch_gate_child_code(),
+           str(REPO_DIR), spec["probe_model"], str(FLORES_DIR), pair, str(int(B)), str(int(n_prompts)),
+           str(int(max_new)), str(result_path), "cpu" if SMOKE else "cuda", REGIME, model_dir,
+           spec["probe_langs"][0], str(PROMPT_EXAMPLES)]
+    log_path = LOG_DIR / log_name
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    with open(log_path, "ab") as lf:
+        lf.write((f"\n[{_utc()}] $ batch_gate pair={pair} B={B} n_prompts={n_prompts} max_new={max_new}\n").encode())
+        lf.flush()
+        try:
+            proc = subprocess.run(cmd, cwd=str(REPO_DIR), stdout=lf, stderr=subprocess.STDOUT,
+                                  env=os.environ.copy(), timeout=max(1.0, float(timeout_s)))
+            rc = int(proc.returncode)
+        except subprocess.TimeoutExpired:
+            lf.write((f"[{_utc()}] timeout after {timeout_s:.1f}s\n").encode())
+            rc = 124
+    text = _read_log_since(log_name, 0)
+    elapsed = time.time() - t0
+    payload = _load_json(result_path, None)
+    try:
+        result_path.unlink(missing_ok=True)
+    except Exception:
+        pass
+    return rc, elapsed, payload, text
+
+def _save_batch_doc(out_root, doc):
+    _atomic_json(out_root / "batch.json", doc)
+
+def _select_or_verify_batch(pair, idx, st):
+    """Pick fixed batch size by running the batch_repro gate per candidate before the probe."""
+    out_root = _pair_out_root(pair)
+    spec = pair_specs[pair]
+    batch_path = out_root / "batch.json"
+    existing = _load_json(batch_path, {}) or {}
+    if st.get("batch_size") is not None and existing.get("selected_batch_size") is not None:
+        st["batch_size"] = int(st["batch_size"])
+        return None
+    print(f"Пара {idx} з 4 ({pair_titles[pair]}): Підбираю розмір пакета (кілька хвилин)", flush=True)
+    _prepare_model_disk(spec["probe_model"], f"pair_{pair}.log")
+    candidates = _batch_candidates(pair)
+    max_new = int(os.environ.get("DA17_SMOKE_MAX_NEW_TOKENS", "4")) if SMOKE else MAX_NEW_TOKENS
+    gate_new = min(16, max_new)
+    doc = {
+        "pair": pair, "candidates": candidates, "attempts": [],
+        "selected_batch_size": None, "status": "selecting",
+        "rule": "largest candidate whose batch_repro gate passes (fp/u16/u8 at batch_size B)",
+    }
+    for B in candidates:
+        rem = _remaining_pair_seconds(pair, st)
+        if rem <= 0.0:
+            st["status"] = "stopped_watchdog"
+            _save_pair_state(pair, st)
+            return "stopped_watchdog"
+        n_prompts = max(4, int(B))
+        attempt = dict(batch_size=int(B), n_prompts=n_prompts, ok=False, reason="",
+                       schemes={}, elapsed_s=0.0)
+        t0 = time.time()
+        if _smoke_batch_match("DA17_SMOKE_BATCH_FAIL_GATE", pair, B):
+            attempt.update(ok=False, reason="gate_failed", elapsed_s=0.0,
+                           error="smoke simulated gate_failed")
+            doc["attempts"].append(attempt)
+            _save_batch_doc(out_root, doc)
+            continue
+        if _smoke_batch_match("DA17_SMOKE_BATCH_OOM", pair, B):
+            attempt.update(ok=False, reason="oom", elapsed_s=0.0,
+                           error="smoke simulated out of memory")
+            doc["attempts"].append(attempt)
+            _save_batch_doc(out_root, doc)
+            continue
+        log_name = f"pair_{pair}_batch_{B}.log"
+        _log(log_name, f"--- start batch selection B={B} n_prompts={n_prompts} max_new={gate_new} ---")
+        rc, elapsed, payload, text = _run_batch_gate_subprocess(pair, B, n_prompts, gate_new, log_name, rem)
+        attempt["elapsed_s"] = round(float(elapsed), 3)
+        if isinstance(payload, dict) and payload.get("n_prompts") is not None:
+            attempt["n_prompts"] = int(payload["n_prompts"])
+        if isinstance(payload, dict) and payload.get("ok") and all(
+                payload.get("details", {}).get(s, {}).get("gate_ok") for s in ("fp", "u16", "u8")):
+            attempt.update(ok=True, reason="ok", schemes=payload.get("details", {}))
+            doc["attempts"].append(attempt)
+            doc["selected_batch_size"] = int(B)
+            doc["status"] = "selected"
+            _save_batch_doc(out_root, doc)
+            st["batch_size"] = int(B)
+            _save_pair_state(pair, st)
+            _log(f"pair_{pair}.log", f"batch selected B={B} n_prompts={attempt['n_prompts']} elapsed={attempt['elapsed_s']}s")
+            return None
+        low = (text or "").lower()
+        is_oom = rc == 137 or "out of memory" in low or "outofmemoryerror" in low
+        if _hf429(log_name, 0):
+            attempt.update(ok=False, reason="hf429", error=_fresh_log_tail(log_name, 0, 600))
+            doc["attempts"].append(attempt)
+            doc["status"] = "hf429"
+            _save_batch_doc(out_root, doc)
+            _record_failure(pair, st, "підбір пакета", rc or 1, "hf429",
+                            _fresh_log_tail(log_name, 0), model=spec["probe_model"])
+            _box("Сервіс моделей тимчасово обмежив запити (429). Зачекайте 10–15 хв і виконайте «Середовище виконання → Виконати все» ще раз; прогрес збережено на Google Диску.")
+            return "paused_hf429"
+        if is_oom:
+            attempt.update(ok=False, reason="oom", error=_fresh_log_tail(log_name, 0, 600))
+            doc["attempts"].append(attempt)
+            _save_batch_doc(out_root, doc)
+            _log(f"pair_{pair}.log", f"batch B={B} OOM rc={rc}; trying smaller")
+            continue
+        if isinstance(payload, dict) and payload.get("details"):
+            attempt.update(ok=False, reason="gate_failed", schemes=payload.get("details", {}),
+                           error=_fresh_log_tail(log_name, 0, 600))
+            doc["attempts"].append(attempt)
+            _save_batch_doc(out_root, doc)
+            _log(f"pair_{pair}.log", f"batch B={B} gate_failed rc={rc}; trying smaller")
+            continue
+        attempt.update(ok=False, reason="technical", error=_fresh_log_tail(log_name, 0, 600))
+        doc["attempts"].append(attempt)
+        doc["status"] = "technical_failed"
+        _save_batch_doc(out_root, doc)
+        _record_failure(pair, st, "підбір пакета", rc or 1, "technical",
+                        _fresh_log_tail(log_name, 0), model=spec["probe_model"])
+        _box(f"Пара {idx} з 4 ({pair_titles[pair]}): помилка під час підбору розміру пакета. Деталі в логах на Google Диску; переходжу до наступної пари.")
+        return "failed"
+    doc["selected_batch_size"] = None
+    doc["status"] = "failed_gate"
+    _save_batch_doc(out_root, doc)
+    last_tail = doc["attempts"][-1].get("error", "") if doc["attempts"] else "all batch candidates failed"
+    _record_failure(pair, st, "підбір пакета", 1, "gate", last_tail,
+                    model=spec["probe_model"], gate_sig=f"batch_select:{pair}:all_failed")
+    _log(f"pair_{pair}.log", f"batch selection failed for all candidates {candidates}")
+    return "failed_gate"
+
 def _sanitize_tail(text):
     txt = str(text or "")[-1500:]
     for pat in (r"hf_[A-Za-z0-9]{8,}", r"ghp_[A-Za-z0-9]{8,}", r"github_pat_[A-Za-z0-9_]{10,}",
@@ -844,6 +1135,7 @@ def _run_cli_progress(args, log_name, pair, idx, st):
     log_path.parent.mkdir(parents=True, exist_ok=True)
     _activate_pair_timer(pair, st)
     _log(log_name, f"--- start session={SESSION_ID} {_utc()} ---")
+    _log(f"pair_{pair}.log", f"cli {log_name}: " + " ".join(str(x) for x in args))
     log_offset = log_path.stat().st_size if log_path.exists() else 0
     t0 = time.time()
     progress_every = float(os.environ.get("DA17_SMOKE_PROGRESS_EVERY", "30")) if SMOKE else 30.0
@@ -906,10 +1198,7 @@ def _run_pair_workflow(pair, idx, st):
     device = "cpu" if SMOKE else "cuda"
     max_new = int(os.environ.get("DA17_SMOKE_MAX_NEW_TOKENS", "4")) if SMOKE else MAX_NEW_TOKENS
     ckpt = int(os.environ.get("DA17_SMOKE_CHECKPOINT_EVERY", "2")) if SMOKE else CHECKPOINT_EVERY
-    if SMOKE and os.environ.get("DA17_SMOKE_BATCH_SIZE"):
-        batch = int(os.environ.get("DA17_SMOKE_BATCH_SIZE"))
-    else:
-        batch = _select_batch_size(pair, GPU_KIND, TOTAL_VRAM_GB)
+    batch = st.get("batch_size")
     def common_args(model, split, langs):
         a = ["run", "--model", model, "--langs", ",".join(langs), "--schemes", SCHEMES,
              "--split", split, "--flores-dir", str(FLORES_DIR), "--out", str(out_root),
@@ -939,6 +1228,12 @@ def _run_pair_workflow(pair, idx, st):
             cnt = _record_failure(pair, st, "проби", 1, "gate", tail, model=spec["probe_model"], gate_sig=sig)
             _log(f"pair_{pair}.log", f"simulated gate failure sig={sig} count={cnt}")
             return "failed_gate" if cnt >= 2 else "failed"
+
+    res_batch = _select_or_verify_batch(pair, idx, st)
+    if res_batch:
+        return res_batch
+    batch = int(st["batch_size"])
+    _log(f"pair_{pair}.log", f"batch selected fixed={batch} session={SESSION_ID}")
 
     if st.get("probe_completed") is not True:
         rem = _remaining_pair_seconds(pair, st)
@@ -1084,7 +1379,7 @@ def _build_pair_zip(pair, st):
             for p in sorted(b.rglob("*")):
                 if p.is_file():
                     files[str(pathlib.Path(base) / p.relative_to(b))] = p.read_bytes()
-    for fname in ("watchdog_state.json", f"power_{pair}.json"):
+    for fname in ("watchdog_state.json", f"power_{pair}.json", "batch.json"):
         p = out_root / fname
         if p.exists():
             files[fname] = p.read_bytes()
@@ -1114,6 +1409,7 @@ def _build_pair_zip(pair, st):
         "gate_fail_sig": st.get("gate_fail_sig", ""),
         "gate_fail_count": int(st.get("gate_fail_count", 0)),
         "last_error_tail": st.get("last_error_tail", ""),
+        "batch_size": st.get("batch_size"),
         "smoke_mode": bool(SMOKE),
     }
     man_sha, zip_sha = _write_zip_atomic(zip_path, files, extra, manifest_name="manifest.json")
@@ -1186,6 +1482,15 @@ if not globals().get("ABORT_RUN", True):
             orig_pkg = str(st.get("package_id") or "")
             orig_commit = str(st.get("TENZO_COMMIT") or "")
             status0 = str(st.get("status", "not_started"))
+            out_root_loop = _pair_out_root(pair)
+            if _pair_state_path(pair).exists() and orig_commit and orig_commit != TENZO_COMMIT:
+                st, _archived = _archive_old_commit_pair(pair, idx, st, orig_commit, orig_gpu,
+                                                         status0, out_root_loop)
+                _ensure_pair_defaults(pair, st)
+                orig_gpu = str(st.get("gpu_name") or "")
+                orig_pkg = str(st.get("package_id") or "")
+                orig_commit = str(st.get("TENZO_COMMIT") or "")
+                status0 = str(st.get("status", "not_started"))
             spent_before = _spent_other(pair)
             new_limit = min(float(spec["plan_watchdog_units"]),
                             max(0.0, TOTAL_UNITS_CAP - spent_before))
@@ -1221,7 +1526,7 @@ if not globals().get("ABORT_RUN", True):
                 _gpu_mismatch_box(idx, pair, orig_gpu)
                 continue
 
-            if orig_gpu and (orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT):
+            if orig_commit == TENZO_COMMIT and orig_pkg and orig_pkg != PACKAGE_ID:
                 st["status"] = "paused_env_mismatch"
                 _save_pair_state(pair, st)
                 _box(f"Пара {idx} з 4 ({pair_titles[pair]}): середовище виконання (пакет або версія коду) відрізняється від попередньої сесії. Напишіть Іллі; чекпойнт збережено, переходжу до наступної пари.")
@@ -1606,6 +1911,12 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         "github_pat_", "AIza", "sk-", "_email_scope", "outputs.jsonl",
         "da17_all_", "da17_{pair}_{status}.zip", "time.sleep(15)", "DA17_SMOKE_",
         "Пара {idx} з 4", "лишилось ~{rem_h:.1f} год", "ABORT_RUN = True",
+        "BATCH_LADDER = (24, 16, 12, 8, 6, 4, 2, 1)",
+        "Підбираю розмір пакета (кілька хвилин)",
+        "selected_batch_size", "batch.json", "DA17_SMOKE_BATCH_FAIL_GATE",
+        "DA17_SMOKE_BATCH_OOM", "_old_{orig_commit[:8]}",
+        "Знайшов дані від старої версії, відклав їх і починаю заново",
+        "batch_select:{pair}:all_failed", '"batch_size": st.get("batch_size")',
     ):
         if required not in joined:
             errs.append(f"notebook code missing required text: {required}")
