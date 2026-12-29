@@ -18,16 +18,16 @@ OLD_WORD = "\u0432\u043b\u0430\u0441\u043d\u0438\u043a"  # escaped: script must 
 
 MARKDOWN = """# Переклад текстів стисненими моделями
 
-Один простий блокнот для перекладу текстів стисненими моделями (для наукової статті) на Google Colab з відеокартою A100.
+Один простий блокнот для перекладу текстів стисненими моделями (для наукової статті) на Google Colab.
 
 1. **Файл → Зберегти копію на Диску** (працюйте у своїй копії).
-2. **Середовище виконання → Змінити тип середовища виконання → A100 GPU → Зберегти**.
+2. **Середовище виконання → Змінити тип середовища виконання → A100 GPU; якщо Colab її не дає — L4 GPU → Зберегти**.
 3. **Середовище виконання → Виконати все** і дозволити доступ до Google Диска.
 4. Надіслати підсумковий `.zip` Іллі (він завантажиться сам і збережеться на Диску в папці `tenzo_da17`).
 
-Обірвалось — знову A100 і "Виконати все", продовжиться саме.
+Обірвалось — знову A100 (або L4) і "Виконати все", продовжиться саме.
 
-Орієнтовний час: ~26 год на A100 (можна за кілька разів); папка `tenzo_da17` на Диску.
+Орієнтовний час: ~26 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.
 """
 
 CELL1 = r'''#@title Підготовка
@@ -55,31 +55,31 @@ REGIME = "legacy32"
 SCHEMES = "fp,u16,u8"
 PROMPT_EXAMPLES = 5
 
-pair_order = ["7b", "9b", "4b", "llama2"]
+pair_order = ["7b", "9b", "llama2", "4b"]
 pair_specs = {
     "7b": {
         "order": 1, "estimate_hours": 6.2, "estimate_units": 59, "plan_watchdog_units": 118,
         "probe_model": "mistral-7b", "probe_langs": ["deu", "pol"], "pair_langs": ["pol", "deu"],
         "models": {"bielik-7b": "pol", "leolm-7b": "deu"},
-        "batch_40gb": 12, "batch_80gb": 24,
+        "batch_l4": 12, "batch_40gb": 12, "batch_80gb": 24,
     },
     "9b": {
         "order": 2, "estimate_hours": 8.0, "estimate_units": 77, "plan_watchdog_units": 154,
         "probe_model": "gemma-2-9b-it", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
         "models": {"mamaylm-9b": "ukr", "bggpt-9b": "bul"},
-        "batch_40gb": 4, "batch_80gb": 8,
-    },
-    "4b": {
-        "order": 3, "estimate_hours": 4.0, "estimate_units": 38, "plan_watchdog_units": 76,
-        "probe_model": "gemma-3-4b-pt", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
-        "models": {"mamaylm-4b": "ukr", "bggpt-4b": "bul"},
-        "batch_40gb": 8, "batch_80gb": 16,
+        "batch_l4": None, "batch_40gb": 4, "batch_80gb": 8,
     },
     "llama2": {
-        "order": 4, "estimate_hours": 7.8, "estimate_units": 75, "plan_watchdog_units": 150,
+        "order": 3, "estimate_hours": 7.8, "estimate_units": 75, "plan_watchdog_units": 150,
         "probe_model": "llama-2-7b", "probe_langs": ["pol", "deu"], "pair_langs": ["pol", "deu"],
         "models": {"qra-7b": "pol", "leolm-llama2-7b": "deu"},
-        "batch_40gb": 8, "batch_80gb": 16,
+        "batch_l4": 6, "batch_40gb": 8, "batch_80gb": 16,
+    },
+    "4b": {
+        "order": 4, "estimate_hours": 4.0, "estimate_units": 38, "plan_watchdog_units": 76,
+        "probe_model": "gemma-3-4b-pt", "probe_langs": ["ukr", "bul"], "pair_langs": ["ukr", "bul"],
+        "models": {"mamaylm-4b": "ukr", "bggpt-4b": "bul"},
+        "batch_l4": 6, "batch_40gb": 8, "batch_80gb": 16,
     },
 }
 pair_titles = {
@@ -113,6 +113,7 @@ FLORES_TAR = None
 GPU_NAME = ""
 TOTAL_VRAM_GB = 0.0
 GPU_COUNT = 0
+GPU_KIND = ""
 PACKAGE_INFO = {}
 PACKAGE_ID = ""
 run_state = {}
@@ -175,13 +176,17 @@ def _refresh_run_state():
         run_state["sessions"] = sessions
     ent = next((s for s in sessions if s.get("id") == SESSION_ID), None)
     if ent is None:
-        ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0}
+        ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0,
+               "rate_units_per_hour": UNITS_PER_HOUR, "gpu_name": GPU_NAME}
         sessions.append(ent)
     ent["started_utc"] = ent.get("started_utc") or SESSION_STARTED_UTC
+    ent.setdefault("rate_units_per_hour", UNITS_PER_HOUR)
+    ent.setdefault("gpu_name", GPU_NAME)
     ent["elapsed_s"] = max(0.0, time.monotonic() - SESSION_START_MONOTONIC)
     total = sum(float(s.get("elapsed_s", 0.0)) for s in sessions)
+    total_units = sum(float(s.get("elapsed_s", 0.0)) / 3600.0 * float(s.get("rate_units_per_hour", 9.59)) for s in sessions)
     run_state["elapsed_seconds"] = total
-    run_state["estimated_units"] = total / 3600.0 * UNITS_PER_HOUR
+    run_state["estimated_units"] = total_units
     run_state["accounting"] = "session_wall_time"
     return run_state
 
@@ -278,6 +283,7 @@ def _pkgver(name):
 def _run_env_dict(pair=None):
     return {
         "pair": pair, "smoke_mode": bool(SMOKE), "gpu_name": GPU_NAME,
+        "gpu_kind": GPU_KIND, "units_per_hour": UNITS_PER_HOUR,
         "total_vram_gb": round(float(TOTAL_VRAM_GB), 3), "regime": REGIME,
         "code_commit": TENZO_COMMIT, "package_id": PACKAGE_ID,
         "python": PACKAGE_INFO.get("python"), "torch": PACKAGE_INFO.get("torch"),
@@ -285,6 +291,15 @@ def _run_env_dict(pair=None):
         "sacrebleu": PACKAGE_INFO.get("sacrebleu"), "numpy": PACKAGE_INFO.get("numpy"),
         "accounting": "session_wall_time",
     }
+
+def _select_batch_size(pair, gpu_kind, total_vram_gb):
+    spec = pair_specs[pair]
+    if gpu_kind == "L4":
+        b = spec.get("batch_l4")
+        return int(b) if b is not None else None
+    if gpu_kind == "A100":
+        return int(spec["batch_80gb"] if float(total_vram_gb) >= 70.0 else spec["batch_40gb"])
+    return int(spec["batch_40gb"])
 
 def _hf_hub_cache_dir():
     if SMOKE:
@@ -453,8 +468,15 @@ if not ABORT_RUN:
         GPU_NAME = ""
         TOTAL_VRAM_GB = 0.0
         GPU_COUNT = 0
-    if GPU_COUNT != 1 or "A100" not in GPU_NAME or TOTAL_VRAM_GB < 30:
-        _box("Потрібна одна відеокарта A100. Виберіть «Середовище виконання → Змінити тип середовища виконання → A100 GPU → Зберегти» і виконайте «Середовище виконання → Виконати все» ще раз.")
+    if GPU_COUNT == 1 and "A100" in GPU_NAME and TOTAL_VRAM_GB >= 30:
+        GPU_KIND = "A100"
+        UNITS_PER_HOUR = 9.59
+    elif GPU_COUNT == 1 and "L4" in GPU_NAME and TOTAL_VRAM_GB >= 20:
+        GPU_KIND = "L4"
+        UNITS_PER_HOUR = 2.74
+    else:
+        GPU_KIND = ""
+        _box("Потрібна одна відеокарта A100 або L4. Виберіть «Середовище виконання → Змінити тип середовища виконання → A100 GPU» (або «L4 GPU», якщо A100 недоступна) → «Зберегти» і виконайте «Середовище виконання → Виконати все» ще раз.")
         ABORT_RUN = True
 
 # 3) Підготовка коду, FLORES-200, selftest і стану
@@ -476,13 +498,16 @@ if not ABORT_RUN:
         run_state["pair_order"] = pair_order
         run_state["flores_sha256"] = FLORES_SHA256
         run_state["gpu_name"] = GPU_NAME
+        run_state["gpu_kind"] = GPU_KIND
+        run_state["units_per_hour"] = UNITS_PER_HOUR
         run_state["total_vram_gb"] = round(float(TOTAL_VRAM_GB), 3)
         if not isinstance(run_state.get("pairs"), dict):
             run_state["pairs"] = {}
         if not isinstance(run_state.get("sessions"), list):
             run_state["sessions"] = []
         if not any(s.get("id") == SESSION_ID for s in run_state["sessions"]):
-            run_state["sessions"].append({"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0})
+            run_state["sessions"].append({"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0,
+                                          "rate_units_per_hour": UNITS_PER_HOUR, "gpu_name": GPU_NAME})
         _refresh_run_state()
         _save_run_state()
 
@@ -585,13 +610,17 @@ def _tick_pair(pair, st):
         st["sessions"] = sessions
     ent = next((s for s in sessions if s.get("id") == SESSION_ID), None)
     if ent is None and timer is not None:
-        ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0}
+        ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0,
+               "rate_units_per_hour": UNITS_PER_HOUR, "gpu_name": GPU_NAME}
         sessions.append(ent)
     if timer is not None and ent is not None:
+        ent.setdefault("rate_units_per_hour", UNITS_PER_HOUR)
+        ent.setdefault("gpu_name", GPU_NAME)
         ent["elapsed_s"] = max(0.0, float(timer[1]) + max(0.0, time.monotonic() - float(timer[0])))
     total = sum(float(s.get("elapsed_s", 0.0)) for s in sessions)
+    total_units = sum(float(s.get("elapsed_s", 0.0)) / 3600.0 * float(s.get("rate_units_per_hour", 9.59)) for s in sessions)
     st["elapsed_seconds"] = total
-    st["estimated_units"] = total / 3600.0 * UNITS_PER_HOUR
+    st["estimated_units"] = total_units
     st["accounting"] = "session_wall_time"
     return st
 
@@ -601,8 +630,11 @@ def _activate_pair_timer(pair, st):
         sessions = st.setdefault("sessions", [])
         ent = next((s for s in sessions if s.get("id") == SESSION_ID), None)
         if ent is None:
-            ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0}
+            ent = {"id": SESSION_ID, "started_utc": SESSION_STARTED_UTC, "elapsed_s": 0.0,
+                   "rate_units_per_hour": UNITS_PER_HOUR, "gpu_name": GPU_NAME}
             sessions.append(ent)
+        ent.setdefault("rate_units_per_hour", UNITS_PER_HOUR)
+        ent.setdefault("gpu_name", GPU_NAME)
         base = float(ent.get("elapsed_s", 0.0))
         if not _FIRST_PAIR_DONE.get(SESSION_ID, False):
             start = SESSION_START_MONOTONIC
@@ -801,10 +833,10 @@ def _print_progress(pair, idx, st):
     elapsed_s = float(st.get("elapsed_seconds", 0.0))
     if pct >= 100.0:
         rem_h = 0.0
-    elif pct >= 5.0 and elapsed_s >= 60.0:
-        rem_h = (elapsed_s / 3600.0) * (100.0 - pct) / pct
+    elif done > 0 and elapsed_s >= 30.0:
+        rem_h = (elapsed_s / 3600.0) * (total - done) / done
     else:
-        rem_h = float(pair_specs[pair]["estimate_hours"]) * (1.0 - pct / 100.0)
+        rem_h = float(pair_specs[pair]["estimate_units"]) / UNITS_PER_HOUR * (1.0 - pct / 100.0)
     print(f"Пара {idx} з 4: {pair_titles[pair]} — {pct:.0f} %, лишилось ~{rem_h:.1f} год", flush=True)
 
 def _run_cli_progress(args, log_name, pair, idx, st):
@@ -874,10 +906,10 @@ def _run_pair_workflow(pair, idx, st):
     device = "cpu" if SMOKE else "cuda"
     max_new = int(os.environ.get("DA17_SMOKE_MAX_NEW_TOKENS", "4")) if SMOKE else MAX_NEW_TOKENS
     ckpt = int(os.environ.get("DA17_SMOKE_CHECKPOINT_EVERY", "2")) if SMOKE else CHECKPOINT_EVERY
-    if SMOKE:
-        batch = int(os.environ.get("DA17_SMOKE_BATCH_SIZE", "1"))
+    if SMOKE and os.environ.get("DA17_SMOKE_BATCH_SIZE"):
+        batch = int(os.environ.get("DA17_SMOKE_BATCH_SIZE"))
     else:
-        batch = int(spec["batch_40gb"] if TOTAL_VRAM_GB < 70 else spec["batch_80gb"])
+        batch = _select_batch_size(pair, GPU_KIND, TOTAL_VRAM_GB)
     def common_args(model, split, langs):
         a = ["run", "--model", model, "--langs", ",".join(langs), "--schemes", SCHEMES,
              "--split", split, "--flores-dir", str(FLORES_DIR), "--out", str(out_root),
@@ -1069,7 +1101,8 @@ def _build_pair_zip(pair, st):
     zip_path = DRIVE_ROOT / f"da17_{pair}_{status}.zip"
     extra = {
         "pair": pair, "status": status, "TENZO_COMMIT": TENZO_COMMIT,
-        "FLORES_SHA256": FLORES_SHA256, "gpu_name": GPU_NAME, "regime": REGIME,
+        "FLORES_SHA256": FLORES_SHA256, "gpu_name": GPU_NAME,
+        "gpu_kind": GPU_KIND, "units_per_hour": UNITS_PER_HOUR, "regime": REGIME,
         "package_id": PACKAGE_ID, "accounting": "session_wall_time",
         "created_utc": _utc(), "sessions": st.get("sessions", []),
         "elapsed_seconds": float(st.get("elapsed_seconds", 0.0)),
@@ -1107,12 +1140,25 @@ def _package_pair(pair, st):
         _box(f"Пара {pair_specs[pair]['order']} з 4 ({pair_titles[pair]}): не вдалося запакувати архів. Деталі в логах на Google Диску; переходжу до наступної пари.")
         return None
 
-def _spent_before(idx):
+def _spent_other(pair):
     total = 0.0
-    for prev in pair_order[:idx - 1]:
-        pst = _load_json(_pair_state_path(prev), {}) or {}
+    for other in pair_order:
+        if other == pair:
+            continue
+        pst = _load_json(_pair_state_path(other), {}) or {}
         total += float(pst.get("estimated_units", 0.0))
     return total
+
+def _gpu_advice(orig_gpu):
+    if "L4" in str(orig_gpu):
+        return "L4 GPU"
+    if "A100" in str(orig_gpu):
+        return "A100 GPU"
+    return "A100 GPU"
+
+def _gpu_mismatch_box(idx, pair, orig_gpu):
+    advice = _gpu_advice(orig_gpu)
+    _box(f"Пара {idx} з 4 ({pair_titles[pair]}) починалася на {orig_gpu}, а зараз доступна {GPU_NAME}. Щоб продовжити цю пару, виберіть {advice} (та сама карта: {orig_gpu}) або напишіть Іллі. Чекпойнт збережено; переходжу до наступних пар.")
 
 if not globals().get("ABORT_RUN", True):
     try:
@@ -1136,14 +1182,11 @@ if not globals().get("ABORT_RUN", True):
                     "gate_fail_sig": "", "gate_fail_count": 0,
                 }
             _ensure_pair_defaults(pair, st)
-            st["pair"] = pair
-            st["plan_watchdog_units"] = spec["plan_watchdog_units"]
-            st["estimate_units"] = spec["estimate_units"]
             orig_gpu = str(st.get("gpu_name") or "")
             orig_pkg = str(st.get("package_id") or "")
             orig_commit = str(st.get("TENZO_COMMIT") or "")
             status0 = str(st.get("status", "not_started"))
-            spent_before = _spent_before(idx)
+            spent_before = _spent_other(pair)
             new_limit = min(float(spec["plan_watchdog_units"]),
                             max(0.0, TOTAL_UNITS_CAP - spent_before))
             compat_watchdog = False
@@ -1161,21 +1204,35 @@ if not globals().get("ABORT_RUN", True):
             if compat_watchdog:
                 print(f"Пара {idx} з 4 ({pair_titles[pair]}): продовжую після старого сторожа з новою межею {new_limit:.0f}.", flush=True)
 
+            if GPU_KIND == "L4" and pair == "9b":
+                if orig_gpu and orig_gpu != GPU_NAME:
+                    st["status"] = "paused_gpu_mismatch"
+                    _save_pair_state(pair, st)
+                    _gpu_mismatch_box(idx, pair, orig_gpu)
+                    continue
+                st["status"] = "waiting_a100"
+                _save_pair_state(pair, st)
+                print(f"Пара {idx} з 4 ({pair_titles[pair]}): цю пару порахуємо, коли дадуть A100. Переходжу до наступної пари.", flush=True)
+                continue
+
+            if orig_gpu and orig_gpu != GPU_NAME:
+                st["status"] = "paused_gpu_mismatch"
+                _save_pair_state(pair, st)
+                _gpu_mismatch_box(idx, pair, orig_gpu)
+                continue
+
             if orig_gpu and (orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT):
                 st["status"] = "paused_env_mismatch"
                 _save_pair_state(pair, st)
                 _box(f"Пара {idx} з 4 ({pair_titles[pair]}): середовище виконання (пакет або версія коду) відрізняється від попередньої сесії. Напишіть Іллі; чекпойнт збережено, переходжу до наступної пари.")
                 continue
 
+            st["pair"] = pair
+            st["plan_watchdog_units"] = spec["plan_watchdog_units"]
+            st["estimate_units"] = spec["estimate_units"]
             st["TENZO_COMMIT"] = TENZO_COMMIT
             st["package_id"] = PACKAGE_ID
             st["accounting"] = "session_wall_time"
-            if orig_gpu and orig_gpu != GPU_NAME:
-                st["status"] = "paused_gpu_mismatch"
-                _save_pair_state(pair, st)
-                _box(f"Пара {idx} з 4 ({pair_titles[pair]}) уже запускалася на {orig_gpu}, а зараз доступна {GPU_NAME}. Перепідключіться до тієї самої моделі A100 або напишіть Іллі. Чекпойнт збережено; переходжу до наступної пари.")
-                continue
-
             st["spent_before_units"] = spent_before
             st["watchdog_units_limit"] = new_limit
             if spent_before + float(spec["estimate_units"]) > TOTAL_UNITS_CAP or new_limit <= 0.0:
@@ -1198,7 +1255,7 @@ if not globals().get("ABORT_RUN", True):
                 st["status"] = "paused"
                 _save_pair_state(pair, st)
                 SESSION_PAUSED = True
-                print("Сесію зупинено на межі батча (код 42); прогрес збережено на Google Диску. Виберіть A100 і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
+                print("Сесію зупинено на межі батча (код 42); прогрес збережено на Google Диску. Виберіть A100 (або L4) і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
                 break
             st["status"] = final_status
             _save_pair_state(pair, st)
@@ -1222,12 +1279,14 @@ if not globals().get("ABORT_RUN", True):
                 status0 = str(st.get("status"))
                 if status0 not in ("failed", "paused_hf429"):
                     continue
+                if GPU_KIND == "L4" and pair == "9b":
+                    continue
                 orig_gpu = str(st.get("gpu_name") or "")
                 orig_pkg = str(st.get("package_id") or "")
                 orig_commit = str(st.get("TENZO_COMMIT") or "")
                 if orig_gpu and (orig_gpu != GPU_NAME or orig_pkg != PACKAGE_ID or orig_commit != TENZO_COMMIT):
                     continue
-                spent_before = _spent_before(idx)
+                spent_before = _spent_other(pair)
                 new_limit = min(float(spec["plan_watchdog_units"]),
                                 max(0.0, TOTAL_UNITS_CAP - spent_before))
                 if (spent_before + float(spec["estimate_units"]) > TOTAL_UNITS_CAP or
@@ -1245,7 +1304,7 @@ if not globals().get("ABORT_RUN", True):
                     st["status"] = "paused"
                     _save_pair_state(pair, st)
                     SESSION_PAUSED = True
-                    print("Сесію зупинено на межі батча (код 42); прогрес збережено на Google Диску. Виберіть A100 і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
+                    print("Сесію зупинено на межі батча (код 42); прогрес збережено на Google Диску. Виберіть A100 (або L4) і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
                     break
                 st["status"] = final_status
                 _save_pair_state(pair, st)
@@ -1262,22 +1321,28 @@ if not globals().get("ABORT_RUN", True):
 '''
 
 CELL3 = r'''#@title Пакування і завершення
-def _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok):
+def _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok, gpu_kind=None):
     if abort_run or session_paused or not zip_ok:
         return "none"
     if not isinstance(pair_statuses, dict) or set(pair_statuses.keys()) != set(pair_order):
         return "none"
     vals = set(str(v) for v in pair_statuses.values())
+    if gpu_kind == "L4":
+        if vals <= (TERMINAL_STATUSES | {"waiting_a100"}):
+            return "immediate"
+        if "failed" in vals and vals <= (TERMINAL_STATUSES | {"waiting_a100", "failed"}):
+            return "delayed_30m"
+        return "none"
     if vals <= TERMINAL_STATUSES:
         return "immediate"
     if "failed" in vals and vals <= (TERMINAL_STATUSES | {"failed"}):
         return "delayed_30m"
     return "none"
 
-def _maybe_unassign(abort_run, smoke_mode, pair_statuses, zip_ok, mode="immediate", session_paused=False):
+def _maybe_unassign(abort_run, smoke_mode, pair_statuses, zip_ok, mode="immediate", session_paused=False, gpu_kind=None):
     if abort_run or smoke_mode:
         return False
-    plan = _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok)
+    plan = _unassign_plan(abort_run, session_paused, pair_statuses, zip_ok, gpu_kind=gpu_kind)
     if mode not in ("immediate", "delayed_30m") or plan != mode:
         return False
     try:
@@ -1300,7 +1365,7 @@ def _maybe_unassign(abort_run, smoke_mode, pair_statuses, zip_ok, mode="immediat
 if globals().get("ABORT_RUN", True):
     pass
 elif globals().get("SESSION_PAUSED", False):
-    print("Сесію зупинено; прогрес збережено на Google Диску. Виберіть A100 і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
+    print("Сесію зупинено; прогрес збережено на Google Диску. Виберіть A100 (або L4) і виконайте «Середовище виконання → Виконати все» ще раз.", flush=True)
 else:
     try:
         _refresh_run_state()
@@ -1342,7 +1407,8 @@ else:
         zip_path = DRIVE_ROOT / f"da17_all_{utc_tag}.zip"
         extra = {
             "created_utc": _utc(), "TENZO_COMMIT": TENZO_COMMIT, "FLORES_SHA256": FLORES_SHA256,
-            "gpu_name": GPU_NAME, "regime": REGIME, "package_id": PACKAGE_ID,
+            "gpu_name": GPU_NAME, "gpu_kind": GPU_KIND, "units_per_hour": UNITS_PER_HOUR,
+            "regime": REGIME, "package_id": PACKAGE_ID,
             "accounting": "session_wall_time", "sessions": run_state.get("sessions", []),
             "elapsed_seconds": float(run_state.get("elapsed_seconds", 0.0)),
             "estimated_units": float(run_state.get("estimated_units", 0.0)),
@@ -1379,7 +1445,7 @@ else:
             w = float(os.environ.get("DA17_SMOKE_SYNC_WAIT", "0"))
             if w > 0:
                 time.sleep(w)
-        plan = _unassign_plan(ABORT_RUN, SESSION_PAUSED, statuses, COMMON_ZIP_VERIFIED)
+        plan = _unassign_plan(ABORT_RUN, SESSION_PAUSED, statuses, COMMON_ZIP_VERIFIED, gpu_kind=GPU_KIND)
         if plan == "delayed_30m":
             _box("Частина пар зупинилася через тимчасовий збій. Натисніть «Середовище виконання → Виконати все» ще раз або напишіть Іллі. Середовище вимкнеться автоматично через 30 хв.")
             if not SMOKE:
@@ -1389,10 +1455,12 @@ else:
                 if w > 0:
                     time.sleep(w)
             _maybe_unassign(ABORT_RUN, SMOKE, statuses, COMMON_ZIP_VERIFIED,
-                            mode="delayed_30m", session_paused=SESSION_PAUSED)
+                            mode="delayed_30m", session_paused=SESSION_PAUSED, gpu_kind=GPU_KIND)
         elif plan == "immediate":
+            if GPU_KIND == "L4" and "waiting_a100" in set(str(v) for v in statuses.values()):
+                print("Усі пари для L4 готові; щоб порахувати пару 2 з 4 (українська / болгарська), виберіть A100 GPU, коли Colab її видасть, і виконайте «Виконати все».", flush=True)
             _maybe_unassign(ABORT_RUN, SMOKE, statuses, COMMON_ZIP_VERIFIED,
-                            mode="immediate", session_paused=SESSION_PAUSED)
+                            mode="immediate", session_paused=SESSION_PAUSED, gpu_kind=GPU_KIND)
     except Exception:
         _log("package.log", traceback.format_exc())
         _box("Не вдалося остаточно запакувати спільний архів. Деталі в логах на Google Диску; напишіть Іллі.")
@@ -1462,9 +1530,12 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     for token in FORBIDDEN_MD:
         if token.lower() in md_lower:
             errs.append(f"markdown contains forbidden token: {token!r}")
-    for required in ("Файл → Зберегти копію на Диску", "A100 GPU", "Середовище виконання → Виконати все",
-                     "Іллі", "tenzo_da17", "~26 год",
-                     "перекладу текстів стисненими моделями (для наукової статті)"):
+    for required in ("Файл → Зберегти копію на Диску",
+                     "Середовище виконання → Змінити тип середовища виконання → A100 GPU; якщо Colab її не дає — L4 GPU → Зберегти",
+                     "Середовище виконання → Виконати все", "Іллі", "tenzo_da17",
+                     "Орієнтовний час: ~26 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.",
+                     "Обірвалось — знову A100 (або L4) і \"Виконати все\", продовжиться саме.",
+                     "перекладу текстів стисненими моделями (для наукової статті) на Google Colab."):
         if required not in md:
             errs.append(f"markdown missing required text: {required}")
     steps = re.findall(r"^\s*\d+\.\s", md, flags=re.M)
@@ -1499,7 +1570,7 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         'os.environ.get("DA17_SMOKE_MODE") == "1"',
         "SESSION_START_MONOTONIC = time.monotonic()", "TOTAL_UNITS_CAP = 500.0",
         "UNITS_PER_HOUR = 9.59", '"session_wall_time"', "run_state.json", "watchdog_state.json",
-        "sessions", "pair_order = [\"7b\", \"9b\", \"4b\", \"llama2\"]",
+        "sessions", "pair_order = [\"7b\", \"9b\", \"llama2\", \"4b\"]",
         '"estimate_units": 59', '"estimate_units": 77', '"estimate_units": 38', '"estimate_units": 75',
         '"plan_watchdog_units": 118', '"plan_watchdog_units": 154', '"plan_watchdog_units": 76',
         '"plan_watchdog_units": 150', "skipped_total_cap", "paused_gpu_mismatch", "paused_hf429",
@@ -1519,7 +1590,13 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         "orig_pkg", "orig_commit", "log_offset", "os.fsync", "os.sync", "flush_and_unmount",
         "_PAIR_TIMERS.pop", "expected_cells", "Підготовка середовища (1–2 хв)...",
         "Підготовка завершена. Переходжу до 4 пар перекладу.", "уже завершена, пропускаю",
-        "(elapsed_s / 3600.0) * (100.0 - pct) / pct",
+        "(elapsed_s / 3600.0) * (total - done) / done", '["estimate_units"]) / UNITS_PER_HOUR * (1.0 - pct / 100.0)', 
+        "GPU_KIND", '"A100"', '"L4"', "UNITS_PER_HOUR = 2.74", "rate_units_per_hour",
+        "gpu_kind", "units_per_hour", "waiting_a100", "_spent_other", "_select_batch_size",
+        '"batch_l4": 12', '"batch_l4": None', '"batch_l4": 6',
+        "Потрібна одна відеокарта A100 або L4", "цю пару порахуємо, коли дадуть A100",
+        "Усі пари для L4 готові; щоб порахувати пару 2 з 4 (українська / болгарська), виберіть A100 GPU, коли Colab її видасть, і виконайте «Виконати все».",
+        "gpu_kind=None", "gpu_advice", "gpu_mismatch_box", "paused_gpu_mismatch",
         "MAX_NEW_TOKENS = 256", "CHECKPOINT_EVERY = 32", 'REGIME = "legacy32"',
         'SCHEMES = "fp,u16,u8"', FLORES_SHA256, REPO_URL, '"selftest"', '"--regime"', '"--schemes"',
         '"--max-new-tokens"', '"--checkpoint-every"', '"--package-id"', '"--code-commit"',

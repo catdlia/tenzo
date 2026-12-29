@@ -3,8 +3,8 @@ A_OK no_traceback aborted
 --- scenario B: no Drive friendly stop ---
 B_OK no_traceback aborted
 --- scenario C: exit42 session break + clean session resume + all pairs + common zip ---
-C_SESSION1_OK paused [{'id': '45a32043d6bb', 'started_utc': '2026-12-28T14:37:40Z', 'elapsed_s': 7.247557330993004}]
-C_OK all_completed common_zip da17_all_20261228T143914Z.zip unassign 0 downloads 1
+C_SESSION1_OK paused [{'id': '2e8823660182', 'started_utc': '2026-12-29T13:12:46Z', 'elapsed_s': 35.859720656997524, 'rate_units_per_hour': 9.59, 'gpu_name': 'A100-SXM4-40GB'}]
+C_OK all_completed common_zip da17_all_20261229T131839Z.zip unassign 0 downloads 1
 C2_OK terminal skip + preparation messages
 --- scenario D: GPU mismatch on resume keeps checkpoint, pair2 runs ---
 D_OK gpu_mismatch pause; 9b completed; 4b stopped_low_chrf zip
@@ -28,4 +28,12 @@ L_OK cache cleanup after run, disk-full cleanup, Drive protection, logs
 M_OK old stopped_watchdog resumed with new limit; watchdogs 118/154/76/150
 --- scenario N: delayed unassign actual message and truth table ---
 N_OK unassign plan immediate/delayed/none
+--- scenario O: L4 support, waiting_a100, batches, per-session rates ---
+O_OK L4 waiting_a100, batches, mixed-rate state, gpu_kind unassign plan
+--- scenario P1: L4 stopped 7b -> A100 paused_gpu_mismatch for 7b, 9b completed ---
+P1_OK L4 checkpoint preserved, calm A100 mismatch names L4 GPU; 9b completed
+--- scenario P2: L4 completes 7b/llama2/4b, leaves 9b waiting; A100 completes 9b mixed rates ---
+P2_OK mixed L4/A100 sessions and rates; 9b completed
+--- scenario Q: old 584c0a07 state (no rate, old order) on L4 -> 7b skipped with A100 rate 9.59 ---
+Q_OK old state compatibility on L4: 7b A100 rate 9.59 preserved; 9b waiting; llama2/4b completed
 ALL_SMOKE_OK
