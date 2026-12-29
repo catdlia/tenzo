@@ -1,0 +1,805 @@
+{
+ "pair": "4b",
+ "rule": "largest of 32,24,16,12,8,6,4,2,1 whose 32-or-fewer longest-prompt worst case (u8 cache, 256 new tokens) keeps 1.5 GiB free and where batch_repro passes at that size, on b prompts and on the run's own 4 (core 37, 42); <= 32 because of --checkpoint-every 32",
+ "longest_prompt_tokens": 571,
+ "total_gib": 39.49,
+ "batch": 1,
+ "tried": [
+  {
+   "batch": 32,
+   "out_of_memory": false,
+   "peak_gib": 17.27,
+   "fits": true,
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 24,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 16,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 12,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 8,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 6,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 4,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 4,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.004366717610164386,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.570363720511948,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.004366717610164386,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.570363720511948,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 2,
+      "diff_outputs_fraction": 0.5,
+      "first_diff_position": 7,
+      "first_diff_positions": [
+       12,
+       7
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.01416210300767605,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.49389627382330187,
+       "tokens": 64,
+       "batch_size": 4,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.01416210300767605,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.49389627382330187,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 2,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": false,
+    "prompts": 4,
+    "batch_size": 2,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.0038056540573862493,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.49707977500072376,
+       "tokens": 64,
+       "batch_size": 2,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.0038056540573862493,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.49707977500072376,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     },
+     "u8": {
+      "batch_equals_single": false,
+      "reproducible": true,
+      "diff_outputs": 1,
+      "diff_outputs_fraction": 0.25,
+      "first_diff_position": 12,
+      "first_diff_positions": [
+       12
+      ],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": false,
+       "kl_single_batch_mean": 0.013170240129295158,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.4593055509970057,
+       "tokens": 64,
+       "batch_size": 2,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.013170240129295158,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.4593055509970057,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": false
+     }
+    }
+   }
+  },
+  {
+   "batch": 1,
+   "fits": true,
+   "memory_test": "not repeated",
+   "own_gate_4": {
+    "ok": true,
+    "prompts": 4,
+    "batch_size": 1,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": true,
+       "kl_single_batch_mean": 0.0,
+       "kl_fp_scheme_mean": 0.007656022732730794,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003828011366365397,
+       "ratio": 0.0,
+       "tokens": 64,
+       "batch_size": 1,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.0,
+      "kl_fp_scheme_mean": 0.007656022732730794,
+      "threshold_kl": 0.0003828011366365397,
+      "kl_ratio": 0.0,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": true
+     },
+     "u8": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": true,
+       "kl_single_batch_mean": 0.0,
+       "kl_fp_scheme_mean": 0.028674245501076074,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0014337122750538037,
+       "ratio": 0.0,
+       "tokens": 64,
+       "batch_size": 1,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.0,
+      "kl_fp_scheme_mean": 0.028674245501076074,
+      "threshold_kl": 0.0014337122750538037,
+      "kl_ratio": 0.0,
+      "teacher_forcing_tokens": 64,
+      "gate_ok": true
+     }
+    }
+   },
+   "batch_repro": {
+    "ok": true,
+    "prompts": 1,
+    "batch_size": 1,
+    "threshold_frac": 0.05,
+    "schemes": {
+     "fp": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "byte_identity",
+      "gate_ok": true
+     },
+     "u16": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": true,
+       "kl_single_batch_mean": 0.0,
+       "kl_fp_scheme_mean": 0.007087626164554147,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0003543813082277074,
+       "ratio": 0.0,
+       "tokens": 16,
+       "batch_size": 1,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.0,
+      "kl_fp_scheme_mean": 0.007087626164554147,
+      "threshold_kl": 0.0003543813082277074,
+      "kl_ratio": 0.0,
+      "teacher_forcing_tokens": 16,
+      "gate_ok": true
+     },
+     "u8": {
+      "batch_equals_single": true,
+      "reproducible": true,
+      "diff_outputs": 0,
+      "diff_outputs_fraction": 0.0,
+      "first_diff_position": null,
+      "first_diff_positions": [],
+      "mode": "teacher_forcing_kl",
+      "teacher_forcing": {
+       "ok": true,
+       "kl_single_batch_mean": 0.0,
+       "kl_fp_scheme_mean": 0.03380402261856285,
+       "threshold_frac": 0.05,
+       "threshold_kl": 0.0016902011309281426,
+       "ratio": 0.0,
+       "tokens": 16,
+       "batch_size": 1,
+       "fp_reference": "teacher_forced_single",
+       "scheme_mode": "teacher_forced_single_vs_batch"
+      },
+      "kl_single_batch_mean": 0.0,
+      "kl_fp_scheme_mean": 0.03380402261856285,
+      "threshold_kl": 0.0016902011309281426,
+      "kl_ratio": 0.0,
+      "teacher_forcing_tokens": 16,
+      "gate_ok": true
+     }
+    }
+   }
+  }
+ ],
+ "prefill_s": 7.01,
+ "step_s": 0.1055,
+ "step_batch": 32,
+ "real_batch_s": 2.73,
+ "real_batch_new_tokens": 27.5,
+ "forecast_probe_s": 17345,
+ "forecast_main_s": 35677
+}

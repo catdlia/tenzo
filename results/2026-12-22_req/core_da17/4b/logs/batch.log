@@ -1,0 +1,13 @@
+
+[2026-12-29T18:22:05Z] $ /usr/bin/python3 -u /content/queues/da17c.py batch 4b
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-3-4b-pt regime=legacy32 device=cuda device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:25<00:25, 25.49s/it]Fetching 2 files: 100%|██████████| 2/2 [00:25<00:00, 12.74s/it]
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:  50%|█████     | 445/883 [00:00<00:00, 4449.20it/s]Loading weights: 100%|██████████| 883/883 [00:00<00:00, 6538.49it/s]
+DA17C batch 4b B=32: peak 17.3 of 39.5 GiB, fits
+DA17C batch 4b own gate of bits_da17 (4 prompts, batches of 4): fp ok u16 RED (KL 4.37e-03 of 3.83e-04) u8 RED (KL 1.42e-02 of 1.43e-03)
+DA17C batch 4b own gate of bits_da17 (4 prompts, batches of 2): fp ok u16 RED (KL 3.81e-03 of 3.83e-04) u8 RED (KL 1.32e-02 of 1.43e-03)
+DA17C batch 4b own gate of bits_da17 (4 prompts, batches of 1): fp ok u16 ok (KL 0.00e+00 of 3.83e-04) u8 ok (KL 0.00e+00 of 1.43e-03)
+DA17C batch 4b batch_repro at B=1: PASS fp ok u16 ok (KL 0.00e+00 of 3.54e-04) u8 ok (KL 0.00e+00 of 1.69e-03)
+DA17C forecast 4b (cache u8): load 39 s, step 0.106 s at B=32 longest, real batch 2.7 s (27.5 new tokens on average), 2.727 s per sentence: probe 4.8 h = 46.2 units, main 9.9 h = 95.0 units, limit 50 units
+[2026-12-29T18:26:35Z] rc=0 in 270 s
