@@ -9,6 +9,9 @@ if has; then echo "session $S exists already"; exit 1; fi
 while :; do
   b=$(timeout 60 colab usage </dev/null 2>&1 | grep -oE 'balance: [0-9.]+' | grep -oE '[0-9.]+')
   if [ -n "$b" ] && awk "BEGIN{exit !($b < $FLOOR)}"; then echo "balance $b below $FLOOR: stop"; exit 2; fi
+  # FAST_FROM="YYYY-MM-DD HH:MM" (core 40): from then on each card is asked about every 3 minutes: one retry inside `colab new`
+  # instead of three (it keeps the check of an uncertain request), and a short pause
+  if [ -n "$FAST_FROM" ] && [ "$(date +%s)" -ge "$(date -d "$FAST_FROM" +%s)" ]; then export COLAB_CLI_ASSIGN_RETRIES=1; SLEEP=20; fi
   for gq in $2; do
     g=${gq%%:*}; q=$5; [ "$g" != "$gq" ] && q=${gq#*:}
     # T4_AFTER="YYYY-MM-DD HH:MM": the T4 entry is asked only from that time on (core 38)
