@@ -395,29 +395,175 @@ def gate_fp_parity(runner: HFRunner, prompts_ids: list[list[int]], tokenizer, ma
     return dict(ok=bool(ok), ours=[a["ids"] for a in ours], reference=ref, max_token_diff=max(diffs or [0]))
 
 
-def gate_batch_and_repro(runner: HFRunner, tokenizer, prompts_ids: list[list[int]], schemes=("fp", "u8"),
-                         max_new_tokens: int = 16, pad_id: int = 0, eos_ids: list[int] | None = None):
-    """Batched generation (>=2 prompts of different lengths, left padding) == individual generation for each scheme,
-    and two identical runs give byte-identical output."""
+BATCH_KL_THRESHOLD = 0.05
+
+
+def batch_kl_gate_from_logits(single_logits, batch_logits, fp_logits, threshold: float = BATCH_KL_THRESHOLD):
+    """Gate krok 3 for u<L>: mean_tok KL(single || batch) <= threshold * mean_tok KL(fp || scheme_single).
+
+    All three tensors are logits [N, V] on the same teacher-forced tokens/positions; fp_logits is the
+    uncompressed single-sequence pass on the scheme's single-generated continuation.
+    """
+    assert single_logits.shape == batch_logits.shape == fp_logits.shape, (
+        single_logits.shape, batch_logits.shape, fp_logits.shape)
+    n = int(single_logits.shape[0])
+    assert n > 0, "no teacher-forced tokens"
+    with torch.no_grad():
+        lp_s = torch.log_softmax(single_logits.double(), dim=-1)
+        lp_b = torch.log_softmax(batch_logits.double(), dim=-1)
+        lp_f = torch.log_softmax(fp_logits.double(), dim=-1)
+        kl_sb = (lp_s.exp() * (lp_s - lp_b)).sum(-1)
+        kl_fs = (lp_f.exp() * (lp_f - lp_s)).sum(-1)
+        mean_sb = float(kl_sb.mean().item())
+        mean_fs = float(kl_fs.mean().item())
+    thresh_kl = threshold * mean_fs
+    ok = bool(np.isfinite(mean_sb) and np.isfinite(mean_fs) and mean_sb <= thresh_kl)
+    ratio = (mean_sb / mean_fs) if mean_fs > 0 else None
+    return dict(ok=ok, kl_single_batch_mean=mean_sb, kl_fp_scheme_mean=mean_fs,
+                threshold_frac=float(threshold), threshold_kl=float(thresh_kl),
+                ratio=ratio, tokens=n)
+
+
+def _output_diff_stats(batch_ids, single_ids):
+    """Diagnostic only: fraction of differing outputs and first differing token position (0-based)."""
+    diff_outputs = 0
+    first_positions = []
+    for b, s in zip(batch_ids, single_ids):
+        if b != s:
+            diff_outputs += 1
+            n = min(len(b), len(s))
+            pos = next((j for j in range(n) if b[j] != s[j]), n)
+            first_positions.append(pos)
+    first = min(first_positions) if first_positions else None
+    total = len(batch_ids)
+    return dict(diff_outputs=diff_outputs, diff_outputs_fraction=(diff_outputs / total if total else 0.0),
+                first_diff_position=first, first_diff_positions=first_positions)
+
+
+@torch.no_grad()
+def _teacher_forced_logits(runner: HFRunner, seqs: list[list[int]], select_positions: list[list[int]],
+                           scheme: str, pad_id: int):
+    """One teacher-forced prefill of `seqs` (left-padded within this call), returning logits at
+    select_positions per row as [B, max_c, V] fp64 and a valid-position mask [B, max_c]."""
+    B = len(seqs)
+    assert B == len(select_positions) and B > 0
+    max_c = max(len(p) for p in select_positions)
+    assert max_c > 0
+    T = max(len(s) for s in seqs)
+    ids = torch.full((B, T), pad_id, dtype=torch.long, device=runner.device)
+    attn = torch.zeros((B, T), dtype=torch.long, device=runner.device)
+    for b, s in enumerate(seqs):
+        if s:
+            off = T - len(s)
+            ids[b, off:] = torch.tensor(s, dtype=torch.long, device=runner.device)
+            attn[b, off:] = 1
+    pos = (attn.cumsum(-1) - 1).clamp(min=0)
+    GEN.ensure_tenzo_attention(runner.model)
+    q = GEN.make_quantizer(scheme)
+    cache = GEN.QuantizedKVCache(config=runner.config, quantizer=q)
+    out = runner.inner(input_ids=ids, attention_mask=attn, position_ids=pos,
+                       past_key_values=cache, use_cache=True)
+    h = out.last_hidden_state
+    hsel = torch.zeros(B, max_c, h.shape[-1], dtype=h.dtype, device=h.device)
+    valid = torch.zeros(B, max_c, dtype=torch.bool, device=h.device)
+    for b, inds in enumerate(select_positions):
+        if not inds:
+            continue
+        off = T - len(seqs[b])
+        idx = torch.tensor([off + i for i in inds], dtype=torch.long, device=h.device)
+        hsel[b, :len(inds)] = h[b, idx]
+        valid[b, :len(inds)] = True
+    z = runner.logits(hsel)
+    return z, valid
+
+
+@torch.no_grad()
+def teacher_forcing_batch_kl(runner: HFRunner, prompts_ids: list[list[int]], single_ids: list[list[int]],
+                             scheme: str, pad_id: int, batch_size: int):
+    """Teacher-force the single-generated continuations both singly (B=1) and in batches of batch_size,
+    and compare mean_tok KL(single || batch) with 0.05 * mean_tok KL(fp || scheme_single)."""
+    items = []
+    for prompt, cont in zip(prompts_ids, single_ids):
+        if not cont:
+            continue
+        full = list(prompt) + list(cont)
+        sel = [len(prompt) - 1 + j for j in range(len(cont))]
+        items.append((full, sel))
+    if not items:
+        raise AssertionError("teacher forcing got no continuation tokens")
+    B_eff = max(1, int(batch_size))
+    total_tokens = 0
+    sum_sb = 0.0
+    sum_fs = 0.0
+    for start in range(0, len(items), B_eff):
+        chunk = items[start:start + B_eff]
+        c_seqs = [x[0] for x in chunk]
+        c_sel = [x[1] for x in chunk]
+        z_b, _valid = _teacher_forced_logits(runner, c_seqs, c_sel, scheme, pad_id)
+        for local, (full, sel) in enumerate(chunk):
+            n = len(sel)
+            z_s, _ = _teacher_forced_logits(runner, [full], [sel], scheme, pad_id)
+            z_f, _ = _teacher_forced_logits(runner, [full], [sel], "fp", pad_id)
+            zs = z_s[0, :n, :]
+            zb = z_b[local, :n, :]
+            zf = z_f[0, :n, :]
+            g = batch_kl_gate_from_logits(zs, zb, zf, BATCH_KL_THRESHOLD)
+            total_tokens += n
+            sum_sb += g["kl_single_batch_mean"] * n
+            sum_fs += g["kl_fp_scheme_mean"] * n
+            del z_s, z_f, zs, zb, zf, g
+        del z_b, _valid
+    mean_sb = sum_sb / total_tokens
+    mean_fs = sum_fs / total_tokens
+    thresh_kl = BATCH_KL_THRESHOLD * mean_fs
+    ok = bool(np.isfinite(mean_sb) and np.isfinite(mean_fs) and mean_sb <= thresh_kl)
+    ratio = (mean_sb / mean_fs) if mean_fs > 0 else None
+    return dict(ok=ok, kl_single_batch_mean=mean_sb, kl_fp_scheme_mean=mean_fs,
+                threshold_frac=float(BATCH_KL_THRESHOLD), threshold_kl=float(thresh_kl),
+                ratio=ratio, tokens=int(total_tokens), batch_size=B_eff,
+                fp_reference="teacher_forced_single", scheme_mode="teacher_forced_single_vs_batch")
+
+
+def gate_batch_and_repro(runner: HFRunner, tokenizer, prompts_ids: list[list[int]],
+                         schemes=("fp", "u16", "u8"), max_new_tokens: int = 16,
+                         pad_id: int = 0, eos_ids: list[int] | None = None,
+                         batch_size: int | None = None):
+    """Reader gate: fp batch == single bytewise; every scheme's repeat is byte-identical;
+    for u16/u8, teacher-forced single-vs-batch KL <= 5% of KL(fp || scheme) on the same single continuations."""
     pad = pad_id if pad_id is not None else 0
     eos = eos_ids if eos_ids is not None else ([tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else [])
+    B_eff = len(prompts_ids) if batch_size is None else max(1, int(batch_size))
     details = {}
     ok = True
     for sch in schemes:
         b1 = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme=sch, max_new_tokens=max_new_tokens,
-                                batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
+                                batch_size=B_eff, stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
         b2 = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme=sch, max_new_tokens=max_new_tokens,
-                                batch_size=len(prompts_ids), stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
+                                batch_size=B_eff, stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
         singles = [GEN.generate_batch(runner, tokenizer, [p], scheme=sch, max_new_tokens=max_new_tokens, batch_size=1,
                                       stop_on_newline=True, eos_token_ids=eos, pad_id=pad)[0] for p in prompts_ids]
         batch_ids = [r["ids"] for r in b1]
         single_ids = [r["ids"] for r in singles]
         same_batch = batch_ids == single_ids
         same_repro = json.dumps(b1, sort_keys=True, ensure_ascii=False) == json.dumps(b2, sort_keys=True, ensure_ascii=False)
-        ok = ok and same_batch and same_repro
-        details[sch] = dict(batch_equals_single=same_batch, reproducible=same_repro,
-                            batch_ids=batch_ids, single_ids=single_ids)
-    return dict(ok=bool(ok), schemes=list(schemes), details=details)
+        diffs = _output_diff_stats(batch_ids, single_ids)
+        detail = dict(batch_equals_single=bool(same_batch), reproducible=bool(same_repro),
+                      batch_ids=batch_ids, single_ids=single_ids, **diffs)
+        if sch.startswith("u") and sch[1:].isdigit():
+            tf = teacher_forcing_batch_kl(runner, prompts_ids, single_ids, sch, pad, B_eff)
+            gate_ok = bool(same_repro and tf["ok"])
+            detail.update(mode="teacher_forcing_kl", teacher_forcing=tf,
+                          kl_single_batch_mean=tf["kl_single_batch_mean"],
+                          kl_fp_scheme_mean=tf["kl_fp_scheme_mean"],
+                          threshold_kl=tf["threshold_kl"], kl_ratio=tf["ratio"],
+                          teacher_forcing_tokens=tf["tokens"], gate_ok=gate_ok)
+        else:
+            gate_ok = bool(same_batch and same_repro)
+            detail.update(mode="byte_identity", gate_ok=gate_ok)
+        ok = ok and gate_ok
+        details[sch] = detail
+    return dict(ok=bool(ok), schemes=list(schemes), batch_size=B_eff,
+                threshold_frac=BATCH_KL_THRESHOLD, details=details)
 
 
 # ---------------------------------------------------------------- run command
@@ -569,12 +715,17 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
         assert gpar["ok"], f"fp generation parity gate failed: {gpar}"
 
     if len(data[langs[0]]["prompt_ids"]) >= 4:
-        bschemes = [x for x in ("fp", "u8") if x in schemes]
+        bschemes = [x for x in ("fp", "u16", "u8") if x in schemes]
         if bschemes:
             eos_g = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
             gbr = gate_batch_and_repro(runner, tokenizer, data[langs[0]]["prompt_ids"][:4], schemes=bschemes,
-                                       max_new_tokens=min(16, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g)
-            log(f"  gate batch/repro: {gbr['ok']}")
+                                       max_new_tokens=min(16, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g,
+                                       batch_size=batch_size)
+            summary = {sch: {k: d.get(k) for k in (
+                "mode", "gate_ok", "reproducible", "batch_equals_single", "diff_outputs", "diff_outputs_fraction",
+                "first_diff_position", "kl_single_batch_mean", "kl_fp_scheme_mean", "threshold_kl", "kl_ratio")}
+                for sch, d in gbr["details"].items()}
+            log(f"  gate batch/repro: {gbr['ok']} batch_size={gbr['batch_size']} {json.dumps(summary, sort_keys=True)}")
             gates["batch_repro"] = gbr
             assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
     for sch in schemes:
@@ -1141,6 +1292,24 @@ def selftest():
     rec("verdict_tiny_positive_with_harm_is_not_repeated",
         verdict_rule(q(0.05, 0.09), q(0.05, 0.09), q(0.5, 0.8), q(0.5, 0.8), diff_hi=-0.05)[0] == "не повторено")
 
+    # new batch_repro part 3: synthetic batch noise below vs above the 5% KL threshold
+    _N, _V = 7, 5
+    _z_fp = torch.zeros(_N, _V)
+    _z_fp[:, 0] = 4.0
+    _z_single = torch.zeros(_N, _V)
+    _z_single[:, 1] = 4.0
+    _g = torch.Generator().manual_seed(17)
+    _z_low = _z_single + 1e-5 * torch.randn(_N, _V, generator=_g)
+    _z_high = _z_single.clone()
+    _z_high[:, 2] += 4.0
+    _gl = batch_kl_gate_from_logits(_z_single, _z_low, _z_fp)
+    _gh = batch_kl_gate_from_logits(_z_single, _z_high, _z_fp)
+    rec("batch_repro_kl_gate_synthetic_noise",
+        _gl["ok"] and _gl["kl_single_batch_mean"] <= _gl["threshold_kl"]
+        and not _gh["ok"] and _gh["kl_single_batch_mean"] > _gh["threshold_kl"],
+        f"low={_gl['kl_single_batch_mean']:.3e}/{_gl['threshold_kl']:.3e} "
+        f"high={_gh['kl_single_batch_mean']:.3e}/{_gh['threshold_kl']:.3e}")
+
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
         # tiny llama: all generation gates pass in fp32, corruptions are caught
@@ -1348,8 +1517,18 @@ def selftest():
             rec(f"bf16_kv32_exit_legacy32_exact_{arch}", sw_exit == 0.0 and torch.equal(h0, h2) and
                 r_kv.regime == "bf16_kv32" and all(p.dtype == torch.bfloat16 for p in r_kv.model.parameters()),
                 f"maxdiff={sw_exit:.2e}")
-        gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
-        rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"], {k: (v["batch_equals_single"], v["reproducible"]) for k, v in gbr["details"].items()})
+        gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u16", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
+        rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"],
+            {k: (v["gate_ok"], v["batch_equals_single"], v["reproducible"],
+                 v.get("kl_single_batch_mean"), v.get("threshold_kl")) for k, v in gbr["details"].items()})
+        _tf_ok = all(gbr["details"][s]["mode"] == "teacher_forcing_kl"
+                     and gbr["details"][s]["teacher_forcing"]["tokens"] > 0
+                     and gbr["details"][s]["gate_ok"] for s in ("u16", "u8"))
+        rec("batch_repro_teacher_forcing_details", _tf_ok,
+            str({s: (gbr["details"][s].get("kl_single_batch_mean"),
+                     gbr["details"][s].get("threshold_kl"),
+                     gbr["details"][s].get("diff_outputs_fraction"),
+                     gbr["details"][s].get("first_diff_position")) for s in ("u16", "u8")}))
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
         import shutil
         fl = td / "flores"
