@@ -18,6 +18,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import pathlib
 import re
 import sys
@@ -396,6 +397,43 @@ def gate_fp_parity(runner: HFRunner, prompts_ids: list[list[int]], tokenizer, ma
 
 
 BATCH_KL_THRESHOLD = 0.05
+HARM_RATIO_MIN = 0.75
+HARM_RATIO_MAX = 1.33
+
+
+def _batch_gate_mode(mode: str | None = None) -> str:
+    val = str(mode or os.environ.get("DA17_BATCH_GATE_MODE") or "harm_equivalence").lower()
+    if val in ("harm", "harm_equivalence", "equality"):
+        return "harm_equivalence"
+    if val in ("kl", "padding", "teacher_forced_kl"):
+        return "kl"
+    raise ValueError(f"unknown batch gate mode: {mode!r}")
+
+
+def harm_equivalence_from_logits(fp_batch_logits, scheme_batch_logits, fp_single_logits,
+                                 scheme_single_logits, min_ratio: float = HARM_RATIO_MIN,
+                                 max_ratio: float = HARM_RATIO_MAX):
+    """Harm-equivalence gate: mean_tok KL(fp||scheme, batch) / mean_tok KL(fp||scheme, single) in [0.75, 1.33]."""
+    assert fp_batch_logits.shape == scheme_batch_logits.shape == fp_single_logits.shape == scheme_single_logits.shape
+    n = int(fp_batch_logits.shape[0])
+    assert n > 0, "no teacher-forced tokens"
+    with torch.no_grad():
+        lp_fb = torch.log_softmax(fp_batch_logits.double(), dim=-1)
+        lp_sb = torch.log_softmax(scheme_batch_logits.double(), dim=-1)
+        lp_fs = torch.log_softmax(fp_single_logits.double(), dim=-1)
+        lp_ss = torch.log_softmax(scheme_single_logits.double(), dim=-1)
+        kl_b = (lp_fb.exp() * (lp_fb - lp_sb)).sum(-1)
+        kl_s = (lp_fs.exp() * (lp_fs - lp_ss)).sum(-1)
+        kl_diag = (lp_ss.exp() * (lp_ss - lp_sb)).sum(-1)
+        mean_b = float(kl_b.mean().item())
+        mean_s = float(kl_s.mean().item())
+        mean_diag = float(kl_diag.mean().item())
+    ratio = (mean_b / mean_s) if mean_s > 0 else None
+    ok = bool(np.isfinite(mean_b) and np.isfinite(mean_s) and mean_s > 0
+              and ratio is not None and min_ratio <= ratio <= max_ratio)
+    return dict(ok=ok, ratio=ratio, kl_fp_batch_mean=mean_b, kl_fp_single_mean=mean_s,
+                kl_single_batch_mean=mean_diag, min_ratio=float(min_ratio), max_ratio=float(max_ratio),
+                tokens=n)
 
 
 def batch_kl_gate_from_logits(single_logits, batch_logits, fp_logits, threshold: float = BATCH_KL_THRESHOLD):
@@ -524,17 +562,78 @@ def teacher_forcing_batch_kl(runner: HFRunner, prompts_ids: list[list[int]], sin
                 fp_reference="teacher_forced_single", scheme_mode="teacher_forced_single_vs_batch")
 
 
+@torch.no_grad()
+def harm_equivalence_batch_kl(runner: HFRunner, prompts_ids: list[list[int]], fp_single_ids: list[list[int]],
+                              schemes: list[str], pad_id: int, batch_size: int):
+    """Teacher-force the single-generated fp continuations through fp and each u<L> scheme both
+    singly (B=1) and in batches of batch_size; check harm ratio KL(fp||scheme, batch)/KL(fp||scheme, single)
+    in [0.75, 1.33]; also return diagnostic mean KL(scheme single || scheme batch) per scheme."""
+    items = []
+    for prompt, cont in zip(prompts_ids, fp_single_ids):
+        if not cont:
+            continue
+        full = list(prompt) + list(cont)
+        sel = [len(prompt) - 1 + j for j in range(len(cont))]
+        items.append((full, sel))
+    if not items:
+        raise AssertionError("harm equivalence got no fp continuation tokens")
+    B_eff = max(1, int(batch_size))
+    acc = {s: dict(tokens=0, sum_b=0.0, sum_s=0.0, sum_diag=0.0) for s in schemes}
+    for start in range(0, len(items), B_eff):
+        chunk = items[start:start + B_eff]
+        c_seqs = [x[0] for x in chunk]
+        c_sel = [x[1] for x in chunk]
+        z_fb, _ = _teacher_forced_logits(runner, c_seqs, c_sel, "fp", pad_id)
+        z_sb = {s: _teacher_forced_logits(runner, c_seqs, c_sel, s, pad_id)[0] for s in schemes}
+        for local, (full, sel) in enumerate(chunk):
+            n = len(sel)
+            z_fs, _ = _teacher_forced_logits(runner, [full], [sel], "fp", pad_id)
+            z_fss = z_fs[0, :n, :]
+            z_fbb = z_fb[local, :n, :]
+            for s in schemes:
+                z_ss, _ = _teacher_forced_logits(runner, [full], [sel], s, pad_id)
+                z_sss = z_ss[0, :n, :]
+                z_sbb = z_sb[s][local, :n, :]
+                g = harm_equivalence_from_logits(z_fbb, z_sbb, z_fss, z_sss)
+                acc[s]["tokens"] += n
+                acc[s]["sum_b"] += g["kl_fp_batch_mean"] * n
+                acc[s]["sum_s"] += g["kl_fp_single_mean"] * n
+                acc[s]["sum_diag"] += g["kl_single_batch_mean"] * n
+                del z_ss, z_sss, z_sbb, g
+            del z_fs, z_fss, z_fbb
+        del z_fb, z_sb
+    out = {}
+    for s in schemes:
+        n = acc[s]["tokens"]
+        mean_b = acc[s]["sum_b"] / n
+        mean_s = acc[s]["sum_s"] / n
+        mean_diag = acc[s]["sum_diag"] / n
+        ratio = (mean_b / mean_s) if mean_s > 0 else None
+        ok = bool(np.isfinite(mean_b) and np.isfinite(mean_s) and mean_s > 0
+                  and ratio is not None and HARM_RATIO_MIN <= ratio <= HARM_RATIO_MAX)
+        out[s] = dict(ok=ok, ratio=ratio, kl_fp_batch_mean=mean_b, kl_fp_single_mean=mean_s,
+                      kl_single_batch_mean=mean_diag, min_ratio=HARM_RATIO_MIN, max_ratio=HARM_RATIO_MAX,
+                      tokens=int(n), batch_size=B_eff, fp_reference="teacher_forced_fp_single_continuations")
+    return out
+
+
 def gate_batch_and_repro(runner: HFRunner, tokenizer, prompts_ids: list[list[int]],
-                         schemes=("fp", "u16", "u8"), max_new_tokens: int = 16,
+                         schemes=("fp", "u16", "u8"), max_new_tokens: int = 32,
                          pad_id: int = 0, eos_ids: list[int] | None = None,
-                         batch_size: int | None = None):
-    """Reader gate: fp batch == single bytewise; every scheme's repeat is byte-identical;
-    for u16/u8, teacher-forced single-vs-batch KL <= 5% of KL(fp || scheme) on the same single continuations."""
+                         batch_size: int | None = None, mode: str | None = None):
+    """Reader gate: fp batch == single bytewise; every scheme's repeat is byte-identical.
+    Part 3 for u16/u8 has two prepared modes:
+      harm_equivalence (default): on single fp continuations, mean_tok KL(fp||scheme, batch) /
+        mean_tok KL(fp||scheme, single) in [0.75, 1.33]; KL(scheme single||batch) and diff outputs
+        are diagnostics only.
+      kl: old 41df5a69 gate, mean_tok KL(scheme single||scheme batch) <= 0.05 * mean_tok KL(fp||scheme single)."""
+    gate_mode = _batch_gate_mode(mode)
     pad = pad_id if pad_id is not None else 0
     eos = eos_ids if eos_ids is not None else ([tokenizer.eos_token_id] if tokenizer is not None and tokenizer.eos_token_id is not None else [])
     B_eff = len(prompts_ids) if batch_size is None else max(1, int(batch_size))
     details = {}
     ok = True
+    generated = {}
     for sch in schemes:
         b1 = GEN.generate_batch(runner, tokenizer, prompts_ids, scheme=sch, max_new_tokens=max_new_tokens,
                                 batch_size=B_eff, stop_on_newline=True, eos_token_ids=eos, pad_id=pad)
@@ -547,23 +646,56 @@ def gate_batch_and_repro(runner: HFRunner, tokenizer, prompts_ids: list[list[int
         same_batch = batch_ids == single_ids
         same_repro = json.dumps(b1, sort_keys=True, ensure_ascii=False) == json.dumps(b2, sort_keys=True, ensure_ascii=False)
         diffs = _output_diff_stats(batch_ids, single_ids)
-        detail = dict(batch_equals_single=bool(same_batch), reproducible=bool(same_repro),
-                      batch_ids=batch_ids, single_ids=single_ids, **diffs)
+        generated[sch] = dict(batch_ids=batch_ids, single_ids=single_ids, same_batch=same_batch,
+                              same_repro=same_repro, diffs=diffs)
+        details[sch] = dict(batch_equals_single=bool(same_batch), reproducible=bool(same_repro),
+                            batch_ids=batch_ids, single_ids=single_ids, **diffs)
+
+    u_schemes = [s for s in schemes if s.startswith("u") and s[1:].isdigit()]
+    fp_single_ids = generated.get("fp", {}).get("single_ids")
+    if gate_mode == "harm_equivalence" and u_schemes and fp_single_ids is None:
+        fp_single_ids = [GEN.generate_batch(runner, tokenizer, [p], scheme="fp", max_new_tokens=max_new_tokens,
+                                            batch_size=1, stop_on_newline=True, eos_token_ids=eos, pad_id=pad)[0]["ids"]
+                         for p in prompts_ids]
+    harm = None
+    if gate_mode == "harm_equivalence" and u_schemes:
+        harm = harm_equivalence_batch_kl(runner, prompts_ids, fp_single_ids, u_schemes, pad, B_eff)
+
+    for sch in schemes:
+        g = generated[sch]
+        same_batch, same_repro, batch_ids, single_ids = g["same_batch"], g["same_repro"], g["batch_ids"], g["single_ids"]
+        detail = details[sch]
         if sch.startswith("u") and sch[1:].isdigit():
-            tf = teacher_forcing_batch_kl(runner, prompts_ids, single_ids, sch, pad, B_eff)
-            gate_ok = bool(same_repro and tf["ok"])
-            detail.update(mode="teacher_forcing_kl", teacher_forcing=tf,
-                          kl_single_batch_mean=tf["kl_single_batch_mean"],
-                          kl_fp_scheme_mean=tf["kl_fp_scheme_mean"],
-                          threshold_kl=tf["threshold_kl"], kl_ratio=tf["ratio"],
-                          teacher_forcing_tokens=tf["tokens"], gate_ok=gate_ok)
+            if gate_mode == "harm_equivalence":
+                h = harm[sch]
+                gate_ok = bool(same_repro and h["ok"])
+                detail.update(
+                    mode="harm_equivalence", gate_ok=gate_ok, teacher_forcing=h,
+                    kl_single_batch_mean=h["kl_single_batch_mean"],
+                    kl_fp_scheme_batch_mean=h["kl_fp_batch_mean"],
+                    kl_fp_scheme_single_mean=h["kl_fp_single_mean"],
+                    kl_fp_scheme_mean=h["kl_fp_single_mean"],
+                    harm_ratio=h["ratio"], min_ratio=HARM_RATIO_MIN, max_ratio=HARM_RATIO_MAX,
+                    teacher_forcing_tokens=h["tokens"],
+                    kl_single_batch_basis="scheme single vs batch on fp single continuations")
+            else:
+                tf = teacher_forcing_batch_kl(runner, prompts_ids, single_ids, sch, pad, B_eff)
+                gate_ok = bool(same_repro and tf["ok"])
+                detail.update(mode="teacher_forcing_kl", teacher_forcing=tf,
+                              kl_single_batch_mean=tf["kl_single_batch_mean"],
+                              kl_fp_scheme_mean=tf["kl_fp_scheme_mean"],
+                              threshold_kl=tf["threshold_kl"], kl_ratio=tf["ratio"],
+                              teacher_forcing_tokens=tf["tokens"], gate_ok=gate_ok)
         else:
             gate_ok = bool(same_batch and same_repro)
             detail.update(mode="byte_identity", gate_ok=gate_ok)
         ok = ok and gate_ok
-        details[sch] = detail
-    return dict(ok=bool(ok), schemes=list(schemes), batch_size=B_eff,
-                threshold_frac=BATCH_KL_THRESHOLD, details=details)
+    out = dict(ok=bool(ok), schemes=list(schemes), batch_size=B_eff, mode=gate_mode, details=details)
+    if gate_mode == "harm_equivalence":
+        out.update(harm_ratio_min=HARM_RATIO_MIN, harm_ratio_max=HARM_RATIO_MAX)
+    else:
+        out.update(threshold_frac=BATCH_KL_THRESHOLD)
+    return out
 
 
 # ---------------------------------------------------------------- run command
@@ -648,7 +780,8 @@ def _load_partial(cell: pathlib.Path, header: dict, idx: list[int], prompts: lis
 
 def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_root, schemes, max_new_tokens=MAX_NEW_TOKENS,
                    batch_size=1, regime="legacy32", device="cuda", limit=0, prompt_examples=PROMPT_EXAMPLES, log=print,
-                   gate_only=False, checkpoint_every=0, max_seconds=None, clock=None, package_id=None, code_commit=None):
+                   gate_only=False, checkpoint_every=0, max_seconds=None, clock=None, package_id=None, code_commit=None,
+                   batch_gate_mode=None):
     flores_dir = pathlib.Path(flores_dir).expanduser()
     out_root = pathlib.Path(out_root)
     if checkpoint_every < 0:
@@ -668,7 +801,8 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
         assert all(len(p) > 0 for p in prompt_ids)
         max_pos = getattr(runner.config.get_text_config(), "max_position_embeddings", None)
         assert max_pos is None or max(len(p) for p in prompt_ids) < max_pos, (lang, max(len(p) for p in prompt_ids), max_pos)
-        data[lang] = dict(idx=idx, srcs=srcs, refs=refs, prompts=prompts, prompt_ids=prompt_ids, hashes=hashes)
+        data[lang] = dict(idx=idx, srcs=srcs, refs=refs, prompts=prompts, prompt_ids=prompt_ids,
+                          hashes=hashes, dev=dev)
         log(f"  {lang}: {len(idx)} sentences, prompt tokens max {max(len(p) for p in prompt_ids)}")
 
     # Pre-generation gates for each compressed scheme (on a short real sequence) and fp parity once
@@ -717,15 +851,24 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
     if len(data[langs[0]]["prompt_ids"]) >= 4:
         bschemes = [x for x in ("fp", "u16", "u8") if x in schemes]
         if bschemes:
+            dev_lines = data[langs[0]].get("dev") or {}
+            gate_srcs = list(dev_lines.get("eng", []))[prompt_examples:prompt_examples + 32]
+            if not gate_srcs:
+                gate_srcs = data[langs[0]]["srcs"][:32]
+            gate_prompts = [build_prompt(dev_lines, langs[0], s, prompt_examples) for s in gate_srcs]
+            gate_prompt_ids = [tokenize_prompt(tokenizer, p) for p in gate_prompts]
             eos_g = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
-            gbr = gate_batch_and_repro(runner, tokenizer, data[langs[0]]["prompt_ids"][:4], schemes=bschemes,
-                                       max_new_tokens=min(16, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g,
-                                       batch_size=batch_size)
+            gbr = gate_batch_and_repro(runner, tokenizer, gate_prompt_ids, schemes=bschemes,
+                                       max_new_tokens=min(32, max_new_tokens), pad_id=tokenizer.pad_token_id, eos_ids=eos_g,
+                                       batch_size=batch_size, mode=batch_gate_mode)
             summary = {sch: {k: d.get(k) for k in (
                 "mode", "gate_ok", "reproducible", "batch_equals_single", "diff_outputs", "diff_outputs_fraction",
-                "first_diff_position", "kl_single_batch_mean", "kl_fp_scheme_mean", "threshold_kl", "kl_ratio")}
+                "first_diff_position", "kl_single_batch_mean", "kl_fp_scheme_mean",
+                "kl_fp_scheme_batch_mean", "kl_fp_scheme_single_mean", "harm_ratio",
+                "threshold_kl", "kl_ratio")}
                 for sch, d in gbr["details"].items()}
-            log(f"  gate batch/repro: {gbr['ok']} batch_size={gbr['batch_size']} {json.dumps(summary, sort_keys=True)}")
+            log(f"  gate batch/repro: {gbr['ok']} mode={gbr.get('mode')} batch_size={gbr['batch_size']} "
+                f"prompts={len(gate_prompt_ids)} {json.dumps(summary, sort_keys=True)}")
             gates["batch_repro"] = gbr
             assert gbr["ok"], f"batch/reproducibility gate failed: {gbr}"
     for sch in schemes:
@@ -1309,6 +1452,22 @@ def selftest():
         and not _gh["ok"] and _gh["kl_single_batch_mean"] > _gh["threshold_kl"],
         f"low={_gl['kl_single_batch_mean']:.3e}/{_gl['threshold_kl']:.3e} "
         f"high={_gh['kl_single_batch_mean']:.3e}/{_gh['threshold_kl']:.3e}")
+    # new harm-equivalence gate (fallback b): synthetic ratio inside vs outside [0.75, 1.33]
+    _hf = torch.zeros(4, 5)
+    _hs_single = torch.zeros(4, 5)
+    _hs_single[:, 1] = 2.0
+    _hs_batch_good = _hs_single.clone()
+    _hs_batch_zero = _hf.clone()
+    _hs_single_weak = _hf.clone()
+    _hs_single_weak[:, 1] = 0.05
+    _hg = harm_equivalence_from_logits(_hf, _hs_batch_good, _hf, _hs_single)
+    _hlo = harm_equivalence_from_logits(_hf, _hs_batch_zero, _hf, _hs_single)
+    _hhi = harm_equivalence_from_logits(_hf, _hs_single, _hf, _hs_single_weak)
+    rec("batch_repro_harm_equivalence_synthetic_ratio",
+        _hg["ok"] and abs(_hg["ratio"] - 1.0) < 1e-12
+        and not _hlo["ok"] and _hlo["ratio"] is not None and _hlo["ratio"] < 0.75
+        and not _hhi["ok"] and _hhi["ratio"] is not None and _hhi["ratio"] > 1.33,
+        f"good={_hg['ratio']} low={_hlo['ratio']} high={_hhi['ratio']}")
 
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -1520,15 +1679,29 @@ def selftest():
         gbr = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u16", "u8"), max_new_tokens=8, pad_id=0, eos_ids=[2])
         rec("batch_equals_single_and_reproducible_fp_u8", gbr["ok"],
             {k: (v["gate_ok"], v["batch_equals_single"], v["reproducible"],
-                 v.get("kl_single_batch_mean"), v.get("threshold_kl")) for k, v in gbr["details"].items()})
-        _tf_ok = all(gbr["details"][s]["mode"] == "teacher_forcing_kl"
+                 v.get("harm_ratio"), v.get("kl_single_batch_mean")) for k, v in gbr["details"].items()})
+        _tf_ok = all(gbr["details"][s]["mode"] == "harm_equivalence"
                      and gbr["details"][s]["teacher_forcing"]["tokens"] > 0
-                     and gbr["details"][s]["gate_ok"] for s in ("u16", "u8"))
+                     and gbr["details"][s]["gate_ok"]
+                     and gbr["details"][s].get("harm_ratio") is not None
+                     and 0.75 <= gbr["details"][s]["harm_ratio"] <= 1.33
+                     for s in ("u16", "u8"))
         rec("batch_repro_teacher_forcing_details", _tf_ok,
-            str({s: (gbr["details"][s].get("kl_single_batch_mean"),
-                     gbr["details"][s].get("threshold_kl"),
+            str({s: (gbr["details"][s].get("kl_fp_scheme_batch_mean"),
+                     gbr["details"][s].get("kl_fp_scheme_single_mean"),
+                     gbr["details"][s].get("harm_ratio"),
+                     gbr["details"][s].get("kl_single_batch_mean"),
                      gbr["details"][s].get("diff_outputs_fraction"),
                      gbr["details"][s].get("first_diff_position")) for s in ("u16", "u8")}))
+        gbr_kl = gate_batch_and_repro(runner, tok, four, schemes=("fp", "u16", "u8"), max_new_tokens=8,
+                                      pad_id=0, eos_ids=[2], mode="kl")
+        _kl_ok = gbr_kl["ok"] and gbr_kl.get("mode") == "kl" and all(
+            gbr_kl["details"][s]["mode"] == "teacher_forcing_kl"
+            and gbr_kl["details"][s]["teacher_forcing"]["tokens"] > 0
+            and gbr_kl["details"][s]["gate_ok"] for s in ("u16", "u8"))
+        rec("batch_repro_kl_mode_retained", _kl_ok,
+            str({s: (gbr_kl["details"][s].get("kl_single_batch_mean"),
+                     gbr_kl["details"][s].get("threshold_kl")) for s in ("u16", "u8")}))
         # end-to-end synthetic analyze (verdict) and probe power on tiny temp FLORES files
         import shutil
         fl = td / "flores"
@@ -1774,7 +1947,8 @@ def cmd_run(a):
                        checkpoint_every=getattr(a, "checkpoint_every", 0),
                        max_seconds=getattr(a, "max_seconds", None),
                        package_id=getattr(a, "package_id", None),
-                       code_commit=getattr(a, "code_commit", None))
+                       code_commit=getattr(a, "code_commit", None),
+                       batch_gate_mode=getattr(a, "batch_gate_mode", None))
     except TimeLimitReached as e:
         print(f"[D-A17] time limit reached, partial saved: {e}", flush=True)
         sys.exit(TIME_LIMIT_EXIT)
@@ -1805,6 +1979,7 @@ def main():
     r.add_argument("--batch-size", type=int, default=1)
     r.add_argument("--limit", type=int, default=0)
     r.add_argument("--prompt-examples", type=int, default=PROMPT_EXAMPLES)
+    r.add_argument("--batch-gate-mode", choices=("harm_equivalence", "kl"), default=None)
     p = sub.add_parser("power")
     p.add_argument("--probe-root", required=True)
     p.add_argument("--pair", choices=list(PAIRS), required=True)
