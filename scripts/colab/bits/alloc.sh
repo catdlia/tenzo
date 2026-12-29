@@ -11,6 +11,8 @@ while :; do
   if [ -n "$b" ] && awk "BEGIN{exit !($b < $FLOOR)}"; then echo "balance $b below $FLOOR: stop"; exit 2; fi
   for gq in $2; do
     g=${gq%%:*}; q=$5; [ "$g" != "$gq" ] && q=${gq#*:}
+    # T4_AFTER="YYYY-MM-DD HH:MM": the T4 entry is asked only from that time on (core 38)
+    [ "$g" = T4 ] && [ -n "$T4_AFTER" ] && [ "$(date +%s)" -lt "$(date -d "$T4_AFTER" +%s)" ] && continue
     o=$(timeout 400 colab new -s "$S" --gpu $g </dev/null 2>&1 | tail -3)
     echo "$(date +%T) $g: $(echo "$o" | tail -1 | cut -c1-110)"
     if echo "$o" | grep -q READY; then timeout 60 colab usage </dev/null 2>&1 | head -3; exec scripts/colab/bits/boot.sh "$S" "$3" "$4" "$q"; fi

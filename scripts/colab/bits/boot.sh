@@ -4,6 +4,7 @@
 # A running plan is changed with:  colab upload -s <session> <file> /content/queues/plan.txt
 cd "$(dirname "$0")/../../.." || exit 3
 W=scripts/colab/bits; S=$1; T=$2; C=$3; Q=$4
+case $Q in plan_da17c_t4*) UNITS=${UNITS_T4:-60};; esac      # core 38: a T4 session never takes more than the pair's 60 units
 mkdir -p /tmp/tenzo-colab-scratch/logs      # /tmp is empty after a reboot of the laptop
 # The price of this card: `colab usage` gives the rate of the whole account, so the recorded rates of the other live sessions
 # come off it. UNITS=N: the limit of the order in compute units; the price gives the seconds (watchdogs, /content/queues/lim)

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Order D-A17 of core (29 Dec, cloud_req_core_34; PLAN support section 27): the pairs 4B and Llama-2 in legacy32 on one card each,
 code ac96cf3e (scripts/bits_da17.py is not changed). Run from the clone at that commit. Amended by cloud_req_core_35: the pair 9B on
-an A100 (limit 96), a memory probe of 9B on the L4 before 4B; every pair's limit is also min(.., balance - 20).
+an A100 (limit 96), a memory probe of 9B on the L4 before 4B; every pair's limit is also min(.., balance - 20). cloud_req_core_38:
+with no A100 or L4 by 29.12 18:00, 4B runs whole on a T4 (limit 60), and stops after the batch step if the forecast ends after
+31.12 20:00 EET.
 
   da17c.py run               the whole order: selftest, then per pair batch test -> probe (dev) -> power -> devtest of both models
   da17c.py batch PAIR        (child) largest batch <= 32 whose worst case fits; writes W/PAIR/batch.json
@@ -32,6 +34,8 @@ SELFTEST = "selftest RESULT: PASS (126/126 checks)"
 LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
 TOTAL = 140.0
 RESERVE = 20.0      # the balance never goes under it
+T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
+T4_DEADLINE = 1798740000      # 31.12.2026 18:00 UTC = 20:00 EET: core 38, a later forecast end stops the pair
 CHECKPOINT = 32
 PAIRS = {   # as in bits_da17.PAIRS at ac96cf3e, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
@@ -44,6 +48,8 @@ def plan(gpu, pairs, override=None):
     session, and not at all when 9B is ours. A pair whose status is final is skipped by pair_flow."""
     if override:
         return override
+    if "T4" in gpu:
+        return ["4b"]
     if "A100" in gpu:
         return ["9b", "4b"]
     if pairs.get("4b", {}).get("status") not in TERMINAL:
@@ -52,7 +58,8 @@ def plan(gpu, pairs, override=None):
 
 
 ECHO_RE = re.compile(r"^\s+(saved|skip|resume|gate)|sentences, prompt tokens|Error|out of memory|^DA17C|^power ")
-TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "failed_gate", "failed_technical")
+TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "stopped_forecast", "failed_gate",
+            "failed_technical")
 
 
 def utc():
@@ -113,7 +120,10 @@ class Order:
 
     def limit_s(self, pair):
         others = sum(self.units(x) for x in self.state["pairs"] if x != pair) + self.state.get("mem9b", {}).get("units", 0.0)
-        return min(LIMIT[pair], TOTAL - others) * 3600 / self.rate
+        return min(self.cap(pair), TOTAL - others) * 3600 / self.rate
+
+    def cap(self, pair):
+        return T4_LIMIT if pair == "4b" and "T4" in self.gpu else LIMIT[pair]
 
     def left(self, pair):
         self.tick()
@@ -132,7 +142,7 @@ class Order:
         self.pair = None
         root = W / pair
         dump(root / "pair_meta.json", {**p, "pair": pair, "code_commit": CODE, "package": self.package,
-                                       "checkpoint_every": CHECKPOINT, "limit_units": LIMIT[pair], "sessions": self.state["sessions"]})
+                                       "checkpoint_every": CHECKPOINT, "limit_units": self.cap(pair), "sessions": self.state["sessions"]})
         files = sorted(f for f in root.rglob("*") if f.is_file() and f.name not in ("manifest.sha256", ".partial.jsonl", "pair.done")
                        and not f.name.endswith(".tmp"))
         (root / "manifest.sha256").write_text("".join(
@@ -267,6 +277,16 @@ class Order:
         if p["batch"] is None:      # fixed once, before the probe, for the whole pair
             p["batch"] = load(root / "batch.json")["batch"]
         self.save()
+        fc = load(root / "batch.json") or {}
+        if "probe" not in p["done"] and "forecast_probe_s" in fc:
+            sec = fc["forecast_probe_s"] + fc["forecast_main_s"]
+            end = time.time() + sec + 900      # power and model downloads
+            units = p["used_s"] * self.rate / 3600 + sec * self.rate / 3600
+            p["forecast"] = dict(seconds=sec, units_total=round(units, 1), end_utc=time.strftime("%d.%m %H:%M", time.gmtime(end)))
+            say(f"DA17C {pair} forecast of the whole pair: {sec / 3600:.1f} h more, end {p['forecast']['end_utc']} UTC, "
+                f"{units:.1f} units of {self.cap(pair):.0f}")
+            if "T4" in self.gpu and end > T4_DEADLINE:
+                return self.finish(pair, "stopped_forecast", f"forecast end {p['forecast']['end_utc']} UTC, after 31.12 18:00 UTC")
         self.reconcile(pair)
         res = self.step(pair, "probe", self.run_args(pair, spec["probe"], "dev", spec["probe_langs"]), seconds_flag=True)
         if res != "ok":
@@ -562,7 +582,8 @@ def selftest():
                     if act == "time":
                         return 42, "time limit reached\n"
                     if label == "batch":
-                        dump(root / "batch.json", dict(batch=16))
+                        dump(root / "batch.json", dict(batch=16, forecast_probe_s=10 ** 7 if act == "slow" else 100,
+                                                       forecast_main_s=200))
                     if label == "power":
                         dump(root / f"power_{pair}.json", dict(power=dict(u16=dict(probability=0.5, pass_=False),
                                                                           u8=dict(probability=0.3 if act == "low" else 0.95,
@@ -617,6 +638,13 @@ def selftest():
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, gpu="NVIDIA A100-SXM4-40GB")}))
     scenario("a done probe whose files are missing runs again", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:probe" in c
              and "4b:power" in c, state=dict(code=CODE, sessions=[], pairs={"4b": dict(half)}))
+    global T4_DEADLINE
+    T4_DEADLINE = time.time() + 10 ** 6
+    scenario("T4: 4B only, limit 60", {}, lambda g, c, o, w: g == {"4b": "completed"} and c[0] == "4b:batch"
+             and abs(o.limit_s("4b") * o.rate / 3600 - 60.0) < 0.1, gpu="Tesla T4", tasks=None, rate=1.32)
+    scenario("T4: a forecast past the deadline stops after the batch step", {"4b:batch": ["slow"]},
+             lambda g, c, o, w: g == {"4b": "stopped_forecast"} and c == ["4b:batch"], gpu="Tesla T4", tasks=None, rate=1.32)
+    scenario("L4: the forecast does not stop", {"4b:batch": ["slow"]}, lambda g, c, o, w: g["4b"] == "completed", tasks=("4b",))
     a100 = "NVIDIA A100-SXM4-40GB"
     scenario("A100: 9B then 4B", {}, lambda g, c, o, w: g == {"9b": "completed", "4b": "completed"} and c[0] == "9b:batch",
              gpu=a100, tasks=None, rate=9.59)
