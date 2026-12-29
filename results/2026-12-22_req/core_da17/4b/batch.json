@@ -1,0 +1,24 @@
+{
+ "pair": "4b",
+ "rule": "largest of 32,24,16,12,8,6,4,2,1 whose 32-or-fewer longest-prompt worst case (u8 cache, 256 new tokens) keeps 1.5 GiB free and which passes batch_repro at that size (core 37); <= 32 because of --checkpoint-every 32",
+ "longest_prompt_tokens": 571,
+ "total_gib": 22.03,
+ "batch": null,
+ "own_gate_4": {
+  "ok": false,
+  "prompts": 4,
+  "schemes": {
+   "fp": {
+    "batch_equals_single": true,
+    "reproducible": true,
+    "prompts_differing": 0
+   },
+   "u8": {
+    "batch_equals_single": false,
+    "reproducible": true,
+    "prompts_differing": 1
+   }
+  }
+ },
+ "tried": []
+}

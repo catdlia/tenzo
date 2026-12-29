@@ -1,0 +1,54 @@
+{
+ "order": "D-A17 cloud_req_core_34",
+ "code": "ac96cf3eaafa2531572ef9cb58c7feb10478e376",
+ "sessions": [
+  {
+   "start": "2026-12-29T16:39:14Z",
+   "gpu": "NVIDIA L4",
+   "rate_units_per_hour": 2.73,
+   "package_id": "68c639ec7a6a67a7552d6b18569f32a4fb40499ce869f979cae5075f59fb73c6",
+   "package": {
+    "code_commit": "ac96cf3eaafa2531572ef9cb58c7feb10478e376",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 1105,
+   "balance": 160.88
+  }
+ ],
+ "pairs": {
+  "4b": {
+   "status": "failed_gate",
+   "used_s": 1194.5,
+   "used_units": 0.91,
+   "batch": null,
+   "done": [],
+   "failures": {
+    "batch": 1
+   },
+   "events": [
+    {
+     "utc": "2026-12-29T16:46:29Z",
+     "step": "batch",
+     "kind": "gate",
+     "rc": 1,
+     "attempt": 1,
+     "tail": "\nFetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]\nFetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 189.56it/s]\n\nLoading weights:   0%|          | 0/883 [00:00<?, ?it/s]\nLoading weights:  11%|█         | 98/883 [00:00<00:00, 947.51it/s]\nLoading weights:  22%|██▏       | 193/883 [00:00<00:01, 648.88it/s]\nLoading weights:  30%|██▉       | 264/883 [00:00<00:01, 580.93it/s]\nLoading weights:  96%|█████████▌| 847/883 [00:00<00:00, 2203.17it/s]\nLoading weights: 100%|██████████| 883/883 [00:00<00:00, 1673.26it/s]\nDA17C batch 4b own gate of bits_da17 (4 prompts): gate failed {'fp': {'batch_equals_single': True, 'reproducible': True, 'prompts_differing': 0}, 'u8': {'batch_equals_single': False, 'reproducible': True, 'prompts_differing': 1}}\nDA17C batch_repro gate failed on 4 prompts (bits_da17's own gate): no batch size can run"
+    }
+   ],
+   "gpu": "NVIDIA L4",
+   "package_id": "68c639ec7a6a67a7552d6b18569f32a4fb40499ce869f979cae5075f59fb73c6",
+   "why": "batch test"
+  }
+ },
+ "mem9b": {
+  "rc": 0,
+  "seconds": 345,
+  "units": 0.26
+ }
+}
