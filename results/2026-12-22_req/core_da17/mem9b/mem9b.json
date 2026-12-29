@@ -1,0 +1,43 @@
+{
+ "model": "mamaylm-9b",
+ "regime": "legacy32",
+ "gpu": "NVIDIA L4",
+ "total_gib": 22.03,
+ "longest_dev_prompt_tokens": 574,
+ "load_s": 73,
+ "tried": [
+  {
+   "batch": 8,
+   "out_of_memory": true,
+   "peak_gib": 21.52,
+   "prefill_s": 0.0,
+   "step_s": null,
+   "margin_ok": false
+  },
+  {
+   "batch": 4,
+   "out_of_memory": false,
+   "peak_gib": 21.26,
+   "prefill_s": 5.07,
+   "step_s": 0.426,
+   "margin_ok": false
+  },
+  {
+   "batch": 2,
+   "out_of_memory": false,
+   "peak_gib": 20.19,
+   "prefill_s": 2.78,
+   "step_s": 0.3926,
+   "margin_ok": true
+  }
+ ],
+ "fits": {
+  "batch": 2,
+  "real_batch_s": 13.66,
+  "real_batch_new_tokens": 29.2,
+  "seconds_per_sentence": 6.83,
+  "pair_hours": 36.6,
+  "pair_units": 99.8,
+  "rate_units_per_hour": 2.73
+ }
+}
