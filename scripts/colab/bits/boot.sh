@@ -26,7 +26,7 @@ x 900 --env COMMIT=$C -f $W/setup2.py | tee /tmp/tenzo-colab-scratch/boot_$S.log
 P=/tmp/tenzo-colab-scratch/plan_$S.txt; cp $W/queues/$Q $P || exit 7      # per session: two may boot at once
 for f in $W/queues/lib.sh $W/queues/plan_runner.sh $W/compat_check.py; do timeout 90 colab upload -s "$S" "$f" /content/queues/$(basename "$f") </dev/null 2>&1 | tail -1 & done; wait
 timeout 90 colab upload -s "$S" $P /content/queues/plan.txt </dev/null 2>&1 | tail -1
-for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py da17_check.py da16_check.py da18_check.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
+for f in da11_gates.py da13_gates.py da14_card.py da12_gates.py da12_prep.py da17_check.py da16_check.py da18_check.py da17c.py; do timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
 case $Q in plan_da17*)      # FLORES-200 dev and devtest, the laptop's own archive (checked on the VM by sha256)
   echo 'import os; os.makedirs("/content/flores", exist_ok=True)' > /tmp/tenzo-colab-scratch/mk_$S.py; x 60 -f /tmp/tenzo-colab-scratch/mk_$S.py
   timeout 600 colab upload -s "$S" ~/tenzo-refs/datasets/flores200/flores200_dataset.tar.gz /content/flores/flores200_dataset.tar.gz </dev/null 2>&1 | tail -1;;
@@ -73,10 +73,26 @@ fi
 has() { timeout 90 colab ls -s "$S" $1 </dev/null 2>&1 | grep -qxF "$2"; }
 give_up() { echo "$*, stopping $S"; timeout 90 colab stop -s "$S" </dev/null; exit 8; }
 need="$W/queues/lib.sh:lib.sh $W/queues/plan_runner.sh:plan_runner.sh $P:plan.txt"; [ -z "$UNITS" ] || need="$need /tmp/tenzo-colab-scratch/lim_$S:lim"
+case $Q in plan_da17c*) echo $R > /tmp/tenzo-colab-scratch/rate_vm_$S; need="$need /tmp/tenzo-colab-scratch/rate_vm_$S:rate $W/queues/da17c.py:da17c.py";; esac
 for e in $need; do
   for i in 1 2 3; do has /content/queues ${e#*:} && break; timeout 90 colab upload -s "$S" ${e%%:*} /content/queues/${e#*:} </dev/null 2>&1 | tail -1; done
   has /content/queues ${e#*:} || give_up "MISSING ${e#*:}"
 done
+# TREE=local_dir (with TREE_TO=/content/dir): the mirrored results of a lost session go back before the queue starts, checked by sha256
+if [ -n "$TREE" ]; then
+  T_=/tmp/tenzo-colab-scratch
+  tar -C "$TREE" --exclude='*.dl' -cf $T_/tree_$S.tar . || give_up "TREE TAR FAILED"
+  h=$(sha256sum $T_/tree_$S.tar | cut -c1-64)
+  timeout 900 colab upload -s "$S" $T_/tree_$S.tar /content/tree.tar </dev/null 2>&1 | tail -1
+  cat > $T_/tree_$S.py <<P
+import hashlib, pathlib, tarfile
+assert hashlib.sha256(pathlib.Path("/content/tree.tar").read_bytes()).hexdigest() == "$h", "TREE BAD"
+pathlib.Path("${TREE_TO:?}").mkdir(parents=True, exist_ok=True)
+tarfile.open("/content/tree.tar").extractall("$TREE_TO", filter="data")
+print("TREE OK", sum(1 for f in pathlib.Path("$TREE_TO").rglob("*") if f.is_file()), "files")
+P
+  x 120 -f $T_/tree_$S.py | tee $T_/tree_$S.log | grep -a "TREE OK" || give_up "TREE RESTORE FAILED"
+fi
 [ -n "$LEAN" ] || x 90 --env QUEUE=cpu_builds -f $W/bits_driver.py
 for i in 1 2 3 4; do x 90 --env QUEUE=plan_runner -f $W/bits_driver.py; sleep 20; has /content plan.done && break; echo "queue not up, try $i"; done
 has /content plan.done || give_up "QUEUE NOT STARTED"

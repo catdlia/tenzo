@@ -1,0 +1,33 @@
+#!/bin/bash
+# D-A17 (cloud_req_core_34): commits a pair once the collector has brought its pair.done and every file of its manifest.sha256 matches.
+# To git go the outputs (model translations with sentence hashes; no FLORES texts), meta, power, gates, logs, the manifest and the state.
+# Log /tmp/tenzo-colab-scratch/autopub_da17c.log: PUBLISHED, PUBFAIL, END.   autopub_da17c.sh <session>
+cd "$(dirname "$0")/../../.." || exit 3
+S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da17c; R=results/2026-12-22_req/core_da17
+L=/tmp/tenzo-colab-scratch/autopub_da17c.log; mkdir -p "$(dirname $L)"
+pass() {
+  local p f new
+  exec 9>/tmp/tenzo-colab-scratch/git.lock; flock 9
+  for p in 4b llama2; do
+    [ -e "$A/$p/pair.done" ] && [ -e "$A/$p/manifest.sha256" ] || continue
+    ( cd "$A/$p" && sha256sum -c --quiet manifest.sha256 >/dev/null 2>&1 ) || continue      # not all mirrored yet
+    new=()
+    while read -r f; do
+      cmp -s "$A/$p/$f" "$R/$p/$f" && continue
+      [ "$(stat -c %s "$A/$p/$f")" -lt 5000000 ] || { echo "$(date +%T) PUBFAIL $p/$f: over 5 MB" >> $L; continue; }
+      mkdir -p "$(dirname "$R/$p/$f")" && cp "$A/$p/$f" "$R/$p/$f" && new+=("$R/$p/$f")
+    done < <(sed 's/^[0-9a-f]*  //' "$A/$p/manifest.sha256"; echo manifest.sha256; echo pair.done)
+    [ ${#new[@]} -gt 0 ] || continue
+    for f in selftest.log state.json; do [ -e "$A/$f" ] && cp "$A/$f" "$R/$f" && new+=("$R/$f"); done
+    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A17, pair $p $(cat "$A/$p/pair.done"), Colab, ac96cf3e" -- "${new[@]}" && git push -q origin HEAD
+    then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) ${#new[@]} files, pair $p $(cat "$A/$p/pair.done")" >> $L
+    else echo "$(date +%T) PUBFAIL commit or push of pair $p" >> $L; fi
+  done
+  git status -sb | head -1 | grep -q ahead && git push -q origin HEAD
+  flock -u 9; }
+while :; do
+  last=""; systemctl --user is-active -q colab-collect-$S.service || systemctl --user is-active -q colab-after-$S.service || last=1
+  pass
+  [ -n "$last" ] && { echo "$(date +%T) END" >> $L; exit 0; }
+  sleep 600
+done

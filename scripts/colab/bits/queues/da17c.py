@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Order D-A17 of core (29 Dec, cloud_req_core_34; PLAN support section 27): the pairs 4B and Llama-2 in legacy32 on one card each,
+code ac96cf3e (scripts/bits_da17.py is not changed). Run from the clone at that commit.
+
+  da17c.py run               the whole order: selftest, then per pair batch test -> probe (dev) -> power -> devtest of both models
+  da17c.py batch PAIR        (child) largest batch <= 32 whose worst case fits; writes W/PAIR/batch.json
+  da17c.py cells PAIR MODEL  (child) gates of the six devtest cells of a main model; exit 1 when red
+  da17c.py selftest          the order's rules on made-up runs (no GPU, no model)
+
+Rules: pair limits 50 (4B) and 95 (Llama-2) units, 140 together; u8 power >= 0.8 and probe chrF_fp >= 20 to go on; a red gate stops
+its pair (the next pair goes); a technical failure is repeated once; verdict is never run. Batch <= 32: with --checkpoint-every 32
+bits_da17 hands at most 32 prompts to one call. State, outputs and logs are in W; the laptop mirrors W, and after a lost session
+it goes back to a card of the same model, where `run` continues (finished cells are skipped, partial ones resumed by bits_da17).
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+W = pathlib.Path(os.environ.get("DA17C_W", "/content/da17c"))
+CODE = "ac96cf3eaafa2531572ef9cb58c7feb10478e376"
+FLORES = "/content/flores"
+FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
+SELFTEST = "selftest RESULT: PASS (126/126 checks)"
+ORDER = ("4b", "llama2")
+LIMIT = {"4b": 50.0, "llama2": 95.0}
+TOTAL = 140.0
+CHECKPOINT = 32
+PAIRS = {   # as in bits_da17.PAIRS at ac96cf3e, models in the order of notebooks/da17.ipynb (033b1826)
+    "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
+    "llama2": dict(probe="llama-2-7b", probe_langs=("pol", "deu"), models=("qra-7b", "leolm-llama2-7b"), langs=("pol", "deu")),
+}
+GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
+ECHO_RE = re.compile(r"^\s+(saved|skip|resume|gate)|sentences, prompt tokens|Error|out of memory|^DA17C|^power ")
+TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "failed_gate", "failed_technical")
+
+
+def utc():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def say(msg):
+    print(msg, flush=True)
+
+
+def load(path, default=None):
+    try:
+        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+
+
+def dump(path, obj):
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def echo(line):
+    if ECHO_RE.search(line):
+        say(re.sub(r", chrF\+\+ [0-9.]+", "", line.rstrip())[:220])      # no chrF of a main run on the screen
+
+
+class Order:
+    def __init__(self, rate, gpu, package, overhead_s):
+        self.rate, self.gpu, self.package = rate, gpu, package
+        self.pid = hashlib.sha256(json.dumps(package, sort_keys=True).encode()).hexdigest()
+        self.state = load(W / "state.json") or dict(order="D-A17 cloud_req_core_34", code=CODE, sessions=[], pairs={})
+        self.state["sessions"].append(dict(start=utc(), gpu=gpu, rate_units_per_hour=rate, package_id=self.pid, package=package,
+                                           overhead_s=round(overhead_s)))
+        self.overhead = overhead_s      # goes on the clock of the first pair worked on in this session
+        self.pair = self.mark = None
+        self.save()
+
+    # ---- state and clock
+    def save(self):
+        self.tick()
+        dump(W / "state.json", self.state)
+
+    def tick(self):
+        if self.pair and self.mark is not None:
+            now = time.time()
+            p = self.state["pairs"][self.pair]
+            p["used_s"] = round(p["used_s"] + now - self.mark, 1)
+            self.mark = now
+            p["used_units"] = round(p["used_s"] * self.rate / 3600, 2)
+
+    def units(self, pair):
+        return self.state["pairs"].get(pair, {}).get("used_s", 0.0) * self.rate / 3600
+
+    def limit_s(self, pair):
+        return min(LIMIT[pair], TOTAL - sum(self.units(x) for x in ORDER if x != pair)) * 3600 / self.rate
+
+    def left(self, pair):
+        self.tick()
+        return self.limit_s(pair) - self.state["pairs"][pair]["used_s"]
+
+    def event(self, pair, **kw):
+        self.state["pairs"][pair]["events"].append(dict(utc=utc(), **kw))
+        self.save()
+
+    def finish(self, pair, status, why=""):
+        p = self.state["pairs"][pair]
+        p["status"], p["why"] = status, why
+        self.save()
+        self.tick()
+        self.pair = None
+        root = W / pair
+        dump(root / "pair_meta.json", {**p, "pair": pair, "code_commit": CODE, "package": self.package,
+                                       "checkpoint_every": CHECKPOINT, "limit_units": LIMIT[pair], "sessions": self.state["sessions"]})
+        files = sorted(f for f in root.rglob("*") if f.is_file() and f.name not in ("manifest.sha256", ".partial.jsonl", "pair.done")
+                       and not f.name.endswith(".tmp"))
+        (root / "manifest.sha256").write_text("".join(
+            f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(root)}\n" for f in files))
+        (root / "pair.done").write_text(status + "\n")
+        say(f"DA17C PAIR {pair} {status.upper()} {why} | {p['used_units']:.2f} units, {p['used_s'] / 3600:.2f} h, batch {p.get('batch')}")
+
+    # ---- one child process
+    def child(self, pair, label, argv, timeout_s):
+        log = W / pair / "logs" / f"{label}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "ab") as lf:
+            lf.write(f"\n[{utc()}] $ {' '.join(argv)}\n".encode())
+            lf.flush()
+            start = lf.tell()
+            proc = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT)
+        t0, pos, saved, rc = time.time(), start, time.time(), None
+        while rc is None:
+            time.sleep(5)
+            rc = proc.poll()
+            with open(log, "rb") as f:
+                f.seek(pos)
+                new = f.read()
+            cut = new.rfind(b"\n") + 1 if rc is None else len(new)
+            for line in new[:cut].decode(errors="replace").splitlines():
+                echo(line)
+            pos += cut
+            if time.time() - saved > 30:
+                self.save()
+                saved = time.time()
+            if rc is None and time.time() - t0 > timeout_s:
+                proc.kill()
+                proc.wait()
+                rc = 124
+        with open(log, "rb") as f:
+            f.seek(start)
+            text = f.read().decode(errors="replace")
+        with open(log, "ab") as lf:
+            lf.write(f"[{utc()}] rc={rc} in {time.time() - t0:.0f} s\n".encode())
+        self.save()
+        return rc, text
+
+    def step(self, pair, label, argv, seconds_flag=False):
+        """'ok', 'watchdog', 'gate' or 'technical' (technical = failed twice)."""
+        p = self.state["pairs"][pair]
+        if label in p["done"]:
+            return "ok"
+        while True:
+            left = self.left(pair)
+            if left <= 60:
+                return "watchdog"
+            a = argv + ["--max-seconds", f"{left:.0f}"] if seconds_flag else argv
+            say(f"DA17C {pair} {label} start, {left / 3600:.2f} h left of the pair's limit")
+            t = time.time()
+            rc, text = self.child(pair, label, a, left + 900)
+            say(f"DA17C {pair} {label} rc={rc} in {time.time() - t:.0f} s")
+            if rc == 0:
+                p["done"].append(label)
+                self.save()
+                return "ok"
+            if rc in (42, 124):
+                return "watchdog"
+            kind = "gate" if GATE_RE.search(text) else "technical"
+            tail = "\n".join(text.strip().splitlines()[-12:])[-1500:]
+            p["failures"][label] = p["failures"].get(label, 0) + 1
+            self.event(pair, step=label, kind=kind, rc=rc, attempt=p["failures"][label], tail=tail)
+            say(f"DA17C {pair} {label} FAILED ({kind}, attempt {p['failures'][label]}): {tail.splitlines()[-1][:300] if tail else ''}")
+            if kind == "gate":
+                return "gate"
+            if p["failures"][label] >= 2:
+                return "technical"
+
+    # ---- one pair
+    def run_args(self, pair, model, split, langs):
+        return [sys.executable, "-u", "scripts/bits_da17.py", "run", "--model", model, "--langs", ",".join(langs),
+                "--schemes", "fp,u16,u8", "--split", split, "--flores-dir", FLORES, "--out", str(W / pair), "--device", "cuda",
+                "--regime", "legacy32", "--batch-size", str(self.state["pairs"][pair]["batch"]), "--max-new-tokens", "256",
+                "--checkpoint-every", str(CHECKPOINT), "--package-id", self.pid, "--code-commit", CODE]
+
+    def clean_models(self):
+        hub = pathlib.Path(os.environ.get("HF_HOME", "/content/hf")) / "hub"
+        for d in hub.glob("models--*"):
+            shutil.rmtree(d, ignore_errors=True)
+
+    def reconcile(self, pair):
+        """A restored tree may lack files of a step that state.json already marks done: that step runs again (bits_da17 skips the
+        cells that are there)."""
+        p, spec, root = self.state["pairs"][pair], PAIRS[pair], W / pair
+        def cells_there(split, model, langs):
+            return all((root / split / model / s / l / f).exists() for s in ("fp", "u16", "u8") for l in langs
+                       for f in ("meta.json", "outputs.jsonl"))
+        gone = []
+        if "probe" in p["done"] and not cells_there("dev", spec["probe"], spec["probe_langs"]):
+            gone += ["probe", "power"]
+        if "power" in p["done"] and not (root / f"power_{pair}.json").exists():
+            gone.append("power")
+        for m in spec["models"]:
+            if f"main_{m}" in p["done"] and not cells_there("devtest", m, spec["langs"]):
+                gone += [f"main_{m}", f"cells_{m}"]
+        for label in gone:
+            if label in p["done"]:
+                p["done"].remove(label)
+                self.event(pair, kind="rerun", step=label, note="its files are missing in the restored tree")
+
+    def pair_flow(self, pair):
+        spec, root = PAIRS[pair], W / pair
+        p = self.state["pairs"].setdefault(pair, dict(status="new", used_s=0.0, used_units=0.0, batch=None, done=[], failures={},
+                                                      events=[], gpu=self.gpu, package_id=self.pid))
+        if p["status"] in TERMINAL:
+            say(f"DA17C PAIR {pair} already {p['status']}")
+            return
+        if p["gpu"] != self.gpu or p["package_id"] != self.pid:
+            say(f"DA17C FAIL {pair}: started on {p['gpu']} with package {p['package_id'][:12]}, this is {self.gpu} {self.pid[:12]}; not continued here")
+            return
+        if p["status"] == "running":
+            p["events"].append(dict(utc=utc(), kind="restart", note="continued in a new session"))
+        p["status"] = "running"
+        self.pair, self.mark = pair, time.time() - self.overhead
+        self.overhead = 0.0
+        self.save()
+        say(f"DA17C PAIR {pair} start: limit {self.limit_s(pair) * self.rate / 3600:.1f} units = {self.limit_s(pair) / 3600:.2f} h")
+
+        def stop(res, what):
+            status = dict(watchdog="stopped_watchdog", gate="failed_gate", technical="failed_technical")[res]
+            self.finish(pair, status, what)
+
+        if p["batch"] is None and not (root / "batch.json").exists() and "batch" in p["done"]:
+            p["done"].remove("batch")
+        res = self.step(pair, "batch", [sys.executable, "-u", __file__, "batch", pair])
+        if res != "ok":
+            return stop(res, "batch test")
+        if p["batch"] is None:      # fixed once, before the probe, for the whole pair
+            p["batch"] = load(root / "batch.json")["batch"]
+        self.save()
+        self.reconcile(pair)
+        res = self.step(pair, "probe", self.run_args(pair, spec["probe"], "dev", spec["probe_langs"]), seconds_flag=True)
+        if res != "ok":
+            return stop(res, f"probe {spec['probe']}")
+        self.clean_models()
+        chrf = {l: load(root / "dev" / spec["probe"] / "fp" / l / "meta.json")["chrf_fp"] for l in spec["probe_langs"]}
+        p["probe_chrf_fp"] = {l: round(v, 2) for l, v in chrf.items()}
+        say(f"DA17C {pair} probe chrF_fp {p['probe_chrf_fp']}")
+        if min(chrf.values()) < 20.0:
+            return self.finish(pair, "stopped_low_chrf", f"probe chrF_fp {p['probe_chrf_fp']}")
+        res = self.step(pair, "power", [sys.executable, "-u", "scripts/bits_da17.py", "power", "--probe-root", str(root), "--pair", pair,
+                                        "--flores-dir", FLORES, "--out", str(root / f"power_{pair}.json")])
+        if res != "ok":
+            return stop(res, "power")
+        pw = load(root / f"power_{pair}.json")["power"]
+        p["power"] = {k: pw[k]["probability"] for k in ("u16", "u8")}
+        say(f"DA17C {pair} power u8 {pw['u8']['probability']:.3f} pass={pw['u8']['pass_']}, u16 {pw['u16']['probability']:.3f}")
+        if not pw["u8"]["pass_"]:
+            return self.finish(pair, "stopped_no_power", f"u8 power {pw['u8']['probability']:.3f} < 0.8")
+        for model in spec["models"]:
+            res = self.step(pair, f"main_{model}", self.run_args(pair, model, "devtest", spec["langs"]), seconds_flag=True)
+            if res != "ok":
+                return stop(res, f"main run of {model}")
+            self.clean_models()
+            res = self.step(pair, f"cells_{model}", [sys.executable, "-u", __file__, "cells", pair, model])
+            if res != "ok":
+                return stop(res, f"cells of {model}")
+        metas = [load(f) for f in sorted(root.glob("d*/*/*/*/meta.json"))]
+        want = 3 * len(spec["probe_langs"]) + 3 * len(spec["models"]) * len(spec["langs"])
+        bad = [k for k, v in (("regime", "legacy32"), ("package_id", self.pid), ("code_commit", CODE), ("gpu_name", self.gpu))
+               if any(m.get(k) != v for m in metas)]
+        if len(metas) != want or bad:
+            return self.finish(pair, "failed_gate", f"cells {len(metas)} of {want}, mismatching meta: {bad}")
+        self.finish(pair, "completed")
+
+    def run(self):
+        for pair in ORDER:
+            self.pair_flow(pair)
+        say("DA17C ORDER END: " + ", ".join(f"{k} {v['status']} {v['used_units']:.1f} units" for k, v in self.state["pairs"].items()))
+
+
+# ---------------------------------------------------------------- children
+def fit_batch(pair):
+    import gc
+    import torch
+    sys.path[:0] = [os.path.abspath("scripts"), os.path.abspath("python")]
+    import bits_da17 as D
+    from tenzo.kv import generate as GEN
+    spec = PAIRS[pair]
+    model, langs = spec["probe"], spec["probe_langs"]
+    assert D.PAIRS[pair]["probe_model"] == model and tuple(D.PAIRS[pair]["models"]) == spec["models"]
+    t0 = time.time()
+    runner, tok = D.load_model_and_tokenizer(model, None, "cuda", "legacy32", 0)
+    loaded = time.time() - t0
+    dev = {l: D.load_flores(pathlib.Path(FLORES), "dev", l)[0] for l in ("eng",) + langs}
+    src = dev["eng"][D.PROMPT_EXAMPLES:] + D.load_flores(pathlib.Path(FLORES), "devtest", "eng")[0]
+    prompts = sorted((D.tokenize_prompt(tok, D.build_prompt(dev, l, s)) for l in langs for s in src), key=len, reverse=True)
+    total = torch.cuda.get_device_properties(0).total_memory
+
+    def gen(b, n):
+        t = time.time()
+        GEN.generate_batch(runner, tok, prompts[:b], scheme="u8", max_new_tokens=n, batch_size=b, stop_on_newline=False,
+                           eos_token_ids=[-1], pad_id=tok.pad_token_id)      # no stop: the cache grows to prompt + n
+        torch.cuda.synchronize()
+        return time.time() - t
+
+    gen(1, 4)
+    tried = []
+    for b in (32, 24, 16, 12, 8, 6, 4, 2, 1):
+        gc.collect()
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        fits, pre, whole = True, 0.0, 0.0
+        try:
+            pre = gen(b, 1)
+            whole = gen(b, 256)
+        except torch.cuda.OutOfMemoryError:
+            fits = False
+        peak = torch.cuda.max_memory_allocated()
+        ok = fits and peak <= total - int(1.5 * 2 ** 30)
+        tried.append(dict(batch=b, out_of_memory=not fits, peak_gib=round(peak / 2 ** 30, 2), accepted=ok))
+        say(f"DA17C batch {pair} B={b}: {'out of memory' if not fits else f'peak {peak / 2 ** 30:.1f} of {total / 2 ** 30:.1f} GiB'}"
+            f"{', taken' if ok else ''}")
+        if ok:
+            break
+    else:
+        raise SystemExit("no batch size fits this card")
+    step = (whole - pre) / 255
+    lens = [[len(tok(r, add_special_tokens=False)["input_ids"]) + 2 for r in dev[l][D.PROMPT_EXAMPLES:]] for l in langs]
+    mx = [max(x[i:i + b]) for x in lens for i in range(0, len(x), b)]
+    typ = sum(mx) / len(mx)
+    one = (pre + typ * step) / b
+    probe, main = 5952 * one * 1.05 + 300, 12144 * one * 1.05 + 900
+    rate = float(os.environ.get("DA17C_RATE", "0"))
+    say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, prefill {pre:.1f} s, step {step:.3f} s, {one:.3f} s per sentence: probe "
+        f"{probe / 3600:.1f} h = {probe * rate / 3600:.1f} units, main {main / 3600:.1f} h = {main * rate / 3600:.1f} units, "
+        f"limit {LIMIT[pair]:.0f} units")
+    dump(W / pair / "batch.json", dict(pair=pair, batch=b, rule="largest of 32,24,16,12,8,6,4,2,1 whose 32 longest-prompt worst case "
+                                       "(u8 cache, 256 new tokens) keeps 1.5 GiB free; <= 32 because of --checkpoint-every 32",
+                                       longest_prompt_tokens=len(prompts[0]), total_gib=round(total / 2 ** 30, 2), tried=tried,
+                                       prefill_s=round(pre, 2), step_s=round(step, 4), forecast_probe_s=round(probe),
+                                       forecast_main_s=round(main)))
+
+
+def cells(pair, model):
+    sys.path[:0] = [os.path.abspath("scripts"), os.path.abspath("python")]
+    import bits_da17 as D
+    spec, bad = PAIRS[pair], []
+    for lang in spec["langs"]:
+        refs = D.load_flores(pathlib.Path(FLORES), "devtest", lang)[0]
+        sets = set()
+        for sch in ("fp", "u16", "u8"):
+            rows, meta = D.load_cell(W / pair, "devtest", model, sch, lang)
+            why = D.gate_cell(rows, meta, model, lang)
+            if [r["index"] for r in rows] != list(range(len(refs))):
+                why.append(f"{len(rows)} rows instead of 0..{len(refs) - 1}")
+            elif any(r["ref_sha256"] != D.sha256_text(refs[r["index"]]) for r in rows):
+                why.append("reference hash mismatch")
+            need = ("fp_prefill", "fp_parity", "batch_repro", "prefill_kl_u16", "no_double_quant_u16", "prefill_kl_u8",
+                    "no_double_quant_u8")
+            why += [f"gate {k} not passed" for k in need if not meta.get("gates", {}).get(k, {}).get("ok")]
+            if meta.get("regime") != "legacy32":
+                why.append(f"regime {meta.get('regime')}")
+            sets.add(meta.get("sentence_set_sha256"))
+            bad += [f"{sch}/{lang}: {w}" for w in why]
+        if len(sets) != 1:
+            bad.append(f"{lang}: the three schemes have different sentence sets")
+    say(f"DA17C cells {model} devtest: {'PASS' if not bad else 'cells gate failed: ' + str(bad)[:900]}")
+    raise SystemExit(1 if bad else 0)
+
+
+# ---------------------------------------------------------------- the whole order
+def versions():
+    import numpy
+    import sacrebleu
+    import torch
+    import transformers
+    return dict(code_commit=CODE, flores_sha256=FLORES_SHA, python=sys.version.split()[0], torch=str(torch.__version__),
+                cuda=str(torch.version.cuda), transformers=transformers.__version__, sacrebleu=sacrebleu.__version__,
+                numpy=numpy.__version__)
+
+
+def run():
+    W.mkdir(parents=True, exist_ok=True)
+    uptime = float(pathlib.Path("/proc/uptime").read_text().split()[0])
+    rate = float(pathlib.Path("/content/queues/rate").read_text())
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "-uno"], capture_output=True, text=True).stdout.strip()
+    assert head == CODE and not dirty, (head, dirty)
+    got = hashlib.sha256((pathlib.Path(FLORES) / "flores200_dataset.tar.gz").read_bytes()).hexdigest()
+    assert got == FLORES_SHA, f"FLORES archive {got}"
+    os.environ["DA17C_RATE"] = str(rate)
+    gpu = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
+    say(f"DA17C card {gpu}, {rate} units per hour")
+    with open(W / "selftest.log", "w") as f:
+        rc = subprocess.run([sys.executable, "scripts/bits_da17.py", "selftest"], stdout=f, stderr=subprocess.STDOUT).returncode
+    text = (W / "selftest.log").read_text(errors="replace")
+    if rc != 0 or SELFTEST not in text:
+        say("DA17C FAIL selftest rc=%s: %s" % (rc, "\n".join(text.strip().splitlines()[-5:])[:900]))
+        raise SystemExit(1)
+    say(f"DA17C {SELFTEST}")
+    import torch
+    assert torch.cuda.get_device_name(0) == gpu
+    Order(rate, torch.cuda.get_device_name(0), versions(), uptime).run()
+
+
+# ---------------------------------------------------------------- selftest of the rules
+def selftest():
+    global W
+    import contextlib
+    import io
+    import tempfile
+    results = []
+
+    def scenario(name, script, expect, rate=2.73, state=None, used=None):
+        global W
+        with tempfile.TemporaryDirectory() as t:
+            W = pathlib.Path(t)
+            if state:
+                dump(W / "state.json", state)
+            calls = []
+
+            class Fake(Order):
+                def clean_models(self):
+                    pass
+
+                def child(self, pair, label, argv, timeout_s):
+                    calls.append(f"{pair}:{label}")
+                    spec, root = PAIRS[pair], W / pair
+                    acts = script.get(f"{pair}:{label}")
+                    act = acts.pop(0) if acts else "ok"
+                    if used and label in used:
+                        self.state["pairs"][pair]["used_s"] += used[label]
+                    if act == "tech":
+                        return 1, "Traceback\nRuntimeError: connection reset\n"
+                    if act == "oom_gate_word":
+                        return 1, "AssertionError: batch/reproducibility gate failed: {}\n"
+                    if act == "time":
+                        return 42, "time limit reached\n"
+                    if label == "batch":
+                        dump(root / "batch.json", dict(batch=16))
+                    if label == "power":
+                        dump(root / f"power_{pair}.json", dict(power=dict(u16=dict(probability=0.5, pass_=False),
+                                                                          u8=dict(probability=0.3 if act == "low" else 0.95,
+                                                                                  pass_=act != "low"))))
+                    if label == "probe" or label.startswith("main_"):
+                        split, model, langs = ("dev", spec["probe"], spec["probe_langs"]) if label == "probe" else (
+                            "devtest", label[5:], spec["langs"])
+                        for sch in ("fp", "u16", "u8"):
+                            for lang in langs:
+                                dump(root / split / model / sch / lang / "meta.json", dict(
+                                    regime="legacy32", package_id=self.pid, code_commit=CODE, gpu_name=self.gpu,
+                                    chrf_fp=12.0 if act == "lowchrf" and lang == "pol" else 40.0))
+                    return 0, "fine\n"
+
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                o = Fake(rate, "Tesla L4", dict(torch="x"), 0.0)
+                o.run()
+            got = {k: v["status"] for k, v in o.state["pairs"].items()}
+            ok = expect(got, calls, o, W)
+            results.append(ok)
+            if not ok:
+                say(f"selftest FAIL {name}: {got} {calls}\n{out.getvalue()[-1500:]}")
+
+    scenario("all ok", {}, lambda g, c, o, w: g == {"4b": "completed", "llama2": "completed"} and (w / "4b" / "pair.done").exists()
+             and len(c) == 14 and "batch.json" in (w / "4b" / "manifest.sha256").read_text())
+    scenario("one technical failure is repeated", {"4b:probe": ["tech"]},
+             lambda g, c, o, w: g["4b"] == "completed" and c.count("4b:probe") == 2 and len(o.state["pairs"]["4b"]["events"]) == 1)
+    scenario("two technical failures stop the pair, the next goes", {"4b:main_mamaylm-4b": ["tech", "tech"]},
+             lambda g, c, o, w: g == {"4b": "failed_technical", "llama2": "completed"} and "4b:main_bggpt-4b" not in c)
+    scenario("a red gate is not repeated", {"4b:probe": ["oom_gate_word"]},
+             lambda g, c, o, w: g == {"4b": "failed_gate", "llama2": "completed"} and c.count("4b:probe") == 1)
+    scenario("red cells stop the pair", {"llama2:cells_qra-7b": ["oom_gate_word"]},
+             lambda g, c, o, w: g["llama2"] == "failed_gate" and "llama2:main_leolm-llama2-7b" not in c)
+    scenario("low chrF stops before power", {"llama2:probe": ["lowchrf"]},
+             lambda g, c, o, w: g["llama2"] == "stopped_low_chrf" and "llama2:power" not in c)
+    scenario("no u8 power, no main runs", {"4b:power": ["low"]},
+             lambda g, c, o, w: g["4b"] == "stopped_no_power" and not any(x.startswith("4b:main") for x in c))
+    scenario("time limit of bits_da17", {"4b:main_bggpt-4b": ["time"]}, lambda g, c, o, w: g["4b"] == "stopped_watchdog")
+    scenario("pair limit 50 units: no new step after it", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog" and "4b:power" not in c,
+             used={"probe": 51 * 3600 / 2.73})
+    scenario("140 together: Llama-2 gets what 4B left", {}, lambda g, c, o, w: g["llama2"] == "completed"
+             and abs(o.limit_s("llama2") * o.rate / 3600 - 90.0) < 0.1, used={"batch": 0},
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(status="completed", used_s=50 * 3600 / 2.73, used_units=50.0)}))
+    pid = hashlib.sha256(json.dumps(dict(torch="x"), sort_keys=True).encode()).hexdigest()
+    half = dict(status="running", used_s=100.0, used_units=0.1, batch=16, done=["batch", "probe", "power"], failures={}, events=[],
+                gpu="Tesla L4", package_id=pid)
+    scenario("continue on the same card: the batch stays", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:batch" not in c
+             and "4b:probe" in c and o.state["pairs"]["4b"]["batch"] == 16 and o.state["pairs"]["4b"]["events"][0]["kind"] == "restart",
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, done=["batch"])}))
+    scenario("another card does not continue the pair", {}, lambda g, c, o, w: g["4b"] == "running" and not any(x.startswith("4b:") for x in c),
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, gpu="NVIDIA A100-SXM4-40GB")}))
+    scenario("a done probe whose files are missing runs again", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:probe" in c
+             and "4b:power" in c, state=dict(code=CODE, sessions=[], pairs={"4b": dict(half)}))
+    say(f"da17c selftest: {'PASS' if all(results) else 'FAIL'} ({sum(results)}/{len(results)})")
+    raise SystemExit(0 if all(results) else 1)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "run":
+        run()
+    elif sys.argv[1] == "batch":
+        fit_batch(sys.argv[2])
+    elif sys.argv[1] == "cells":
+        cells(sys.argv[2], sys.argv[3])
+    else:
+        selftest()

@@ -656,3 +656,10 @@ da16bcost() { # the order: cost-plan at the measured speed decides; do exactly w
   d=$(python /content/queues/da16_check.py decision $O16B/cost_plan.json) || { da16bhalt "unknown cost-plan decision"; return; }
   echo "${d%% *}" > $W16B/decision; touch $O16B/cost.done
   echo "DA16 COST rate $rate tok/s: $d; spent $(da16bel) s of $(da16blim)"; }
+
+# ---- order D-A17 (core, 29 Dec; cloud_req_core_34): pairs 4B and Llama-2 in legacy32 on our L4, code ac96cf3e; limits 50 and 95
+# units, 140 together; the rules are in queues/da17c.py, state and outputs in /content/da17c (mirrored to the laptop)
+A17C=ac96cf3eaafa2531572ef9cb58c7feb10478e376
+dc17() { mkdir -p /content/da17c; at $A17C tenzo_da17c || { echo "DA17C FAIL checkout"; return 9; }
+  pip install -q sacrebleu==2.6.0 || { echo "DA17C FAIL pip sacrebleu"; return 9; }
+  PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/da17c.py run; }
