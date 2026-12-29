@@ -2,8 +2,8 @@
 """Order D-A17 of core (29 Dec, cloud_req_core_34; PLAN support section 27): the pairs 4B and Llama-2 in legacy32 on one card each,
 code ac96cf3e (scripts/bits_da17.py is not changed). Run from the clone at that commit. Amended by cloud_req_core_35: the pair 9B on
 an A100 (limit 96), a memory probe of 9B on the L4 before 4B; every pair's limit is also min(.., balance - 20). cloud_req_core_38:
-with no A100 or L4 by 29.12 18:00, 4B runs whole on a T4 (limit 60), and stops after the batch step if the forecast ends after
-31.12 20:00 EET.
+with no A100 or L4 by 29.12 18:00, 4B runs whole on a T4 (limit 60). cloud_req_core_39: after the batch step a pair is not started
+if its forecast ends after 05.01 20:00 EET or needs more units than its limit leaves.
 
   da17c.py run               the whole order: selftest, then per pair batch test -> probe (dev) -> power -> devtest of both models
   da17c.py batch PAIR        (child) largest batch <= 32 whose worst case fits; writes W/PAIR/batch.json
@@ -35,7 +35,7 @@ LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
 TOTAL = 140.0
 RESERVE = 20.0      # the balance never goes under it
 T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
-T4_DEADLINE = 1798740000      # 31.12.2026 18:00 UTC = 20:00 EET: core 38, a later forecast end stops the pair
+DEADLINE = 1799172000         # 05.01.2027 18:00 UTC = 20:00 EET: core 39, a later forecast end and the pair is not started
 CHECKPOINT = 32
 PAIRS = {   # as in bits_da17.PAIRS at ac96cf3e, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
@@ -58,7 +58,7 @@ def plan(gpu, pairs, override=None):
 
 
 ECHO_RE = re.compile(r"^\s+(saved|skip|resume|gate)|sentences, prompt tokens|Error|out of memory|^DA17C|^power ")
-TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "stopped_forecast", "failed_gate",
+TERMINAL = ("completed", "stopped_no_power", "stopped_low_chrf", "stopped_watchdog", "not_started_forecast", "failed_gate",
             "failed_technical")
 
 
@@ -281,12 +281,15 @@ class Order:
         if "probe" not in p["done"] and "forecast_probe_s" in fc:
             sec = fc["forecast_probe_s"] + fc["forecast_main_s"]
             end = time.time() + sec + 900      # power and model downloads
-            units = p["used_s"] * self.rate / 3600 + sec * self.rate / 3600
-            p["forecast"] = dict(seconds=sec, units_total=round(units, 1), end_utc=time.strftime("%d.%m %H:%M", time.gmtime(end)))
+            left = self.left(pair)             # min(pair limit, 140 together, balance - 20), less what is spent
+            units = (p["used_s"] + sec) * self.rate / 3600
+            p["forecast"] = dict(seconds=sec, units_total=round(units, 1), limit_units=round((p["used_s"] + left) * self.rate / 3600, 1),
+                                 end_utc=time.strftime("%d.%m %H:%M", time.gmtime(end)))
             say(f"DA17C {pair} forecast of the whole pair: {sec / 3600:.1f} h more, end {p['forecast']['end_utc']} UTC, "
-                f"{units:.1f} units of {self.cap(pair):.0f}")
-            if "T4" in self.gpu and end > T4_DEADLINE:
-                return self.finish(pair, "stopped_forecast", f"forecast end {p['forecast']['end_utc']} UTC, after 31.12 18:00 UTC")
+                f"{units:.1f} units of {p['forecast']['limit_units']}")
+            if end > DEADLINE or sec > left:
+                return self.finish(pair, "not_started_forecast", f"end {p['forecast']['end_utc']} UTC (latest 05.01 18:00), "
+                                   f"{units:.1f} units of {p['forecast']['limit_units']}")
         self.reconcile(pair)
         res = self.step(pair, "probe", self.run_args(pair, spec["probe"], "dev", spec["probe_langs"]), seconds_flag=True)
         if res != "ok":
@@ -346,6 +349,21 @@ class Order:
 
 
 # ---------------------------------------------------------------- children
+def real_batch(D, GEN, torch, runner, tok, dev, langs, b):
+    """Seconds of a real batch of b dev prompts (cache u8, the slowest scheme; stops as in the run), per language. The outputs are
+    dropped: only the time and the mean number of new tokens are kept."""
+    secs, toks = [], []
+    for lang in langs:
+        ids = [D.tokenize_prompt(tok, D.build_prompt(dev, lang, x)) for x in dev["eng"][D.PROMPT_EXAMPLES:][:b]]
+        t = time.time()
+        res = GEN.generate_batch(runner, tok, ids, scheme="u8", max_new_tokens=256, batch_size=b, stop_on_newline=True,
+                                 eos_token_ids=[tok.eos_token_id], pad_id=tok.pad_token_id)
+        torch.cuda.synchronize()
+        secs.append(time.time() - t)
+        toks.append(sum(len(r["ids"]) for r in res) / len(res))
+    return sum(secs) / len(secs), round(sum(toks) / len(toks), 1)
+
+
 def fit_batch(pair):
     import gc
     import torch
@@ -411,16 +429,16 @@ def fit_batch(pair):
         dump(W / pair / "batch.json", dict(info, batch=None, tried=tried))
         raise SystemExit("DA17C batch_repro gate failed at every batch that fits, B=1 included" if red else "no batch size fits this card")
     step = (whole - pre) / 255
-    lens = [[len(tok(r, add_special_tokens=False)["input_ids"]) + 2 for r in dev[l][D.PROMPT_EXAMPLES:]] for l in langs]
-    mx = [max(x[i:i + b]) for x in lens for i in range(0, len(x), b)]
-    typ = sum(mx) / len(mx)
-    one = (pre + typ * step) / b
+    batch_s, new_tokens = real_batch(D, GEN, torch, runner, tok, dev, langs, b)
+    one = batch_s / b
     probe, main = 5952 * one * 1.05 + 300, 12144 * one * 1.05 + 900
     rate = float(os.environ.get("DA17C_RATE", "0"))
-    say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, prefill {pre:.1f} s, step {step:.3f} s, {one:.3f} s per sentence: probe "
+    say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, step {step:.3f} s at the longest, real batch {batch_s:.1f} s "
+        f"({new_tokens} new tokens on average), {one:.3f} s per sentence: probe "
         f"{probe / 3600:.1f} h = {probe * rate / 3600:.1f} units, main {main / 3600:.1f} h = {main * rate / 3600:.1f} units, "
         f"limit {LIMIT[pair]:.0f} units")
     dump(W / pair / "batch.json", dict(info, batch=b, tried=tried, prefill_s=round(pre, 2), step_s=round(step, 4),
+                                       real_batch_s=round(batch_s, 2), real_batch_new_tokens=new_tokens,
                                        forecast_probe_s=round(probe), forecast_main_s=round(main)))
 
 
@@ -466,13 +484,11 @@ def mem9b():
         say(f"DA17C mem9b B={b}: {'out of memory' if not fits else f'peak {peak / 2 ** 30:.1f} GiB, {step:.3f} s per step'}"
             f"{', fits with 1.5 GiB free' if ok else ''}")
         if ok:
-            lens = [[len(tok(r, add_special_tokens=False)["input_ids"]) + 2 for r in dev[l][D.PROMPT_EXAMPLES:]]
-                    for l in spec["probe_langs"]]
-            mx = [max(x[i:i + b]) for x in lens for i in range(0, len(x), b)]
-            one = (pre + sum(mx) / len(mx) * step) / b
+            batch_s, new_tokens = real_batch(D, GEN, torch, runner, tok, dev, spec["probe_langs"], b)
+            one = batch_s / b
             seconds = (5952 + 12144) * one * 1.05 + 1800
             rate = float(os.environ.get("DA17C_RATE", "0"))
-            out["fits"] = dict(batch=b, seconds_per_sentence=round(one, 3), pair_hours=round(seconds / 3600, 1),
+            out["fits"] = dict(batch=b, real_batch_s=round(batch_s, 2), real_batch_new_tokens=new_tokens, seconds_per_sentence=round(one, 3), pair_hours=round(seconds / 3600, 1),
                                pair_units=round(seconds * rate / 3600, 1), rate_units_per_hour=rate)
             say(f"DA17C mem9b: whole pair 9B at B={b} about {seconds / 3600:.1f} h = {seconds * rate / 3600:.1f} units")
             break
@@ -582,8 +598,8 @@ def selftest():
                     if act == "time":
                         return 42, "time limit reached\n"
                     if label == "batch":
-                        dump(root / "batch.json", dict(batch=16, forecast_probe_s=10 ** 7 if act == "slow" else 100,
-                                                       forecast_main_s=200))
+                        dump(root / "batch.json", dict(batch=16, forecast_probe_s={"slow": 10 ** 7, "dear": 40000}.get(act, 100),
+                                                       forecast_main_s=40000 if act == "dear" else 200))
                     if label == "power":
                         dump(root / f"power_{pair}.json", dict(power=dict(u16=dict(probability=0.5, pass_=False),
                                                                           u8=dict(probability=0.3 if act == "low" else 0.95,
@@ -638,13 +654,17 @@ def selftest():
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, gpu="NVIDIA A100-SXM4-40GB")}))
     scenario("a done probe whose files are missing runs again", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:probe" in c
              and "4b:power" in c, state=dict(code=CODE, sessions=[], pairs={"4b": dict(half)}))
-    global T4_DEADLINE
-    T4_DEADLINE = time.time() + 10 ** 6
+    global DEADLINE
+    DEADLINE = time.time() + 30 * 3600
     scenario("T4: 4B only, limit 60", {}, lambda g, c, o, w: g == {"4b": "completed"} and c[0] == "4b:batch"
              and abs(o.limit_s("4b") * o.rate / 3600 - 60.0) < 0.1, gpu="Tesla T4", tasks=None, rate=1.32)
-    scenario("T4: a forecast past the deadline stops after the batch step", {"4b:batch": ["slow"]},
-             lambda g, c, o, w: g == {"4b": "stopped_forecast"} and c == ["4b:batch"], gpu="Tesla T4", tasks=None, rate=1.32)
-    scenario("L4: the forecast does not stop", {"4b:batch": ["slow"]}, lambda g, c, o, w: g["4b"] == "completed", tasks=("4b",))
+    scenario("a forecast past the deadline: not started", {"4b:batch": ["slow"]},
+             lambda g, c, o, w: g == {"4b": "not_started_forecast"} and c == ["4b:batch"], gpu="Tesla T4", tasks=None, rate=1.32)
+    scenario("more units than the limit: not started, the next pair goes", {"4b:batch": ["dear"]},
+             lambda g, c, o, w: g == {"4b": "not_started_forecast", "llama2": "completed"} and "4b:probe" not in c
+             and (w / "4b" / "pair.done").exists())
+    scenario("the same forecast within the limit of 9B", {"9b:batch": ["dear"]}, lambda g, c, o, w: g["9b"] == "completed",
+             tasks=("9b",))
     a100 = "NVIDIA A100-SXM4-40GB"
     scenario("A100: 9B then 4B", {}, lambda g, c, o, w: g == {"9b": "completed", "4b": "completed"} and c[0] == "9b:batch",
              gpu=a100, tasks=None, rate=9.59)
