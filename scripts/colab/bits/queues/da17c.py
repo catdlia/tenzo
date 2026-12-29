@@ -332,6 +332,8 @@ class Order:
         t = time.time()
         rc, text = self.child("mem9b", "mem9b", [sys.executable, "-u", __file__, "mem9b"], 900)
         used = time.time() - t
+        if rc == 0 and not (W / "mem9b" / "mem9b.json").exists():
+            rc, text = 1, "no mem9b.json written"
         self.state["mem9b"] = dict(rc=rc, seconds=round(used), units=round(used * self.rate / 3600, 2))
         self.save()
         self.clean_models()
@@ -401,25 +403,38 @@ def fit_batch(pair):
                 "tokens) keeps 1.5 GiB free and which passes batch_repro at that size (core 37); <= 32 because of --checkpoint-every 32",
                 longest_prompt_tokens=len(prompts[0]), total_gib=round(total / 2 ** 30, 2))
     gen(1, 4)
-    tried, red = [], False
+    # bits_da17 runs its own batch_repro on 4 prompts at the start of every run, whatever --batch-size is: red there means no
+    # batch size can run this pair, so it is asked first
+    own = repro_at(4)
+    say(f"DA17C batch {pair} own gate of bits_da17 (4 prompts): {'PASS' if own['ok'] else 'gate failed'} {own['schemes']}")
+    if not own["ok"]:
+        dump(W / pair / "batch.json", dict(info, batch=None, own_gate_4=own, tried=[]))
+        raise SystemExit("DA17C batch_repro gate failed on 4 prompts (bits_da17's own gate): no batch size can run")
+    info["own_gate_4"] = own
+    tried, red, fitted, pre, whole = [], False, False, 0.0, 0.0
     for b in (32, 24, 16, 12, 8, 6, 4, 2, 1):
         gc.collect()
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
-        fits, pre, whole = True, 0.0, 0.0
-        try:
-            pre = gen(b, 1)
-            whole = gen(b, 256)
-        except torch.cuda.OutOfMemoryError:
-            fits = False
-        peak = torch.cuda.max_memory_allocated()
-        ok = fits and peak <= total - int(1.5 * 2 ** 30)
-        entry = dict(batch=b, out_of_memory=not fits, peak_gib=round(peak / 2 ** 30, 2), fits=ok)
-        tried.append(entry)
-        say(f"DA17C batch {pair} B={b}: {'out of memory' if not fits else f'peak {peak / 2 ** 30:.1f} of {total / 2 ** 30:.1f} GiB'}"
-            f"{', fits' if ok else ''}")
-        if not ok:
-            continue
+        if fitted:      # a smaller batch of one that fits, fits
+            entry = dict(batch=b, fits=True, memory_test="not repeated")
+            tried.append(entry)
+        else:
+            fits, pre, whole = True, 0.0, 0.0
+            try:
+                pre = gen(b, 1)
+                whole = gen(b, 256)
+            except torch.cuda.OutOfMemoryError:
+                fits = False
+            peak = torch.cuda.max_memory_allocated()
+            ok = fits and peak <= total - int(1.5 * 2 ** 30)
+            entry = dict(batch=b, out_of_memory=not fits, peak_gib=round(peak / 2 ** 30, 2), fits=ok)
+            tried.append(entry)
+            say(f"DA17C batch {pair} B={b}: {'out of memory' if not fits else f'peak {peak / 2 ** 30:.1f} of {total / 2 ** 30:.1f} GiB'}"
+                f"{', fits' if ok else ''}")
+            if not ok:
+                continue
+            fitted, fitted_b = True, b
         entry["batch_repro"] = repro_at(b)
         say(f"DA17C batch {pair} batch_repro at B={b}: {'PASS' if entry['batch_repro']['ok'] else 'not passed'} {entry['batch_repro']['schemes']}")
         if entry["batch_repro"]["ok"]:
@@ -428,16 +443,16 @@ def fit_batch(pair):
     else:
         dump(W / pair / "batch.json", dict(info, batch=None, tried=tried))
         raise SystemExit("DA17C batch_repro gate failed at every batch that fits, B=1 included" if red else "no batch size fits this card")
-    step = (whole - pre) / 255
+    step = (whole - pre) / 255      # of the batch whose memory was tested (fitted_b)
     batch_s, new_tokens = real_batch(D, GEN, torch, runner, tok, dev, langs, b)
     one = batch_s / b
     probe, main = 5952 * one * 1.05 + 300, 12144 * one * 1.05 + 900
     rate = float(os.environ.get("DA17C_RATE", "0"))
-    say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, step {step:.3f} s at the longest, real batch {batch_s:.1f} s "
+    say(f"DA17C forecast {pair} (cache u8): load {loaded:.0f} s, step {step:.3f} s at B={fitted_b} longest, real batch {batch_s:.1f} s "
         f"({new_tokens} new tokens on average), {one:.3f} s per sentence: probe "
         f"{probe / 3600:.1f} h = {probe * rate / 3600:.1f} units, main {main / 3600:.1f} h = {main * rate / 3600:.1f} units, "
         f"limit {LIMIT[pair]:.0f} units")
-    dump(W / pair / "batch.json", dict(info, batch=b, tried=tried, prefill_s=round(pre, 2), step_s=round(step, 4),
+    dump(W / pair / "batch.json", dict(info, batch=b, tried=tried, prefill_s=round(pre, 2), step_s=round(step, 4), step_batch=fitted_b,
                                        real_batch_s=round(batch_s, 2), real_batch_new_tokens=new_tokens,
                                        forecast_probe_s=round(probe), forecast_main_s=round(main)))
 
@@ -584,7 +599,12 @@ def selftest():
 
                 def child(self, pair, label, argv, timeout_s):
                     calls.append(f"{pair}:{label}")
+                    # every child command the order starts must exist on the command line (mem9b once ran the selftest instead)
+                    cmd = argv[argv.index(__file__) + 1] if __file__ in argv else None
+                    if cmd is not None and cmd not in COMMANDS:
+                        raise AssertionError(f"no such command: {cmd}")
                     if pair == "mem9b":
+                        dump(W / "mem9b" / "mem9b.json", dict(fits=None))
                         return 0, "fine\n"
                     spec, root = PAIRS[pair], W / pair
                     acts = script.get(f"{pair}:{label}")
@@ -677,16 +697,23 @@ def selftest():
                                                        "9b": dict(status="completed", used_s=100.0, used_units=0.1)}))
     scenario("balance - 20 ends a pair before its own limit", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog",
              balance=30.0, used={"probe": 0}, tasks=("4b",), rate=2.73 * 1e6)
+    ran = []
+    real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
+    main(["mem9b"])
+    COMMANDS["mem9b"] = real
+    results.append(ran == ["mem9b"] and set(COMMANDS) == {"run", "batch", "cells", "mem9b", "selftest"})
     say(f"da17c selftest: {'PASS' if all(results) else 'FAIL'} ({sum(results)}/{len(results)})")
     raise SystemExit(0 if all(results) else 1)
 
 
+COMMANDS = {"run": run, "batch": fit_batch, "cells": cells, "mem9b": mem9b, "selftest": selftest}
+
+
+def main(argv):
+    if not argv or argv[0] not in COMMANDS:
+        raise SystemExit(f"unknown command {argv}: one of {sorted(COMMANDS)}")
+    COMMANDS[argv[0]](*argv[1:])
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "run":
-        run()
-    elif sys.argv[1] == "batch":
-        fit_batch(sys.argv[2])
-    elif sys.argv[1] == "cells":
-        cells(sys.argv[2], sys.argv[3])
-    else:
-        selftest()
+    main(sys.argv[1:])
