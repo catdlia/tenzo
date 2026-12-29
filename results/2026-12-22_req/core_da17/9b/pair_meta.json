@@ -1,0 +1,54 @@
+{
+ "status": "not_started_forecast",
+ "used_s": 1069.0,
+ "used_units": 2.85,
+ "batch": 1,
+ "done": [
+  "batch"
+ ],
+ "failures": {},
+ "events": [],
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "package_id": "aa8bcbe8cffd0ee06052696775b0f3f48d9a332f4f67458ace90ca4c7d61f3b9",
+ "forecast": {
+  "seconds": 77406,
+  "units_total": 209.0,
+  "limit_units": 96.0,
+  "end_utc": "30.12 16:07"
+ },
+ "why": "end 30.12 16:07 UTC (latest 05.01 18:00), 209.0 units of 96.0",
+ "pair": "9b",
+ "code_commit": "41df5a69e292e8d91cf63169cb4ec74dbd8bfd61",
+ "package": {
+  "code_commit": "41df5a69e292e8d91cf63169cb4ec74dbd8bfd61",
+  "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "sacrebleu": "2.6.0",
+  "numpy": "2.4.6"
+ },
+ "checkpoint_every": 32,
+ "limit_units": 96.0,
+ "sessions": [
+  {
+   "start": "2026-12-29T18:14:10Z",
+   "gpu": "NVIDIA A100-SXM4-40GB",
+   "rate_units_per_hour": 9.59,
+   "package_id": "aa8bcbe8cffd0ee06052696775b0f3f48d9a332f4f67458ace90ca4c7d61f3b9",
+   "package": {
+    "code_commit": "41df5a69e292e8d91cf63169cb4ec74dbd8bfd61",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 594,
+   "balance": 159.33
+  }
+ ]
+}
