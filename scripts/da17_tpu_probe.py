@@ -125,6 +125,39 @@ def register_static_attention() -> None:
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 
     ALL_ATTENTION_FUNCTIONS.register(ATTN_IMPL, static_attention_forward)
+    try:
+        from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS, eager_mask
+        ALL_MASK_ATTENTION_FUNCTIONS.register(ATTN_IMPL, eager_mask)
+    except Exception:
+        pass
+
+
+def build_model_load_kwargs(load_dtype, revision: str | None, local_files_only: bool) -> dict:
+    """Single source of kwargs for AutoModelForCausalLM.from_pretrained (no duplicate keys)."""
+    return dict(
+        dtype=load_dtype,
+        attn_implementation="eager",
+        low_cpu_mem_usage=True,
+        revision=revision,
+        local_files_only=bool(local_files_only),
+    )
+
+
+def configure_xla_precision(torch_xla) -> dict:
+    """Force highest fp32 matmul precision on CPU and XLA MXU (when the XLA setter exists)."""
+    torch.set_float32_matmul_precision("highest")
+    out = dict(torch_precision=torch.get_float32_matmul_precision(),
+               xla_setter_present=False, xla_set_called=False)
+    try:
+        xlac = getattr(torch_xla, "_XLAC", None)
+        setter = getattr(xlac, "_xla_set_mat_mul_precision", None)
+        if callable(setter):
+            out["xla_setter_present"] = True
+            setter("highest")
+            out["xla_set_called"] = True
+    except Exception as e:
+        out["error"] = repr(e)
+    return out
 
 
 class StaticKVCache:
@@ -147,6 +180,7 @@ class StaticKVCache:
         self.updates = 0
         self.current_position = None
 
+    @torch.no_grad()
     def update(self, key_states, value_states, layer_idx, cache_kwargs=None):
         if cache_kwargs is not None and "cache_position" in cache_kwargs:
             cp = cache_kwargs["cache_position"]
@@ -160,12 +194,10 @@ class StaticKVCache:
             assert self.rot is not None
             k = quantize_u(k, self.levels, self.rot)
             v = quantize_u(v, self.levels, self.rot)
-        k = self.keys[layer_idx].index_copy(2, cp, k)
-        v = self.values[layer_idx].index_copy(2, cp, v)
-        self.keys[layer_idx] = k
-        self.values[layer_idx] = v
+        self.keys[layer_idx].index_copy_(2, cp, k)
+        self.values[layer_idx].index_copy_(2, cp, v)
         self.updates += 1
-        return k, v
+        return self.keys[layer_idx], self.values[layer_idx]
 
 
 def build_static_mask(valid_keys: torch.Tensor, cache_position: torch.Tensor, key_len: int,
@@ -203,14 +235,19 @@ class ProbeRunner:
             torch.backends.cudnn.allow_tf32 = False
         except Exception:
             pass
+        self._torch_xla = None
+        self._xla_precision_info = None
         if backend == "xla":
             os.environ.setdefault("PJRT_DEVICE", "TPU")
             try:
-                import torch_xla  # noqa: F401
+                import torch_xla
                 import torch_xla.core.xla_model as xm
             except Exception as e:  # pragma: no cover - depends on environment
                 raise RuntimeError("backend xla requested but torch_xla is not importable") from e
+            self._torch_xla = torch_xla
             self._xm = xm
+            # set precision again after importing torch_xla and configure XLA MXU precision explicitly
+            self._xla_precision_info = configure_xla_precision(torch_xla)
             if chip not in (None, ""):
                 self.device = xm.xla_device(int(chip))
             else:
@@ -223,12 +260,9 @@ class ProbeRunner:
         self.config = AutoConfig.from_pretrained(self.model_id, **kw)
         self.text_config = self.config.get_text_config() if hasattr(self.config, "get_text_config") else self.config
         load_dtype = torch.float32 if regime == "fp32" else torch.bfloat16
-        load_kw = dict(kw)
-        if not local_files_only:
-            load_kw["attn_implementation"] = "eager"
+        load_kw = build_model_load_kwargs(load_dtype, revision, local_files_only)
         log(f"[probe] loading {self.model_id} regime={regime} backend={backend} device={self.device}")
-        self.model = AutoModelForCausalLM.from_pretrained(
-            self.model_id, dtype=load_dtype, attn_implementation="eager", low_cpu_mem_usage=True, **load_kw)
+        self.model = AutoModelForCausalLM.from_pretrained(self.model_id, **load_kw)
         if regime == "legacy32":
             self._upcast_non_linear(self.model)
             self._install_fp32_linear_cast(self.model)
@@ -285,10 +319,11 @@ class ProbeRunner:
 
     def mark_step(self) -> None:
         if self.backend == "xla" and XLA_MARK_STEPS:
-            try:
+            sync_fn = getattr(self._torch_xla, "sync", None)
+            if callable(sync_fn):
+                sync_fn()
+            else:
                 self._xm.mark_step()
-            except Exception:
-                pass
 
     def make_cache(self, B: int, max_len: int, scheme: str = "fp") -> StaticKVCache:
         levels = None
@@ -385,8 +420,15 @@ class ProbeRunner:
         )
         if self.backend == "xla":
             try:
-                import torch_xla
+                torch_xla = self._torch_xla
                 d["torch_xla"] = getattr(torch_xla, "__version__", "unknown")
+                d["xla_precision_config"] = self._xla_precision_info
+                try:
+                    getter = getattr(torch_xla._XLAC, "_xla_get_mat_mul_precision", None)
+                    if callable(getter):
+                        d["xla_matmul_precision"] = getter()
+                except Exception as e:
+                    d["xla_matmul_precision_error"] = repr(e)
                 try:
                     d["xla_device_hw"] = self._xm.xla_device_hw(self.device)
                 except Exception as e:
@@ -643,6 +685,7 @@ def generate_static(runner: ProbeRunner, tokenizer, prompts_ids: list[list[int]]
         valid_decode[b, P:] = True
     slot = torch.full((1,), P, dtype=torch.long, device=runner.device)
     pos_dec = torch.tensor([[x] for x in actual_lens], dtype=torch.long, device=runner.device)
+    runner.mark_step()   # materialize decode constants before the first decode graph
     nl_ids = _newline_ids(tokenizer) if stop_on_newline else set()
     gen_ids = [[] for _ in range(B)]
     stopped = [False] * B
@@ -675,10 +718,10 @@ def generate_static(runner: ProbeRunner, tokenizer, prompts_ids: list[list[int]]
         t_step = time.perf_counter()
         h = runner.forward_hidden(next_tokens, cache, slot, pos_dec, valid_decode)
         next_tokens = runner.argmax_hidden(h[:, -1:, :])
-        runner.mark_step()
-        step_times.append(time.perf_counter() - t_step)
         slot = slot + 1
         pos_dec = pos_dec + 1
+        runner.mark_step()
+        step_times.append(time.perf_counter() - t_step)
     results = []
     for i in range(B):
         raw_ids = gen_ids[i]
@@ -743,6 +786,19 @@ def load_or_make_reference(args, tokenizer, prompts_ids: list[list[int]], prompt
 
 
 # ---------------------------------------------------------------- speed benchmark
+def _xla_compile_time_metric(runner: ProbeRunner):
+    if runner.backend != "xla":
+        return None
+    try:
+        import torch_xla.debug.metrics as metrics
+        m = metrics.metric_data("CompileTime")
+        if m is None:
+            return None
+        return float(m.counter) if hasattr(m, "counter") else float(m)
+    except Exception:
+        return None
+
+
 @torch.no_grad()
 def benchmark_decode_speed(runner: ProbeRunner, prompts_ids: list[list[int]], scheme: str = "fp",
                            warmup_steps: int = 2, timed_steps: int = 5, pad_id: int = 0,
@@ -768,6 +824,7 @@ def benchmark_decode_speed(runner: ProbeRunner, prompts_ids: list[list[int]], sc
     cache_pos = torch.arange(P, dtype=torch.long, device=runner.device)
 
     cache = runner.make_cache(B, max_len, scheme)
+    runner.mark_step()   # materialize cache/input constants before timing the prefill graph
     t0 = time.perf_counter()
     h = runner.forward_hidden(ids, cache, cache_pos, pos, valid_prefill)
     next_tokens = runner.argmax_hidden(h[:, -1:, :])
@@ -776,6 +833,7 @@ def benchmark_decode_speed(runner: ProbeRunner, prompts_ids: list[list[int]], sc
     prefill_cold = time.perf_counter() - t0
     # warm prefill timing with a fresh cache (same graph shape)
     cache_w = runner.make_cache(B, max_len, scheme)
+    runner.mark_step()
     t0 = time.perf_counter()
     h = runner.forward_hidden(ids, cache_w, cache_pos, pos, valid_prefill)
     next_tokens = runner.argmax_hidden(h[:, -1:, :])
@@ -790,26 +848,31 @@ def benchmark_decode_speed(runner: ProbeRunner, prompts_ids: list[list[int]], sc
         valid_decode[b, P:] = True
     slot = torch.full((1,), P, dtype=torch.long, device=runner.device)
     pos_dec = torch.tensor([[x] for x in actual_lens], dtype=torch.long, device=runner.device)
+    runner.mark_step()   # materialize decode constants so step 0 and warm steps share one graph
 
     def decode_once():
         nonlocal next_tokens, slot, pos_dec
         t = time.perf_counter()
         hh = runner.forward_hidden(next_tokens, cache, slot, pos_dec, valid_decode)
         nt = runner.argmax_hidden(hh[:, -1:, :])
-        runner.mark_step()
-        _ = nt[:, 0].detach().cpu()
         next_tokens = nt
         slot = slot + 1
         pos_dec = pos_dec + 1
+        runner.mark_step()
+        _ = nt[:, 0].detach().cpu()
         return time.perf_counter() - t
 
     first_decode = decode_once()
     warm = []
     for _ in range(max(0, warmup_steps)):
         warm.append(decode_once())
+    compile_before = _xla_compile_time_metric(runner)
     timed = []
     for _ in range(max(1, timed_steps)):
         timed.append(decode_once())
+    compile_after = _xla_compile_time_metric(runner)
+    compile_delta = (compile_after - compile_before
+                     if compile_before is not None and compile_after is not None else None)
     s_per_step = float(np.median(timed))
     warm_floor = float(np.median(warm)) if warm else s_per_step
     compile_s = 0.0
@@ -817,9 +880,14 @@ def benchmark_decode_speed(runner: ProbeRunner, prompts_ids: list[list[int]], sc
         compile_s = max(0.0, prefill_cold - prefill_warm) + max(0.0, first_decode - warm_floor)
     out = dict(prefill_cold_s=prefill_cold, prefill_warm_s=prefill_warm, first_decode_s=first_decode,
                warmup_decode_s=warm, timed_decode_s=timed, s_per_step=s_per_step, compile_s=compile_s,
+               xla_compile_time_before=compile_before, xla_compile_time_after=compile_after,
+               xla_compile_time_delta=compile_delta,
                batch_size=B, prompt_len_fixed=P, cache_len=max_len, scheme=scheme)
     log(f"[probe] speed: s/step={s_per_step:.6f} compile_s={compile_s:.3f} "
+        f"xla_compile_time_delta={compile_delta} "
         f"(prefill cold {prefill_cold:.3f}s warm {prefill_warm:.3f}s, first decode {first_decode:.3f}s)")
+    del cache
+    gc.collect()
     return out
 
 
@@ -885,6 +953,47 @@ def run_selftest(backend: str, keep_tmp: bool = False, log=print) -> dict:
             ours_kl_mean=r16["ours_kl_mean"], ref_kl_mean=r16["ref_kl_mean"],
             bad_ref_ratio=cmp_bad["kl_details"]["w"]["u16"]["ratio"])
         log(f"[selftest] unit compare_window_metrics: ok={unit_ok} ratio_u16={r16['ratio']} ratio_u8={r8['ratio']}")
+
+        # unit check: from_pretrained kwargs have no duplicate attn_implementation for both local flags
+        kw_local = build_model_load_kwargs(torch.bfloat16, None, True)
+        kw_remote = build_model_load_kwargs(torch.bfloat16, "rev-test", False)
+        def _fake_from_pretrained(model_id, **kwargs):
+            return model_id, kwargs
+        _mid1, got_local = _fake_from_pretrained("m", **kw_local)
+        _mid2, got_remote = _fake_from_pretrained("m", **kw_remote)
+        kwargs_ok = (
+            list(kw_local).count("attn_implementation") == 1
+            and list(kw_remote).count("attn_implementation") == 1
+            and got_local["attn_implementation"] == "eager" and got_remote["attn_implementation"] == "eager"
+            and got_local["local_files_only"] is True and got_remote["local_files_only"] is False
+            and got_local["revision"] is None and got_remote["revision"] == "rev-test"
+            and got_local["dtype"] is torch.bfloat16 and got_remote["dtype"] is torch.bfloat16
+        )
+        report["checks"]["unit_load_kwargs_no_duplicates"] = dict(
+            ok=bool(kwargs_ok), local_keys=sorted(kw_local), remote_keys=sorted(kw_remote),
+            local_files_only=[got_local["local_files_only"], got_remote["local_files_only"]])
+        log(f"[selftest] unit load kwargs: ok={kwargs_ok} local={sorted(kw_local)}")
+
+        # unit check: XLA matmul precision setter is called when present
+        class _FakeXLAC:
+            def __init__(self):
+                self.calls = []
+            def _xla_set_mat_mul_precision(self, p):
+                self.calls.append(p)
+        class _FakeTorchXLA:
+            def __init__(self):
+                self._XLAC = _FakeXLAC()
+        fake_xla = _FakeTorchXLA()
+        prec = configure_xla_precision(fake_xla)
+        prec_missing = configure_xla_precision(object())
+        prec_ok = (prec["xla_setter_present"] and prec["xla_set_called"]
+                   and fake_xla._XLAC.calls == ["highest"]
+                   and torch.get_float32_matmul_precision() == "highest"
+                   and not prec_missing["xla_setter_present"])
+        report["checks"]["unit_xla_precision_config"] = dict(
+            ok=bool(prec_ok), calls=fake_xla._XLAC.calls, precision=prec["torch_precision"],
+            missing_setter_ok=not prec_missing["xla_setter_present"])
+        log(f"[selftest] unit xla precision config: ok={prec_ok} calls={fake_xla._XLAC.calls}")
         seqs = [[2, 5, 7, 11, 13, 17, 19, 23, 29, 31], [2, 6, 9, 12, 15, 18, 21, 24, 27, 30]]
         prompts = [[2, 5, 7], [2, 5, 7, 11, 13]]
         for kind in ("llama", "gemma", "gemma_cond"):
