@@ -84,6 +84,10 @@ for e in $need; do
   for i in 1 2 3; do has /content/queues ${e#*:} && break; timeout 90 colab upload -s "$S" ${e%%:*} /content/queues/${e#*:} </dev/null 2>&1 | tail -1; done
   has /content/queues ${e#*:} || give_up "MISSING ${e#*:}"
 done
+case $Q in plan_da17p*)      # the preflight of core 46: its script and the two batch gates it copies
+  for f in preflight_da17.py preflight_da17_prev.json; do
+    for i in 1 2 3; do has /content/queues $f && break; timeout 90 colab upload -s "$S" $W/queues/$f /content/queues/$f </dev/null 2>&1 | tail -1; done
+    has /content/queues $f || give_up "MISSING $f"; done;; esac
 # TREE=local_dir (with TREE_TO=/content/dir): the mirrored results of a lost session go back before the queue starts, checked by sha256
 if [ -n "$TREE" ]; then
   T_=/tmp/tenzo-colab-scratch

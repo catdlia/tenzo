@@ -664,3 +664,7 @@ A17C=99907ecccd46c470845a36c57df8361874ceba33
 dc17() { mkdir -p /content/da17c; at $A17C tenzo_da17c || { echo "DA17C FAIL checkout"; return 9; }
   pip install -q sacrebleu==2.6.0 || { echo "DA17C FAIL pip sacrebleu"; return 9; }
   PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/da17c.py run; }
+A17P=b376c6763279ebaf385b9fd972d86f00eac57f0d      # core 46: the preflight of every start gate, nine models (no run)
+dpf() { mkdir -p /content/da17p; at $A17P tenzo_preflight || { echo "PF FAIL checkout"; return 9; }
+  pip install -q sacrebleu==2.6.0 || { echo "PF FAIL pip sacrebleu"; return 9; }
+  PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/preflight_da17.py run; }
