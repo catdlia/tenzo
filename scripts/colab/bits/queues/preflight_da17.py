@@ -52,6 +52,13 @@ if SET == "diag":      # core 62, 63: only the pooled prefill gate on two models
     SELFTEST = "selftest RESULT: PASS (135/135 checks)"
     ORDER = [("leolm-llama2-7b", "llama2", "main"), ("bielik-7b", "7b", "main"), ("llama-2-7b", "llama2", "probe")]      # core 64
     PAIR["7b"]["batch"] = 12
+if SET == "l2full":      # core 65: every start gate on the three Llama-2 models before the pair, on the code with the fix
+    CODE = os.environ["DA17P_CODE"]
+    SELFTEST = os.environ["DA17P_SELFTEST"]
+    ORDER = [("llama-2-7b", "llama2", "probe"), ("qra-7b", "llama2", "main"), ("leolm-llama2-7b", "llama2", "main")]
+    if os.environ.get("DA17P_MODELS"):      # one container per model may run beside each other, each with its own OUT
+        ORDER = [o for o in ORDER if o[0] in os.environ["DA17P_MODELS"].split(",")]
+    PAIR["llama2"]["batch"] = int(os.environ["DA17P_BATCH"]) if os.environ.get("DA17P_BATCH") else None
 EST_GATE_S = {"4b": 850, "llama2": 1850, "7b": 1850}      # measured on the L4: 755 s (4B, B=32), 1749 s (Llama-2, B=6)
 DROP = ("batch_ids", "single_ids", "ours", "reference")
 
@@ -124,6 +131,8 @@ def model_gates(name):
     assert (name == spec["probe_model"]) if role == "probe" else (name in spec["models"]), (name, spec)
     state = load(OUT / "preflight.json")
     batch = PAIR[pair]["batch"] if pair != "7b" else state.get("batch_7b")
+    if SET == "l2full" and batch is None:
+        batch = state.get("batch_l2")
     rec = state["models"].setdefault(name, dict(pair=pair, role=role, split=split, lang=langs[0], batch=batch, regime="legacy32",
                                                 gates={}))
 
@@ -172,7 +181,7 @@ def model_gates(name):
 
     meter = BM.Meter(runner, 64)      # alive for all gates, as in the run
     kl = seq
-    if SET in ("7b", "l2", "diag"):      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
+    if SET in ("7b", "l2", "diag", "l2full"):      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
         kl = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], s, D.PROMPT_EXAMPLES))
               for s in list(dev["eng"])[D.PROMPT_EXAMPLES:][:16]]
     if SET in ("l2", "diag"):
@@ -196,7 +205,9 @@ def model_gates(name):
         return D.gate_batch_and_repro(runner, tok, gate_ids, schemes=["fp", "u16", "u8"], max_new_tokens=32,
                                       pad_id=tok.pad_token_id, eos_ids=eos, batch_size=b, mode="harm_equivalence")
 
-    if name in COPIED:
+    if name == "llama-2-7b" and SET == "l2full" and batch is None:
+        ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flores, dev, langs, state, "llama2", 8)
+    elif name in COPIED and SET != "l2full":
         rec["gates"]["batch_repro"] = load(PREV)[name]
         say(f"{name} batch_repro: copied, {short(rec['gates']['batch_repro'])}")
     elif name == "mistral-7b" and SET == "7b":
@@ -216,9 +227,9 @@ def model_gates(name):
     save()
 
 
-def ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flores, dev, langs, state):
+def ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flores, dev, langs, state, key="7b", top=32):
     """The driver's batch rule (scripts/colab/bits/queues/da17c.py fit_batch) on the 7B probe."""
-    probe_langs = tuple(PAIR["7b"]["probe_langs"])
+    probe_langs = tuple(PAIR[key]["probe_langs"])
     lines = {l: D.load_flores(flores, "dev", l)[0] for l in ("eng",) + probe_langs}
     src = lines["eng"][D.PROMPT_EXAMPLES:] + D.load_flores(flores, "devtest", "eng")[0]
     prompts = sorted((D.tokenize_prompt(tok, D.build_prompt(lines, l, s)) for l in probe_langs for s in src), key=len, reverse=True)
@@ -232,7 +243,7 @@ def ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flore
     gen(1, 4)
     tried, fitted = [], False
     rec["ladder"] = tried
-    for b in (32, 24, 16, 12, 8, 6, 4, 2, 1):
+    for b in (x for x in (32, 24, 16, 12, 8, 6, 4, 2, 1) if x <= top):
         gc.collect()
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
@@ -260,7 +271,7 @@ def ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flore
         g = gate("batch_repro", lambda: batch_repro(b))
         entry.update(gate_ok=g.get("ok"), gate=g)
         if g.get("ok"):
-            state["batch_7b"] = rec["batch"] = b
+            state["batch_l2" if key == "llama2" else "batch_7b"] = rec["batch"] = b
             save()
             return
         save()
@@ -292,7 +303,8 @@ def run():
     gpu = torch.cuda.get_device_name(0)
     state = load(OUT / "preflight.json") if (OUT / "preflight.json").exists() else dict(
         order={"7b": "D-A17 7B gates, cloud_req_core_56", "l2": "D-A17 Llama-2 prefill gates, cloud_req_core_61",
-               "diag": "D-A17 bielik-7b prefill diagnostic, cloud_req_core_62"}.get(
+               "diag": "D-A17 bielik-7b prefill diagnostic, cloud_req_core_62",
+               "l2full": "D-A17 Llama-2 start gates, cloud_req_core_65"}.get(
             SET, "D-A17 preflight, cloud_req_core_46"), code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
         transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=PAIR["7b"]["batch"], models={}, complete=False)
     assert state["code"] == CODE, state["code"]

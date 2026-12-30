@@ -152,6 +152,29 @@ class Order:
         (root / "pair.done").write_text(status + "\n")
         say(f"DA17C PAIR {pair} {status.upper()} {why} | {p['used_units']:.2f} units, {p['used_s'] / 3600:.2f} h, batch {p.get('batch')}")
 
+    def first_rows(self, pair):
+        """core 66: the run that started a main model's generation first is the main set. Seen at most one poll (5 s) late."""
+        rec = self.state["pairs"][pair].setdefault("first_row", {})
+        new = False
+        for m in PAIRS[pair]["models"]:
+            r = rec.setdefault(m, {})
+            # .partial.jsonl: a header line, then a row per checkpoint; outputs.jsonl: a finished cell
+            for key, name, need in (("generated", ".partial.jsonl", 2), ("generated", "outputs.jsonl", 1),
+                                    ("outputs_jsonl", "outputs.jsonl", 1)):
+                if key in r:
+                    continue
+                for f in sorted((W / pair / "devtest" / m).glob(f"*/*/{name}")):
+                    try:
+                        lines = f.read_bytes().count(b"\n")
+                    except OSError:      # replaced between the listing and the read
+                        continue
+                    if lines >= need:
+                        r[key], new = utc(), True
+                        say(f"DA17C {pair} FIRSTROW {m} {key} {r[key]} {f.parent.parent.name}/{f.parent.name}")
+                        break
+        if new:
+            self.save()
+
     # ---- one child process
     def child(self, pair, label, argv, timeout_s):
         log = W / pair / "logs" / f"{label}.log"
@@ -172,6 +195,7 @@ class Order:
             for line in new[:cut].decode(errors="replace").splitlines():
                 echo(line)
             pos += cut
+            self.first_rows(pair)
             if time.time() - saved > 30:
                 self.save()
                 saved = time.time()
@@ -739,6 +763,21 @@ def selftest():
              tasks=("4b",), state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, status="running", batch=32, done=["batch"])}))
     scenario("without RESUME it stays stopped", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog" and not c, tasks=("4b",),
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, status="stopped_watchdog")}))
+    with tempfile.TemporaryDirectory() as t:      # core 66: the first row of each main model, header lines not counted
+        W = pathlib.Path(t)
+        with contextlib.redirect_stdout(io.StringIO()):
+            o = Order(2.73, "Tesla L4", dict(torch="x"), 0.0, 500.0)
+            o.state["pairs"]["4b"] = dict(used_s=0.0, done=[], events=[])
+            cell = W / "4b" / "devtest" / "mamaylm-4b" / "fp" / "ukr"
+            cell.mkdir(parents=True)
+            (cell / ".partial.jsonl").write_text("{}\n")
+            o.first_rows("4b")
+            header_only = dict(o.state["pairs"]["4b"]["first_row"]["mamaylm-4b"])
+            (cell / ".partial.jsonl").write_text("{}\n{}\n")
+            o.first_rows("4b")
+        got = o.state["pairs"]["4b"]["first_row"]
+        results.append(header_only == {} and list(got["mamaylm-4b"]) == ["generated"] and got["bggpt-4b"] == {}
+                       and load(W / "state.json")["pairs"]["4b"]["first_row"] == got)
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
     main(["mem9b"])

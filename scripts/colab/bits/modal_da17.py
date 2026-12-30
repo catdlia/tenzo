@@ -305,16 +305,16 @@ def fetch7_remote(models=G7_MODELS, home="/vol/hf7"):      # hf7: the preflight 
 
 
 @app.function(gpu="A10G", cpu=(2.0, 3.0), memory=(32768, 65536), timeout=G7_TIMEOUT_S, **KW)
-def gates7_remote(which="7b", out="/vol/da17g7", home="/vol/hf7", keep="", code=""):
+def gates7_remote(which="7b", out="/vol/da17g7", home="/vol/hf7", keep="", code="", more=None, min_left=3.0):
     left, billed, _, _ = bill()
-    assert billed < 0.01 and left > 3.0, ("not started", left, billed)
+    assert billed < 0.01 and left > min_left, ("not started", left, billed)
     git_setup()
     q = pathlib.Path("/content/queues")
     q.mkdir(parents=True, exist_ok=True)
     up = float(pathlib.Path("/proc/uptime").read_text().split()[0])
     (q / "deadline").write_text(str(up + G7_TIMEOUT_S - 600))      # what the preflight reads before a long gate
     card = "A10G (не карта друга)" if which == "7b" else "A10G"
-    env = dict(os.environ, HF_HOME=home, DA17P_SET=which, DA17P_OUT=out, DA17P_CARD=card, DA17P_KEEP=keep, DA17P_CODE=code,
+    env = dict(os.environ, HF_HOME=home, DA17P_SET=which, DA17P_OUT=out, DA17P_CARD=card, DA17P_KEEP=keep, DA17P_CODE=code, **(more or {}),
                PYTHONPATH="/root/tenzo/scripts:/root/tenzo/python")
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
     p = subprocess.Popen([sys.executable, "-u", "/root/preflight_da17.py", "run"], cwd="/root/tenzo", env=env)
@@ -357,6 +357,14 @@ def fetchdiag():
 def gatesdiag():
     code = os.environ["DA17_CODE"]
     print("launched", gates7_remote.spawn("diag", f"/vol/da17d_{code[:8]}", "/vol/hf", "1", code).object_id)
+
+
+@app.local_entrypoint()
+def gatesl2full():
+    code, models = os.environ["DA17_CODE"], os.environ.get("DA17_MODELS", "")
+    more = dict(DA17P_SELFTEST=os.environ["DA17_SELFTEST"], DA17P_MODELS=models, DA17P_BATCH=os.environ.get("DA17_BATCH", ""))
+    tag = models.split(",")[0].replace("-", "") if models else "all"
+    print("launched", gates7_remote.spawn("l2full", f"/vol/da17gf_{code[:8]}_{tag}", "/vol/hf", "1", code, more, 1.0).object_id)
 
 
 @app.local_entrypoint()
