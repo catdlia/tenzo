@@ -232,6 +232,52 @@ def _full_logits_b1(runner: HFRunner, seq: list[int], scheme: str | None = None)
     return z
 
 
+def _full_hidden_b1(runner: HFRunner, seq: list[int], scheme: str | None = None):
+    """B=1 full forward without cache returning only hidden states (fp or scheme through MainHook)."""
+    GEN.ensure_tenzo_attention(runner.model)
+    runner.state.masks = None
+    runner.state.hook = None if scheme is None else BM.MainHook([scheme], runner.device)
+    inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+    try:
+        with torch.no_grad():
+            h = runner.inner(input_ids=inp, use_cache=False).last_hidden_state
+    finally:
+        runner.state.hook = None
+    return h
+
+
+def _cached_hidden_b1(runner: HFRunner, inp: torch.Tensor, scheme: str):
+    """B=1 quantized-cache prefill returning hidden states only."""
+    GEN.ensure_tenzo_attention(runner.model)
+    q = GEN.make_quantizer(scheme)
+    cache = GEN.QuantizedKVCache(config=runner.config, quantizer=q)
+    with torch.no_grad():
+        h = runner.inner(input_ids=inp, past_key_values=cache, use_cache=True).last_hidden_state
+    del cache
+    return h
+
+
+def _chunked_kl_from_hidden(runner: HFRunner, h_fp: torch.Tensor, h_q: torch.Tensor, chunk: int = 64):
+    """Per-token KL(fp || q) from hidden states, computing LM-head logits in fixed chunks of <=64 positions."""
+    n = int(h_fp.shape[1]) - 1
+    if n <= 0:
+        return np.empty(0, dtype=np.float64)
+    out = []
+    with torch.no_grad():
+        for a in range(0, n, int(chunk)):
+            b = min(a + int(chunk), n)
+            z0 = runner.logits(h_fp[:, a:b, :])
+            lp0 = torch.log_softmax(z0, -1)
+            p0 = lp0.exp()
+            del z0
+            z1 = runner.logits(h_q[:, a:b, :])
+            lp1 = torch.log_softmax(z1, -1)
+            del z1
+            out.append((p0 * (lp0 - lp1)).sum(-1)[0].cpu().numpy())
+            del lp0, p0, lp1
+    return np.concatenate(out)
+
+
 def prefill_kl_relative_gate(mean_ours: float, mean_bits_measure: float, tol: float = 0.05):
     """Mean KL equivalence gate for prefill: |mean_ours / mean_bits_measure - 1| <= tol (same seq, B=1)."""
     mo, mr = float(mean_ours), float(mean_bits_measure)
@@ -267,7 +313,7 @@ def prefill_kl_pooled_gate(prompt_sums, tol: float = 0.05):
     else:
         pooled = sum_ours / sum_bm - 1.0
     ok = bool(np.isfinite(pooled) and abs(pooled) <= float(tol))
-    return dict(ok=ok, pooled_rel=float(pooled), rel_diff=float(pooled),
+    return dict(ok=ok, pooled_rel=float(pooled), rel_diff=float(abs(pooled)),
                 prompt_rel=[float(x) for x in rels],
                 sum_ours=float(sum_ours), sum_bits_measure=float(sum_bm),
                 mean_rel_tol=float(tol), n_prompts=len(pairs))
@@ -294,21 +340,15 @@ def gate_prefill_kl(runner: HFRunner, seqs, scheme: str, meter=None, tol: float 
     total_tokens = 0
     with torch.no_grad():
         for idx, seq in enumerate(seq_list):
-            lfp_ref = _full_logits_b1(runner, seq, None)
-            lq_ref = _full_logits_b1(runner, seq, ref_scheme)
-            lp0_ref = torch.log_softmax(lfp_ref, -1)
-            p0_ref = lp0_ref.exp()
-            lp_ref = torch.log_softmax(lq_ref, -1)
-            ref_kl = (p0_ref * (lp0_ref - lp_ref)).sum(-1)[0, :-1]
+            h_fp_ref = _full_hidden_b1(runner, seq, None)
+            h_q_ref = _full_hidden_b1(runner, seq, ref_scheme)
+            ref_kl = _chunked_kl_from_hidden(runner, h_fp_ref, h_q_ref, chunk=64)
+            del h_fp_ref, h_q_ref
             inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
-            lfp, _ = GEN.prefill_logits(runner, inp, "fp")
-            lq, _ = GEN.prefill_logits(runner, inp, scheme)
-            lp0 = torch.log_softmax(lfp, -1)
-            p0 = lp0.exp()
-            lp = torch.log_softmax(lq, -1)
-            kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1]
-            ref_kl = ref_kl.cpu().numpy()
-            kl = kl.cpu().numpy()
+            h_fp = _cached_hidden_b1(runner, inp, "fp")
+            h_q = _cached_hidden_b1(runner, inp, scheme)
+            kl = _chunked_kl_from_hidden(runner, h_fp, h_q, chunk=64)
+            del h_fp, h_q, inp
             diff_i = float(np.max(np.abs(kl - ref_kl))) if kl.size else 0.0
             mean_o, mean_r = float(kl.mean()), float(ref_kl.mean())
             if mean_r != 0.0:
@@ -321,12 +361,12 @@ def gate_prefill_kl(runner: HFRunner, seqs, scheme: str, meter=None, tol: float 
             pairs.append((float(kl.sum()), float(ref_kl.sum())))
             total_tokens += int(kl.size)
             max_diff_all = max(max_diff_all, diff_i)
-            del lfp_ref, lq_ref, lp0_ref, p0_ref, lp_ref, lfp, lq, lp0, p0, lp, ref_kl, kl
+            del ref_kl, kl
     mg = prefill_kl_pooled_gate(pairs, tol)
     sum_ours, sum_bm = mg["sum_ours"], mg["sum_bits_measure"]
     mean_ours = sum_ours / total_tokens if total_tokens else 0.0
     mean_bm = sum_bm / total_tokens if total_tokens else 0.0
-    return dict(ok=bool(mg["ok"]), pooled_rel=mg["pooled_rel"], rel_diff=mg["pooled_rel"],
+    return dict(ok=bool(mg["ok"]), pooled_rel=mg["pooled_rel"], rel_diff=mg["rel_diff"],
                 max_abs_diff=max_diff_all, mean_ours=mean_ours, mean_bits_measure=mean_bm,
                 sum_ours=sum_ours, sum_bits_measure=sum_bm,
                 prompt_rel=mg["prompt_rel"], lengths=[len(s) for s in seq_list],
@@ -1605,6 +1645,28 @@ def selftest():
             x = torch.randn(1, 2, len(seq), 32, generator=torch.Generator().manual_seed(3))
             bad_dq = float((q._q(x) - q._q(q._q(x))).abs().max()) > 0
             rec(f"double_quant_detectable_{sch}", bad_dq, "")
+        _h_full = _full_hidden_b1(runner, seq, None)
+        _h0 = torch.zeros_like(_h_full)
+        _h1 = torch.zeros_like(_h_full)
+        _h0[..., 0] = 1.0
+        _h1[..., 1] = 0.75
+        del _h_full
+        with torch.no_grad():
+            _z0, _z1 = runner.logits(_h0), runner.logits(_h1)
+            _lp0 = torch.log_softmax(_z0, -1)
+            _lp1 = torch.log_softmax(_z1, -1)
+            _kl_full = (_lp0.exp() * (_lp0 - _lp1)).sum(-1)[0, :-1].cpu().numpy()
+            del _z0, _z1, _lp0, _lp1
+        _kl_chunk = _chunked_kl_from_hidden(runner, _h0, _h1, chunk=4)
+        _kl_diff = float(np.max(np.abs(_kl_full - _kl_chunk)))
+        rec("chunked_kl_matches_full_logits", _kl_chunk.shape == _kl_full.shape and _kl_diff < 1e-12,
+            f"maxdiff={_kl_diff:.2e} len={len(_kl_chunk)}")
+        del _h0, _h1, _kl_full, _kl_chunk
+        _g2 = gate_prefill_kl(runner, [seq, seq[:-2]], "u8")
+        _gbad2 = gate_prefill_kl(runner, [seq, seq[:-2]], "u8", reference_scheme="u16")
+        rec("prefill_kl_pooled_multiprompt",
+            _g2["ok"] and _g2["n_prompts"] == 2 and len(_g2["prompt_rel"]) == 2 and not _gbad2["ok"],
+            f"ok={_g2['ok']} n={_g2['n_prompts']} rels={_g2['prompt_rel']} bad_ok={_gbad2['ok']}")
         prompts = [[1, 5, 6, 7, 8, 9], [1, 11, 12, 13, 14]]
         gpar = gate_fp_parity(runner, prompts, tok, max_new_tokens=10, pad_id=0, eos_ids=[2])
         rec("fp_generate_parity", gpar["ok"], f"ours={gpar['ours']} ref={gpar['reference']}")
