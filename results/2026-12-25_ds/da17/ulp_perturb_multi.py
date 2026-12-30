@@ -148,12 +148,12 @@ def measure_lang(seq, specs, runner, meter, chunk=64, skip=0):
     del inp
     for s in range(skip, n, chunk):
         e = min(s + chunk, n)
-        z0 = meter.logits(h[0:1, s:e])
+        z0 = meter.logits(h[0, s:e])
         lp0 = torch.log_softmax(z0, -1)
         p0 = lp0.exp()
         del z0
         for j in range(1, len(names) + 1):
-            z = meter.logits(h[j:j + 1, s:e])
+            z = meter.logits(h[j, s:e])
             lp = torch.log_softmax(z, -1)
             acc[j - 1] += (p0 * (lp0 - lp)).sum(-1).sum().double()
             del z, lp
