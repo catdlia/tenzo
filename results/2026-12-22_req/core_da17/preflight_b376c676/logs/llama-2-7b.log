@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+PF llama-2-7b (probe, dev/pol, B=6): loaded in 54 s, 992 prompts
+PF llama-2-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.6 s]
+PF llama-2-7b prefill_kl_u16: ok rel 0.0039 (ours 0.005144, bits_measure 0.005164, max 0.0088) [1.4 s]
+PF llama-2-7b no_double_quant_u16: ok [0.8 s]
+PF llama-2-7b prefill_kl_u8: RED rel 0.0952 (ours 0.014318, bits_measure 0.013074, max 0.0455) [1.3 s]
+PF llama-2-7b no_double_quant_u8: ok [0.6 s]
+PF llama-2-7b fp_parity: ok max_token_diff 0 [12.9 s]
+PF llama-2-7b batch_repro: copied, ok B=6 fp ok u16 ok harm 1.230 u8 ok harm 1.009

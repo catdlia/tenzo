@@ -1,0 +1,9 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading speakleash/Bielik-7B-v0.1 regime=legacy32 device=cuda device_map=None
+PF bielik-7b (main, devtest/pol, B=12): loaded in 55 s, 1012 prompts
+PF bielik-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.5 s]
+PF bielik-7b prefill_kl_u16: RED rel 0.1634 (ours 0.007771, bits_measure 0.006679, max 0.0615) [1.5 s]
+PF bielik-7b no_double_quant_u16: ok [0.8 s]
+PF bielik-7b prefill_kl_u8: ok rel 0.0451 (ours 0.071649, bits_measure 0.068559, max 0.0550) [1.4 s]
+PF bielik-7b no_double_quant_u8: ok [0.7 s]
+PF bielik-7b fp_parity: ok max_token_diff 0 [13.4 s]

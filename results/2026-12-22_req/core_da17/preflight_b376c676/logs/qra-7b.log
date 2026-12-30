@@ -1,0 +1,15 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading OPI-PG/Qra-7b regime=legacy32 device=cuda device_map=None
+PF qra-7b (main, devtest/pol, B=6): loaded in 52 s, 1012 prompts
+PF qra-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.4 s]
+PF qra-7b prefill_kl_u16: ok rel 0.0264 (ours 0.003741, bits_measure 0.003842, max 0.0202) [1.3 s]
+PF qra-7b no_double_quant_u16: ok [0.7 s]
+PF qra-7b prefill_kl_u8: ok rel 0.0455 (ours 0.024403, bits_measure 0.025567, max 0.0628) [1.3 s]
+PF qra-7b no_double_quant_u8: ok [0.6 s]
+[transformers] Both `max_new_tokens` (=16) and `max_length`(=4096) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+PF qra-7b fp_parity: ok max_token_diff 0 [12.8 s]
+[W1230 00:36:40.769369583 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 00:44:03.591978434 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22151168, total: 23659151360).
+[W1230 00:44:38.575824496 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 00:52:23.835701633 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22151168, total: 23659151360).
+PF qra-7b batch_repro: ok B=6 fp ok u16 ok harm 0.923 u8 ok harm 1.045 [1720.0 s]

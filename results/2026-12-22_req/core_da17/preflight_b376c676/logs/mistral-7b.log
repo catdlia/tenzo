@@ -1,0 +1,35 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading mistralai/Mistral-7B-v0.1 regime=legacy32 device=cuda device_map=None
+PF mistral-7b (probe, dev/deu, B=None): loaded in 56 s, 992 prompts
+PF mistral-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.6 s]
+PF mistral-7b prefill_kl_u16: ok rel 0.0021 (ours 0.002215, bits_measure 0.002219, max 0.0024) [1.5 s]
+PF mistral-7b no_double_quant_u16: ok [0.8 s]
+PF mistral-7b prefill_kl_u8: ok rel 0.0063 (ours 0.008560, bits_measure 0.008614, max 0.0387) [1.4 s]
+PF mistral-7b no_double_quant_u8: ok [0.7 s]
+PF mistral-7b fp_parity: ok max_token_diff 0 [12.8 s]
+[W1230 01:40:22.451284061 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:24.652096396 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:25.779188897 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:26.893367584 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:28.003132285 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:29.111629921 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:29.219180623 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:30.294142404 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:31.973823621 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+PF mistral-7b ladder B=32: out of memory
+[W1230 01:40:45.575372825 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:46.438835029 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:47.293779209 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:48.149051146 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:49.990877346 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:49.835306191 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:49.918460772 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:50.730136019 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:50.813602968 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:51.611244888 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:51.693714072 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+[W1230 01:40:52.177725697 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3276800, total: 23659151360).
+PF mistral-7b ladder B=24: out of memory
+PF mistral-7b ladder B=16: peak 19.5 GiB, fits
+PF mistral-7b batch_repro: RED B=16 fp ok u16 RED harm 1.359 u8 ok harm 0.990 [1512.2 s]
+PF mistral-7b batch_repro: ok B=12 fp ok u16 ok harm 1.004 u8 ok harm 1.033 [1568.2 s]

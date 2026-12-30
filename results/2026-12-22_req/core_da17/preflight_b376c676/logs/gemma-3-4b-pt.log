@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-3-4b-pt regime=legacy32 device=cuda device_map=None
+PF gemma-3-4b-pt (probe, dev/ukr, B=32): loaded in 39 s, 992 prompts
+PF gemma-3-4b-pt fp_prefill: ok max_abs_diff 0.00e+00 [5.1 s]
+PF gemma-3-4b-pt prefill_kl_u16: ok rel 0.0090 (ours 0.007600, bits_measure 0.007533, max 0.0165) [0.9 s]
+PF gemma-3-4b-pt no_double_quant_u16: ok [0.6 s]
+PF gemma-3-4b-pt prefill_kl_u8: ok rel 0.0148 (ours 0.037191, bits_measure 0.036647, max 0.0731) [0.8 s]
+PF gemma-3-4b-pt no_double_quant_u8: ok [0.4 s]
+PF gemma-3-4b-pt fp_parity: ok max_token_diff 0 [6.4 s]
+PF gemma-3-4b-pt batch_repro: copied, ok B=32 fp ok u16 ok harm 1.013 u8 ok harm 1.034

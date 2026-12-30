@@ -1,0 +1,24 @@
+child done, diagnostic starts 00:32:14
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+PF diag: loaded in 42 s, distinct first-64 sequences among 16: 1
+PF diag first64 u16: n=1 rel mean -0.0039 std 0.0000 min -0.0039 max -0.0039, over 5%: 0, pooled -0.0039
+PF diag first64 u8: n=1 rel mean +0.0952 std 0.0000 min +0.0952 max +0.0952, over 5%: 1, pooled +0.0952
+PF diag bos_tail u16: n=16 rel mean +0.0096 std 0.1360 min -0.1884 max +0.3522, over 5%: 12, pooled -0.0192
+PF diag bos_tail u8: n=16 rel mean +0.0138 std 0.0944 min -0.1891 max +0.1472, over 5%: 9, pooled -0.0064
+PF diag tail u16: n=16 rel mean +0.0112 std 0.1115 min -0.2688 max +0.1817, over 5%: 12, pooled +0.0055
+PF diag tail u8: n=16 rel mean -0.0083 std 0.0839 min -0.1708 max +0.1557, over 5%: 6, pooled -0.0071
+PF diag written, 128 s
+diag rc=0 00:34:27
+parent resumed 00:34:27
+child not done in 20 min, giving up
+parent resumed 00:58:05
+child done, diagnostic starts 01:35:00
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+PF diag: loaded in 46 s, distinct first-64 sequences among 16: 1
+PF diag full u16: n=16 rel mean +0.0149 std 0.0512 min -0.0724 max +0.0673, over 5%: 9, above 0: 11, pooled +0.0135
+PF diag full u8: n=16 rel mean +0.0252 std 0.0814 min -0.0415 max +0.1537, over 5%: 5, above 0: 5, pooled +0.0218
+PF diag written, 219 s
+diag rc=0 01:38:46
+parent resumed 01:38:46

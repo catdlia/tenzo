@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0 regime=legacy32 device=cuda device_map=None
+PF mamaylm-4b (main, devtest/ukr, B=32): loaded in 38 s, 1012 prompts
+PF mamaylm-4b fp_prefill: ok max_abs_diff 0.00e+00 [2.2 s]
+PF mamaylm-4b prefill_kl_u16: ok rel 0.0322 (ours 0.016728, bits_measure 0.017284, max 0.0303) [0.9 s]
+PF mamaylm-4b no_double_quant_u16: ok [0.4 s]
+PF mamaylm-4b prefill_kl_u8: ok rel 0.0231 (ours 0.043324, bits_measure 0.042346, max 0.0248) [0.8 s]
+PF mamaylm-4b no_double_quant_u8: ok [0.4 s]
+PF mamaylm-4b fp_parity: ok max_token_diff 0 [6.3 s]
+PF mamaylm-4b batch_repro: ok B=32 fp ok u16 ok harm 1.068 u8 ok harm 0.935 [746.1 s]

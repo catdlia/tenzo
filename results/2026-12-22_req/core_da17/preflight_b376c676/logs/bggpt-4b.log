@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading INSAIT-Institute/BgGPT-Gemma-3-4B-IT regime=legacy32 device=cuda device_map=None
+PF bggpt-4b (main, devtest/ukr, B=32): loaded in 51 s, 1012 prompts
+PF bggpt-4b fp_prefill: ok max_abs_diff 0.00e+00 [2.2 s]
+PF bggpt-4b prefill_kl_u16: RED rel 0.0673 (ours 0.007717, bits_measure 0.008274, max 0.0517) [0.9 s]
+PF bggpt-4b no_double_quant_u16: ok [0.4 s]
+PF bggpt-4b prefill_kl_u8: RED rel 0.0766 (ours 0.047834, bits_measure 0.051800, max 0.3182) [0.8 s]
+PF bggpt-4b no_double_quant_u8: ok [0.4 s]
+PF bggpt-4b fp_parity: ok max_token_diff 0 [6.3 s]
+PF bggpt-4b batch_repro: ok B=32 fp ok u16 ok harm 1.114 u8 ok harm 1.113 [740.3 s]
