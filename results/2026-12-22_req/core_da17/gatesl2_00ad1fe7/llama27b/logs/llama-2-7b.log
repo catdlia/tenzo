@@ -1,0 +1,19 @@
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+PF llama-2-7b (probe, dev/pol, B=None): loaded in 11 s, 992 prompts
+PF llama-2-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.0 s]
+PF llama-2-7b prefill_kl_u16: ok rel 0.0000 (ours 0.005020, bits_measure 0.005020, max 0.0000) [60.0 s]
+PF llama-2-7b no_double_quant_u16: ok [0.5 s]
+PF llama-2-7b prefill_kl_u8: ok rel 0.0000 (ours 0.024242, bits_measure 0.024242, max 0.0000) [61.1 s]
+PF llama-2-7b no_double_quant_u8: ok [0.4 s]
+PF llama-2-7b fp_parity: ok max_token_diff 0 [8.3 s]
+[W1230 18:52:45.340386354 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 166723584, total: 23707451392).
+[W1230 18:53:40.807756370 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 180355072 bytes (free: 3145728, total: 23707451392).
+[W1230 18:53:40.843327807 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 180355072 bytes (free: 78643200, total: 23707451392).
+[W1230 18:53:40.843546606 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 180355072 bytes (free: 78643200, total: 23707451392).
+PF llama-2-7b ladder B=8: out of memory
+[W1230 18:54:36.565997873 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 13631488, total: 23707451392).
+[W1230 18:54:37.789088427 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 238026752, total: 23707451392).
+[W1230 18:54:37.799293449 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 524288000 bytes (free: 414187520, total: 23707451392).
+PF llama-2-7b ladder B=6: out of memory
+PF llama-2-7b ladder B=4: peak 16.9 GiB, fits
+PF llama-2-7b batch_repro: ok B=4 fp ok u16 ok harm 0.927 u8 ok harm 1.185 [1104.4 s]

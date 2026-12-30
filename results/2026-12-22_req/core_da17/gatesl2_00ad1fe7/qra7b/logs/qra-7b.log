@@ -1,0 +1,10 @@
+[tenzo.kv] loading OPI-PG/Qra-7b regime=legacy32 device=cuda device_map=None
+PF qra-7b (main, devtest/pol, B=4): loaded in 12 s, 1012 prompts
+PF qra-7b fp_prefill: ok max_abs_diff 0.00e+00 [2.0 s]
+PF qra-7b prefill_kl_u16: ok rel 0.0000 (ours 0.008548, bits_measure 0.008548, max 0.0000) [61.2 s]
+PF qra-7b no_double_quant_u16: ok [0.5 s]
+PF qra-7b prefill_kl_u8: ok rel 0.0000 (ours 0.032059, bits_measure 0.032059, max 0.0000) [61.6 s]
+PF qra-7b no_double_quant_u8: ok [0.4 s]
+[transformers] Both `max_new_tokens` (=16) and `max_length`(=4096) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+PF qra-7b fp_parity: ok max_token_diff 0 [8.4 s]
+PF qra-7b batch_repro: ok B=4 fp ok u16 ok harm 0.953 u8 ok harm 1.004 [1111.2 s]
