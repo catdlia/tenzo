@@ -47,6 +47,11 @@ if SET == "l2":      # core 61: the pooled prefill gate alone, on the three Llam
     CODE = "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3"
     SELFTEST = "selftest RESULT: PASS (135/135 checks)"
     ORDER = [("llama-2-7b", "llama2", "probe"), ("qra-7b", "llama2", "main"), ("leolm-llama2-7b", "llama2", "main")]
+if SET == "diag":      # core 62: only the pooled prefill gate on bielik-7b, for the run's code and for ds's diagnostic patch
+    CODE = os.environ["DA17P_CODE"]
+    SELFTEST = "selftest RESULT: PASS (135/135 checks)"
+    ORDER = [("bielik-7b", "7b", "main")]
+    PAIR["7b"]["batch"] = 12
 EST_GATE_S = {"4b": 850, "llama2": 1850, "7b": 1850}      # measured on the L4: 755 s (4B, B=32), 1749 s (Llama-2, B=6)
 DROP = ("batch_ids", "single_ids", "ours", "reference")
 
@@ -167,10 +172,10 @@ def model_gates(name):
 
     meter = BM.Meter(runner, 64)      # alive for all gates, as in the run
     kl = seq
-    if SET in ("7b", "l2"):      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
+    if SET in ("7b", "l2", "diag"):      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
         kl = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], s, D.PROMPT_EXAMPLES))
               for s in list(dev["eng"])[D.PROMPT_EXAMPLES:][:16]]
-    if SET == "l2":
+    if SET in ("l2", "diag"):
         for sch in ("u16", "u8"):
             gate(f"prefill_kl_{sch}", lambda: D.gate_prefill_kl(runner, kl, sch, meter=meter))
         del meter
@@ -286,7 +291,8 @@ def run():
     import transformers
     gpu = torch.cuda.get_device_name(0)
     state = load(OUT / "preflight.json") if (OUT / "preflight.json").exists() else dict(
-        order={"7b": "D-A17 7B gates, cloud_req_core_56", "l2": "D-A17 Llama-2 prefill gates, cloud_req_core_61"}.get(
+        order={"7b": "D-A17 7B gates, cloud_req_core_56", "l2": "D-A17 Llama-2 prefill gates, cloud_req_core_61",
+               "diag": "D-A17 bielik-7b prefill diagnostic, cloud_req_core_62"}.get(
             SET, "D-A17 preflight, cloud_req_core_46"), code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
         transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=PAIR["7b"]["batch"], models={}, complete=False)
     assert state["code"] == CODE, state["code"]
