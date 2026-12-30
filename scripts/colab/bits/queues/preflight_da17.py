@@ -124,6 +124,8 @@ def model_gates(name):
         rec.setdefault("gates_other_card", {})[old] = rec["gates"]
         rec["gates"] = {}
     rec["gpu"] = gpu
+    if os.environ.get("DA17P_CARD"):      # core 60: e.g. a card that is not the one the runs will use
+        rec["card"] = os.environ["DA17P_CARD"]
     rec.pop("not_run", None)      # left by an earlier session that had no time for it
     rec.pop("error", None)
     same = [m["gates"]["batch_repro"]["seconds"] for m in state["models"].values() if m.get("done") and m.get("role") == "main"
@@ -281,6 +283,8 @@ def run():
     for m in state["models"].values():
         if m.get("done"):
             m.setdefault("gpu", state["gpu"])
+    if os.environ.get("DA17P_CARD"):
+        state["card"] = os.environ["DA17P_CARD"]
     dump(OUT / "preflight.json", state)
     say(f"card {gpu}, deadline at uptime {deadline:.0f} s ({left():.0f} s from now), disk free {shutil.disk_usage(OUT).free / 1e9:.0f} GB")
     for name, pair, role in ORDER:

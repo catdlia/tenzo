@@ -80,6 +80,7 @@ if modal.is_local():
         here = pathlib.Path(__file__).resolve().parent
         image = (image.add_local_dir(clone(code), "/root/tenzo")
                  .add_local_file(here / "queues/da17c.py", "/root/da17c.py")
+                 .add_local_file(here / "queues/preflight_da17.py", "/root/preflight_da17.py")
                  .add_local_file(FLORES, "/content/flores/flores200_dataset.tar.gz"))
 KW = dict(image=image, volumes={"/vol": vol}, max_containers=1)
 
@@ -272,6 +273,63 @@ def load_remote():
         del runner, tok
         gc.collect()
     return out
+
+
+# ---------------------------------------------------------------- the 7B start gates (queues/preflight_da17.py, set 7b), only with core's word
+G7_TIMEOUT_S = 5400      # the money watchdog of this short job: 1.5 h of an A10G with 32 GiB is about 2 $
+G7_MODELS = ("mistral-7b", "bielik-7b", "leolm-7b")
+
+
+@app.function(cpu=(2.0, 4.0), memory=(4096, 16384), timeout=3600, **KW)
+def fetch7_remote():
+    git_setup()
+    os.environ["HF_HOME"] = "/vol/hf7"      # the preflight deletes a model's weights after its gates
+    sys.path[:0] = ["/root/tenzo/scripts", "/root/tenzo/python"]
+    import bits_measure as BM
+    from huggingface_hub import snapshot_download
+    out = {}
+    for m in G7_MODELS:
+        t = time.time()
+        repo, rev, *_ = BM.MODELS[m]
+        d = pathlib.Path(snapshot_download(repo, revision=rev, allow_patterns=["*.json", "model*.safetensors", "tokenizer*",
+                                                                               "pytorch_model*.bin"]))
+        out[m] = dict(seconds=round(time.time() - t), gib=round(sum(f.stat().st_size for f in d.rglob("*") if f.is_file()) / 2 ** 30, 1),
+                      weights=sorted(f.name for f in d.iterdir() if f.suffix in (".safetensors", ".bin")))
+        vol.commit()
+    return out
+
+
+@app.function(gpu="A10G", cpu=(2.0, 3.0), memory=(32768, 65536), timeout=G7_TIMEOUT_S, **KW)
+def gates7_remote():
+    left, billed, _, _ = bill()
+    assert billed < 0.01 and left > 3.0, ("not started", left, billed)
+    git_setup()
+    q = pathlib.Path("/content/queues")
+    q.mkdir(parents=True, exist_ok=True)
+    up = float(pathlib.Path("/proc/uptime").read_text().split()[0])
+    (q / "deadline").write_text(str(up + G7_TIMEOUT_S - 600))      # what the preflight reads before a long gate
+    env = dict(os.environ, HF_HOME="/vol/hf7", DA17P_SET="7b", DA17P_OUT="/vol/da17g7", DA17P_CARD="A10G (не карта друга)",
+               PYTHONPATH="/root/tenzo/scripts:/root/tenzo/python")
+    print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
+    p = subprocess.Popen([sys.executable, "-u", "/root/preflight_da17.py", "run"], cwd="/root/tenzo", env=env)
+    while p.poll() is None:
+        time.sleep(30)
+        try:
+            vol.commit()
+        except Exception as e:
+            print("commit:", repr(e)[:200], flush=True)
+    vol.commit()
+    return p.returncode
+
+
+@app.local_entrypoint()
+def fetch7():
+    print(json.dumps(fetch7_remote.remote(), indent=1))
+
+
+@app.local_entrypoint()
+def gates7():
+    print("launched", gates7_remote.spawn().object_id)
 
 
 @app.local_entrypoint()
