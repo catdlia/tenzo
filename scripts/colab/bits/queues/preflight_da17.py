@@ -112,6 +112,18 @@ def model_gates(name):
     rec = state["models"].setdefault(name, dict(pair=pair, role=role, split=split, lang=langs[0], batch=batch, regime="legacy32",
                                                 gates={}))
 
+    gpu = torch.cuda.get_device_name(0)      # core 50: a record of another card is kept beside the new one
+    old = rec.get("gpu", state.get("gpu", gpu))
+    if rec["gates"] and old != gpu:
+        rec.setdefault("gates_other_card", {})[old] = rec["gates"]
+        rec["gates"] = {}
+    rec["gpu"] = gpu
+    rec.pop("not_run", None)      # left by an earlier session that had no time for it
+    rec.pop("error", None)
+    same = [m["gates"]["batch_repro"]["seconds"] for m in state["models"].values() if m.get("done") and m.get("role") == "main"
+            and m.get("pair") == pair and m.get("gpu") == gpu and m["gates"].get("batch_repro", {}).get("seconds")]
+    est_gate = 1.05 * max(same) if same else EST_GATE_S[pair] * (0.35 if "A100" in gpu else 1.0)
+
     def save():
         state["models"][name] = rec
         dump(OUT / "preflight.json", state)
@@ -162,7 +174,7 @@ def model_gates(name):
         ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flores, dev, langs, state)
     elif batch is None:
         rec["gates"]["batch_repro"] = dict(ok=None, not_run="not_run_no_batch (mistral-7b gave none)")
-    elif left() < EST_GATE_S[pair]:
+    elif left() < est_gate:
         rec["gates"]["batch_repro"] = dict(ok=None, not_run="not_run_budget")
         say(f"{name} batch_repro: not_run_budget, {left():.0f} s left")
     else:
@@ -232,8 +244,9 @@ def run():
     assert head == CODE and not dirty, (head, dirty)
     got = hashlib.sha256((pathlib.Path(FLORES) / "flores200_dataset.tar.gz").read_bytes()).hexdigest()
     assert got == FLORES_SHA, f"FLORES archive {got}"
-    lim = pathlib.Path("/content/queues/lim")      # the session's watchdog, seconds: the gates must end 900 s before it
-    deadline = float(lim.read_text()) - 900 if lim.exists() else 13200.0
+    lim = pathlib.Path("/content/queues/lim")      # the session's watchdog, seconds: the gates must end before it
+    w = float(lim.read_text()) if lim.exists() else 14100.0
+    deadline = w - max(240.0, min(900.0, 0.1 * w))      # an A100 session is short (core 50)
     os.environ["DA17P_DEADLINE"] = str(deadline)
     with open(OUT / "selftest.log", "w") as f:
         rc = subprocess.run([sys.executable, "scripts/bits_da17.py", "selftest"], stdout=f, stderr=subprocess.STDOUT).returncode
@@ -249,7 +262,13 @@ def run():
     state = load(OUT / "preflight.json") if (OUT / "preflight.json").exists() else dict(
         order="D-A17 preflight, cloud_req_core_46", code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
         transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=None, models={}, complete=False)
-    assert state["code"] == CODE and state["gpu"] == gpu, (state["code"], state["gpu"], gpu)
+    assert state["code"] == CODE, state["code"]
+    state.setdefault("cards", [state["gpu"]])      # core 50: L4 or A100, whichever comes first; the card is on every record
+    if gpu not in state["cards"]:
+        state["cards"].append(gpu)
+    for m in state["models"].values():
+        if m.get("done"):
+            m.setdefault("gpu", state["gpu"])
     dump(OUT / "preflight.json", state)
     say(f"card {gpu}, deadline at uptime {deadline:.0f} s ({left():.0f} s from now), disk free {shutil.disk_usage(OUT).free / 1e9:.0f} GB")
     for name, pair, role in ORDER:
