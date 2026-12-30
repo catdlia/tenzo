@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading speakleash/Bielik-7B-v0.1 regime=legacy32 device=cuda device_map=None
+PF bielik-7b (main, devtest/pol, B=12): loaded in 16 s, 1012 prompts
+PF bielik-7b fp_prefill: ok max_abs_diff 0.00e+00 [1.4 s]
+PF bielik-7b prefill_kl_u16: ok rel 0.0367 (ours 0.005393, bits_measure 0.005202, max 0.0548) [64.6 s]
+PF bielik-7b no_double_quant_u16: ok [0.4 s]
+PF bielik-7b prefill_kl_u8: RED rel 0.0692 (ours 0.025714, bits_measure 0.027627, max 0.3536) [65.0 s]
+PF bielik-7b no_double_quant_u8: ok [0.4 s]
+PF bielik-7b fp_parity: ok max_token_diff 0 [8.7 s]
+[W1230 17:43:29.862549815 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 677380096 bytes (free: 424673280, total: 23707451392).
+PF bielik-7b batch_repro: ok B=12 fp ok u16 ok harm 0.844 u8 ok harm 0.901 [1014.9 s]
