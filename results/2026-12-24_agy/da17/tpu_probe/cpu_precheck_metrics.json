@@ -1,0 +1,170 @@
+{
+  "status": "CLOSED_NEGATIVE_QUEUE_TIMEOUT",
+  "cutoff_eet": "2026-12-30T12:00:00+02:00",
+  "tpu_env_probe": {
+    "kernel": "catdlia/tenzo-da17-tpu-env-probe",
+    "accelerator": "TpuV5E8",
+    "enable_gpu": false,
+    "enable_tpu": true,
+    "pushed_eet": "2026-12-29T16:21:00+02:00",
+    "last_checked_eet": "2026-12-30T12:02:17+02:00",
+    "last_status": "KernelWorkerStatus.QUEUED",
+    "queued_minutes": 1181,
+    "delete_result": "Kernel catdlia/tenzo-da17-tpu-env-probe deleted successfully"
+  },
+  "code": {
+    "branch": "agent2/2026-12-25-ds",
+    "commit": "c6e22e18610abe283fb643a0e98269a6e860ca45",
+    "script": "scripts/da17_tpu_probe.py",
+    "sha256": "09de8da170127bc676bb2dbe5b49f80788c070f7a80185c7207c17e192312f51",
+    "selftest_cpu": "24/24 PASS"
+  },
+  "kaggle_cpu_precheck": {
+    "kernel": "catdlia/tenzo-da17-cpu-ref",
+    "elapsed_s": 1540.13,
+    "model": "unsloth/gemma-3-4b-pt",
+    "revision": "52aba93981c6ad7712b030eb6dd496ece1d279d6",
+    "regime": "legacy32",
+    "device_info": {
+      "arch": "gemma3",
+      "backend": "cpu",
+      "device": "cpu",
+      "head_dim": 256,
+      "heads": 8,
+      "kv_heads": 4,
+      "layers": 34,
+      "matmul_precision": "highest",
+      "model": "unsloth/gemma-3-4b-pt",
+      "model_type": "gemma3",
+      "numpy": "2.1.3",
+      "pjrt_device": null,
+      "regime": "legacy32",
+      "revision": null,
+      "text_model_type": "gemma3_text",
+      "torch": "2.11.0+cpu",
+      "transformers": "5.20.2",
+      "xla_use_bf16": "0"
+    },
+    "check_1_fp_nll": {
+      "ok": true,
+      "tol": 0.005,
+      "windows": {
+        "flores_eng_w0": {
+          "abs_delta": 9.493188852793821e-07,
+          "n": 162,
+          "ours_fp_nll": 2.433713998701601,
+          "ours_nfp": 394.2616677896593,
+          "ref_fp_nll": 2.4337130493827157,
+          "ref_nfp": 394.261514
+        },
+        "flores_ukr_w0": {
+          "abs_delta": 4.0034397974508806e-07,
+          "n": 256,
+          "ours_fp_nll": 2.2370448456564795,
+          "ours_nfp": 572.6834804880588,
+          "ref_fp_nll": 2.2370444453125,
+          "ref_nfp": 572.683378
+        }
+      }
+    },
+    "check_2_kl_ratio": {
+      "max_ratio": 1.35,
+      "min_ratio": 0.75,
+      "ok": true,
+      "reference_format": "windows.csv sums divided by n to means",
+      "windows": {
+        "flores_eng_w0": {
+          "u16": {
+            "in_range": true,
+            "ours_kl_mean": 0.006466708550284017,
+            "ours_kl_sum": 1.0476067851460107,
+            "ratio": 0.9883872656107623,
+            "ref_kl_mean": 0.006542687037037037,
+            "ref_kl_sum": 1.0599153
+          },
+          "u8": {
+            "in_range": true,
+            "ours_kl_mean": 0.05236497594352241,
+            "ours_kl_sum": 8.48312610285063,
+            "ratio": 0.7890421617802987,
+            "ref_kl_mean": 0.06636524444444444,
+            "ref_kl_sum": 10.7511696
+          }
+        },
+        "flores_ukr_w0": {
+          "u16": {
+            "in_range": true,
+            "ours_kl_mean": 0.01028776878364668,
+            "ours_kl_sum": 2.63366880861355,
+            "ratio": 1.118180611694432,
+            "ref_kl_mean": 0.0092004535546875,
+            "ref_kl_sum": 2.35531611
+          },
+          "u8": {
+            "in_range": true,
+            "ours_kl_mean": 0.04806139473488876,
+            "ours_kl_sum": 12.303717052131523,
+            "ratio": 1.0648242555279313,
+            "ref_kl_mean": 0.045135518359375,
+            "ref_kl_sum": 11.5546927
+          }
+        }
+      }
+    },
+    "check_3_greedy_summary": {
+      "ok": true,
+      "max_new_tokens": 32,
+      "seconds": 341.75328270800014,
+      "token_lens": [
+        28,
+        27,
+        32,
+        32
+      ],
+      "prompt_lens": [
+        509,
+        510,
+        529,
+        510
+      ],
+      "prompt_meta": {
+        "flores_dir": "/tmp/da17_cpu_ref/flores200",
+        "flores_hashes": {
+          "dev_eng": "51a25f527fd81f428b6933d85a2f5e5544af92aa82042c7fbf0c4120327fba0a",
+          "dev_ukr": "824ae17eae74cce5fccff102c31bc73a13b3fb6d37904ed3c52e1ceabfb4c0b2"
+        },
+        "indices": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "lang": "ukr",
+        "prompt_examples": 5,
+        "prompt_sha256": [
+          "3272dababc3386ff593f75980cbb9563bd4a7a5ba4e8fd9e031658d6afef06f9",
+          "e7606c297d0c615a998e777bf62c2566a84024853294a8621884bcc996bdb4ab",
+          "d07eac43f9c046e99c0f7e180b70a846377c92c51d549bb03b997e92c37fbf30",
+          "6790ce3b9e0682219bd2efcba590cec8b527657bf52f0e1b5cd6fc845cbb81a2"
+        ],
+        "split": "dev"
+      }
+    },
+    "check_4_speed_cpu_only": {
+      "ok": false,
+      "s_per_step": 2.594733188000191,
+      "s_per_step_u8": 2.6058436420000817,
+      "projected_4b_hours": 202.16431178772154,
+      "projected_4b_hours_fp_with_prefill": 381.16591386884136,
+      "projected_4b_hours_u8_with_prefill": 387.6374985304528,
+      "projected_4b_hours_worst_with_prefill": 387.6374985304528,
+      "total_seconds": 1425.221520689,
+      "wall_seconds": 1487.034915829
+    }
+  },
+  "quota_spent": {
+    "kaggle_gpu_hours": 0.0,
+    "kaggle_tpu_hours": 0.0,
+    "colab_sessions": 0
+  }
+}
