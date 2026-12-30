@@ -245,36 +245,93 @@ def prefill_kl_relative_gate(mean_ours: float, mean_bits_measure: float, tol: fl
     return dict(ok=ok, rel_diff=float(rel), mean_rel_tol=float(tol))
 
 
-def gate_prefill_kl(runner: HFRunner, seq: list[int], scheme: str, meter=None, tol: float = 0.05,
-                    reference_scheme: str | None = None):
-    """Teacher-forced prefill through our cache must reproduce bits_measure.py mean KL within 5% for u16/u8.
+def prefill_kl_pooled_gate(prompt_sums, tol: float = 0.05):
+    """Pooled prefill KL gate: pooled_rel = sum KL_ours / sum KL_bits_measure - 1 over all prompt tokens.
+    prompt_sums: iterable of (ours_token_sum, bits_measure_token_sum) per prompt."""
+    pairs = [(float(a), float(b)) for a, b in prompt_sums]
+    assert pairs, "no prompts for pooled prefill KL gate"
+    rels = []
+    for a, b in pairs:
+        if not (np.isfinite(a) and np.isfinite(b)):
+            rels.append(float("nan"))
+        elif b == 0.0:
+            rels.append(0.0 if a == 0.0 else float("inf"))
+        else:
+            rels.append(a / b - 1.0)
+    sum_ours = sum(a for a, _ in pairs)
+    sum_bm = sum(b for _, b in pairs)
+    if not (np.isfinite(sum_ours) and np.isfinite(sum_bm)):
+        pooled = float("nan")
+    elif sum_bm == 0.0:
+        pooled = 0.0 if sum_ours == 0.0 else float("inf")
+    else:
+        pooled = sum_ours / sum_bm - 1.0
+    ok = bool(np.isfinite(pooled) and abs(pooled) <= float(tol))
+    return dict(ok=ok, pooled_rel=float(pooled), rel_diff=float(pooled),
+                prompt_rel=[float(x) for x in rels],
+                sum_ours=float(sum_ours), sum_bits_measure=float(sum_bm),
+                mean_rel_tol=float(tol), n_prompts=len(pairs))
 
-    Both sides use B=1: the reference is a full forward with MainHook([reference_scheme]) on one row, not a B=2
-    meter batch, because the u<L> grid rounds per token and min/max: a B=2 vs B=1 GEMM difference can flip bins.
-    The gate is mean equivalence |mean_ours / mean_bits_measure - 1| <= tol; max_abs_diff is reported only.
-    reference_scheme is for the corrupted-data selftest: compare our `scheme` against another reference KL."""
+
+def gate_prefill_kl(runner: HFRunner, seqs, scheme: str, meter=None, tol: float = 0.05,
+                    reference_scheme: str | None = None):
+    """Teacher-forced prefill through our cache must reproduce bits_measure.py pooled KL within 5% for u16/u8.
+
+    `seqs` is a list of full prompts (e.g. 16 first dev prompts); a single list[int] is accepted as one prompt.
+    Both sides use B=1 per prompt: the reference is a full forward with MainHook([reference_scheme]) on one row.
+    Gate: |sum_tokens KL_ours / sum_tokens KL_bits_measure - 1| <= tol. Per-prompt rel, max_abs_diff and lengths
+    are reported alongside and are not part of the gate. reference_scheme is for corrupted-data selftest."""
     ref_scheme = reference_scheme or scheme
+    if not seqs:
+        raise ValueError("gate_prefill_kl needs at least one sequence")
+    if isinstance(seqs[0], int):
+        seq_list = [list(seqs)]
+    else:
+        seq_list = [list(s) for s in seqs]
+    prompt_records = []
+    pairs = []
+    max_diff_all = 0.0
+    total_tokens = 0
     with torch.no_grad():
-        lfp_ref = _full_logits_b1(runner, seq, None)
-        lq_ref = _full_logits_b1(runner, seq, ref_scheme)
-        lp0_ref = torch.log_softmax(lfp_ref, -1)
-        p0_ref = lp0_ref.exp()
-        lp_ref = torch.log_softmax(lq_ref, -1)
-        ref_kl = (p0_ref * (lp0_ref - lp_ref)).sum(-1)[0, :-1]
-        inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
-        lfp, _ = GEN.prefill_logits(runner, inp, "fp")
-        lq, _ = GEN.prefill_logits(runner, inp, scheme)
-        lp0 = torch.log_softmax(lfp, -1)
-        p0 = lp0.exp()
-        lp = torch.log_softmax(lq, -1)
-        kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1]
-        ref_kl = ref_kl.cpu().numpy()
-        kl = kl.cpu().numpy()
-    diff = float(np.max(np.abs(kl - ref_kl)))
-    mean_ours, mean_ref = float(kl.mean()), float(ref_kl.mean())
-    mg = prefill_kl_relative_gate(mean_ours, mean_ref, tol)
-    return dict(ok=bool(mg["ok"]), max_abs_diff=diff, mean_ours=mean_ours, mean_bits_measure=mean_ref,
-                rel_diff=mg["rel_diff"], mean_rel_tol=mg["mean_rel_tol"], tol=tol, reference_batch=1)
+        for idx, seq in enumerate(seq_list):
+            lfp_ref = _full_logits_b1(runner, seq, None)
+            lq_ref = _full_logits_b1(runner, seq, ref_scheme)
+            lp0_ref = torch.log_softmax(lfp_ref, -1)
+            p0_ref = lp0_ref.exp()
+            lp_ref = torch.log_softmax(lq_ref, -1)
+            ref_kl = (p0_ref * (lp0_ref - lp_ref)).sum(-1)[0, :-1]
+            inp = torch.tensor([seq], dtype=torch.long, device=runner.device)
+            lfp, _ = GEN.prefill_logits(runner, inp, "fp")
+            lq, _ = GEN.prefill_logits(runner, inp, scheme)
+            lp0 = torch.log_softmax(lfp, -1)
+            p0 = lp0.exp()
+            lp = torch.log_softmax(lq, -1)
+            kl = (p0 * (lp0 - lp)).sum(-1)[0, :-1]
+            ref_kl = ref_kl.cpu().numpy()
+            kl = kl.cpu().numpy()
+            diff_i = float(np.max(np.abs(kl - ref_kl))) if kl.size else 0.0
+            mean_o, mean_r = float(kl.mean()), float(ref_kl.mean())
+            if mean_r != 0.0:
+                rel_i = mean_o / mean_r - 1.0
+            else:
+                rel_i = 0.0 if mean_o == 0.0 else float("inf")
+            prompt_records.append(dict(i=idx, tokens=len(seq), n=int(kl.size),
+                                       mean_ours=mean_o, mean_bits_measure=mean_r,
+                                       rel=rel_i, max_abs_diff=diff_i))
+            pairs.append((float(kl.sum()), float(ref_kl.sum())))
+            total_tokens += int(kl.size)
+            max_diff_all = max(max_diff_all, diff_i)
+            del lfp_ref, lq_ref, lp0_ref, p0_ref, lp_ref, lfp, lq, lp0, p0, lp, ref_kl, kl
+    mg = prefill_kl_pooled_gate(pairs, tol)
+    sum_ours, sum_bm = mg["sum_ours"], mg["sum_bits_measure"]
+    mean_ours = sum_ours / total_tokens if total_tokens else 0.0
+    mean_bm = sum_bm / total_tokens if total_tokens else 0.0
+    return dict(ok=bool(mg["ok"]), pooled_rel=mg["pooled_rel"], rel_diff=mg["pooled_rel"],
+                max_abs_diff=max_diff_all, mean_ours=mean_ours, mean_bits_measure=mean_bm,
+                sum_ours=sum_ours, sum_bits_measure=sum_bm,
+                prompt_rel=mg["prompt_rel"], lengths=[len(s) for s in seq_list],
+                prompts=prompt_records, n_prompts=len(seq_list), tokens=total_tokens,
+                mean_rel_tol=mg["mean_rel_tol"], tol=tol, reference_batch=1)
 
 
 def gate_prefill_fp(runner: HFRunner, seq: list[int], tol: float = 1e-5):
@@ -831,6 +888,14 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
     # Pre-generation gates for each compressed scheme (on a short real sequence) and fp parity once
     gates = {}
     seq_gate = data[langs[0]]["prompt_ids"][0][:min(64, len(data[langs[0]]["prompt_ids"][0]))]
+    dev_lines_gate = data[langs[0]].get("dev") or {}
+    gate_kl_srcs = list(dev_lines_gate.get("eng", []))[prompt_examples:prompt_examples + 16]
+    if gate_kl_srcs:
+        gate_kl_prompt_ids = [tokenize_prompt(tokenizer, build_prompt(dev_lines_gate, langs[0], s, prompt_examples))
+                              for s in gate_kl_srcs]
+    else:
+        gate_kl_prompt_ids = data[langs[0]]["prompt_ids"][:16]
+    log(f"  prefill KL gate prompts: {len(gate_kl_prompt_ids)} dev prompts, lengths={[len(x) for x in gate_kl_prompt_ids]}")
     meter = BM.Meter(runner, 64)
     gfp = gate_prefill_fp(runner, seq_gate)
     log(f"  gate prefill fp (B=1): {gfp}")
@@ -843,7 +908,7 @@ def generate_cells(runner, tokenizer, model_name, langs, split, flores_dir, out_
         assert grc["ok"], f"{regime} vs legacy32 KL guard failed: {grc}"
     for sch in schemes:
         if sch.startswith("u"):
-            g = gate_prefill_kl(runner, seq_gate, sch, meter=meter)
+            g = gate_prefill_kl(runner, gate_kl_prompt_ids, sch, meter=meter)
             log(f"  gate prefill KL {sch}: {g}")
             gates[f"prefill_kl_{sch}"] = g
             assert g["ok"], f"prefill KL gate failed for {sch}: {g}"
@@ -1482,7 +1547,7 @@ def selftest():
         and not _gh["ok"] and _gh["kl_single_batch_mean"] > _gh["threshold_kl"],
         f"low={_gl['kl_single_batch_mean']:.3e}/{_gl['threshold_kl']:.3e} "
         f"high={_gh['kl_single_batch_mean']:.3e}/{_gh['threshold_kl']:.3e}")
-    # prefill KL mean-equivalence gate: artificial +10% -> red, +1% -> green
+    # prefill KL pooled equivalence gate: artificial +10% -> red, +1% -> green, per-prompt +-15% noise with pooled +1% -> green
     _pk_ref = 0.007533
     _pk_good = prefill_kl_relative_gate(1.01 * _pk_ref, _pk_ref, tol=0.05)
     _pk_bad = prefill_kl_relative_gate(1.10 * _pk_ref, _pk_ref, tol=0.05)
@@ -1490,6 +1555,21 @@ def selftest():
         _pk_good["ok"] and abs(_pk_good["rel_diff"] - 0.01) < 1e-12
         and not _pk_bad["ok"] and abs(_pk_bad["rel_diff"] - 0.10) < 1e-12,
         f"1%={_pk_good['rel_diff']:.4f}/{_pk_good['ok']} 10%={_pk_bad['rel_diff']:.4f}/{_pk_bad['ok']}")
+    _pk_pairs_1 = [(1.01 * _pk_ref, _pk_ref) for _ in range(16)]
+    _pk_pairs_10 = [(1.10 * _pk_ref, _pk_ref) for _ in range(16)]
+    # 8 prompts +15% with baseline 8, 8 prompts -15% with baseline 7: weighted pooled is exactly +1%
+    _pk_pairs_noise = [((1.15 * 8.0, 8.0) if i % 2 == 0 else (0.85 * 7.0, 7.0)) for i in range(16)]
+    _pkp_1 = prefill_kl_pooled_gate(_pk_pairs_1)
+    _pkp_10 = prefill_kl_pooled_gate(_pk_pairs_10)
+    _pkp_noise = prefill_kl_pooled_gate(_pk_pairs_noise)
+    rec("prefill_kl_pooled_equivalence_synthetic",
+        _pkp_1["ok"] and abs(_pkp_1["pooled_rel"] - 0.01) < 1e-12
+        and not _pkp_10["ok"] and abs(_pkp_10["pooled_rel"] - 0.10) < 1e-12
+        and _pkp_noise["ok"] and abs(_pkp_noise["pooled_rel"] - 0.01) < 1e-12
+        and min(_pkp_noise["prompt_rel"]) < -0.14 and max(_pkp_noise["prompt_rel"]) > 0.14,
+        f"pooled1%={_pkp_1['pooled_rel']:.4f}/{_pkp_1['ok']} "
+        f"pooled10%={_pkp_10['pooled_rel']:.4f}/{_pkp_10['ok']} "
+        f"noise_pooled={_pkp_noise['pooled_rel']:.4f} range=[{min(_pkp_noise['prompt_rel']):+.2f},{max(_pkp_noise['prompt_rel']):+.2f}]")
     # new harm-equivalence gate (fallback b): synthetic ratio inside vs outside [0.75, 1.33]
     _hf = torch.zeros(4, 5)
     _hs_single = torch.zeros(4, 5)
