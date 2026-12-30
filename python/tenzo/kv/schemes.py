@@ -69,13 +69,6 @@ def uniform_asym(x, bits):
     return torch.round((x - lo) / s).clamp(0, n) * s + lo
 
 
-def uniform_levels(x, n):
-    """Asymmetric uniform grid with n = levels - 1 given per row: x [R, ..., group], n [R, 1, ...]."""
-    lo, hi = x.amin(-1, keepdim=True), x.amax(-1, keepdim=True)
-    s = ((hi - lo) / n).clamp(min=1e-8)
-    return torch.minimum(torch.round((x - lo) / s).clamp(min=0), n) * s + lo
-
-
 def grouped(fn, x, g):
     sh = x.shape
     return fn(x.reshape(*sh[:-1], sh[-1] // g, g)).reshape(sh)

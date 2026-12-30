@@ -119,7 +119,11 @@ def b_at(target, bits, logkl):
 
 
 # ---------------------------------------------------------------- quantizers on a batch of rows
-uniform_levels = schemes.uniform_levels
+def uniform_levels(x, n):
+    """schemes.uniform_asym with n = levels - 1 given per row: x [R, ..., group], n [R, 1, ...]."""
+    lo, hi = x.amin(-1, keepdim=True), x.amax(-1, keepdim=True)
+    s = ((hi - lo) / n).clamp(min=1e-8)
+    return torch.minimum(torch.round((x - lo) / s).clamp(min=0), n) * s + lo
 
 
 def rel_err(xh, x):
