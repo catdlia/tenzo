@@ -1,0 +1,48 @@
+{
+ "slug": "tenzo-ulp-perturb-full",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_ulp_perturb.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "jobs": [
+   {
+    "model": "olmo-2-1b",
+    "repo": "allenai/OLMo-2-0425-1B",
+    "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+    "regime": "fp32",
+    "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+    "corpus": "ntrex",
+    "max_tokens": 0,
+    "threads": 4,
+    "rows": 8,
+    "seeds": "0,1,2,3,4"
+   },
+   {
+    "model": "qra-1b",
+    "repo": "OPI-PG/Qra-1b",
+    "revision": "a273489ac073c443d5d9e51b0435c3dd7ffcf55c",
+    "regime": "fp32",
+    "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+    "corpus": "ntrex",
+    "max_tokens": 0,
+    "threads": 4,
+    "rows": 8,
+    "seeds": "0,1,2,3,4"
+   },
+   {
+    "model": "qwen2.5-0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "regime": "legacy32",
+    "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+    "corpus": "ntrex",
+    "max_tokens": 0,
+    "threads": 4,
+    "rows": 8,
+    "seeds": "0,1,2,3,4"
+   }
+  ]
+ }
+}
