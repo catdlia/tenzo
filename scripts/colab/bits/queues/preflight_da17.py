@@ -37,6 +37,12 @@ ORDER = [("gemma-3-4b-pt", "4b", "probe"), ("llama-2-7b", "llama2", "probe"),   
          ("mamaylm-4b", "4b", "main"), ("bggpt-4b", "4b", "main"), ("qra-7b", "llama2", "main"),
          ("leolm-llama2-7b", "llama2", "main"), ("mistral-7b", "7b", "probe"), ("bielik-7b", "7b", "main"), ("leolm-7b", "7b", "main")]
 COPIED = ("gemma-3-4b-pt", "llama-2-7b")
+SET = os.environ.get("DA17P_SET", "")
+if SET == "7b":      # core 56: only the 7B gates, on the code with the pooled prefill gate; batch 12 as chosen on mistral-7b
+    CODE = "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3"
+    SELFTEST = "selftest RESULT: PASS (135/135 checks)"
+    ORDER = [("mistral-7b", "7b", "probe"), ("bielik-7b", "7b", "main"), ("leolm-7b", "7b", "main")]
+    PAIR["7b"]["batch"] = 12
 EST_GATE_S = {"4b": 850, "llama2": 1850, "7b": 1850}      # measured on the L4: 755 s (4B, B=32), 1749 s (Llama-2, B=6)
 DROP = ("batch_ids", "single_ids", "ours", "reference")
 
@@ -154,9 +160,13 @@ def model_gates(name):
         return g
 
     meter = BM.Meter(runner, 64)      # alive for all gates, as in the run
+    kl = seq
+    if SET == "7b":      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
+        kl = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], s, D.PROMPT_EXAMPLES))
+              for s in list(dev["eng"])[D.PROMPT_EXAMPLES:][:16]]
     gate("fp_prefill", lambda: D.gate_prefill_fp(runner, seq))
     for sch in ("u16", "u8"):
-        gate(f"prefill_kl_{sch}", lambda: D.gate_prefill_kl(runner, seq, sch, meter=meter))
+        gate(f"prefill_kl_{sch}", lambda: D.gate_prefill_kl(runner, kl, sch, meter=meter))
         gate(f"no_double_quant_{sch}", lambda: D.gate_no_double_quant(runner, seq, sch))
     gate("fp_parity", lambda: D.gate_fp_parity(runner, ids[:2], tok, max_new_tokens=16, pad_id=tok.pad_token_id, eos_ids=eos))
 
@@ -170,6 +180,8 @@ def model_gates(name):
     if name in COPIED:
         rec["gates"]["batch_repro"] = load(PREV)[name]
         say(f"{name} batch_repro: copied, {short(rec['gates']['batch_repro'])}")
+    elif name == "mistral-7b" and SET == "7b":
+        rec["gates"]["batch_repro"] = dict(ok=None, not_run="not asked (core 56): green at B=12 with b376c676, batch gate code unchanged")
     elif name == "mistral-7b":
         ladder(name, rec, gate, batch_repro, save, D, GEN, torch, runner, tok, flores, dev, langs, state)
     elif batch is None:
@@ -260,8 +272,8 @@ def run():
     import transformers
     gpu = torch.cuda.get_device_name(0)
     state = load(OUT / "preflight.json") if (OUT / "preflight.json").exists() else dict(
-        order="D-A17 preflight, cloud_req_core_46", code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
-        transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=None, models={}, complete=False)
+        order="D-A17 7B gates, cloud_req_core_56" if SET == "7b" else "D-A17 preflight, cloud_req_core_46", code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
+        transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=PAIR["7b"]["batch"], models={}, complete=False)
     assert state["code"] == CODE, state["code"]
     state.setdefault("cards", [state["gpu"]])      # core 50: L4 or A100, whichever comes first; the card is on every record
     if gpu not in state["cards"]:

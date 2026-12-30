@@ -668,3 +668,7 @@ A17P=b376c6763279ebaf385b9fd972d86f00eac57f0d      # core 46: the preflight of e
 dpf() { mkdir -p /content/da17p; at $A17P tenzo_preflight || { echo "PF FAIL checkout"; return 9; }
   pip install -q sacrebleu==2.6.0 || { echo "PF FAIL pip sacrebleu"; return 9; }
   PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/preflight_da17.py run; }
+A17G=2259e6a42b4df6f576c0e6bd0cb93988dff19ca3      # core 56: the 7B start gates with the pooled prefill gate (no run)
+dg7() { mkdir -p /content/da17g7; at $A17G tenzo_gates7 || { echo "PF FAIL checkout"; return 9; }
+  pip install -q sacrebleu==2.6.0 || { echo "PF FAIL pip sacrebleu"; return 9; }
+  DA17P_SET=7b DA17P_OUT=/content/da17g7 PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/preflight_da17.py run; }

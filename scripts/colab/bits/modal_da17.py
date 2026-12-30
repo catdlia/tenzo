@@ -34,7 +34,7 @@ import modal
 APP = "tenzo-cloud-da17"
 CREDIT = 30.0           # $ of free credits a month (Starter)
 FLOOR = 0.5             # $ that stay unused (core 52, 53)
-METER_H = 1.03          # $/h: L4 0.74 + 2 cores + 16 GiB = 0.96, the rest is margin
+METER_H = 0.99          # $/h: L4 0.74 + the 2 cores and 16 GiB asked for = 0.96; the real balance is read as well
 TIMEOUT_S = int(os.environ.get("DA17_TIMEOUT_S", "7200"))      # of one segment; read on the laptop at the launch
 DEADLINE = 1799172000      # 05.01.2027 18:00 UTC, the order's last moment (core 39)
 MARGIN_S = 300             # the loop ends a segment this long before the function's timeout
