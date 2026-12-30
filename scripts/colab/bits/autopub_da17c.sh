@@ -18,9 +18,15 @@ pass() {
     ( cd "$A/$p" && sha256sum -c --quiet manifest.sha256 >/dev/null 2>&1 ) || continue      # not all mirrored yet
     new=()
     while read -r f; do
-      cmp -s "$A/$p/$f" "$R/$p/$f" && continue
-      [ "$(stat -c %s "$A/$p/$f")" -lt 5000000 ] || { echo "$(date +%T) PUBFAIL $p/$f: over 5 MB" >> $L; continue; }
-      mkdir -p "$(dirname "$R/$p/$f")" && cp "$A/$p/$f" "$R/$p/$f" && new+=("$R/$p/$f")
+      src="$A/$p/$f"
+      case $f in *outputs.jsonl)      # no raw FLORES texts in git: rows where the model repeated a sentence are cut
+        python3 -I -B scripts/colab/bits/redact_flores.py "$src" /tmp/tenzo-colab-scratch/redact_outputs.jsonl > /tmp/tenzo-colab-scratch/redact.log 2>&1 \
+          || { echo "$(date +%T) PUBFAIL $p/$f: redaction failed" >> $L; continue; }
+        grep -qx '0 rows removed' /tmp/tenzo-colab-scratch/redact.log || echo "$(date +%T) REDACTED $p/$f: $(cat /tmp/tenzo-colab-scratch/redact.log)" >> $L
+        src=/tmp/tenzo-colab-scratch/redact_outputs.jsonl;; esac
+      cmp -s "$src" "$R/$p/$f" && continue
+      [ "$(stat -c %s "$src")" -lt 5000000 ] || { echo "$(date +%T) PUBFAIL $p/$f: over 5 MB" >> $L; continue; }
+      mkdir -p "$(dirname "$R/$p/$f")" && cp "$src" "$R/$p/$f" && new+=("$R/$p/$f")
     done < <(sed 's/^[0-9a-f]*  //' "$A/$p/manifest.sha256"; echo manifest.sha256; echo pair.done)
     [ ${#new[@]} -gt 0 ] || continue
     for f in selftest.log state.json; do [ -e "$A/$f" ] && cp "$A/$f" "$R/$f" && new+=("$R/$f"); done
