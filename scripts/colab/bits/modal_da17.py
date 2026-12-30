@@ -14,7 +14,8 @@ nonpreemptible, no tokens; no function runs longer than 2 h.
   python scripts/colab/bits/modal_da17.py selftest        the segment loop with a stub driver, on the laptop, no Modal calls
   DA17_CODE=<sha> modal run scripts/colab/bits/modal_da17.py::loadtest                  CPU: the three models load from the volume
 A new code commit must be in this repository (git fetch) before DA17_CODE names it (40 hex digits). DA17_TIMEOUT_S lengthens a
-segment beyond 2 h, only with core's word.
+segment beyond 2 h, only with core's word. DA17_GPU=A10G asks for that card instead of the L4 (core 57: only if no L4 by 30.12
+16:30 and agy agrees); a pair begun on one card is not continued on another (the driver refuses).
 
 Money, two layers: a meter of this launch (METER_H dollars per hour of the container, against the balance read at the launch)
 and, where the container may read it, the real balance every 5 minutes. Either at FLOOR stops the run; so does the end of the
@@ -34,7 +35,13 @@ import modal
 APP = "tenzo-cloud-da17"
 CREDIT = 30.0           # $ of free credits a month (Starter)
 FLOOR = 0.5             # $ that stay unused (core 52, 53)
-METER_H = 0.99          # $/h: L4 0.74 + the 2 cores and 16 GiB asked for = 0.96; the real balance is read as well
+# the card, read on the laptop at the launch: L4, or A10G when no L4 is given (core 57, with agy's consent); never T4
+GPU = os.environ.get("DA17_GPU", "L4")
+assert GPU in ("L4", "A10G"), GPU
+# $/h of the meter: the card (0.74, 0.99) + the 2 cores and 16 GiB asked for (0.22); the real balance is read as well
+METER_H = dict(L4=0.99, A10G=1.24)[GPU]
+# the L4 takes batch 32 without a new test (core 45); on another card the driver's batch rule runs first (core 57)
+BATCH = dict(L4="4b:32", A10G="")[GPU]
 TIMEOUT_S = int(os.environ.get("DA17_TIMEOUT_S", "7200"))      # of one segment; read on the laptop at the launch
 DEADLINE = 1799172000      # 05.01.2027 18:00 UTC, the order's last moment (core 39)
 MARGIN_S = 300             # the loop ends a segment this long before the function's timeout
@@ -150,7 +157,8 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
     w = pathlib.Path(root) / f"da17c_{code[:8]}"
     mpath = w / f"meter_{job['launch']}.json"
     meter = load(mpath, dict(spent=0.0, segments=[]))      # a preempted segment restarts on the same meter
-    meter["spent"] += boot_s * METER_H / 3600
+    rate = job.get("rate", METER_H)      # of the launch: the container does not see the laptop's environment
+    meter["spent"] += boot_s * rate / 3600
     seen = dict(actual=None, billed=0.0, stop=None)
 
     def safe(what, fn):
@@ -179,7 +187,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
 
     read_bill()
     read_stop()
-    seg_s = min(job["timeout_s"] - margin_s, budget() * 3600 / METER_H, job["stop_at"] - time.time())
+    seg_s = min(job["timeout_s"] - margin_s, budget() * 3600 / rate, job["stop_at"] - time.time())
     meter["segments"].append(dict(k=k, start=time.time(), seconds_allowed=round(seg_s), actual_left=seen["actual"]))
 
     def note(why):
@@ -192,12 +200,12 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
         return note(f"not started: {seg_s:.0f} s allowed, billed {seen['billed']}, stop flag {seen['stop']}")
     q = pathlib.Path(q)
     q.mkdir(parents=True, exist_ok=True)
-    (q / "rate").write_text(str(METER_H))
+    (q / "rate").write_text(str(rate))
     # the run stops itself (exit 42, partial rows saved) grace_s before the loop would kill it; the driver keeps 20 units back
     driver_s = min(seg_s, job["timeout_s"] - margin_s - grace_s)
-    (q / "balance").write_text(str(20 + METER_H * driver_s / 3600))
+    (q / "balance").write_text(str(20 + rate * driver_s / 3600))
     (q / "order").write_text("4b")
-    env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH="4b:32",
+    env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH=job.get("batch", "4b:32"),
                DA17C_PARTIAL="1", DA17C_RESUME="1", DA17C_KEEP="1", DA17C_SELFTEST_ONCE="1", DA17C_OVERHEAD_S=str(time.time() - t0))
     p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
     last, asked, why = time.time(), time.time(), None
@@ -206,7 +214,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
             time.sleep(poll_s)
             now = time.time()
             if now - last >= meter_s:
-                meter["spent"] += (now - last) * METER_H / 3600
+                meter["spent"] += (now - last) * rate / 3600
                 last = now
                 save()
             if now - asked >= bill_s:
@@ -219,7 +227,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
                 why = "a billed cost appeared"
             elif now >= job["stop_at"]:
                 why = "end of the credit month or of the order"
-            elif budget() - (now - last) * METER_H / 3600 <= 0:
+            elif budget() - (now - last) * rate / 3600 <= 0:
                 why = "money"
             elif now - t0 >= job["timeout_s"] - margin_s:
                 why = "segment clock"
@@ -229,7 +237,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
         if p.poll() is None:
             os.killpg(p.pid, signal.SIGKILL)      # the driver and its children, nothing else
             p.wait()
-    meter["spent"] += (time.time() - last) * METER_H / 3600
+    meter["spent"] += (time.time() - last) * rate / 3600
     status = ((load(w / "state.json") or {}).get("pairs", {}).get("4b") or {}).get("status")
     again = (why == "segment clock" or (why is None and p.returncode == 0 and status == "stopped_watchdog")) and k < 12
     why = note(f"{why or 'driver ended'} rc={p.returncode} pair={status}{', next segment' if again else ''}")
@@ -238,7 +246,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
     return why
 
 
-@app.function(gpu="L4", cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
+@app.function(gpu=GPU, cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
 def segment(job):
     git_setup()
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
@@ -292,7 +300,9 @@ def launch(selftest: str):
     # used > 0: this month's bill is seen to be covered by credits (on the 1st run a tiny CPU job first)
     assert billed < 0.01 and used > 0 and left > FLOOR + 1 and stop_at - time.time() > 900, "not started"
     flags["stop"] = None
+    print(f"card {GPU}, meter {METER_H} $/h, batch {BATCH or 'by the rule'}")
     job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S,
+               rate=METER_H, batch=BATCH,
                launch=time.strftime("%m%d_%H%M"))
     call = segment.spawn(job)
     print("launched", job["launch"], call.object_id)
