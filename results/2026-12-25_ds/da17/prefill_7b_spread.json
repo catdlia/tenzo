@@ -1,0 +1,91 @@
+{
+ "source_branch": "claude/2026-12-19-colab",
+ "source_commit": "fdd0b605",
+ "path": "results/2026-12-22_req/core_da17/gates7b_2259e6a4/preflight.json",
+ "gpu": "NVIDIA A10",
+ "code": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+ "models": {
+  "bielik-7b": {
+   "role": "main",
+   "split": "devtest",
+   "lang": "pol",
+   "gates": {
+    "u16": {
+     "n_prompts": 16,
+     "mean": 0.03676930977909812,
+     "std_sample_ddof1": 0.010282284670727745,
+     "std_population_ddof0": 0.009955779322673093,
+     "median": 0.036271880076996776,
+     "min": 0.01612697143949471,
+     "max": 0.06326914919936999,
+     "n_positive": 16,
+     "n_negative": 0,
+     "n_zero": 0,
+     "pooled_rel": 0.03669239857705886,
+     "mean_ours": 0.00539322455800473,
+     "mean_bits_measure": 0.005202338288008431,
+     "max_abs_diff": 0.05484932371623974,
+     "tokens": 9628
+    },
+    "u8": {
+     "n_prompts": 16,
+     "mean": -0.06932962914919509,
+     "std_sample_ddof1": 0.010009432091477893,
+     "std_population_ddof0": 0.009691590948821988,
+     "median": -0.07213605866342193,
+     "min": -0.08961586963689883,
+     "max": -0.050376515032990676,
+     "n_positive": 0,
+     "n_negative": 16,
+     "n_zero": 0,
+     "pooled_rel": -0.06924536232913203,
+     "mean_ours": 0.025714253948332304,
+     "mean_bits_measure": 0.027627317563176452,
+     "max_abs_diff": 0.35363139930121523,
+     "tokens": 9628
+    }
+   }
+  },
+  "mistral-7b": {
+   "role": "probe",
+   "split": "dev",
+   "lang": "deu",
+   "gates": {
+    "u16": {
+     "n_prompts": 16,
+     "mean": -0.021373219796715456,
+     "std_sample_ddof1": 0.02680322233572132,
+     "std_population_ddof0": 0.025952108432735835,
+     "median": -0.024753215882318824,
+     "min": -0.06312711063841858,
+     "max": 0.023634788901010007,
+     "n_positive": 4,
+     "n_negative": 12,
+     "n_zero": 0,
+     "pooled_rel": -0.021442017333396124,
+     "mean_ours": 0.002414587595961519,
+     "mean_bits_measure": 0.002467495681126309,
+     "max_abs_diff": 0.05343448239841486,
+     "tokens": 8492
+    },
+    "u8": {
+     "n_prompts": 16,
+     "mean": -0.04452060232029174,
+     "std_sample_ddof1": 0.03140312937931537,
+     "std_population_ddof0": 0.030405949276221325,
+     "median": -0.051324142927497984,
+     "min": -0.07932451903008086,
+     "max": 0.05090558004237922,
+     "n_positive": 1,
+     "n_negative": 15,
+     "n_zero": 0,
+     "pooled_rel": -0.044300742662854775,
+     "mean_ours": 0.012038612974073657,
+     "mean_bits_measure": 0.012596654106038252,
+     "max_abs_diff": 0.586360831761455,
+     "tokens": 8492
+    }
+   }
+  }
+ }
+}
