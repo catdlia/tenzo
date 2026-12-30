@@ -829,6 +829,417 @@
    "load_s": 11,
    "done": true,
    "seconds": 140
+  },
+  "leolm-llama2-7b": {
+   "pair": "llama2",
+   "role": "main",
+   "split": "devtest",
+   "lang": "pol",
+   "batch": 6,
+   "regime": "legacy32",
+   "gates": {
+    "prefill_kl_u16": {
+     "ok": true,
+     "pooled_rel": 0.0,
+     "rel_diff": 0.0,
+     "max_abs_diff": 0.0,
+     "mean_ours": 0.01150436818966449,
+     "mean_bits_measure": 0.01150436818966449,
+     "sum_ours": 109.75167252939923,
+     "sum_bits_measure": 109.75167252939923,
+     "prompt_rel": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "lengths": [
+      589,
+      590,
+      608,
+      590,
+      607,
+      628,
+      585,
+      582,
+      591,
+      605,
+      611,
+      595,
+      593,
+      598,
+      594,
+      590
+     ],
+     "prompts": [
+      {
+       "i": 0,
+       "tokens": 589,
+       "n": 588,
+       "mean_ours": 0.011344451487854111,
+       "mean_bits_measure": 0.011344451487854111,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 1,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.01129374622205334,
+       "mean_bits_measure": 0.01129374622205334,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 2,
+       "tokens": 608,
+       "n": 607,
+       "mean_ours": 0.011207668745944836,
+       "mean_bits_measure": 0.011207668745944836,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 3,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.011383509539132251,
+       "mean_bits_measure": 0.011383509539132251,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 4,
+       "tokens": 607,
+       "n": 606,
+       "mean_ours": 0.011097604979778923,
+       "mean_bits_measure": 0.011097604979778923,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 5,
+       "tokens": 628,
+       "n": 627,
+       "mean_ours": 0.010939042120498874,
+       "mean_bits_measure": 0.010939042120498874,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 6,
+       "tokens": 585,
+       "n": 584,
+       "mean_ours": 0.011716214103594707,
+       "mean_bits_measure": 0.011716214103594707,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 7,
+       "tokens": 582,
+       "n": 581,
+       "mean_ours": 0.012419163135528344,
+       "mean_bits_measure": 0.012419163135528344,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 8,
+       "tokens": 591,
+       "n": 590,
+       "mean_ours": 0.013535592957359356,
+       "mean_bits_measure": 0.013535592957359356,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 9,
+       "tokens": 605,
+       "n": 604,
+       "mean_ours": 0.011515651934561028,
+       "mean_bits_measure": 0.011515651934561028,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 10,
+       "tokens": 611,
+       "n": 610,
+       "mean_ours": 0.01114026318220768,
+       "mean_bits_measure": 0.01114026318220768,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 11,
+       "tokens": 595,
+       "n": 594,
+       "mean_ours": 0.01128025680733375,
+       "mean_bits_measure": 0.01128025680733375,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 12,
+       "tokens": 593,
+       "n": 592,
+       "mean_ours": 0.0112990858922344,
+       "mean_bits_measure": 0.0112990858922344,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 13,
+       "tokens": 598,
+       "n": 597,
+       "mean_ours": 0.011234405643142098,
+       "mean_bits_measure": 0.011234405643142098,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 14,
+       "tokens": 594,
+       "n": 593,
+       "mean_ours": 0.011230250501720412,
+       "mean_bits_measure": 0.011230250501720412,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 15,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.011521937816936287,
+       "mean_bits_measure": 0.011521937816936287,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      }
+     ],
+     "n_prompts": 16,
+     "tokens": 9540,
+     "mean_rel_tol": 0.05,
+     "tol": 0.05,
+     "reference_batch": 1,
+     "seconds": 61.3
+    },
+    "prefill_kl_u8": {
+     "ok": true,
+     "pooled_rel": 0.0,
+     "rel_diff": 0.0,
+     "max_abs_diff": 0.0,
+     "mean_ours": 0.05498265799596227,
+     "mean_bits_measure": 0.05498265799596227,
+     "sum_ours": 524.53455728148,
+     "sum_bits_measure": 524.53455728148,
+     "prompt_rel": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "lengths": [
+      589,
+      590,
+      608,
+      590,
+      607,
+      628,
+      585,
+      582,
+      591,
+      605,
+      611,
+      595,
+      593,
+      598,
+      594,
+      590
+     ],
+     "prompts": [
+      {
+       "i": 0,
+       "tokens": 589,
+       "n": 588,
+       "mean_ours": 0.060610746145463364,
+       "mean_bits_measure": 0.060610746145463364,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 1,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.05339890776044019,
+       "mean_bits_measure": 0.05339890776044019,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 2,
+       "tokens": 608,
+       "n": 607,
+       "mean_ours": 0.0527527106550965,
+       "mean_bits_measure": 0.0527527106550965,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 3,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.05408530648847346,
+       "mean_bits_measure": 0.05408530648847346,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 4,
+       "tokens": 607,
+       "n": 606,
+       "mean_ours": 0.052269208634753046,
+       "mean_bits_measure": 0.052269208634753046,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 5,
+       "tokens": 628,
+       "n": 627,
+       "mean_ours": 0.05198425258993526,
+       "mean_bits_measure": 0.05198425258993526,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 6,
+       "tokens": 585,
+       "n": 584,
+       "mean_ours": 0.05743230895485507,
+       "mean_bits_measure": 0.05743230895485507,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 7,
+       "tokens": 582,
+       "n": 581,
+       "mean_ours": 0.057251548557713756,
+       "mean_bits_measure": 0.057251548557713756,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 8,
+       "tokens": 591,
+       "n": 590,
+       "mean_ours": 0.06041426539452092,
+       "mean_bits_measure": 0.06041426539452092,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 9,
+       "tokens": 605,
+       "n": 604,
+       "mean_ours": 0.058570876007048474,
+       "mean_bits_measure": 0.058570876007048474,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 10,
+       "tokens": 611,
+       "n": 610,
+       "mean_ours": 0.05216287553251588,
+       "mean_bits_measure": 0.05216287553251588,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 11,
+       "tokens": 595,
+       "n": 594,
+       "mean_ours": 0.05391352112230209,
+       "mean_bits_measure": 0.05391352112230209,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 12,
+       "tokens": 593,
+       "n": 592,
+       "mean_ours": 0.053717379709227644,
+       "mean_bits_measure": 0.053717379709227644,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 13,
+       "tokens": 598,
+       "n": 597,
+       "mean_ours": 0.05340225342625061,
+       "mean_bits_measure": 0.05340225342625061,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 14,
+       "tokens": 594,
+       "n": 593,
+       "mean_ours": 0.054213373824104336,
+       "mean_bits_measure": 0.054213373824104336,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      },
+      {
+       "i": 15,
+       "tokens": 590,
+       "n": 589,
+       "mean_ours": 0.05398621386407819,
+       "mean_bits_measure": 0.05398621386407819,
+       "rel": 0.0,
+       "max_abs_diff": 0.0
+      }
+     ],
+     "n_prompts": 16,
+     "tokens": 9540,
+     "mean_rel_tol": 0.05,
+     "tol": 0.05,
+     "reference_batch": 1,
+     "seconds": 62.0
+    }
+   },
+   "gpu": "NVIDIA A10",
+   "card": "A10G",
+   "load_s": 13,
+   "done": true,
+   "seconds": 140
   }
  },
  "complete": true,

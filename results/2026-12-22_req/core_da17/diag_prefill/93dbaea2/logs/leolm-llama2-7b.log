@@ -1,0 +1,5 @@
+[tenzo.kv] loading LeoLM/leo-hessianai-7b regime=legacy32 device=cuda device_map=None
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+PF leolm-llama2-7b (main, devtest/pol, B=6): loaded in 13 s, 1012 prompts
+PF leolm-llama2-7b prefill_kl_u16: ok rel 0.0000 (ours 0.011504, bits_measure 0.011504, max 0.0000) [61.3 s]
+PF leolm-llama2-7b prefill_kl_u8: ok rel 0.0000 (ours 0.054983, bits_measure 0.054983, max 0.0000) [62.0 s]
