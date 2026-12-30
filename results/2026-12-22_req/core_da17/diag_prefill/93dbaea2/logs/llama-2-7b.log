@@ -1,0 +1,4 @@
+[tenzo.kv] loading NousResearch/Llama-2-7b-hf regime=legacy32 device=cuda device_map=None
+PF llama-2-7b (probe, dev/pol, B=6): loaded in 11 s, 992 prompts
+PF llama-2-7b prefill_kl_u16: ok rel 0.0000 (ours 0.005020, bits_measure 0.005020, max 0.0000) [63.3 s]
+PF llama-2-7b prefill_kl_u8: ok rel 0.0000 (ours 0.024242, bits_measure 0.024242, max 0.0000) [63.4 s]
