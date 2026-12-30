@@ -1,0 +1,8 @@
+
+[2026-12-30T14:46:17Z] $ /usr/local/bin/python -u /root/da17c.py batch 4b
+[tenzo.kv] loading unsloth/gemma-3-4b-pt regime=legacy32 device=cuda device_map=None
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   7%|▋         | 63/883 [00:00<00:01, 574.55it/s]Loading weights:  14%|█▎        | 121/883 [00:00<00:04, 189.73it/s]Loading weights:  18%|█▊        | 160/883 [00:00<00:03, 231.68it/s]Loading weights:  23%|██▎       | 200/883 [00:00<00:02, 270.41it/s]Loading weights:  28%|██▊       | 248/883 [00:00<00:01, 319.27it/s]Loading weights:  33%|███▎      | 289/883 [00:01<00:01, 308.80it/s]Loading weights:  39%|███▉      | 347/883 [00:01<00:01, 352.19it/s]Loading weights:  45%|████▍     | 397/883 [00:01<00:01, 378.76it/s]Loading weights:  53%|█████▎    | 467/883 [00:01<00:00, 459.01it/s]Loading weights:  67%|██████▋   | 596/883 [00:01<00:00, 678.47it/s]Loading weights:  88%|████████▊ | 778/883 [00:01<00:00, 977.98it/s]Loading weights: 100%|██████████| 883/883 [00:01<00:00, 548.66it/s]
+DA17C batch 4b B=32: peak 17.3 of 22.1 GiB, fits
+DA17C batch 4b batch_repro at B=32: PASS fp ok u16 ok (harm 0.987) u8 ok (harm 1.017), 499 s
+DA17C forecast 4b (cache u8): load 10 s, step 0.194 s at B=32 longest, real batch 27.7 s (39.6 new tokens on average), 0.866 s per sentence: probe 1.7 h = 2.1 units, main 3.6 h = 4.5 units, limit 50 units
+[2026-12-30T14:57:12Z] rc=0 in 655 s

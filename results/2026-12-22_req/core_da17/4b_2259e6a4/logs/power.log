@@ -1,0 +1,5 @@
+
+[2026-12-30T17:04:10Z] $ /usr/local/bin/python -u scripts/bits_da17.py power --probe-root /vol/da17c_2259e6a4/4b --pair 4b --flores-dir /content/flores --out /vol/da17c_2259e6a4/4b/power_4b.json
+power 4b u16: loss={'ukr': 0.5460254330705396, 'bul': 0.9073279360587136} spread={'ukr': {'mean': 0.6809381974988701, 'sd': 5.450720631298465, 'median': 0.0, 'loss_corpus': 0.5460254330705396}, 'bul': {'mean': 0.8968636573340352, 'sd': 6.15681485702976, 'median': 0.0, 'loss_corpus': 0.9073279360587136}} power=0.145 opt=0.242 half=0.185 per_lang={'ukr': 0.28, 'bul': 0.465} N_needed=6573
+power 4b u8: loss={'ukr': 1.8521642301601773, 'bul': 1.7318305824617184} spread={'ukr': {'mean': 2.1262839235155573, 'sd': 7.882190432223821, 'median': 0.0620577487182743, 'loss_corpus': 1.8521642301601773}, 'bul': {'mean': 1.658614968365294, 'sd': 7.456290731901006, 'median': 0.0, 'loss_corpus': 1.7318305824617184}} power=0.672 opt=0.873 half=0.772 per_lang={'ukr': 0.8275, 'bul': 0.815} N_needed=1251
+[2026-12-30T17:04:35Z] rc=0 in 25 s

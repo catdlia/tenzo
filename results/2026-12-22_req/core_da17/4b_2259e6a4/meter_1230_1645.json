@@ -1,0 +1,31 @@
+{
+ "spent": 2.567788850005468,
+ "segments": [
+  {
+   "k": 0,
+   "start": 1798641958.4858077,
+   "seconds_allowed": 24211,
+   "actual_left": 8.86
+  },
+  {
+   "k": 0,
+   "start": 1798644030.6963127,
+   "seconds_allowed": 22123,
+   "actual_left": 8.120000000000001
+  },
+  {
+   "k": 0,
+   "start": 1798644247.9120593,
+   "seconds_allowed": 21919,
+   "actual_left": 8.05
+  },
+  {
+   "k": 0,
+   "start": 1798645624.6579762,
+   "seconds_allowed": 21472,
+   "actual_left": 7.91,
+   "end": "driver ended rc=0 pair=stopped_no_power",
+   "seconds": 4656
+  }
+ ]
+}

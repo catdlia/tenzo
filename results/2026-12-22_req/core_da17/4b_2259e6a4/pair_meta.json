@@ -1,0 +1,180 @@
+{
+ "status": "stopped_no_power",
+ "used_s": 7284.2,
+ "used_units": 2.51,
+ "batch": 32,
+ "done": [
+  "batch",
+  "probe",
+  "power"
+ ],
+ "failures": {},
+ "events": [
+  {
+   "utc": "2026-12-30T15:20:17Z",
+   "kind": "restart",
+   "note": "continued in a new session"
+  },
+  {
+   "utc": "2026-12-30T15:20:35Z",
+   "kind": "restart",
+   "note": "continued in a new session"
+  },
+  {
+   "utc": "2026-12-30T15:23:38Z",
+   "kind": "restart",
+   "note": "continued in a new session"
+  },
+  {
+   "utc": "2026-12-30T15:24:12Z",
+   "kind": "restart",
+   "note": "continued in a new session"
+  },
+  {
+   "utc": "2026-12-30T15:47:08Z",
+   "kind": "restart",
+   "note": "continued in a new session"
+  }
+ ],
+ "gpu": "NVIDIA A10",
+ "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+ "forecast": {
+  "seconds": 19151,
+  "units_total": 7.5,
+  "limit_units": 8.3,
+  "end_utc": "30.12 21:21"
+ },
+ "probe_chrf_fp": {
+  "ukr": 52.15,
+  "bul": 59.69
+ },
+ "power": {
+  "u16": 0.145,
+  "u8": 0.6725
+ },
+ "why": "u8 power 0.672 < 0.8",
+ "pair": "4b",
+ "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+ "package": {
+  "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+  "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "transformers": "5.14.1",
+  "sacrebleu": "2.6.0",
+  "numpy": "2.4.6"
+ },
+ "checkpoint_every": 32,
+ "limit_units": 50.0,
+ "sessions": [
+  {
+   "start": "2026-12-30T14:46:17Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 0,
+   "balance": 28.339333333333332
+  },
+  {
+   "start": "2026-12-30T15:20:17Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 0,
+   "balance": 27.62
+  },
+  {
+   "start": "2026-12-30T15:20:35Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 1,
+   "balance": 27.62
+  },
+  {
+   "start": "2026-12-30T15:23:38Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 1,
+   "balance": 27.58
+  },
+  {
+   "start": "2026-12-30T15:24:12Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 0,
+   "balance": 27.55
+  },
+  {
+   "start": "2026-12-30T15:47:08Z",
+   "gpu": "NVIDIA A10",
+   "rate_units_per_hour": 1.24,
+   "package_id": "bb38b7fec7709d3b4df9274a14f687e95b8e9553e8a381ae895363bec3cba257",
+   "package": {
+    "code_commit": "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 1,
+   "balance": 27.395786296158366
+  }
+ ]
+}
