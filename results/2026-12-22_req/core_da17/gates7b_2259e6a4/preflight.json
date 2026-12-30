@@ -1452,14 +1452,141 @@
      "ok": true,
      "max_token_diff": 0,
      "seconds": 8.7
+    },
+    "batch_repro": {
+     "ok": true,
+     "schemes": [
+      "fp",
+      "u16",
+      "u8"
+     ],
+     "batch_size": 12,
+     "mode": "harm_equivalence",
+     "details": {
+      "fp": {
+       "batch_equals_single": true,
+       "reproducible": true,
+       "diff_outputs": 0,
+       "diff_outputs_fraction": 0.0,
+       "first_diff_position": null,
+       "first_diff_positions": [],
+       "mode": "byte_identity",
+       "gate_ok": true
+      },
+      "u16": {
+       "batch_equals_single": false,
+       "reproducible": true,
+       "diff_outputs": 14,
+       "diff_outputs_fraction": 0.4375,
+       "first_diff_position": 5,
+       "first_diff_positions": [
+        15,
+        9,
+        18,
+        11,
+        23,
+        13,
+        11,
+        17,
+        11,
+        5,
+        8,
+        17,
+        14,
+        16
+       ],
+       "mode": "harm_equivalence",
+       "gate_ok": true,
+       "teacher_forcing": {
+        "ok": true,
+        "ratio": 1.0293117830831637,
+        "kl_fp_batch_mean": 0.0074172387089542395,
+        "kl_fp_single_mean": 0.0072060174874680905,
+        "kl_single_batch_mean": 0.003943787709501655,
+        "min_ratio": 0.75,
+        "max_ratio": 1.33,
+        "tokens": 954,
+        "batch_size": 12,
+        "fp_reference": "teacher_forced_fp_single_continuations"
+       },
+       "kl_single_batch_mean": 0.003943787709501655,
+       "kl_fp_scheme_batch_mean": 0.0074172387089542395,
+       "kl_fp_scheme_single_mean": 0.0072060174874680905,
+       "kl_fp_scheme_mean": 0.0072060174874680905,
+       "harm_ratio": 1.0293117830831637,
+       "min_ratio": 0.75,
+       "max_ratio": 1.33,
+       "teacher_forcing_tokens": 954,
+       "kl_single_batch_basis": "scheme single vs batch on fp single continuations"
+      },
+      "u8": {
+       "batch_equals_single": false,
+       "reproducible": true,
+       "diff_outputs": 22,
+       "diff_outputs_fraction": 0.6875,
+       "first_diff_position": 0,
+       "first_diff_positions": [
+        3,
+        0,
+        1,
+        11,
+        18,
+        25,
+        4,
+        7,
+        21,
+        21,
+        15,
+        4,
+        14,
+        0,
+        2,
+        13,
+        16,
+        5,
+        2,
+        6,
+        14,
+        2
+       ],
+       "mode": "harm_equivalence",
+       "gate_ok": true,
+       "teacher_forcing": {
+        "ok": true,
+        "ratio": 1.0791960139941017,
+        "kl_fp_batch_mean": 0.04282657420590546,
+        "kl_fp_single_mean": 0.03968377722912858,
+        "kl_single_batch_mean": 0.015737434612290695,
+        "min_ratio": 0.75,
+        "max_ratio": 1.33,
+        "tokens": 954,
+        "batch_size": 12,
+        "fp_reference": "teacher_forced_fp_single_continuations"
+       },
+       "kl_single_batch_mean": 0.015737434612290695,
+       "kl_fp_scheme_batch_mean": 0.04282657420590546,
+       "kl_fp_scheme_single_mean": 0.03968377722912858,
+       "kl_fp_scheme_mean": 0.03968377722912858,
+       "harm_ratio": 1.0791960139941017,
+       "min_ratio": 0.75,
+       "max_ratio": 1.33,
+       "teacher_forcing_tokens": 954,
+       "kl_single_batch_basis": "scheme single vs batch on fp single continuations"
+      }
+     },
+     "harm_ratio_min": 0.75,
+     "harm_ratio_max": 1.33,
+     "seconds": 1013.2
     }
    },
    "gpu": "NVIDIA A10",
    "card": "A10G (не карта друга)",
-   "load_s": 20
+   "load_s": 20,
+   "done": true,
+   "seconds": 1179
   }
  },
- "complete": false,
+ "complete": true,
  "cards": [
   "NVIDIA A10"
  ],
