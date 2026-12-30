@@ -210,6 +210,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
     env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH=job.get("batch", "4b:32"),
                DA17C_BATCH_MAX=str(job.get("batch_max", 32)),
                DA17C_PROBE_ONLY="1" if job.get("probe_only") else "", DA17C_MAIN_CARD="1" if job.get("main_card") else "",
+               DA17C_MONEY_S=str(round(budget() * 3600 / rate)),
                DA17C_PARTIAL="1", DA17C_RESUME="1", DA17C_KEEP="1", DA17C_SELFTEST_ONCE="1", DA17C_OVERHEAD_S=str(time.time() - t0))
     p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
     last, asked, why = time.time(), time.time(), None

@@ -50,6 +50,8 @@ PAIRS = {   # as in bits_da17.PAIRS at 99907ecc, models in the order of notebook
     "7b": dict(probe="mistral-7b", probe_langs=("deu", "pol"), models=("bielik-7b", "leolm-7b"), langs=("pol", "deu")),
 }
 GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
+# core 71 (Modal): the seconds of this card the free credit still pays for; the balance file there only covers one segment
+MONEY_S = float(os.environ.get("DA17C_MONEY_S") or 0) or None
 NIGHT = os.environ.get("DA17C_PLAN", "")      # core 71: "A100=9b,7b;L4=7b", what each card takes; a card not named takes nothing
 
 
@@ -369,6 +371,18 @@ class Order:
             if res != "ok":
                 return stop(res, "batch test on the mains' card")
             p["main_batch"] = load(root / "batch.json")["batch"]
+            self.save()
+        if "main_gpu" in p and not p.get("main_forecast"):      # core 71: before the mains, whatever PARTIAL says
+            need = (load(root / "batch.json") or {}).get("forecast_main_s")
+            have = MONEY_S - (time.time() - self.started) if MONEY_S else self.left(pair)
+            if need is None or need > have:
+                p["status"], p["why"] = "probe_done", f"mains not started: forecast {need} s, money or limit for {have:.0f} s"
+                self.save()
+                self.tick()
+                self.pair = None
+                say(f"DA17C PAIR {pair} MAINS_NOT_STARTED | {p['why']} | batch {p['main_batch']}")
+                return
+            p["main_forecast"] = dict(need_s=round(need), have_s=round(have))
             self.save()
         for model in spec["models"]:
             res = self.step(pair, f"main_{model}", self.run_args(pair, model, "devtest", spec["langs"]), seconds_flag=True)
@@ -808,7 +822,7 @@ def selftest():
         got = o.state["pairs"]["4b"]["first_row"]
         results.append(header_only == {} and list(got["mamaylm-4b"]) == ["generated"] and got["bggpt-4b"] == {}
                        and load(W / "state.json")["pairs"]["4b"]["first_row"] == got)
-    global PROBE_ONLY, MAIN_CARD, NIGHT
+    global PROBE_ONLY, MAIN_CARD, NIGHT, MONEY_S
     NIGHT = "A100=9b,7b;L4=7b"      # core 71
     scenario("night plan, A100: 9B then 7B", {}, lambda g, c, o, w: g == {"9b": "completed", "7b": "completed"} and c[0] == "9b:batch",
              gpu=a100, tasks=None, rate=9.59)
@@ -847,7 +861,7 @@ def selftest():
                 def child(self, pair, label, argv, timeout_s):
                     seen.append((label, argv[argv.index("--batch-size") + 1] if "--batch-size" in argv else None))
                     if label == "main_batch":
-                        dump(W / pair / "batch.json", dict(batch=16))
+                        dump(W / pair / "batch.json", dict(batch=16, forecast_main_s=200))
                     if label.startswith("main_") and label != "main_batch":
                         for sch in ("fp", "u16", "u8"):
                             for lang in ("pol", "deu"):
@@ -866,6 +880,22 @@ def selftest():
             results.append(ok)
             if not ok:
                 say(f"selftest FAIL {name}: {p['status']} {seen}")
+    MAIN_CARD = True
+    MONEY_S = 100.0      # less than the mains' forecast of 200 s
+    with tempfile.TemporaryDirectory() as t:
+        W = pathlib.Path(t)
+        dump(W / "state.json", dict(code=CODE, sessions=[], pairs={"llama2": json.loads(json.dumps(probed))}))
+        probe_tree(W)
+        seen = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            o = Other(2.54, "NVIDIA A100-SXM4-40GB", dict(torch="x"), 0.0, 500.0)
+            o.run(["llama2"])
+        p = o.state["pairs"]["llama2"]
+        results.append([s[0] for s in seen] == ["main_batch"] and p["status"] == "probe_done" and "forecast" in p["why"]
+                       and not (W / "llama2" / "pair.done").exists())
+        if not results[-1]:
+            say(f"selftest FAIL mains that do not fit are not started: {p['status']} {seen}")
+    MONEY_S = None
     MAIN_CARD = False
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
