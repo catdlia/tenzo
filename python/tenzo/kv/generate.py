@@ -43,10 +43,8 @@ class UQuantizer:
         d = shp[-1]
         assert d % G == 0, f"head dim {d} is not a multiple of {G}"
         yg = y.reshape(*shp[:-1], d // G, G)
-        lo = yg.amin(-1, keepdim=True)
-        hi = yg.amax(-1, keepdim=True)
-        s = ((hi - lo) / self.n).clamp(min=1e-8)
-        q = torch.minimum(torch.round((yg - lo) / s).clamp(min=0), torch.tensor(self.n, device=yg.device, dtype=yg.dtype)) * s + lo
+        n = torch.tensor([self.n], dtype=torch.float32, device=yg.device).view(1, 1, 1, 1, 1)
+        q = schemes.uniform_levels(yg, n)
         return (q.reshape(shp) @ R.T).to(orig)
 
     def __call__(self, k: torch.Tensor, v: torch.Tensor, layer: int) -> tuple[torch.Tensor, torch.Tensor]:
