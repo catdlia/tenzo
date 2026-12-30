@@ -398,7 +398,9 @@ def launch(selftest: str):
     extra = dict(rate=METER_H, batch=BATCH)
     if pair == "llama2":      # core 61: A10G only, batch by the rule from 8 down; 32 GiB of host memory asked for by a 7B model
         assert GPU == "A10G", GPU
-        extra = dict(rate=1.36, batch="", batch_max=8)
+        fixed = os.environ.get("DA17_BATCH", "")      # core 65: the batch the start gates chose by that rule, "llama2:8"
+        assert not fixed or fixed.startswith("llama2:"), fixed
+        extra = dict(rate=1.36, batch=fixed, batch_max=8)
     print(f"pair {pair}, {extra}")
     job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S, pair=pair,
                **extra,

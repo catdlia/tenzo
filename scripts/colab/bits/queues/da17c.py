@@ -302,7 +302,8 @@ class Order:
         if pair in FIXED_BATCH and p["batch"] is None:
             p["batch"] = FIXED_BATCH[pair]
             p["done"].append("batch")
-            dump(root / "batch.json", dict(pair=pair, batch=p["batch"], rule="accepted without a new test (core 45, 53)"))
+            dump(root / "batch.json", dict(pair=pair, batch=p["batch"], rule="chosen by the driver's rule in the start gates, not tested again (core 65)" if pair == "llama2"
+                 else "accepted without a new test (core 45, 53)"))
         if p["batch"] is None and not (root / "batch.json").exists() and "batch" in p["done"]:
             p["done"].remove("batch")
         res = self.step(pair, "batch", [sys.executable, "-u", __file__, "batch", pair])
