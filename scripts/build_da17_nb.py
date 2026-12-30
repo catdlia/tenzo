@@ -10,7 +10,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NB_PATH = ROOT / "notebooks/da17.ipynb"
-TENZO_COMMIT = "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3"
+TENZO_COMMIT = "00ad1fe7d78e7e5bb09acdbf944b1f5dec0e84f3"
 FLORES_SHA256 = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 REPO_URL = "https://github.com/catdlia/tenzo.git"
 FLORES_URL = "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
@@ -27,7 +27,7 @@ MARKDOWN = """# Переклад текстів стисненими модел�
 
 Обірвалось — знову A100 (або L4) і "Виконати все", продовжиться саме.
 
-Орієнтовний час: ~26 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.
+Орієнтовний час: ~22 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.
 """
 
 CELL1 = r'''#@title Підготовка
@@ -58,7 +58,7 @@ REGIME = "legacy32"
 SCHEMES = "fp,u16,u8"
 PROMPT_EXAMPLES = 5
 
-pair_order = ["7b", "9b", "llama2", "4b"]
+pair_order = ["7b", "9b", "llama2"]
 pair_specs = {
     "7b": {
         "order": 1, "estimate_hours": 6.2, "estimate_units": 59, "plan_watchdog_units": 118,
@@ -1852,7 +1852,7 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
     for required in ("Файл → Зберегти копію на Диску",
                      "Середовище виконання → Змінити тип середовища виконання → A100 GPU; якщо Colab її не дає — L4 GPU → Зберегти",
                      "Середовище виконання → Виконати все", "Іллі", "tenzo_da17",
-                     "Орієнтовний час: ~26 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.",
+                     "Орієнтовний час: ~22 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.",
                      "Обірвалось — знову A100 (або L4) і \"Виконати все\", продовжиться саме.",
                      "перекладу текстів стисненими моделями (для наукової статті) на Google Colab."):
         if required not in md:
@@ -1889,7 +1889,7 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         'os.environ.get("DA17_SMOKE_MODE") == "1"',
         "SESSION_START_MONOTONIC = time.monotonic()", "TOTAL_UNITS_CAP = 500.0",
         "UNITS_PER_HOUR = 9.59", '"session_wall_time"', "run_state.json", "watchdog_state.json",
-        "sessions", "pair_order = [\"7b\", \"9b\", \"llama2\", \"4b\"]",
+        "sessions", "pair_order = [\"7b\", \"9b\", \"llama2\"]",
         '"estimate_units": 59', '"estimate_units": 77', '"estimate_units": 38', '"estimate_units": 75',
         '"plan_watchdog_units": 118', '"plan_watchdog_units": 154', '"plan_watchdog_units": 76',
         '"plan_watchdog_units": 150', "skipped_total_cap", "paused_gpu_mismatch", "paused_hf429",
