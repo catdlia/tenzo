@@ -1,0 +1,13 @@
+{
+ "spent": 2.251021859905455,
+ "segments": [
+  {
+   "k": 0,
+   "start": 1798659793.4294033,
+   "seconds_allowed": 5896,
+   "actual_left": 2.75,
+   "end": "money rc=-9 pair=running",
+   "seconds": 5899
+  }
+ ]
+}
