@@ -290,17 +290,18 @@ class Order:
         spec, root = PAIRS[pair], W / pair
         p = self.state["pairs"].setdefault(pair, dict(status="new", used_s=0.0, used_units=0.0, batch=None, done=[], failures={},
                                                       events=[], gpu=self.gpu, package_id=self.pid))
-        if (p["status"] == "stopped_watchdog" and RESUME) or p["status"] == "probe_done":
-            p["status"] = "running"
-        if p["status"] in TERMINAL:
+        if p["status"] in TERMINAL and not (p["status"] == "stopped_watchdog" and RESUME):
             say(f"DA17C PAIR {pair} already {p['status']}")
             return
-        if MAIN_CARD and "power" in p["done"] and p["package_id"] == self.pid and p["gpu"] != self.gpu:
+        if MAIN_CARD and p["gpu"] != self.gpu:      # a probe with missing files is redone, and only on its own card
+            self.reconcile(pair)
+        probed = "probe" in p["done"] and "power" in p["done"]
+        if MAIN_CARD and probed and p["package_id"] == self.pid and p["gpu"] != self.gpu:
             p.setdefault("main_gpu", self.gpu)
-        if p.get("main_gpu", p["gpu"]) != self.gpu or p["package_id"] != self.pid:
+        if p.get("main_gpu", p["gpu"]) != self.gpu or p["package_id"] != self.pid or (p["gpu"] != self.gpu and not probed):
             say(f"DA17C FAIL {pair}: started on {p['gpu']} with package {p['package_id'][:12]}, this is {self.gpu} {self.pid[:12]}; not continued here")
             return
-        if p["status"] == "running":
+        if p["status"] != "new":
             p["events"].append(dict(utc=utc(), kind="restart", note="continued in a new session"))
         p["status"] = "running"
         self.pair, self.mark = pair, time.time() - self.overhead
@@ -399,6 +400,9 @@ class Order:
         cards = dict(dev=p["gpu"], devtest=p.get("main_gpu", p["gpu"]))      # probe cells and main cells
         if any(m.get("gpu_name") != cards[split] for split, m in metas):
             bad.append("gpu_name")
+        batches = dict(dev=p["batch"], devtest=p.get("main_batch") or p["batch"])
+        if any(((m.get("gates") or {}).get("batch_repro") or {}).get("batch_size") != batches[split] for split, m in metas):
+            bad.append("batch_size")
         if len(metas) != want or bad:
             return self.finish(pair, "failed_gate", f"cells {len(metas)} of {want}, mismatching meta: {bad}")
         self.finish(pair, "completed")
@@ -721,6 +725,7 @@ def selftest():
                             for lang in langs:
                                 dump(root / split / model / sch / lang / "meta.json", dict(
                                     regime="legacy32", package_id=self.pid, code_commit=CODE, gpu_name=self.gpu,
+                                    gates=dict(batch_repro=dict(batch_size=int(argv[argv.index("--batch-size") + 1]))),
                                     chrf_fp=12.0 if act == "lowchrf" and lang == "pol" else 40.0))
                     return 0, "fine\n"
 
@@ -841,11 +846,12 @@ def selftest():
             for lang in ("pol", "deu"):
                 cell = w / "llama2" / "dev" / "llama-2-7b" / sch / lang
                 dump(cell / "meta.json", dict(regime="legacy32", package_id=probed["package_id"], code_commit=CODE, gpu_name="NVIDIA A10",
-                                              chrf_fp=40.0))
+                                              gates=dict(batch_repro=dict(batch_size=4)), chrf_fp=40.0))
                 (cell / "outputs.jsonl").write_text("{}\n")
         dump(w / "llama2" / "power_llama2.json", dict(power=dict(u16=dict(probability=0.5, pass_=False), u8=dict(probability=0.95, pass_=True))))
         dump(w / "llama2" / "batch.json", dict(batch=4))
 
+    odd = [None]      # a main model whose cells report another batch than its run was given
     for flag, name in ((True, "mains on another card: own batch, probe kept"), (False, "another card without the flag is refused")):
         MAIN_CARD = flag
         with tempfile.TemporaryDirectory() as t:
@@ -866,8 +872,9 @@ def selftest():
                         for sch in ("fp", "u16", "u8"):
                             for lang in ("pol", "deu"):
                                 cell = W / pair / "devtest" / label[5:] / sch / lang
+                                b = int(argv[argv.index("--batch-size") + 1]) + (label[5:] == odd[0])
                                 dump(cell / "meta.json", dict(regime="legacy32", package_id=self.pid, code_commit=CODE,
-                                                              gpu_name=self.gpu, chrf_fp=40.0))
+                                                              gpu_name=self.gpu, gates=dict(batch_repro=dict(batch_size=b)), chrf_fp=40.0))
                     return 0, "fine\n"
 
             with contextlib.redirect_stdout(io.StringIO()):
@@ -876,7 +883,7 @@ def selftest():
             p = o.state["pairs"]["llama2"]
             ok = (p["status"] == "completed" and [s[0] for s in seen] == ["main_batch", "main_qra-7b", "cells_qra-7b",
                   "main_leolm-llama2-7b", "cells_leolm-llama2-7b"] and seen[1][1] == "16" and p["batch"] == 4 and p["main_batch"] == 16
-                  and load(W / "llama2" / "batch_probe.json")["batch"] == 4) if flag else (p["status"] == "probe_done" or p["status"] == "running") and not seen
+                  and load(W / "llama2" / "batch_probe.json")["batch"] == 4) if flag else p["status"] == "probe_done" and not seen
             results.append(ok)
             if not ok:
                 say(f"selftest FAIL {name}: {p['status']} {seen}")
@@ -896,6 +903,35 @@ def selftest():
         if not results[-1]:
             say(f"selftest FAIL mains that do not fit are not started: {p['status']} {seen}")
     MONEY_S = None
+    for name, extra in (("probe files gone: the other card does not redo the probe", {}),
+                        ("the same after the mains' card was chosen", dict(main_gpu="NVIDIA A100-SXM4-40GB", main_batch=16))):
+        with tempfile.TemporaryDirectory() as t:
+            W = pathlib.Path(t)
+            dump(W / "state.json", dict(code=CODE, sessions=[], pairs={"llama2": {**json.loads(json.dumps(probed)), **extra}}))
+            probe_tree(W)
+            (W / "llama2" / "dev" / "llama-2-7b" / "u8" / "pol" / "outputs.jsonl").unlink()
+            seen = []
+            with contextlib.redirect_stdout(io.StringIO()):
+                o = Other(2.54, "NVIDIA A100-SXM4-40GB", dict(torch="x"), 0.0, 500.0)
+                o.run(["llama2"])
+            p = o.state["pairs"]["llama2"]
+            results.append(not seen and p["status"] == "probe_done" and "probe" not in p["done"])
+            if not results[-1]:
+                say(f"selftest FAIL {name}: {p['status']} {p['done']} {seen}")
+    odd[0] = "leolm-llama2-7b"
+    with tempfile.TemporaryDirectory() as t:
+        W = pathlib.Path(t)
+        dump(W / "state.json", dict(code=CODE, sessions=[], pairs={"llama2": json.loads(json.dumps(probed))}))
+        probe_tree(W)
+        seen = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            o = Other(2.54, "NVIDIA A100-SXM4-40GB", dict(torch="x"), 0.0, 500.0)
+            o.run(["llama2"])
+        p = o.state["pairs"]["llama2"]
+        results.append(p["status"] == "failed_gate" and "batch_size" in p["why"])
+        if not results[-1]:
+            say(f"selftest FAIL main models with two batches: {p['status']} {p.get('why')}")
+    odd[0] = None
     MAIN_CARD = False
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
