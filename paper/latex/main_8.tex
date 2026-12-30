@@ -45,6 +45,11 @@
 \item one clause: the same three pairs with weights in a real format, \qkm{} of \texttt{llama.cpp}: $0.17$, $0.41$, $0.85$ bits, measured as half the $\log_2$ of the ratio of KL per token to English, not by the crossing of curves of the range below, so not comparable with it; there only the weights are in the engine format, the cache is not quantized; Llama-2 and Llama-3.1-8B were not measured there % Ge27
 \item a sentence of its own, next to it: for the Llama-2 pair not established on the cache (the rule asks for both languages, Polish is at zero on one of two corpora) % Ge22
 \item one clause: a second German adaptation from another group gives an effect of nearly the same size % Ge24
+% D-A17 abstract slot: one half-sentence, chosen by the author when the numbers come (by 06.01); without it the abstract is whole
+%   (a) effect: ``on a translation task the taught language also loses less chrF++ under the 3-bit cache than in its sibling, in k of the n pairs with power''
+%   (b) no effect: ``on a translation task the difference stays below a quarter of the sibling's loss in k of the n pairs with power, so the KL difference need not reach the task''
+%   (c) undetermined: ``on a translation task not determined in the n pairs with power''
+%   (if no pair has power: ``no task check: the probe gave power below 0.8'')
 \item one clause: our own training of one base, Llama-3.2-1B, to Ukrainian or to Bulgarian with the same recipe, two seeds each: the taught language is cheaper again, $0.46$ (cache) and $0.35$ (weights) bits, well above the spread between seeds; 100M tokens; on a second base, Qwen3-1.7B, the probe gave $+0.073$ $[0.047, 0.101]$, below the threshold $0.10$ written before the data (first base $+0.227$), so no main runs there: shown on one base of the two tried % Ge28 Ge34
 \item one range is enough: $0.25$ to $1.01$ bits (cache), $0.21$ to $0.84$ (weights), NTREX, both by the crossing of curves, simulated
 \item who pays (loss per token, no English in it): in the published pairs at 7B and 9B the larger part is that the language gets dearer in the sibling; not at 4B, where against the instruction-tuned base all languages fell, not measured on Llama-3.1-8B, and not in our own training at 1B on the weights (own fall $0.69$ of it); on Mistral-7B the taught language also gets cheaper than in the base, on Llama-2-7B it does not % Ge18 Ge23
@@ -159,8 +164,24 @@
 \item next to it: training was uneven, NLL of the taught language fell by 5--6\% for Ukrainian and by 14--15\% for Bulgarian (WMT24++), English rose by about 2\%; Bulgarian has 24\% more tokens on NTREX; the effect of Ukrainian is not smaller % Ge28
 \item who pays, description: on the cache the own fall and the rise in the sibling are about equal (own share $0.47$ $[0.41, 0.54]$ NTREX, $0.41$ $[0.36, 0.46]$ WMT24++), on the weights the own fall is the larger part ($0.69$ $[0.65, 0.73]$); so ``the larger part is the rise in the sibling'' holds for the published pairs at 7B and 9B, not for this training % Ge28
 \item what it does not show: one base at 1B, 100M tokens, 300--1000 times less than the published pairs; two seeds per language are too few to estimate the spread of a recipe; second base Qwen3-1.7B, as visible: the probe (Ukrainian, 50M tokens, FLORES) gave the difference of differences $+0.073$ $[0.047, 0.101]$ against $+0.227$ $[0.190, 0.265]$ on Llama-3.2-1B; below the threshold $0.10$ written before the data, so the main runs were not made; a limitation, not ``repeated'' and not ``not repeated''; $+0.065$ and $+0.062$ at 12.5M and 25M % Ge28 Ge34
-\item translation with a continuous measure (D-A17): still being computed, until 1--2 January; place kept, no numbers % D-A17
 \end{itemize}
+
+% D-A17 slot: one paragraph and one table row; delete both and the text stays whole
+\paragraph{Translation (D-A17).}
+\begin{itemize}
+\item why: KL is not quality \citep{nikolic-etal-2026-displacement}; translation gives a continuous measure on a task % D-A17
+\item design: English into the taught language and into the sibling's, FLORES-200 devtest (1012 sentences), five examples from dev, greedy, cache uncompressed, 4 and 3 bits, same grid as the siblings, whole cache compressed; full legacy32; one card per pair % D-A17
+\item measure: loss of corpus chrF++ (sacrebleu, signature printed); effect $=$ mean of the two cross differences of loss, as for the siblings; bootstrap over sentences; a probe on dev with a binary start / stop (power $\geq 0.8$ at 3 bits) written before the data % D-A17
+\item rule, before the data: repeated if both lower limits $> 0$; not repeated only with harm: lower limit of the sibling's loss $> 0$ and upper limit of (effect $-\frac14$ sibling's loss) $< 0$; else undetermined; summary ``$k$ pairs of those with power'' % D-A17
+\item checks of the implementation (reproducibility of batched generation, agreement of the compressed cache with the KL measure) were made precise before the first translations: bitwise equality proved unreachable because of the order of floating-point operations, so for the compressed schemes the means are compared; diagnostics in the repository % D-A17, core 30.12
+\item \ownertodo{D-A17 verdict, one of three, numbers by 06.01}
+% (a) effect: per pair with power, effect $x$ $[lo, hi]$ chrF++ at 3 bits, both languages above zero; 4 bits beside only if it has power too
+% (b) no effect: sibling's loss $y$ $[lo, hi]$, effect below a quarter of it; ``the KL difference does not reach this task''
+% (c) undetermined: effect $x$ $[lo, hi]$ includes zero or a quarter of the sibling's loss
+% pairs without power: ``no power'', probe numbers beside; pairs stopped by the budget guard: ``not measured'', reason
+\end{itemize}
+% table row for Table~\ref{tab:siblings}, via build_table_siblings.py, one row per pair with power:
+% <base> & chrF++ loss, FLORES, 3 bits & & & <PL or blank> & <BG> & <UK> & & & <effect> $[lo, hi]$ & -- \\
 
 \subsection{Languages Neither Was Taught}
 \begin{itemize}
