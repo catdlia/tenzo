@@ -28,16 +28,19 @@ import sys
 import time
 
 W = pathlib.Path(os.environ.get("DA17C_W", "/content/da17c"))
-CODE = "99907ecccd46c470845a36c57df8361874ceba33"
+CODE = os.environ.get("DA17C_CODE", "99907ecccd46c470845a36c57df8361874ceba33")      # core 51: a new one comes by letter
 FLORES = "/content/flores"
 FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
-SELFTEST = "selftest RESULT: PASS (131/131 checks)"
+SELFTEST = os.environ.get("DA17C_SELFTEST", "selftest RESULT: PASS (131/131 checks)")
 LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
 TOTAL = 134.65      # 140 of the order less the 5.35 units spent on 29.12 (ac96cf3e, 41df5a69 and the diagnostic)
 RESERVE = 20.0      # the balance never goes under it
 T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
 DEADLINE = 1799172000         # 05.01.2027 18:00 UTC = 20:00 EET: core 39, a later forecast end and the pair is not started
 CHECKPOINT = 32
+FIXED_BATCH = {k: int(v) for k, v in (x.split(":") for x in os.environ.get("DA17C_BATCH", "").split())}      # "4b:32": core 45
+PARTIAL = os.environ.get("DA17C_PARTIAL") == "1"      # core 53 (Modal): start though the forecast does not fit, continue later
+RESUME = os.environ.get("DA17C_RESUME") == "1"      # core 53: a pair stopped by the clock goes on from its finished cells
 PAIRS = {   # as in bits_da17.PAIRS at 99907ecc, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
     "9b": dict(probe="gemma-2-9b-it", probe_langs=("ukr", "bul"), models=("mamaylm-9b", "bggpt-9b"), langs=("ukr", "bul")),
@@ -250,6 +253,8 @@ class Order:
         spec, root = PAIRS[pair], W / pair
         p = self.state["pairs"].setdefault(pair, dict(status="new", used_s=0.0, used_units=0.0, batch=None, done=[], failures={},
                                                       events=[], gpu=self.gpu, package_id=self.pid))
+        if p["status"] == "stopped_watchdog" and RESUME:
+            p["status"] = "running"
         if p["status"] in TERMINAL:
             say(f"DA17C PAIR {pair} already {p['status']}")
             return
@@ -268,6 +273,10 @@ class Order:
             status = dict(watchdog="stopped_watchdog", gate="failed_gate", technical="failed_technical")[res]
             self.finish(pair, status, what)
 
+        if pair in FIXED_BATCH and p["batch"] is None:
+            p["batch"] = FIXED_BATCH[pair]
+            p["done"].append("batch")
+            dump(root / "batch.json", dict(pair=pair, batch=p["batch"], rule="accepted without a new test (core 45, 53)"))
         if p["batch"] is None and not (root / "batch.json").exists() and "batch" in p["done"]:
             p["done"].remove("batch")
         res = self.step(pair, "batch", [sys.executable, "-u", __file__, "batch", pair])
@@ -286,7 +295,7 @@ class Order:
                                  end_utc=time.strftime("%d.%m %H:%M", time.gmtime(end)))
             say(f"DA17C {pair} forecast of the whole pair: {sec / 3600:.1f} h more, end {p['forecast']['end_utc']} UTC, "
                 f"{units:.1f} units of {p['forecast']['limit_units']}")
-            if end > DEADLINE or sec > left:
+            if end > DEADLINE or (sec > left and not PARTIAL):      # the calendar stop stays
                 return self.finish(pair, "not_started_forecast", f"end {p['forecast']['end_utc']} UTC (latest 05.01 18:00), "
                                    f"{units:.1f} units of {p['forecast']['limit_units']}")
         self.reconcile(pair)
@@ -558,7 +567,7 @@ def versions():
 
 def run():
     W.mkdir(parents=True, exist_ok=True)
-    uptime = float(pathlib.Path("/proc/uptime").read_text().split()[0])
+    uptime = float(os.environ.get("DA17C_OVERHEAD_S") or pathlib.Path("/proc/uptime").read_text().split()[0])
     rate = float(pathlib.Path("/content/queues/rate").read_text())
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "-uno"], capture_output=True, text=True).stdout.strip()
@@ -585,7 +594,7 @@ def run():
 
 # ---------------------------------------------------------------- selftest of the rules
 def selftest():
-    global W
+    global W, FIXED_BATCH, RESUME, PARTIAL, DEADLINE
     import contextlib
     import io
     import tempfile
@@ -680,7 +689,6 @@ def selftest():
              state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, gpu="NVIDIA A100-SXM4-40GB")}))
     scenario("a done probe whose files are missing runs again", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:probe" in c
              and "4b:power" in c, state=dict(code=CODE, sessions=[], pairs={"4b": dict(half)}))
-    global DEADLINE
     DEADLINE = time.time() + 30 * 3600
     scenario("T4: 4B only, limit 60", {}, lambda g, c, o, w: g == {"4b": "completed"} and c[0] == "4b:batch"
              and abs(o.limit_s("4b") * o.rate / 3600 - 60.0) < 0.1, gpu="Tesla T4", tasks=None, rate=1.32)
@@ -706,6 +714,24 @@ def selftest():
                                                        "9b": dict(status="completed", used_s=100.0, used_units=0.1)}))
     scenario("balance - 20 ends a pair before its own limit", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog",
              balance=30.0, used={"probe": 0}, tasks=("4b",), rate=2.73 * 1e6)
+    FIXED_BATCH = {"4b": 32}
+    scenario("a fixed batch: no batch test", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:batch" not in c
+             and o.state["pairs"]["4b"]["batch"] == 32 and (w / "4b" / "batch.json").exists(), tasks=("4b",))
+    FIXED_BATCH = {}
+    was = DEADLINE
+    PARTIAL, DEADLINE = True, 0
+    scenario("partial does not pass the calendar stop", {"batch": (0, dict(batch=32, forecast_probe_s=100, forecast_main_s=100), 10, "")},
+             lambda g, c, o, w: g["4b"] == "not_started_forecast" and "4b:probe" not in c, tasks=("4b",))
+    PARTIAL, DEADLINE = False, was
+    RESUME = True
+    scenario("a pair stopped by the clock continues", {}, lambda g, c, o, w: g["4b"] == "completed" and "4b:batch" not in c,
+             tasks=("4b",), state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, status="stopped_watchdog", done=["batch"])}))
+    RESUME = False
+    scenario("killed by the container's clock (still 'running'): goes on, same batch, no batch test", {},
+             lambda g, c, o, w: g["4b"] == "completed" and "4b:batch" not in c and o.state["pairs"]["4b"]["batch"] == 32,
+             tasks=("4b",), state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, status="running", batch=32, done=["batch"])}))
+    scenario("without RESUME it stays stopped", {}, lambda g, c, o, w: g["4b"] == "stopped_watchdog" and not c, tasks=("4b",),
+             state=dict(code=CODE, sessions=[], pairs={"4b": dict(half, status="stopped_watchdog")}))
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
     main(["mem9b"])
