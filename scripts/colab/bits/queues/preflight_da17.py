@@ -43,6 +43,10 @@ if SET == "7b":      # core 56: only the 7B gates, on the code with the pooled p
     SELFTEST = "selftest RESULT: PASS (135/135 checks)"
     ORDER = [("mistral-7b", "7b", "probe"), ("bielik-7b", "7b", "main"), ("leolm-7b", "7b", "main")]
     PAIR["7b"]["batch"] = 12
+if SET == "l2":      # core 61: the pooled prefill gate alone, on the three Llama-2 models
+    CODE = "2259e6a42b4df6f576c0e6bd0cb93988dff19ca3"
+    SELFTEST = "selftest RESULT: PASS (135/135 checks)"
+    ORDER = [("llama-2-7b", "llama2", "probe"), ("qra-7b", "llama2", "main"), ("leolm-llama2-7b", "llama2", "main")]
 EST_GATE_S = {"4b": 850, "llama2": 1850, "7b": 1850}      # measured on the L4: 755 s (4B, B=32), 1749 s (Llama-2, B=6)
 DROP = ("batch_ids", "single_ids", "ours", "reference")
 
@@ -163,9 +167,17 @@ def model_gates(name):
 
     meter = BM.Meter(runner, 64)      # alive for all gates, as in the run
     kl = seq
-    if SET == "7b":      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
+    if SET in ("7b", "l2"):      # as generate_cells at 2259e6a4: 16 full dev prompts of the pair's first language, pooled
         kl = [D.tokenize_prompt(tok, D.build_prompt(dev, langs[0], s, D.PROMPT_EXAMPLES))
               for s in list(dev["eng"])[D.PROMPT_EXAMPLES:][:16]]
+    if SET == "l2":
+        for sch in ("u16", "u8"):
+            gate(f"prefill_kl_{sch}", lambda: D.gate_prefill_kl(runner, kl, sch, meter=meter))
+        del meter
+        rec["done"] = True
+        rec["seconds"] = round(time.time() - t0)
+        save()
+        return
     gate("fp_prefill", lambda: D.gate_prefill_fp(runner, seq))
     for sch in ("u16", "u8"):
         gate(f"prefill_kl_{sch}", lambda: D.gate_prefill_kl(runner, kl, sch, meter=meter))
@@ -274,7 +286,8 @@ def run():
     import transformers
     gpu = torch.cuda.get_device_name(0)
     state = load(OUT / "preflight.json") if (OUT / "preflight.json").exists() else dict(
-        order="D-A17 7B gates, cloud_req_core_56" if SET == "7b" else "D-A17 preflight, cloud_req_core_46", code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
+        order={"7b": "D-A17 7B gates, cloud_req_core_56", "l2": "D-A17 Llama-2 prefill gates, cloud_req_core_61"}.get(
+            SET, "D-A17 preflight, cloud_req_core_46"), code=CODE, gpu=gpu, selftest=SELFTEST, torch=str(torch.__version__),
         transformers=transformers.__version__, numpy=numpy.__version__, batch_7b=PAIR["7b"]["batch"], models={}, complete=False)
     assert state["code"] == CODE, state["code"]
     state.setdefault("cards", [state["gpu"]])      # core 50: L4 or A100, whichever comes first; the card is on every record
@@ -315,7 +328,8 @@ def run():
             dump(OUT / "preflight.json", state)
         say(f"{name} child rc={rc} in {time.time() - t:.0f} s")
         for d in (pathlib.Path(os.environ.get("HF_HOME", "/content/hf")) / "hub").glob("models--*"):
-            shutil.rmtree(d, ignore_errors=True)
+            if not os.environ.get("DA17P_KEEP"):      # Modal: the run that follows uses the same weights
+                shutil.rmtree(d, ignore_errors=True)
     state = load(OUT / "preflight.json")
     state["complete"] = True
     dump(OUT / "preflight.json", state)

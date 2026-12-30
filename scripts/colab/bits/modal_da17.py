@@ -205,8 +205,10 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
     # the run stops itself (exit 42, partial rows saved) grace_s before the loop would kill it; the driver keeps 20 units back
     driver_s = min(seg_s, job["timeout_s"] - margin_s - grace_s)
     (q / "balance").write_text(str(20 + rate * driver_s / 3600))
-    (q / "order").write_text("4b")
+    pair = job.get("pair", "4b")
+    (q / "order").write_text(pair)
     env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH=job.get("batch", "4b:32"),
+               DA17C_BATCH_MAX=str(job.get("batch_max", 32)),
                DA17C_PARTIAL="1", DA17C_RESUME="1", DA17C_KEEP="1", DA17C_SELFTEST_ONCE="1", DA17C_OVERHEAD_S=str(time.time() - t0))
     p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
     last, asked, why = time.time(), time.time(), None
@@ -239,7 +241,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
             os.killpg(p.pid, signal.SIGKILL)      # the driver and its children, nothing else
             p.wait()
     meter["spent"] += (time.time() - last) * rate / 3600
-    status = ((load(w / "state.json") or {}).get("pairs", {}).get("4b") or {}).get("status")
+    status = ((load(w / "state.json") or {}).get("pairs", {}).get(pair) or {}).get("status")
     again = (why == "segment clock" or (why is None and p.returncode == 0 and status == "stopped_watchdog")) and k < 12
     why = note(f"{why or 'driver ended'} rc={p.returncode} pair={status}{', next segment' if again else ''}")
     if again:
@@ -280,15 +282,18 @@ G7_TIMEOUT_S = 5400      # the money watchdog of this short job: 1.5 h of an A10
 G7_MODELS = ("mistral-7b", "bielik-7b", "leolm-7b")
 
 
+L2_MODELS = ("llama-2-7b", "qra-7b", "leolm-llama2-7b")
+
+
 @app.function(cpu=(2.0, 4.0), memory=(4096, 16384), timeout=3600, **KW)
-def fetch7_remote():
+def fetch7_remote(models=G7_MODELS, home="/vol/hf7"):      # hf7: the preflight deletes a model's weights after its gates
     git_setup()
-    os.environ["HF_HOME"] = "/vol/hf7"      # the preflight deletes a model's weights after its gates
+    os.environ["HF_HOME"] = home
     sys.path[:0] = ["/root/tenzo/scripts", "/root/tenzo/python"]
     import bits_measure as BM
     from huggingface_hub import snapshot_download
     out = {}
-    for m in G7_MODELS:
+    for m in models:
         t = time.time()
         repo, rev, *_ = BM.MODELS[m]
         d = pathlib.Path(snapshot_download(repo, revision=rev, allow_patterns=["*.json", "model*.safetensors", "tokenizer*",
@@ -300,7 +305,7 @@ def fetch7_remote():
 
 
 @app.function(gpu="A10G", cpu=(2.0, 3.0), memory=(32768, 65536), timeout=G7_TIMEOUT_S, **KW)
-def gates7_remote():
+def gates7_remote(which="7b", out="/vol/da17g7", home="/vol/hf7", keep=""):
     left, billed, _, _ = bill()
     assert billed < 0.01 and left > 3.0, ("not started", left, billed)
     git_setup()
@@ -308,7 +313,8 @@ def gates7_remote():
     q.mkdir(parents=True, exist_ok=True)
     up = float(pathlib.Path("/proc/uptime").read_text().split()[0])
     (q / "deadline").write_text(str(up + G7_TIMEOUT_S - 600))      # what the preflight reads before a long gate
-    env = dict(os.environ, HF_HOME="/vol/hf7", DA17P_SET="7b", DA17P_OUT="/vol/da17g7", DA17P_CARD="A10G (не карта друга)",
+    card = "A10G (не карта друга)" if which == "7b" else "A10G"
+    env = dict(os.environ, HF_HOME=home, DA17P_SET=which, DA17P_OUT=out, DA17P_CARD=card, DA17P_KEEP=keep,
                PYTHONPATH="/root/tenzo/scripts:/root/tenzo/python")
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
     p = subprocess.Popen([sys.executable, "-u", "/root/preflight_da17.py", "run"], cwd="/root/tenzo", env=env)
@@ -330,6 +336,16 @@ def fetch7():
 @app.local_entrypoint()
 def gates7():
     print("launched", gates7_remote.spawn().object_id)
+
+
+@app.local_entrypoint()
+def fetchl2():
+    print(json.dumps(fetch7_remote.remote(L2_MODELS, "/vol/hf"), indent=1))
+
+
+@app.local_entrypoint()
+def gatesl2():
+    print("launched", gates7_remote.spawn("l2", "/vol/da17gl", "/vol/hf", "1").object_id)
 
 
 @app.local_entrypoint()
@@ -359,8 +375,14 @@ def launch(selftest: str):
     assert billed < 0.01 and used > 0 and left > FLOOR + 1 and stop_at - time.time() > 900, "not started"
     flags["stop"] = None
     print(f"card {GPU}, meter {METER_H} $/h, batch {BATCH or 'by the rule'}")
-    job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S,
-               rate=METER_H, batch=BATCH,
+    pair = os.environ.get("DA17_PAIR", "4b")
+    extra = dict(rate=METER_H, batch=BATCH)
+    if pair == "llama2":      # core 61: A10G only, batch by the rule from 8 down; 32 GiB of host memory asked for by a 7B model
+        assert GPU == "A10G", GPU
+        extra = dict(rate=1.36, batch="", batch_max=8)
+    print(f"pair {pair}, {extra}")
+    job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S, pair=pair,
+               **extra,
                launch=time.strftime("%m%d_%H%M"))
     call = segment.spawn(job)
     print("launched", job["launch"], call.object_id)

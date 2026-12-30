@@ -422,7 +422,9 @@ def fit_batch(pair):
                 longest_prompt_tokens=len(prompts[0]), total_gib=round(total / 2 ** 30, 2))
     gen(1, 4)
     tried, red, fitted, pre, whole = [], False, False, 0.0, 0.0
-    for b in (32, 24, 16, 12, 8, 6, 4, 2, 1):
+    top = int(os.environ.get("DA17C_BATCH_MAX", "32"))      # core 61: Llama-2 on the A10G starts at 8
+    info["batch_max"] = top
+    for b in (x for x in (32, 24, 16, 12, 8, 6, 4, 2, 1) if x <= top):
         gc.collect()
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
