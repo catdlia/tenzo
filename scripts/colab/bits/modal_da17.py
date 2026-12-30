@@ -11,6 +11,10 @@ nonpreemptible, no tokens; no function runs longer than 2 h.
                   L4: segments of at most 2 h, each spawns the next; the state is on the volume, finished cells are skipped
   modal volume get tenzo-cloud-da17 da17c_<sha8> DIR                                     results
   stop by hand:   modal.Dict.from_name("tenzo-cloud-da17")["stop"] = "why"
+  python scripts/colab/bits/modal_da17.py selftest        the segment loop with a stub driver, on the laptop, no Modal calls
+  DA17_CODE=<sha> modal run scripts/colab/bits/modal_da17.py::loadtest                  CPU: the three models load from the volume
+A new code commit must be in this repository (git fetch) before DA17_CODE names it (40 hex digits). DA17_TIMEOUT_S lengthens a
+segment beyond 2 h, only with core's word.
 
 Money, two layers: a meter of this launch (METER_H dollars per hour of the container, against the balance read at the launch)
 and, where the container may read it, the real balance every 5 minutes. Either at FLOOR stops the run; so does the end of the
@@ -31,7 +35,9 @@ APP = "tenzo-cloud-da17"
 CREDIT = 30.0           # $ of free credits a month (Starter)
 FLOOR = 0.5             # $ that stay unused (core 52, 53)
 METER_H = 1.03          # $/h: L4 0.74 + 2 cores + 16 GiB = 0.96, the rest is margin
-SEG_S, TIMEOUT_S = 6300, 7200
+TIMEOUT_S = int(os.environ.get("DA17_TIMEOUT_S", "7200"))      # of one segment; read on the laptop at the launch
+DEADLINE = 1799172000      # 05.01.2027 18:00 UTC, the order's last moment (core 39)
+MARGIN_S = 300             # the loop ends a segment this long before the function's timeout
 BOOT_S = 60             # charged to the meter for the start of a container
 MODELS = ("gemma-3-4b-pt", "mamaylm-4b", "bggpt-4b")
 FLORES = pathlib.Path.home() / "tenzo-refs/datasets/flores200/flores200_dataset.tar.gz"
@@ -46,15 +52,18 @@ image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
 
 def clone(code):
     """A clean checkout of the code commit on the laptop: what the run reads, nothing else."""
+    assert len(code) == 40, "DA17_CODE must be a full commit hash"
     d = pathlib.Path(f"/tmp/tenzo-colab-scratch/modal_clone_{code[:8]}")
-    if not d.exists():
-        repo = pathlib.Path(__file__).resolve().parents[3]
-        git = lambda *a: subprocess.run(["git", "-C", str(d), *a], check=True)
-        d.mkdir(parents=True)
+    repo = pathlib.Path(__file__).resolve().parents[3]
+    git = lambda *a: subprocess.run(["git", "-C", str(d), *a], check=True, capture_output=True, text=True).stdout.strip()
+    if not (d / ".git").exists() or subprocess.run(["git", "-C", str(d), "rev-parse", "-q", "--verify", "HEAD"],
+                                                   capture_output=True, text=True).stdout.strip() != code:
+        d.mkdir(parents=True, exist_ok=True)
         git("init", "-q")
         git("fetch", "-q", "--depth", "1", f"file://{repo}", code)
         git("sparse-checkout", "set", "scripts", "python", "results/2026-12-22_bits/ids")
         git("checkout", "-q", "--detach", code)
+    assert git("rev-parse", "HEAD") == code, d
     return d
 
 
@@ -84,9 +93,10 @@ def dump(path, obj):
 
 
 def bill():
-    """(dollars of free credit left this month, billed dollars, end of the month as a timestamp)."""
+    """(dollars of free credit left this month, billed dollars, end of the month as a timestamp, dollars of credit used)."""
     s = modal.Workspace.from_context().billing.summary()
-    return CREDIT + float(s.adjustments.get("Credits", 0)), float(s.billed_cost), s.end.timestamp()
+    used = -float(s.adjustments.get("Credits", 0))
+    return CREDIT - used, float(s.billed_cost), s.end.timestamp(), used
 
 
 def git_setup():
@@ -132,80 +142,133 @@ def hop(tag, n):
         hop.spawn(tag, n + 1)
 
 
-@app.function(gpu="L4", cpu=(2.0, 3.0), memory=(16384, 24576), timeout=TIMEOUT_S, **KW)
-def segment(job):
+def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, spawn_fn,
+                poll_s=10, meter_s=60, bill_s=300, margin_s=MARGIN_S, grace_s=600, min_s=1200, boot_s=BOOT_S):
+    """One segment: the driver as a child, the meter, the stops, the next segment. No Modal call of its own (selftest)."""
     t0 = time.time()
     code, k = job["code"], job["k"]
-    w = pathlib.Path(f"/vol/da17c_{code[:8]}")
+    w = pathlib.Path(root) / f"da17c_{code[:8]}"
     mpath = w / f"meter_{job['launch']}.json"
     meter = load(mpath, dict(spent=0.0, segments=[]))      # a preempted segment restarts on the same meter
-    meter["spent"] += BOOT_S * METER_H / 3600
-    readable = True
-    try:
-        actual, billed, _ = bill()
-    except Exception as e:
-        readable, actual, billed = False, None, 0.0
-        print("the container cannot read the bill:", repr(e)[:200], flush=True)
+    meter["spent"] += boot_s * METER_H / 3600
+    seen = dict(actual=None, billed=0.0, stop=None)
+
+    def safe(what, fn):
+        """A network error must not end the chain or leave the child running."""
+        try:
+            return True, fn()
+        except Exception as e:
+            print(f"{what}: {e!r}"[:300], flush=True)
+            return False, None
+
+    def read_bill():
+        ok, v = safe("bill", bill_fn)
+        if ok:
+            seen["actual"], seen["billed"] = v[0], v[1]
+
+    def read_stop():
+        ok, v = safe("stop flag", stop_fn)
+        if ok:
+            seen["stop"] = v
 
     def budget():
-        return min(job["left"] - meter["spent"], actual if actual is not None else 1e9) - FLOOR
+        return min(job["left"] - meter["spent"], seen["actual"] if seen["actual"] is not None else 1e9) - FLOOR
 
-    seg_s = min(SEG_S, budget() * 3600 / METER_H, job["stop_at"] - time.time())
-    meter["segments"].append(dict(k=k, start=time.time(), seconds_allowed=round(seg_s), actual_left=actual))
+    def save():
+        safe("meter", lambda: (dump(mpath, meter), commit_fn()))
+
+    read_bill()
+    read_stop()
+    seg_s = min(job["timeout_s"] - margin_s, budget() * 3600 / METER_H, job["stop_at"] - time.time())
+    meter["segments"].append(dict(k=k, start=time.time(), seconds_allowed=round(seg_s), actual_left=seen["actual"]))
 
     def note(why):
         meter["segments"][-1].update(end=why, seconds=round(time.time() - t0))
-        dump(mpath, meter)
-        vol.commit()
+        save()
         print(f"SEGMENT {k} END: {why}; meter {meter['spent']:.2f} $ of {job['left'] - FLOOR:.2f}", flush=True)
+        return why
 
-    if seg_s < 600 or billed > 0 or flags.get("stop"):
-        return note(f"not started: {seg_s:.0f} s allowed, billed {billed}, stop flag {flags.get('stop')}")
-    git_setup()
-    q = pathlib.Path("/content/queues")
+    if seg_s < min_s or seen["billed"] >= 0.01 or seen["stop"]:
+        return note(f"not started: {seg_s:.0f} s allowed, billed {seen['billed']}, stop flag {seen['stop']}")
+    q = pathlib.Path(q)
     q.mkdir(parents=True, exist_ok=True)
     (q / "rate").write_text(str(METER_H))
-    (q / "balance").write_text(str(20 + METER_H * seg_s / 3600))      # the driver keeps 20 units back
+    # the run stops itself (exit 42, partial rows saved) grace_s before the loop would kill it; the driver keeps 20 units back
+    driver_s = min(seg_s, job["timeout_s"] - margin_s - grace_s)
+    (q / "balance").write_text(str(20 + METER_H * driver_s / 3600))
     (q / "order").write_text("4b")
-    env = dict(os.environ, HF_HOME="/vol/hf", DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH="4b:32",
+    env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH="4b:32",
                DA17C_PARTIAL="1", DA17C_RESUME="1", DA17C_KEEP="1", DA17C_SELFTEST_ONCE="1", DA17C_OVERHEAD_S=str(time.time() - t0))
-    print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
-    p = subprocess.Popen([sys.executable, "-u", "/root/da17c.py", "run"], cwd="/root/tenzo", env=env, start_new_session=True)
-    last, asked, why = t0, t0, None
-    while p.poll() is None:
-        time.sleep(10)
-        now = time.time()
-        if now - last >= 60 or why:
-            meter["spent"] += (now - last) * METER_H / 3600
-            last = now
-            dump(mpath, meter)
-            vol.commit()
-        if readable and now - asked >= 300:
-            asked = now
-            try:
-                actual, billed, _ = bill()
-            except Exception as e:
-                print("bill:", repr(e)[:200], flush=True)
-        if flags.get("stop"):
-            why = "stop flag"
-        elif billed > 0:
-            why = "a billed cost appeared"
-        elif now >= job["stop_at"]:
-            why = "end of the credit month"
-        elif budget() <= 0:
-            why = "money"
-        elif now - t0 >= TIMEOUT_S - 300:
-            why = "segment clock"
-        if why:
+    p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
+    last, asked, why = time.time(), time.time(), None
+    try:
+        while p.poll() is None:
+            time.sleep(poll_s)
+            now = time.time()
+            if now - last >= meter_s:
+                meter["spent"] += (now - last) * METER_H / 3600
+                last = now
+                save()
+            if now - asked >= bill_s:
+                asked = now
+                read_bill()
+            read_stop()
+            if seen["stop"]:
+                why = "stop flag"
+            elif seen["billed"] >= 0.01:
+                why = "a billed cost appeared"
+            elif now >= job["stop_at"]:
+                why = "end of the credit month or of the order"
+            elif budget() - (now - last) * METER_H / 3600 <= 0:
+                why = "money"
+            elif now - t0 >= job["timeout_s"] - margin_s:
+                why = "segment clock"
+            if why:
+                break
+    finally:
+        if p.poll() is None:
             os.killpg(p.pid, signal.SIGKILL)      # the driver and its children, nothing else
             p.wait()
-            break
     meter["spent"] += (time.time() - last) * METER_H / 3600
     status = ((load(w / "state.json") or {}).get("pairs", {}).get("4b") or {}).get("status")
     again = (why == "segment clock" or (why is None and p.returncode == 0 and status == "stopped_watchdog")) and k < 12
-    note(f"{why or 'driver ended'} rc={p.returncode} pair={status}{', next segment' if again else ''}")
+    why = note(f"{why or 'driver ended'} rc={p.returncode} pair={status}{', next segment' if again else ''}")
     if again:
-        segment.spawn(dict(job, k=k + 1))
+        spawn_fn(dict(job, k=k + 1))
+    return why
+
+
+@app.function(gpu="L4", cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
+def segment(job):
+    git_setup()
+    print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
+    run_segment(job, "/vol", [sys.executable, "-u", "/root/da17c.py", "run"], "/root/tenzo", "/content/queues",
+                dict(os.environ, HF_HOME="/vol/hf"), bill, lambda: flags.get("stop"), vol.commit, segment.spawn)
+
+
+@app.function(cpu=(2.0, 4.0), memory=(16384, 49152), timeout=1800, **KW)
+def load_remote():
+    import gc
+    import resource
+    git_setup()
+    os.environ["HF_HOME"] = "/vol/hf"
+    os.chdir("/root/tenzo")
+    sys.path[:0] = ["/root/tenzo/scripts", "/root/tenzo/python"]
+    import bits_da17 as D
+    out = {}
+    for m in MODELS:
+        t = time.time()
+        runner, tok = D.load_model_and_tokenizer(m, None, "cpu", "legacy32", 0)
+        out[m] = dict(seconds=round(time.time() - t), peak_rss_gib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20, 1))
+        print(m, out[m], flush=True)
+        del runner, tok
+        gc.collect()
+    return out
+
+
+@app.local_entrypoint()
+def loadtest():
+    print(json.dumps(load_remote.remote(), indent=1))
 
 
 @app.local_entrypoint()
@@ -222,11 +285,74 @@ def chaintest():
 
 @app.local_entrypoint()
 def launch(selftest: str):
-    left, billed, month_end = bill()
-    stop_at = month_end - 600
-    print(f"free credit left {left:.2f} $, billed {billed}, hard stop {time.strftime('%d.%m %H:%M', time.gmtime(stop_at))} UTC")
-    assert billed == 0 and left > FLOOR + 1 and stop_at - time.time() > 900, "not started"
+    left, billed, month_end, used = bill()
+    stop_at = min(month_end - 600, DEADLINE)
+    print(f"free credit left {left:.2f} $, billed {billed}, hard stop {time.strftime('%d.%m %H:%M', time.gmtime(stop_at))} UTC, "
+          f"segment timeout {TIMEOUT_S} s")
+    # used > 0: this month's bill is seen to be covered by credits (on the 1st run a tiny CPU job first)
+    assert billed < 0.01 and used > 0 and left > FLOOR + 1 and stop_at - time.time() > 900, "not started"
     flags["stop"] = None
-    job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, launch=time.strftime("%m%d_%H%M"))
+    job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S,
+               launch=time.strftime("%m%d_%H%M"))
     call = segment.spawn(job)
     print("launched", job["launch"], call.object_id)
+
+
+# ---------------------------------------------------------------- the segment loop with a stub driver, on the laptop
+STUB = """import json, os, pathlib, sys, time
+w = pathlib.Path(os.environ["DA17C_W"]); w.mkdir(parents=True, exist_ok=True)
+status, sleep, rc = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
+(w / "state.json").write_text(json.dumps({"pairs": {"4b": {"status": "running"}}}))
+time.sleep(sleep)
+(w / "state.json").write_text(json.dumps({"pairs": {"4b": {"status": status}}}))
+sys.exit(rc)
+"""
+
+
+def selftest():
+    import tempfile
+    root = pathlib.Path(tempfile.mkdtemp(prefix="modal_da17_"))
+    stub = root / "stub.py"
+    stub.write_text(STUB)
+    results = []
+
+    def fail():
+        raise ConnectionError("made up")
+
+    def case(name, want, spawns, status="stopped_watchdog", sleep=0.2, rc=0, left=8.0, actual=8.0, billed=0.0, stop=None,
+             commit=lambda: None, timeout_s=100.0, stop_at=None, launch=None, bill_fn=None):
+        spawned = []
+        job = dict(code="c" * 40, selftest="x", left=left, stop_at=stop_at or time.time() + 3600, k=0, timeout_s=timeout_s,
+                   launch=launch or name.replace(" ", "_"))
+        why = run_segment(job, root, [sys.executable, str(stub), status, str(sleep), str(rc)], str(root), root / "q",
+                          dict(os.environ), bill_fn or (lambda: (actual, billed, 0, 1.0)), lambda: stop, commit, spawned.append,
+                          poll_s=0.05, meter_s=0.1, bill_s=0.1, margin_s=1.0, grace_s=0.0, min_s=1.0, boot_s=0)
+        ok = why.startswith(want) and len(spawned) == spawns and all(j["k"] == 1 for j in spawned)
+        results.append(ok)
+        print(("ok  " if ok else "BAD ") + f"{name}: {why} | spawned {len(spawned)}")
+
+    case("stopped by the pair clock", "driver ended", 1)
+    case("completed", "driver ended", 0, status="completed")
+    case("driver crash", "driver ended rc=1", 0, rc=1, status="running")
+    case("segment clock", "segment clock", 1, sleep=30, timeout_s=2.5, launch="carry")
+    before = load(root / ("da17c_" + "c" * 8) / "meter_carry.json")["spent"]
+    case("same launch keeps the meter", "segment clock", 1, sleep=30, timeout_s=2.5, launch="carry")
+    after = load(root / ("da17c_" + "c" * 8) / "meter_carry.json")["spent"]
+    results.append(after > before > 0)
+    print(("ok  " if results[-1] else "BAD ") + f"meter carried: {before:.6f} -> {after:.6f}")
+    case("stop flag", "not started", 0, stop="by hand")
+    case("billed cost", "not started", 0, billed=0.5)
+    case("a rounding remainder is no bill", "driver ended", 1, billed=0.001)
+    case("end of the month", "end of the credit month", 0, sleep=30, stop_at=time.time() + 1.5)
+    case("money by the meter", "money", 0, sleep=30, left=FLOOR + METER_H * 1.5 / 3600)
+    seq = iter([(8.0, 0.0, 0, 1.0)])
+    case("money by the real balance", "money", 0, sleep=30, bill_fn=lambda: next(seq, (0.4, 0.0, 0, 1.0)))
+    case("commit and bill errors are survived", "driver ended", 1, sleep=0.5, commit=fail, bill_fn=fail)
+    print(f"modal_da17 selftest: {'PASS' if all(results) else 'FAIL'} ({sum(results)}/{len(results)})")
+    return all(results)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["selftest"]:
+        raise SystemExit("usage: modal_da17.py selftest (everything else goes through `modal run`)")
+    sys.exit(0 if selftest() else 1)
