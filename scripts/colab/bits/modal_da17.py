@@ -37,11 +37,11 @@ CREDIT = 30.0           # $ of free credits a month (Starter)
 FLOOR = 0.5             # $ that stay unused (core 52, 53)
 # the card, read on the laptop at the launch: L4, or A10G when no L4 is given (core 57, with agy's consent); never T4
 GPU = os.environ.get("DA17_GPU", "L4")
-assert GPU in ("L4", "A10G"), GPU
+assert GPU in ("L4", "A10G", "A100-40GB"), GPU
 # $/h of the meter: the card (0.74, 0.99) + the 2 cores and 16 GiB asked for (0.22); the real balance is read as well
-METER_H = dict(L4=0.99, A10G=1.24)[GPU]
+METER_H = {"L4": 0.99, "A10G": 1.24, "A100-40GB": 2.54}[GPU]      # A100 40 GB: 2.19 + 2 cores + 32 GiB (30.12)
 # the L4 takes batch 32 without a new test (core 45); on another card the driver's batch rule runs first (core 57)
-BATCH = dict(L4="4b:32", A10G="")[GPU]
+BATCH = {"L4": "4b:32", "A10G": "", "A100-40GB": ""}[GPU]
 TIMEOUT_S = int(os.environ.get("DA17_TIMEOUT_S", "7200"))      # of one segment; read on the laptop at the launch
 DEADLINE = 1799172000      # 05.01.2027 18:00 UTC, the order's last moment (core 39)
 MARGIN_S = 300             # the loop ends a segment this long before the function's timeout
@@ -209,6 +209,7 @@ def run_segment(job, root, argv, cwd, q, base_env, bill_fn, stop_fn, commit_fn, 
     (q / "order").write_text(pair)
     env = dict(base_env, DA17C_W=str(w), DA17C_CODE=code, DA17C_SELFTEST=job["selftest"], DA17C_BATCH=job.get("batch", "4b:32"),
                DA17C_BATCH_MAX=str(job.get("batch_max", 32)),
+               DA17C_PROBE_ONLY="1" if job.get("probe_only") else "", DA17C_MAIN_CARD="1" if job.get("main_card") else "",
                DA17C_PARTIAL="1", DA17C_RESUME="1", DA17C_KEEP="1", DA17C_SELFTEST_ONCE="1", DA17C_OVERHEAD_S=str(time.time() - t0))
     p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
     last, asked, why = time.time(), time.time(), None
@@ -395,12 +396,16 @@ def launch(selftest: str):
     flags["stop"] = None
     print(f"card {GPU}, meter {METER_H} $/h, batch {BATCH or 'by the rule'}")
     pair = os.environ.get("DA17_PAIR", "4b")
+    assert pair != "4b" or GPU != "A100-40GB", "the 4B pair is closed"
     extra = dict(rate=METER_H, batch=BATCH)
-    if pair == "llama2":      # core 61: A10G only, batch by the rule from 8 down; 32 GiB of host memory asked for by a 7B model
-        assert GPU == "A10G", GPU
-        fixed = os.environ.get("DA17_BATCH", "")      # core 65: the batch the start gates chose by that rule, "llama2:8"
-        assert not fixed or fixed.startswith("llama2:"), fixed
-        extra = dict(rate=1.36, batch=fixed, batch_max=8)
+    if pair in ("llama2", "7b"):      # core 61, 70: a 7B model asks for 32 GiB of host memory, hence the rate
+        assert GPU in ("A10G", "A100-40GB"), GPU
+        fixed = os.environ.get("DA17_BATCH", "")      # core 65: the batch the start gates chose by that rule, "llama2:4"
+        assert not fixed or fixed.startswith(pair + ":"), fixed
+        # core 70: the Llama-2 probe stays on the A10G and its mains go to the A100, so there the probe run stops after power
+        probe_only = os.environ.get("DA17_PROBE_ONLY", "1" if (pair, GPU) == ("llama2", "A10G") else "0") == "1"
+        extra = dict(rate=1.36 if GPU == "A10G" else METER_H, batch=fixed, batch_max=8 if GPU == "A10G" else 32,
+                     probe_only=probe_only, main_card=os.environ.get("DA17_MAIN_CARD") == "1")
     print(f"pair {pair}, {extra}")
     job = dict(code=os.environ["DA17_CODE"], selftest=selftest, left=left, stop_at=stop_at, k=0, timeout_s=TIMEOUT_S, pair=pair,
                **extra,

@@ -32,7 +32,7 @@ CODE = os.environ.get("DA17C_CODE", "99907ecccd46c470845a36c57df8361874ceba33") 
 FLORES = "/content/flores"
 FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 SELFTEST = os.environ.get("DA17C_SELFTEST", "selftest RESULT: PASS (131/131 checks)")
-LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0}
+LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0, "7b": 95.0}
 TOTAL = 134.65      # 140 of the order less the 5.35 units spent on 29.12 (ac96cf3e, 41df5a69 and the diagnostic)
 RESERVE = 20.0      # the balance never goes under it
 T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
@@ -41,10 +41,13 @@ CHECKPOINT = 32
 FIXED_BATCH = {k: int(v) for k, v in (x.split(":") for x in os.environ.get("DA17C_BATCH", "").split())}      # "4b:32": core 45
 PARTIAL = os.environ.get("DA17C_PARTIAL") == "1"      # core 53 (Modal): start though the forecast does not fit, continue later
 RESUME = os.environ.get("DA17C_RESUME") == "1"      # core 53: a pair stopped by the clock goes on from its finished cells
+PROBE_ONLY = os.environ.get("DA17C_PROBE_ONLY") == "1"      # core 69, 70: probe and power, the mains are not started
+MAIN_CARD = os.environ.get("DA17C_MAIN_CARD") == "1"      # core 70: the mains on another card, their batch chosen there
 PAIRS = {   # as in bits_da17.PAIRS at 99907ecc, models in the order of notebooks/da17.ipynb (033b1826)
     "4b": dict(probe="gemma-3-4b-pt", probe_langs=("ukr", "bul"), models=("mamaylm-4b", "bggpt-4b"), langs=("ukr", "bul")),
     "9b": dict(probe="gemma-2-9b-it", probe_langs=("ukr", "bul"), models=("mamaylm-9b", "bggpt-9b"), langs=("ukr", "bul")),
     "llama2": dict(probe="llama-2-7b", probe_langs=("pol", "deu"), models=("qra-7b", "leolm-llama2-7b"), langs=("pol", "deu")),
+    "7b": dict(probe="mistral-7b", probe_langs=("deu", "pol"), models=("bielik-7b", "leolm-7b"), langs=("pol", "deu")),
 }
 GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
 def plan(gpu, pairs, override=None):
@@ -245,7 +248,8 @@ class Order:
     def run_args(self, pair, model, split, langs):
         return [sys.executable, "-u", "scripts/bits_da17.py", "run", "--model", model, "--langs", ",".join(langs),
                 "--schemes", "fp,u16,u8", "--split", split, "--flores-dir", FLORES, "--out", str(W / pair), "--device", "cuda",
-                "--regime", "legacy32", "--batch-gate-mode", "harm_equivalence", "--batch-size", str(self.state["pairs"][pair]["batch"]), "--max-new-tokens", "256",
+                "--regime", "legacy32", "--batch-gate-mode", "harm_equivalence", "--batch-size", str((split == "devtest" and self.state["pairs"][pair].get("main_batch"))
+                                                                       or self.state["pairs"][pair]["batch"]), "--max-new-tokens", "256",
                 "--checkpoint-every", str(CHECKPOINT), "--package-id", self.pid, "--code-commit", CODE]
 
     def clean_models(self):
@@ -279,12 +283,14 @@ class Order:
         spec, root = PAIRS[pair], W / pair
         p = self.state["pairs"].setdefault(pair, dict(status="new", used_s=0.0, used_units=0.0, batch=None, done=[], failures={},
                                                       events=[], gpu=self.gpu, package_id=self.pid))
-        if p["status"] == "stopped_watchdog" and RESUME:
+        if (p["status"] == "stopped_watchdog" and RESUME) or p["status"] == "probe_done":
             p["status"] = "running"
         if p["status"] in TERMINAL:
             say(f"DA17C PAIR {pair} already {p['status']}")
             return
-        if p["gpu"] != self.gpu or p["package_id"] != self.pid:
+        if MAIN_CARD and "power" in p["done"] and p["package_id"] == self.pid and p["gpu"] != self.gpu:
+            p.setdefault("main_gpu", self.gpu)
+        if p.get("main_gpu", p["gpu"]) != self.gpu or p["package_id"] != self.pid:
             say(f"DA17C FAIL {pair}: started on {p['gpu']} with package {p['package_id'][:12]}, this is {self.gpu} {self.pid[:12]}; not continued here")
             return
         if p["status"] == "running":
@@ -344,6 +350,21 @@ class Order:
         say(f"DA17C {pair} power u8 {pw['u8']['probability']:.3f} pass={pw['u8']['pass_']}, u16 {pw['u16']['probability']:.3f}")
         if not pw["u8"]["pass_"]:
             return self.finish(pair, "stopped_no_power", f"u8 power {pw['u8']['probability']:.3f} < 0.8")
+        if PROBE_ONLY:
+            p["status"], p["why"] = "probe_done", "probe and power done, the mains are not started in this run"
+            self.save()
+            self.tick()
+            self.pair = None
+            say(f"DA17C PAIR {pair} PROBE_DONE | {p['used_units']:.2f} units, batch {p.get('batch')}")
+            return
+        if "main_gpu" in p and p.get("main_batch") is None:      # one batch by the rule on that card, before any translation
+            if (root / "batch.json").exists() and not (root / "batch_probe.json").exists():
+                (root / "batch.json").rename(root / "batch_probe.json")
+            res = self.step(pair, "main_batch", [sys.executable, "-u", __file__, "batch", pair])
+            if res != "ok":
+                return stop(res, "batch test on the mains' card")
+            p["main_batch"] = load(root / "batch.json")["batch"]
+            self.save()
         for model in spec["models"]:
             res = self.step(pair, f"main_{model}", self.run_args(pair, model, "devtest", spec["langs"]), seconds_flag=True)
             if res != "ok":
@@ -352,10 +373,13 @@ class Order:
             res = self.step(pair, f"cells_{model}", [sys.executable, "-u", __file__, "cells", pair, model])
             if res != "ok":
                 return stop(res, f"cells of {model}")
-        metas = [load(f) for f in sorted(root.glob("d*/*/*/*/meta.json"))]
+        metas = [(f.relative_to(root).parts[0], load(f)) for f in sorted(root.glob("d*/*/*/*/meta.json"))]
         want = 3 * len(spec["probe_langs"]) + 3 * len(spec["models"]) * len(spec["langs"])
-        bad = [k for k, v in (("regime", "legacy32"), ("package_id", self.pid), ("code_commit", CODE), ("gpu_name", self.gpu))
-               if any(m.get(k) != v for m in metas)]
+        bad = [k for k, v in (("regime", "legacy32"), ("package_id", self.pid), ("code_commit", CODE))
+               if any(m.get(k) != v for _, m in metas)]
+        cards = dict(dev=p["gpu"], devtest=p.get("main_gpu", p["gpu"]))      # probe cells and main cells
+        if any(m.get("gpu_name") != cards[split] for split, m in metas):
+            bad.append("gpu_name")
         if len(metas) != want or bad:
             return self.finish(pair, "failed_gate", f"cells {len(metas)} of {want}, mismatching meta: {bad}")
         self.finish(pair, "completed")
@@ -664,7 +688,7 @@ def selftest():
                         return 1, "AssertionError: batch/reproducibility gate failed: {}\n"
                     if act == "time":
                         return 42, "time limit reached\n"
-                    if label == "batch":
+                    if label in ("batch", "main_batch"):
                         dump(root / "batch.json", dict(batch=16, forecast_probe_s={"slow": 10 ** 7, "dear": 40000}.get(act, 100),
                                                        forecast_main_s=40000 if act == "dear" else 200))
                     if label == "power":
@@ -779,6 +803,59 @@ def selftest():
         got = o.state["pairs"]["4b"]["first_row"]
         results.append(header_only == {} and list(got["mamaylm-4b"]) == ["generated"] and got["bggpt-4b"] == {}
                        and load(W / "state.json")["pairs"]["4b"]["first_row"] == got)
+    global PROBE_ONLY, MAIN_CARD
+    PROBE_ONLY = True
+    scenario("probe only: no main model", {}, lambda g, c, o, w: g["llama2"] == "probe_done" and c == ["llama2:batch", "llama2:probe", "llama2:power"]
+             and not (w / "llama2" / "pair.done").exists(), tasks=("llama2",))
+    PROBE_ONLY = False
+    probed = dict(status="probe_done", used_s=100.0, used_units=0.1, batch=4, done=["batch", "probe", "power"], failures={}, events=[],
+                  gpu="NVIDIA A10", package_id=hashlib.sha256(json.dumps(dict(torch="x"), sort_keys=True).encode()).hexdigest())
+
+    def probe_tree(w):      # what the A10 run left behind, so that nothing is run again
+        for sch in ("fp", "u16", "u8"):
+            for lang in ("pol", "deu"):
+                cell = w / "llama2" / "dev" / "llama-2-7b" / sch / lang
+                dump(cell / "meta.json", dict(regime="legacy32", package_id=probed["package_id"], code_commit=CODE, gpu_name="NVIDIA A10",
+                                              chrf_fp=40.0))
+                (cell / "outputs.jsonl").write_text("{}\n")
+        dump(w / "llama2" / "power_llama2.json", dict(power=dict(u16=dict(probability=0.5, pass_=False), u8=dict(probability=0.95, pass_=True))))
+        dump(w / "llama2" / "batch.json", dict(batch=4))
+
+    for flag, name in ((True, "mains on another card: own batch, probe kept"), (False, "another card without the flag is refused")):
+        MAIN_CARD = flag
+        with tempfile.TemporaryDirectory() as t:
+            W = pathlib.Path(t)
+            dump(W / "state.json", dict(code=CODE, sessions=[], pairs={"llama2": json.loads(json.dumps(probed))}))
+            probe_tree(W)
+            seen = []
+
+            class Other(Order):
+                def clean_models(self):
+                    pass
+
+                def child(self, pair, label, argv, timeout_s):
+                    seen.append((label, argv[argv.index("--batch-size") + 1] if "--batch-size" in argv else None))
+                    if label == "main_batch":
+                        dump(W / pair / "batch.json", dict(batch=16))
+                    if label.startswith("main_") and label != "main_batch":
+                        for sch in ("fp", "u16", "u8"):
+                            for lang in ("pol", "deu"):
+                                cell = W / pair / "devtest" / label[5:] / sch / lang
+                                dump(cell / "meta.json", dict(regime="legacy32", package_id=self.pid, code_commit=CODE,
+                                                              gpu_name=self.gpu, chrf_fp=40.0))
+                    return 0, "fine\n"
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                o = Other(2.54, "NVIDIA A100-SXM4-40GB", dict(torch="x"), 0.0, 500.0)
+                o.run(["llama2"])
+            p = o.state["pairs"]["llama2"]
+            ok = (p["status"] == "completed" and [s[0] for s in seen] == ["main_batch", "main_qra-7b", "cells_qra-7b",
+                  "main_leolm-llama2-7b", "cells_leolm-llama2-7b"] and seen[1][1] == "16" and p["batch"] == 4 and p["main_batch"] == 16
+                  and load(W / "llama2" / "batch_probe.json")["batch"] == 4) if flag else (p["status"] == "probe_done" or p["status"] == "running") and not seen
+            results.append(ok)
+            if not ok:
+                say(f"selftest FAIL {name}: {p['status']} {seen}")
+    MAIN_CARD = False
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
     main(["mem9b"])
