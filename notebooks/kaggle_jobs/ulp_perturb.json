@@ -16,7 +16,8 @@
    "max_tokens": 0,
    "threads": 4,
    "rows": 8,
-   "seeds": "0,1,2,3,4"
+   "seeds": "0,1,2,3,4",
+   "name": "olmo-2-1b"
   },
   {
    "model": "qra-1b",
@@ -28,7 +29,8 @@
    "max_tokens": 0,
    "threads": 4,
    "rows": 8,
-   "seeds": "0,1,2,3,4"
+   "seeds": "0,1,2,3,4",
+   "name": "qra-1b"
   },
   {
    "model": "qwen2.5-0.5b",
@@ -40,7 +42,8 @@
    "max_tokens": 0,
    "threads": 4,
    "rows": 8,
-   "seeds": "0,1,2,3,4"
+   "seeds": "0,1,2,3,4",
+   "name": "qwen2.5-0.5b"
   }
  ]
 }
