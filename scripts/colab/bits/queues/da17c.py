@@ -32,8 +32,8 @@ CODE = os.environ.get("DA17C_CODE", "99907ecccd46c470845a36c57df8361874ceba33") 
 FLORES = "/content/flores"
 FLORES_SHA = "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
 SELFTEST = os.environ.get("DA17C_SELFTEST", "selftest RESULT: PASS (131/131 checks)")
-LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0, "7b": 95.0}
-TOTAL = 134.65      # 140 of the order less the 5.35 units spent on 29.12 (ac96cf3e, 41df5a69 and the diagnostic)
+LIMIT = {"4b": 50.0, "9b": 96.0, "llama2": 95.0, "7b": float(os.environ.get("DA17C_LIMIT_7B", "95"))}
+TOTAL = float(os.environ.get("DA17C_TOTAL", "134.65"))      # 140 of the order less the 5.35 units spent on 29.12 (ac96cf3e, 41df5a69 and the diagnostic)
 RESERVE = 20.0      # the balance never goes under it
 T4_LIMIT = 60.0     # core 38: the 4B pair on a T4
 DEADLINE = 1799172000         # 05.01.2027 18:00 UTC = 20:00 EET: core 39, a later forecast end and the pair is not started
@@ -50,11 +50,16 @@ PAIRS = {   # as in bits_da17.PAIRS at 99907ecc, models in the order of notebook
     "7b": dict(probe="mistral-7b", probe_langs=("deu", "pol"), models=("bielik-7b", "leolm-7b"), langs=("pol", "deu")),
 }
 GATE_RE = re.compile(r"gates? failed|KL guard failed", re.I)
+NIGHT = os.environ.get("DA17C_PLAN", "")      # core 71: "A100=9b,7b;L4=7b", what each card takes; a card not named takes nothing
+
+
 def plan(gpu, pairs, override=None):
     """What this session does (core 44). A100: 9B, then 4B. L4: 4B, then Llama-2. T4: 4B only.
     A pair whose status is final is skipped by pair_flow."""
     if override:
         return override
+    if NIGHT:
+        return next((names.split(",") for card, names in (part.split("=") for part in NIGHT.split(";")) if card in gpu), [])
     if "T4" in gpu:
         return ["4b"]
     if "A100" in gpu:
@@ -803,7 +808,13 @@ def selftest():
         got = o.state["pairs"]["4b"]["first_row"]
         results.append(header_only == {} and list(got["mamaylm-4b"]) == ["generated"] and got["bggpt-4b"] == {}
                        and load(W / "state.json")["pairs"]["4b"]["first_row"] == got)
-    global PROBE_ONLY, MAIN_CARD
+    global PROBE_ONLY, MAIN_CARD, NIGHT
+    NIGHT = "A100=9b,7b;L4=7b"      # core 71
+    scenario("night plan, A100: 9B then 7B", {}, lambda g, c, o, w: g == {"9b": "completed", "7b": "completed"} and c[0] == "9b:batch",
+             gpu=a100, tasks=None, rate=9.59)
+    scenario("night plan, L4: 7B only", {}, lambda g, c, o, w: g == {"7b": "completed"}, tasks=None)
+    scenario("night plan, T4: nothing", {}, lambda g, c, o, w: g == {} and not c, gpu="Tesla T4", tasks=None, rate=1.32)
+    NIGHT = ""
     PROBE_ONLY = True
     scenario("probe only: no main model", {}, lambda g, c, o, w: g["llama2"] == "probe_done" and c == ["llama2:batch", "llama2:probe", "llama2:power"]
              and not (w / "llama2" / "pair.done").exists(), tasks=("llama2",))

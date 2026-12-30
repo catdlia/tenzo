@@ -3,7 +3,7 @@
 # To git go the outputs (model translations with sentence hashes; no FLORES texts), meta, power, gates, logs, the manifest and the state.
 # Log /tmp/tenzo-colab-scratch/autopub_da17c.log: PUBLISHED, PUBFAIL, END.   autopub_da17c.sh <session>
 cd "$(dirname "$0")/../../.." || exit 3
-S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da17c; R=results/2026-12-22_req/core_da17
+S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da17c_00ad1fe7; R=results/2026-12-22_req/core_da17/colab_00ad1fe7
 L=/tmp/tenzo-colab-scratch/autopub_da17c.log; mkdir -p "$(dirname $L)"
 pass() {
   local p f new
@@ -13,7 +13,7 @@ pass() {
     if git add "$R/mem9b" && git commit -qm "data(bits-colab): order D-A17, memory probe of 9B on the L4, ac96cf3e" -- "$R/mem9b" && git push -q origin HEAD
     then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) mem9b" >> $L; else echo "$(date +%T) PUBFAIL mem9b" >> $L; fi
   fi
-  for p in 9b 4b llama2; do
+  for p in 9b 7b; do
     [ -e "$A/$p/pair.done" ] && [ -e "$A/$p/manifest.sha256" ] || continue
     ( cd "$A/$p" && sha256sum -c --quiet manifest.sha256 >/dev/null 2>&1 ) || continue      # not all mirrored yet
     new=()
@@ -24,7 +24,7 @@ pass() {
     done < <(sed 's/^[0-9a-f]*  //' "$A/$p/manifest.sha256"; echo manifest.sha256; echo pair.done)
     [ ${#new[@]} -gt 0 ] || continue
     for f in selftest.log state.json; do [ -e "$A/$f" ] && cp "$A/$f" "$R/$f" && new+=("$R/$f"); done
-    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A17, pair $p $(cat "$A/$p/pair.done"), Colab, 99907ecc" -- "${new[@]}" && git push -q origin HEAD
+    if git add "${new[@]}" && git commit -qm "data(bits-colab): order D-A17, pair $p $(cat "$A/$p/pair.done"), Colab, 00ad1fe7" -- "${new[@]}" && git push -q origin HEAD
     then echo "$(date +%T) PUBLISHED $(git log -1 --format=%h) ${#new[@]} files, pair $p $(cat "$A/$p/pair.done")" >> $L
     else echo "$(date +%T) PUBFAIL commit or push of pair $p" >> $L; fi
   done
