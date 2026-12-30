@@ -50,7 +50,7 @@ if SET == "l2":      # core 61: the pooled prefill gate alone, on the three Llam
 if SET == "diag":      # core 62, 63: only the pooled prefill gate on two models, for the run's code and for ds's diagnostic patch
     CODE = os.environ["DA17P_CODE"]
     SELFTEST = "selftest RESULT: PASS (135/135 checks)"
-    ORDER = [("bielik-7b", "7b", "main"), ("llama-2-7b", "llama2", "probe")]
+    ORDER = [("leolm-llama2-7b", "llama2", "main"), ("bielik-7b", "7b", "main"), ("llama-2-7b", "llama2", "probe")]      # core 64
     PAIR["7b"]["batch"] = 12
 EST_GATE_S = {"4b": 850, "llama2": 1850, "7b": 1850}      # measured on the L4: 755 s (4B, B=32), 1749 s (Llama-2, B=6)
 DROP = ("batch_ids", "single_ids", "ours", "reference")
