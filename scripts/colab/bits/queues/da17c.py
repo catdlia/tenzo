@@ -225,6 +225,8 @@ class Order:
                 "--checkpoint-every", str(CHECKPOINT), "--package-id", self.pid, "--code-commit", CODE]
 
     def clean_models(self):
+        if os.environ.get("DA17C_KEEP") == "1":      # Modal: the weights stay on the volume between segments
+            return
         hub = pathlib.Path(os.environ.get("HF_HOME", "/content/hf")) / "hub"
         for d in hub.glob("models--*"):
             shutil.rmtree(d, ignore_errors=True)
@@ -579,9 +581,12 @@ def run():
     os.environ["DA17C_RATE"] = str(rate)
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
     say(f"DA17C card {gpu}, {rate} units per hour")
-    with open(W / "selftest.log", "w") as f:
-        rc = subprocess.run([sys.executable, "scripts/bits_da17.py", "selftest"], stdout=f, stderr=subprocess.STDOUT).returncode
-    text = (W / "selftest.log").read_text(errors="replace")
+    log, rc = W / "selftest.log", 0
+    once = os.environ.get("DA17C_SELFTEST_ONCE") == "1" and log.exists() and SELFTEST in log.read_text(errors="replace")
+    if not once:      # Modal: a later segment of the same code and image does not pay for it again
+        with open(log, "w") as f:
+            rc = subprocess.run([sys.executable, "scripts/bits_da17.py", "selftest"], stdout=f, stderr=subprocess.STDOUT).returncode
+    text = log.read_text(errors="replace")
     if rc != 0 or SELFTEST not in text:
         say("DA17C FAIL selftest rc=%s: %s" % (rc, "\n".join(text.strip().splitlines()[-5:])[:900]))
         raise SystemExit(1)
