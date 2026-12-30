@@ -331,12 +331,15 @@ class Order:
             sec = fc["forecast_probe_s"] + fc["forecast_main_s"]
             end = time.time() + sec + 900      # power and model downloads
             left = self.left(pair)             # min(pair limit, 140 together, balance - 20), less what is spent
+            first = "forecast" not in p        # a restarted probe keeps the first decision: less money, the same full forecast
             units = (p["used_s"] + sec) * self.rate / 3600
             p["forecast"] = dict(seconds=sec, units_total=round(units, 1), limit_units=round((p["used_s"] + left) * self.rate / 3600, 1),
                                  end_utc=time.strftime("%d.%m %H:%M", time.gmtime(end)))
             say(f"DA17C {pair} forecast of the whole pair: {sec / 3600:.1f} h more, end {p['forecast']['end_utc']} UTC, "
                 f"{units:.1f} units of {p['forecast']['limit_units']}")
-            if end > DEADLINE or (sec > left and not PARTIAL):      # the calendar stop stays
+            # core 72: PARTIAL (Modal) does not let a pair start whose first forecast the free credit does not pay for
+            broke = first and MONEY_S and not PROBE_ONLY and sec > MONEY_S - (time.time() - self.started)
+            if end > DEADLINE or (sec > left and not PARTIAL) or broke:      # the calendar stop stays
                 return self.finish(pair, "not_started_forecast", f"end {p['forecast']['end_utc']} UTC (latest 05.01 18:00), "
                                    f"{units:.1f} units of {p['forecast']['limit_units']}")
         self.reconcile(pair)
@@ -933,6 +936,14 @@ def selftest():
             say(f"selftest FAIL main models with two batches: {p['status']} {p.get('why')}")
     odd[0] = None
     MAIN_CARD = False
+    was, PARTIAL, MONEY_S = PARTIAL, True, 100.0      # Modal: less money than the forecast of 300 s
+    scenario("Modal: a pair the money does not pay for is not started", {},
+             lambda g, c, o, w: g == {"7b": "not_started_forecast"} and c == ["7b:batch"], tasks=("7b",))
+    scenario("Modal: a restarted probe is not stopped by the smaller money", {}, lambda g, c, o, w: g == {"7b": "completed"}
+             and "7b:probe" in c, tasks=("7b",), state=dict(code=CODE, sessions=[], pairs={"7b": dict(
+                 status="running", used_s=100.0, used_units=0.1, batch=16, done=[], failures={}, events=[], gpu="Tesla L4",
+                 package_id=probed["package_id"], forecast=dict(seconds=300))}))
+    PARTIAL, MONEY_S = was, None
     ran = []
     real, COMMANDS["mem9b"] = COMMANDS["mem9b"], lambda: ran.append("mem9b")
     main(["mem9b"])
