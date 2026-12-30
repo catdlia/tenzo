@@ -70,7 +70,8 @@ def uptime():
 
 
 def left():
-    return float(os.environ.get("DA17P_DEADLINE", "1e12")) - uptime()
+    f = pathlib.Path("/content/queues/deadline")      # core 49: the cap went from 10 to 14 units while the session ran
+    return float(f.read_text() if f.exists() else os.environ.get("DA17P_DEADLINE", "1e12")) - uptime()
 
 
 def short(g):
