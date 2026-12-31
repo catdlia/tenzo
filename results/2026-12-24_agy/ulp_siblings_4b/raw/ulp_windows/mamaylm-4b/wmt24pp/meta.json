@@ -1,0 +1,92 @@
+{
+ "model": "mamaylm-4b",
+ "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+ "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+ "group": "gemma3",
+ "family": "Gemma-3",
+ "regime": "legacy32",
+ "device": "cuda",
+ "corpus": "wmt24pp",
+ "langs": [
+  "eng",
+  "ukr",
+  "bul"
+ ],
+ "scheme": "u8,u11,u16,u23,u32,u64",
+ "schemes": [
+  "u8",
+  "u11",
+  "u16",
+  "u23",
+  "u32",
+  "u64"
+ ],
+ "levels": [
+  8,
+  11,
+  16,
+  23,
+  32,
+  64
+ ],
+ "windows": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "variants": [
+  "orig",
+  "step_alt_s0",
+  "step_alt_s1",
+  "step_alt_s2",
+  "step_alt_s3",
+  "step_alt_s4"
+ ],
+ "skip_by_lang": {
+  "eng": 1,
+  "ukr": 1,
+  "bul": 1
+ },
+ "rows": 7,
+ "packages": "one per (lang, window, level); fp shared in each batch",
+ "sign_cache": "cleared every package/window",
+ "complete_windows": 96,
+ "complete": true,
+ "seconds": 3850.5
+}

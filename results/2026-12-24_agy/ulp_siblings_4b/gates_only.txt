@@ -1,0 +1,17 @@
+GATE old cache_siblings: ok=True max_abs_diff=0.000e+00 values=54
+GATE 4b_ntrex mamaylm-4b: ok=True max_nll_rel=7.477e-07 errors=0
+  KL orig mamaylm-4b ntrex eng u16: old=72.091554 new=70.1393787 diff=-1.95
+  KL orig mamaylm-4b ntrex ukr u16: old=112.111332 new=112.284625 diff=+0.173
+  KL orig mamaylm-4b ntrex bul u16: old=150.388531 new=151.632415 diff=+1.24
+GATE 4b_ntrex bggpt-4b: ok=True max_nll_rel=8.422e-07 errors=0
+  KL orig bggpt-4b ntrex eng u16: old=68.0860238 new=68.2753761 diff=+0.189
+  KL orig bggpt-4b ntrex ukr u16: old=157.145053 new=157.11077 diff=-0.0343
+  KL orig bggpt-4b ntrex bul u16: old=104.725327 new=105.148439 diff=+0.423
+GATE 4b_wmt24pp mamaylm-4b: ok=True max_nll_rel=6.329e-07 errors=0
+  KL orig mamaylm-4b wmt24pp eng u16: old=83.6172208 new=84.5944074 diff=+0.977
+  KL orig mamaylm-4b wmt24pp ukr u16: old=109.626288 new=112.274339 diff=+2.65
+  KL orig mamaylm-4b wmt24pp bul u16: old=150.213244 new=146.579847 diff=-3.63
+GATE 4b_wmt24pp bggpt-4b: ok=True max_nll_rel=6.253e-07 errors=0
+  KL orig bggpt-4b wmt24pp eng u16: old=86.1286781 new=84.6806734 diff=-1.45
+  KL orig bggpt-4b wmt24pp ukr u16: old=165.837492 new=168.368419 diff=+2.53
+  KL orig bggpt-4b wmt24pp bul u16: old=113.089748 new=111.827166 diff=-1.26
