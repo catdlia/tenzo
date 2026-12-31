@@ -4,7 +4,7 @@ Statistics and bootstrap are imported from recount_power_7b.py (branch agent2/20
 put it on PYTHONPATH. Full outputs are needed (check manifest.sha256): the copies in git have some rows redacted.
 
 PYTHONPATH=<dir with recount_power_7b.py> python results/2026-12-22_support/da17_probe/probe_loss.py \
-  --flores <flores200_dataset> --root-4b <4b_2259e6a4 full> --root-7b <7b_00ad1fe7 full>
+  --flores <flores200_dataset> --root-4b <4b_2259e6a4 full> --root-7b <7b_00ad1fe7 full> --root-9b <9b_00ad1fe7 full>
 """
 import argparse, csv, pathlib
 import pandas as pd
@@ -12,13 +12,15 @@ import recount_power_7b as r
 
 HERE = pathlib.Path(__file__).resolve().parent
 CODE = {"ukr": "ukr_Cyrl", "bul": "bul_Cyrl", "deu": "deu_Latn", "pol": "pol_Latn"}
-PROBES = [("4b", "gemma-3-4b-pt", ("ukr", "bul"), 20261230), ("7b", "mistral-7b", ("deu", "pol"), 20261231)]
-BINS = {"gemma-3-4b-pt": "2026-12-22_bits", "mistral-7b": "2026-12-22_support"}
+PROBES = [("4b", "gemma-3-4b-pt", ("ukr", "bul"), 20261230), ("7b", "mistral-7b", ("deu", "pol"), 20261231),
+          ("9b", "gemma-2-9b-it", ("ukr", "bul"), 20270101)]
+BINS = {"gemma-3-4b-pt": "2026-12-22_bits", "mistral-7b": "2026-12-22_support", "gemma-2-9b-it": "2026-12-22_bits"}
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--flores", type=pathlib.Path, required=True)
 ap.add_argument("--root-4b", type=pathlib.Path, required=True)
 ap.add_argument("--root-7b", type=pathlib.Path, required=True)
+ap.add_argument("--root-9b", type=pathlib.Path, required=True)
 a = ap.parse_args()
 metric, _ = r.chrf_metric()
 with open(HERE / "probe_loss.csv", "w", newline="") as f:

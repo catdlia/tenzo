@@ -7,3 +7,7 @@ mistral-7b,ntrex,u16,eng,0.00358
 mistral-7b,ntrex,u16,ukr,0.0041
 mistral-7b,ntrex,u8,eng,0.01322
 mistral-7b,ntrex,u8,ukr,0.02055
+gemma-2-9b-it,ntrex,u16,eng,0.00261
+gemma-2-9b-it,ntrex,u16,ukr,0.0035
+gemma-2-9b-it,ntrex,u8,eng,0.01195
+gemma-2-9b-it,ntrex,u8,ukr,0.01618
