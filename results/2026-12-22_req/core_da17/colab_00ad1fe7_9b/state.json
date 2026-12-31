@@ -1,0 +1,78 @@
+{
+ "order": "D-A17 cloud_req_core_34",
+ "code": "00ad1fe7d78e7e5bb09acdbf944b1f5dec0e84f3",
+ "sessions": [
+  {
+   "start": "2026-12-31T11:58:18Z",
+   "gpu": "NVIDIA A100-SXM4-40GB",
+   "rate_units_per_hour": 9.59,
+   "package_id": "32e1622b7852160194d161789134ae551aeeb09276ea80024644ecb8ad16b06e",
+   "package": {
+    "code_commit": "00ad1fe7d78e7e5bb09acdbf944b1f5dec0e84f3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 163,
+   "balance": 123.53
+  },
+  {
+   "start": "2026-12-31T14:05:45Z",
+   "gpu": "NVIDIA A100-SXM4-40GB",
+   "rate_units_per_hour": 9.59,
+   "package_id": "32e1622b7852160194d161789134ae551aeeb09276ea80024644ecb8ad16b06e",
+   "package": {
+    "code_commit": "00ad1fe7d78e7e5bb09acdbf944b1f5dec0e84f3",
+    "flores_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "transformers": "5.14.1",
+    "sacrebleu": "2.6.0",
+    "numpy": "2.4.6"
+   },
+   "overhead_s": 7822,
+   "balance": 123.53
+  }
+ ],
+ "pairs": {
+  "9b": {
+   "status": "stopped_no_power",
+   "used_s": 7782.8,
+   "used_units": 20.73,
+   "batch": 32,
+   "done": [
+    "batch",
+    "probe",
+    "power"
+   ],
+   "failures": {},
+   "events": [],
+   "gpu": "NVIDIA A100-SXM4-40GB",
+   "package_id": "32e1622b7852160194d161789134ae551aeeb09276ea80024644ecb8ad16b06e",
+   "first_row": {
+    "mamaylm-9b": {},
+    "bggpt-9b": {}
+   },
+   "forecast": {
+    "seconds": 22412,
+    "units_total": 62.6,
+    "limit_units": 96.0,
+    "end_utc": "31.12 18:42"
+   },
+   "probe_chrf_fp": {
+    "ukr": 53.12,
+    "bul": 60.54
+   },
+   "power": {
+    "u16": 0.0075,
+    "u8": 0.0175
+   },
+   "why": "u8 power 0.018 < 0.8"
+  }
+ }
+}

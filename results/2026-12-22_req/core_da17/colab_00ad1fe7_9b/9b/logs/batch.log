@@ -1,0 +1,10 @@
+
+[2026-12-31T11:58:18Z] $ /usr/bin/python3 -u /content/queues/da17c.py batch 9b
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading unsloth/gemma-2-9b-it regime=legacy32 device=cuda device_map=None
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:51<02:33, 51.28s/it]Fetching 4 files: 100%|██████████| 4/4 [00:51<00:00, 12.82s/it]
+Loading weights:   0%|          | 0/464 [00:00<?, ?it/s]Loading weights: 100%|██████████| 464/464 [00:00<00:00, 5559.80it/s]
+DA17C batch 9b B=32: peak 36.8 of 39.5 GiB, fits
+DA17C batch 9b batch_repro at B=32: PASS fp ok u16 ok (harm 0.955) u8 ok (harm 0.852), 673 s
+DA17C forecast 9b (cache u8): load 63 s, step 0.219 s at B=32 longest, real batch 32.3 s (40.3 new tokens on average), 1.010 s per sentence: probe 2.0 h = 19.4 units, main 4.2 h = 40.3 units, limit 96 units
+[2026-12-31T12:13:34Z] rc=0 in 915 s

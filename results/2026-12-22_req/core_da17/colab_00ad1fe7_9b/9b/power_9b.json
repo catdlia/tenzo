@@ -1,0 +1,94 @@
+{
+ "pair": "9b",
+ "probe_model": "gemma-2-9b-it",
+ "langs": [
+  "ukr",
+  "bul"
+ ],
+ "n_probe": 992,
+ "n_target": 1012,
+ "signature": "chrF++ (sacrebleu 2.6.0, word_order=2, beta=2)",
+ "seed": 0,
+ "b_outer": 400,
+ "b_inner": 400,
+ "losses": {
+  "u16": {
+   "ukr": 0.07599841278291564,
+   "bul": 0.12123179717163168
+  },
+  "u8": {
+   "ukr": 0.2460625828823666,
+   "bul": 0.26736882115125127
+  }
+ },
+ "power": {
+  "u16": {
+   "probability": 0.0075,
+   "threshold": 0.8,
+   "pass_": false,
+   "n_pass": 3,
+   "optimistic_probability": 0.0125,
+   "half_independent_probability": 0.005,
+   "per_language": {
+    "ukr": 0.055,
+    "bul": 0.065
+   },
+   "n_needed": {
+    "ukr": 74010,
+    "bul": 30097
+   },
+   "n_needed_joint": 97271,
+   "b_outer": 400,
+   "b_inner": 400
+  },
+  "u8": {
+   "probability": 0.0175,
+   "threshold": 0.8,
+   "pass_": false,
+   "n_pass": 7,
+   "optimistic_probability": 0.025,
+   "half_independent_probability": 0.005,
+   "per_language": {
+    "ukr": 0.1,
+    "bul": 0.115
+   },
+   "n_needed": {
+    "ukr": 14964,
+    "bul": 14563
+   },
+   "n_needed_joint": 19668,
+   "b_outer": 400,
+   "b_inner": 400
+  }
+ },
+ "sentence_spread": {
+  "u16": {
+   "ukr": {
+    "mean": 0.11358784092257389,
+    "sd": 3.182637950661123,
+    "median": 0.0,
+    "loss_corpus": 0.07599841278291564
+   },
+   "bul": {
+    "mean": 0.1569976098134146,
+    "sd": 3.0058063775205874,
+    "median": 0.0,
+    "loss_corpus": 0.12123179717163168
+   }
+  },
+  "u8": {
+   "ukr": {
+    "mean": 0.2679503926251936,
+    "sd": 4.759258468266139,
+    "median": 0.0,
+    "loss_corpus": 0.2460625828823666
+   },
+   "bul": {
+    "mean": 0.29400080921835764,
+    "sd": 4.929581005382987,
+    "median": 0.0,
+    "loss_corpus": 0.26736882115125127
+   }
+  }
+ }
+}

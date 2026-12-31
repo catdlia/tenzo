@@ -1,0 +1,5 @@
+
+[2026-12-31T14:04:34Z] $ /usr/bin/python3 -u scripts/bits_da17.py power --probe-root /content/da17c/9b --pair 9b --flores-dir /content/flores --out /content/da17c/9b/power_9b.json
+power 9b u16: loss={'ukr': 0.07599841278291564, 'bul': 0.12123179717163168} spread={'ukr': {'mean': 0.11358784092257389, 'sd': 3.182637950661123, 'median': 0.0, 'loss_corpus': 0.07599841278291564}, 'bul': {'mean': 0.1569976098134146, 'sd': 3.0058063775205874, 'median': 0.0, 'loss_corpus': 0.12123179717163168}} power=0.007 opt=0.013 half=0.005 per_lang={'ukr': 0.055, 'bul': 0.065} N_needed=97271
+power 9b u8: loss={'ukr': 0.2460625828823666, 'bul': 0.26736882115125127} spread={'ukr': {'mean': 0.2679503926251936, 'sd': 4.759258468266139, 'median': 0.0, 'loss_corpus': 0.2460625828823666}, 'bul': {'mean': 0.29400080921835764, 'sd': 4.929581005382987, 'median': 0.0, 'loss_corpus': 0.26736882115125127}} power=0.018 opt=0.025 half=0.005 per_lang={'ukr': 0.1, 'bul': 0.115} N_needed=19668
+[2026-12-31T14:05:19Z] rc=0 in 45 s
