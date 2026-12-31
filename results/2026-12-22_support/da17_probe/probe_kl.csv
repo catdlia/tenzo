@@ -1,0 +1,9 @@
+model,corpus,scheme,lang,kl_per_token
+gemma-3-4b-pt,ntrex,u16,eng,0.0081
+gemma-3-4b-pt,ntrex,u16,ukr,0.00744
+gemma-3-4b-pt,ntrex,u8,eng,0.04072
+gemma-3-4b-pt,ntrex,u8,ukr,0.03951
+mistral-7b,ntrex,u16,eng,0.00358
+mistral-7b,ntrex,u16,ukr,0.0041
+mistral-7b,ntrex,u8,eng,0.01322
+mistral-7b,ntrex,u8,ukr,0.02055
