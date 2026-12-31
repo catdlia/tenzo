@@ -19,9 +19,9 @@
      "langs": "eng,ukr,bul",
      "windows": "0-31",
      "seeds": "0,1,2,3,4",
-     "scheme": "u16",
      "device": "cuda",
-     "threads": 2
+     "threads": 2,
+     "levels": "8,11,16,23,32,64"
     },
     {
      "name": "bggpt-4b-ntrex",
@@ -33,9 +33,9 @@
      "langs": "eng,ukr,bul",
      "windows": "0-31",
      "seeds": "0,1,2,3,4",
-     "scheme": "u16",
      "device": "cuda",
-     "threads": 2
+     "threads": 2,
+     "levels": "8,11,16,23,32,64"
     }
    ],
    [
@@ -49,9 +49,9 @@
      "langs": "eng,ukr,bul",
      "windows": "0-31",
      "seeds": "0,1,2,3,4",
-     "scheme": "u16",
      "device": "cuda",
-     "threads": 2
+     "threads": 2,
+     "levels": "8,11,16,23,32,64"
     },
     {
      "name": "bggpt-4b-wmt24pp",
@@ -63,9 +63,9 @@
      "langs": "eng,ukr,bul",
      "windows": "0-31",
      "seeds": "0,1,2,3,4",
-     "scheme": "u16",
      "device": "cuda",
-     "threads": 2
+     "threads": 2,
+     "levels": "8,11,16,23,32,64"
     }
    ]
   ]

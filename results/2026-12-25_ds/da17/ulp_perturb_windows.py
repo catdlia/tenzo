@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Per-window ULP perturbation runner (PLAN §27, 31.12 15:38).
+"""Per-window ULP perturbation runner (PLAN §27 @d6223d6e).
 
-One forward per (language, window) with all 7 rows in one batch: shared fp plus
-u16 original and five step_alt variants (seeds 0..4).  Records for every window:
-variant, n, kl_sum, NLL_fp (sum over the same scored positions as windows.csv,
-skip = off from read_ids).  Saves atomically after every window and resumes
-completed (language, window) pairs from the existing CSV.  The sign cache of
-MultiHook is cleared after every window.
+One forward per (language, window, level) with all 7 rows in one batch: shared fp
+plus original and five step_alt variants (seeds 0..4) of that level.  Levels are
+u16 for the CPU runs and 8,11,16,23,32,64 for the 4B GPU runs; the same seed uses
+the same sign pattern at all levels.  Records for every package: variant, n,
+kl_sum, NLL_fp (sum over the same scored positions as windows.csv, skip = off
+from read_ids).  Saves atomically after every package; a window is complete only
+when all levels and variants are present; resumes completed packages from the
+existing CSV.  The sign cache of MultiHook is cleared after every package/window.
 
 Usage:
   python ulp_perturb_windows.py --model mamaylm-4b --model-dir DIR --out OUT \
@@ -52,11 +54,25 @@ def parse_windows(spec: str) -> list[int]:
     return sorted(set(out))
 
 
-def make_specs(seeds: list[int]):
-    """(output variant name, hook spec tuple) for orig + step_alt seeds; u16 n=15."""
-    specs = [("orig", ("orig_u16", "orig", "orig", 0, 15))]
+def parse_levels(levels_arg: str, scheme_arg: str) -> list[int]:
+    """Levels from --levels 8,11,16,... or legacy --scheme u16."""
+    if levels_arg:
+        out = [int(x) for x in levels_arg.split(",") if x.strip()]
+    elif scheme_arg:
+        out = [int(x.strip().lstrip("u")) for x in scheme_arg.split(",") if x.strip()]
+    else:
+        out = [16]
+    if not out or any(L < 2 for L in out):
+        raise ValueError(f"bad levels: {levels_arg!r} / {scheme_arg!r}")
+    return sorted(set(out))
+
+
+def make_specs(seeds: list[int], level: int = 16):
+    """(output variant name, hook spec tuple) for orig + step_alt seeds at one level; n=L-1."""
+    n = level - 1
+    specs = [("orig", (f"orig_u{level}", "orig", "orig", 0, n))]
     for seed in seeds:
-        specs.append((f"step_alt_s{seed}", (f"step_alt_s{seed}_u16", "step", "alt", seed, 15)))
+        specs.append((f"step_alt_s{seed}", (f"step_alt_s{seed}_u{level}", "step", "alt", seed, n)))
     return specs
 
 
@@ -125,17 +141,18 @@ def main():
     ap.add_argument("--langs", default="eng,ukr,bul")
     ap.add_argument("--windows", default="0-31")
     ap.add_argument("--seeds", default="0,1,2,3,4")
-    ap.add_argument("--scheme", default="u16")
+    ap.add_argument("--levels", default="", help="comma list of levels, e.g. 8,11,16,23,32,64")
+    ap.add_argument("--scheme", default="", help="legacy single/comma scheme(s), e.g. u16")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--regime", default="legacy32")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--chunk", type=int, default=64)
     ap.add_argument("--fresh", action="store_true", help="ignore existing CSV and start over")
     a = ap.parse_args()
-    if a.scheme != "u16":
-        ap.error("this runner supports scheme u16 only")
     if a.threads:
         torch.set_num_threads(a.threads)
+    levels = parse_levels(a.levels, a.scheme)
+    schemes = [f"u{L}" for L in levels]
     repo, rev, group, family, pool = BM.MODELS[a.model]
     langs = [x.strip() for x in a.langs.split(",") if x.strip()]
     seeds = [int(x) for x in a.seeds.split(",")]
@@ -144,36 +161,41 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     csv_path = out / "windows_ulp.csv"
     meta_path = out / "meta.json"
-    variant_specs = make_specs(seeds)
-    variants = [v for v, _ in variant_specs]
-    specs = [s for _, s in variant_specs]
+    variant_specs_by_level = {L: make_specs(seeds, L) for L in levels}
+    variants = [v for v, _ in variant_specs_by_level[levels[0]]]
     fields = ["model", "corpus", "lang", "scheme", "window", "variant", "n", "kl_sum", "nll_fp"]
     meta = dict(model=a.model, repo=repo, revision=rev, group=group, family=family,
                 regime=a.regime, device=a.device, corpus=a.corpus, langs=langs,
-                scheme=a.scheme, windows=windows, seeds=seeds, variants=variants,
-                skip_by_lang={}, rows=len(variant_specs) + 1, sign_cache="cleared every window")
+                scheme=",".join(schemes), schemes=schemes, levels=levels,
+                windows=windows, seeds=seeds, variants=variants,
+                skip_by_lang={}, rows=len(variants) + 1, packages="one per (lang, window, level); fp shared in each batch",
+                sign_cache="cleared every package/window")
     if csv_path.exists() and not a.fresh:
         with open(csv_path, newline="") as f:
             old_rows = list(csv.DictReader(f))
         if meta_path.exists():
             old_meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            for k in ("model", "corpus", "scheme", "seeds", "windows", "langs"):
+            for k in ("model", "corpus", "levels", "seeds", "langs"):
                 if old_meta.get(k) != meta.get(k):
                     raise RuntimeError(f"existing output {out} has different {k}: "
                                        f"{old_meta.get(k)!r} != {meta.get(k)!r}; use --fresh")
         rows = old_rows
     else:
         rows = []
-    # keep only complete (lang, window) groups of all expected variants
-    by_key = {}
+    # keep only complete packages (lang, window, level) with all expected variants
+    by_pkg = {}
     for r in rows:
-        if r.get("model") == a.model and r.get("corpus") == a.corpus and r.get("scheme") == a.scheme:
-            by_key.setdefault((r["lang"], int(r["window"])), []).append(r)
-    done = {(l, w) for (l, w), rs in by_key.items()
-            if sorted(r["variant"] for r in rs) == sorted(variants)}
-    rows = [r for (l, w), rs in by_key.items() if (l, w) in done for r in rs]
-    print(f"{a.model} {a.corpus}: {len(done)} {len(langs) * len(windows)} windows already done; "
-          f"device={a.device} regime={a.regime}", flush=True)
+        if (r.get("model") == a.model and r.get("corpus") == a.corpus
+                and r.get("scheme") in schemes):
+            by_pkg.setdefault((r["lang"], int(r["window"]), r["scheme"]), []).append(r)
+    done_pkgs = {(l, w, sch) for (l, w, sch), rs in by_pkg.items()
+                 if sorted(r["variant"] for r in rs) == sorted(variants)}
+    rows = [r for (l, w, sch), rs in by_pkg.items() if (l, w, sch) in done_pkgs for r in rs]
+    done_windows = {(l, w) for l in langs for w in windows
+                    if all((l, w, sch) in done_pkgs for sch in schemes)}
+    print(f"{a.model} {a.corpus}: {len(done_pkgs)}/{len(langs) * len(windows) * len(schemes)} packages, "
+          f"{len(done_windows)}/{len(langs) * len(windows)} windows already done; "
+          f"levels={levels} device={a.device} regime={a.regime}", flush=True)
     runner = HFRunner(a.model_dir, a.device, a.regime, a.threads or None,
                       revision=None, local_files_only=True)
     meter = BM.Meter(runner, 64)
@@ -182,28 +204,35 @@ def main():
         seqs, off = BM.read_ids(a.corpus, group, lang, None)
         meta["skip_by_lang"][lang] = int(off)
         for wi in windows:
-            if (lang, wi) in done:
-                continue
             if wi >= len(seqs):
                 raise ValueError(f"window {wi} missing for {a.model} {a.corpus} {lang}")
             seq = seqs[wi]
-            n_scored, kls, nll_fp = measure_window(seq, specs, runner, meter, skip=off, chunk=a.chunk)
-            for v in variants:
-                rows.append(dict(model=a.model, corpus=a.corpus, lang=lang, scheme=a.scheme,
-                                 window=wi, variant=v, n=n_scored,
-                                 kl_sum=f"{kls[v]:.12g}", nll_fp=f"{nll_fp:.12g}"))
-            done.add((lang, wi))
-            atomic_csv(csv_path, rows, fields)
-            atomic_json(meta_path, meta)
-            print(f"{a.model} {a.corpus} {lang} w{wi} n={n_scored} "
-                  f"orig_kl={kls['orig']:.6g} nll_fp={nll_fp:.6g} "
-                  f"done={len(done)}/{len(langs) * len(windows)} elapsed={time.time() - t0:.1f}s",
-                  flush=True)
-    meta["complete"] = len(done) == len(langs) * len(windows)
+            for L in levels:
+                sch = f"u{L}"
+                if (lang, wi, sch) in done_pkgs:
+                    continue
+                specs = [s for _, s in variant_specs_by_level[L]]
+                n_scored, kls, nll_fp = measure_window(seq, specs, runner, meter, skip=off, chunk=a.chunk)
+                for v in variants:
+                    rows.append(dict(model=a.model, corpus=a.corpus, lang=lang, scheme=sch,
+                                     window=wi, variant=v, n=n_scored,
+                                     kl_sum=f"{kls[v]:.12g}", nll_fp=f"{nll_fp:.12g}"))
+                done_pkgs.add((lang, wi, sch))
+                atomic_csv(csv_path, rows, fields)
+                meta["complete_windows"] = len({(l, w) for l in langs for w in windows
+                                                if all((l, w, f"u{L2}") in done_pkgs for L2 in levels)})
+                atomic_json(meta_path, meta)
+                print(f"{a.model} {a.corpus} {lang} w{wi} {sch} n={n_scored} "
+                      f"orig_kl={kls['orig']:.6g} nll_fp={nll_fp:.6g} "
+                      f"pkg={len(done_pkgs)}/{len(langs) * len(windows) * len(schemes)} "
+                      f"elapsed={time.time() - t0:.1f}s", flush=True)
+            done_windows.add((lang, wi))
+    meta["complete"] = len(done_pkgs) == len(langs) * len(windows) * len(schemes)
     meta["seconds"] = round(time.time() - t0, 1)
     atomic_json(meta_path, meta)
     print(json.dumps({"model": a.model, "corpus": a.corpus, "complete": meta["complete"],
-                      "windows_done": len(done), "seconds": meta["seconds"]}))
+                      "packages_done": len(done_pkgs), "windows_done": len(done_windows),
+                      "seconds": meta["seconds"]}))
 
 
 if __name__ == "__main__":

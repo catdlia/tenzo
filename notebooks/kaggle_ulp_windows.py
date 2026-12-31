@@ -45,8 +45,12 @@ def run_job(job, gpu_id=None):
            "--model", model, "--model-dir", local, "--out", outdir,
            "--corpus", corpus, "--langs", job.get("langs", "eng,ukr,bul"),
            "--windows", job.get("windows", "0-31"), "--seeds", job.get("seeds", "0,1,2,3,4"),
-           "--scheme", job.get("scheme", "u16"), "--device", job.get("device", "cpu"),
+           "--device", job.get("device", "cpu"),
            "--regime", job["regime"], "--threads", str(job.get("threads", 2))]
+    if job.get("levels"):
+        cmd += ["--levels", str(job["levels"])]
+    else:
+        cmd += ["--scheme", str(job.get("scheme", "u16"))]
     env = dict(os.environ, PYTHONPATH=f"{SRC}/python")
     if str(job.get("device", "cpu")).startswith("cuda") and gpu_id is not None:
         env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
