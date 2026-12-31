@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import pathlib
 import sys
@@ -68,11 +69,14 @@ def parse_levels(levels_arg: str, scheme_arg: str) -> list[int]:
 
 
 def make_specs(seeds: list[int], level: int = 16):
-    """(output variant name, hook spec tuple) for orig + step_alt seeds at one level; n=L-1."""
+    """(output variant name, hook spec tuple) for orig + step_alt seeds at one level; n=L-1.
+    The hook spec's first element is the canonical output variant name, so measure_window
+    returns keys matching `variants`."""
     n = level - 1
-    specs = [("orig", (f"orig_u{level}", "orig", "orig", 0, n))]
+    specs = [("orig", ("orig", "orig", "orig", 0, n))]
     for seed in seeds:
-        specs.append((f"step_alt_s{seed}", (f"step_alt_s{seed}_u{level}", "step", "alt", seed, n)))
+        name = f"step_alt_s{seed}"
+        specs.append((name, (name, "step", "alt", seed, n)))
     return specs
 
 
@@ -132,11 +136,79 @@ def atomic_json(path: pathlib.Path, obj):
     os.replace(tmp, path)
 
 
+def split_done_packages(rows, model, corpus, schemes, variants):
+    """Keep only complete (lang, window, scheme) packages; return (done_pkgs, rows)."""
+    by_pkg = {}
+    for r in rows:
+        if (r.get("model") == model and r.get("corpus") == corpus
+                and r.get("scheme") in schemes):
+            by_pkg.setdefault((r["lang"], int(r["window"]), r["scheme"]), []).append(r)
+    done_pkgs = {(l, w, sch) for (l, w, sch), rs in by_pkg.items()
+                 if sorted(r["variant"] for r in rs) == sorted(variants)}
+    rows_out = [r for (l, w, sch), rs in by_pkg.items() if (l, w, sch) in done_pkgs for r in rs]
+    return done_pkgs, rows_out
+
+
+def selftest():
+    """Mock-runner test of measure_window keys, CSV write and resume logic; no weights."""
+    import tempfile
+
+    class State:
+        hook = None
+        masks = None
+
+    class FakeRunner:
+        device = torch.device("cpu")
+        state = State()
+
+        def inner(self, input_ids, use_cache=False):
+            B, T = input_ids.shape
+
+            class Out:
+                last_hidden_state = torch.zeros(B, T, 4)
+            return Out()
+
+    class FakeMeter:
+        def logits(self, h):
+            assert h.dim() == 2
+            return torch.zeros(h.shape[0], 5, dtype=torch.float64)
+
+    seeds = [0, 1, 2, 3, 4]
+    pairs = make_specs(seeds, 16)
+    variants = [v for v, _ in pairs]
+    specs = [s for _, s in pairs]
+    n, kls, nll = measure_window([0, 1, 2, 3], specs, FakeRunner(), FakeMeter(), skip=1, chunk=2)
+    assert n == 2 and set(kls) == set(variants), (n, kls)
+    assert abs(nll - 2 * math.log(5)) < 1e-12
+    # also test level 8 spec n=7 and same canonical names
+    pairs8 = make_specs(seeds, 8)
+    assert [v for v, _ in pairs8] == variants and all(s[4] == 7 for _, s in pairs8)
+    # CSV write + incomplete package filtering + resume from complete package only
+    fields = ["model", "corpus", "lang", "scheme", "window", "variant", "n", "kl_sum", "nll_fp"]
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td) / "windows_ulp.csv"
+        rows = [dict(model="m", corpus="c", lang="eng", scheme="u16", window=0,
+                     variant=v, n=2, kl_sum=kls[v], nll_fp=nll) for v in variants]
+        rows += [dict(model="m", corpus="c", lang="eng", scheme="u16", window=1,
+                      variant="orig", n=2, kl_sum=0.0, nll_fp=nll)]  # incomplete window
+        atomic_csv(p, rows, fields)
+        loaded = list(csv.DictReader(open(p, newline="")))
+        done, kept = split_done_packages(loaded, "m", "c", ["u16"], variants)
+        assert done == {("eng", 0, "u16")} and len(kept) == len(variants), (done, len(kept))
+        # resume keeps complete window 0 and recomputes only window 1
+        atomic_csv(p, kept, fields)
+        loaded2 = list(csv.DictReader(open(p, newline="")))
+        done2, kept2 = split_done_packages(loaded2, "m", "c", ["u16"], variants)
+        assert done2 == done and len(kept2) == len(variants)
+    print("selftest ok")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--model", required=True, choices=sorted(BM.MODELS))
-    ap.add_argument("--model-dir", required=True)
-    ap.add_argument("--out", required=True, help="output directory")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--model", choices=sorted(BM.MODELS))
+    ap.add_argument("--model-dir")
+    ap.add_argument("--out", help="output directory")
     ap.add_argument("--corpus", default="ntrex")
     ap.add_argument("--langs", default="eng,ukr,bul")
     ap.add_argument("--windows", default="0-31")
@@ -149,6 +221,11 @@ def main():
     ap.add_argument("--chunk", type=int, default=64)
     ap.add_argument("--fresh", action="store_true", help="ignore existing CSV and start over")
     a = ap.parse_args()
+    if a.selftest:
+        selftest()
+        return
+    if not (a.model and a.model_dir and a.out):
+        ap.error("--model, --model-dir and --out are required (unless --selftest)")
     if a.threads:
         torch.set_num_threads(a.threads)
     levels = parse_levels(a.levels, a.scheme)
@@ -183,14 +260,7 @@ def main():
     else:
         rows = []
     # keep only complete packages (lang, window, level) with all expected variants
-    by_pkg = {}
-    for r in rows:
-        if (r.get("model") == a.model and r.get("corpus") == a.corpus
-                and r.get("scheme") in schemes):
-            by_pkg.setdefault((r["lang"], int(r["window"]), r["scheme"]), []).append(r)
-    done_pkgs = {(l, w, sch) for (l, w, sch), rs in by_pkg.items()
-                 if sorted(r["variant"] for r in rs) == sorted(variants)}
-    rows = [r for (l, w, sch), rs in by_pkg.items() if (l, w, sch) in done_pkgs for r in rs]
+    done_pkgs, rows = split_done_packages(rows, a.model, a.corpus, schemes, variants)
     done_windows = {(l, w) for l in langs for w in windows
                     if all((l, w, sch) in done_pkgs for sch in schemes)}
     print(f"{a.model} {a.corpus}: {len(done_pkgs)}/{len(langs) * len(windows) * len(schemes)} packages, "

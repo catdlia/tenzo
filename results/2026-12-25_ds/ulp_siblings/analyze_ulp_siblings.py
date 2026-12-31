@@ -170,6 +170,7 @@ def ratio_delta(kl_x, n_x, kl_eng, n_eng, C):
 
 def delta16_D(data, corpus, variant, C, models=M4, langs=("ukr", "bul")):
     D = {}
+    ext = {}
     for model in models:
         pm = types.SimpleNamespace(S={})
         for lang in ("eng", "ukr", "bul"):
@@ -182,8 +183,13 @@ def delta16_D(data, corpus, variant, C, models=M4, langs=("ukr", "bul")):
                     arr[A.SUMS.index("n"), w] = row["n"]
                     arr[A.SUMS.index("kl"), w] = row["kl_sum"]
                 pm.S[(corpus, "a", lang, "", sch)] = arr
-        D[model] = {lang: BS.delta16(pm, corpus, lang, C)[0] for lang in langs}
-    return D
+        D[model] = {}
+        ext[model] = {}
+        for lang in langs:
+            d, ex = BS.delta16(pm, corpus, lang, C)
+            D[model][lang] = d
+            ext[model][lang] = bool(ex)
+    return D, ext
 
 
 def ratio_u16_D(data, corpus, variant, C, models=M4, langs=("ukr", "bul")):
@@ -211,7 +217,8 @@ def compute_4b_effects(data, corpus, CC):
               ("gemma-3-4b-it", "bggpt-4b", "bul", ())]
     out = {"delta16": {}, "ratio_u16": {}}
     for v in VARIANTS:
-        out["delta16"][v] = _siblings_from_D(delta16_D(data, corpus, v, C), pairs4)
+        D16, ext16 = delta16_D(data, corpus, v, C)
+        out["delta16"][v] = {**_siblings_from_D(D16, pairs4), "extrapolated": ext16}
         out["ratio_u16"][v] = _siblings_from_D(ratio_u16_D(data, corpus, v, C), pairs4)
     return out
 

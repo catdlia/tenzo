@@ -58,6 +58,13 @@ def run_job(job, gpu_id=None):
     t = time.time()
     with open(log, "a") as f:
         rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env).returncode
+    if rc != 0:
+        try:
+            tail = open(log, errors="replace").read()[-3000:]
+            say("ERROR tail", name, "\n" + tail)
+            print(tail, flush=True)
+        except Exception:
+            pass
     rec = dict(name=name, model=model, corpus=corpus, device=job.get("device", "cpu"),
                gpu=gpu_id, exit=rc, seconds=round(time.time() - t, 1))
     meta_p = f"{outdir}/meta.json"
@@ -109,9 +116,13 @@ try:
                 recs = list(ex.map(worker, list(enumerate(jobs))))
         RES["phases"].append(recs)
         save()
-    RES["done"] = True
+    RES["done"] = all(r["exit"] == 0 and r.get("complete") is True
+                      for ph in RES["phases"] for r in ph)
+    if not RES["done"]:
+        say("ERROR some jobs failed or are incomplete", RES["phases"])
 except Exception:  # noqa: BLE001
     RES["error"] = traceback.format_exc()[-3000:]
+    RES["done"] = False
     say("ERROR", RES["error"])
 finally:
     save()
