@@ -1,0 +1,73 @@
+{
+ "slug": "tenzo-ulp-siblings-4b",
+ "timeout_s": 18000,
+ "gpu": true,
+ "template": "notebooks/kaggle_ulp_windows.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "need_gpus": 2,
+  "phases": [
+   [
+    {
+     "name": "mamaylm-4b-ntrex",
+     "model": "mamaylm-4b",
+     "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+     "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+     "regime": "legacy32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,bul",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cuda",
+     "threads": 2
+    },
+    {
+     "name": "bggpt-4b-ntrex",
+     "model": "bggpt-4b",
+     "repo": "INSAIT-Institute/BgGPT-Gemma-3-4B-IT",
+     "revision": "7a911c47ed3dd37ad923c5286cf0bfe6a3eea6f2",
+     "regime": "legacy32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,bul",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cuda",
+     "threads": 2
+    }
+   ],
+   [
+    {
+     "name": "mamaylm-4b-wmt24pp",
+     "model": "mamaylm-4b",
+     "repo": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+     "revision": "d412311be458242624cf1206c0679fa2fd0defdb",
+     "regime": "legacy32",
+     "corpus": "wmt24pp",
+     "langs": "eng,ukr,bul",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cuda",
+     "threads": 2
+    },
+    {
+     "name": "bggpt-4b-wmt24pp",
+     "model": "bggpt-4b",
+     "repo": "INSAIT-Institute/BgGPT-Gemma-3-4B-IT",
+     "revision": "7a911c47ed3dd37ad923c5286cf0bfe6a3eea6f2",
+     "regime": "legacy32",
+     "corpus": "wmt24pp",
+     "langs": "eng,ukr,bul",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cuda",
+     "threads": 2
+    }
+   ]
+  ]
+ }
+}

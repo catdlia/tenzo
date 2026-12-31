@@ -1,0 +1,28 @@
+{
+ "slug": "tenzo-ulp32-qra-1b",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_ulp_windows.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "phases": [
+   [
+    {
+     "name": "qra-1b-ntrex",
+     "model": "qra-1b",
+     "repo": "OPI-PG/Qra-1b",
+     "revision": "a273489ac073c443d5d9e51b0435c3dd7ffcf55c",
+     "regime": "fp32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cpu",
+     "threads": 4
+    }
+   ]
+  ]
+ }
+}

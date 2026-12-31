@@ -1,0 +1,28 @@
+{
+ "slug": "tenzo-ulp32-olmo-2-1b",
+ "timeout_s": 43000,
+ "gpu": false,
+ "template": "notebooks/kaggle_ulp_windows.py",
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "config": {
+  "phases": [
+   [
+    {
+     "name": "olmo-2-1b-ntrex",
+     "model": "olmo-2-1b",
+     "repo": "allenai/OLMo-2-0425-1B",
+     "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+     "regime": "fp32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cpu",
+     "threads": 4
+    }
+   ]
+  ]
+ }
+}
