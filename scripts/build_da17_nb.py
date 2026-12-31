@@ -21,13 +21,13 @@ MARKDOWN = """# Переклад текстів стисненими модел�
 Один простий блокнот для перекладу текстів стисненими моделями (для наукової статті) на Google Colab.
 
 1. **Файл → Зберегти копію на Диску** (працюйте у своїй копії).
-2. **Середовище виконання → Змінити тип середовища виконання → A100 GPU; якщо Colab її не дає — L4 GPU → Зберегти**.
+2. **Середовище виконання → Змінити тип середовища виконання → A100 GPU → Зберегти**. Потрібна саме **A100**: на **L4** ця пара не запускається (якщо Colab зараз не дає A100, зачекайте й спробуйте пізніше).
 3. **Середовище виконання → Виконати все** і дозволити доступ до Google Диска.
 4. Надіслати підсумковий `.zip` Іллі (він завантажиться сам і збережеться на Диску в папці `tenzo_da17`).
 
-Обірвалось — знову A100 (або L4) і "Виконати все", продовжиться саме.
+Обірвалось — знову **A100** і "Виконати все", продовжиться саме.
 
-Орієнтовний час: ~22 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.
+Орієнтовний час: ≈ 8 год на A100 (можна за кілька разів); папка `tenzo_da17` на Диску.
 """
 
 CELL1 = r'''#@title Підготовка
@@ -58,7 +58,7 @@ REGIME = "legacy32"
 SCHEMES = "fp,u16,u8"
 PROMPT_EXAMPLES = 5
 
-pair_order = ["7b", "9b", "llama2"]
+pair_order = ["9b"]
 pair_specs = {
     "7b": {
         "order": 1, "estimate_hours": 6.2, "estimate_units": 59, "plan_watchdog_units": 118,
@@ -1850,10 +1850,10 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         if token.lower() in md_lower:
             errs.append(f"markdown contains forbidden token: {token!r}")
     for required in ("Файл → Зберегти копію на Диску",
-                     "Середовище виконання → Змінити тип середовища виконання → A100 GPU; якщо Colab її не дає — L4 GPU → Зберегти",
+                     "Середовище виконання → Змінити тип середовища виконання → A100 GPU → Зберегти**. Потрібна саме **A100**: на **L4** ця пара не запускається",
                      "Середовище виконання → Виконати все", "Іллі", "tenzo_da17",
-                     "Орієнтовний час: ~22 год на A100, на L4 довше (можна за кілька разів); папка `tenzo_da17` на Диску.",
-                     "Обірвалось — знову A100 (або L4) і \"Виконати все\", продовжиться саме.",
+                     "Орієнтовний час: ≈ 8 год на A100 (можна за кілька разів); папка `tenzo_da17` на Диску.",
+                     "Обірвалось — знову **A100** і \"Виконати все\", продовжиться саме.",
                      "перекладу текстів стисненими моделями (для наукової статті) на Google Colab."):
         if required not in md:
             errs.append(f"markdown missing required text: {required}")
@@ -1889,7 +1889,7 @@ def validate_notebook(path: pathlib.Path = NB_PATH) -> list[str]:
         'os.environ.get("DA17_SMOKE_MODE") == "1"',
         "SESSION_START_MONOTONIC = time.monotonic()", "TOTAL_UNITS_CAP = 500.0",
         "UNITS_PER_HOUR = 9.59", '"session_wall_time"', "run_state.json", "watchdog_state.json",
-        "sessions", "pair_order = [\"7b\", \"9b\", \"llama2\"]",
+        "sessions", "pair_order = [\"9b\"]",
         '"estimate_units": 59', '"estimate_units": 77', '"estimate_units": 38', '"estimate_units": 75',
         '"plan_watchdog_units": 118', '"plan_watchdog_units": 154', '"plan_watchdog_units": 76',
         '"plan_watchdog_units": 150', "skipped_total_cap", "paused_gpu_mismatch", "paused_hf429",
