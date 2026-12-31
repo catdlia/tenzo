@@ -160,12 +160,11 @@
 % D-A17 slot: one paragraph and one table row; delete both and the text stays whole
 \paragraph{Translation (D-A17).}
 \begin{itemize}
-\item why: KL is not quality \citep{nikolic-etal-2026-displacement}; translation gives a continuous measure on a task % D-A17
-\item design: English into the taught language and into the sibling's, FLORES-200 devtest (1012 sentences), five examples from dev, greedy, cache uncompressed, 4 and 3 bits, same grid as the siblings, whole cache compressed; full legacy32; one card per pair % D-A17
-\item measure: loss of corpus chrF++ (sacrebleu, signature printed); effect $=$ mean of the two cross differences of loss, as for the siblings; bootstrap over sentences; a probe on dev with a binary start / stop (power $\geq 0.8$ at 3 bits) written before the data % D-A17
-\item rule, before the data: repeated if both lower limits $> 0$; not repeated only with harm: lower limit of the sibling's loss $> 0$ and upper limit of (effect $-\frac14$ sibling's loss) $< 0$; else undetermined; summary ``$k$ pairs of those with power'' % D-A17
+\item why: KL is not quality \citep{nikolic-etal-2026-displacement}; design, measure and rule in Appendix~\ref{app:translation}: English into both taught languages, FLORES-200 devtest, cache at 4 and 3 bits, loss of chrF++, effect as for the siblings; probe with a binary start / stop (power $\geq 0.8$ at 3 bits) and the rule written before the data % D-A17
 \item checks of the implementation (reproducibility of batched generation, agreement of the compressed cache with the KL measure) were made precise before the first translations: bitwise equality proved unreachable because of the order of floating-point operations, so for the compressed schemes the means are compared; diagnostics in the repository % D-A17, core 30.12
-\item \ownertodo{D-A17 verdict: 7B and 4B ``no power'', phrase from core; places kept for 9B and Llama-2; numbers by 06.01}
+\item two of the four pairs, 4B and 7B: the probe on the base model had no power ($0.67$ and $0.005$ against the required $0.8$), so the adapted models were not run; in these probes (FLORES-200 dev, 992 sentences) a 3-bit cache costs $1.85$ $[1.30, 2.39]$ chrF++ in Ukrainian and $1.73$ $[1.28, 2.19]$ in Bulgarian on Gemma-3-4B, $0.65$ $[0.31, 0.97]$ in Polish and $-0.09$ $[-0.43, 0.24]$ in German on Mistral-7B, from $52.2$, $59.7$, $43.1$ and $55.6$ without compression; 4 bits in Appendix~\ref{app:translation}; a result in itself: small, at most 2 chrF++, but above zero at 3 bits in three languages of four; intervals paired over sentences, description % D-A17p
+% never: ``translation does not suffer''; ``the KL difference does not reach the task'' (adapted models not run on translation); ``largest KL and no loss'' (KL of Mistral-7B at 3 bits is smaller than that of Gemma-3-4B)
+\item \ownertodo{D-A17: 9B and Llama-2 pairs, verdict and abstract half-sentence after 06.01}
 % (a) effect: per pair with power, effect $x$ $[lo, hi]$ chrF++ at 3 bits, both languages above zero; 4 bits beside only if it has power too
 % (b) no effect: sibling's loss $y$ $[lo, hi]$, effect below a quarter of it; ``the KL difference does not reach this task''
 % (c) undetermined: effect $x$ $[lo, hi]$ includes zero or a quarter of the sibling's loss
@@ -359,6 +358,16 @@
 \item \qkm{} without German and Ukrainian: $0.57$ $[0.01, 0.93]$, mostly through TinyLlama; the other five models keep $0.84$ % G12
 \item \qe{} $0.43$ and \qs{} $0.49$: weak % G5
 \item Table~\ref{tab:cost}: the token share differs by model, on the $\ln$ KL scale of the cache from 0.42 (Phi-4-mini) to 0.98 (Falcon3); the average hides this
+\end{itemize}
+
+\section{Translation (D-A17)}
+\label{app:translation}
+\begin{itemize}
+\item why: KL is not quality \citep{nikolic-etal-2026-displacement}; translation gives a continuous measure on a task % D-A17
+\item design: English into the taught language and into the sibling's, FLORES-200 devtest (1012 sentences), five examples from dev, greedy, cache uncompressed, 4 and 3 bits, same grid as the siblings, whole cache compressed; full legacy32; one card per pair % D-A17
+\item measure: loss of corpus chrF++ (sacrebleu, signature printed); effect $=$ mean of the two cross differences of loss, as for the siblings; bootstrap over sentences; a probe on dev with a binary start / stop (power $\geq 0.8$ at 3 bits) written before the data % D-A17
+\item rule, before the data: repeated if both lower limits $> 0$; not repeated only with harm: lower limit of the sibling's loss $> 0$ and upper limit of (effect $-\frac14$ sibling's loss) $< 0$; else undetermined; summary ``$k$ pairs of those with power'' % D-A17
+\item probes at 4 bits, same order of languages: $0.55$ $[0.21, 0.90]$, $0.91$ $[0.51, 1.30]$, $0.04$ $[-0.19, 0.26]$, $0.00$ $[-0.26, 0.25]$ % D-A17p
 \end{itemize}
 
 \section{Method Details}
