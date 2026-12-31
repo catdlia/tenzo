@@ -3,7 +3,7 @@
 # To git go the outputs (model translations with sentence hashes; no FLORES texts), meta, power, gates, logs, the manifest and the state.
 # Log /tmp/tenzo-colab-scratch/autopub_da17c.log: PUBLISHED, PUBFAIL, END.   autopub_da17c.sh <session>
 cd "$(dirname "$0")/../../.." || exit 3
-S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da17c_00ad1fe7; R=results/2026-12-22_req/core_da17/colab_00ad1fe7
+S=$1; A=$HOME/tenzo-refs/bits-raw/_colab_da17c_00ad1fe7_9b; R=results/2026-12-22_req/core_da17/colab_00ad1fe7_9b
 L=/tmp/tenzo-colab-scratch/autopub_da17c.log; mkdir -p "$(dirname $L)"
 pass() {
   local p f new
