@@ -140,25 +140,27 @@ def measure_lang(seq, specs, runner, meter, chunk=64, skip=0):
     n = len(seq) - 1
     assert n > skip
     acc = torch.zeros(len(names), dtype=torch.float64, device=runner.device)
-    inp = torch.tensor([seq] * (len(names) + 1), dtype=torch.long, device=runner.device)
-    hook = MultiHook([("fp", "orig", "orig", 0, 0)] + list(specs), runner.device)
-    st = runner.state
-    st.hook, st.masks = hook, None
-    h = runner.inner(input_ids=inp, use_cache=False).last_hidden_state[:, :-1].float()
-    del inp
-    for s in range(skip, n, chunk):
-        e = min(s + chunk, n)
-        z0 = meter.logits(h[0, s:e])
-        lp0 = torch.log_softmax(z0, -1)
-        p0 = lp0.exp()
-        del z0
-        for j in range(1, len(names) + 1):
-            z = meter.logits(h[j, s:e])
-            lp = torch.log_softmax(z, -1)
-            acc[j - 1] += (p0 * (lp0 - lp)).sum(-1).sum().double()
-            del z, lp
-        del lp0, p0
-    del h, hook
+    with torch.no_grad():
+        inp = torch.tensor([seq] * (len(names) + 1), dtype=torch.long, device=runner.device)
+        hook = MultiHook([("fp", "orig", "orig", 0, 0)] + list(specs), runner.device)
+        st = runner.state
+        st.hook, st.masks = hook, None
+        h = runner.inner(input_ids=inp, use_cache=False).last_hidden_state[:, :-1].float()
+        del inp
+        for s in range(skip, n, chunk):
+            e = min(s + chunk, n)
+            z0 = meter.logits(h[0, s:e])
+            lp0 = torch.log_softmax(z0, -1)
+            p0 = lp0.exp()
+            del z0
+            for j in range(1, len(names) + 1):
+                z = meter.logits(h[j, s:e])
+                lp = torch.log_softmax(z, -1)
+                acc[j - 1] += (p0 * (lp0 - lp)).sum(-1).sum().double()
+                del z, lp
+            del lp0, p0
+        del h, hook
+        st.hook = None
     if runner.device.type == "cuda":
         torch.cuda.empty_cache()
     vals = acc / float(n - skip)
