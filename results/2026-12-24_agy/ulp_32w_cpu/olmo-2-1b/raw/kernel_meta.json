@@ -1,0 +1,52 @@
+{
+ "config": {
+  "commit": "38cedaf0cd13d09521494869c98effa431196147",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "phases": [
+   [
+    {
+     "name": "olmo-2-1b-ntrex",
+     "model": "olmo-2-1b",
+     "repo": "allenai/OLMo-2-0425-1B",
+     "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+     "regime": "fp32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cpu",
+     "threads": 4
+    }
+   ]
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz",
+ "gpus": [],
+ "ram": "Mem:              31           1          22           0           8          29",
+ "results": {
+  "phases": [
+   [
+    {
+     "name": "olmo-2-1b-ntrex",
+     "model": "olmo-2-1b",
+     "corpus": "ntrex",
+     "device": "cpu",
+     "gpu": null,
+     "exit": 0,
+     "seconds": 22664.4,
+     "complete": true
+    }
+   ]
+  ],
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "downloads": {
+   "olmo-2-1b": 14.5
+  },
+  "done": true
+ },
+ "elapsed_s": 22727.9
+}

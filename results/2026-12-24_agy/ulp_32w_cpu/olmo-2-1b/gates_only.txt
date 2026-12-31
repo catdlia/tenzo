@@ -1,0 +1,10 @@
+GATE old cache_siblings: ok=True max_abs_diff=0.000e+00 values=54
+GATE olmo olmo-2-1b: ok=True max_nll_rel=6.637e-07 errors=0
+  KL orig olmo-2-1b ntrex eng u16: old=96.0913372 new=96.0913371 diff=-8.05e-08
+  KL orig olmo-2-1b ntrex ukr u16: old=360.069844 new=360.069843 diff=-1.04e-07
+  KL orig olmo-2-1b ntrex deu u16: old=179.358817 new=181.54051 diff=+2.18
+  KL orig olmo-2-1b ntrex pol u16: old=274.764914 new=275.441763 diff=+0.677
+  KL orig olmo-2-1b ntrex ces u16: old=277.690154 new=278.059558 diff=+0.369
+  KL orig olmo-2-1b ntrex bul u16: old=314.087958 new=314.329675 diff=+0.242
+  KL orig olmo-2-1b ntrex tur u16: old=233.010402 new=235.687627 diff=+2.68
+  KL orig olmo-2-1b ntrex ell u16: old=445.553158 new=445.125775 diff=-0.427

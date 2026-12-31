@@ -1,0 +1,92 @@
+{
+ "model": "olmo-2-1b",
+ "repo": "allenai/OLMo-2-0425-1B",
+ "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+ "group": "olmo2",
+ "family": "OLMo-2",
+ "regime": "fp32",
+ "device": "cpu",
+ "corpus": "ntrex",
+ "langs": [
+  "eng",
+  "ukr",
+  "deu",
+  "pol",
+  "ces",
+  "bul",
+  "tur",
+  "ell"
+ ],
+ "scheme": "u16",
+ "schemes": [
+  "u16"
+ ],
+ "levels": [
+  16
+ ],
+ "windows": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "variants": [
+  "orig",
+  "step_alt_s0",
+  "step_alt_s1",
+  "step_alt_s2",
+  "step_alt_s3",
+  "step_alt_s4"
+ ],
+ "skip_by_lang": {
+  "eng": 1,
+  "ukr": 1,
+  "deu": 1,
+  "pol": 1,
+  "ces": 1,
+  "bul": 1,
+  "tur": 1,
+  "ell": 1
+ },
+ "rows": 7,
+ "packages": "one per (lang, window, level); fp shared in each batch",
+ "sign_cache": "cleared every package/window",
+ "complete_windows": 256,
+ "complete": true,
+ "seconds": 22630.3
+}
