@@ -1,0 +1,36 @@
+
+[2026-12-30T21:34:37Z] $ /usr/bin/python3 -u /content/queues/da17c.py batch 7b
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tenzo.kv] loading mistralai/Mistral-7B-v0.1 regime=legacy32 device=cuda device_map=None
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:30<00:30, 30.42s/it]Fetching 2 files: 100%|██████████| 2/2 [00:40<00:00, 18.73s/it]Fetching 2 files: 100%|██████████| 2/2 [00:40<00:00, 20.48s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 5436.47it/s]
+[W1230 21:35:52.541365551 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5373952, total: 23659151360).
+[W1230 21:35:53.661976068 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:54.776663704 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:55.893924882 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:56.008384004 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:57.119049645 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:57.224905812 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:58.286995124 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:59.750051965 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:59.804541542 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:35:59.040013691 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+DA17C batch 7b B=32: out of memory
+[W1230 21:36:14.564371429 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5373952, total: 23659151360).
+[W1230 21:36:15.423984852 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:15.273093413 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:16.120068911 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:17.963720434 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:18.800462282 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:18.160578304 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:19.667108079 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:19.747422591 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:20.558364660 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:20.642233725 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+[W1230 21:36:20.126030580 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7471104, total: 23659151360).
+DA17C batch 7b B=24: out of memory
+DA17C batch 7b B=16: peak 19.5 of 22.0 GiB, fits
+DA17C batch 7b batch_repro at B=16: not passed fp ok u16 RED (harm 1.346) u8 ok (harm 1.018), 1511 s
+DA17C batch 7b batch_repro at B=12: PASS fp ok u16 ok (harm 1.184) u8 ok (harm 1.030), 1577 s
+DA17C forecast 7b (cache u8): load 54 s, step 0.487 s at B=16 longest, real batch 45.3 s (44.9 new tokens on average), 3.778 s per sentence: probe 7.1 h = 19.3 units, main 14.5 h = 39.6 units, limit 118 units
+[2026-12-30T22:32:03Z] rc=0 in 3445 s

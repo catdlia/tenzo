@@ -1,0 +1,5 @@
+
+[2026-12-31T05:18:31Z] $ /usr/bin/python3 -u scripts/bits_da17.py power --probe-root /content/da17c/7b --pair 7b --flores-dir /content/flores --out /content/da17c/7b/power_7b.json
+power 7b u16: loss={'deu': 9.293925878495202e-05, 'pol': 0.03919980772533194} spread={'deu': {'mean': 0.03328887245986845, 'sd': 4.213506421460093, 'median': 0.0, 'loss_corpus': 9.293925878495202e-05}, 'pol': {'mean': 0.06587370649223034, 'sd': 3.73475148734939, 'median': 0.0, 'loss_corpus': 0.03919980772533194}} power=0.003 opt=0.003 half=0.003 per_lang={'deu': 0.0225, 'pol': 0.0225} N_needed=111526645811
+power 7b u8: loss={'deu': -0.09496613628533623, 'pol': 0.6479618198438502} spread={'deu': {'mean': -0.1419757590173612, 'sd': 5.568669389184093, 'median': 0.0, 'loss_corpus': -0.09496613628533623}, 'pol': {'mean': 0.6549937507264162, 'sd': 5.654004309044251, 'median': 0.0, 'loss_corpus': 0.6479618198438502}} power=0.005 opt=0.010 half=0.007 per_lang={'deu': 0.0225, 'pol': 0.34} N_needed=4502
+[2026-12-31T05:19:16Z] rc=0 in 45 s
