@@ -302,7 +302,84 @@ def main():
         w.writeheader()
         w.writerows(pool_rows)
 
+    # Family median (equal family weight) and bootstrap interval, same hierarchical design.
+    family_rows = []
+    for corpus in corpora:
+        models = sorted(m for m in MODELS if corpus in data[m])
+        families = sorted({MODELS[m] for m in models})
+        fam_idx = [[models.index(m) for m in models if MODELS[m] == fa] for fa in families]
+        common = None
+        for m in models:
+            ls = {lang for (sch, lang) in data[m][corpus] if sch == SCHEMES[0] and lang != "eng"}
+            common = ls if common is None else common & ls
+        langs = [l for l in LANG_ORDER if l != "eng" and l in common]
+        M, L, F = len(models), len(langs), len(families)
+        for scheme in SCHEMES:
+            W = data[models[0]][corpus][(scheme, "eng")]["n"].shape[0]
+            DN = np.empty((M, L, W), dtype=np.float64)
+            DK = np.empty((M, L, W), dtype=np.float64)
+            for mi, m in enumerate(models):
+                eng = data[m][corpus][(scheme, "eng")]
+                for li, lang in enumerate(langs):
+                    x = data[m][corpus][(scheme, lang)]
+                    DN[mi, li] = x["d"] - eng["d"]
+                    DK[mi, li] = x["kl"] - eng["kl"]
+            model_nll = DN.sum(axis=2).mean(axis=1)
+            model_kl = DK.sum(axis=2).mean(axis=1)
+            fam_point_nll = np.array([model_nll[idxs].mean() for idxs in fam_idx])
+            fam_point_kl = np.array([model_kl[idxs].mean() for idxs in fam_idx])
+            point_nll = float(np.median(fam_point_nll))
+            point_kl = float(np.median(fam_point_kl))
+            largest_i = int(np.argmax(fam_point_nll))
+            rngf = np.random.default_rng(SEED + 7000 + corpora.index(corpus) * 10 + SCHEMES.index(scheme))
+            boot_nll = np.empty(B, dtype=np.float64)
+            boot_kl = np.empty(B, dtype=np.float64)
+            for b in range(B):
+                fam_draw = rngf.integers(0, F, size=F)
+                wb = rngf.integers(0, W, size=W)
+                mn = DN[:, :, wb].sum(axis=2).mean(axis=1)
+                mk = DK[:, :, wb].sum(axis=2).mean(axis=1)
+                vn = np.empty(F, dtype=np.float64)
+                vk = np.empty(F, dtype=np.float64)
+                for j, fi in enumerate(fam_draw):
+                    idxs = fam_idx[fi]
+                    nf = len(idxs)
+                    if nf == 1:
+                        vn[j] = mn[idxs[0]]
+                        vk[j] = mk[idxs[0]]
+                    else:
+                        pick = rngf.integers(0, nf, size=nf)
+                        sel = np.asarray(idxs)[pick]
+                        vn[j] = mn[sel].mean()
+                        vk[j] = mk[sel].mean()
+                boot_nll[b] = np.median(vn)
+                boot_kl[b] = np.median(vk)
+            nlo, nhi = np.percentile(boot_nll, [2.5, 97.5])
+            klo, khi = np.percentile(boot_kl, [2.5, 97.5])
+            family_rows.append(dict(
+                corpus=corpus, scheme=scheme, n_models=M, n_families=F,
+                dnll_family_median=fmt(point_nll), dnll_family_median_lo=fmt(nlo),
+                dnll_family_median_hi=fmt(nhi),
+                dkl_family_median=fmt(point_kl), dkl_family_median_lo=fmt(klo),
+                dkl_family_median_hi=fmt(khi),
+                largest_family=families[largest_i],
+                dnll_largest_family=fmt(float(fam_point_nll[largest_i])),
+                dkl_largest_family=fmt(float(fam_point_kl[largest_i])),
+            ))
+    family_fields = ["corpus", "scheme", "n_models", "n_families",
+                     "dnll_family_median", "dnll_family_median_lo", "dnll_family_median_hi",
+                     "dkl_family_median", "dkl_family_median_lo", "dkl_family_median_hi",
+                     "largest_family", "dnll_largest_family", "dkl_largest_family"]
+    with open(out_dir / "family_summary.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=family_fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(family_rows)
+
     print("models", len(MODELS), "files", len(paths), "cells", len(cells), "pool_rows", len(pool_rows))
+    for r in family_rows:
+        print("family", r["corpus"], r["scheme"], "median",
+              r["dnll_family_median"], f"[{r['dnll_family_median_lo']}, {r['dnll_family_median_hi']}]",
+              "kl", r["dkl_family_median"], "largest", r["largest_family"], r["dnll_largest_family"])
     print("counts non_english", {k: v for k, v in counts["non_english"].items() if k != "by_corpus_scheme"})
     for r in pool_rows:
         if r["scope"] == "pool":
