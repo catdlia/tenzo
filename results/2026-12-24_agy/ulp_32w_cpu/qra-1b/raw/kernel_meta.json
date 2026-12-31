@@ -1,0 +1,52 @@
+{
+ "config": {
+  "commit": "38cedaf0cd13d09521494869c98effa431196147",
+  "transformers": "5.14.1",
+  "jobs": [],
+  "parallel": true,
+  "hf_secret": false,
+  "phases": [
+   [
+    {
+     "name": "qra-1b-ntrex",
+     "model": "qra-1b",
+     "repo": "OPI-PG/Qra-1b",
+     "revision": "a273489ac073c443d5d9e51b0435c3dd7ffcf55c",
+     "regime": "fp32",
+     "corpus": "ntrex",
+     "langs": "eng,ukr,deu,pol,ces,bul,tur,ell",
+     "windows": "0-31",
+     "seeds": "0,1,2,3,4",
+     "scheme": "u16",
+     "device": "cpu",
+     "threads": 4
+    }
+   ]
+  ]
+ },
+ "cpu": "CPU(s):                                  4\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz",
+ "gpus": [],
+ "ram": "Mem:              31           2          21           0           7          29",
+ "results": {
+  "phases": [
+   [
+    {
+     "name": "qra-1b-ntrex",
+     "model": "qra-1b",
+     "corpus": "ntrex",
+     "device": "cpu",
+     "gpu": null,
+     "exit": 0,
+     "seconds": 15960.8,
+     "complete": true
+    }
+   ]
+  ],
+  "versions": "2.11.0+cpu 5.14.1 2.1.3",
+  "downloads": {
+   "qra-1b": 11.1
+  },
+  "done": true
+ },
+ "elapsed_s": 16023.1
+}

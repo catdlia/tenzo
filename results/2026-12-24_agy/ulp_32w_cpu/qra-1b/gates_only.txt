@@ -1,0 +1,10 @@
+GATE old cache_siblings: ok=True max_abs_diff=0.000e+00 values=54
+GATE qra qra-1b: ok=True max_nll_rel=5.798e-07 errors=0
+  KL orig qra-1b ntrex eng u16: old=102.417151 new=98.315633 diff=-4.1
+  KL orig qra-1b ntrex ukr u16: old=370.940079 new=372.945031 diff=+2
+  KL orig qra-1b ntrex deu u16: old=310.6651 new=306.256554 diff=-4.41
+  KL orig qra-1b ntrex pol u16: old=328.683848 new=325.849924 diff=-2.83
+  KL orig qra-1b ntrex ces u16: old=546.740439 new=552.39367 diff=+5.65
+  KL orig qra-1b ntrex bul u16: old=435.510074 new=432.378831 diff=-3.13
+  KL orig qra-1b ntrex tur u16: old=522.950891 new=530.463326 diff=+7.51
+  KL orig qra-1b ntrex ell u16: old=1307.12994 new=1308.44383 diff=+1.31
