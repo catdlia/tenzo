@@ -184,7 +184,9 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item (b), siblings, cache, description: same direction in the three pairs measured (not Llama-2-7B), clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; at 4 bits the placebo is larger than the effect in four of six cells
 % slot: share of positions where the most probable next token changes (flip) and loss of top-1 accuracy on the real text; 9B, 7B, 4B, cache, 4 and 3 bits, NTREX, the same windows; per token and on the same text (core_61_reviews, p. 1)
 % slot: KL itself in nats for the siblings at 4 and 3 bits, to show the scale (core_61_reviews, p. 2b)
-\item changed top choice: share of positions where the most probable next token of the compressed model differs from the uncompressed one, and top-1 accuracy on the real text; per token and on the same text
+\item changed top choice, description after the data, not a task and not answer quality: share of positions where compression of the cache changes the most probable next token; ratio taught language in its own model over the same language in the sibling, NTREX, 4 and 3 bits; same tokenizer, so per token and same text agree
+% core_71 p. 3: numbers provisional until agy checks them (by 03.01 10:00); 4B 0.83/0.81, 9B 0.67/0.64, Mistral-7B 0.42/0.39, Llama-2-7B 0.67/0.68
+% with them, required: in percentage points the effect is not above the placebo in part for Mistral-7B, fully for the second German and for Llama-2-7B at 3 bits on the same text; against the base the taught language changes little; no confidence correction; flips not stored for PLLuM/Krikri, CoT-SFT and own training; top-1 accuracy not measured (no power at 4B and 9B)
 \item (c): translation with the cache at 4 and 3 bits, chrF++ on FLORES-200: the probe on the unadapted base had no power in any of the four pairs, so no adapted model was run and the effect on translation is not established either way (Appendix~\ref{app:translation})
 \end{itemize}
 
@@ -406,11 +408,11 @@ mistralai/Mistral-Nemo-Base-2407; microsoft/phi-4 & \texttt{a4477a2f}; \texttt{2
 \item test, rule before the data: $\pm1$ unit in the last place of fp32 on the step of the grid and, separately, on the offset from the group minimum; seeds 0--4; Qwen2.5-0.5B, OLMo-2-1B, Qra-1B; one NTREX window; measure $\frac12\log_2$ of the ratio of KL per token to English at 16 levels
 \item rule: a largest shift up to $0.02$ bits is common to the languages; above $0.05$ every claim with a margin below twice the shift fails
 \item result, failure: largest shift $0.137$ (Qra-1B, German); bound $2\times0.137=0.27$, carried over to the crossing
-\item why so large: one rounding decision moves a value by a whole step of the grid; on one window the KL is small and English is the denominator, so a shift of English alone moves every language
-% core sends one exact sentence on the precision and on why one ULP gives tenths of a bit (core_61_reviews, p. 4)
-\item 32 windows, OLMo-2-1B and Qra-1B, description: shift of the sums $0.052$ and $0.042$; worst single window $0.275$ and $0.271$; in OLMo-2-1B the worst window moves English ($-0.246$), the languages by at most $0.03$
-\item direct check of the 4B cache, rule after the failure and before its numbers: six variants, the unperturbed grid and five perturbed ones; the rule holds on both corpora in all six; NTREX mean $0.242$--$0.254$, Ukrainian $0.217$--$0.259$; the earlier Ukrainian value $0.262$ comes from a run in another environment on another card, not from the unperturbed variant
-% core sends one exact sentence on 0.262 (core_61_reviews, p. 3)
+\item why so large: the grid is computed in fp32, so one ULP changes its step by a relative $2^{-23}$ (about $10^{-7}$); values at a rounding boundary move to the neighbouring level, a full step of the grid, and the difference spreads through the layers; on one window the KL is small and is divided by the equally small KL of English, so a change of this ratio by about 21\% reads as $0.137$ bits ($0.275$ bits: 46\%)
+% core_71 p. 2 (817032ca)
+\item 32 windows, OLMo-2-1B and Qra-1B, description: shift of the sums $0.052$ and $0.042$; worst single window $0.275$ and $0.271$; in OLMo-2-1B the worst window moves English ($-0.246$), the languages by at most $0.03$; in Qra-1B English explains half of the worst shift
+\item direct check of the 4B cache, rule after the failure and before its numbers: six variants, the unperturbed grid and five perturbed ones; the rule holds on both corpora in all six; NTREX mean $0.242$--$0.254$, Ukrainian $0.217$--$0.259$; the earlier Ukrainian value $0.262$ comes from a separate run on the same type of GPU and the same library versions, with a different batch composition; $0.003$ above the range of the six variants, well inside the interval of the new unperturbed run, $0.241$ $[0.172, 0.313]$; mean of the pair $0.245$ earlier, $0.249$ now; cause not isolated
+% core_71 p. 1 (817032ca)
 \item not perturbed: weights, \qkm{}, models above 4B
 \end{itemize}
 
