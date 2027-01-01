@@ -310,72 +310,72 @@
 
 
                                                                   4
-303         not established; loss of the taught language               [0.79, 0.90]; at 4B below the bound, another     351
-304         about 10% higher than in the base; so here                 grid, no conclusion; largest contrast of un-     352
-305         the difference comes from fine-tuning on rea-              taught languages 0.03, 0.08, 0.31; Llama-2-      353
-306         soning hurting prose in the sibling’s language             7B not measured, so never “four of four” here    354
+303         not established; loss of the taught language              [0.79, 0.90]; at 4B below the bound, another     351
+304         10–13% higher than in the base; so here the               grid, no conclusion; largest contrast of un-     352
+305         difference comes from fine-tuning on reason-              taught languages 0.03, 0.08, 0.31; Llama-2-      353
+306         ing hurting prose in the sibling’s language               7B not measured, so never “four of four” here    354
 307         more than in its own; placebo 0.19 (Polish–
-308         Czech) and 0.12 (Czech–Bulgarian), nearly              • the size in Q4_K_M by one formula with our         355
+308         Czech) and 0.12 (Czech–Bulgarian), nearly             • the size in Q4_K_M by one formula with our         355
 
-309         all from Czech                                           grid, and the shifts of single languages there:    356
-                                                                     Appendix B; “the effect is there in a real for-    357
-310     • placebo below the effect in all twelve rows                mat”, not “the size is the same”                   358
+309         all from Czech                                          grid, and the shifts of single languages there:    356
+                                                                    Appendix B; “the effect is there in a real for-    357
+310     • placebo below the effect in all twelve rows               mat”, not “the size is the same”                   358
 311       where it can be computed; closest at 9B on
-312       NTREX, 0.30 against 0.50, from one Turkish             4.3   Only the Language Changes                        359
-313       window (Appendix D)                                      • why: siblings differ in the whole recipe; here     360
-                                                                     one base, one recipe, only the language of the     361
+312       NTREX, 0.30 against 0.50, from one Turkish            4.3   Only the Language Changes                        359
+313       window (Appendix D)                                     • why: siblings differ in the whole recipe; here     360
+                                                                    one base, one recipe, only the language of the     361
 314     • further checks in Appendix B, each marked
-                                                                     data changes; rule written before the data         362
+                                                                    data changes; rule written before the data         362
 315       there: shifts of untaught languages on Llama-
-316       2-7B, the Bulgarian model on Mistral-7B, the             • design: Llama-3.2-1B, pretrained, its card         363
-317       split of the effect by reference (only the mean            names neither Ukrainian nor Bulgarian;             364
-318       is determined by the data), two other rotations            FineWeb-2 (reference to add), 100M tokens          365
-319       of the cache quantizer (rule before the data,              of Ukrainian or Bulgarian plus the same 10M        366
-320       the mean moves by at most 0.05)                            of English in every run; two seeds per lan-        367
+316       2-7B, the Bulgarian model on Mistral-7B, the            • design: Llama-3.2-1B, pretrained, its card         363
+317       split of the effect by reference (only the mean           names neither Ukrainian nor Bulgarian;             364
+318       is determined by the data), two other rotations           FineWeb-2 (reference to add), 100M tokens          365
+319       of the cache quantizer (rule before the data,             of Ukrainian or Bulgarian plus the same 10M        366
+320       the mean moves by at most 0.05)                           of English in every run; two seeds per lan-        367
 
-321   4.2   Weights                                                  guage, the seed changes documents and their        368
-                                                                     order; no overlap with the evaluation corpora      369
-322     • the same rule, both languages above zero, met              (13-grams)                                         370
+321   4.2   Weights                                                 guage, the seed changes documents and their        368
+                                                                    order; no overlap with the evaluation corpora      369
+322     • the same rule, both languages above zero, met             (13-grams)                                         370
 323       in all four pairs; means 0.21, 0.43, 0.84 and,
-324       on Llama-2-7B, 0.30 [0.27, 0.33]; say cache              • measure as for the siblings; effect: mean of       371
-325       and weights apart, on the cache it is four                 the four cross contrasts; spread of the recipe:    372
-326       of five, the Llama-3.1-8B pair not measured                the same contrast between two seeds of one         373
-327       under weights; 4B and Llama-2-7B (0.188,                   language; rule: both languages above zero and      374
-328       0.268) below the bound, which is from the                  the effect minus the spread above zero             375
+324       on Llama-2-7B, 0.30 [0.27, 0.33]; say cache             • measure as for the siblings; effect: mean of       371
+325       and weights apart, on the cache it is four                the four cross contrasts; spread of the recipe:    372
+326       of five, the Llama-3.1-8B pair not measured               the same contrast between two seeds of one         373
+327       under weights; 4B and Llama-2-7B (0.188,                  language; rule: both languages above zero and      374
+328       0.268) below the bound, which is from the                 the effect minus the spread above zero             375
 329       cache, weights not perturbed; the Bulgarian
-330       model on Mistral-7B is consistent here too               • met on both corpora and on the weights: cache      376
+330       model on Mistral-7B is consistent here too              • met on both corpora and on the weights: cache      376
 
-331       (1.16, 0.80)                                               NTREX 0.46 [0.42, 0.49], WMT24++ 0.48              377
-                                                                     [0.45, 0.51], weights 0.35 [0.33, 0.38]; spread    378
-332     • in the same paragraph: sign as in Ta-                      between seeds at most 0.02; each of the four       379
-333       ble 1, German-taught model minus Polish-                   cross contrasts 0.44–0.50                          380
+331       (1.16, 0.80)                                              NTREX 0.46 [0.42, 0.49], WMT24++ 0.48              377
+                                                                    [0.45, 0.51], weights 0.35 [0.33, 0.38]; spread    378
+332     • in the same paragraph: sign as in Ta-                     between seeds at most 0.02; each of the four       379
+333       ble 1, German-taught model minus Polish-                  cross contrasts 0.44–0.50                          380
 334       taught, minus means cheaper in the German-
-335       taught one: at 7B Ukrainian, taught to nei-              • what it does not show: one base at 1B, 100M        381
+335       taught one: at 7B Ukrainian, taught to nei-             • what it does not show: one base at 1B, 100M        381
 
-336       ther, −0.58 [−0.73, −0.43], German −0.50                   tokens, 300–1000 times less than the pub-          382
+336       ther, −0.58 [−0.73, −0.43], German −0.50                  tokens, 300–1000 times less than the pub-          382
 
-337       [−0.61, −0.39]; the drop of German is                      lished pairs; two seeds per language are too       383
+337       [−0.61, −0.39]; the drop of German is                     lished pairs; two seeds per language are too       383
 
-338       smaller than that of Ukrainian by 0.08                     few to estimate the spread of a recipe; second     384
+338       smaller than that of Ukrainian by 0.08                    few to estimate the spread of a recipe; second     384
 
-339       [−0.02, 0.17]; so the claim rests on the mean              base Qwen3-1.7B: the probe (Ukrainian, 50M         385
+339       [−0.02, 0.17]; so the claim rests on the mean             base Qwen3-1.7B: the probe (Ukrainian, 50M         385
 
-340       of the pair, not on German alone                           tokens, FLORES) gave +0.073 [0.047, 0.101]         386
-                                                                     against +0.227 [0.190, 0.265] on Llama-3.2-        387
-341     • control written before the data, Czech,                    1B, below the threshold 0.10 written before        388
-342       Ukrainian and Turkish: the effect is larger                the data, so no main runs; verdict kept, though    389
-343       than the largest contrast of untaught lan-                 within the bound of the threshold; a limitation,   390
-344       guages, 0.84 against 0.48, difference 0.36                 not “repeated” and not “not repeated”; uneven      391
-345       [0.31, 0.42]                                               training and who pays here in Appendix C           392
+340       of the pair, not on German alone                          tokens, FLORES) gave +0.073 [0.047, 0.101]         386
+                                                                    against +0.227 [0.190, 0.265] on Llama-3.2-        387
+341     • control written before the data, Czech,                   1B, below the threshold 0.10 written before        388
+342       Ukrainian and Turkish: the effect is larger               the data, so no main runs; verdict kept, though    389
+343       than the largest contrast of untaught lan-                within the bound of the threshold; a limitation,   390
+344       guages, 0.84 against 0.48, difference 0.36                not “repeated” and not “not repeated”; uneven      391
+345       [0.31, 0.42]                                              training and who pays here in Appendix C           392
 
-346     • a real format, Q4_K_M of llama.cpp on                  Translation.                                           393
+346     • a real format, Q4_K_M of llama.cpp on                 Translation.                                           393
 347       a GPU, NTREX, rule written before the
-348       data: met in all three pairs measured, both              • translation as a task, chrF++ on FLORES-200        394
-349       languages above zero in each; 4B 0.17                      with the cache at 4 and 3 bits, rule written       395
-350       [0.15, 0.20], 9B 0.41 [0.37, 0.46], 7B 0.85                before the data: the probe on the unadapted        396
+348       data: met in all three pairs measured, both             • translation as a task, chrF++ on FLORES-200        394
+349       languages above zero in each; 4B 0.17                     with the cache at 4 and 3 bits, rule written       395
+350       [0.15, 0.20], 9B 0.41 [0.37, 0.46], 7B 0.85               before the data: the probe on the unadapted        396
 
 
-                                                             5
+                                                            5
 397         base had no power in any of the four pairs, so                       more tokens       beyond tokens         Falcon3
 
 398         no adapted model was run and whether adap-                        same text, family mean          beyond tokens, each model
@@ -566,516 +566,518 @@
 585         [−3.6, −0.8]                                                / +377 [137, 912]                                    631
 
 586       • whether Slavic languages lose more than                   • in the same bullet: the mean is larger because       632
-587         English depends on the scale: points −1.5                   of Qwen3 (NTREX, 4 bits, +232); below                633
-588         [−3.9, 1.0], logits −0.26 [−0.48, −0.07],                   zero in 14 of 468 cells; part of the surcharge       634
-589         share kept +0.010 [−0.011, 0.031]; without                  is more tokens; FLORES and WMT24++                   635
-590         Qwen2.5-7B undetermined; Qwen2.5-7B at                      only seven models each; rise of NLL on real          636
-591         the floor, says nothing about languages; three              text over KL, median of non-English cells,           637
-592         named models, the intervals generalise to con-              4 / 3 bits: NTREX 0.85 [0.69, 0.95] / 0.88           638
-593         texts, not to models; Gemma on another card,                [0.81, 0.97], FLORES 0.85 / 0.87, WMT24++            639
-594         f16 against q4_0 within one model and card                  0.56 [0.36, 0.83] / 0.72 [0.58, 0.98], English       640
+587         English depends on the scale: points −1.5                   of Qwen3 (NTREX, 4 bits, +232); below zero           633
+588         [−3.9, 1.0], logits −0.26 [−0.48, −0.07],                   in 14 of 468 cells; part of the surcharge is         634
+589         share kept +0.010 [−0.011, 0.031]; without                  more tokens; FLORES and WMT24++ only                 635
+590         Qwen2.5-7B undetermined; Qwen2.5-7B at                      seven models each; rise of NLL on real text          636
+591         the floor, says nothing about languages; three              over KL, median of non-English cells, 4 / 3          637
+592         named models, the intervals generalise to con-              bits, quartiles of the cells in brackets: NTREX      638
+593         texts, not to models; Gemma on another card,                0.85 [0.69, 0.95] / 0.88 [0.81, 0.97], FLORES        639
+594         f16 against q4_0 within one model and card                  0.85 / 0.87, WMT24++ 0.56 [0.36, 0.83] /             640
 
 
                                                               8
-641     on NTREX 0.78 / 0.84 (1: as expected for                    weights); they do not drive r either: 0.76           688
-642     text drawn from the model itself; 0: different              (Q4_K_M) and 0.85 (our grid) without the two         689
-643     but not worse); never “on all corpora” at 4                 languages, 0.78 and 0.82 on the six windows          690
-644     bits, never “worse on a task”                               free of them                                         691
+641    0.72 [0.58, 0.98], English on NTREX 0.78 /                   effect on the windows without them (0.82,            688
+642    0.84 (1: as expected for text drawn from the                 weights); they do not drive r either: 0.76           689
+643    model itself; 0: different but not worse); never             (Q4_K_M) and 0.85 (our grid) without the two         690
+644    “on all corpora” at 4 bits, never “worse on a                languages, 0.78 and 0.82 on the six windows          691
+645    task”                                                        free of them                                         692
 
-645   • five pairs, plus one CoT-SFT pair on Qwen3-               • cache in a simulator, except the order of lan-       692
-646     8B-Base, two of them on Gemma and from                      guages under q4_0 of llama.cpp on six mod-           693
-647     one producer, German on Mistral-7B and                      els up to 4B; weights of the siblings in a           694
-648     Llama-2-7B also from one producer; the                      simulator and in one engine format; at 9B            695
-649     Llama-2 pair not established on the cache;                  against the pretrained base the taught lan-          696
-650     the Llama-3.1-8B pair on the cache only; in-                guage is cheaper in one of the two models            697
-651     tervals describe texts, not adaptations                     only; base mode, not dialogue; cost in KL, a         698
-                                                                    loss of the distribution and not of the quality      699
-652   • siblings differ in the whole recipe (data, merg-            of answers, which it predicts poorly at small        700
-653     ing, instructions), not only in language; where             losses (Nikolic et al., 2026); accuracy of the       701
-654     only the language changes, one base at 1B,                  siblings not measured; translation as a task:        702
-655     100M tokens, two seeds per language; the sec-               no power at the probe in all four pairs, so the      703
-656     ond base, Qwen3-1.7B, stopped at the probe                  consequence for translation is not checked;          704
-657     below its threshold, within the implementa-                 causes not shown                                     705
-658     tion bound of it, so the effect is shown on one
-659     base of two tried                                      Ethical Considerations                                    706
+646   • five pairs, plus one CoT-SFT pair on Qwen3-               • cache in a simulator, except the order of lan-       693
+647     8B-Base, two of them on Gemma and from                      guages under q4_0 of llama.cpp on six mod-           694
+648     one producer, German on Mistral-7B and                      els up to 4B; weights of the siblings in a           695
+649     Llama-2-7B also from one producer; the                      simulator and in one engine format; at 9B            696
+650     Llama-2 pair not established on the cache;                  against the pretrained base the taught lan-          697
+651     the Llama-3.1-8B pair on the cache only; in-                guage is cheaper in one of the two models            698
+652     tervals describe texts, not adaptations                     only; base mode, not dialogue; cost in KL, a         699
+                                                                    loss of the distribution and not of the quality      700
+653   • siblings differ in the whole recipe (data, merg-            of answers, which it predicts poorly at small        701
+654     ing, instructions), not only in language; where             losses (Nikolic et al., 2026); accuracy of the       702
+655     only the language changes, one base at 1B,                  siblings not measured; translation as a task:        703
+656     100M tokens, two seeds per language; the sec-               no power at the probe in all four pairs, so the      704
+657     ond base, Qwen3-1.7B, stopped at the probe                  consequence for translation is not checked;          705
+658     below its threshold, within the implementa-                 causes not shown                                     706
+659     tion bound of it, so the effect is shown on one
+660     base of two tried                                      Ethical Considerations                                    707
 
-660   • weights: our grid, one corpus; on Mistral-7B              • public evaluation corpora and their licences;        707
 
-661     six languages, at 9B and on Llama-2-7B four;                no ranking of languages                              708
+661   • weights: our grid, one corpus; on Mistral-7B              • public evaluation corpora and their licences;        708
 
-662     one format of an engine, Q4_K_M, three pairs
-663     of five, six languages, no base model there, so
-664     who pays is not known in it; the cache of an           References                                                709
-665     engine not measured for the siblings
-                                                               Sanchit Ahuja and Terra Blevins. 2026. Specializ-         710
-                                                                 ing without forgetting: Analyzing knowledge preser-     711
-666   • implementation: the bound 0.27 comes from
-                                                                 vation in multilingual model adaptation. Preprint,      712
-667     one window and three small models; the                   arXiv:2606.00284.                                       713
-668     claims are means over 32 windows, on two
-669     small models the largest shift of the mean over        Anton Alexandrov, Veselin Raychev, Dimitar I. Dim-        714
-                                                                 itrov, Ce Zhang, Martin Vechev, and Kristina            715
-670     32 windows is 0.04–0.05 (description), for the           Toutanova. 2024. BgGPT 1.0: Extending English-          716
-671     other models not measured; claims below it               centric LLMs to other languages.       Preprint,        717
-672     are worded “in our implementation”; the 4B               arXiv:2412.10893.                                       718
-673     cache checked directly under the perturbation,
-                                                               Anton Alexandrov, Hanna Yukhymenko, and Martin            719
-674     the claim stays (Appendix J)                             Vechev. 2025. Announcing MamayLM, an efficient          720
-                                                                 state-of-the-art Ukrainian LLM. Hugging Face Blog.      721
-675   • English is the only original in the main cor-
-676     pora; the check with English as the translation        Anonymous. 2026. Equal tokens, unequal losses: Fixed      722
-                                                                 KV-cache budgets penalize high-fertility languages.     723
-677     covers six models up to 4B, not Bulgarian or
-                                                                 Anonymous manuscript under review, ACL Rolling          724
-678     Greek                                                    Review, October 2026.                                   725
+662     six languages, at 9B and on Llama-2-7B four;                no ranking of languages                              709
 
-679   • order of languages: models up to 4B, depends           Saleh Ashkboos, Amirkeivan Mohtashami, Maximil-           726
-680     on the set of languages; the Q4_K_M rule met             ian L. Croci, Bo Li, Pashmina Cameron, Martin Jaggi,    727
-                                                                 Dan Alistarh, Torsten Hoefler, and James Hensman.       728
-681     on six families, not established on six others           2024. QuaRot: Outlier-free 4-Bit inference in rotated   729
-                                                                 LLMs. In Advances in Neural Information Process-        730
-682   • Polish and Czech NTREX windows contain                   ing Systems, volume 37, pages 100213–100240.            731
-683     no-break spaces, WMT24++ has none in these
-684     languages; same text, seven models with both           Loïc Barrault, Magdalena Biesialska, Ondřej Bo-          732
-                                                                 jar, Marta R. Costa-jussà, Christian Federmann,         733
-685     corpora: Polish +0.81 and +0.67, Czech                   Yvette Graham, Roman Grundkiewicz, Barry Had-           734
-686     +0.75 and +0.69; the third pair keeps its                dow, Matthias Huck, Eric Joanis, Tom Kocmi,             735
-687     effect on the windows without them (0.82,                Philipp Koehn, Chi-kiu Lo, Nikola Ljubešić, Christof   736
+663     one format of an engine, Q4_K_M, three pairs
+664     of five, six languages, no base model there, so
+665     who pays is not known in it; the cache of an           References                                                710
+666     engine not measured for the siblings
+                                                               Sanchit Ahuja and Terra Blevins. 2026. Specializ-         711
+                                                                 ing without forgetting: Analyzing knowledge preser-     712
+667   • implementation: the bound 0.27 comes from                vation in multilingual model adaptation. Preprint,      713
+668     one window and three small models; the                   arXiv:2606.00284.                                       714
+669     claims are means over 32 windows, on two
+                                                               Anton Alexandrov, Veselin Raychev, Dimitar I. Dim-        715
+670     small models the largest shift of the mean over          itrov, Ce Zhang, Martin Vechev, and Kristina            716
+671     32 windows is 0.04–0.05 (description), for the           Toutanova. 2024. BgGPT 1.0: Extending English-          717
+672     other models not measured; claims below it               centric LLMs to other languages.       Preprint,        718
+673     are worded “in our implementation”; the 4B               arXiv:2412.10893.                                       719
+
+674     cache checked directly under the perturbation,         Anton Alexandrov, Hanna Yukhymenko, and Martin            720
+675     the claim stays (Appendix J)                             Vechev. 2025. Announcing MamayLM, an efficient          721
+                                                                 state-of-the-art Ukrainian LLM. Hugging Face Blog.      722
+676   • English is the only original in the main cor-
+                                                               Anonymous. 2026. Equal tokens, unequal losses: Fixed      723
+677     pora; the check with English as the translation
+                                                                 KV-cache budgets penalize high-fertility languages.     724
+678     covers six models up to 4B, not Bulgarian or             Anonymous manuscript under review, ACL Rolling          725
+679     Greek                                                    Review, October 2026.                                   726
+
+680   • order of languages: models up to 4B, depends           Saleh Ashkboos, Amirkeivan Mohtashami, Maximil-           727
+                                                                 ian L. Croci, Bo Li, Pashmina Cameron, Martin Jaggi,    728
+681     on the set of languages; the Q4_K_M rule met
+                                                                 Dan Alistarh, Torsten Hoefler, and James Hensman.       729
+682     on six families, not established on six others           2024. QuaRot: Outlier-free 4-Bit inference in rotated   730
+                                                                 LLMs. In Advances in Neural Information Process-        731
+683   • Polish and Czech NTREX windows contain                   ing Systems, volume 37, pages 100213–100240.            732
+684     no-break spaces, WMT24++ has none in these
+                                                               Loïc Barrault, Magdalena Biesialska, Ondřej Bo-          733
+685     languages; same text, seven models with both             jar, Marta R. Costa-jussà, Christian Federmann,         734
+686     corpora: Polish +0.81 and +0.67, Czech                   Yvette Graham, Roman Grundkiewicz, Barry Had-           735
+687     +0.75 and +0.69; the third pair keeps its                dow, Matthias Huck, Eric Joanis, Tom Kocmi,             736
 
 
                                                            9
-737     Monz, Makoto Morishita, Masaaki Nagata, Toshiaki             Negar Foroutan, Clara Meister, Debjit Paul, Joel         793
-738     Nakazawa, Santanu Pal, and 2 others. 2020. Find-               Niklaus, Sina Ahmadi, Antoine Bosselut, and Rico       794
-739     ings of the 2020 conference on machine translation             Sennrich. 2026. Parity-aware byte-pair encoding:       795
-740     (WMT20). In Proceedings of the Fifth Conference                Improving cross-lingual fairness in tokenization. In   796
-741     on Machine Translation, pages 1–55.                            Proceedings of the 64th Annual Meeting of the As-      797
-                                                                       sociation for Computational Linguistics (Volume 1:     798
-742   Loïc Barrault, Ondřej Bojar, Marta R. Costa-jussà,              Long Papers), pages 7514–7538.                         799
-743     Christian Federmann, Mark Fishel, Yvette Gra-
-744     ham, Barry Haddow, Matthias Huck, Philipp Koehn,             Gemma Team, Aishwarya Kamath, Johan Ferret,              800
-745     Shervin Malmasi, Christof Monz, Mathias Müller,                Shreya Pathak, Nino Vieillard, Ramona Merhej,          801
-746     Santanu Pal, Matt Post, and Marcos Zampieri. 2019.             et al. 2025. Gemma 3 technical report. Preprint,       802
-747     Findings of the 2019 conference on machine trans-              arXiv:2503.19786.                                      803
-748     lation (WMT19). In Proceedings of the Fourth Con-
-749     ference on Machine Translation (Volume 2: Shared             Gemma Team, Morgane Riviere, Shreya Pathak,              804
-750     Task Papers, Day 1), pages 1–61.                               Pier Giuseppe Sessa, Cassidy Hardin, Surya Bhupati-    805
-                                                                       raju, Léonard Hussenot, Thomas Mesnard, Bobak          806
-751   Ondřej Bojar, Christian Federmann, Mark Fishel, Yvette          Shahriari, Alexandre Ramé, Johan Ferret, Peter Liu,    807
-752     Graham, Barry Haddow, Matthias Huck, Philipp                   Pouya Tafti, Abe Friesen, Michelle Casbon, Sabela      808
-753     Koehn, and Christof Monz. 2018. Findings of the                Ramos, Ravin Kumar, Charline Le Lan, Sammy             809
-754     2018 conference on machine translation (WMT18).                Jerome, and 179 others. 2024. Gemma 2: Improving       810
-755     In Proceedings of the Third Conference on Machine              open language models at a practical size. Preprint,    811
-756     Translation: Shared Task Papers, pages 272–303.                arXiv:2408.00118.                                      812
+737     Philipp Koehn, Chi-kiu Lo, Nikola Ljubešić, Christof        Negar Foroutan, Clara Meister, Debjit Paul, Joel         794
+738     Monz, Makoto Morishita, Masaaki Nagata, Toshiaki               Niklaus, Sina Ahmadi, Antoine Bosselut, and Rico       795
+739     Nakazawa, Santanu Pal, and 2 others. 2020. Find-               Sennrich. 2026. Parity-aware byte-pair encoding:       796
+740     ings of the 2020 conference on machine translation             Improving cross-lingual fairness in tokenization. In   797
+741     (WMT20). In Proceedings of the Fifth Conference                Proceedings of the 64th Annual Meeting of the As-      798
+742     on Machine Translation, pages 1–55.                            sociation for Computational Linguistics (Volume 1:     799
+                                                                       Long Papers), pages 7514–7538.                         800
+743   Loïc Barrault, Ondřej Bojar, Marta R. Costa-jussà,
+744     Christian Federmann, Mark Fishel, Yvette Gra-                Gemma Team, Aishwarya Kamath, Johan Ferret,              801
+745     ham, Barry Haddow, Matthias Huck, Philipp Koehn,               Shreya Pathak, Nino Vieillard, Ramona Merhej,          802
+746     Shervin Malmasi, Christof Monz, Mathias Müller,                et al. 2025. Gemma 3 technical report. Preprint,       803
+747     Santanu Pal, Matt Post, and Marcos Zampieri. 2019.             arXiv:2503.19786.                                      804
+748     Findings of the 2019 conference on machine trans-
+749     lation (WMT19). In Proceedings of the Fourth Con-            Gemma Team, Morgane Riviere, Shreya Pathak,              805
+750     ference on Machine Translation (Volume 2: Shared               Pier Giuseppe Sessa, Cassidy Hardin, Surya Bhupati-    806
+751     Task Papers, Day 1), pages 1–61.                               raju, Léonard Hussenot, Thomas Mesnard, Bobak          807
+                                                                       Shahriari, Alexandre Ramé, Johan Ferret, Peter Liu,    808
+752   Ondřej Bojar, Christian Federmann, Mark Fishel, Yvette          Pouya Tafti, Abe Friesen, Michelle Casbon, Sabela      809
+753     Graham, Barry Haddow, Matthias Huck, Philipp                   Ramos, Ravin Kumar, Charline Le Lan, Sammy             810
+754     Koehn, and Christof Monz. 2018. Findings of the                Jerome, and 179 others. 2024. Gemma 2: Improving       811
+755     2018 conference on machine translation (WMT18).                open language models at a practical size. Preprint,    812
+756     In Proceedings of the Third Conference on Machine              arXiv:2408.00118.                                      813
+757     Translation: Shared Task Papers, pages 272–303.
+                                                                     Aaron Grattafiori, Abhimanyu Dubey, Abhinav              814
+758   Karl Audun Kagnes Borgersen and Morten Goodwin.                  Jauhri, Abhinav Pandey, Abhishek Kadian, et al.        815
+759     2025. English K_Quantization of LLMs does not dis-             2024. The Llama 3 herd of models. Preprint,            816
+760     proportionately diminish multilingual performance.             arXiv:2407.21783.                                      817
+761     In Artificial Intelligence XLII, pages 106–115.
+                                                                     Maksym Iakovenko and Stéphane Dupont. 2025. Com-         818
+762   Manuel Brack, Patrick Schramowski, Pedro Ortiz, Malte           paring modern LLM quantization methods across           819
+763     Ostendorff, Fabio Barth, Georg Rehm, and Kristian             natural languages. In Proceedings of the European       820
+764     Kersting. 2024. Occiglot-7B-DE-EN. Hugging Face               Symposium on Artificial Neural Networks, Computa-       821
+765     model card.                                                   tional Intelligence and Machine Learning (ESANN         822
+                                                                      2025), pages 663–668.                                   823
+766   Jian Chen, Zhuoran Wang, Jiayu Qin, Ming Li, Meng
+767      Wang, Changyou Chen, Yin Chen, Qizhen Weng,                 INSAIT. 2026. Announcing BgGPT 3.0: State-of-the-        824
+768      and Yirui Liu. 2026. KV-CoRE: Benchmarking data-              art multimodal LLMs for Bulgarian. BgGPT Blog.         825
+769      dependent low-rank compressibility of KV-caches in
+770      LLMs. Preprint, arXiv:2602.05929.                           INSAIT Institute. 2024. BgGPT-7B-Instruct-v0.2. Hug-     826
+                                                                       ging Face model card.                                  827
+771   Everlyn Asiko Chimoto, Mostafa Elhoushi, and Bruce
+772     Bassett. 2026. Calibrating beyond English: Lan-              Albert Q. Jiang, Alexandre Sablayrolles, Arthur Men-     828
+773     guage diversity for better quantized multilingual              sch, Chris Bamford, Devendra Singh Chaplot, et al.     829
+774     LLMs. In Proceedings of the 19th Conference of                 2023. Mistral 7B. Preprint, arXiv:2310.06825.          830
+775     the European Chapter of the Association for Compu-
+776     tational Linguistics (Volume 1: Long Papers), pages          Jophin John, Michael Hoffmann, Piroska Lendvai, and      831
+777     4822–4838.                                                     Florent Dufour. 2026. Lightweight but linguistically   832
+                                                                       fair? quantisation robustness across Bavarian, Ger-    833
+778   Cis Labs. 2026. ML-QuantBench. GitHub repository.                man, and English. Preprint, arXiv:2610.18343.          834
 
-757   Karl Audun Kagnes Borgersen and Morten Goodwin.                Aaron Grattafiori, Abhimanyu Dubey, Abhinav              813
-758     2025. English K_Quantization of LLMs does not dis-             Jauhri, Abhinav Pandey, Abhishek Kadian, et al.        814
-759     proportionately diminish multilingual performance.             2024. The Llama 3 herd of models. Preprint,            815
-760     In Artificial Intelligence XLII, pages 106–115.                arXiv:2407.21783.                                      816
-
-761   Manuel Brack, Patrick Schramowski, Pedro Ortiz, Malte          Maksym Iakovenko and Stéphane Dupont. 2025. Com-         817
-762     Ostendorff, Fabio Barth, Georg Rehm, and Kristian             paring modern LLM quantization methods across           818
-763     Kersting. 2024. Occiglot-7B-DE-EN. Hugging Face               natural languages. In Proceedings of the European       819
-764     model card.                                                   Symposium on Artificial Neural Networks, Computa-       820
-                                                                      tional Intelligence and Machine Learning (ESANN         821
-765   Jian Chen, Zhuoran Wang, Jiayu Qin, Ming Li, Meng               2025), pages 663–668.                                   822
-766      Wang, Changyou Chen, Yin Chen, Qizhen Weng,
-767      and Yirui Liu. 2026. KV-CoRE: Benchmarking data-            INSAIT. 2026. Announcing BgGPT 3.0: State-of-the-        823
-768      dependent low-rank compressibility of KV-caches in            art multimodal LLMs for Bulgarian. BgGPT Blog.         824
-769      LLMs. Preprint, arXiv:2602.05929.                           INSAIT Institute. 2024. BgGPT-7B-Instruct-v0.2. Hug-     825
-                                                                       ging Face model card.                                  826
-770   Everlyn Asiko Chimoto, Mostafa Elhoushi, and Bruce
-771     Bassett. 2026. Calibrating beyond English: Lan-              Albert Q. Jiang, Alexandre Sablayrolles, Arthur Men-     827
-772     guage diversity for better quantized multilingual              sch, Chris Bamford, Devendra Singh Chaplot, et al.     828
-773     LLMs. In Proceedings of the 19th Conference of                 2023. Mistral 7B. Preprint, arXiv:2310.06825.          829
-774     the European Chapter of the Association for Compu-
-775     tational Linguistics (Volume 1: Long Papers), pages          Jophin John, Michael Hoffmann, Piroska Lendvai, and      830
-776     4822–4838.                                                     Florent Dufour. 2026. Lightweight but linguistically   831
-                                                                       fair? quantisation robustness across Bavarian, Ger-    832
-777   Cis Labs. 2026. ML-QuantBench. GitHub repository.                man, and English. Preprint, arXiv:2610.18343.          833
-
-778   Daniel Deutsch, Eleftheria Briakou, Isaac Rayburn              Oleksandr Kholodniak. 2026. Which correct an-            834
-779     Caswell, Mara Finkelstein, Rebecca Galor, Juraj                swers survive quantisation? paired evidence from       835
-780     Juraska, Geza Kovacs, Alison Lui, Ricardo Rei, Ja-             Ukrainian and English questions in small GGUF lan-     836
-781     son Riesa, Shruti Rijhwani, Parker Riley, Elizabeth            guage models. Preprint, arXiv:2612.23549.              837
-782     Salesky, Firas Trabelsi, Stephanie Winkler, Biao
-783     Zhang, and Markus Freitag. 2025. WMT24++: Ex-                Tom Kocmi, Eleftherios Avramidis, Rachel Bawden,         838
-784     panding the language coverage of WMT24 to 55                   Ondřej Bojar, Anton Dvorkovich, Christian Fed-        839
-785     languages & dialects. In Findings of the Associa-              ermann, Mark Fishel, Markus Freitag, Thamme            840
-786     tion for Computational Linguistics: ACL 2025, pages            Gowda, Roman Grundkiewicz, Barry Haddow,               841
-787     12257–12284.                                                   Philipp Koehn, Benjamin Marie, Christof Monz,          842
-                                                                       Makoto Morishita, Kenton Murray, Masaaki Nagata,       843
-788   Christian Federmann, Tom Kocmi, and Ying Xin. 2022.              Toshiaki Nakazawa, Martin Popel, and 3 others. 2023.   844
-789     NTREX-128 – news test references for MT evalua-                Findings of the 2023 conference on machine transla-    845
-790     tion of 128 languages. In Proceedings of the First             tion (WMT23): LLMs are here but not quite there yet.   846
-791     Workshop on Scaling Up Multilingual Evaluation,                In Proceedings of the Eighth Conference on Machine     847
-792     pages 21–24.                                                   Translation, pages 1–42.                               848
+779   Daniel Deutsch, Eleftheria Briakou, Isaac Rayburn              Oleksandr Kholodniak. 2026. Which correct an-            835
+780     Caswell, Mara Finkelstein, Rebecca Galor, Juraj                swers survive quantisation? paired evidence from       836
+781     Juraska, Geza Kovacs, Alison Lui, Ricardo Rei, Ja-             Ukrainian and English questions in small GGUF lan-     837
+782     son Riesa, Shruti Rijhwani, Parker Riley, Elizabeth            guage models. Preprint, arXiv:2612.23549.              838
+783     Salesky, Firas Trabelsi, Stephanie Winkler, Biao
+784     Zhang, and Markus Freitag. 2025. WMT24++: Ex-                Tom Kocmi, Eleftherios Avramidis, Rachel Bawden,         839
+785     panding the language coverage of WMT24 to 55                   Ondřej Bojar, Anton Dvorkovich, Christian Fed-        840
+786     languages & dialects. In Findings of the Associa-              ermann, Mark Fishel, Markus Freitag, Thamme            841
+787     tion for Computational Linguistics: ACL 2025, pages            Gowda, Roman Grundkiewicz, Barry Haddow,               842
+788     12257–12284.                                                   Philipp Koehn, Benjamin Marie, Christof Monz,          843
+                                                                       Makoto Morishita, Kenton Murray, Masaaki Nagata,       844
+789   Christian Federmann, Tom Kocmi, and Ying Xin. 2022.              Toshiaki Nakazawa, Martin Popel, and 3 others. 2023.   845
+790     NTREX-128 – news test references for MT evalua-                Findings of the 2023 conference on machine transla-    846
+791     tion of 128 languages. In Proceedings of the First             tion (WMT23): LLMs are here but not quite there yet.   847
+792     Workshop on Scaling Up Multilingual Evaluation,                In Proceedings of the Eighth Conference on Machine     848
+793     pages 21–24.                                                   Translation, pages 1–42.                               849
 
 
                                                                 10
-849   Jan Kocoń, Maciej Piasecki, Arkadiusz Janz, Teddy Fer-         Gil Jae Song and Sungjoo Yoo. 2026. PN-mix: Pair-          904
-850      dinan, Łukasz Radliński, Bartłomiej Koptyra, et al.           norm guided mixed-precision key cache quantization       905
-851      2025. PLLuM: A family of Polish large language                 for efficient long-output LLM inference. In Proceed-     906
-852      models. Preprint, arXiv:2511.03823.                            ings of the 2026 Conference on Empirical Methods in      907
-                                                                        Natural Language Processing, pages 28819–28841.          908
-853   Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong,
-854      Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and             Mohammad Wathiq Soualhi. 2026. The multilingual            909
-855     Xia Hu. 2024. KIVI: A tuning-free asymmetric 2bit              quantization tax: Structural collapse and typological     910
-856      quantization for KV cache. In Proceedings of the              fragility in edge SLMs. Preprint, arXiv:2608.09941.       911
-857     41st International Conference on Machine Learning,
-858     volume 235 of Proceedings of Machine Learning                 Hugo Touvron, Louis Martin, Kevin Stone, Peter Al-         912
-859     Research, pages 32332–32344.                                    bert, Amjad Almahairi, Yasmine Babaei, Nikolay           913
-                                                                        Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti       914
-860   Kelly Marchisio, Saurabh Dash, Hongyu Chen, Den-                  Bhosale, Dan Bikel, Lukas Blecher, Cristian Can-         915
-861     nis Aumiller, Ahmet Üstün, Sara Hooker, and Se-                 ton Ferrer, Moya Chen, Guillem Cucurull, David           916
-862     bastian Ruder. 2024. How does quantization affect               Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, and        917
-863     multilingual LLMs? In Findings of the Association               49 others. 2023. Llama 2: Open foundation and            918
-864     for Computational Linguistics: EMNLP 2024, pages                fine-tuned chat models. Preprint, arXiv:2307.09288.      919
-865     15928–15947.
-                                                                      An Yang, Anfeng Li, Baosong Yang, Beichen Zhang,           920
-866   Anmol Mekala, Anirudh Atmakuru, Yixiao Song,                      Binyuan Hui, et al. 2025. Qwen3 technical report.        921
-867     Marzena Karpinska, and Mohit Iyyer. 2025. Does                  Preprint, arXiv:2505.09388.                              922
-868     quantization affect models’ performance on long-
-869     context tasks? In Proceedings of the 2025 Con-
-                                                                      Hanna Yukhymenko, Anton Alexandrov, and Martin             923
-870     ference on Empirical Methods in Natural Language
-                                                                        Vechev. 2025. MamayLM v1.0: An efficient state-of-       924
-871     Processing, pages 9422–9470.
-                                                                        the-art multimodal Ukrainian LLM. Hugging Face           925
-872   National Information Processing Institute (OPI) and               Blog.                                                    926
-873     Gdańsk University of Technology (PG). 2024. Qra.
-874     Hugging Face model card.                                      Wenzhen Zheng, Wenbo Pan, Xu Xu, Libo Qin, Li Yue,         927
-                                                                        and Ming Zhou. 2024. Breaking language barriers:         928
-875   Jingwei Ni, Zhijing Jin, Markus Freitag, Mrinmaya                 Cross-lingual continual pre-training at scale. In Pro-   929
-876      Sachan, and Bernhard Schölkopf. 2022. Original or              ceedings of the 2024 Conference on Empirical Meth-       930
-877      translated? a causal analysis of the impact of trans-          ods in Natural Language Processing, pages 7725–          931
-878      lationese on machine translation performance. In               7738.                                                    932
-879      Proceedings of the 2022 Conference of the North
-880      American Chapter of the Association for Computa-             A    Models                                                933
-881      tional Linguistics: Human Language Technologies,
-882      pages 5303–5320.                                                 • table: repository, revision, size, type, where       934
+850   Jan Kocoń, Maciej Piasecki, Arkadiusz Janz, Teddy Fer-         Gil Jae Song and Sungjoo Yoo. 2026. PN-mix: Pair-          905
+851      dinan, Łukasz Radliński, Bartłomiej Koptyra, et al.           norm guided mixed-precision key cache quantization       906
+852      2025. PLLuM: A family of Polish large language                 for efficient long-output LLM inference. In Proceed-     907
+853      models. Preprint, arXiv:2511.03823.                            ings of the 2026 Conference on Empirical Methods in      908
+                                                                        Natural Language Processing, pages 28819–28841.          909
+854   Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong,
+855      Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and             Mohammad Wathiq Soualhi. 2026. The multilingual            910
+856     Xia Hu. 2024. KIVI: A tuning-free asymmetric 2bit              quantization tax: Structural collapse and typological     911
+857      quantization for KV cache. In Proceedings of the              fragility in edge SLMs. Preprint, arXiv:2608.09941.       912
+858     41st International Conference on Machine Learning,
+859     volume 235 of Proceedings of Machine Learning                 Hugo Touvron, Louis Martin, Kevin Stone, Peter Al-         913
+860     Research, pages 32332–32344.                                    bert, Amjad Almahairi, Yasmine Babaei, Nikolay           914
+                                                                        Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti       915
+861   Kelly Marchisio, Saurabh Dash, Hongyu Chen, Den-                  Bhosale, Dan Bikel, Lukas Blecher, Cristian Can-         916
+862     nis Aumiller, Ahmet Üstün, Sara Hooker, and Se-                 ton Ferrer, Moya Chen, Guillem Cucurull, David           917
+863     bastian Ruder. 2024. How does quantization affect               Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, and        918
+864     multilingual LLMs? In Findings of the Association               49 others. 2023. Llama 2: Open foundation and            919
+865     for Computational Linguistics: EMNLP 2024, pages                fine-tuned chat models. Preprint, arXiv:2307.09288.      920
+866     15928–15947.
+                                                                      An Yang, Anfeng Li, Baosong Yang, Beichen Zhang,           921
+867   Anmol Mekala, Anirudh Atmakuru, Yixiao Song,                      Binyuan Hui, et al. 2025. Qwen3 technical report.        922
+868     Marzena Karpinska, and Mohit Iyyer. 2025. Does                  Preprint, arXiv:2505.09388.                              923
+869     quantization affect models’ performance on long-
+870     context tasks? In Proceedings of the 2025 Con-
+                                                                      Hanna Yukhymenko, Anton Alexandrov, and Martin             924
+871     ference on Empirical Methods in Natural Language
+                                                                        Vechev. 2025. MamayLM v1.0: An efficient state-of-       925
+872     Processing, pages 9422–9470.
+                                                                        the-art multimodal Ukrainian LLM. Hugging Face           926
+873   National Information Processing Institute (OPI) and               Blog.                                                    927
+874     Gdańsk University of Technology (PG). 2024. Qra.
+875     Hugging Face model card.                                      Wenzhen Zheng, Wenbo Pan, Xu Xu, Libo Qin, Li Yue,         928
+                                                                        and Ming Zhou. 2024. Breaking language barriers:         929
+876   Jingwei Ni, Zhijing Jin, Markus Freitag, Mrinmaya                 Cross-lingual continual pre-training at scale. In Pro-   930
+877      Sachan, and Bernhard Schölkopf. 2022. Original or              ceedings of the 2024 Conference on Empirical Meth-       931
+878      translated? a causal analysis of the impact of trans-          ods in Natural Language Processing, pages 7725–          932
+879      lationese on machine translation performance. In               7738.                                                    933
+880      Proceedings of the 2022 Conference of the North
+881      American Chapter of the Association for Computa-             A    Models                                                934
+882      tional Linguistics: Human Language Technologies,
+883      pages 5303–5320.                                                 • table: repository, revision, size, type, where       935
 
-883   Milos Nikolic, Ali Hadi Zadeh, Enrique Torres Sanchez,
-                                                                            used, licence                                        935
+884   Milos Nikolic, Ali Hadi Zadeh, Enrique Torres Sanchez,
+                                                                            used, licence                                        936
 
-884     and Andreas Moshovos. 2026. Displacement is not
-885     direction: Evaluating fidelity metrics for quantized          B    Siblings: Further Checks                              936
-886     LLM deployment. In Proceedings of the 2026 Con-
-887     ference on Empirical Methods in Natural Language                  • there languages neither was taught differ too,       937
-888     Processing: Industry Track, pages 3025–3039.                        all in one direction, Czech, Bulgarian and           938
+885     and Andreas Moshovos. 2026. Displacement is not
+886     direction: Evaluating fidelity metrics for quantized          B    Siblings: Further Checks                              937
+887     LLM deployment. In Proceedings of the 2026 Con-
+888     ference on Empirical Methods in Natural Language                  • there languages neither was taught differ too,       938
+889     Processing: Industry Track, pages 3025–3039.                        all in one direction, Czech, Bulgarian and           939
 
-889   Krzysztof Ociepa, Łukasz Flis, Krzysztof Wróbel,                      Ukrainian by −0.41 to −0.42, more than the           939
-890     Adrian Gwoździej, and Remigiusz Kinas. 2025.                       effect itself; the shift cancels in the mean,        940
-891     Bielik 7B v0.1: A Polish language model – develop-                  the largest contrast of two such languages           941
-892     ment, insights, and evaluation. Computer Science,                   is 0.17 (effect larger by 0.19 [0.10, 0.25], de-     942
-893     26(4):131–161.
-                                                                            scription); LeoLM on this base also has po-          943
-894   Giuseppe Pappalardo. 2026. Estimating silenced tokens                 sitions scaled by a factor of two, in the same       944
-895     in quantized LLMs. Preprint, arXiv:2611.29536.                      bullet                                               945
-896     Accepted to Findings of EACL 2027.
-                                                                          • Occiglot, loss of one language in Occiglot mi-       946
-897   Aleksandar Petrov, Emanuele La Malfa, Philip Torr, and
-898     Adel Bibi. 2023. Language model tokenizers intro-                   nus the same in LeoLM, no reference: Polish          947
-899     duce unfairness between languages. In Advances in                   −0.32 and −0.40, German +0.02 and +0.04              948
-900     Neural Information Processing Systems, volume 36,                   (minus: loses less in Occiglot), so the smaller      949
-901     pages 36963–36990.                                                  effect, if any, comes from Polish, not from          950
+890   Krzysztof Ociepa, Łukasz Flis, Krzysztof Wróbel,                      Ukrainian by −0.41 to −0.42, more than the           940
+891     Adrian Gwoździej, and Remigiusz Kinas. 2025.                       effect itself; the shift cancels in the mean,        941
+892     Bielik 7B v0.1: A Polish language model – develop-                  the largest contrast of two such languages           942
+893     ment, insights, and evaluation. Computer Science,                   is 0.17 (effect larger by 0.19 [0.10, 0.25], de-     943
+894     26(4):131–161.
+                                                                            scription); LeoLM on this base also has po-          944
+895   Giuseppe Pappalardo. 2026. Estimating silenced tokens                 sitions scaled by a factor of two, in the same       945
+896     in quantized LLMs. Preprint, arXiv:2611.29536.                      bullet                                               946
+897     Accepted to Findings of EACL 2027.
+                                                                          • Occiglot, loss of one language in Occiglot mi-       947
+898   Aleksandar Petrov, Emanuele La Malfa, Philip Torr, and
+899     Adel Bibi. 2023. Language model tokenizers intro-                   nus the same in LeoLM, no reference: Polish          948
+900     duce unfairness between languages. In Advances in                   −0.32 and −0.40, German +0.02 and +0.04              949
+901     Neural Information Processing Systems, volume 36,                   (minus: loses less in Occiglot), so the smaller      950
+902     pages 36963–36990.                                                  effect, if any, comes from Polish, not from          951
 
-902   Björn Plüster. 2023. LeoLM: Igniting German-language                  German; description, the difference of the two       951
-903     LLM research. LAION Blog.                                           effects is within the implementation bound           952
+903   Björn Plüster. 2023. LeoLM: Igniting German-language                  German; description, the difference of the two       952
+904     LLM research. LAION Blog.                                           effects is within the implementation bound           953
 
 
                                                                  11
-953   • in the same bullet what it does not show:                    “shown”: three contrasts only, and the un-          1000
-954     Bielik is common to both comparisons, so not                 taught languages scatter as widely (0.51) as        1001
-955     a separate confirmation; the German sources                  this effect                                         1002
-956     of LeoLM are also in the data of Occiglot, so
-957     never “independent”; one language, one base                 • next to it: sizes near those of our grid in Ta-    1003
-                                                                      ble 1, but by another measure; with one for-       1004
+954    • in the same bullet what it does not show:                    “shown”: three contrasts only, and the un-          1001
+955      Bielik is common to both comparisons, so not                 taught languages scatter as widely (0.51) as        1002
+956      a separate confirmation; the German sources                  this effect                                         1003
+957      of LeoLM are also in the data of Occiglot, so
+958      never “independent”; one language, one base                 • next to it: sizes near those of our grid in Ta-    1004
+                                                                       ble 1, but by another measure; with one for-       1005
 
-958   • a third language on Mistral-7B, Bulgarian (IN-                mula for both, Q4_K_M against our 16 levels,       1005
+959    • a third language on Mistral-7B, Bulgarian (IN-                mula for both, Q4_K_M against our 16 levels,       1006
 
-959     SAIT Institute, 2024): “consistent”, the best                 the effect is smaller by 0.04, 0.06 and 0.15,      1006
+960      SAIT Institute, 2024): “consistent”, the best                 the effect is smaller by 0.04, 0.06 and 0.15,      1007
 
-960     verdict its rule allows: against Bielik 1.21 and              interval below zero in each pair; so “the effect   1007
+961      verdict its rule allows: against Bielik 1.21 and              interval below zero in each pair; so “the effect   1008
 
-961     1.18, against LeoLM 0.87 and 0.81 (NTREX,                     is there in a real format”, not “the size is the   1008
+962      1.18, against LeoLM 0.87 and 0.81 (NTREX,                     is there in a real format”, not “the size is the   1009
 
-962     WMT24++, same text), above zero per token                     same”; description                                 1009
+963      WMT24++, same text), above zero per token                     same”; description                                 1010
 
-963     too; but its vocabulary was extended, which                 • at 7B in Q4_K_M Ukrainian differs by −0.18,        1010
-964     alone gives Bulgarian 0.28 and 0.31 bits, and                 not −0.58, and German drops more than it           1011
-965     it is instruction-tuned: training and new vo-                 by 0.23 [0.15, 0.32]; Turkish moves the other      1012
-966     cabulary cannot be told apart                                 way, +0.44; description, the claim stays on        1013
-                                                                      the mean                                           1014
-967   • how the effect on Mistral-7B splits between
-968     the two languages depends on the reference,             C    Only the Language Changes: Details                  1015
-969     Polish / German: 1.36 / 0.66 against English,
-970     1.02 / 1.12 without a reference, 1.56 / 0.58                • next to it: training was uneven, NLL of the        1016
+964      too; but its vocabulary was extended, which                 • at 7B in Q4_K_M Ukrainian differs by −0.18,        1011
+965      alone gives Bulgarian 0.28 and 0.31 bits, and                 not −0.58, and German drops more than it           1012
+966      it is instruction-tuned: training and new vo-                 by 0.23 [0.15, 0.32]; Turkish moves the other      1013
+ 967     cabulary cannot be told apart                                 way, +0.44; description, the claim stays on        1014
+                                                                       the mean                                           1015
+968    • how the effect on Mistral-7B splits between
+969      the two languages depends on the reference,             C    Only the Language Changes: Details                  1016
+970      Polish / German: 1.36 / 0.66 against English,
+971      1.02 / 1.12 without a reference, 1.56 / 0.58                • next to it: training was uneven, NLL of the        1017
 
-971     against five untaught languages; only the mean                taught language fell by 5–6% for Ukrainian         1017
+972      against five untaught languages; only the mean                taught language fell by 5–6% for Ukrainian         1018
 
-972     is determined by the data; description                        and by 14–15% for Bulgarian (WMT24++),             1018
-                                                                      English rose by about 2%; Bulgarian has            1019
-973   • on Mistral-7B the Polish model is more fragile                24% more tokens on NTREX; the effect of            1020
-974     overall: without a reference every language                   Ukrainian is not smaller                           1021
-975     except Polish loses less in the German one
-                                                                    • who pays, description: on the cache the own        1022
-976     (NTREX); a shift common to all languages
-                                                                      fall and the rise in the sibling are about equal   1023
-977     cancels in the mean, 1.07 [0.99, 1.16] with-
-                                                                      (own share 0.47 [0.41, 0.54] NTREX, 0.41           1024
-978     out the English reference (1.01 with it); the
-                                                                      [0.36, 0.46] WMT24++), on the weights the          1025
-979     largest contrast of untaught languages, En-
-                                                                      own fall is the larger part (0.69 [0.65, 0.73]);   1026
-980     glish included, is 0.45; description
-                                                                      so “the larger part is the rise in the sibling”    1027
+ 973     is determined by the data; description                        and by 14–15% for Bulgarian (WMT24++),             1019
+                                                                       English rose by about 2%; Bulgarian has            1020
+974    • on Mistral-7B the Polish model is more fragile                24% more tokens on NTREX; the effect of            1021
+975      overall: without a reference every language                   Ukrainian is not smaller                           1022
+976      except Polish loses less in the German one
+                                                                     • who pays, description: on the cache the own        1023
+977      (NTREX); a shift common to all languages
+                                                                       fall and the rise in the sibling are about equal   1024
+978      cancels in the mean, 1.07 [0.99, 1.16] with-
+                                                                       (own share 0.47 [0.41, 0.54] NTREX, 0.41           1025
+979      out the English reference (1.01 with it); the
+                                                                       [0.36, 0.46] WMT24++), on the weights the          1026
+980      largest contrast of untaught languages, En-
+                                                                       own fall is the larger part (0.69 [0.65, 0.73]);   1027
+981      glish included, is 0.44; description
+                                                                       so “the larger part is the rise in the sibling”    1028
 
-981   • rotation of the cache quantizer: two other ran-               holds for the published pairs at 7B and 9B,        1028
+982    • rotation of the cache quantizer: two other ran-               holds for the published pairs at 7B and 9B,        1029
 
-982     dom rotations for the 9B and Mistral-7B pairs,                not for this training                              1029
+983      dom rotations for the 9B and Mistral-7B pairs,                not for this training                              1030
 
-983     rule written before the data: repeated with                 • probe on the second base, Qwen3-1.7B, at           1030
-984     each on both corpora, the mean moves by                       12.5M and 25M tokens: +0.065 and +0.062;           1031
-985     at most 0.05 bits (9B 0.48, 0.49, 0.49 and                    diagnostics only                                   1032
-986     Mistral-7B 1.01, 1.01, 0.98 on NTREX); the
-987     4B and Llama-2-7B pairs not re-run                      D    Languages Neither Was Taught                        1033
-
-
-988   • next to it: another rotation changes the grid               • sign in the whole subsection: German-taught        1034
-
-989     far more than one unit in the last place, yet                 model minus Polish-taught, as in Table 1           1035
-
-990     the mean of the 9B and 7B siblings over 32                  • they differ too, and at 7B in both directions,     1036
-991     windows moved by at most 0.05 bits; for 4B                    cache: Ukrainian −0.57, Bulgarian −0.29,           1037
-992     this was not measured; never compare 0.05                     Greek −0.22, Czech +0.18, Turkish +0.32;           1038
-993     with 0.137 as one quantity: the first is a shift              not one common shift                               1039
-994     of the siblings’ mean, where English cancels,
-995     the second of one language against English on               • placebo stays below the effect in all twelve       1040
-996     one window (Appendix J)                                       rows where it can be computed; closest at 9B       1041
-                                                                      on NTREX, 0.30 against 0.50 (effect above          1042
-997   • German against the mean of the three, same                    it in 93% of resamples): one Turkish win-          1043
-998     sign: −0.50 [−0.58, −0.43], below zero with-                  dow, without it 0.09 against 0.49; 0.05 on         1044
-999     out any one of them; word “consistent”, not                   WMT24++                                            1045
+984      rule written before the data: repeated with                 • probe on the second base, Qwen3-1.7B, at           1031
+985      each on both corpora, the mean moves by                       12.5M and 25M tokens: +0.065 and +0.062;           1032
+986      at most 0.05 bits (9B 0.48, 0.49, 0.49 and                    diagnostics only                                   1033
+987      Mistral-7B 1.01, 1.01, 0.98 on NTREX); the
+ 988     4B and Llama-2-7B pairs not re-run                      D    Languages Neither Was Taught                        1034
 
 
-                                                           12
-1046       • weights: placebo 0.02 at 4B, 0.48 on Mistral-                    WMT24++, +0.11 [−0.01, 0.23]; never com-            1092
-1047         7B; at 9B and on Llama-2-7B not known, one                       pare cache in one with weights in the other         1093
-1048         untaught language
-                                                                            • price for a language nobody taught: under           1094
-1049   E    Pairs of Base and Adapted Model                                   weights the loss in Ukrainian is ten times that     1095
-                                                                              of the base in Bielik; description                  1096
-1050       • the surcharge of the taught language falls
-1051         more than that of the others: eleven pairs on                  • against Mistral-7B exactly one language got         1097
-1052         NTREX, +0.53 [0.34, 0.74]; on WMT24++                            cheaper in each adapted model, the taught one;      1098
-1053         +0.52 [0.28, 0.79] (eight pairs: eleven mi-                      description                                         1099
-1054         nus Llama-3.1-8B with PLLuM, whose
-1055         WMT24++ data came later, for the fifth sib-                    • correction for output sensitivity:∑︁from every      1100
+989    • next to it: another rotation changes the grid               • sign in the whole subsection: German-taught        1035
+
+990      far more than one unit in the last place, yet                 model minus Polish-taught, as in Table 1           1036
+
+991      the mean of the 9B and 7B siblings over 32                  • they differ too, and at 7B in both directions,     1037
+992      windows moved by at most 0.05 bits; for 4B                    cache: Ukrainian −0.57, Bulgarian −0.29,           1038
+993      this was not measured; never compare 0.05                     Greek −0.22, Czech +0.18, Turkish +0.32;           1039
+994      with 0.137 as one quantity: the first is a shift              not one common shift                               1040
+995      of the siblings’ mean, where English cancels,
+996      the second of one language against English on               • placebo stays below the effect in all twelve       1041
+ 997     one window (Appendix J)                                       rows where it can be computed; closest at 9B       1042
+                                                                       on NTREX, 0.30 against 0.50 (effect above          1043
+998    • German against the mean of the three, same                    it in 93% of resamples): one Turkish win-          1044
+999      sign: −0.50 [−0.58, −0.43], below zero with-                  dow, without it 0.09 against 0.49; 0.05 on         1045
+1000     out any one of them; word “consistent”, not                   WMT24++                                            1046
+
+
+                                                            12
+1047       • weights: placebo 0.02 at 4B, 0.48 on Mistral-                    WMT24++, +0.11 [−0.01, 0.23]; never com-            1093
+1048         7B; at 9B and on Llama-2-7B not known, one                       pare cache in one with weights in the other         1094
+1049         untaught language
+                                                                            • price for a language nobody taught: under           1095
+1050   E    Pairs of Base and Adapted Model                                   weights the loss in Ukrainian is ten times that     1096
+                                                                              of the base in Bielik; description                  1097
+1051       • the surcharge of the taught language falls
+1052         more than that of the others: eleven pairs on                  • against Mistral-7B exactly one language got         1098
+1053         NTREX, +0.53 [0.34, 0.74]; on WMT24++                            cheaper in each adapted model, the taught one;      1099
+1054         +0.52 [0.28, 0.79] (eight pairs: eleven mi-                      description                                         1100
+1055         nus Llama-3.1-8B with PLLuM, whose
+1056         WMT24++ data came later, for the fifth sib-                    • correction for output sensitivity:∑︁from every      1101
                                                                                                            1− p2
-1056         ling pair, after this test was frozen and is not                 surcharge we subtract 12 log2 ∑︁ 2 X , p the        1101
+1057         ling pair, after this test was frozen and is not                 surcharge we subtract 12 log2 ∑︁ 2 X , p the        1102
                                                                                                            1− p
-1057         added to it, the two on Llama-2-7B have three                                                          EN
-                                                                              predicted distribution of the uncompressed          1102
-1058         languages only and stay out, as planned); the                    model: what equal noise in the logits alone         1103
-1059         pairs on Gemma-3-4B and Gemma-2-9B are                           would give; description                             1104
-1060         counted against the instruction-tuned base
+1058         added to it, the two on Llama-2-7B have three                                                          EN
+                                                                              predicted distribution of the uncompressed          1103
+1059         languages only and stay out, as planned); the                    model: what equal noise in the logits alone         1104
+1060         pairs on Gemma-3-4B and Gemma-2-9B are                           would give; description                             1105
+1061         counted against the instruction-tuned base
 
-1061       • same sentence: eight of the eleven are the
-                                                                        G     What the Surcharge Consists of:                     1105
+1062       • same sentence: eight of the eleven are the
+                                                                        G     What the Surcharge Consists of:                     1106
 
-1062         siblings themselves; the other three: +0.25,
-                                                                              Details                                             1106
+1063         siblings themselves; the other three: +0.25,
+                                                                              Details                                             1107
 
-1063         +0.57, +0.80                                                   • large pool: 0.65–0.69 with the measured slope       1107
-                                                                              (a factor of 4.4–4.9 per bit) instead of 4          1108
-1064       • the correction for output sensitivity: undeter-
-1065         mined with the first seven pairs, met with nine,               • six models, same text minus per token: 0.56         1109
-1066         not computed with eleven; in the same sen-                       on NTREX, 0.46 when English is the transla-         1110
-1067         tence: the list of all eleven was frozen on                      tion                                                1111
-1068         22 December before their data, the pairs on
-1069         Mistral-7B were opened on 24 December and                      • the original matters a little, through the length   1112
-1070         those on Llama-2-7B on 25 December, so no                        of the translation: inside WMT18 the sur-           1113
-1071         pair was added because of the first result                       charge is larger by 0.08 [0.01, 0.14] when En-      1114
-                                                                              glish is the original, per token no difference      1115
-1072       • Qra-1B: the taught language did not get                          seen; the token share, same measure, falls          1116
-1073         cheaper                                                          from 0.60 to 0.48, less than half, after the data   1117
+1064         +0.57, +0.80                                                   • large pool: 0.65–0.69 with the measured slope       1108
+                                                                              (a factor of 4.4–4.9 per bit) instead of 4          1109
+1065       • the correction for output sensitivity: undeter-
+1066         mined with the first seven pairs, met with nine,               • six models, same text minus per token: 0.56         1110
+1067         not computed with eleven; in the same sen-                       on NTREX, 0.46 when English is the transla-         1111
+1068         tence: the list of all eleven was frozen on                      tion                                                1112
+1069         22 December before their data, the pairs on
+1070         Mistral-7B were opened on 24 December and                      • the original matters a little, through the length   1113
+1071         those on Llama-2-7B on 25 December, so no                        of the translation: inside WMT18 the sur-           1114
+1072         pair was added because of the first result                       charge is larger by 0.08 [0.01, 0.14] when En-      1115
+                                                                              glish is the original, per token no difference      1116
+1073       • Qra-1B: the taught language did not get                          seen; the token share, same measure, falls          1117
+1074         cheaper                                                          from 0.60 to 0.48, less than half, after the data   1118
 
-1074   F    Who Pays: Details and the Second                                • not only Slavic: Turkish pays about as much,        1118
-1075        Corpus                                                            Slavic minus Turkish +0.01 [−0.13, 0.12]            1119
+1075   F    Who Pays: Details and the Second                                • not only Slavic: Turkish pays about as much,        1119
+1076        Corpus                                                            Slavic minus Turkish +0.01 [−0.13, 0.12]            1120
 
-1076       • figures/fig_who_pays_wmt24pp.pdf; the
-                                                                            • Gemma-3-27B, outside the pool: +0.03                1120
-1077         pretrained 4B base was not run on WMT24++
-                                                                              [−0.16, 0.26], or +0.18 [0.07, 0.28] without        1121
+1077       • figures/fig_who_pays_wmt24pp.pdf; the
+                                                                            • Gemma-3-27B, outside the pool: +0.03                1121
+1078         pretrained 4B base was not run on WMT24++
+                                                                              [−0.16, 0.26], or +0.18 [0.07, 0.28] without        1122
 
-1078       • the rise in the sibling is not special to that lan-              one English window; all 25 models (the 19,          1122
+1079       • the rise in the sibling is not special to that lan-              one English window; all 25 models (the 19,          1123
 
-1079         guage (cache, 7B, NTREX): German in the                          this one, Qwen3-8B, four more of 10–14B)            1123
+1080         guage (cache, 7B, NTREX): German in the                          this one, Qwen3-8B, four more of 10–14B)            1124
 
-1080         Polish-taught model +0.83, five untaught lan-                    +0.63 [0.49, 0.77], after the data                  1124
+1081         Polish-taught model +0.83, five untaught lan-                    +0.63 [0.49, 0.77], after the data                  1125
 
-1081         guages there +1.11 on average; Polish in the
-1082         German-taught model +0.75 against +0.57;                   H     Order of Languages: Details                         1125
+1082         guages there +1.11 on average; Polish in the
+1083         German-taught model +0.75 against +0.57;                   H     Order of Languages: Details                         1126
 
-1083         most of the difference is a general rise from                  • next to it, description: all twelve models to-      1126
-1084         which the taught language is spared; descrip-                    gether 0.78 [0.56, 0.93], exceptions Qwen3-         1127
-1085         tion                                                             1.7B and TinyLlama; never “confirmed on             1128
-                                                                              twelve families”                                    1129
-1086       • share of the own fall in this measure (as in the
-1087         figure): at 7B 0.26 and 0.34 on the cache, 0.44                • Q4_K_M without German and Ukrainian: 0.57           1130
-1088         on the weights (at 9B 0.35, 0.39 and 0.40); one                  [0.01, 0.93], mostly through TinyLlama; the         1131
-1089         sentence on the other measure, the units of Ta-                  other five models keep 0.84                         1132
-1090         ble 1: 0.34–0.88 and 0.48–0.74, and there the
-1091         rise in the sibling is not established at 7B on                • Q8_0 0.43 and Q6_K 0.49: weak                       1133
+1084         most of the difference is a general rise from                  • next to it, description: all twelve models to-      1127
+1085         which the taught language is spared; descrip-                    gether 0.78 [0.56, 0.93], exceptions Qwen3-         1128
+1086         tion                                                             1.7B and TinyLlama; never “confirmed on             1129
+                                                                              twelve families”                                    1130
+1087       • share of the own fall in this measure (as in the
+1088         figure): at 7B 0.26 and 0.34 on the cache, 0.44                • Q4_K_M without German and Ukrainian: 0.57           1131
+1089         on the weights (at 9B 0.35, 0.39 and 0.40); one                  [0.01, 0.93], mostly through TinyLlama; the         1132
+1090         sentence on the other measure, the units of Ta-                  other five models keep 0.84                         1133
+1091         ble 1: 0.34–0.88 and 0.48–0.74, and there the
+1092         rise in the sibling is not established at 7B on                • Q8_0 0.43 and Q6_K 0.49: weak                       1134
 
 
                                                                    13
-1134       • Table 2: the token share differs by model, on                  • probes at 3 bits, FLORES-200 dev, 992              1181
-1135         the ln KL scale of the cache from 0.42 (Phi-                     sentences, intervals paired over sen-              1182
-1136         4-mini) to 0.98 (Falcon3); the average hides                     tences:     Gemma-3-4B Ukrainian 1.85              1183
-1137         this                                                             [1.30, 2.39], Bulgarian 1.73 [1.28, 2.19];         1184
-                                                                              Mistral-7B Polish 0.65 [0.31, 0.97], German        1185
-1138   I   Translation                                                        −0.09 [−0.43, 0.24];        Gemma-2-9B-IT          1186
-                                                                              Ukrainian 0.25 [−0.01, 0.52], Bulgarian 0.27       1187
-1139       • all four pairs: the probe on the unadapted
-                                                                              [−0.03, 0.57], not established; Llama-2-7B         1188
-1140         base had no power (4B 0.67, Llama-2-7B
-                                                                              Polish 0.45 [−0.02, 0.90], not established,        1189
-1141         0.035, 9B 0.018, 7B 0.005 against the re-
-                                                                              German 0.73 [0.29, 1.17]; from 52.2, 59.7,         1190
-1142         quired 0.8), so no adapted model was run;
-                                                                              43.1, 55.6, 53.1, 60.5, 40.5, 53.7 without         1191
-1143         whether adaptation reduces the loss of trans-
-                                                                              compression                                        1192
-1144         lation under a compressed cache is not estab-
-1145         lished, neither way; on these four probes (the
-                                                                            • probes at 4 bits, order of languages as at 3       1193
-1146         unadapted bases of the pairs) a 3-bit cache
-                                                                              bits: 0.55 [0.21, 0.90], 0.91 [0.51, 1.30], 0.04   1194
-1147         changes chrF++ by −0.09 to 1.85 from 40–
-                                                                              [−0.19, 0.26], 0.00 [−0.26, 0.25]; Gemma-          1195
-1148         61; loss above zero in four of eight cases
-                                                                              2-9B-IT, Ukrainian and Bulgarian, 0.08             1196
-1149         (Ukrainian and Bulgarian on 4B, Polish on
-                                                                              [−0.11, 0.26], 0.12 [−0.06, 0.31]; Llama-2-        1197
-1150         7B, German on Llama-2-7B); numbers below;
-                                                                              7B, Polish and German, 0.01 [−0.33, 0.35],         1198
-1151         description
-                                                                              0.00 [−0.30, 0.30]                                 1199
+1135       • Table 2: the token share differs by model, on                  • probes at 3 bits, FLORES-200 dev, 992              1182
+1136         the ln KL scale of the cache from 0.41 (Phi-                     sentences, intervals paired over sen-              1183
+1137         4-mini) to 0.98 (Falcon3); the average hides                     tences:     Gemma-3-4B Ukrainian 1.85              1184
+1138         this                                                             [1.30, 2.39], Bulgarian 1.73 [1.28, 2.19];         1185
+                                                                              Mistral-7B Polish 0.65 [0.31, 0.97], German        1186
+1139   I   Translation                                                        −0.09 [−0.43, 0.24];        Gemma-2-9B-IT          1187
+                                                                              Ukrainian 0.25 [−0.01, 0.52], Bulgarian 0.27       1188
+1140       • all four pairs: the probe on the unadapted
+                                                                              [−0.03, 0.57], not established; Llama-2-7B         1189
+1141         base had no power (4B 0.67, Llama-2-7B
+                                                                              Polish 0.45 [−0.02, 0.90], not established,        1190
+1142         0.035, 9B 0.018, 7B 0.005 against the re-
+                                                                              German 0.73 [0.29, 1.17]; from 52.2, 59.7,         1191
+1143         quired 0.8), so no adapted model was run;
+                                                                              43.1, 55.6, 53.1, 60.5, 40.5, 53.7 without         1192
+1144         whether adaptation reduces the loss of trans-
+                                                                              compression                                        1193
+1145         lation under a compressed cache is not estab-
+1146         lished, neither way; on these four probes (the
+                                                                            • probes at 4 bits, order of languages as at 3       1194
+1147         unadapted bases of the pairs) a 3-bit cache
+                                                                              bits: 0.55 [0.21, 0.90], 0.91 [0.51, 1.30], 0.04   1195
+1148         changes chrF++ by −0.09 to 1.85 from 40–
+                                                                              [−0.19, 0.26], 0.00 [−0.26, 0.25]; Gemma-          1196
+1149         61; loss above zero in four of eight cases
+                                                                              2-9B-IT, Ukrainian and Bulgarian, 0.08             1197
+1150         (Ukrainian and Bulgarian on 4B, Polish on
+                                                                              [−0.11, 0.26], 0.12 [−0.06, 0.31]; Llama-2-        1198
+1151         7B, German on Llama-2-7B); numbers below;
+                                                                              7B, Polish and German, 0.01 [−0.33, 0.35],         1199
+1152         description
+                                                                              0.00 [−0.30, 0.30]                                 1200
 
-1152       • checks of the implementation (reproducibil-
-1153         ity of batched generation, agreement of the                J    Implementation Bound                                1200
+1153       • checks of the implementation (reproducibil-
+1154         ity of batched generation, agreement of the                J    Implementation Bound                                1201
 
-1154         compressed cache with the KL measure) were                     • why: not an error in our numbers but an uncer-     1201
-1155         made precise before the first translations: bit-                 tainty of the implementation: another, equiv-      1202
-1156         wise equality proved unreachable because of                      alent implementation of the same grid on a         1203
-1157         the order of floating-point operations, so for                   GPU computes its step differently, by one unit     1204
-1158         the compressed schemes the means are com-                        in the last place (ULP), and shifts the KL of      1205
-1159         pared                                                            one curve by a few percent                         1206
+1155         compressed cache with the KL measure) were                     • why: not an error in our numbers but an uncer-     1202
+1156         made precise before the first translations: bit-                 tainty of the implementation: another, equiv-      1203
+1157         wise equality proved unreachable because of                      alent implementation of the same grid on a         1204
+1158         the order of floating-point operations, so for                   GPU computes its step differently, by one unit     1205
+1159         the compressed schemes the means are com-                        in the last place (ULP), and shifts the KL of      1206
+1160         pared                                                            one curve by a few percent                         1207
 
-1160       • why: KL is not quality (Nikolic et al., 2026);                 • first test, rule written before the data: ±1 ULP   1207
-1161         translation gives a continuous measure on a                      on the step of the grid and, separately, on        1208
-1162         task                                                             the offset from the group minimum, alternat-       1209
+1161       • why: KL is not quality (Nikolic et al., 2026);                 • first test, rule written before the data: ±1 ULP   1208
+1162         translation gives a continuous measure on a                      on the step of the grid and, separately, on        1209
+1163         task                                                             the offset from the group minimum, alternat-       1210
 
-1163       • design: English into the taught language and                     ing over elements, seeds 0–4; Qwen2.5-0.5B,        1210
+1164       • design: English into the taught language and                     ing over elements, seeds 0–4; Qwen2.5-0.5B,        1211
 
-1164         into the sibling’s, FLORES-200 devtest (1012                     OLMo-2-1B, Qra-1B; one NTREX window,               1211
+1165         into the sibling’s, FLORES-200 devtest (1012                     OLMo-2-1B, Qra-1B; one NTREX window,               1212
 
-1165         sentences), five examples from dev, greedy,                      eight languages, CPU; measure: half the log2       1212
+1166         sentences), five examples from dev, greedy,                      eight languages, CPU; measure: half the log2       1213
 
-1166         cache uncompressed, 4 and 3 bits, same grid                      of the ratio of KL per token to English at 16      1213
+1167         cache uncompressed, 4 and 3 bits, same grid                      of the ratio of KL per token to English at 16      1214
 
-1167         as the siblings, whole cache compressed; full                    levels, not the crossing of curves used for the    1214
+1168         as the siblings, whole cache compressed; full                    levels, not the crossing of curves used for the    1215
 
-1168         legacy32; one card per pair                                      surcharge elsewhere; rule: a largest shift up to   1215
-                                                                              0.02 bits is a shift common to the languages,      1216
-1169       • measure: loss of corpus chrF++ (sacrebleu,                       above 0.05 every claim whose margin from           1217
-1170         signature printed); effect = mean of the two                     zero or its threshold is below twice that shift    1218
-1171         cross differences of loss, as for the siblings;                  fails                                              1219
-1172         bootstrap over sentences; a probe on dev with
-1173         a binary start / stop (power ≥ 0.8 at 3 bits)                  • result, a failure by that rule: largest shift      1220
+1169         legacy32; one card per pair                                      surcharge elsewhere; rule: a largest shift up to   1216
+                                                                              0.02 bits is a shift common to the languages,      1217
+1170       • measure: loss of corpus chrF++ (sacrebleu,                       above 0.05 every claim whose margin from           1218
+1171         signature printed); effect = mean of the two                     zero or its threshold is below twice that shift    1219
+1172         cross differences of loss, as for the siblings;                  fails                                              1220
+1173         bootstrap over sentences; a probe on dev with
+1174         a binary start / stop (power ≥ 0.8 at 3 bits)                  • result, a failure by that rule: largest shift      1221
 
-1174         written before the data                                          0.137 bits at 16 levels (Qra-1B, German, step,     1221
-                                                                              seed 2), OLMo-2-1B 0.102, Qwen2.5-0.5B             1222
-1175       • rule, before the data: repeated if both lower                    0.018; 0.162 at 8 levels; so the bound is          1223
-1176         limits > 0; not repeated only with harm:                         2 × 0.137 = 0.27, carried over from this           1224
-1177         lower limit of the sibling’s loss > 0 and upper                  measure to the crossing; beside: on the 4B         1225
-1178         limit of (effect − 41 sibling’s loss) < 0; else un-              siblings the two measures give a mean of           1226
-1179         determined; summary “k pairs of those with                       0.245 and 0.252 (NTREX), 0.240 and 0.252           1227
-1180         power”                                                           (WMT24++), on other claims not checked;            1228
+1175         written before the data                                          0.137 bits at 16 levels (Qra-1B, German, step,     1222
+                                                                              seed 2), OLMo-2-1B 0.102, Qwen2.5-0.5B             1223
+1176       • rule, before the data: repeated if both lower                    0.018; 0.162 at 8 levels; so the bound is          1224
+1177         limits > 0; not repeated only with harm:                         2 × 0.137 = 0.27, carried over from this           1225
+1178         lower limit of the sibling’s loss > 0 and upper                  measure to the crossing; beside: on the 4B         1226
+1179         limit of (effect − 41 sibling’s loss) < 0; else un-              siblings the two measures give a mean of           1227
+1180         determined; summary “k pairs of those with                       0.245 and 0.252 (NTREX), 0.240 and 0.252           1228
+1181         power”                                                           (WMT24++), on other claims not checked;            1229
 
 
                                                                    14
-1229     median and root mean square of the shifts                     • the same step perturbation (±1 ULP, five            1278
-1230     beside, description                                             seeds) at 16 levels on all 32 NTREX windows,        1279
-                                                                         OLMo-2-1B and Qra-1B, seven languages,              1280
-1231   • what it does not say: one window, while the                     description without a threshold: largest shift      1281
-1232     claims are means over 32 windows, some also                     on the sums of KL over 32 windows 0.042             1282
-1233     over models; whether the shifts average out                     (Qra-1B) and 0.052 (OLMo-2-1B), median              1283
-1234     was measured only afterwards, on two small                      0.018 and 0.019; on window 0 alone 0.137            1284
-1235     models (below); this argument came after the                    and 0.084; on the worst of the 32 windows           1285
-1236     result, so it does not lift the failure                         0.271 and 0.275; so window 0 of the first test      1286
-                                                                         was not the worst, on another window the shift      1287
-1237   • claims below the bound, worded “in our imple-
-                                                                         is twice as large; OLMo-2-1B on 32 windows          1288
-1238     mentation” or not established: the rest beyond
-                                                                         is a little above the threshold 0.05 of the first   1289
-1239     tokens, per token for Polish, Czech and Turk-
-                                                                         test, but that threshold was set for one win-       1290
-1240     ish, tokens and rest with English as the transla-
-                                                                         dow and here there is no verdict; description       1291
-1241     tion, the correction for output sensitivity at 4B,
-                                                                         after the data: in OLMo-2-1B the worst win-         1292
-1242     Q4_K_M at 4B (another grid, no conclusion),
-                                                                         dow (15, seed 2) gives +0.23 to +0.27 in all        1293
-1243     the difference of the two German models, Ger-
-                                                                         seven languages because the KL of English           1294
-1244     man against the base in the CoT-SFT pair,
-                                                                         moved (half the log2 −0.246), the languages         1295
-1245     the probe of the second base (verdict kept),
-                                                                         themselves by at most 0.03; in the mean of          1296
-1246     weights at 4B and on Llama-2-7B (bound not
-                                                                         the siblings English cancels; for Qra-1B this       1297
-1247     measured on weights), the Llama-2 cache on
-                                                                         explains only half of the worst shift, so not       1298
-1248     WMT24++, the 9B pair against the pretrained
-                                                                         generalised to all models; the failure of the       1299
-1249     base
-                                                                         first test, the bound 0.27 and the weakened         1300
+1230     median and root mean square of the shifts                     • the same step perturbation (±1 ULP, five            1279
+1231     beside, description                                             seeds) at 16 levels on all 32 NTREX windows,        1280
+                                                                         OLMo-2-1B and Qra-1B, seven languages,              1281
+1232   • what it does not say: one window, while the                     description without a threshold: largest shift      1282
+1233     claims are means over 32 windows, some also                     on the sums of KL over 32 windows 0.042             1283
+1234     over models; whether the shifts average out                     (Qra-1B) and 0.052 (OLMo-2-1B), median              1284
+1235     was measured only afterwards, on two small                      0.018 and 0.019; on window 0 alone 0.137            1285
+1236     models (below); this argument came after the                    and 0.084; on the worst of the 32 windows           1286
+1237     result, so it does not lift the failure                         0.271 and 0.275; so window 0 of the first test      1287
+                                                                         was not the worst, on another window the shift      1288
+1238   • claims below the bound, worded “in our imple-
+                                                                         is twice as large; OLMo-2-1B on 32 windows          1289
+1239     mentation” or not established: the rest beyond
+                                                                         is a little above the threshold 0.05 of the first   1290
+1240     tokens, per token for Polish, Czech and Turk-
+                                                                         test, but that threshold was set for one win-       1291
+1241     ish, tokens and rest with English as the transla-
+                                                                         dow and here there is no verdict; description       1292
+1242     tion, the correction for output sensitivity at 4B,
+                                                                         after the data: in OLMo-2-1B the worst win-         1293
+1243     Q4_K_M at 4B (another grid, no conclusion),
+                                                                         dow (15, seed 2) gives +0.23 to +0.27 in all        1294
+1244     the difference of the two German models, Ger-
+                                                                         seven languages because the KL of English           1295
+1245     man against the base in the CoT-SFT pair,
+                                                                         moved (half the log2 −0.246), the languages         1296
+1246     the probe of the second base (verdict kept),
+                                                                         themselves by at most 0.03; in the mean of          1297
+1247     weights at 4B and on Llama-2-7B (bound not
+                                                                         the siblings English cancels; for Qra-1B this       1298
+1248     measured on weights), the Llama-2 cache on
+                                                                         explains only half of the worst shift, so not       1299
+1249     WMT24++, the 9B pair against the pretrained
+                                                                         generalised to all models; the failure of the       1300
+1250     base
+                                                                         first test, the bound 0.27 and the weakened         1301
 
-1250   • the direct check of the 4B cache was planned                    wording stay: two small models and one kind         1301
+1251   • the direct check of the 4B cache was planned                    wording stay: two small models and one kind         1302
 
-1251     only after this failure, with its own rule: six                 of perturbation give no new bound for other         1302
+1252     only after this failure, with its own rule: six                 of perturbation give no new bound for other         1303
 
-1252     variants (original and five seeds of the step                   claims                                              1303
+1253     variants (original and five seeds of the step                   claims                                              1304
 
-1253     perturbation), NTREX then WMT24++, the
-                                                                   K     Method Details                                      1304
-1254     crossing at all six levels; the claim stays if
-1255     both languages and the mean keep their lower                  • table of the rules written before the data, with    1305
-1256     limit above zero in all six; recounted indepen-                 outcomes and amendments                             1306
-1257     dently, bounds within 0.006
+1254     perturbation), NTREX then WMT24++, the
+                                                                   K     Method Details                                      1305
+1255     crossing at all six levels; the claim stays if
+1256     both languages and the mean keep their lower                  • table of the rules written before the data, with    1306
+1257     limit above zero in all six; recounted indepen-                 outcomes and amendments                             1307
+1258     dently, bounds within 0.006
 
-1258   • direct check of the 4B cache, result: the rule
-1259     met on NTREX and WMT24++ in all six
-1260     variants, the unperturbed grid and five per-
-1261     turbed ones (ranges of the variants: NTREX
-1262     mean 0.242–0.254, Ukrainian 0.217–0.259,
-1263     Bulgarian 0.249–0.273, smallest lower limit
-1264     0.192 / 0.114 / 0.127; WMT24++ mean
-1265     0.218–0.242, Ukrainian 0.224–0.262, Bulgar-
-1266     ian 0.186–0.247, smallest lower limit 0.181 /
-1267     0.151 / 0.101); the rule was changed after the
-1268     failure of the first test but before these num-
-1269     bers, and the first test (0.137, bound 0.27) is
-1270     printed beside; one seed on all levels, so the
-1271     shift is consistent across levels; five seeds of
-1272     one kind of perturbation; the old Ukrainian
-1273     value on NTREX (0.262) lies a little outside
-1274     the range of the variants (0.217–0.259); the
-1275     result concerns the 4B cache only: weights
-1276     at 4B, Q4_K_M and the other claims without
-1277     margin stay weakened
+1259   • direct check of the 4B cache, result: the rule
+1260     met on NTREX and WMT24++ in all six
+1261     variants, the unperturbed grid and five per-
+1262     turbed ones (ranges of the variants: NTREX
+1263     mean 0.242–0.254, Ukrainian 0.217–0.259,
+1264     Bulgarian 0.249–0.273, smallest lower limit
+1265     0.192 / 0.114 / 0.127; WMT24++ mean
+1266     0.218–0.242, Ukrainian 0.224–0.262, Bulgar-
+1267     ian 0.186–0.247, smallest lower limit 0.181 /
+1268     0.151 / 0.101); the rule was changed after the
+1269     failure of the first test but before these num-
+1270     bers, and the first test (0.137, bound 0.27) is
+1271     printed beside; one seed on all levels, so the
+1272     shift is consistent across levels; five seeds of
+1273     one kind of perturbation; the old Ukrainian
+1274     value on NTREX (0.262) lies a little outside
+1275     the range of the variants (0.217–0.259); the
+1276     result concerns the 4B cache only: weights
+1277     at 4B, Q4_K_M and the other claims without
+1278     margin stay weakened
 
                                                               15
 
