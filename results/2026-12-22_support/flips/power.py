@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Power of a contrast of top-1 accuracy on real text between siblings (NTREX, the same 32 windows), from stored flips and NLL. No accuracy was measured.
-SE: a flip changes accuracy only if it touches the right token; c = share of such flips (ASSUMED 0.4 and 0.6); tokens taken as independent, so the power is an upper estimate.
+SE: a flip changes accuracy only if it touches the right token; c = share of such flips (ASSUMED 0.4 and 0.6); tokens taken as independent; an approximation.
 Expected effect, two routes, both ASSUMED: net share r of flips that turn right into wrong; or accuracy lost per nat of NLL, 0.10 and 0.15.
 Usage: python3 power.py (two-sided 5 %)."""
 import csv, math, pathlib
