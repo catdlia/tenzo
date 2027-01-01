@@ -1,0 +1,3148 @@
+{
+  "data_commit": "817032ca",
+  "b_draws": 10000,
+  "seed": 20270101,
+  "n_windows": 32,
+  "records": [
+    {
+      "pair": "4b",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 1.0020292777155868,
+        "lo": 0.5936538813352074,
+        "hi": 1.3972501995243343
+      },
+      "effect_per_100eng_pp": {
+        "point": 1.7249717878445914,
+        "lo": 1.0255562456665812,
+        "hi": 2.3945455906966355
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8291300284066585,
+        "lo": 0.7633431722418753,
+        "hi": 0.8979463493830149
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8291300284066585,
+        "lo": 0.7633431722418753,
+        "hi": 0.8979463493830148
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "pol",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.2550301339193104,
+            "lo": -0.17474868159304469,
+            "hi": 0.7024881028639154
+          },
+          "draw_max_ci": {
+            "point": 0.2550301339193104,
+            "lo": 0.15373887010524348,
+            "hi": 0.8129058127835466
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.4675157182008709,
+            "lo": -0.5446474695332072,
+            "hi": 1.4488116239532214
+          },
+          "draw_max_ci": {
+            "point": 0.4675157182008709,
+            "lo": 0.26944141688041295,
+            "hi": 1.4708308701133594
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9581197993529816,
+            "lo": 0.8737833560729984,
+            "hi": 1.0512961400700847
+          },
+          "draw_min_ci": {
+            "point": 0.9581197993529816,
+            "lo": 0.870294054347149,
+            "hi": 0.9744044908956768
+          },
+          "reciprocal_max_pt": 1.0437108184960795
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9581197993529816,
+            "lo": 0.8737833560729984,
+            "hi": 1.0512961400700849
+          },
+          "draw_min_ci": {
+            "point": 0.9581197993529816,
+            "lo": 0.870294054347149,
+            "hi": 0.9744044908956768
+          },
+          "reciprocal_max_pt": 1.0437108184960795
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 4.842956554447997,
+        "x_sib_per_token": 6.046642843708859,
+        "y_own_per_token": 4.848766868310842,
+        "y_sib_per_token": 5.649139134481154,
+        "x_own_per_100eng": 8.302434305980977,
+        "x_sib_per_100eng": 10.365951958729648,
+        "y_own_per_100eng": 8.399161695953572,
+        "y_sib_per_100eng": 9.785587618894084
+      }
+    },
+    {
+      "pair": "4b",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 2.3902361346911096,
+        "lo": 1.8539662634580292,
+        "hi": 2.9332033918309124
+      },
+      "effect_per_100eng_pp": {
+        "point": 4.118974689666292,
+        "lo": 3.2191051884416346,
+        "hi": 5.02653875271295
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8085426114284218,
+        "lo": 0.7719687577442482,
+        "hi": 0.846897344136184
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8085426114284218,
+        "lo": 0.7719687577442481,
+        "hi": 0.8468973441361841
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.48788383028785987,
+            "lo": -0.11026817712709522,
+            "hi": 1.0785356593241706
+          },
+          "draw_max_ci": {
+            "point": 0.48788383028785987,
+            "lo": 0.2789641927109369,
+            "hi": 1.1856605048641786
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ell",
+            "pol"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.677091729808156,
+            "lo": -0.27453032926032955,
+            "hi": 1.684121032195565
+          },
+          "draw_max_ci": {
+            "point": 0.677091729808156,
+            "lo": 0.40075024046168756,
+            "hi": 1.936623361256765
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9661513174074744,
+            "lo": 0.9230258645385367,
+            "hi": 1.010955821526332
+          },
+          "draw_min_ci": {
+            "point": 0.9661513174074744,
+            "lo": 0.9132073756858821,
+            "hi": 0.980028691787388
+          },
+          "reciprocal_max_pt": 1.035034556163887
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9661513174074745,
+            "lo": 0.9230258645385369,
+            "hi": 1.010955821526332
+          },
+          "draw_min_ci": {
+            "point": 0.9661513174074745,
+            "lo": 0.913207375685882,
+            "hi": 0.980028691787388
+          },
+          "reciprocal_max_pt": 1.035034556163887
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 10.372390445740079,
+        "x_sib_per_token": 12.77035922512695,
+        "y_own_per_token": 9.827826896230805,
+        "y_sib_per_token": 12.210330386226152,
+        "x_own_per_100eng": 17.78171852329518,
+        "x_sib_per_100eng": 21.892632597130422,
+        "y_own_per_100eng": 17.024020635176527,
+        "y_sib_per_100eng": 21.151055940673867
+      }
+    },
+    {
+      "pair": "4b",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 1.2712715218034076,
+        "lo": 0.8770635185679247,
+        "hi": 1.6508203384490185
+      },
+      "effect_per_100eng_pp": {
+        "point": 2.0467836257309955,
+        "lo": 1.41981767283626,
+        "hi": 2.6269258823437216
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8038790685707817,
+        "lo": 0.7542644785862147,
+        "hi": 0.8577686359019119
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8038790685707816,
+        "lo": 0.7542644785862146,
+        "hi": 0.8577686359019119
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "deu"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.6285386671875601,
+            "lo": 0.19072822811009052,
+            "hi": 1.0750750295669902
+          },
+          "draw_max_ci": {
+            "point": 0.6285386671875601,
+            "lo": 0.3231673030397195,
+            "hi": 1.1141993146912899
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "deu"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.8552631578947372,
+            "lo": 0.2648937943865391,
+            "hi": 1.4424485181300932
+          },
+          "draw_max_ci": {
+            "point": 0.8552631578947372,
+            "lo": 0.5010447325417257,
+            "hi": 1.555108835619976
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "deu"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9107785302385564,
+            "lo": 0.8528703243795522,
+            "hi": 0.9725420090919673
+          },
+          "draw_min_ci": {
+            "point": 0.9107785302385564,
+            "lo": 0.8447269110857761,
+            "hi": 0.9502977485457148
+          },
+          "reciprocal_max_pt": 1.0979617621619542
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "deu"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9107785302385563,
+            "lo": 0.8528703243795522,
+            "hi": 0.9725420090919672
+          },
+          "draw_min_ci": {
+            "point": 0.9107785302385563,
+            "lo": 0.8447269110857761,
+            "hi": 0.9502977485457147
+          },
+          "reciprocal_max_pt": 1.0979617621619542
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.117404552787238,
+        "x_sib_per_token": 6.721634701559419,
+        "y_own_per_token": 5.2675585284280935,
+        "y_sib_per_token": 6.205871423262727,
+        "x_own_per_100eng": 8.347953216374268,
+        "x_sib_per_100eng": 10.964912280701755,
+        "y_own_per_100eng": 8.289473684210526,
+        "y_sib_per_100eng": 9.76608187134503
+      }
+    },
+    {
+      "pair": "4b",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 2.62698186229363,
+        "lo": 2.1204309645631145,
+        "hi": 3.149518264047371
+      },
+      "effect_per_100eng_pp": {
+        "point": 4.2032163742690045,
+        "lo": 3.3884884148340766,
+        "hi": 5.061383826940657
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8071864462296923,
+        "lo": 0.7729430169900371,
+        "hi": 0.8411035682355655
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8071864462296924,
+        "lo": 0.7729430169900371,
+        "hi": 0.8411035682355655
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.711649160314292,
+            "lo": 0.17872548780356765,
+            "hi": 1.2917366392218326
+          },
+          "draw_max_ci": {
+            "point": 0.711649160314292,
+            "lo": 0.38715167879804785,
+            "hi": 1.3279427609803232
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 1.3742690058479532,
+            "lo": 0.5328492773016504,
+            "hi": 2.2881554686126626
+          },
+          "draw_max_ci": {
+            "point": 1.3742690058479532,
+            "lo": 0.7812389090005679,
+            "hi": 2.3050830738086576
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9442709513039128,
+            "lo": 0.9062456661410746,
+            "hi": 0.9814017533690279
+          },
+          "draw_min_ci": {
+            "point": 0.9442709513039128,
+            "lo": 0.9046351306041006,
+            "hi": 0.9681880912236834
+          },
+          "reciprocal_max_pt": 1.0590180695690499
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9442709513039128,
+            "lo": 0.9062456661410747,
+            "hi": 0.981401753369028
+          },
+          "draw_min_ci": {
+            "point": 0.9442709513039128,
+            "lo": 0.9046351306041005,
+            "hi": 0.9681880912236833
+          },
+          "reciprocal_max_pt": 1.0590180695690499
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 11.507438609069725,
+        "x_sib_per_token": 13.909302742426958,
+        "y_own_per_token": 10.57227796358231,
+        "y_sib_per_token": 13.424377554812338,
+        "x_own_per_100eng": 18.771929824561404,
+        "x_sib_per_100eng": 22.690058479532162,
+        "y_own_per_100eng": 16.637426900584796,
+        "y_sib_per_100eng": 21.125730994152047
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "cache",
+      "source": "bits+bits",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 1.129507297268768,
+        "lo": 0.8580991582525628,
+        "hi": 1.4114944085662626
+      },
+      "effect_per_100eng_pp": {
+        "point": 1.9753886010362693,
+        "lo": 1.5052491192324218,
+        "hi": 2.4646211824387025
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6706870642940581,
+        "lo": 0.610820128474126,
+        "hi": 0.7336315642494773
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.6706870642940582,
+        "lo": 0.610820128474126,
+        "hi": 0.7336315642494773
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "pol",
+            "tur"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.5703361384084491,
+            "lo": 0.2538370652634954,
+            "hi": 0.8663397662039449
+          },
+          "draw_max_ci": {
+            "point": 0.5703361384084491,
+            "lo": 0.35532811202425835,
+            "hi": 0.8921207902341841
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "pol",
+            "tur"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.9067357512953373,
+            "lo": 0.43592855210859727,
+            "hi": 1.34529686702021
+          },
+          "draw_max_ci": {
+            "point": 0.9067357512953373,
+            "lo": 0.5897283696179394,
+            "hi": 1.4810075839219992
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "pol",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8538096894224567,
+            "lo": 0.7888172690783826,
+            "hi": 0.9277773825409121
+          },
+          "draw_min_ci": {
+            "point": 0.8538096894224567,
+            "lo": 0.7781188828569608,
+            "hi": 0.9032278449872841
+          },
+          "reciprocal_max_pt": 1.171221189439102
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "pol",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8538096894224566,
+            "lo": 0.7888172690783825,
+            "hi": 0.9277773825409121
+          },
+          "draw_min_ci": {
+            "point": 0.8538096894224566,
+            "lo": 0.778118882856961,
+            "hi": 0.9032278449872841
+          },
+          "reciprocal_max_pt": 1.171221189439102
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.460456942003515,
+        "x_sib_per_token": 3.4131902691702893,
+        "y_own_per_token": 2.16787103946637,
+        "y_sib_per_token": 3.474152306837132,
+        "x_own_per_100eng": 4.30699481865285,
+        "x_sib_per_100eng": 5.974740932642487,
+        "y_own_per_100eng": 3.788860103626943,
+        "y_sib_per_100eng": 6.071891191709844
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "cache",
+      "source": "bits+bits",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 2.6292339240187075,
+        "lo": 2.161358418272092,
+        "hi": 3.097342923248649
+      },
+      "effect_per_100eng_pp": {
+        "point": 4.598445595854923,
+        "lo": 3.78364340963417,
+        "hi": 5.416974507753399
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6381947116090418,
+        "lo": 0.5902003224356004,
+        "hi": 0.6913701632704994
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.6381947116090418,
+        "lo": 0.5902003224356004,
+        "hi": 0.6913701632704994
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.3826287208606409,
+            "lo": -0.12542638179346052,
+            "hi": 0.8706322581944307
+          },
+          "draw_max_ci": {
+            "point": 0.3826287208606409,
+            "lo": 0.23644788676997394,
+            "hi": 0.9937538033425116
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.7124352331606216,
+            "lo": -0.22091762997066478,
+            "hi": 1.5864132173553347
+          },
+          "draw_max_ci": {
+            "point": 0.7124352331606216,
+            "lo": 0.39855545630826167,
+            "hi": 1.6987863821078688
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9461502775132351,
+            "lo": 0.8834828623980716,
+            "hi": 1.0178256854403867
+          },
+          "draw_min_ci": {
+            "point": 0.9461502775132351,
+            "lo": 0.8722157518604459,
+            "hi": 0.967843764879569
+          },
+          "reciprocal_max_pt": 1.0569145555062331
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9461502775132352,
+            "lo": 0.8834828623980715,
+            "hi": 1.0178256854403867
+          },
+          "draw_min_ci": {
+            "point": 0.9461502775132352,
+            "lo": 0.8722157518604459,
+            "hi": 0.967843764879569
+          },
+          "reciprocal_max_pt": 1.056914555506233
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 4.68966793081121,
+        "x_sib_per_token": 7.048376653408566,
+        "y_own_per_token": 4.576616638873448,
+        "y_sib_per_token": 7.476375764313508,
+        "x_own_per_100eng": 8.20919689119171,
+        "x_sib_per_100eng": 12.338082901554404,
+        "y_own_per_100eng": 7.998704663212435,
+        "y_sib_per_100eng": 13.066709844559586
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "cache",
+      "source": "bits+bits",
+      "corpus": "wmt24pp",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 1.1229286841189965,
+        "lo": 0.8457620850585014,
+        "hi": 1.3909093908227628
+      },
+      "effect_per_100eng_pp": {
+        "point": 1.8309652848981983,
+        "lo": 1.371235104078459,
+        "hi": 2.2784130162152647
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6985777666065583,
+        "lo": 0.6428784927469006,
+        "hi": 0.7603835583466764
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.6985777666065583,
+        "lo": 0.6428784927469006,
+        "hi": 0.7603835583466764
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "ces",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.23768849354455557,
+            "lo": -0.11093296803044983,
+            "hi": 0.5995312814448082
+          },
+          "draw_max_ci": {
+            "point": 0.23768849354455557,
+            "lo": 0.15310084037722052,
+            "hi": 0.6829988733866927
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ces",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.49802255749230984,
+            "lo": -0.15017822087362395,
+            "hi": 1.1827522846184617
+          },
+          "draw_max_ci": {
+            "point": 0.49802255749230984,
+            "lo": 0.25662895233791183,
+            "hi": 1.2239429467575513
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ces",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9325486897870424,
+            "lo": 0.8389547717117025,
+            "hi": 1.030337540077336
+          },
+          "draw_min_ci": {
+            "point": 0.9325486897870424,
+            "lo": 0.8260465442860535,
+            "hi": 0.958059416823296
+          },
+          "reciprocal_max_pt": 1.0723300680722214
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ces",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9325486897870424,
+            "lo": 0.8389547717117025,
+            "hi": 1.030337540077336
+          },
+          "draw_min_ci": {
+            "point": 0.9325486897870424,
+            "lo": 0.8260465442860535,
+            "hi": 0.958059416823296
+          },
+          "reciprocal_max_pt": 1.0723300680722214
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.5834136088974518,
+        "x_sib_per_token": 3.783168403537963,
+        "y_own_per_token": 2.6198852064432514,
+        "y_sib_per_token": 3.6659877800407332,
+        "x_own_per_100eng": 4.321078072359748,
+        "x_sib_per_100eng": 6.327816024608174,
+        "y_own_per_100eng": 4.145305405009521,
+        "y_sib_per_100eng": 5.800498022557492
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "cache",
+      "source": "bits+bits",
+      "corpus": "wmt24pp",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 2.2130753307969115,
+        "lo": 1.8781931741951277,
+        "hi": 2.5602191626870594
+      },
+      "effect_per_100eng_pp": {
+        "point": 3.588691958400469,
+        "lo": 3.014550925523595,
+        "hi": 4.1949452000341365
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.7046195709399627,
+        "lo": 0.666776868714165,
+        "hi": 0.7422964358614889
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.7046195709399627,
+        "lo": 0.6667768687141651,
+        "hi": 0.7422964358614889
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.3133285871315663,
+            "lo": -0.2298284788805267,
+            "hi": 0.8524753624878868
+          },
+          "draw_max_ci": {
+            "point": 0.3133285871315663,
+            "lo": 0.1972077751420901,
+            "hi": 0.9554409194117633
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.6737952248425367,
+            "lo": -0.20816822532059845,
+            "hi": 1.526447095848936
+          },
+          "draw_max_ci": {
+            "point": 0.6737952248425367,
+            "lo": 0.33905940126127676,
+            "hi": 1.6824125576303162
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9575871327351997,
+            "lo": 0.8893569450124378,
+            "hi": 1.0312762776923519
+          },
+          "draw_min_ci": {
+            "point": 0.9575871327351997,
+            "lo": 0.879756337671429,
+            "hi": 0.9746700778965423
+          },
+          "reciprocal_max_pt": 1.0442913922032917
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "deu",
+            "ell"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9575871327351997,
+            "lo": 0.8893569450124379,
+            "hi": 1.031276277692352
+          },
+          "draw_min_ci": {
+            "point": 0.9575871327351997,
+            "lo": 0.8797563376714291,
+            "hi": 0.9746700778965423
+          },
+          "reciprocal_max_pt": 1.0442913922032917
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.464576582888169,
+        "x_sib_per_token": 7.391190121726947,
+        "y_own_per_token": 5.1101647842992035,
+        "y_sib_per_token": 7.609701907054249,
+        "x_own_per_100eng": 9.140178702211806,
+        "x_sib_per_100eng": 12.362677603632635,
+        "y_own_per_100eng": 8.085542698110444,
+        "y_sib_per_100eng": 12.040427713490553
+      }
+    },
+    {
+      "pair": "mistral_leolm",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 3.32333147900108,
+        "lo": 2.9135647651468437,
+        "hi": 3.7135087430608014
+      },
+      "effect_per_100eng_pp": {
+        "point": 5.832495331130584,
+        "lo": 5.110169886338429,
+        "hi": 6.545043835400047
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.41877963803901763,
+        "lo": 0.373118665848961,
+        "hi": 0.4691388068692788
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4187796380390177,
+        "lo": 0.373118665848961,
+        "hi": 0.4691388068692787
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 3.5191917156697534,
+            "lo": 3.000770400978337,
+            "hi": 4.049662518589054
+          },
+          "draw_max_ci": {
+            "point": 3.5191917156697534,
+            "lo": 3.0164685770123567,
+            "hi": 4.050259893715907
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 6.902743858641,
+            "lo": 5.861558445829038,
+            "hi": 8.032625983584687
+          },
+          "draw_max_ci": {
+            "point": 6.902743858641,
+            "lo": 6.0028308552575815,
+            "hi": 8.037552576401133
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.694049388314083,
+            "lo": 0.6530216697399149,
+            "hi": 0.7359257303011543
+          },
+          "draw_min_ci": {
+            "point": 0.694049388314083,
+            "lo": 0.6529629522641334,
+            "hi": 0.7348212767372512
+          },
+          "reciprocal_max_pt": 1.440819654677749
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.694049388314083,
+            "lo": 0.6530216697399149,
+            "hi": 0.7359257303011543
+          },
+          "draw_min_ci": {
+            "point": 0.694049388314083,
+            "lo": 0.6529629522641333,
+            "hi": 0.7348212767372512
+          },
+          "reciprocal_max_pt": 1.440819654677749
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.4617573817146923,
+        "x_sib_per_token": 5.435787975809321,
+        "y_own_per_token": 2.321029082774049,
+        "y_sib_per_token": 5.993661446681581,
+        "x_own_per_100eng": 4.970550208303405,
+        "x_sib_per_100eng": 10.975434563999425,
+        "y_own_per_100eng": 3.577072259732797,
+        "y_sib_per_100eng": 9.237178566297946
+      }
+    },
+    {
+      "pair": "mistral_leolm",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.1102230246251565e-16,
+      "effect_per_token_pp": {
+        "point": 7.708763590146413,
+        "lo": 7.145103609982551,
+        "hi": 8.258690979538999
+      },
+      "effect_per_100eng_pp": {
+        "point": 13.510989800316047,
+        "lo": 12.447774504891708,
+        "hi": 14.549192159164047
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.3939058381305609,
+        "lo": 0.3643290415637184,
+        "hi": 0.4257759108558038
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.3939058381305609,
+        "lo": 0.36432904156371837,
+        "hi": 0.4257759108558038
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 6.717547738235617,
+            "lo": 6.059249270024217,
+            "hi": 7.395547807727505
+          },
+          "draw_max_ci": {
+            "point": 6.717547738235617,
+            "lo": 6.059249270024217,
+            "hi": 7.395547807727505
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 13.216491883350093,
+            "lo": 11.880325421435048,
+            "hi": 14.642203774188014
+          },
+          "draw_max_ci": {
+            "point": 13.216491883350093,
+            "lo": 11.944623897767833,
+            "hi": 14.722871608505947
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7119597322999159,
+            "lo": 0.6815107894581292,
+            "hi": 0.7432567532410521
+          },
+          "draw_min_ci": {
+            "point": 0.7119597322999159,
+            "lo": 0.6815107894581292,
+            "hi": 0.7429680577703182
+          },
+          "reciprocal_max_pt": 1.4045738187602244
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7119597322999159,
+            "lo": 0.6815107894581292,
+            "hi": 0.7432567532410521
+          },
+          "draw_min_ci": {
+            "point": 0.7119597322999159,
+            "lo": 0.6815107894581292,
+            "hi": 0.7429680577703182
+          },
+          "reciprocal_max_pt": 1.4045738187602244
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.1867662753468515,
+        "x_sib_per_token": 12.0099608680185,
+        "y_own_per_token": 4.819164802386279,
+        "y_sib_per_token": 13.413497390007457,
+        "x_own_per_100eng": 10.472633242350238,
+        "x_sib_per_100eng": 24.249389455537997,
+        "y_own_per_100eng": 7.427093808360867,
+        "y_sib_per_100eng": 20.6723171958052
+      }
+    },
+    {
+      "pair": "mistral_leolm",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 3.681598650712883,
+        "lo": 3.2792351436187888,
+        "hi": 4.112390804011238
+      },
+      "effect_per_100eng_pp": {
+        "point": 6.501588983050848,
+        "lo": 5.759349356087227,
+        "hi": 7.275189312283523
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.40220597511353917,
+        "lo": 0.3666293785033982,
+        "hi": 0.4404072037538102
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.40220597511353906,
+        "lo": 0.3666293785033983,
+        "hi": 0.44040720375381015
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 3.485003862452784,
+            "lo": 3.0865124763233416,
+            "hi": 3.884332876413313
+          },
+          "draw_max_ci": {
+            "point": 3.485003862452784,
+            "lo": 3.0865124763233416,
+            "hi": 3.884332876413313
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 6.938559322033899,
+            "lo": 6.068089499367401,
+            "hi": 7.833662218512288
+          },
+          "draw_max_ci": {
+            "point": 6.938559322033899,
+            "lo": 6.2695684757212256,
+            "hi": 8.085581993428967
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6730301193839678,
+            "lo": 0.637124891164676,
+            "hi": 0.7108658174835331
+          },
+          "draw_min_ci": {
+            "point": 0.6730301193839678,
+            "lo": 0.637124891164676,
+            "hi": 0.7108143356627993
+          },
+          "reciprocal_max_pt": 1.4858176048871503
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6730301193839677,
+            "lo": 0.637124891164676,
+            "hi": 0.7108658174835331
+          },
+          "draw_min_ci": {
+            "point": 0.6730301193839677,
+            "lo": 0.637124891164676,
+            "hi": 0.7108143356627993
+          },
+          "reciprocal_max_pt": 1.4858176048871508
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.3018242122719736,
+        "x_sib_per_token": 5.446102819237147,
+        "y_own_per_token": 2.6160617888879663,
+        "y_sib_per_token": 6.834980483348559,
+        "x_own_per_100eng": 4.594809322033898,
+        "x_sib_per_100eng": 10.871292372881356,
+        "y_own_per_100eng": 4.171080508474576,
+        "y_sib_per_100eng": 10.897775423728813
+      }
+    },
+    {
+      "pair": "mistral_leolm",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.1102230246251565e-16,
+      "effect_per_token_pp": {
+        "point": 7.106055967153685,
+        "lo": 6.565939134335055,
+        "hi": 7.645253918535879
+      },
+      "effect_per_100eng_pp": {
+        "point": 12.725105932203391,
+        "lo": 11.636247569586818,
+        "hi": 13.824157568613245
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4343967883220466,
+        "lo": 0.4040649446019366,
+        "hi": 0.4640375423577722
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4343967883220466,
+        "lo": 0.40406494460193654,
+        "hi": 0.4640375423577722
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 6.163418273306654,
+            "lo": 5.549241046298999,
+            "hi": 6.734613863876819
+          },
+          "draw_max_ci": {
+            "point": 6.163418273306654,
+            "lo": 5.549241046298999,
+            "hi": 6.734613863876819
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 13.102489406779661,
+            "lo": 10.946364228897973,
+            "hi": 15.29799088287515
+          },
+          "draw_max_ci": {
+            "point": 13.102489406779661,
+            "lo": 11.288116782161348,
+            "hi": 15.29799088287515
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7268518509893427,
+            "lo": 0.6989460577393114,
+            "hi": 0.7578417645271487
+          },
+          "draw_min_ci": {
+            "point": 0.7268518509893427,
+            "lo": 0.6989460577393114,
+            "hi": 0.7578417645271487
+          },
+          "reciprocal_max_pt": 1.3757961799765195
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7268518509893427,
+            "lo": 0.6989460577393114,
+            "hi": 0.7578417645271488
+          },
+          "draw_min_ci": {
+            "point": 0.7268518509893427,
+            "lo": 0.6989460577393114,
+            "hi": 0.7578417645271488
+          },
+          "reciprocal_max_pt": 1.3757961799765195
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.167495854063018,
+        "x_sib_per_token": 12.112769485903815,
+        "y_own_per_token": 5.763640893613487,
+        "y_sib_per_token": 13.03047919608006,
+        "x_own_per_100eng": 10.315148305084746,
+        "x_sib_per_100eng": 24.179025423728813,
+        "y_own_per_100eng": 9.189618644067796,
+        "y_sib_per_100eng": 20.77595338983051
+      }
+    },
+    {
+      "pair": "mistral_occiglot",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 2.500727208625112,
+        "lo": 2.11778411197576,
+        "hi": 2.9060730900561946
+      },
+      "effect_per_100eng_pp": {
+        "point": 4.2450797299238605,
+        "lo": 3.606981327513133,
+        "hi": 4.9054586860390135
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.5132699933319216,
+        "lo": 0.45521373482089517,
+        "hi": 0.5722105950915792
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.5132699933319216,
+        "lo": 0.4552137348208953,
+        "hi": 0.5722105950915793
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 3.8765856833461716,
+            "lo": 3.3823542042571733,
+            "hi": 4.3989412568729
+          },
+          "draw_max_ci": {
+            "point": 3.8765856833461716,
+            "lo": 3.419959871695814,
+            "hi": 4.3989412568729
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 7.980175262174976,
+            "lo": 7.25852211252545,
+            "hi": 8.743731745763133
+          },
+          "draw_max_ci": {
+            "point": 7.980175262174976,
+            "lo": 7.343234947719333,
+            "hi": 8.85722064169096
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6453972407607905,
+            "lo": 0.6038055136280185,
+            "hi": 0.6895839574525695
+          },
+          "draw_min_ci": {
+            "point": 0.6453972407607905,
+            "lo": 0.6031449125095628,
+            "hi": 0.6838162138555237
+          },
+          "reciprocal_max_pt": 1.5494333363142454
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6453972407607904,
+            "lo": 0.6038055136280185,
+            "hi": 0.6895839574525695
+          },
+          "draw_min_ci": {
+            "point": 0.6453972407607904,
+            "lo": 0.6031449125095628,
+            "hi": 0.6838162138555236
+          },
+          "reciprocal_max_pt": 1.5494333363142458
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.4617573817146923,
+        "x_sib_per_token": 4.098185699039488,
+        "y_own_per_token": 2.6286353467561523,
+        "y_sib_per_token": 5.993661446681581,
+        "x_own_per_100eng": 4.970550208303405,
+        "x_sib_per_100eng": 8.274673179140928,
+        "y_own_per_100eng": 4.0511420772877464,
+        "y_sib_per_100eng": 9.237178566297946
+      }
+    },
+    {
+      "pair": "mistral_occiglot",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 5.410582387663677,
+        "lo": 4.81484657636022,
+        "hi": 6.008760749642474
+      },
+      "effect_per_100eng_pp": {
+        "point": 9.02887516161471,
+        "lo": 7.979915082423647,
+        "hi": 10.092397457010566
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.51229969753263,
+        "lo": 0.4694845424546343,
+        "hi": 0.5574012282809488
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.51229969753263,
+        "lo": 0.46948454245463433,
+        "hi": 0.5574012282809488
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 7.401918320400214,
+            "lo": 6.476178533507836,
+            "hi": 8.270158604937176
+          },
+          "draw_max_ci": {
+            "point": 7.401918320400214,
+            "lo": 6.476178533507836,
+            "hi": 8.270158604937176
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 14.976296509122257,
+            "lo": 12.781944661247609,
+            "hi": 17.22760097137014
+          },
+          "draw_max_ci": {
+            "point": 14.976296509122257,
+            "lo": 13.28711969804263,
+            "hi": 17.263796812916702
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6693257822029817,
+            "lo": 0.6298568343665997,
+            "hi": 0.7144121874289476
+          },
+          "draw_min_ci": {
+            "point": 0.6693257822029817,
+            "lo": 0.6298568343665997,
+            "hi": 0.7144121874289476
+          },
+          "reciprocal_max_pt": 1.4940407595067615
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6693257822029816,
+            "lo": 0.6298568343665997,
+            "hi": 0.7144121874289476
+          },
+          "draw_min_ci": {
+            "point": 0.6693257822029816,
+            "lo": 0.6298568343665997,
+            "hi": 0.7144121874289476
+          },
+          "reciprocal_max_pt": 1.4940407595067617
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.1867662753468515,
+        "x_sib_per_token": 8.07541800071149,
+        "y_own_per_token": 5.480984340044743,
+        "y_sib_per_token": 13.413497390007457,
+        "x_own_per_100eng": 10.472633242350238,
+        "x_sib_per_100eng": 16.305128573480822,
+        "y_own_per_100eng": 8.447062203706365,
+        "y_sib_per_100eng": 20.6723171958052
+      }
+    },
+    {
+      "pair": "mistral_occiglot",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 2.9053222385704567,
+        "lo": 2.488940767361393,
+        "hi": 3.3709089474780103
+      },
+      "effect_per_100eng_pp": {
+        "point": 4.992055084745763,
+        "lo": 4.254915770842065,
+        "hi": 5.8011115946416405
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4813068990255442,
+        "lo": 0.4276120086725377,
+        "hi": 0.5345465926211763
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.48130689902554413,
+        "lo": 0.4276120086725377,
+        "hi": 0.5345465926211764
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 3.6215743948985932,
+            "lo": 3.1915030230277037,
+            "hi": 4.055238245330396
+          },
+          "draw_max_ci": {
+            "point": 3.6215743948985932,
+            "lo": 3.1915030230277037,
+            "hi": 4.055238245330396
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 8.269332627118642,
+            "lo": 7.192627767712843,
+            "hi": 9.426237556823304
+          },
+          "draw_max_ci": {
+            "point": 8.269332627118642,
+            "lo": 7.2271659175584455,
+            "hi": 9.426237556823304
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6515260317116892,
+            "lo": 0.6069549664143057,
+            "hi": 0.696216995525638
+          },
+          "draw_min_ci": {
+            "point": 0.6515260317116892,
+            "lo": 0.6069549664143057,
+            "hi": 0.6962129933972775
+          },
+          "reciprocal_max_pt": 1.5348580890510237
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6515260317116892,
+            "lo": 0.6069549664143058,
+            "hi": 0.696216995525638
+          },
+          "draw_min_ci": {
+            "point": 0.6515260317116892,
+            "lo": 0.6069549664143058,
+            "hi": 0.6962129933972775
+          },
+          "reciprocal_max_pt": 1.5348580890510237
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 2.3018242122719736,
+        "x_sib_per_token": 4.092868988391376,
+        "y_own_per_token": 2.815380782327049,
+        "y_sib_per_token": 6.834980483348559,
+        "x_own_per_100eng": 4.594809322033898,
+        "x_sib_per_100eng": 8.170021186440678,
+        "y_own_per_100eng": 4.4888771186440675,
+        "y_sib_per_100eng": 10.897775423728813
+      }
+    },
+    {
+      "pair": "mistral_occiglot",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 5.435197569167698,
+        "lo": 4.9313652408321245,
+        "hi": 5.927255496163574
+      },
+      "effect_per_100eng_pp": {
+        "point": 9.401483050847459,
+        "lo": 8.472543759705289,
+        "hi": 10.32533947003647
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.5113605710528439,
+        "lo": 0.4777578689436147,
+        "hi": 0.5465215523931198
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.5113605710528438,
+        "lo": 0.4777578689436147,
+        "hi": 0.5465215523931198
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 6.783074359470528,
+            "lo": 6.224628517034329,
+            "hi": 7.3720384474577925
+          },
+          "draw_max_ci": {
+            "point": 6.783074359470528,
+            "lo": 6.224628517034329,
+            "hi": 7.3720384474577925
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ell"
+          ],
+          "fixed_pair_ci": {
+            "point": 16.43273305084746,
+            "lo": 14.347282484382674,
+            "hi": 18.58878805453461
+          },
+          "draw_max_ci": {
+            "point": 16.43273305084746,
+            "lo": 14.347282484382674,
+            "hi": 18.58878805453461
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6907324991533013,
+            "lo": 0.6648147827924898,
+            "hi": 0.7164302334621239
+          },
+          "draw_min_ci": {
+            "point": 0.6907324991533013,
+            "lo": 0.6648147827924898,
+            "hi": 0.7164302334621239
+          },
+          "reciprocal_max_pt": 1.4477384533459745
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6907324991533013,
+            "lo": 0.6648147827924897,
+            "hi": 0.7164302334621238
+          },
+          "draw_min_ci": {
+            "point": 0.6907324991533013,
+            "lo": 0.6648147827924897,
+            "hi": 0.7164302334621238
+          },
+          "reciprocal_max_pt": 1.4477384533459745
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 5.167495854063018,
+        "x_sib_per_token": 8.829187396351575,
+        "y_own_per_token": 5.82177560003322,
+        "y_sib_per_token": 13.03047919608006,
+        "x_own_per_100eng": 10.315148305084746,
+        "x_sib_per_100eng": 17.624470338983052,
+        "y_own_per_100eng": 9.282309322033898,
+        "y_sib_per_100eng": 20.77595338983051
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 1.845215565381792,
+        "lo": 1.4672959941668746,
+        "hi": 2.1992507680906614
+      },
+      "effect_per_100eng_pp": {
+        "point": 3.149876475432336,
+        "lo": 2.5309386075748557,
+        "hi": 3.7272173622365825
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6679447527024441,
+        "lo": 0.6168664702327756,
+        "hi": 0.7239271937256523
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.667944752702444,
+        "lo": 0.6168664702327756,
+        "hi": 0.7239271937256522
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.9852279942431927,
+            "lo": 0.4722760262877635,
+            "hi": 1.4953573593429987
+          },
+          "draw_max_ci": {
+            "point": 0.9852279942431927,
+            "lo": 0.6245615855896919,
+            "hi": 1.4979626325857995
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 2.710678012626956,
+            "lo": 1.8381711792981903,
+            "hi": 3.5171410264693863
+          },
+          "draw_max_ci": {
+            "point": 2.710678012626956,
+            "lo": 1.9943326625187003,
+            "hi": 3.546964121502193
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8653009039754588,
+            "lo": 0.8032583679870309,
+            "hi": 0.9320205420587344
+          },
+          "draw_min_ci": {
+            "point": 0.8653009039754588,
+            "lo": 0.802345409559102,
+            "hi": 0.9026943275627756
+          },
+          "reciprocal_max_pt": 1.1556673469375707
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8653009039754587,
+            "lo": 0.8032583679870309,
+            "hi": 0.9320205420587343
+          },
+          "draw_min_ci": {
+            "point": 0.8653009039754587,
+            "lo": 0.8023454095591019,
+            "hi": 0.9026943275627757
+          },
+          "reciprocal_max_pt": 1.1556673469375707
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 3.4342214506755226,
+        "x_sib_per_token": 6.196694090120009,
+        "y_own_per_token": 3.831570544801437,
+        "y_sib_per_token": 4.759529036120535,
+        "x_own_per_100eng": 6.244853143014,
+        "x_sib_per_100eng": 11.268185561350535,
+        "y_own_per_100eng": 5.270381553664562,
+        "y_sib_per_100eng": 6.546802086192699
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 4.0321839918064475,
+        "lo": 3.483420165261515,
+        "hi": 4.602680965329226
+      },
+      "effect_per_100eng_pp": {
+        "point": 6.835026077408729,
+        "lo": 6.073188585409529,
+        "hi": 7.616945693486465
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6789807975127471,
+        "lo": 0.6431676352268919,
+        "hi": 0.7152698074843387
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.6789807975127471,
+        "lo": 0.6431676352268918,
+        "hi": 0.7152698074843387
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "ell",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 2.436857701616735,
+            "lo": 1.7757862824378112,
+            "hi": 3.140019495204969
+          },
+          "draw_max_ci": {
+            "point": 2.436857701616735,
+            "lo": 1.8155960816943297,
+            "hi": 3.196131616771355
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 8.166346417787537,
+            "lo": 6.362091957801376,
+            "hi": 9.971832964076592
+          },
+          "draw_max_ci": {
+            "point": 8.166346417787537,
+            "lo": 6.3664096412361975,
+            "hi": 9.971832964076592
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8336696031850507,
+            "lo": 0.7953240437197909,
+            "hi": 0.8726162457725157
+          },
+          "draw_min_ci": {
+            "point": 0.8336696031850507,
+            "lo": 0.7951107181702982,
+            "hi": 0.871812223650866
+          },
+          "reciprocal_max_pt": 1.199515966732481
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.8336696031850507,
+            "lo": 0.7953240437197909,
+            "hi": 0.8726162457725158
+          },
+          "draw_min_ci": {
+            "point": 0.8336696031850507,
+            "lo": 0.7951107181702983,
+            "hi": 0.8718122236508659
+          },
+          "reciprocal_max_pt": 1.199515966732481
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 7.910030945731753,
+        "x_sib_per_token": 13.729338063250056,
+        "y_own_per_token": 8.990221512672122,
+        "y_sib_per_token": 11.235282378766714,
+        "x_own_per_100eng": 14.383749656876201,
+        "x_sib_per_100eng": 24.96568762009333,
+        "y_own_per_100eng": 12.366181718363986,
+        "y_sib_per_100eng": 15.454295909964316
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 16,
+      "scheme": "u16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 1.595425280657508,
+        "lo": 1.1238580501334403,
+        "hi": 2.08482310596228
+      },
+      "effect_per_100eng_pp": {
+        "point": 2.6492159838138587,
+        "lo": 1.901896347050731,
+        "hi": 3.427458327984452
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.7323527732900148,
+        "lo": 0.6643407803519255,
+        "hi": 0.8022891343888043
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.7323527732900149,
+        "lo": 0.6643407803519255,
+        "hi": 0.8022891343888043
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 4.184070796460177,
+        "x_sib_per_token": 6.265486725663717,
+        "y_own_per_token": 4.526493299014822,
+        "y_sib_per_token": 5.635927931126298,
+        "x_own_per_100eng": 7.473444613050076,
+        "x_sib_per_100eng": 11.191198786039454,
+        "y_own_per_100eng": 6.449165402124431,
+        "y_sib_per_100eng": 8.029843196762771
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "cache",
+      "source": "support+support",
+      "corpus": "wmt24pp",
+      "level": 8,
+      "scheme": "u8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 3.717489952253075,
+        "lo": 3.2350803194708893,
+        "hi": 4.209943896745459
+      },
+      "effect_per_100eng_pp": {
+        "point": 6.2278705108750625,
+        "lo": 5.4783192012602315,
+        "hi": 6.995972158556101
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.7218001201513399,
+        "lo": 0.6874627613652693,
+        "hi": 0.7560304694857303
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.7218001201513399,
+        "lo": 0.6874627613652692,
+        "hi": 0.7560304694857303
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 9.316814159292035,
+        "x_sib_per_token": 14.470796460176992,
+        "y_own_per_token": 9.674269992012071,
+        "y_sib_per_token": 11.955267595633265,
+        "x_own_per_100eng": 16.641375821952455,
+        "x_sib_per_100eng": 25.847243297926152,
+        "y_own_per_100eng": 13.783510369246333,
+        "y_sib_per_100eng": 17.03338391502276
+      }
+    },
+    {
+      "pair": "4b",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "w16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 2.1694411447762363,
+        "lo": 1.6500838313444144,
+        "hi": 2.7038592270912134
+      },
+      "effect_per_100eng_pp": {
+        "point": 3.7401257456069636,
+        "lo": 2.8434060018379474,
+        "hi": 4.660212996349411
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8338965838428665,
+        "lo": 0.7961357390652946,
+        "hi": 0.8721835565972242
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8338965838428665,
+        "lo": 0.7961357390652946,
+        "hi": 0.8721835565972244
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "pol",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.7573695542695633,
+            "lo": 0.17454846536019714,
+            "hi": 1.3616575048941446
+          },
+          "draw_max_ci": {
+            "point": 0.7573695542695633,
+            "lo": 0.40898568487963305,
+            "hi": 1.404574780917041
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "pol",
+            "ces"
+          ],
+          "fixed_pair_ci": {
+            "point": 1.3058197646300176,
+            "lo": 0.31638769836749336,
+            "hi": 2.3168336215723135
+          },
+          "draw_max_ci": {
+            "point": 1.3058197646300176,
+            "lo": 0.6998144497399008,
+            "hi": 2.3372871833861297
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "pol",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9428852928694688,
+            "lo": 0.9016951140968928,
+            "hi": 0.9855738515886706
+          },
+          "draw_min_ci": {
+            "point": 0.9428852928694688,
+            "lo": 0.899819531064875,
+            "hi": 0.9684115566130937
+          },
+          "reciprocal_max_pt": 1.060574396018751
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "pol",
+            "ces"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9428852928694688,
+            "lo": 0.9016951140968928,
+            "hi": 0.9855738515886705
+          },
+          "draw_min_ci": {
+            "point": 0.9428852928694688,
+            "lo": 0.8998195310648751,
+            "hi": 0.9684115566130937
+          },
+          "reciprocal_max_pt": 1.060574396018751
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 11.124694376528117,
+        "x_sib_per_token": 13.11829979311642,
+        "y_own_per_token": 10.684039087947882,
+        "y_sib_per_token": 13.029315960912053,
+        "x_own_per_100eng": 19.071417056263098,
+        "x_sib_per_100eng": 22.48911816862808,
+        "y_own_per_100eng": 18.507173948089633,
+        "y_sib_per_100eng": 22.569724326938577
+      }
+    },
+    {
+      "pair": "4b",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "w8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 5.166610903173428,
+        "lo": 4.423331559671876,
+        "hi": 5.9149797874743735
+      },
+      "effect_per_100eng_pp": {
+        "point": 8.89891987747864,
+        "lo": 7.57671517903902,
+        "hi": 10.27492000170532
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.8187972596250193,
+        "lo": 0.7939092353538789,
+        "hi": 0.8443162555697553
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.8187972596250194,
+        "lo": 0.7939092353538788,
+        "hi": 0.8443162555697553
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "deu",
+          "ell",
+          "pol",
+          "tur"
+        ],
+        "n_ordered_pairs": 20,
+        "per_token_pp": {
+          "argmax_pair": [
+            "deu",
+            "tur"
+          ],
+          "fixed_pair_ci": {
+            "point": 0.6347298419393574,
+            "lo": -0.2667088560379172,
+            "hi": 1.5663870460483018
+          },
+          "draw_max_ci": {
+            "point": 0.6347298419393574,
+            "lo": 0.3842123956910282,
+            "hi": 1.6353688359671015
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_ci": {
+            "point": 1.0801225213606287,
+            "lo": -0.3697798119955149,
+            "hi": 2.3855553955300235
+          },
+          "draw_max_ci": {
+            "point": 1.0801225213606287,
+            "lo": 0.6255941257718559,
+            "hi": 2.6345677663018106
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9783183411628428,
+            "lo": 0.9528490589115243,
+            "hi": 1.006940937560181
+          },
+          "draw_min_ci": {
+            "point": 0.9783183411628428,
+            "lo": 0.9462219150929904,
+            "hi": 0.9865459669126293
+          },
+          "reciprocal_max_pt": 1.022162171478239
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "ell",
+            "tur"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.9783183411628429,
+            "lo": 0.9528490589115243,
+            "hi": 1.006940937560181
+          },
+          "draw_min_ci": {
+            "point": 0.9783183411628429,
+            "lo": 0.9462219150929904,
+            "hi": 0.9865459669126293
+          },
+          "reciprocal_max_pt": 1.022162171478239
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 23.415459845777693,
+        "x_sib_per_token": 29.095354523227385,
+        "y_own_per_token": 23.220102373196834,
+        "y_sib_per_token": 27.873429502093998,
+        "x_own_per_100eng": 40.14186683862647,
+        "x_sib_per_100eng": 49.879090762534254,
+        "y_own_per_100eng": 40.222472996936965,
+        "y_sib_per_100eng": 48.28308882798646
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "w16",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 3.258608969340257,
+        "lo": 2.669888738577809,
+        "hi": 3.8868748094958248
+      },
+      "effect_per_100eng_pp": {
+        "point": 5.699481865284974,
+        "lo": 4.663402913099573,
+        "hi": 6.800401151854191
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6820923432347259,
+        "lo": 0.6314094921772909,
+        "hi": 0.7321831688215605
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.682092343234726,
+        "lo": 0.6314094921772909,
+        "hi": 0.7321831688215604
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [
+          "pol"
+        ],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 6.96512811025807,
+        "x_sib_per_token": 10.091573397465543,
+        "y_own_per_token": 7.013155456735223,
+        "y_sib_per_token": 10.403928108208264,
+        "x_own_per_100eng": 12.192357512953368,
+        "x_sib_per_100eng": 17.66515544041451,
+        "y_own_per_100eng": 12.257124352331607,
+        "y_sib_per_100eng": 18.183290155440414
+      }
+    },
+    {
+      "pair": "9b",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "w8",
+      "lang_x": "ukr",
+      "lang_y": "bul",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 7.059047302321645,
+        "lo": 6.287632579347946,
+        "hi": 7.9128969796361215
+      },
+      "effect_per_100eng_pp": {
+        "point": 12.346178756476682,
+        "lo": 10.886503959973979,
+        "hi": 13.95127753407058
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.6766177347966977,
+        "lo": 0.6466256439610104,
+        "hi": 0.7061259535718971
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.6766177347966977,
+        "lo": 0.6466256439610104,
+        "hi": 0.706125953571897
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [
+          "pol"
+        ],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 14.901489223938581,
+        "x_sib_per_token": 21.330126722782353,
+        "y_own_per_token": 14.61923290717065,
+        "y_sib_per_token": 22.308690012970168,
+        "x_own_per_100eng": 26.08484455958549,
+        "x_sib_per_100eng": 37.3380829015544,
+        "y_own_per_100eng": 25.550518134715027,
+        "y_sib_per_100eng": 38.98963730569948
+      }
+    },
+    {
+      "pair": "mistral_leolm_wqsib",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "w16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 9.255600003820083,
+        "lo": 8.629837598658074,
+        "hi": 9.885196973782746
+      },
+      "effect_per_100eng_pp": {
+        "point": 16.168653929033184,
+        "lo": 14.89050903167705,
+        "hi": 17.510027400446887
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4182827969060692,
+        "lo": 0.38906216413679,
+        "hi": 0.44872903159189126
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4182827969060692,
+        "lo": 0.38906216413678996,
+        "hi": 0.44872903159189126
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 6,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 11.039898002531928,
+            "lo": 10.386582653863249,
+            "hi": 11.721804453671151
+          },
+          "draw_max_ci": {
+            "point": 11.039898002531928,
+            "lo": 10.386582653863249,
+            "hi": 11.721804453671151
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 21.900588995833935,
+            "lo": 20.549379698459113,
+            "hi": 23.37527225509375
+          },
+          "draw_max_ci": {
+            "point": 21.900588995833935,
+            "lo": 20.549379698459113,
+            "hi": 23.37527225509375
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6467591241171103,
+            "lo": 0.6266068927168057,
+            "hi": 0.6672938128984846
+          },
+          "draw_min_ci": {
+            "point": 0.6467591241171103,
+            "lo": 0.6266068927168057,
+            "hi": 0.6672938128984846
+          },
+          "reciprocal_max_pt": 1.5461706881446753
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6467591241171105,
+            "lo": 0.6266068927168056,
+            "hi": 0.6672938128984846
+          },
+          "draw_min_ci": {
+            "point": 0.6467591241171105,
+            "lo": 0.6266068927168056,
+            "hi": 0.6672938128984846
+          },
+          "reciprocal_max_pt": 1.546170688144675
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 6.474564212024191,
+        "x_sib_per_token": 14.443258626823194,
+        "y_own_per_token": 6.748695003728561,
+        "y_sib_per_token": 17.291200596569723,
+        "x_own_per_100eng": 13.072834362878897,
+        "x_sib_per_100eng": 29.162476655652924,
+        "y_own_per_100eng": 10.400804482114639,
+        "y_sib_per_100eng": 26.64847004740698
+      }
+    },
+    {
+      "pair": "mistral_leolm_wqsib",
+      "kind": "weights",
+      "source": "wq_siblings",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "w8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 22.21279338043178,
+        "lo": 20.94986588939773,
+        "hi": 23.44364451426633
+      },
+      "effect_per_100eng_pp": {
+        "point": 39.125125700330415,
+        "lo": 36.385601399401814,
+        "hi": 42.00277164455542
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4334465035853027,
+        "lo": 0.40954593782577514,
+        "hi": 0.45850398497715433
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4334465035853026,
+        "lo": 0.40954593782577514,
+        "hi": 0.4585039849771544
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "ces",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 6,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 16.04742137765398,
+            "lo": 14.922375371413084,
+            "hi": 17.151374248471523
+          },
+          "draw_max_ci": {
+            "point": 16.04742137765398,
+            "lo": 14.922375371413084,
+            "hi": 17.151374248471523
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 31.633386007757508,
+            "lo": 29.239885231430062,
+            "hi": 34.04950522171943
+          },
+          "draw_max_ci": {
+            "point": 31.633386007757508,
+            "lo": 29.239885231430062,
+            "hi": 34.04950522171943
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873197,
+            "hi": 0.7897067155770853
+          },
+          "draw_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873197,
+            "hi": 0.7897067155770853
+          },
+          "reciprocal_max_pt": 1.2942801723919446
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873198,
+            "hi": 0.7897067155770853
+          },
+          "draw_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873198,
+            "hi": 0.7897067155770853
+          },
+          "reciprocal_max_pt": 1.2942801723919446
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 16.54927072216293,
+        "x_sib_per_token": 37.01885450017787,
+        "y_own_per_token": 17.36577181208054,
+        "y_sib_per_token": 41.321774794929155,
+        "x_own_per_100eng": 33.414739261600346,
+        "x_sib_per_100eng": 74.74500790116363,
+        "y_own_per_100eng": 26.76339606378394,
+        "y_sib_per_100eng": 63.68337882488148
+      }
+    },
+    {
+      "pair": "mistral_leolm_da13",
+      "kind": "weights",
+      "source": "wq_da13",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "w16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 9.255600003820083,
+        "lo": 8.629837598658074,
+        "hi": 9.885196973782746
+      },
+      "effect_per_100eng_pp": {
+        "point": 16.168653929033184,
+        "lo": 14.89050903167705,
+        "hi": 17.510027400446887
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4182827969060692,
+        "lo": 0.38906216413679,
+        "hi": 0.44872903159189126
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4182827969060692,
+        "lo": 0.38906216413678996,
+        "hi": 0.44872903159189126
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 12,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 11.039898002531928,
+            "lo": 10.386582653863249,
+            "hi": 11.721804453671151
+          },
+          "draw_max_ci": {
+            "point": 11.039898002531928,
+            "lo": 10.386582653863249,
+            "hi": 11.721804453671151
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 21.900588995833935,
+            "lo": 20.549379698459113,
+            "hi": 23.37527225509375
+          },
+          "draw_max_ci": {
+            "point": 21.900588995833935,
+            "lo": 20.549379698459113,
+            "hi": 23.37527225509375
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6467591241171103,
+            "lo": 0.6266068927168057,
+            "hi": 0.6672938128984846
+          },
+          "draw_min_ci": {
+            "point": 0.6467591241171103,
+            "lo": 0.6266068927168057,
+            "hi": 0.6672938128984846
+          },
+          "reciprocal_max_pt": 1.5461706881446753
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.6467591241171105,
+            "lo": 0.6266068927168056,
+            "hi": 0.6672938128984846
+          },
+          "draw_min_ci": {
+            "point": 0.6467591241171105,
+            "lo": 0.6266068927168056,
+            "hi": 0.6672938128984846
+          },
+          "reciprocal_max_pt": 1.546170688144675
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 6.474564212024191,
+        "x_sib_per_token": 14.443258626823194,
+        "y_own_per_token": 6.748695003728561,
+        "y_sib_per_token": 17.291200596569723,
+        "x_own_per_100eng": 13.072834362878897,
+        "x_sib_per_100eng": 29.162476655652924,
+        "y_own_per_100eng": 10.400804482114639,
+        "y_sib_per_100eng": 26.64847004740698
+      }
+    },
+    {
+      "pair": "mistral_leolm_da13",
+      "kind": "weights",
+      "source": "wq_da13",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "w8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 1.6653345369377348e-16,
+      "effect_per_token_pp": {
+        "point": 22.21279338043178,
+        "lo": 20.94986588939773,
+        "hi": 23.44364451426633
+      },
+      "effect_per_100eng_pp": {
+        "point": 39.125125700330415,
+        "lo": 36.385601399401814,
+        "hi": 42.00277164455542
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.4334465035853027,
+        "lo": 0.40954593782577514,
+        "hi": 0.45850398497715433
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.4334465035853026,
+        "lo": 0.40954593782577514,
+        "hi": 0.4585039849771544
+      },
+      "placebo": {
+        "available": true,
+        "untaught_langs": [
+          "bul",
+          "ces",
+          "tur",
+          "ukr"
+        ],
+        "n_ordered_pairs": 12,
+        "per_token_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 16.04742137765398,
+            "lo": 14.922375371413084,
+            "hi": 17.151374248471523
+          },
+          "draw_max_ci": {
+            "point": 16.04742137765398,
+            "lo": 14.922375371413084,
+            "hi": 17.151374248471523
+          }
+        },
+        "per_100eng_pp": {
+          "argmax_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_ci": {
+            "point": 31.633386007757508,
+            "lo": 29.239885231430062,
+            "hi": 34.04950522171943
+          },
+          "draw_max_ci": {
+            "point": 31.633386007757508,
+            "lo": 29.239885231430062,
+            "hi": 34.04950522171943
+          }
+        },
+        "per_token_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873197,
+            "hi": 0.7897067155770853
+          },
+          "draw_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873197,
+            "hi": 0.7897067155770853
+          },
+          "reciprocal_max_pt": 1.2942801723919446
+        },
+        "per_100eng_ratio_own_over_sib": {
+          "argmin_pair": [
+            "tur",
+            "ukr"
+          ],
+          "fixed_pair_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873198,
+            "hi": 0.7897067155770853
+          },
+          "draw_min_ci": {
+            "point": 0.7726302398281443,
+            "lo": 0.7556625837873198,
+            "hi": 0.7897067155770853
+          },
+          "reciprocal_max_pt": 1.2942801723919446
+        }
+      },
+      "single_langs": {
+        "x_own_per_token": 16.54927072216293,
+        "x_sib_per_token": 37.01885450017787,
+        "y_own_per_token": 17.36577181208054,
+        "y_sib_per_token": 41.321774794929155,
+        "x_own_per_100eng": 33.414739261600346,
+        "x_sib_per_100eng": 74.74500790116363,
+        "y_own_per_100eng": 26.76339606378394,
+        "y_sib_per_100eng": 63.68337882488148
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "weights",
+      "source": "wq_da13",
+      "corpus": "ntrex",
+      "level": 16,
+      "scheme": "w16",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 2.220446049250313e-16,
+      "effect_per_token_pp": {
+        "point": 4.286101183479822,
+        "lo": 3.597599257475367,
+        "hi": 5.005443624099872
+      },
+      "effect_per_100eng_pp": {
+        "point": 7.0271754048860835,
+        "lo": 5.953191836614169,
+        "hi": 8.122759215269916
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.7191214349650938,
+        "lo": 0.6837600835708227,
+        "hi": 0.755646469136918
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.7191214349650938,
+        "lo": 0.6837600835708229,
+        "hi": 0.755646469136918
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [
+          "ukr"
+        ],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 11.087629255038117,
+        "x_sib_per_token": 16.197448864065212,
+        "y_own_per_token": 10.696467770904011,
+        "y_sib_per_token": 14.15885052883656,
+        "x_own_per_100eng": 20.161954433159483,
+        "x_sib_per_100eng": 29.45374691188581,
+        "y_own_per_100eng": 14.713148503980236,
+        "y_sib_per_100eng": 19.475706835026077
+      }
+    },
+    {
+      "pair": "llama2",
+      "kind": "weights",
+      "source": "wq_da13",
+      "corpus": "ntrex",
+      "level": 8,
+      "scheme": "w8",
+      "lang_x": "pol",
+      "lang_y": "deu",
+      "tok_equal_xy": true,
+      "ratio_tok_vs_100eng_max_diff": 3.3306690738754696e-16,
+      "effect_per_token_pp": {
+        "point": 8.039986571018588,
+        "lo": 7.1821114244447735,
+        "hi": 8.876163449245182
+      },
+      "effect_per_100eng_pp": {
+        "point": 13.47104035135877,
+        "lo": 11.911787675287155,
+        "hi": 15.008366555185729
+      },
+      "ratio_per_token_own_over_sib": {
+        "point": 0.7998965552734595,
+        "lo": 0.7800628154414263,
+        "hi": 0.8211150413410498
+      },
+      "ratio_per_100eng_own_over_sib": {
+        "point": 0.7998965552734596,
+        "lo": 0.7800628154414261,
+        "hi": 0.8211150413410497
+      },
+      "placebo": {
+        "available": false,
+        "untaught_langs": [
+          "ukr"
+        ],
+        "n_ordered_pairs": 0
+      },
+      "single_langs": {
+        "x_own_per_token": 33.30062646237452,
+        "x_sib_per_token": 44.19201449165975,
+        "y_own_per_token": 29.19576930752345,
+        "y_sib_per_token": 34.38435442027539,
+        "x_own_per_100eng": 60.55448805929179,
+        "x_sib_per_100eng": 80.3595937414219,
+        "y_own_per_100eng": 40.15920944276695,
+        "y_sib_per_100eng": 47.29618446335438
+      }
+    }
+  ]
+}
