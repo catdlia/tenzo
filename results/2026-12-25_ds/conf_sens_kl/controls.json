@@ -1,0 +1,53 @@
+{
+ "4b": {
+  "measure": "delta16 crossing per-token",
+  "corpus": "ntrex",
+  "domain": "cache",
+  "before": {
+   "point": 0.24537611132109016,
+   "lo": 0.2057382339977952,
+   "hi": 0.28517114424731677
+  },
+  "after": {
+   "point": 0.1466271801946537,
+   "lo": 0.10698930287135874,
+   "hi": 0.18642221312088045
+  },
+  "expected_rounded": 0.147,
+  "matches_rounded": true
+ },
+ "9b": {
+  "measure": "delta16 crossing per-token",
+  "corpus": "ntrex",
+  "domain": "cache",
+  "before": {
+   "point": 0.4960485033054176,
+   "lo": 0.44159773582681194,
+   "hi": 0.5476661395264173
+  },
+  "after": {
+   "point": 0.3748522745067143,
+   "lo": 0.32040150702810866,
+   "hi": 0.426469910727714
+  },
+  "expected_rounded": 0.375,
+  "matches_rounded": true
+ },
+ "mistral-leolm": {
+  "measure": "delta16 crossing per-token",
+  "corpus": "ntrex",
+  "domain": "cache",
+  "before": {
+   "point": 1.0077581952529981,
+   "lo": 0.946180693181365,
+   "hi": 1.0724186763653365
+  },
+  "after": {
+   "point": 0.7732862883323859,
+   "lo": 0.7117087862607527,
+   "hi": 0.8379467694447242
+  },
+  "expected_rounded": 0.773,
+  "matches_rounded": true
+ }
+}
