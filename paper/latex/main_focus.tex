@@ -151,7 +151,7 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item effect: mean of the four cross contrasts; spread of the recipe: the same contrast between two seeds of one language
 \item result: cache $0.46$ $[0.42, 0.49]$ NTREX, $0.48$ $[0.45, 0.51]$ WMT24++; weights $0.35$ $[0.33, 0.38]$; each cross contrast $0.44$--$0.50$; spread between seeds at most $0.02$
 \item second base, Qwen3-1.7B: probe (Ukrainian, 50M tokens) $+0.073$ $[0.047, 0.101]$ against $+0.227$ on Llama-3.2-1B, below its threshold $0.10$, so no main runs: shown on one base of two tried
-\item uneven training: NLL of the taught language fell by 5--6\% in Ukrainian and by 14--15\% in Bulgarian, English rose by about 2\%; the effect of Ukrainian is not smaller; no correction for output confidence here
+\item uneven training: NLL of the taught language fell by 5--6\% in Ukrainian and by 14--15\% in Bulgarian, English rose by about 2\%; the effect of Ukrainian is not smaller; after the correction for output confidence $0.28$ $[0.25, 0.32]$ (cache, NTREX), $0.18$ $[0.16, 0.20]$ (weights), Appendix~\ref{app:pays}
 \end{itemize}
 
 \section{Who Pays}
@@ -173,7 +173,7 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item Llama-2-7B: the taught language not cheaper than in the base, $+0.06$ $[-0.02, 0.11]$; the whole effect is the rise in the sibling, $+0.46$
 \item Qwen3-8B, reasoning: German in the German model $+0.28$ $[0.16, 0.40]$ and $+0.18$ $[0.06, 0.29]$; loss of the taught language 10--13\% higher than in the base
 \item own training: own fall and rise in the sibling about equal on the cache (own share $0.47$), on the weights the own fall is larger ($0.69$)
-\item output confidence: after a correction for output sensitivity (Appendix~\ref{app:pays}) the effect is $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B; about a fifth to two fifths of it may be a change of confidence; not computed for the other pairs and the weights
+\item output confidence, description after the data: after a correction for output sensitivity all 21 effects stay above zero, but it removes 9\% to 49\% of them; cache, NTREX: 4B $0.15$, 9B $0.37$, Mistral-7B $0.77$, Llama-2-7B $0.22$; below the bound after it: every 4B and Llama-2-7B row and the weights of our own training; the verdicts on Llama-2-7B do not change; placebo not corrected (Appendix~\ref{app:pays})
 \end{itemize}
 % Ge6 Ge14 Ge18 Ge18a Ge23 Ge28 Ge30 Ge33 Ge15g; signs turned to ``plus = dearer'': Ge30 and Ge33 printed with the opposite sign in main_8
 
@@ -183,10 +183,10 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item three levels: (a) the predictions change: KL, Sections~\ref{sec:siblings}--\ref{sec:pays}; (b) they get worse on the real text: NLL; (c) a difference on a task
 \item (b), siblings, cache, description: same direction in the three pairs measured (not Llama-2-7B), clear at 3 bits, weak at 4, $0.002$--$0.007$ nats per token; at 4 bits the placebo is larger than the effect in four of six cells
 % slot: share of positions where the most probable next token changes (flip) and loss of top-1 accuracy on the real text; 9B, 7B, 4B, cache, 4 and 3 bits, NTREX, the same windows; per token and on the same text (core_61_reviews, p. 1)
-% slot: KL itself in nats for the siblings at 4 and 3 bits, to show the scale (core_61_reviews, p. 2b)
-\item changed top choice, description after the data, not a task and not answer quality: share of positions where compression of the cache changes the most probable next token; ratio taught language in its own model over the same language in the sibling, NTREX, 4 and 3 bits; same tokenizer, so per token and same text agree
-% core_71 p. 3: numbers provisional until agy checks them (by 03.01 10:00); 4B 0.83/0.81, 9B 0.67/0.64, Mistral-7B 0.42/0.39, Llama-2-7B 0.67/0.68
-% with them, required: in percentage points the effect is not above the placebo in part for Mistral-7B, fully for the second German and for Llama-2-7B at 3 bits on the same text; against the base the taught language changes little; no confidence correction; flips not stored for PLLuM/Krikri, CoT-SFT and own training; top-1 accuracy not measured (no power at 4B and 9B)
+\item scale of (a): KL per token in nats, cache, NTREX, taught language in its own model / in the sibling, 4 bits: 4B $0.010$--$0.011$ / $0.014$--$0.015$, 9B $0.003$ / $0.006$, Mistral-7B $0.003$ / $0.012$--$0.013$, Llama-2-7B $0.007$ / $0.009$--$0.018$; at 3 bits four to six times larger (Appendix~\ref{app:harm})
+\item changed top choice, description after the data, not a task and not answer quality: share of positions where compression of the cache changes the most probable next token; ratio taught language in its own model over the same language in the sibling, NTREX, 4 / 3 bits: 4B $0.83$ $[0.76, 0.90]$ / $0.81$ $[0.77, 0.85]$, 9B $0.67$ $[0.61, 0.73]$ / $0.64$ $[0.59, 0.69]$, Mistral-7B $0.42$ $[0.37, 0.47]$ / $0.39$ $[0.36, 0.43]$, Llama-2-7B $0.67$ $[0.61, 0.72]$ / $0.68$ $[0.64, 0.71]$; same tokenizer, so per token and same text agree; WMT24++ and weights in the same direction
+\item with it: in percentage points the effect is not above the placebo in part for Mistral-7B, fully for the second German model and for Llama-2-7B at 3 bits on the same text; against the base the taught language changes little; no correction for confidence; not stored for PLLuM--Krikri, the reasoning pair and our own training; top-1 accuracy not measured, too little power at 4B and 9B
+% Flip, confidence and KL in nats: core_71, core_72 (ds e8940a00, agy 5446966a, core PLAN 98cfba30)
 \item (c): translation with the cache at 4 and 3 bits, chrF++ on FLORES-200: the probe on the unadapted base had no power in any of the four pairs, so no adapted model was run and the effect on translation is not established either way (Appendix~\ref{app:translation})
 \end{itemize}
 
@@ -228,7 +228,7 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item cost in KL: a loss of the distribution; at small losses it predicts benchmark scores poorly \citep{nikolic-etal-2026-displacement}; accuracy of the siblings not measured; number search only on unadapted models, no difference between languages seen
 \item bases: the cards of the Gemma siblings name both a pretrained and an instruction-tuned base; at 4B the sign against the base depends on the choice
 \item tokenizer: Krikri and BgGPT-7B extended their vocabulary; LeoLM on Llama-2-7B scales positions by two
-\item output confidence: corrected only at 4B, 9B and 7B on the cache
+\item output confidence: the correction removes 9--49\% of the effects; after it the 4B and Llama-2-7B rows are below the bound; description, placebo not corrected
 \item implementation: bound $0.27$ bits from one window and three small models; claims below it worded ``in our implementation''; the 4B cache checked directly
 \item simulated cache and weights; one engine format, \qkm{}, weights only, three pairs; base mode, not dialogue
 \item English is the original in the main corpora; the check with English as the translation covers six small models, not Bulgarian or Greek
@@ -357,7 +357,15 @@ mistralai/Mistral-Nemo-Base-2407; microsoft/phi-4 & \texttt{a4477a2f}; \texttt{2
 \begin{itemize}
 \item eleven pairs of base and adapted model, list frozen before their data: the surcharge of the taught language falls more than that of the others by $0.53$ $[0.34, 0.74]$ NTREX, $0.52$ $[0.28, 0.79]$ WMT24++ (eight pairs); eight of the eleven are the siblings themselves, the other three $0.25$, $0.57$, $0.80$; Qra-1B did not get cheaper
 \item share of the own fall: at 7B $0.26$ and $0.34$ on the cache, $0.44$ on the weights; at 9B $0.35$, $0.39$, $0.40$
+\item after the correction, before $\to$ after, cache NTREX; WMT24++; weights: 4B $0.25\to0.15$ $[0.11, 0.19]$; $0.24\to0.16$ $[0.12, 0.19]$; $0.21\to0.12$ $[0.09, 0.14]$; 9B $0.50\to0.37$ $[0.32, 0.43]$; $0.49\to0.40$ $[0.34, 0.45]$; $0.43\to0.31$ $[0.28, 0.34]$; Mistral-7B $1.01\to0.77$ $[0.71, 0.84]$; $0.92\to0.71$ $[0.66, 0.76]$; $0.84\to0.61$ $[0.56, 0.66]$; Occiglot $0.88\to0.68$ $[0.62, 0.76]$; $0.76\to0.59$ $[0.53, 0.65]$; Llama-2-7B $0.35\to0.22$ $[0.17, 0.28]$; $0.32\to0.20$ $[0.16, 0.24]$; $0.30\to0.17$ $[0.14, 0.20]$; PLLuM--Krikri $0.64\to0.56$ $[0.48, 0.62]$; $0.53\to0.49$ $[0.40, 0.54]$; reasoning pair $0.63\to0.49$ $[0.41, 0.58]$; $0.69\to0.57$ $[0.48, 0.65]$; own training $0.46\to0.28$ $[0.25, 0.32]$; $0.48\to0.32$ $[0.30, 0.34]$; $0.35\to0.18$ $[0.16, 0.20]$
+\item PLLuM--Krikri: different tokenizers, so the correction per token is not directly comparable; the bound was measured on the cache, not on the weights
 \item correction for output sensitivity: from every surcharge subtract $\frac12\log_2\big[(1-\overline{\sum p^2}_X)/(1-\overline{\sum p^2}_{\mathrm{EN}})\big]$, $p$ the distribution of the uncompressed model: what equal noise in the logits alone would give
+\end{itemize}
+
+\section{Scale of the Loss}
+\label{app:harm}
+\begin{itemize}
+\item KL per token in nats, cache, NTREX, taught language in its own model / in the sibling, 4 bits; 3 bits: 4B Ukrainian $0.011$ / $0.015$; $0.054$ / $0.066$, Bulgarian $0.010$ / $0.014$; $0.044$ / $0.069$; 9B Ukrainian $0.003$ / $0.006$; $0.013$ / $0.026$, Bulgarian $0.003$ / $0.006$; $0.012$ / $0.026$; Mistral-7B Polish $0.003$ / $0.012$; $0.014$ / $0.060$, German $0.003$ / $0.013$; $0.014$ / $0.063$; Llama-2-7B Polish $0.007$ / $0.018$; $0.039$ / $0.089$, German $0.007$ / $0.009$; $0.041$ / $0.045$
 \end{itemize}
 
 \section{The Surcharge Against English: Details}
