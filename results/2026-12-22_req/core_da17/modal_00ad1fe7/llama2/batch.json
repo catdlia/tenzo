@@ -1,0 +1,5 @@
+{
+ "pair": "llama2",
+ "batch": 4,
+ "rule": "chosen by the driver's rule in the start gates, not tested again (core 65)"
+}

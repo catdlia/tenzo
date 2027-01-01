@@ -1,0 +1,13 @@
+{
+ "spent": 6.427393065192961,
+ "segments": [
+  {
+   "k": 0,
+   "start": 1798768323.0787194,
+   "seconds_allowed": 35700,
+   "actual_left": 29.99,
+   "end": "driver ended rc=0 pair=stopped_no_power",
+   "seconds": 16954
+  }
+ ]
+}

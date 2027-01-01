@@ -1,0 +1,5 @@
+
+[2027-01-01T06:34:15Z] $ /usr/local/bin/python -u scripts/bits_da17.py power --probe-root /vol/da17c_00ad1fe7/llama2 --pair llama2 --flores-dir /content/flores --out /vol/da17c_00ad1fe7/llama2/power_llama2.json
+power llama2 u16: loss={'pol': 0.01242483261297167, 'deu': 0.002954663106400801} spread={'pol': {'mean': 0.10527504782766935, 'sd': 5.071241079421769, 'median': 0.0, 'loss_corpus': 0.01242483261297167}, 'deu': {'mean': -0.04974137936885605, 'sd': 4.89041151912197, 'median': 0.0, 'loss_corpus': 0.002954663106400801}} power=0.000 opt=0.000 half=0.005 per_lang={'pol': 0.035, 'deu': 0.0425} N_needed=173119523
+power llama2 u8: loss={'pol': 0.44676698706354756, 'deu': 0.7325493084224348} spread={'pol': {'mean': 0.4441699809272857, 'sd': 7.225327396541789, 'median': 0.0, 'loss_corpus': 0.44676698706354756}, 'deu': {'mean': 0.8300447089838453, 'sd': 7.192759242498684, 'median': 0.0, 'loss_corpus': 0.7325493084224348}} power=0.035 opt=0.068 half=0.048 per_lang={'pol': 0.1275, 'deu': 0.265} N_needed=17532
+[2027-01-01T06:34:35Z] rc=0 in 20 s

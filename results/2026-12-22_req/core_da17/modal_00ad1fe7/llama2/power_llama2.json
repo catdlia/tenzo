@@ -1,0 +1,94 @@
+{
+ "pair": "llama2",
+ "probe_model": "llama-2-7b",
+ "langs": [
+  "pol",
+  "deu"
+ ],
+ "n_probe": 992,
+ "n_target": 1012,
+ "signature": "chrF++ (sacrebleu 2.6.0, word_order=2, beta=2)",
+ "seed": 0,
+ "b_outer": 400,
+ "b_inner": 400,
+ "losses": {
+  "u16": {
+   "pol": 0.01242483261297167,
+   "deu": 0.002954663106400801
+  },
+  "u8": {
+   "pol": 0.44676698706354756,
+   "deu": 0.7325493084224348
+  }
+ },
+ "power": {
+  "u16": {
+   "probability": 0.0,
+   "threshold": 0.8,
+   "pass_": false,
+   "n_pass": 0,
+   "optimistic_probability": 0.0,
+   "half_independent_probability": 0.005,
+   "per_language": {
+    "pol": 0.035,
+    "deu": 0.0425
+   },
+   "n_needed": {
+    "pol": 9594440,
+    "deu": 131720098
+   },
+   "n_needed_joint": 173119523,
+   "b_outer": 400,
+   "b_inner": 400
+  },
+  "u8": {
+   "probability": 0.035,
+   "threshold": 0.8,
+   "pass_": false,
+   "n_pass": 14,
+   "optimistic_probability": 0.0675,
+   "half_independent_probability": 0.0475,
+   "per_language": {
+    "pol": 0.1275,
+    "deu": 0.265
+   },
+   "n_needed": {
+    "pol": 13340,
+    "deu": 4547
+   },
+   "n_needed_joint": 17532,
+   "b_outer": 400,
+   "b_inner": 400
+  }
+ },
+ "sentence_spread": {
+  "u16": {
+   "pol": {
+    "mean": 0.10527504782766935,
+    "sd": 5.071241079421769,
+    "median": 0.0,
+    "loss_corpus": 0.01242483261297167
+   },
+   "deu": {
+    "mean": -0.04974137936885605,
+    "sd": 4.89041151912197,
+    "median": 0.0,
+    "loss_corpus": 0.002954663106400801
+   }
+  },
+  "u8": {
+   "pol": {
+    "mean": 0.4441699809272857,
+    "sd": 7.225327396541789,
+    "median": 0.0,
+    "loss_corpus": 0.44676698706354756
+   },
+   "deu": {
+    "mean": 0.8300447089838453,
+    "sd": 7.192759242498684,
+    "median": 0.0,
+    "loss_corpus": 0.7325493084224348
+   }
+  }
+ }
+}
