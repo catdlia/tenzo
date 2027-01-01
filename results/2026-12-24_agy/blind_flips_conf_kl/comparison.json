@@ -1,0 +1,467 @@
+{
+  "flips": {
+    "core_total_rows": 196,
+    "core_unique_groups": 28,
+    "matched_groups": 28,
+    "matched_mean_ratio_cells": 84,
+    "blind_only_groups": [
+      "('weights', 'mistral_leolm_wqsib', 'ntrex', 'w16')",
+      "('weights', 'mistral_leolm_wqsib', 'ntrex', 'w8')"
+    ],
+    "unmapped_core": [],
+    "max_pt_diff": 0.0004953311305841979,
+    "max_ci_diff": 0.0457716445554226,
+    "max_pl_diff": 0.000491883350093758,
+    "mismatches": [
+      {
+        "key": [
+          "cache",
+          "4b",
+          "ntrex",
+          "u8"
+        ],
+        "unit": "text",
+        "term": "mean",
+        "core": [
+          4.119,
+          3.198,
+          4.994
+        ],
+        "blind": [
+          4.118974689666292,
+          3.2191051884416346,
+          5.02653875271295
+        ],
+        "diffs": [
+          2.5310333708006283e-05,
+          0.02110518844163467,
+          0.03253875271295037
+        ]
+      },
+      {
+        "key": [
+          "weights",
+          "mistral_leolm_da13",
+          "ntrex",
+          "w8"
+        ],
+        "unit": "text",
+        "term": "mean",
+        "core": [
+          39.125,
+          36.368,
+          41.957
+        ],
+        "blind": [
+          39.125125700330415,
+          36.385601399401814,
+          42.00277164455542
+        ],
+        "diffs": [
+          0.00012570033041470197,
+          0.017601399401812046,
+          0.0457716445554226
+        ]
+      }
+    ]
+  },
+  "table_a": {
+    "ds_rows": 24,
+    "matched_delta16_raw": 17,
+    "matched_delta16_adj": 14,
+    "max_delta16_raw_pt_diff": 2.9980462556977727e-12,
+    "max_delta16_adj_pt_diff": 4.699018951725975e-13,
+    "max_delta16_ci_diff": 0.003365528943194085,
+    "extensions_cross_check": {
+      "n_checks": 7,
+      "max_raw_diff": 4.953815135877448e-13,
+      "max_adj_diff": 2.511324481702104e-13,
+      "max_ci_diff": 0.0035692979080071963,
+      "checks": [
+        {
+          "key": [
+            "mistral-occiglot",
+            "cache",
+            "ntrex"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum+tokens_summary_constant",
+          "raw_ds": 0.875066408959,
+          "raw_recheck": 0.8750664089588336,
+          "raw_diff": 1.6642243139131097e-13,
+          "adj_ds": 0.684242643599,
+          "adj_recheck": 0.6842426435992016,
+          "adj_diff": 2.0161650127192843e-13,
+          "max_ci_diff": 0.003365528943194085,
+          "fp_n_equals_u_n": true
+        },
+        {
+          "key": [
+            "mistral-occiglot",
+            "cache",
+            "wmt24pp"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum+tokens_summary_constant",
+          "raw_ds": 0.760367426971,
+          "raw_recheck": 0.7603674269708083,
+          "raw_diff": 1.9173551635276453e-13,
+          "adj_ds": 0.589327809938,
+          "adj_recheck": 0.589327809938117,
+          "adj_diff": 1.1690648449302898e-13,
+          "max_ci_diff": 0.0035692979080071963,
+          "fp_n_equals_u_n": true
+        },
+        {
+          "key": [
+            "llama2",
+            "cache",
+            "wmt24pp"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum",
+          "raw_ds": 0.317481401764,
+          "raw_recheck": 0.31748140176394823,
+          "raw_diff": 5.179190409876355e-14,
+          "adj_ds": 0.197523979513,
+          "adj_recheck": 0.1975239795130081,
+          "adj_diff": 8.104628079763643e-15,
+          "max_ci_diff": 0.00040591673983353393,
+          "fp_n_equals_u_n": true
+        },
+        {
+          "key": [
+            "da20",
+            "cache",
+            "ntrex"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum",
+          "raw_ds": 0.641186579342,
+          "raw_recheck": 0.6411865793424953,
+          "raw_diff": 4.953815135877448e-13,
+          "adj_ds": 0.555619478553,
+          "adj_recheck": 0.5556194785529087,
+          "adj_diff": 9.126033262418787e-14,
+          "max_ci_diff": 0.00037613657085766583
+        },
+        {
+          "key": [
+            "da21",
+            "cache",
+            "ntrex"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum",
+          "raw_ds": 0.634080322683,
+          "raw_recheck": 0.6340803226833096,
+          "raw_diff": 3.0964120156795616e-13,
+          "adj_ds": 0.493254862989,
+          "adj_recheck": 0.4932548629887489,
+          "adj_diff": 2.511324481702104e-13,
+          "max_ci_diff": 0.002153412048582326
+        },
+        {
+          "key": [
+            "da20",
+            "cache",
+            "wmt24pp"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum",
+          "raw_ds": 0.533262553254,
+          "raw_recheck": 0.5332625532542612,
+          "raw_diff": 2.6123547769429933e-13,
+          "adj_ds": 0.486185877947,
+          "adj_recheck": 0.48618587794720247,
+          "adj_diff": 2.024491685403973e-13,
+          "max_ci_diff": 0.0015752118101440837
+        },
+        {
+          "key": [
+            "da21",
+            "cache",
+            "wmt24pp"
+          ],
+          "method": "delta16",
+          "p2_source": "per_window_p2_sum",
+          "raw_ds": 0.694977556767,
+          "raw_recheck": 0.694977556766528,
+          "raw_diff": 4.720668300706166e-13,
+          "adj_ds": 0.565580811874,
+          "adj_recheck": 0.5655808118738528,
+          "adj_diff": 1.4721557306529576e-13,
+          "max_ci_diff": 0.002413580941125981
+        }
+      ]
+    },
+    "diffs": [
+      {
+        "type": "p2_availability_diff",
+        "key": [
+          "mistral_occiglot",
+          "cache",
+          "ntrex"
+        ],
+        "ds_p2_source": "raw_cache_fp_p2_sum (per window); tokens_summary p2_mean (constant per language/corpus)",
+        "ds_after": "0.684242643599",
+        "blind_p2_source": "no_data"
+      },
+      {
+        "type": "p2_availability_diff",
+        "key": [
+          "mistral_occiglot",
+          "cache",
+          "wmt24pp"
+        ],
+        "ds_p2_source": "raw_cache_fp_p2_sum (per window); tokens_summary p2_mean (constant per language/corpus)",
+        "ds_after": "0.589327809938",
+        "blind_p2_source": "no_data"
+      },
+      {
+        "type": "ds_only_no_data",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex"
+        ],
+        "ds_p2_source": "\u043d\u0435\u043c\u0430\u0454 \u0434\u0430\u043d\u0438\u0445"
+      },
+      {
+        "type": "p2_availability_diff",
+        "key": [
+          "llama2",
+          "cache",
+          "wmt24pp"
+        ],
+        "ds_p2_source": "raw_cache_fp_p2_sum (per window)",
+        "ds_after": "0.197523979513",
+        "blind_p2_source": "no_data"
+      },
+      {
+        "type": "measure_diff",
+        "key": [
+          "da20_pllum_krikri",
+          "cache",
+          "ntrex"
+        ],
+        "ds_measure": "delta16 crossing per-token KL curve (target EN L=16)",
+        "blind_measure": "half_log2_ratio",
+        "ds_raw": 0.641186579342,
+        "blind_raw": 0.5976954895740014,
+        "ds_adj": 0.555619478553,
+        "blind_adj": 0.5121283887844148
+      },
+      {
+        "type": "measure_diff",
+        "key": [
+          "da20_pllum_krikri",
+          "cache",
+          "wmt24pp"
+        ],
+        "ds_measure": "delta16 crossing per-token KL curve (target EN L=16)",
+        "blind_measure": "half_log2_ratio",
+        "ds_raw": 0.533262553254,
+        "blind_raw": 0.529811224041277,
+        "ds_adj": 0.486185877947,
+        "blind_adj": 0.48273454873421834
+      },
+      {
+        "type": "ds_only_no_data",
+        "key": [
+          "da20_pllum_krikri",
+          "weights",
+          "ntrex"
+        ],
+        "ds_p2_source": "\u043d\u0435\u043c\u0430\u0454 \u0434\u0430\u043d\u0438\u0445"
+      },
+      {
+        "type": "measure_diff",
+        "key": [
+          "da21_qwen3_cot_sft",
+          "cache",
+          "ntrex"
+        ],
+        "ds_measure": "delta16 crossing per-token KL curve (target EN L=16)",
+        "blind_measure": "half_log2_ratio",
+        "ds_raw": 0.634080322683,
+        "blind_raw": 0.7026351473322141,
+        "ds_adj": 0.493254862989,
+        "blind_adj": 0.5618096876376534
+      },
+      {
+        "type": "measure_diff",
+        "key": [
+          "da21_qwen3_cot_sft",
+          "cache",
+          "wmt24pp"
+        ],
+        "ds_measure": "delta16 crossing per-token KL curve (target EN L=16)",
+        "blind_measure": "half_log2_ratio",
+        "ds_raw": 0.694977556767,
+        "blind_raw": 0.7556575816825599,
+        "ds_adj": 0.565580811874,
+        "blind_adj": 0.6262608367898848
+      },
+      {
+        "type": "ds_only_no_data",
+        "key": [
+          "da21_qwen3_cot_sft",
+          "weights",
+          "ntrex"
+        ],
+        "ds_p2_source": "\u043d\u0435\u043c\u0430\u0454 \u0434\u0430\u043d\u0438\u0445"
+      }
+    ]
+  },
+  "table_b": {
+    "ds_total_rows": 468,
+    "ds_na_rows": 54,
+    "matched_rows": 402,
+    "max_kl_per_token_diff": 4.00812716350174e-12,
+    "max_kl_per_100en_diff": 4.687308319262229e-10,
+    "blind_only_count": 6,
+    "blind_only_sample": [
+      "('4b', 'cache', 'ntrex', 16, 'gemma-3-4b-pt', 'bul')",
+      "('4b', 'cache', 'ntrex', 16, 'gemma-3-4b-pt', 'eng')",
+      "('4b', 'cache', 'ntrex', 16, 'gemma-3-4b-pt', 'ukr')",
+      "('4b', 'cache', 'ntrex', 8, 'gemma-3-4b-pt', 'bul')",
+      "('4b', 'cache', 'ntrex', 8, 'gemma-3-4b-pt', 'eng')",
+      "('4b', 'cache', 'ntrex', 8, 'gemma-3-4b-pt', 'ukr')"
+    ],
+    "diffs": [
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "bielik-7b",
+          "pol"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "bielik-7b",
+          "deu"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "bielik-7b",
+          "eng"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "mistral-7b",
+          "pol"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "mistral-7b",
+          "deu"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          16,
+          "mistral-7b",
+          "eng"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "bielik-7b",
+          "pol"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "bielik-7b",
+          "deu"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "bielik-7b",
+          "eng"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "mistral-7b",
+          "pol"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "mistral-7b",
+          "deu"
+        ]
+      },
+      {
+        "type": "ds_present_blind_missing",
+        "key": [
+          "mistral_occiglot",
+          "weights",
+          "ntrex",
+          8,
+          "mistral-7b",
+          "eng"
+        ]
+      }
+    ]
+  }
+}
