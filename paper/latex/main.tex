@@ -61,13 +61,12 @@
 \label{sec:related}
 \begin{itemize}
 \item closest: eviction under a fixed token budget \citep{anonymous-2026-equal-tokens}; there the gap follows the share of tokens kept, here all tokens are kept
-\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix,svamseekar-2026-whopays} or at 8 bits on top of quantized weights, KL on the model's own answers; it also gives the rise of NLL on the same 60 parallel documents, but for weights and for weights together with the cache, not for the cache alone \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
+\item quantized cache by language, but in accuracy \citep{song-yoo-2026-pnmix} or at 8 bits on top of quantized weights, KL on the model's own answers; it also gives the rise of NLL on the same 60 parallel documents, but for weights and for weights together with the cache, not for the cache alone \citep{cislabs-2026-mlquantbench}; differences between languages mixed or not visible
 \item weights by language on the same text, Ukrainian included, perplexity per English token count \citep{iakovenko-dupont-2025-comparing}: our weights column repeats the direction
-\item weights by language: accuracy, translation and judged answers, in some settings with quantized activations \citep{marchisio-etal-2024-quantization}, translation \citep{marie-fujita-2025-uneven}, perplexity \citep{thomas-2026-lcd}, 4-bit weights of small models in eight other languages, accuracy \citep{soualhi-2026-quanttax}, compression methods with a multilingual subset, accuracy \citep{von-rad-etal-2026-unicomp}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are
+\item weights by language: accuracy, translation and judged answers, in some settings with quantized activations \citep{marchisio-etal-2024-quantization}, 4-bit weights of small models in eight other languages, accuracy \citep{soualhi-2026-quanttax}; parallel sets exist there too, so ``same text'' is not the difference: the cache, the siblings and the order between weights and cache are
 \item closest for Ukrainian and \qkm{}: weights, paired questions \citep{kholodniak-2026-survive}
-\item calibration language: weights \citep{chimoto-etal-2026-calibrating,waskito-etal-2026-multilinguality}
-\item methods of cache quantization, judged on English perplexity and English tasks only \citep{liu-etal-2024-kivi,hooper-etal-2024-kvquant,ashkboos-etal-2024-quarot}
-\item bits of the cache by layer, no comparison of languages \citep{li-etal-2025-kvtuner}
+\item calibration language: weights \citep{chimoto-etal-2026-calibrating}
+\item methods of cache quantization, judged on English perplexity and English tasks only \citep{liu-etal-2024-kivi,ashkboos-etal-2024-quarot}
 \item opposite sign: low-rank truncation of the cache, English hardest \citep{chen-etal-2026-kvcore}; rank in seven models, relative growth of perplexity in one, English from other data sets than the other languages
 \item which resource group loses more changes with the weight format \citep{mekala-etal-2025-long-context-quantization}
 \item one adapted model against its parent, weights: no protection from adaptation \citep{john-etal-2026-bavarian}; forgetting after continual pretraining on 32 languages, uncompressed \citep{ahuja-blevins-2026-specializing}
@@ -102,18 +101,11 @@
 \item Figure~\ref{fig:text}: mean of seven languages $+0.64$ $[0.53, 0.75]$ % A1
 \item split: tokens $+0.47$, rest probably raised, $+0.17$ $[0.07, 0.28]$, lower limit below the implementation bound $0.27$; token share 0.65--0.73 \emph{in bits}, by how much one bit lowers the loss (a factor of 4, or 4.4--4.9 as measured); on the $\ln$ KL scale of Table~\ref{tab:cost} the token share is 0.61 % A2 A3
 \item the rest is relative to English and \emph{uneven}: near zero for Greek ($+0.02$), largest for Turkish and Czech; below zero in 33 of 133 cells % A3
-\item other reference: against German $+0.07$ $[-0.01, 0.18]$; the order of languages does not change (rank correlation 1.00) % A3a
 \item English is the only original in these corpora; checked on texts written in Czech, German, Turkish, Polish and Ukrainian and translated into English \citep{bojar-etal-2018-findings,barrault-etal-2020-findings,kocmi-etal-2023-findings}, rule written before the data, six models up to 4B: the surcharge does not disappear, $+0.60$ $[0.45, 0.73]$ on the same text and $+0.32$ $[0.24, 0.41]$ per token (lower limit below the implementation bound $0.27$), against $+0.66$ and $+0.29$ on NTREX for the same models and languages; shown is ``more than half remains'', not equality; do not compare with the mean of the large pool % A12
-\item the original matters a little, through the length of the translation: inside WMT18 the surcharge is larger by $0.08$ $[0.01, 0.14]$ when English is the original, per token no difference seen; the token share ($\frac{1}{2}\log_2$ of the token ratio over the surcharge) falls from 0.60 to 0.48, after the data; by the other measure, same text minus per token, from 0.56 to 0.46; name the measure % A12 A13
-\item Ukrainian: $+0.64$ $[0.50, 0.80]$ in total % A5
 \item Ukrainian per token: rule written before the data, 13 models: \emph{undetermined}, $+0.12$ $[-0.04, 0.29]$; next to it the description on 19 models, $+0.17$ $[0.07, 0.28]$; name both pools % B1 B4
 \item the same rule met for Polish, Czech, Turkish, but their lower limits $0.03$, $0.06$, $0.08$ are below the implementation bound $0.27$, so \emph{not established}; Bulgarian, German and Greek undetermined % B2 B3 ULP
-\item sign per token also reversed in 2 of our 19 models, Qwen3-14B ($-0.21$) and Gemma-3-12B ($-0.16$), and outside them in Gemma-3-27B ($-0.23$; $-0.12$ without window 16) and Qwen3-8B ($-0.36$), which joins the pool after 26.12; connect to \citet{chen-etal-2026-kvcore} % B8, paper/against_us.md
-\item not only Slavic: Turkish pays about as much, Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
-\item six models of 10--14B: $+0.66$ $[0.26, 1.06]$, two of them also in the pool % A10
 \item Qwen3-8B-Base (the base of the CoT-SFT pair), new, $-0.04$ $[-0.18, 0.16]$ for the same text, five of seven languages below zero; it depends on the reference level: $+0.19$, $-0.05$, $+0.19$, $+0.11$ $[-0.26, 0.51]$ with English at 8, 11, 23, 32 levels; Qwen3-14B still pays $+0.33$; so \emph{not every model up to 14B pays} % A9b
-\item exception: Gemma-3-27B $+0.03$ $[-0.16, 0.26]$; one model; seen \emph{before} the limit of 14B was written down; it rests on one English window with 23\% of the English loss, without it $+0.18$ $[0.07, 0.28]$ % A9
-\item the limit is not needed: all 25 models with the 27B one and Qwen3-8B $+0.63$ $[0.49, 0.77]$, after the data % A9a
+\item the exception above 14B (Gemma-3-27B), the original of the translation, the other reference and the other details in Appendix~\ref{app:text}
 \end{itemize}
 
 \section{Weights and Cache}
@@ -130,38 +122,27 @@
 
 \begin{itemize}
 \item Table~\ref{tab:cost}, first column first: what the number of tokens alone gives
-\item same text, both sides close in size (our grid 4 bits plus 1 for scale and minimum; \qkm{} 4.8--5.3 bits per weight, never ``4 bits''): cache 2.88, weights 2.93, \qkm{} 2.78; description, after the data % G8
 \item simulated weights against cache, order of languages, Pearson over seven languages inside a model, mean of six models: $r=0.86$ $[0.65, 0.97]$ % V1
-\item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.55, 0.93]$, five models of six % G1 G2
-\item \emph{thin margin}: threshold 0.5; lower limit 0.47--0.50 without any one of the five models other than TinyLlama, 0.41 without Ukrainian % G10
-\item TinyLlama: 0.25, not explained % G2
+\item rule for \qkm{}, written before the data, confirmed: $r=0.79$ $[0.55, 0.93]$, five models of six; \emph{thin margin}, TinyLlama $0.25$ (Appendix~\ref{app:order}) % G1 G2 G10
 \item same rule on six other families, before their data: not established, $r=0.77$ $[0.39, 0.97]$; five models $0.88$--$0.99$, Qwen3-1.7B $-0.11$; twelve together $0.78$ $[0.56, 0.93]$, description; never ``confirmed on twelve families'' % G14
-\item \qe{} 0.43 and \qs{} 0.49: weak; not measurement noise (order reliability 0.84--1.00); cause unknown, weights and 8-bit activations not separated % G5 G11
-\item real cache of \texttt{llama.cpp} (7b923e6), default \texttt{q4\_0} with the Hadamard rotation, the six models up to 4B, rule written before the data: order of the seven languages inside a model the same as in the cache simulator, $r=+0.99$ $[0.93, 0.99]$, Spearman positive in 6 of 6, different windows $+0.95$; not new independent evidence, the simulator already contains the rotated \texttt{q4\_0}, so the engine does what the simulator predicted % G15
-\item without the rotation, as before b8624 (rest of the code new): not established by the rule, $r=+0.76$ $[0.34, 0.98]$, the spread from TinyLlama ($r=-0.22$); as visible: equal noise at the output alone gives $r=+0.40$ $[-0.01, 0.76]$, the engine above it $+0.59$ $[0.23, 0.96]$ with the rotation, $+0.36$ $[0.16, 0.60]$ without % G15
-\item order is of each model, not of languages in general: weights of one model against the cache of others 0.37 % V4
+\item real cache of \texttt{llama.cpp}, default \texttt{q4\_0} with the Hadamard rotation, the six models up to 4B, rule written before the data: order of languages the same as in the cache simulator, $r=+0.99$ $[0.93, 0.99]$; not new independent evidence, the simulator already contains the rotated \texttt{q4\_0}; without the rotation not established (Appendix~\ref{app:order}) % G15
 \end{itemize}
 
 \section{What the Model Was Trained On}
 \label{sec:adapted}
 \begin{itemize}
-\item design: siblings, one base adapted to Ukrainian or to Bulgarian \citep{yukhymenko-etal-2025-mamaylm1,insait-2026-bggpt3,alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt}, or to Polish or German \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm}; same text and, except Krikri and BgGPT-7B (extended vocabulary, token bonus beside), the same tokenizer, so tokens cancel; the shift of the English reference cancels only in the mean of the two languages
-\item 9B: own language \emph{relatively} cheaper by $+0.50$ $[0.44, 0.55]$ on NTREX, $+0.49$ on WMT24++; 4B: $+0.25$ and $+0.24$, found after the data; the rule was written because of it and before all other siblings % Ge1-Ge3
-\item 4B cache under the grid perturbation, rule written before these numbers, met on both corpora: the 4B numbers stay ($0.25$, $0.24$, old run); beside, range of the six variants (the unperturbed grid and five perturbed ones): NTREX mean $0.242$--$0.254$, Ukrainian $0.217$--$0.259$, Bulgarian $0.249$--$0.273$, smallest lower limit $0.192$ / $0.114$ / $0.127$; WMT24++ mean $0.218$--$0.242$, Ukrainian $0.224$--$0.262$, Bulgarian $0.186$--$0.247$, smallest lower limit $0.181$ / $0.151$ / $0.101$; Appendix~\ref{app:ulp} % Ge3 ULP core_64
-\item two other rotations of the cache quantizer, 9B and Mistral-7B pairs: same verdict on both corpora, the mean moves by at most $0.05$ bits; another rotation changes the grid far more than one ULP, but $0.05$ is a shift of the siblings' mean, where English cancels, and $0.137$ of one language against English on one window, so never compare them as one quantity; for 4B not measured % Ge31 ULP
+\item design: siblings, one base adapted to Ukrainian or to Bulgarian \citep{yukhymenko-etal-2025-mamaylm1,insait-2026-bggpt3,alexandrov-etal-2025-mamaylm,alexandrov-etal-2024-bggpt}, or to Polish or German \citep{ociepa-etal-2025-bielik7b,pluster-2023-leolm}; same text and, except Krikri and BgGPT-7B (extended vocabulary, token bonus beside), the same tokenizer, so tokens cancel; the shift of the English reference cancels only in the mean of the two languages; further checks in Appendix~\ref{app:siblings}
+\item 9B: own language \emph{relatively} cheaper by $+0.50$ $[0.44, 0.55]$ on NTREX, $+0.49$ on WMT24++; 4B: $+0.25$ and $+0.24$, found after the data; the rule was written because of it and before all other siblings; 4B under the grid perturbation: rule met, numbers stay, mean over six variants (unperturbed and five perturbed) $0.242$--$0.254$ and $0.218$--$0.242$ % Ge1-Ge3 ULP
 \item another family, base Mistral-7B \citep{jiang-etal-2023-mistral}, Polish against German: $+1.01$ $[0.95, 1.07]$ and $+0.92$ $[0.87, 0.97]$; languages neither was taught differ by up to $0.57$, German not separated from Ukrainian % Ge13 Ge15
 \item fourth base, Llama-2-7B \citep{touvron-etal-2023-llama2,opi-pg-2024-qra}, Polish against German: \emph{undetermined} on NTREX (mean $+0.35$ $[0.30, 0.41]$, Polish alone at zero), met on WMT24++ in our implementation, $+0.32$ $[0.27, 0.36]$, and under weights, $+0.30$ $[0.27, 0.33]$, both lower limits at the implementation bound $0.27$ (the bound was measured on the cache, not on weights); so ``four pairs of five, on four bases of three families; for the Llama-2 pair not established'' in the abstract too % Ge22
-\item fifth pair, Llama-3.1-8B \citep{grattafiori-etal-2024-llama3}, PLLuM \citep{kocon-etal-2025-pllum} (Polish) against Krikri (Greek, reference to add): rule written before the data, repeated on both corpora, per token $+0.64$ $[0.56, 0.71]$ and $+0.53$ $[0.45, 0.59]$; as visible: placebo, the largest contrast of untaught languages, $0.34$ and $0.28$, nearly all from Ukrainian; Krikri against the base, Greek per token, NTREX not established; cache only % Ge32
+\item fifth pair, Llama-3.1-8B \citep{grattafiori-etal-2024-llama3}, PLLuM \citep{kocon-etal-2025-pllum} (Polish) against Krikri (Greek, reference to add): rule written before the data, repeated on both corpora, per token $+0.64$ $[0.56, 0.71]$ and $+0.53$ $[0.45, 0.59]$; placebo and Krikri against the base in Appendix~\ref{app:siblings}; cache only % Ge32
 \item marked CoT-SFT, apart from the five: Qwen3-8B-DE against Qwen3-8B-FR, same recipe, fine-tuning on reasoning, about 10B tokens: repeated, $+0.63$ $[0.55, 0.72]$ and $+0.70$ $[0.61, 0.78]$; as visible: against the base the taught language did not get cheaper, German dearer by $0.28$ and $0.18$ in our implementation (limits within the implementation bound $0.27$), French not established, loss about 10\% higher; the difference comes from prose getting worse in the sibling's language; expected $0.1$--$0.3$, not met % Ge33
-\item second German adaptation of Mistral-7B \citep{occiglot-2024-7b} against the Polish one: $+0.88$ $[0.81, 0.95]$ and $+0.76$ $[0.70, 0.82]$; no claim on the difference of the two German models, it is within the implementation bound $0.27$; beside, $+1.01$ and $+0.92$ with LeoLM; data overlap, so not ``independent'' % Ge24
-\item after a correction for the confidence of the model: $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B on NTREX, at 4B below the implementation bound $0.27$; description % Ge15g
 \item 61--65\% of the 9B difference is the \emph{other} languages getting dearer; not ``training makes a language cheaper''; 66--74\% for the Mistral pair; on Llama-2-7B all of it; all without the English reference, with it the shares differ % Ge5 Ge14 Ge18
-\item eleven pairs against their bases (eight on WMT24++: without the two on Llama-2-7B and without PLLuM, whose WMT24++ data came later, for the fifth sibling pair), eight of them the siblings themselves: rule written before the data, met on both corpora, $+0.53$ $[0.34, 0.74]$ and $+0.52$ $[0.28, 0.79]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
-\item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, rule written before the data, met in both; at 4B the margin is smaller than the implementation bound $0.27$, but the bound was measured on the grid of the cache, the weights were not perturbed with it; 60\% of the 9B difference, against the instruction-tuned base, is again the other language getting dearer (without the English reference); against the pretrained 9B base the taught language is cheaper only in MamayLM, BgGPT not established on WMT24++, in our implementation, below the implementation bound $0.27$ % Ge10-Ge12 Ge30
+\item weights of the siblings, our grid, NTREX: 9B $+0.43$ $[0.39, 0.46]$, 4B $+0.21$ $[0.19, 0.24]$, rule written before the data, met in both; at 4B the margin is smaller than the implementation bound $0.27$, but the bound was measured on the grid of the cache, the weights were not perturbed with it % Ge10-Ge12 Ge30
 \item the same in a real format, \qkm{}, rule written before the data, met in all three pairs measured: 4B $0.17$ $[0.15, 0.20]$, 9B $0.41$ $[0.37, 0.46]$, Mistral-7B $0.85$ $[0.79, 0.90]$ (at 4B below the implementation bound $0.27$, measured on our grid, not on that of \texttt{llama.cpp}, so nothing said about its effect there), half the $\log_2$ of the KL ratio, not a crossing of curves, so not comparable with the simulated numbers; Llama-2-7B and Llama-3.1-8B not measured % Ge27
 \item only the language changes: our own training of Llama-3.2-1B to Ukrainian or Bulgarian, same recipe, two seeds each, 100M tokens; rule written before the data, met on both corpora and on the weights: $0.46$ $[0.42, 0.49]$, $0.48$ $[0.45, 0.51]$, weights $0.35$ $[0.33, 0.38]$; spread between seeds at most $0.02$; here the own fall is about half of it (cache) or more (weights), unlike the published pairs; one base: on a second base, Qwen3-1.7B, the probe gave $+0.073$ $[0.047, 0.101]$, below the threshold $0.10$ written before the data (first base $+0.227$), so no main runs; the verdict stays, though the probe lay within the implementation bound $0.27$ of the threshold; a limitation, not ``repeated'' % Ge28 Ge34
-\item translation (D-A17), one point, the text is whole without it: chrF++ on FLORES-200 devtest, cache at 4 and 3 bits, probe with start / stop, rule before the data; checks of the implementation made precise before the first translations: bitwise equality unreachable because of the order of floating-point operations, so for the compressed schemes the means are compared; all four pairs: no power at the probe (4B 0.67, Llama-2-7B 0.035, 9B 0.018, 7B 0.005 against 0.8), no adapted model run; whether adaptation reduces the loss of translation under a compressed cache is \emph{not established}, neither way; on these four probes (the unadapted bases of the pairs) a 3-bit cache changes chrF++ by $-0.09$ to $1.85$ from $40$--$61$, loss above zero in four of eight cases: UK $1.85$ $[1.30, 2.39]$ and BG $1.73$ $[1.28, 2.19]$ on 4B, PL $0.65$ $[0.31, 0.97]$ on 7B, DE $0.73$ $[0.29, 1.17]$ on Llama-2-7B; not established: 9B UK $0.25$ $[-0.01, 0.52]$, BG $0.27$ $[-0.03, 0.57]$, Llama-2-7B PL $0.45$ $[-0.02, 0.90]$; description; never ``no loss at 9B'', never ``translation does not suffer'', never no power as no effect % D-A17 D-A17p
 \item weights, third pair (Polish, German): $+0.84$ $[0.79, 0.90]$, rule met; Ukrainian, taught to neither, differs by $0.58$ $[0.43, 0.73]$; the effect exceeds the largest contrast of three untaught languages, $0.48$, by $0.36$ $[0.31, 0.42]$ % Ge16 Ge17 Ge17a
+\item translation as a task, chrF++ on FLORES-200 with the cache at 4 and 3 bits, rule written before the data: the probe on the unadapted base had no power in any of the four pairs, so whether adaptation reduces the loss of translation under a compressed cache is \emph{not established}, neither way (Appendix~\ref{app:translation}) % D-A17 D-A17p
 \end{itemize}
 
 \section{Conclusion}
@@ -186,13 +167,14 @@
 \item cost in KL, a loss of the distribution, not of the quality of answers, which it predicts poorly at small losses \citep{nikolic-etal-2026-displacement}; on the task no language difference seen, one model; on three more models (Llama-3.1-8B, Gemma-3-4B, Qwen2.5-7B) the drop at \texttt{q4\_0} is $2.5$ and $1.9$ points, Qwen2.5-7B falls to zero, and whether Slavic languages lose more depends on the scale % D5
 \item Polish and Czech NTREX windows contain no-break spaces (626 and 334), WMT24++ has none in these languages; same text, the seven models with both corpora: Polish $+0.81$ on NTREX, $+0.67$ on WMT24++, Czech $+0.75$ and $+0.69$ % A11
 \item order of languages depends on the set of languages: without German and Ukrainian $r$ falls to $0.62$ $[0.07, 0.96]$ (grid) and $0.57$ $[0.01, 0.93]$ (\qkm{}), mostly through TinyLlama; the other five models keep $0.90$ and $0.84$; description % G12
-\item translation: no power at the probe in all four pairs, so the consequence for translation is not checked (D-A17)
+\item translation: no power at the probe in all four pairs, so the consequence for translation is not checked
 \item causes not shown
 \end{itemize}
 
 \section*{Ethical Considerations}
 \begin{itemize}
-\item public evaluation corpora and their licences (\texttt{DATA\_LICENSES}); no ranking of languages
+% licences: DATA_LICENSES in the repository
+\item public evaluation corpora and their licences; no ranking of languages
 \end{itemize}
 
 % The authors write this themselves: paper/AI_DISCLOSURE_TODO.md (also on its place in a review version)
@@ -206,7 +188,51 @@
 \section{Models}
 \label{app:models}
 \begin{itemize}
-\item table from \texttt{model\_table.md}: repository, revision, size, type, where used, licence
+% source: model_table.md
+\item table: repository, revision, size, type, where used, licence
+\end{itemize}
+
+\section{The Same Text: Details}
+\label{app:text}
+\begin{itemize}
+\item other reference: against German $+0.07$ $[-0.01, 0.18]$; the order of languages does not change (rank correlation 1.00) % A3a
+\item the original matters a little, through the length of the translation: inside WMT18 the surcharge is larger by $0.08$ $[0.01, 0.14]$ when English is the original, per token no difference seen; the token share ($\frac{1}{2}\log_2$ of the token ratio over the surcharge) falls from 0.60 to 0.48, after the data; by the other measure, same text minus per token, from 0.56 to 0.46; name the measure % A12 A13
+\item Ukrainian: $+0.64$ $[0.50, 0.80]$ in total % A5
+\item sign per token also reversed in 2 of our 19 models, Qwen3-14B ($-0.21$) and Gemma-3-12B ($-0.16$), and outside them in Gemma-3-27B ($-0.23$; $-0.12$ without window 16) and Qwen3-8B ($-0.36$), which joins the pool after 26.12; connect to \citet{chen-etal-2026-kvcore} % B8, paper/against_us.md
+\item not only Slavic: Turkish pays about as much, Slavic minus Turkish $+0.01$ $[-0.13, 0.12]$ % A7
+\item six models of 10--14B: $+0.66$ $[0.26, 1.06]$, two of them also in the pool % A10
+\item exception: Gemma-3-27B $+0.03$ $[-0.16, 0.26]$; one model; seen \emph{before} the limit of 14B was written down; it rests on one English window with 23\% of the English loss, without it $+0.18$ $[0.07, 0.28]$ % A9
+\item the limit is not needed: all 25 models with the 27B one and Qwen3-8B $+0.63$ $[0.49, 0.77]$, after the data % A9a
+\end{itemize}
+
+\section{Weights and Cache: Details}
+\label{app:order}
+\begin{itemize}
+\item same text, both sides close in size (our grid 4 bits plus 1 for scale and minimum; \qkm{} 4.8--5.3 bits per weight, never ``4 bits''): cache 2.88, weights 2.93, \qkm{} 2.78; description, after the data % G8
+\item \emph{thin margin}: threshold 0.5; lower limit 0.47--0.50 without any one of the five models other than TinyLlama, 0.41 without Ukrainian % G10
+\item TinyLlama: 0.25, not explained % G2
+\item \qe{} 0.43 and \qs{} 0.49: weak; not measurement noise (order reliability 0.84--1.00); cause unknown, weights and 8-bit activations not separated % G5 G11
+\item real cache of \texttt{llama.cpp} (7b923e6), default \texttt{q4\_0} with the Hadamard rotation, the six models up to 4B, rule written before the data: order of the seven languages inside a model the same as in the cache simulator, $r=+0.99$ $[0.93, 0.99]$, Spearman positive in 6 of 6, different windows $+0.95$; not new independent evidence, the simulator already contains the rotated \texttt{q4\_0}, so the engine does what the simulator predicted % G15
+\item without the rotation, as before b8624 (rest of the code new): not established by the rule, $r=+0.76$ $[0.34, 0.98]$, the spread from TinyLlama ($r=-0.22$); as visible: equal noise at the output alone gives $r=+0.40$ $[-0.01, 0.76]$, the engine above it $+0.59$ $[0.23, 0.96]$ with the rotation, $+0.36$ $[0.16, 0.60]$ without % G15
+\item order is of each model, not of languages in general: weights of one model against the cache of others 0.37 % V4
+\end{itemize}
+
+\section{Siblings: Further Checks}
+\label{app:siblings}
+\begin{itemize}
+\item fifth pair, as visible: placebo, the largest contrast of untaught languages, $0.34$ and $0.28$, nearly all from Ukrainian; Krikri against the base, Greek per token, NTREX not established % Ge32
+\item weights at 9B: 60\% of the difference, against the instruction-tuned base, is again the other language getting dearer (without the English reference); against the pretrained 9B base the taught language is cheaper only in MamayLM, BgGPT not established on WMT24++, in our implementation, below the implementation bound $0.27$ % Ge10-Ge12 Ge30
+\item 4B cache under the grid perturbation, rule written before these numbers, met on both corpora: the 4B numbers stay ($0.25$, $0.24$, old run); beside, range of the six variants (the unperturbed grid and five perturbed ones): NTREX mean $0.242$--$0.254$, Ukrainian $0.217$--$0.259$, Bulgarian $0.249$--$0.273$, smallest lower limit $0.192$ / $0.114$ / $0.127$; WMT24++ mean $0.218$--$0.242$, Ukrainian $0.224$--$0.262$, Bulgarian $0.186$--$0.247$, smallest lower limit $0.181$ / $0.151$ / $0.101$; Appendix~\ref{app:ulp} % Ge3 ULP core_64
+\item two other rotations of the cache quantizer, 9B and Mistral-7B pairs: same verdict on both corpora, the mean moves by at most $0.05$ bits; another rotation changes the grid far more than one ULP, but $0.05$ is a shift of the siblings' mean, where English cancels, and $0.137$ of one language against English on one window, so never compare them as one quantity; for 4B not measured % Ge31 ULP
+\item second German adaptation of Mistral-7B \citep{occiglot-2024-7b} against the Polish one: $+0.88$ $[0.81, 0.95]$ and $+0.76$ $[0.70, 0.82]$; no claim on the difference of the two German models, it is within the implementation bound $0.27$; beside, $+1.01$ and $+0.92$ with LeoLM; data overlap, so not ``independent'' % Ge24
+\item after a correction for the confidence of the model: $0.15$, $0.38$, $0.77$ at 4B, 9B, 7B on NTREX, at 4B below the implementation bound $0.27$; description % Ge15g
+\item eleven pairs against their bases (eight on WMT24++: without the two on Llama-2-7B and without PLLuM, whose WMT24++ data came later, for the fifth sibling pair), eight of them the siblings themselves: rule written before the data, met on both corpora, $+0.53$ $[0.34, 0.74]$ and $+0.52$ $[0.28, 0.79]$; without output sensitivity undetermined with the first seven pairs, confirmed with nine % Ge7 Ge8
+\end{itemize}
+
+\section{Translation}
+\label{app:translation}
+\begin{itemize}
+\item chrF++ on FLORES-200 devtest, cache at 4 and 3 bits, probe with start / stop, rule before the data; checks of the implementation made precise before the first translations: bitwise equality unreachable because of the order of floating-point operations, so for the compressed schemes the means are compared; all four pairs: no power at the probe (4B 0.67, Llama-2-7B 0.035, 9B 0.018, 7B 0.005 against 0.8), no adapted model run; whether adaptation reduces the loss of translation under a compressed cache is \emph{not established}, neither way; on these four probes (the unadapted bases of the pairs) a 3-bit cache changes chrF++ by $-0.09$ to $1.85$ from $40$--$61$, loss above zero in four of eight cases: UK $1.85$ $[1.30, 2.39]$ and BG $1.73$ $[1.28, 2.19]$ on 4B, PL $0.65$ $[0.31, 0.97]$ on 7B, DE $0.73$ $[0.29, 1.17]$ on Llama-2-7B; not established: 9B UK $0.25$ $[-0.01, 0.52]$, BG $0.27$ $[-0.03, 0.57]$, Llama-2-7B PL $0.45$ $[-0.02, 0.90]$; description; never ``no loss at 9B'', never ``translation does not suffer'', never no power as no effect % D-A17 D-A17p
 \end{itemize}
 
 \section{Implementation Bound}
@@ -225,7 +251,8 @@
 \section{Method Details}
 \label{app:method}
 \begin{itemize}
-\item table from \texttt{appendix\_method.md}; rules with outcomes and amendments
+% source: appendix_method.md
+\item table of the rules written before the data, with outcomes and amendments
 \end{itemize}
 
 \end{document}
