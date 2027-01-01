@@ -1,0 +1,555 @@
+what,pair,model,corpus,levels,lang,tokens,flips,percent,lo95,hi95,flips_per_100_eng_tokens
+cache,4B,mamaylm-4b,ntrex,u16,bul,10745,607,5.649,5.233,6.073,9.786
+cache,4B,mamaylm-4b,ntrex,u16,ces,9938,673,6.772,6.200,7.348,10.850
+cache,4B,mamaylm-4b,ntrex,u16,deu,8181,530,6.478,6.007,6.976,8.544
+cache,4B,mamaylm-4b,ntrex,u16,ell,13844,658,4.753,4.385,5.126,10.608
+cache,4B,mamaylm-4b,ntrex,u16,eng,6203,309,4.981,4.365,5.587,4.981
+cache,4B,mamaylm-4b,ntrex,u16,pol,11302,632,5.592,5.137,6.049,10.189
+cache,4B,mamaylm-4b,ntrex,u16,tur,8584,558,6.500,5.926,7.072,8.996
+cache,4B,mamaylm-4b,ntrex,u16,ukr,10634,515,4.843,4.321,5.358,8.302
+cache,4B,bggpt-4b,ntrex,u16,bul,10745,521,4.849,4.292,5.414,8.399
+cache,4B,bggpt-4b,ntrex,u16,ces,9938,661,6.651,6.024,7.266,10.656
+cache,4B,bggpt-4b,ntrex,u16,deu,8181,528,6.454,5.867,7.061,8.512
+cache,4B,bggpt-4b,ntrex,u16,ell,13844,704,5.085,4.660,5.531,11.349
+cache,4B,bggpt-4b,ntrex,u16,eng,6203,354,5.707,5.121,6.298,5.707
+cache,4B,bggpt-4b,ntrex,u16,pol,11302,676,5.981,5.540,6.422,10.898
+cache,4B,bggpt-4b,ntrex,u16,tur,8584,565,6.582,6.124,7.034,9.108
+cache,4B,bggpt-4b,ntrex,u16,ukr,10634,643,6.047,5.575,6.561,10.366
+cache,4B,gemma-3-4b-it,ntrex,u16,bul,10745,958,8.916,8.059,9.805,15.444
+cache,4B,gemma-3-4b-it,ntrex,u16,ces,9938,954,9.600,8.922,10.261,15.380
+cache,4B,gemma-3-4b-it,ntrex,u16,deu,8181,798,9.754,8.929,10.559,12.865
+cache,4B,gemma-3-4b-it,ntrex,u16,ell,13844,1113,8.040,7.452,8.633,17.943
+cache,4B,gemma-3-4b-it,ntrex,u16,eng,6203,500,8.061,7.310,8.837,8.061
+cache,4B,gemma-3-4b-it,ntrex,u16,pol,11302,1063,9.405,8.536,10.341,17.137
+cache,4B,gemma-3-4b-it,ntrex,u16,tur,8584,868,10.112,9.175,11.096,13.993
+cache,4B,gemma-3-4b-it,ntrex,u16,ukr,10634,939,8.830,8.121,9.535,15.138
+cache,4B,mamaylm-4b,ntrex,u8,bul,10745,1312,12.210,11.490,12.948,21.151
+cache,4B,mamaylm-4b,ntrex,u8,ces,9938,1378,13.866,12.976,14.778,22.215
+cache,4B,mamaylm-4b,ntrex,u8,deu,8181,1158,14.155,13.241,15.115,18.668
+cache,4B,mamaylm-4b,ntrex,u8,ell,13844,1516,10.951,10.274,11.650,24.440
+cache,4B,mamaylm-4b,ntrex,u8,eng,6203,782,12.607,11.480,13.753,12.607
+cache,4B,mamaylm-4b,ntrex,u8,pol,11302,1372,12.139,11.493,12.793,22.118
+cache,4B,mamaylm-4b,ntrex,u8,tur,8584,1254,14.609,13.584,15.607,20.216
+cache,4B,mamaylm-4b,ntrex,u8,ukr,10634,1103,10.372,9.704,11.072,17.782
+cache,4B,bggpt-4b,ntrex,u8,bul,10745,1056,9.828,9.175,10.493,17.024
+cache,4B,bggpt-4b,ntrex,u8,ces,9938,1303,13.111,12.284,13.978,21.006
+cache,4B,bggpt-4b,ntrex,u8,deu,8181,1114,13.617,12.702,14.522,17.959
+cache,4B,bggpt-4b,ntrex,u8,ell,13844,1514,10.936,10.180,11.703,24.408
+cache,4B,bggpt-4b,ntrex,u8,eng,6203,714,11.511,10.671,12.350,11.511
+cache,4B,bggpt-4b,ntrex,u8,pol,11302,1286,11.379,10.713,12.098,20.732
+cache,4B,bggpt-4b,ntrex,u8,tur,8584,1169,13.618,12.604,14.689,18.846
+cache,4B,bggpt-4b,ntrex,u8,ukr,10634,1358,12.770,11.968,13.610,21.893
+cache,4B,gemma-3-4b-it,ntrex,u8,bul,10745,1700,15.821,14.860,16.801,27.406
+cache,4B,gemma-3-4b-it,ntrex,u8,ces,9938,1810,18.213,17.225,19.238,29.179
+cache,4B,gemma-3-4b-it,ntrex,u8,deu,8181,1589,19.423,18.136,20.700,25.617
+cache,4B,gemma-3-4b-it,ntrex,u8,ell,13844,2052,14.822,13.710,15.951,33.081
+cache,4B,gemma-3-4b-it,ntrex,u8,eng,6203,984,15.863,14.752,16.964,15.863
+cache,4B,gemma-3-4b-it,ntrex,u8,pol,11302,1992,17.625,16.398,18.902,32.113
+cache,4B,gemma-3-4b-it,ntrex,u8,tur,8584,1673,19.490,18.086,20.928,26.971
+cache,4B,gemma-3-4b-it,ntrex,u8,ukr,10634,1834,17.247,16.328,18.155,29.566
+cache,4B,mamaylm-4b,wmt24pp,u16,bul,10764,668,6.206,5.689,6.701,9.766
+cache,4B,mamaylm-4b,wmt24pp,u16,ces,10476,682,6.510,5.889,7.107,9.971
+cache,4B,mamaylm-4b,wmt24pp,u16,deu,9149,617,6.744,6.129,7.349,9.020
+cache,4B,mamaylm-4b,wmt24pp,u16,ell,14001,760,5.428,5.012,5.856,11.111
+cache,4B,mamaylm-4b,wmt24pp,u16,eng,6840,409,5.980,5.314,6.681,5.980
+cache,4B,mamaylm-4b,wmt24pp,u16,pol,10619,613,5.773,5.286,6.284,8.962
+cache,4B,mamaylm-4b,wmt24pp,u16,tur,9395,606,6.450,6.005,6.901,8.860
+cache,4B,mamaylm-4b,wmt24pp,u16,ukr,11158,571,5.117,4.749,5.501,8.348
+cache,4B,bggpt-4b,wmt24pp,u16,bul,10764,567,5.268,4.670,5.881,8.289
+cache,4B,bggpt-4b,wmt24pp,u16,ces,10476,693,6.615,6.066,7.172,10.132
+cache,4B,bggpt-4b,wmt24pp,u16,deu,9149,576,6.296,5.729,6.887,8.421
+cache,4B,bggpt-4b,wmt24pp,u16,ell,14001,823,5.878,5.436,6.347,12.032
+cache,4B,bggpt-4b,wmt24pp,u16,eng,6840,452,6.608,6.072,7.139,6.608
+cache,4B,bggpt-4b,wmt24pp,u16,pol,10619,617,5.810,5.282,6.384,9.020
+cache,4B,bggpt-4b,wmt24pp,u16,tur,9395,682,7.259,6.682,7.825,9.971
+cache,4B,bggpt-4b,wmt24pp,u16,ukr,11158,750,6.722,6.149,7.283,10.965
+cache,4B,gemma-3-4b-it,wmt24pp,u16,bul,10764,956,8.881,8.079,9.758,13.977
+cache,4B,gemma-3-4b-it,wmt24pp,u16,ces,10476,997,9.517,8.634,10.437,14.576
+cache,4B,gemma-3-4b-it,wmt24pp,u16,deu,9149,910,9.946,9.077,10.796,13.304
+cache,4B,gemma-3-4b-it,wmt24pp,u16,ell,14001,1238,8.842,8.003,9.708,18.099
+cache,4B,gemma-3-4b-it,wmt24pp,u16,eng,6840,610,8.918,8.256,9.599,8.918
+cache,4B,gemma-3-4b-it,wmt24pp,u16,pol,10619,1005,9.464,8.575,10.365,14.693
+cache,4B,gemma-3-4b-it,wmt24pp,u16,tur,9395,981,10.442,9.545,11.406,14.342
+cache,4B,gemma-3-4b-it,wmt24pp,u16,ukr,11158,955,8.559,7.820,9.325,13.962
+cache,4B,mamaylm-4b,wmt24pp,u8,bul,10764,1445,13.424,12.601,14.282,21.126
+cache,4B,mamaylm-4b,wmt24pp,u8,ces,10476,1434,13.688,12.898,14.488,20.965
+cache,4B,mamaylm-4b,wmt24pp,u8,deu,9149,1282,14.012,13.062,14.968,18.743
+cache,4B,mamaylm-4b,wmt24pp,u8,ell,14001,1769,12.635,11.837,13.491,25.863
+cache,4B,mamaylm-4b,wmt24pp,u8,eng,6840,905,13.231,12.155,14.290,13.231
+cache,4B,mamaylm-4b,wmt24pp,u8,pol,10619,1399,13.174,12.392,13.949,20.453
+cache,4B,mamaylm-4b,wmt24pp,u8,tur,9395,1360,14.476,13.805,15.139,19.883
+cache,4B,mamaylm-4b,wmt24pp,u8,ukr,11158,1284,11.507,10.579,12.475,18.772
+cache,4B,bggpt-4b,wmt24pp,u8,bul,10764,1138,10.572,9.831,11.379,16.637
+cache,4B,bggpt-4b,wmt24pp,u8,ces,10476,1380,13.173,12.176,14.160,20.175
+cache,4B,bggpt-4b,wmt24pp,u8,deu,9149,1247,13.630,12.573,14.724,18.231
+cache,4B,bggpt-4b,wmt24pp,u8,ell,14001,1604,11.456,10.672,12.265,23.450
+cache,4B,bggpt-4b,wmt24pp,u8,eng,6840,842,12.310,11.382,13.316,12.310
+cache,4B,bggpt-4b,wmt24pp,u8,pol,10619,1353,12.741,11.828,13.711,19.781
+cache,4B,bggpt-4b,wmt24pp,u8,tur,9395,1383,14.721,13.715,15.707,20.219
+cache,4B,bggpt-4b,wmt24pp,u8,ukr,11158,1552,13.909,12.945,14.891,22.690
+cache,4B,gemma-3-4b-it,wmt24pp,u8,bul,10764,1805,16.769,15.843,17.709,26.389
+cache,4B,gemma-3-4b-it,wmt24pp,u8,ces,10476,1876,17.908,16.531,19.323,27.427
+cache,4B,gemma-3-4b-it,wmt24pp,u8,deu,9149,1826,19.958,18.831,21.082,26.696
+cache,4B,gemma-3-4b-it,wmt24pp,u8,ell,14001,2262,16.156,14.936,17.438,33.070
+cache,4B,gemma-3-4b-it,wmt24pp,u8,eng,6840,1188,17.368,16.131,18.558,17.368
+cache,4B,gemma-3-4b-it,wmt24pp,u8,pol,10619,1810,17.045,15.999,18.113,26.462
+cache,4B,gemma-3-4b-it,wmt24pp,u8,tur,9395,1882,20.032,18.488,21.709,27.515
+cache,4B,gemma-3-4b-it,wmt24pp,u8,ukr,11158,1912,17.136,16.160,18.133,27.953
+cache,9B,mamaylm-9b,ntrex,u16,bul,10794,375,3.474,3.094,3.857,6.072
+cache,9B,mamaylm-9b,ntrex,u16,ces,9425,328,3.480,3.042,3.910,5.311
+cache,9B,mamaylm-9b,ntrex,u16,deu,7733,255,3.298,2.938,3.667,4.129
+cache,9B,mamaylm-9b,ntrex,u16,ell,14451,464,3.211,2.934,3.488,7.513
+cache,9B,mamaylm-9b,ntrex,u16,eng,6176,162,2.623,2.249,3.009,2.623
+cache,9B,mamaylm-9b,ntrex,u16,pol,10387,322,3.100,2.850,3.372,5.214
+cache,9B,mamaylm-9b,ntrex,u16,tur,8764,362,4.131,3.734,4.540,5.861
+cache,9B,mamaylm-9b,ntrex,u16,ukr,10811,266,2.460,2.159,2.771,4.307
+cache,9B,bggpt-9b,ntrex,u16,bul,10794,234,2.168,1.896,2.472,3.789
+cache,9B,bggpt-9b,ntrex,u16,ces,9425,346,3.671,3.224,4.157,5.602
+cache,9B,bggpt-9b,ntrex,u16,deu,7733,260,3.362,2.916,3.837,4.210
+cache,9B,bggpt-9b,ntrex,u16,ell,14451,437,3.024,2.667,3.396,7.076
+cache,9B,bggpt-9b,ntrex,u16,eng,6176,153,2.477,2.084,2.889,2.477
+cache,9B,bggpt-9b,ntrex,u16,pol,10387,399,3.841,3.515,4.176,6.460
+cache,9B,bggpt-9b,ntrex,u16,tur,8764,327,3.731,3.343,4.145,5.295
+cache,9B,bggpt-9b,ntrex,u16,ukr,10811,369,3.413,3.084,3.761,5.975
+cache,9B,gemma-2-9b-it,ntrex,u16,bul,10794,284,2.631,2.269,2.992,4.598
+cache,9B,gemma-2-9b-it,ntrex,u16,ces,9425,271,2.875,2.525,3.214,4.388
+cache,9B,gemma-2-9b-it,ntrex,u16,deu,7733,248,3.207,2.934,3.487,4.016
+cache,9B,gemma-2-9b-it,ntrex,u16,ell,14451,315,2.180,1.935,2.427,5.100
+cache,9B,gemma-2-9b-it,ntrex,u16,eng,6176,160,2.591,2.255,2.922,2.591
+cache,9B,gemma-2-9b-it,ntrex,u16,pol,10387,247,2.378,1.944,2.841,3.999
+cache,9B,gemma-2-9b-it,ntrex,u16,tur,8764,274,3.126,2.738,3.528,4.437
+cache,9B,gemma-2-9b-it,ntrex,u16,ukr,10811,289,2.673,2.335,3.006,4.679
+cache,9B,mamaylm-9b,ntrex,u8,bul,10794,807,7.476,6.783,8.212,13.067
+cache,9B,mamaylm-9b,ntrex,u8,ces,9425,717,7.607,6.990,8.237,11.609
+cache,9B,mamaylm-9b,ntrex,u8,deu,7733,547,7.074,6.461,7.739,8.857
+cache,9B,mamaylm-9b,ntrex,u8,ell,14451,996,6.892,6.388,7.422,16.127
+cache,9B,mamaylm-9b,ntrex,u8,eng,6176,363,5.878,5.292,6.445,5.878
+cache,9B,mamaylm-9b,ntrex,u8,pol,10387,737,7.095,6.592,7.610,11.933
+cache,9B,mamaylm-9b,ntrex,u8,tur,8764,700,7.987,7.224,8.811,11.334
+cache,9B,mamaylm-9b,ntrex,u8,ukr,10811,507,4.690,4.235,5.159,8.209
+cache,9B,bggpt-9b,ntrex,u8,bul,10794,494,4.577,4.111,5.067,7.999
+cache,9B,bggpt-9b,ntrex,u8,ces,9425,690,7.321,6.800,7.791,11.172
+cache,9B,bggpt-9b,ntrex,u8,deu,7733,573,7.410,6.713,8.123,9.278
+cache,9B,bggpt-9b,ntrex,u8,ell,14451,934,6.463,5.909,7.038,15.123
+cache,9B,bggpt-9b,ntrex,u8,eng,6176,326,5.278,4.788,5.760,5.278
+cache,9B,bggpt-9b,ntrex,u8,pol,10387,727,6.999,6.540,7.457,11.771
+cache,9B,bggpt-9b,ntrex,u8,tur,8764,676,7.713,7.118,8.270,10.946
+cache,9B,bggpt-9b,ntrex,u8,ukr,10811,762,7.048,6.664,7.463,12.338
+cache,9B,gemma-2-9b-it,ntrex,u8,bul,10794,633,5.864,5.351,6.351,10.249
+cache,9B,gemma-2-9b-it,ntrex,u8,ces,9425,626,6.642,5.934,7.369,10.136
+cache,9B,gemma-2-9b-it,ntrex,u8,deu,7733,479,6.194,5.643,6.761,7.756
+cache,9B,gemma-2-9b-it,ntrex,u8,ell,14451,681,4.712,4.316,5.124,11.027
+cache,9B,gemma-2-9b-it,ntrex,u8,eng,6176,348,5.635,4.896,6.362,5.635
+cache,9B,gemma-2-9b-it,ntrex,u8,pol,10387,577,5.555,5.097,6.057,9.343
+cache,9B,gemma-2-9b-it,ntrex,u8,tur,8764,573,6.538,5.901,7.180,9.278
+cache,9B,gemma-2-9b-it,ntrex,u8,ukr,10811,596,5.513,5.087,5.942,9.650
+cache,9B,mamaylm-9b,wmt24pp,u16,bul,10802,396,3.666,3.298,4.059,5.800
+cache,9B,mamaylm-9b,wmt24pp,u16,ces,10244,372,3.631,3.278,4.022,5.449
+cache,9B,mamaylm-9b,wmt24pp,u16,deu,8623,302,3.502,3.114,3.925,4.424
+cache,9B,mamaylm-9b,wmt24pp,u16,ell,14571,527,3.617,3.255,3.976,7.719
+cache,9B,mamaylm-9b,wmt24pp,u16,eng,6827,177,2.593,2.124,3.075,2.593
+cache,9B,mamaylm-9b,wmt24pp,u16,pol,10380,388,3.738,3.316,4.191,5.683
+cache,9B,mamaylm-9b,wmt24pp,u16,tur,9598,415,4.324,3.871,4.806,6.079
+cache,9B,mamaylm-9b,wmt24pp,u16,ukr,11419,295,2.583,2.254,2.945,4.321
+cache,9B,bggpt-9b,wmt24pp,u16,bul,10802,283,2.620,2.335,2.910,4.145
+cache,9B,bggpt-9b,wmt24pp,u16,ces,10244,375,3.661,3.229,4.134,5.493
+cache,9B,bggpt-9b,wmt24pp,u16,deu,8623,281,3.259,2.917,3.606,4.116
+cache,9B,bggpt-9b,wmt24pp,u16,ell,14571,462,3.171,2.770,3.591,6.767
+cache,9B,bggpt-9b,wmt24pp,u16,eng,6827,207,3.032,2.591,3.462,3.032
+cache,9B,bggpt-9b,wmt24pp,u16,pol,10380,350,3.372,3.037,3.724,5.127
+cache,9B,bggpt-9b,wmt24pp,u16,tur,9598,406,4.230,3.776,4.679,5.947
+cache,9B,bggpt-9b,wmt24pp,u16,ukr,11419,432,3.783,3.345,4.243,6.328
+cache,9B,gemma-2-9b-it,wmt24pp,u16,bul,10802,308,2.851,2.592,3.134,4.511
+cache,9B,gemma-2-9b-it,wmt24pp,u16,ces,10244,316,3.085,2.747,3.427,4.629
+cache,9B,gemma-2-9b-it,wmt24pp,u16,deu,8623,274,3.178,2.791,3.590,4.013
+cache,9B,gemma-2-9b-it,wmt24pp,u16,ell,14571,411,2.821,2.493,3.154,6.020
+cache,9B,gemma-2-9b-it,wmt24pp,u16,eng,6827,191,2.798,2.396,3.240,2.798
+cache,9B,gemma-2-9b-it,wmt24pp,u16,pol,10380,279,2.688,2.320,3.064,4.087
+cache,9B,gemma-2-9b-it,wmt24pp,u16,tur,9598,353,3.678,3.311,4.069,5.171
+cache,9B,gemma-2-9b-it,wmt24pp,u16,ukr,11419,311,2.724,2.407,3.047,4.555
+cache,9B,mamaylm-9b,wmt24pp,u8,bul,10802,822,7.610,6.919,8.312,12.040
+cache,9B,mamaylm-9b,wmt24pp,u8,ces,10244,814,7.946,7.300,8.622,11.923
+cache,9B,mamaylm-9b,wmt24pp,u8,deu,8623,636,7.376,6.743,8.023,9.316
+cache,9B,mamaylm-9b,wmt24pp,u8,ell,14571,1101,7.556,6.955,8.175,16.127
+cache,9B,mamaylm-9b,wmt24pp,u8,eng,6827,396,5.800,5.009,6.624,5.800
+cache,9B,mamaylm-9b,wmt24pp,u8,pol,10380,748,7.206,6.522,7.892,10.956
+cache,9B,mamaylm-9b,wmt24pp,u8,tur,9598,875,9.116,8.537,9.734,12.817
+cache,9B,mamaylm-9b,wmt24pp,u8,ukr,11419,624,5.465,4.955,5.999,9.140
+cache,9B,bggpt-9b,wmt24pp,u8,bul,10802,552,5.110,4.628,5.594,8.086
+cache,9B,bggpt-9b,wmt24pp,u8,ces,10244,784,7.653,6.855,8.505,11.484
+cache,9B,bggpt-9b,wmt24pp,u8,deu,8623,635,7.364,6.790,7.974,9.301
+cache,9B,bggpt-9b,wmt24pp,u8,ell,14571,1008,6.918,6.385,7.461,14.765
+cache,9B,bggpt-9b,wmt24pp,u8,eng,6827,403,5.903,5.302,6.452,5.903
+cache,9B,bggpt-9b,wmt24pp,u8,pol,10380,725,6.985,6.363,7.606,10.620
+cache,9B,bggpt-9b,wmt24pp,u8,tur,9598,829,8.637,7.961,9.301,12.143
+cache,9B,bggpt-9b,wmt24pp,u8,ukr,11419,844,7.391,6.909,7.889,12.363
+cache,9B,gemma-2-9b-it,wmt24pp,u8,bul,10802,676,6.258,5.718,6.807,9.902
+cache,9B,gemma-2-9b-it,wmt24pp,u8,ces,10244,661,6.453,5.818,7.151,9.682
+cache,9B,gemma-2-9b-it,wmt24pp,u8,deu,8623,617,7.155,6.606,7.712,9.038
+cache,9B,gemma-2-9b-it,wmt24pp,u8,ell,14571,813,5.580,5.150,6.061,11.909
+cache,9B,gemma-2-9b-it,wmt24pp,u8,eng,6827,408,5.976,5.226,6.756,5.976
+cache,9B,gemma-2-9b-it,wmt24pp,u8,pol,10380,615,5.925,5.332,6.513,9.008
+cache,9B,gemma-2-9b-it,wmt24pp,u8,tur,9598,652,6.793,6.113,7.473,9.550
+cache,9B,gemma-2-9b-it,wmt24pp,u8,ukr,11419,614,5.377,4.882,5.902,8.994
+cache,Mistral-7B,bielik-7b,ntrex,u16,bul,13886,1740,12.531,11.803,13.266,24.996
+cache,Mistral-7B,bielik-7b,ntrex,u16,ces,12594,960,7.623,7.122,8.121,13.791
+cache,Mistral-7B,bielik-7b,ntrex,u16,deu,10728,643,5.994,5.494,6.470,9.237
+cache,Mistral-7B,bielik-7b,ntrex,u16,ell,35016,2564,7.322,7.104,7.540,36.834
+cache,Mistral-7B,bielik-7b,ntrex,u16,eng,6961,327,4.698,4.012,5.459,4.698
+cache,Mistral-7B,bielik-7b,ntrex,u16,pol,14055,346,2.462,2.155,2.773,4.971
+cache,Mistral-7B,bielik-7b,ntrex,u16,tur,15053,924,6.138,5.825,6.453,13.274
+cache,Mistral-7B,bielik-7b,ntrex,u16,ukr,13795,1861,13.490,12.668,14.348,26.735
+cache,Mistral-7B,leolm-7b,ntrex,u16,bul,13886,846,6.092,5.547,6.644,12.153
+cache,Mistral-7B,leolm-7b,ntrex,u16,ces,12594,726,5.765,5.199,6.378,10.430
+cache,Mistral-7B,leolm-7b,ntrex,u16,deu,10728,249,2.321,2.041,2.615,3.577
+cache,Mistral-7B,leolm-7b,ntrex,u16,ell,35016,1588,4.535,4.262,4.803,22.813
+cache,Mistral-7B,leolm-7b,ntrex,u16,eng,6961,254,3.649,3.188,4.134,3.649
+cache,Mistral-7B,leolm-7b,ntrex,u16,pol,14055,764,5.436,5.082,5.787,10.975
+cache,Mistral-7B,leolm-7b,ntrex,u16,tur,15053,805,5.348,4.996,5.718,11.564
+cache,Mistral-7B,leolm-7b,ntrex,u16,ukr,13795,781,5.661,5.226,6.116,11.220
+cache,Mistral-7B,mistral-7b,ntrex,u16,bul,13886,441,3.176,2.881,3.485,6.335
+cache,Mistral-7B,mistral-7b,ntrex,u16,ces,12594,376,2.986,2.686,3.304,5.402
+cache,Mistral-7B,mistral-7b,ntrex,u16,deu,10728,335,3.123,2.803,3.451,4.813
+cache,Mistral-7B,mistral-7b,ntrex,u16,ell,35016,1104,3.153,2.932,3.378,15.860
+cache,Mistral-7B,mistral-7b,ntrex,u16,eng,6961,171,2.457,2.097,2.814,2.457
+cache,Mistral-7B,mistral-7b,ntrex,u16,pol,14055,393,2.796,2.535,3.061,5.646
+cache,Mistral-7B,mistral-7b,ntrex,u16,tur,15053,622,4.132,3.819,4.448,8.935
+cache,Mistral-7B,mistral-7b,ntrex,u16,ukr,13795,416,3.016,2.733,3.322,5.976
+cache,Mistral-7B,bielik-7b,ntrex,u8,bul,13886,3394,24.442,23.529,25.425,48.757
+cache,Mistral-7B,bielik-7b,ntrex,u8,ces,12594,1990,15.801,14.990,16.652,28.588
+cache,Mistral-7B,bielik-7b,ntrex,u8,deu,10728,1439,13.413,12.565,14.245,20.672
+cache,Mistral-7B,bielik-7b,ntrex,u8,ell,35016,5383,15.373,14.966,15.801,77.331
+cache,Mistral-7B,bielik-7b,ntrex,u8,eng,6961,656,9.424,8.582,10.313,9.424
+cache,Mistral-7B,bielik-7b,ntrex,u8,pol,14055,729,5.187,4.661,5.761,10.473
+cache,Mistral-7B,bielik-7b,ntrex,u8,tur,15053,1921,12.762,12.011,13.476,27.597
+cache,Mistral-7B,bielik-7b,ntrex,u8,ukr,13795,3736,27.082,25.941,28.305,53.670
+cache,Mistral-7B,leolm-7b,ntrex,u8,bul,13886,1884,13.568,12.753,14.355,27.065
+cache,Mistral-7B,leolm-7b,ntrex,u8,ces,12594,1646,13.070,12.282,13.918,23.646
+cache,Mistral-7B,leolm-7b,ntrex,u8,deu,10728,517,4.819,4.296,5.403,7.427
+cache,Mistral-7B,leolm-7b,ntrex,u8,ell,35016,3523,10.061,9.643,10.512,50.611
+cache,Mistral-7B,leolm-7b,ntrex,u8,eng,6961,482,6.924,6.205,7.631,6.924
+cache,Mistral-7B,leolm-7b,ntrex,u8,pol,14055,1688,12.010,11.429,12.593,24.249
+cache,Mistral-7B,leolm-7b,ntrex,u8,tur,15053,1761,11.699,11.089,12.318,25.298
+cache,Mistral-7B,leolm-7b,ntrex,u8,ukr,13795,1736,12.584,11.796,13.332,24.939
+cache,Mistral-7B,mistral-7b,ntrex,u8,bul,13886,927,6.676,6.104,7.257,13.317
+cache,Mistral-7B,mistral-7b,ntrex,u8,ces,12594,891,7.075,6.527,7.673,12.800
+cache,Mistral-7B,mistral-7b,ntrex,u8,deu,10728,727,6.777,6.146,7.470,10.444
+cache,Mistral-7B,mistral-7b,ntrex,u8,ell,35016,2402,6.860,6.480,7.245,34.507
+cache,Mistral-7B,mistral-7b,ntrex,u8,eng,6961,418,6.005,5.429,6.587,6.005
+cache,Mistral-7B,mistral-7b,ntrex,u8,pol,14055,932,6.631,6.141,7.101,13.389
+cache,Mistral-7B,mistral-7b,ntrex,u8,tur,15053,1298,8.623,8.127,9.102,18.647
+cache,Mistral-7B,mistral-7b,ntrex,u8,ukr,13795,839,6.082,5.529,6.675,12.053
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,bul,14282,1585,11.098,10.492,11.733,20.988
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,ces,14266,991,6.947,6.428,7.457,13.122
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,deu,12041,823,6.835,6.286,7.397,10.898
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,ell,36979,2706,7.318,6.967,7.660,35.832
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,eng,7552,432,5.720,5.065,6.363,5.720
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,pol,15075,347,2.302,2.048,2.571,4.595
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,tur,16891,984,5.826,5.317,6.330,13.030
+cache,Mistral-7B,bielik-7b,wmt24pp,u16,ukr,14957,1905,12.737,12.035,13.464,25.225
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,bul,14282,859,6.015,5.523,6.526,11.374
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,ces,14266,837,5.867,5.394,6.322,11.083
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,deu,12041,315,2.616,2.344,2.899,4.171
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,ell,36979,1728,4.673,4.413,4.930,22.881
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,eng,7552,255,3.377,2.913,3.824,3.377
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,pol,15075,821,5.446,4.918,6.007,10.871
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,tur,16891,1032,6.110,5.730,6.479,13.665
+cache,Mistral-7B,leolm-7b,wmt24pp,u16,ukr,14957,905,6.051,5.578,6.572,11.984
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,bul,14282,504,3.529,3.228,3.819,6.674
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,ces,14266,516,3.617,3.226,4.035,6.833
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,deu,12041,391,3.247,2.884,3.637,5.177
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,ell,36979,1165,3.150,2.924,3.375,15.426
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,eng,7552,206,2.728,2.331,3.124,2.728
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,pol,15075,494,3.277,2.928,3.629,6.541
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,tur,16891,673,3.984,3.686,4.283,8.912
+cache,Mistral-7B,mistral-7b,wmt24pp,u16,ukr,14957,463,3.096,2.745,3.440,6.131
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,bul,14282,3263,22.847,21.709,24.004,43.207
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,ces,14266,2168,15.197,14.527,15.836,28.708
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,deu,12041,1569,13.030,12.218,13.793,20.776
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,ell,36979,5828,15.760,15.284,16.226,77.172
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,eng,7552,879,11.639,10.405,12.796,11.639
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,pol,15075,779,5.167,4.631,5.747,10.315
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,tur,16891,2149,12.723,12.172,13.283,28.456
+cache,Mistral-7B,bielik-7b,wmt24pp,u8,ukr,14957,3901,26.081,25.091,27.141,51.655
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,bul,14282,1907,13.352,12.507,14.240,25.252
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,ces,14266,1812,12.702,11.898,13.486,23.994
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,deu,12041,694,5.764,5.205,6.308,9.190
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,ell,36979,3799,10.273,9.909,10.634,50.305
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,eng,7552,595,7.879,7.133,8.588,7.879
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,pol,15075,1826,12.113,11.234,13.016,24.179
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,tur,16891,2099,12.427,11.957,12.895,27.794
+cache,Mistral-7B,leolm-7b,wmt24pp,u8,ukr,14957,2013,13.459,12.681,14.256,26.655
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,bul,14282,1064,7.450,6.761,8.137,14.089
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,ces,14266,1140,7.991,7.373,8.611,15.095
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,deu,12041,874,7.259,6.649,7.868,11.573
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,ell,36979,2464,6.663,6.310,7.016,32.627
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,eng,7552,470,6.224,5.636,6.809,6.224
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,pol,15075,1065,7.065,6.382,7.740,14.102
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,tur,16891,1460,8.644,8.123,9.187,19.333
+cache,Mistral-7B,mistral-7b,wmt24pp,u8,ukr,14957,1012,6.766,6.305,7.272,13.400
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,bul,13886,1740,12.531,11.803,13.266,24.996
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,ces,12594,960,7.623,7.122,8.121,13.791
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,deu,10728,643,5.994,5.494,6.470,9.237
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,ell,35016,2564,7.322,7.104,7.540,36.834
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,eng,6961,327,4.698,4.012,5.459,4.698
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,pol,14055,346,2.462,2.155,2.773,4.971
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,tur,15053,924,6.138,5.825,6.453,13.274
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u16,ukr,13795,1861,13.490,12.668,14.348,26.735
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,bul,13886,598,4.306,3.884,4.748,8.591
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,ces,12594,592,4.701,4.347,5.052,8.505
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,deu,10728,282,2.629,2.266,3.005,4.051
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,ell,35016,1243,3.550,3.339,3.765,17.857
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,eng,6961,205,2.945,2.548,3.360,2.945
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,pol,14055,576,4.098,3.744,4.447,8.275
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,tur,15053,714,4.743,4.373,5.105,10.257
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u16,ukr,13795,599,4.342,3.896,4.779,8.605
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,bul,13886,441,3.176,2.881,3.485,6.335
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,ces,12594,376,2.986,2.686,3.304,5.402
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,deu,10728,335,3.123,2.803,3.451,4.813
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,ell,35016,1104,3.153,2.932,3.378,15.860
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,eng,6961,171,2.457,2.097,2.814,2.457
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,pol,14055,393,2.796,2.535,3.061,5.646
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,tur,15053,622,4.132,3.819,4.448,8.935
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u16,ukr,13795,416,3.016,2.733,3.322,5.976
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,bul,13886,3394,24.442,23.529,25.425,48.757
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,ces,12594,1990,15.801,14.990,16.652,28.588
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,deu,10728,1439,13.413,12.565,14.245,20.672
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,ell,35016,5383,15.373,14.966,15.801,77.331
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,eng,6961,656,9.424,8.582,10.313,9.424
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,pol,14055,729,5.187,4.661,5.761,10.473
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,tur,15053,1921,12.762,12.011,13.476,27.597
+cache,"Mistral-7B, second German",bielik-7b,ntrex,u8,ukr,13795,3736,27.082,25.941,28.305,53.670
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,bul,13886,1357,9.772,9.204,10.321,19.494
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,ces,12594,1187,9.425,8.737,10.139,17.052
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,deu,10728,588,5.481,4.983,5.970,8.447
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,ell,35016,2853,8.148,7.717,8.570,40.985
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,eng,6961,453,6.508,5.843,7.210,6.508
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,pol,14055,1135,8.075,7.508,8.698,16.305
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,tur,15053,1476,9.805,9.241,10.377,21.204
+cache,"Mistral-7B, second German",occiglot-7b,ntrex,u8,ukr,13795,1286,9.322,8.654,9.955,18.474
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,bul,13886,927,6.676,6.104,7.257,13.317
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,ces,12594,891,7.075,6.527,7.673,12.800
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,deu,10728,727,6.777,6.146,7.470,10.444
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,ell,35016,2402,6.860,6.480,7.245,34.507
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,eng,6961,418,6.005,5.429,6.587,6.005
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,pol,14055,932,6.631,6.141,7.101,13.389
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,tur,15053,1298,8.623,8.127,9.102,18.647
+cache,"Mistral-7B, second German",mistral-7b,ntrex,u8,ukr,13795,839,6.082,5.529,6.675,12.053
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,bul,14282,1585,11.098,10.492,11.733,20.988
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,ces,14266,991,6.947,6.428,7.457,13.122
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,deu,12041,823,6.835,6.286,7.397,10.898
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,ell,36979,2706,7.318,6.967,7.660,35.832
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,eng,7552,432,5.720,5.065,6.363,5.720
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,pol,15075,347,2.302,2.048,2.571,4.595
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,tur,16891,984,5.826,5.317,6.330,13.030
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u16,ukr,14957,1905,12.737,12.035,13.464,25.225
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,bul,14282,645,4.516,4.133,4.929,8.541
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,ces,14266,609,4.269,3.808,4.729,8.064
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,deu,12041,339,2.815,2.494,3.137,4.489
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,ell,36979,1253,3.388,3.206,3.585,16.592
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,eng,7552,213,2.820,2.377,3.285,2.820
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,pol,15075,617,4.093,3.766,4.438,8.170
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,tur,16891,780,4.618,4.256,4.988,10.328
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u16,ukr,14957,641,4.286,3.860,4.711,8.488
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,bul,14282,504,3.529,3.228,3.819,6.674
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,ces,14266,516,3.617,3.226,4.035,6.833
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,deu,12041,391,3.247,2.884,3.637,5.177
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,ell,36979,1165,3.150,2.924,3.375,15.426
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,eng,7552,206,2.728,2.331,3.124,2.728
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,pol,15075,494,3.277,2.928,3.629,6.541
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,tur,16891,673,3.984,3.686,4.283,8.912
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u16,ukr,14957,463,3.096,2.745,3.440,6.131
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,bul,14282,3263,22.847,21.709,24.004,43.207
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,ces,14266,2168,15.197,14.527,15.836,28.708
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,deu,12041,1569,13.030,12.218,13.793,20.776
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,ell,36979,5828,15.760,15.284,16.226,77.172
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,eng,7552,879,11.639,10.405,12.796,11.639
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,pol,15075,779,5.167,4.631,5.747,10.315
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,tur,16891,2149,12.723,12.172,13.283,28.456
+cache,"Mistral-7B, second German",bielik-7b,wmt24pp,u8,ukr,14957,3901,26.081,25.091,27.141,51.655
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,bul,14282,1435,10.048,9.311,10.788,19.002
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,ces,14266,1350,9.463,8.794,10.125,17.876
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,deu,12041,701,5.822,5.337,6.334,9.282
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,ell,36979,2795,7.558,7.213,7.932,37.010
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,eng,7552,506,6.700,5.989,7.421,6.700
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,pol,15075,1331,8.829,8.123,9.547,17.624
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,tur,16891,1598,9.461,8.823,10.097,21.160
+cache,"Mistral-7B, second German",occiglot-7b,wmt24pp,u8,ukr,14957,1384,9.253,8.694,9.864,18.326
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,bul,14282,1064,7.450,6.761,8.137,14.089
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,ces,14266,1140,7.991,7.373,8.611,15.095
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,deu,12041,874,7.259,6.649,7.868,11.573
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,ell,36979,2464,6.663,6.310,7.016,32.627
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,eng,7552,470,6.224,5.636,6.809,6.224
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,pol,15075,1065,7.065,6.382,7.740,14.102
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,tur,16891,1460,8.644,8.123,9.187,19.333
+cache,"Mistral-7B, second German",mistral-7b,wmt24pp,u8,ukr,14957,1012,6.766,6.305,7.272,13.400
+cache,Llama-2-7B,qra-7b,ntrex,u16,bul,13243,894,6.751,6.201,7.294,12.270
+cache,Llama-2-7B,qra-7b,ntrex,u16,ces,11983,870,7.260,6.710,7.846,11.941
+cache,Llama-2-7B,qra-7b,ntrex,u16,deu,10022,477,4.760,4.308,5.231,6.547
+cache,Llama-2-7B,qra-7b,ntrex,u16,ell,34533,1607,4.654,4.409,4.893,22.056
+cache,Llama-2-7B,qra-7b,ntrex,u16,eng,7286,263,3.610,3.232,3.989,3.610
+cache,Llama-2-7B,qra-7b,ntrex,u16,pol,13249,455,3.434,3.076,3.811,6.245
+cache,Llama-2-7B,qra-7b,ntrex,u16,tur,14832,909,6.129,5.773,6.479,12.476
+cache,Llama-2-7B,qra-7b,ntrex,u16,ukr,12758,699,5.479,4.960,6.020,9.594
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,bul,13243,866,6.539,6.121,6.935,11.886
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,ces,11983,789,6.584,6.067,7.128,10.829
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,deu,10022,384,3.832,3.341,4.314,5.270
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,ell,34533,1921,5.563,5.269,5.870,26.366
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,eng,7286,333,4.570,3.995,5.157,4.570
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,pol,13249,821,6.197,5.731,6.706,11.268
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,tur,14832,1101,7.423,6.957,7.900,15.111
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u16,ukr,12758,688,5.393,4.908,5.894,9.443
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,bul,13243,567,4.282,3.849,4.755,7.782
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,ces,11983,489,4.081,3.696,4.468,6.712
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,deu,10022,394,3.931,3.509,4.337,5.408
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,ell,34533,1299,3.762,3.533,3.980,17.829
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,eng,7286,246,3.376,2.939,3.811,3.376
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,pol,13249,506,3.819,3.428,4.210,6.945
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,tur,14832,749,5.050,4.720,5.422,10.280
+cache,Llama-2-7B,llama-2-7b,ntrex,u16,ukr,12758,491,3.849,3.347,4.376,6.739
+cache,Llama-2-7B,qra-7b,ntrex,u8,bul,13243,2003,15.125,14.131,16.136,27.491
+cache,Llama-2-7B,qra-7b,ntrex,u8,ces,11983,2024,16.891,15.826,17.927,27.779
+cache,Llama-2-7B,qra-7b,ntrex,u8,deu,10022,1126,11.235,10.352,12.146,15.454
+cache,Llama-2-7B,qra-7b,ntrex,u8,ell,34533,3674,10.639,10.212,11.083,50.425
+cache,Llama-2-7B,qra-7b,ntrex,u8,eng,7286,553,7.590,6.984,8.220,7.590
+cache,Llama-2-7B,qra-7b,ntrex,u8,pol,13249,1048,7.910,7.400,8.419,14.384
+cache,Llama-2-7B,qra-7b,ntrex,u8,tur,14832,2006,13.525,12.846,14.240,27.532
+cache,Llama-2-7B,qra-7b,ntrex,u8,ukr,12758,1566,12.275,11.568,13.022,21.493
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,bul,13243,1996,15.072,14.365,15.795,27.395
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,ces,11983,1762,14.704,13.728,15.749,24.183
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,deu,10022,901,8.990,8.248,9.751,12.366
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,ell,34533,4602,13.326,12.696,13.998,63.162
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,eng,7286,644,8.839,7.971,9.684,8.839
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,pol,13249,1819,13.729,13.029,14.466,24.966
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,tur,14832,2354,15.871,15.172,16.567,32.309
+cache,Llama-2-7B,leolm-llama2-7b,ntrex,u8,ukr,12758,1616,12.667,11.861,13.404,22.180
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,bul,13243,1301,9.824,9.080,10.575,17.856
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,ces,11983,1098,9.163,8.591,9.752,15.070
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,deu,10022,885,8.831,8.126,9.539,12.147
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,ell,34533,2905,8.412,8.095,8.729,39.871
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,eng,7286,505,6.931,6.248,7.584,6.931
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,pol,13249,1145,8.642,8.238,9.050,15.715
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,tur,14832,1540,10.383,9.914,10.851,21.136
+cache,Llama-2-7B,llama-2-7b,ntrex,u8,ukr,12758,1080,8.465,7.936,9.001,14.823
+cache,Llama-2-7B,qra-7b,wmt24pp,u16,deu,11267,635,5.636,5.006,6.300,8.030
+cache,Llama-2-7B,qra-7b,wmt24pp,u16,eng,7908,314,3.971,3.472,4.474,3.971
+cache,Llama-2-7B,qra-7b,wmt24pp,u16,pol,14125,591,4.184,3.744,4.641,7.473
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u16,deu,11267,510,4.526,4.156,4.916,6.449
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u16,eng,7908,351,4.439,3.894,4.995,4.439
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u16,pol,14125,885,6.265,5.724,6.816,11.191
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u16,deu,11267,487,4.322,3.874,4.764,6.158
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u16,eng,7908,262,3.313,2.784,3.897,3.313
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u16,pol,14125,600,4.248,3.854,4.643,7.587
+cache,Llama-2-7B,qra-7b,wmt24pp,u8,deu,11267,1347,11.955,11.077,12.852,17.033
+cache,Llama-2-7B,qra-7b,wmt24pp,u8,eng,7908,657,8.308,7.628,9.000,8.308
+cache,Llama-2-7B,qra-7b,wmt24pp,u8,pol,14125,1316,9.317,8.665,10.001,16.641
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u8,deu,11267,1090,9.674,8.786,10.597,13.784
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u8,eng,7908,762,9.636,8.566,10.773,9.636
+cache,Llama-2-7B,leolm-llama2-7b,wmt24pp,u8,pol,14125,2044,14.471,13.748,15.179,25.847
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u8,deu,11267,1106,9.816,9.063,10.570,13.986
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u8,eng,7908,585,7.398,6.679,8.138,7.398
+cache,Llama-2-7B,llama-2-7b,wmt24pp,u8,pol,14125,1313,9.296,8.607,9.992,16.603
+weights,4B,mamaylm-4b,ntrex,u16,bul,10745,1400,13.029,12.359,13.732,22.570
+weights,4B,mamaylm-4b,ntrex,u16,ces,9938,1441,14.500,13.458,15.557,23.231
+weights,4B,mamaylm-4b,ntrex,u16,deu,8181,1131,13.825,12.891,14.745,18.233
+weights,4B,mamaylm-4b,ntrex,u16,ell,13844,1525,11.016,10.290,11.715,24.585
+weights,4B,mamaylm-4b,ntrex,u16,eng,6203,743,11.978,11.358,12.639,11.978
+weights,4B,mamaylm-4b,ntrex,u16,pol,11302,1310,11.591,10.959,12.232,21.119
+weights,4B,mamaylm-4b,ntrex,u16,tur,8584,1302,15.168,14.213,16.138,20.990
+weights,4B,mamaylm-4b,ntrex,u16,ukr,10634,1183,11.125,10.276,11.979,19.071
+weights,4B,bggpt-4b,ntrex,u16,bul,10745,1148,10.684,10.035,11.347,18.507
+weights,4B,bggpt-4b,ntrex,u16,ces,9938,1374,13.826,13.099,14.571,22.151
+weights,4B,bggpt-4b,ntrex,u16,deu,8181,1138,13.910,13.135,14.696,18.346
+weights,4B,bggpt-4b,ntrex,u16,ell,13844,1561,11.276,10.571,11.995,25.165
+weights,4B,bggpt-4b,ntrex,u16,eng,6203,740,11.930,11.009,12.848,11.930
+weights,4B,bggpt-4b,ntrex,u16,pol,11302,1405,12.431,11.625,13.287,22.650
+weights,4B,bggpt-4b,ntrex,u16,tur,8584,1252,14.585,13.844,15.343,20.184
+weights,4B,bggpt-4b,ntrex,u16,ukr,10634,1395,13.118,12.260,13.982,22.489
+weights,4B,mamaylm-4b,ntrex,u8,bul,10745,2995,27.873,26.741,29.007,48.283
+weights,4B,mamaylm-4b,ntrex,u8,ces,9938,2913,29.312,27.861,30.780,46.961
+weights,4B,mamaylm-4b,ntrex,u8,deu,8181,2466,30.143,28.813,31.475,39.755
+weights,4B,mamaylm-4b,ntrex,u8,ell,13844,3503,25.303,24.167,26.389,56.473
+weights,4B,mamaylm-4b,ntrex,u8,eng,6203,1650,26.600,25.075,28.143,26.600
+weights,4B,mamaylm-4b,ntrex,u8,pol,11302,2953,26.128,24.877,27.384,47.606
+weights,4B,mamaylm-4b,ntrex,u8,tur,8584,2725,31.745,30.127,33.345,43.930
+weights,4B,mamaylm-4b,ntrex,u8,ukr,10634,2490,23.415,22.229,24.632,40.142
+weights,4B,bggpt-4b,ntrex,u8,bul,10745,2495,23.220,21.923,24.542,40.222
+weights,4B,bggpt-4b,ntrex,u8,ces,9938,2862,28.799,27.416,30.203,46.139
+weights,4B,bggpt-4b,ntrex,u8,deu,8181,2506,30.632,29.183,32.135,40.400
+weights,4B,bggpt-4b,ntrex,u8,ell,13844,3570,25.787,24.561,26.980,57.553
+weights,4B,bggpt-4b,ntrex,u8,eng,6203,1587,25.584,23.984,27.104,25.584
+weights,4B,bggpt-4b,ntrex,u8,pol,11302,2917,25.810,24.663,26.989,47.026
+weights,4B,bggpt-4b,ntrex,u8,tur,8584,2658,30.965,29.587,32.336,42.850
+weights,4B,bggpt-4b,ntrex,u8,ukr,10634,3094,29.095,27.857,30.324,49.879
+weights,9B,mamaylm-9b,ntrex,u16,bul,10794,1123,10.404,9.696,11.151,18.183
+weights,9B,mamaylm-9b,ntrex,u16,eng,6176,449,7.270,6.691,7.848,7.270
+weights,9B,mamaylm-9b,ntrex,u16,pol,10387,1002,9.647,9.012,10.325,16.224
+weights,9B,mamaylm-9b,ntrex,u16,ukr,10811,753,6.965,6.388,7.532,12.192
+weights,9B,bggpt-9b,ntrex,u16,bul,10794,757,7.013,6.353,7.665,12.257
+weights,9B,bggpt-9b,ntrex,u16,eng,6176,462,7.481,6.712,8.265,7.481
+weights,9B,bggpt-9b,ntrex,u16,pol,10387,974,9.377,8.862,9.929,15.771
+weights,9B,bggpt-9b,ntrex,u16,ukr,10811,1091,10.092,9.456,10.779,17.665
+weights,9B,gemma-2-9b-it,ntrex,u16,bul,10794,947,8.773,8.123,9.432,15.334
+weights,9B,gemma-2-9b-it,ntrex,u16,eng,6176,454,7.351,6.763,7.933,7.351
+weights,9B,gemma-2-9b-it,ntrex,u16,pol,10387,842,8.106,7.568,8.653,13.633
+weights,9B,gemma-2-9b-it,ntrex,u16,ukr,10811,896,8.288,7.747,8.827,14.508
+weights,9B,mamaylm-9b,ntrex,u8,bul,10794,2408,22.309,21.079,23.592,38.990
+weights,9B,mamaylm-9b,ntrex,u8,eng,6176,981,15.884,15.002,16.853,15.884
+weights,9B,mamaylm-9b,ntrex,u8,pol,10387,2085,20.073,19.017,21.171,33.760
+weights,9B,mamaylm-9b,ntrex,u8,ukr,10811,1611,14.901,14.103,15.716,26.085
+weights,9B,bggpt-9b,ntrex,u8,bul,10794,1578,14.619,13.768,15.439,25.551
+weights,9B,bggpt-9b,ntrex,u8,eng,6176,1009,16.337,15.227,17.421,16.337
+weights,9B,bggpt-9b,ntrex,u8,pol,10387,2106,20.275,19.367,21.174,34.100
+weights,9B,bggpt-9b,ntrex,u8,ukr,10811,2306,21.330,20.442,22.228,37.338
+weights,9B,gemma-2-9b-it,ntrex,u8,bul,10794,1987,18.408,17.393,19.434,32.173
+weights,9B,gemma-2-9b-it,ntrex,u8,eng,6176,1001,16.208,15.126,17.289,16.208
+weights,9B,gemma-2-9b-it,ntrex,u8,pol,10387,1824,17.560,16.596,18.564,29.534
+weights,9B,gemma-2-9b-it,ntrex,u8,ukr,10811,1890,17.482,16.634,18.351,30.602
+weights,Mistral-7B,bielik-7b,ntrex,u16,ces,12594,2542,20.184,19.136,21.323,36.518
+weights,Mistral-7B,bielik-7b,ntrex,u16,deu,10728,1855,17.291,16.345,18.244,26.648
+weights,Mistral-7B,bielik-7b,ntrex,u16,eng,6961,809,11.622,10.553,12.745,11.622
+weights,Mistral-7B,bielik-7b,ntrex,u16,pol,14055,910,6.475,6.030,6.930,13.073
+weights,Mistral-7B,bielik-7b,ntrex,u16,tur,15053,2319,15.406,14.702,16.100,33.314
+weights,Mistral-7B,bielik-7b,ntrex,u16,ukr,13795,5238,37.970,36.662,39.280,75.248
+weights,Mistral-7B,leolm-7b,ntrex,u16,ces,12594,1962,15.579,14.595,16.628,28.186
+weights,Mistral-7B,leolm-7b,ntrex,u16,deu,10728,724,6.749,6.082,7.474,10.401
+weights,Mistral-7B,leolm-7b,ntrex,u16,eng,6961,599,8.605,7.827,9.381,8.605
+weights,Mistral-7B,leolm-7b,ntrex,u16,pol,14055,2030,14.443,13.646,15.261,29.162
+weights,Mistral-7B,leolm-7b,ntrex,u16,tur,15053,2356,15.651,14.972,16.352,33.846
+weights,Mistral-7B,leolm-7b,ntrex,u16,ukr,13795,2226,16.136,15.221,17.094,31.978
+weights,Mistral-7B,mistral-7b,ntrex,u16,deu,10728,1063,9.909,9.214,10.691,15.271
+weights,Mistral-7B,mistral-7b,ntrex,u16,eng,6961,570,8.188,7.678,8.692,8.188
+weights,Mistral-7B,mistral-7b,ntrex,u16,pol,14055,1211,8.616,8.061,9.188,17.397
+weights,Mistral-7B,mistral-7b,ntrex,u16,ukr,13795,1314,9.525,8.863,10.217,18.877
+weights,Mistral-7B,bielik-7b,ntrex,u8,ces,12594,5964,47.356,45.924,48.791,85.677
+weights,Mistral-7B,bielik-7b,ntrex,u8,deu,10728,4433,41.322,39.548,42.958,63.683
+weights,Mistral-7B,bielik-7b,ntrex,u8,eng,6961,1955,28.085,26.441,29.819,28.085
+weights,Mistral-7B,bielik-7b,ntrex,u8,pol,14055,2326,16.549,15.513,17.601,33.415
+weights,Mistral-7B,bielik-7b,ntrex,u8,tur,15053,5593,37.155,36.252,38.036,80.348
+weights,Mistral-7B,bielik-7b,ntrex,u8,ukr,13795,10819,78.427,76.378,80.418,155.423
+weights,Mistral-7B,leolm-7b,ntrex,u8,ces,12594,5083,40.360,38.886,41.825,73.021
+weights,Mistral-7B,leolm-7b,ntrex,u8,deu,10728,1863,17.366,15.957,18.877,26.763
+weights,Mistral-7B,leolm-7b,ntrex,u8,eng,6961,1501,21.563,20.154,23.031,21.563
+weights,Mistral-7B,leolm-7b,ntrex,u8,pol,14055,5203,37.019,35.650,38.360,74.745
+weights,Mistral-7B,leolm-7b,ntrex,u8,tur,15053,5312,35.289,34.081,36.441,76.311
+weights,Mistral-7B,leolm-7b,ntrex,u8,ukr,13795,6134,44.465,42.871,46.018,88.120
+weights,Mistral-7B,mistral-7b,ntrex,u8,deu,10728,2453,22.865,21.459,24.268,35.239
+weights,Mistral-7B,mistral-7b,ntrex,u8,eng,6961,1247,17.914,16.889,19.009,17.914
+weights,Mistral-7B,mistral-7b,ntrex,u8,pol,14055,3344,23.792,22.688,25.005,48.039
+weights,Mistral-7B,mistral-7b,ntrex,u8,ukr,13795,3328,24.125,22.777,25.539,47.809
+weights,Llama-2-7B,qra-7b,ntrex,u16,deu,10022,1419,14.159,13.216,15.191,19.476
+weights,Llama-2-7B,qra-7b,ntrex,u16,eng,7286,696,9.553,8.805,10.287,9.553
+weights,Llama-2-7B,qra-7b,ntrex,u16,pol,13249,1469,11.088,10.457,11.717,20.162
+weights,Llama-2-7B,qra-7b,ntrex,u16,ukr,12758,2361,18.506,17.080,19.982,32.405
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u16,deu,10022,1072,10.696,9.943,11.431,14.713
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u16,eng,7286,793,10.884,9.986,11.783,10.884
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u16,pol,13249,2146,16.197,15.243,17.200,29.454
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u16,ukr,12758,2012,15.770,14.713,16.779,27.615
+weights,Llama-2-7B,qra-7b,ntrex,u8,deu,10022,3446,34.384,32.769,36.116,47.296
+weights,Llama-2-7B,qra-7b,ntrex,u8,eng,7286,1711,23.483,21.883,25.120,23.483
+weights,Llama-2-7B,qra-7b,ntrex,u8,pol,13249,4412,33.301,32.008,34.621,60.554
+weights,Llama-2-7B,qra-7b,ntrex,u8,ukr,12758,5763,45.172,43.092,47.161,79.097
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u8,deu,10022,2926,29.196,27.719,30.649,40.159
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u8,eng,7286,1996,27.395,25.966,28.868,27.395
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u8,pol,13249,5855,44.192,42.736,45.644,80.360
+weights,Llama-2-7B,leolm-llama2-7b,ntrex,u8,ukr,12758,5579,43.729,41.897,45.451,76.572

@@ -1,0 +1,197 @@
+what,pair,corpus,levels,unit,term,point,lo95,hi95,placebo,placebo_pair
+cache,4B,ntrex,u16,token,ukr,1.204,0.543,1.865,,
+cache,4B,ntrex,u16,token,bul,0.800,0.176,1.420,,
+cache,4B,ntrex,u16,token,mean,1.002,0.596,1.398,0.255,ces-pol
+cache,4B,ntrex,u16,text,ukr,2.064,0.935,3.187,,
+cache,4B,ntrex,u16,text,bul,1.386,0.303,2.452,,
+cache,4B,ntrex,u16,text,mean,1.725,1.033,2.396,0.468,ces-ell
+cache,4B,ntrex,u16,both,ratio,0.829,0.764,0.897,0.958,ces-ell
+cache,4B,ntrex,u8,token,ukr,2.398,1.587,3.257,,
+cache,4B,ntrex,u8,token,bul,2.383,1.744,2.999,,
+cache,4B,ntrex,u8,token,mean,2.390,1.847,2.913,0.488,ell-tur
+cache,4B,ntrex,u8,text,ukr,4.111,2.733,5.542,,
+cache,4B,ntrex,u8,text,bul,4.127,3.030,5.191,,
+cache,4B,ntrex,u8,text,mean,4.119,3.198,4.994,0.677,ell-pol
+cache,4B,ntrex,u8,both,ratio,0.809,0.772,0.848,0.966,ell-tur
+cache,4B,wmt24pp,u16,token,ukr,1.604,0.946,2.219,,
+cache,4B,wmt24pp,u16,token,bul,0.938,0.337,1.523,,
+cache,4B,wmt24pp,u16,token,mean,1.271,0.874,1.640,0.629,deu-tur
+cache,4B,wmt24pp,u16,text,ukr,2.617,1.550,3.597,,
+cache,4B,wmt24pp,u16,text,bul,1.477,0.535,2.372,,
+cache,4B,wmt24pp,u16,text,mean,2.047,1.423,2.616,0.855,deu-tur
+cache,4B,wmt24pp,u16,both,ratio,0.804,0.755,0.859,0.911,deu-tur
+cache,4B,wmt24pp,u8,token,ukr,2.402,1.717,3.098,,
+cache,4B,wmt24pp,u8,token,bul,2.852,2.026,3.676,,
+cache,4B,wmt24pp,u8,token,mean,2.627,2.122,3.154,0.712,ell-tur
+cache,4B,wmt24pp,u8,text,ukr,3.918,2.771,5.091,,
+cache,4B,wmt24pp,u8,text,bul,4.488,3.197,5.791,,
+cache,4B,wmt24pp,u8,text,mean,4.203,3.373,5.079,1.374,ell-tur
+cache,4B,wmt24pp,u8,both,ratio,0.807,0.773,0.841,0.944,ell-tur
+cache,9B,ntrex,u16,token,ukr,0.953,0.526,1.342,,
+cache,9B,ntrex,u16,token,bul,1.306,0.857,1.778,,
+cache,9B,ntrex,u16,token,mean,1.130,0.862,1.417,0.570,pol-tur
+cache,9B,ntrex,u16,text,ukr,1.668,0.920,2.340,,
+cache,9B,ntrex,u16,text,bul,2.283,1.501,3.119,,
+cache,9B,ntrex,u16,text,mean,1.975,1.513,2.479,0.907,pol-tur
+cache,9B,ntrex,u16,both,ratio,0.671,0.609,0.733,0.854,pol-tur
+cache,9B,ntrex,u8,token,ukr,2.359,1.911,2.796,,
+cache,9B,ntrex,u8,token,bul,2.900,2.172,3.657,,
+cache,9B,ntrex,u8,token,mean,2.629,2.173,3.092,0.383,deu-ell
+cache,9B,ntrex,u8,text,ukr,4.129,3.342,4.901,,
+cache,9B,ntrex,u8,text,bul,5.068,3.773,6.430,,
+cache,9B,ntrex,u8,text,mean,4.598,3.800,5.417,0.712,deu-ell
+cache,9B,ntrex,u8,both,ratio,0.638,0.590,0.691,0.946,deu-ell
+cache,9B,wmt24pp,u16,token,ukr,1.200,0.733,1.671,,
+cache,9B,wmt24pp,u16,token,bul,1.046,0.667,1.424,,
+cache,9B,wmt24pp,u16,token,mean,1.123,0.857,1.389,0.238,ces-ell
+cache,9B,wmt24pp,u16,text,ukr,2.007,1.220,2.789,,
+cache,9B,wmt24pp,u16,text,bul,1.655,1.043,2.270,,
+cache,9B,wmt24pp,u16,text,mean,1.831,1.385,2.279,0.498,ces-ell
+cache,9B,wmt24pp,u16,both,ratio,0.699,0.644,0.759,0.933,ces-ell
+cache,9B,wmt24pp,u8,token,ukr,1.927,1.366,2.443,,
+cache,9B,wmt24pp,u8,token,bul,2.500,1.758,3.211,,
+cache,9B,wmt24pp,u8,token,mean,2.213,1.869,2.547,0.313,deu-ell
+cache,9B,wmt24pp,u8,text,ukr,3.222,2.275,4.125,,
+cache,9B,wmt24pp,u8,text,bul,3.955,2.735,5.119,,
+cache,9B,wmt24pp,u8,text,mean,3.589,3.002,4.174,0.674,deu-ell
+cache,9B,wmt24pp,u8,both,ratio,0.705,0.669,0.743,0.958,deu-ell
+cache,Mistral-7B,ntrex,u16,token,pol,2.974,2.503,3.442,,
+cache,Mistral-7B,ntrex,u16,token,deu,3.673,3.130,4.199,,
+cache,Mistral-7B,ntrex,u16,token,mean,3.323,2.921,3.708,3.519,tur-ukr
+cache,Mistral-7B,ntrex,u16,text,pol,6.005,5.040,6.983,,
+cache,Mistral-7B,ntrex,u16,text,deu,5.660,4.830,6.459,,
+cache,Mistral-7B,ntrex,u16,text,mean,5.832,5.118,6.547,6.903,tur-ukr
+cache,Mistral-7B,ntrex,u16,both,ratio,0.419,0.373,0.469,0.694,tur-ukr
+cache,Mistral-7B,ntrex,u8,token,pol,6.823,6.100,7.503,,
+cache,Mistral-7B,ntrex,u8,token,deu,8.594,7.895,9.302,,
+cache,Mistral-7B,ntrex,u8,token,mean,7.709,7.141,8.253,6.718,tur-ukr
+cache,Mistral-7B,ntrex,u8,text,pol,13.777,12.289,15.198,,
+cache,Mistral-7B,ntrex,u8,text,deu,13.245,12.164,14.376,,
+cache,Mistral-7B,ntrex,u8,text,mean,13.511,12.456,14.565,13.216,tur-ukr
+cache,Mistral-7B,ntrex,u8,both,ratio,0.394,0.364,0.427,0.712,tur-ukr
+cache,Mistral-7B,wmt24pp,u16,token,pol,3.144,2.610,3.715,,
+cache,Mistral-7B,wmt24pp,u16,token,deu,4.219,3.721,4.741,,
+cache,Mistral-7B,wmt24pp,u16,token,mean,3.682,3.282,4.098,3.485,tur-ukr
+cache,Mistral-7B,wmt24pp,u16,text,pol,6.276,5.216,7.400,,
+cache,Mistral-7B,wmt24pp,u16,text,deu,6.727,5.895,7.593,,
+cache,Mistral-7B,wmt24pp,u16,text,mean,6.502,5.762,7.280,6.939,tur-ukr
+cache,Mistral-7B,wmt24pp,u16,both,ratio,0.402,0.367,0.440,0.673,tur-ukr
+cache,Mistral-7B,wmt24pp,u8,token,pol,6.945,6.284,7.599,,
+cache,Mistral-7B,wmt24pp,u8,token,deu,7.267,6.373,8.220,,
+cache,Mistral-7B,wmt24pp,u8,token,mean,7.106,6.565,7.662,6.163,tur-ukr
+cache,Mistral-7B,wmt24pp,u8,text,pol,13.864,12.485,15.265,,
+cache,Mistral-7B,wmt24pp,u8,text,deu,11.586,10.056,13.269,,
+cache,Mistral-7B,wmt24pp,u8,text,mean,12.725,11.649,13.848,13.102,ell-tur
+cache,Mistral-7B,wmt24pp,u8,both,ratio,0.434,0.404,0.464,0.727,tur-ukr
+cache,"Mistral-7B, second German",ntrex,u16,token,pol,1.636,1.215,2.074,,
+cache,"Mistral-7B, second German",ntrex,u16,token,deu,3.365,2.816,3.935,,
+cache,"Mistral-7B, second German",ntrex,u16,token,mean,2.501,2.114,2.900,3.877,tur-ukr
+cache,"Mistral-7B, second German",ntrex,u16,text,pol,3.304,2.460,4.186,,
+cache,"Mistral-7B, second German",ntrex,u16,text,deu,5.186,4.374,6.021,,
+cache,"Mistral-7B, second German",ntrex,u16,text,mean,4.245,3.594,4.900,7.980,ell-tur
+cache,"Mistral-7B, second German",ntrex,u16,both,ratio,0.513,0.455,0.573,0.645,tur-ukr
+cache,"Mistral-7B, second German",ntrex,u8,token,pol,2.889,2.046,3.775,,
+cache,"Mistral-7B, second German",ntrex,u8,token,deu,7.933,6.982,8.857,,
+cache,"Mistral-7B, second German",ntrex,u8,token,mean,5.411,4.815,5.997,7.402,tur-ukr
+cache,"Mistral-7B, second German",ntrex,u8,text,pol,5.832,4.118,7.645,,
+cache,"Mistral-7B, second German",ntrex,u8,text,deu,12.225,10.827,13.586,,
+cache,"Mistral-7B, second German",ntrex,u8,text,mean,9.029,7.983,10.081,14.976,ell-tur
+cache,"Mistral-7B, second German",ntrex,u8,both,ratio,0.512,0.470,0.557,0.669,tur-ukr
+cache,"Mistral-7B, second German",wmt24pp,u16,token,pol,1.791,1.441,2.150,,
+cache,"Mistral-7B, second German",wmt24pp,u16,token,deu,4.020,3.406,4.677,,
+cache,"Mistral-7B, second German",wmt24pp,u16,token,mean,2.905,2.483,3.362,3.622,tur-ukr
+cache,"Mistral-7B, second German",wmt24pp,u16,text,pol,3.575,2.869,4.323,,
+cache,"Mistral-7B, second German",wmt24pp,u16,text,deu,6.409,5.428,7.449,,
+cache,"Mistral-7B, second German",wmt24pp,u16,text,mean,4.992,4.265,5.783,8.269,ell-tur
+cache,"Mistral-7B, second German",wmt24pp,u16,both,ratio,0.481,0.430,0.534,0.652,tur-ukr
+cache,"Mistral-7B, second German",wmt24pp,u8,token,pol,3.662,3.039,4.287,,
+cache,"Mistral-7B, second German",wmt24pp,u8,token,deu,7.209,6.499,7.910,,
+cache,"Mistral-7B, second German",wmt24pp,u8,token,mean,5.435,4.931,5.931,6.783,tur-ukr
+cache,"Mistral-7B, second German",wmt24pp,u8,text,pol,7.309,6.128,8.487,,
+cache,"Mistral-7B, second German",wmt24pp,u8,text,deu,11.494,10.241,12.772,,
+cache,"Mistral-7B, second German",wmt24pp,u8,text,mean,9.401,8.482,10.335,16.433,ell-tur
+cache,"Mistral-7B, second German",wmt24pp,u8,both,ratio,0.511,0.478,0.547,0.691,tur-ukr
+cache,Llama-2-7B,ntrex,u16,token,pol,2.762,2.209,3.321,,
+cache,Llama-2-7B,ntrex,u16,token,deu,0.928,0.477,1.425,,
+cache,Llama-2-7B,ntrex,u16,token,mean,1.845,1.471,2.221,0.985,ces-tur
+cache,Llama-2-7B,ntrex,u16,text,pol,5.023,4.027,6.025,,
+cache,Llama-2-7B,ntrex,u16,text,deu,1.276,0.653,1.971,,
+cache,Llama-2-7B,ntrex,u16,text,mean,3.150,2.539,3.755,2.711,ces-ell
+cache,Llama-2-7B,ntrex,u16,both,ratio,0.668,0.614,0.724,0.865,ces-tur
+cache,Llama-2-7B,ntrex,u8,token,pol,5.819,5.220,6.441,,
+cache,Llama-2-7B,ntrex,u8,token,deu,2.245,1.319,3.189,,
+cache,Llama-2-7B,ntrex,u8,token,mean,4.032,3.481,4.614,2.437,ces-ell
+cache,Llama-2-7B,ntrex,u8,text,pol,10.582,9.570,11.577,,
+cache,Llama-2-7B,ntrex,u8,text,deu,3.088,1.822,4.364,,
+cache,Llama-2-7B,ntrex,u8,text,mean,6.835,6.077,7.639,8.166,ces-ell
+cache,Llama-2-7B,ntrex,u8,both,ratio,0.679,0.642,0.715,0.834,ces-ell
+cache,Llama-2-7B,wmt24pp,u16,token,pol,2.081,1.495,2.668,,
+cache,Llama-2-7B,wmt24pp,u16,token,deu,1.109,0.425,1.845,,
+cache,Llama-2-7B,wmt24pp,u16,token,mean,1.595,1.120,2.091,nan,
+cache,Llama-2-7B,wmt24pp,u16,text,pol,3.718,2.677,4.768,,
+cache,Llama-2-7B,wmt24pp,u16,text,deu,1.581,0.606,2.634,,
+cache,Llama-2-7B,wmt24pp,u16,text,mean,2.649,1.894,3.432,nan,
+cache,Llama-2-7B,wmt24pp,u16,both,ratio,0.732,0.666,0.804,nan,
+cache,Llama-2-7B,wmt24pp,u8,token,pol,5.154,4.536,5.733,,
+cache,Llama-2-7B,wmt24pp,u8,token,deu,2.281,1.542,3.058,,
+cache,Llama-2-7B,wmt24pp,u8,token,mean,3.717,3.235,4.206,nan,
+cache,Llama-2-7B,wmt24pp,u8,text,pol,9.206,8.159,10.157,,
+cache,Llama-2-7B,wmt24pp,u8,text,deu,3.250,2.200,4.355,,
+cache,Llama-2-7B,wmt24pp,u8,text,mean,6.228,5.480,6.981,nan,
+cache,Llama-2-7B,wmt24pp,u8,both,ratio,0.722,0.688,0.756,nan,
+weights,4B,ntrex,u16,token,ukr,1.994,1.283,2.686,,
+weights,4B,ntrex,u16,token,bul,2.345,1.465,3.233,,
+weights,4B,ntrex,u16,token,mean,2.169,1.649,2.691,0.757,ces-pol
+weights,4B,ntrex,u16,text,ukr,3.418,2.190,4.622,,
+weights,4B,ntrex,u16,text,bul,4.063,2.528,5.606,,
+weights,4B,ntrex,u16,text,mean,3.740,2.839,4.643,1.306,ces-pol
+weights,4B,ntrex,u16,both,ratio,0.834,0.797,0.872,0.943,ces-pol
+weights,4B,ntrex,u8,token,ukr,5.680,4.753,6.660,,
+weights,4B,ntrex,u8,token,bul,4.653,3.634,5.743,,
+weights,4B,ntrex,u8,token,mean,5.167,4.427,5.920,0.635,deu-tur
+weights,4B,ntrex,u8,text,ukr,9.737,8.128,11.453,,
+weights,4B,ntrex,u8,text,bul,8.061,6.262,10.055,,
+weights,4B,ntrex,u8,text,mean,8.899,7.585,10.269,1.080,ell-tur
+weights,4B,ntrex,u8,both,ratio,0.819,0.794,0.844,0.978,ell-tur
+weights,9B,ntrex,u16,token,ukr,3.126,2.458,3.774,,
+weights,9B,ntrex,u16,token,bul,3.391,2.541,4.331,,
+weights,9B,ntrex,u16,token,mean,3.259,2.669,3.884,nan,
+weights,9B,ntrex,u16,text,ukr,5.473,4.279,6.631,,
+weights,9B,ntrex,u16,text,bul,5.926,4.439,7.560,,
+weights,9B,ntrex,u16,text,mean,5.699,4.675,6.781,nan,
+weights,9B,ntrex,u16,both,ratio,0.682,0.632,0.732,nan,
+weights,9B,ntrex,u8,token,ukr,6.429,5.551,7.324,,
+weights,9B,ntrex,u8,token,bul,7.689,6.600,8.835,,
+weights,9B,ntrex,u8,token,mean,7.059,6.286,7.904,nan,
+weights,9B,ntrex,u8,text,ukr,11.253,9.625,12.947,,
+weights,9B,ntrex,u8,text,bul,13.439,11.475,15.525,,
+weights,9B,ntrex,u8,text,mean,12.346,10.895,13.962,nan,
+weights,9B,ntrex,u8,both,ratio,0.677,0.647,0.706,nan,
+weights,Mistral-7B,ntrex,u16,token,pol,7.969,7.105,8.844,,
+weights,Mistral-7B,ntrex,u16,token,deu,10.543,9.716,11.382,,
+weights,Mistral-7B,ntrex,u16,token,mean,9.256,8.621,9.895,11.040,tur-ukr
+weights,Mistral-7B,ntrex,u16,text,pol,16.090,14.270,18.008,,
+weights,Mistral-7B,ntrex,u16,text,deu,16.248,14.857,17.685,,
+weights,Mistral-7B,ntrex,u16,text,mean,16.169,14.891,17.505,21.901,tur-ukr
+weights,Mistral-7B,ntrex,u16,both,ratio,0.418,0.389,0.449,0.647,tur-ukr
+weights,Mistral-7B,ntrex,u8,token,pol,20.470,19.141,21.791,,
+weights,Mistral-7B,ntrex,u8,token,deu,23.956,22.080,25.717,,
+weights,Mistral-7B,ntrex,u8,token,mean,22.213,20.949,23.422,16.047,tur-ukr
+weights,Mistral-7B,ntrex,u8,text,pol,41.330,37.976,44.677,,
+weights,Mistral-7B,ntrex,u8,text,deu,36.920,33.548,40.312,,
+weights,Mistral-7B,ntrex,u8,text,mean,39.125,36.368,41.957,31.633,tur-ukr
+weights,Mistral-7B,ntrex,u8,both,ratio,0.433,0.410,0.459,0.773,tur-ukr
+weights,Llama-2-7B,ntrex,u16,token,pol,5.110,4.189,5.999,,
+weights,Llama-2-7B,ntrex,u16,token,deu,3.462,2.399,4.584,,
+weights,Llama-2-7B,ntrex,u16,token,mean,4.286,3.593,5.009,nan,
+weights,Llama-2-7B,ntrex,u16,text,pol,9.292,7.635,10.878,,
+weights,Llama-2-7B,ntrex,u16,text,deu,4.763,3.295,6.301,,
+weights,Llama-2-7B,ntrex,u16,text,mean,7.027,5.947,8.150,nan,
+weights,Llama-2-7B,ntrex,u16,both,ratio,0.719,0.684,0.756,nan,
+weights,Llama-2-7B,ntrex,u8,token,pol,10.891,9.707,12.050,,
+weights,Llama-2-7B,ntrex,u8,token,deu,5.189,3.583,6.822,,
+weights,Llama-2-7B,ntrex,u8,token,mean,8.040,7.187,8.856,nan,
+weights,Llama-2-7B,ntrex,u8,text,pol,19.805,17.329,22.238,,
+weights,Llama-2-7B,ntrex,u8,text,deu,7.137,4.854,9.488,,
+weights,Llama-2-7B,ntrex,u8,text,mean,13.471,11.915,14.989,nan,
+weights,Llama-2-7B,ntrex,u8,both,ratio,0.800,0.780,0.821,nan,
