@@ -11,3 +11,7 @@ gemma-2-9b-it,ntrex,u16,eng,0.00261
 gemma-2-9b-it,ntrex,u16,ukr,0.0035
 gemma-2-9b-it,ntrex,u8,eng,0.01195
 gemma-2-9b-it,ntrex,u8,ukr,0.01618
+llama-2-7b,ntrex,u16,eng,0.00441
+llama-2-7b,ntrex,u16,ukr,0.00671
+llama-2-7b,ntrex,u8,eng,0.02068
+llama-2-7b,ntrex,u8,ukr,0.03385
