@@ -7,4 +7,7 @@
 == gemma-2-9b-it: manifest OK
   ukr: n 992, ref hash mismatches 0; chrF++ uncompressed 53.12; loss u16 +0.08 [-0.11, +0.27] | u8 +0.25 [-0.03, +0.51]
   bul: n 992, ref hash mismatches 0; chrF++ uncompressed 60.54; loss u16 +0.12 [-0.07, +0.31] | u8 +0.27 [-0.03, +0.56]
+== llama-2-7b: manifest OK
+  pol: n 992, ref hash mismatches 0; chrF++ uncompressed 40.48; loss u16 +0.01 [-0.34, +0.35] | u8 +0.45 [-0.03, +0.91]
+  deu: n 992, ref hash mismatches 0; chrF++ uncompressed 53.68; loss u16 +0.00 [-0.31, +0.32] | u8 +0.73 [+0.29, +1.20]
 sacrebleu chrF++ signature: nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.4.3

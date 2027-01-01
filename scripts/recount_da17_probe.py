@@ -2,14 +2,15 @@
 """Own recount of the D-A17 probes (support PLAN.md section 27): chrF++ loss of the base model under the 3- and 4-bit cache, FLORES-200 dev.
 Loss = corpus chrF++ (sacrebleu CHRF word_order=2) uncompressed minus compressed; 95% interval by a paired bootstrap of sentences, default_rng(0), 10000.
 Reads full outputs (manifest checked), not the redacted copies in git; references from the FLORES-200 dev files; nothing of the texts is written.
-    python scripts/recount_da17_probe.py FLORES_DEV_DIR ROOT_4B ROOT_7B [ROOT_9B] > results/paper/recount_da17_probe.txt"""
+    python scripts/recount_da17_probe.py FLORES_DEV_DIR ROOT_4B ROOT_7B [ROOT_9B [ROOT_LLAMA2]] > results/paper/recount_da17_probe.txt"""
 import hashlib, json, pathlib, subprocess, sys, numpy as np
 from sacrebleu.metrics import CHRF
 dev, r4, r7 = map(pathlib.Path, sys.argv[1:4])
 r9 = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else None
+rl = pathlib.Path(sys.argv[5]) if len(sys.argv) > 5 else None
 CODE = dict(ukr="ukr_Cyrl", bul="bul_Cyrl", deu="deu_Latn", pol="pol_Latn")
 M = CHRF(word_order=2); rng = np.random.default_rng(0)
-PAIRS = [(r4, "gemma-3-4b-pt", ("ukr", "bul")), (r7, "mistral-7b", ("pol", "deu"))] + ([(r9, "gemma-2-9b-it", ("ukr", "bul"))] if r9 else [])
+PAIRS = [(r4, "gemma-3-4b-pt", ("ukr", "bul")), (r7, "mistral-7b", ("pol", "deu"))] + ([(r9, "gemma-2-9b-it", ("ukr", "bul"))] if r9 else []) + ([(rl, "llama-2-7b", ("pol", "deu"))] if rl else [])
 for root, model, langs in PAIRS:
     ok = subprocess.run(["sha256sum", "-c", "--quiet", "manifest.sha256"], cwd=root, capture_output=True, text=True)
     print(f"== {model}: manifest {'OK' if ok.returncode == 0 and not ok.stdout.strip() else 'FAILED ' + ok.stdout[:200]}")
