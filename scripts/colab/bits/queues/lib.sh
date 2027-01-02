@@ -794,3 +794,31 @@ da22main() { # da22main MODEL...: core 84: fp and u8 on all 11180 questions, fp 
     [ $r -eq 0 ] || break
   done
   echo "DA22M END rc=$r $* after ${SECONDS} s"; echo "rc=$r da22main $*" >> /content/bits_markers/da22main.done; return $r; }
+da22go() { # core 85: fp check of the two Colab pairs; only if both are eligible and the whole fits 80 units, main of both at once
+  at $A22F tenzo_da22f || { echo "DA22GO FAIL checkout"; return 9; }
+  DA22_ROOT=/content/da22 python -u - <<'PY' || { echo "DA22GO: main not started"; return 1; }
+import json, os, pathlib, sys, time
+sys.path[:0] = ["scripts", "python"]
+import bits_da22_mmlu as S
+root = pathlib.Path(os.environ["DA22_ROOT"])
+a = S.analyze_a_check(root / "check", pairs=S.A_PAIRS[:2])      # the command itself fails on the absent files of D-A20
+(root / "A_CHECK_colab.json").write_text(json.dumps(a, ensure_ascii=False, indent=1) + "\n")
+sec = 0.0
+for m in ("bielik-7b", "leolm-7b", "qra-7b", "leolm-llama2-7b"):
+    runs = json.loads((root / "check" / m / "meta.json").read_text())["runs"]
+    s = (runs["pol_fp"]["seconds_per_pass"] + runs["deu_fp"]["seconds_per_pass"]) / 2
+    t = (18360 + 22360 + 800) * s + 1600 * 0.47 + 240      # main's new-path passes and layer gate, its package gate, the load
+    sec += t
+    print(f"DA22GO {m}: check {s:.3f} s per pass, main forecast {t / 3600:.2f} h")
+h, mi, se = map(int, open(os.environ.get("DA22_ARMLOG", "/content/vm_watchdog.log")).readline().split()[0].split(":"))
+now = time.gmtime()
+gone = (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec - (h * 3600 + mi * 60 + se)) % 86400
+spent = 1.1 + gone * 2.73 / 3600      # 1.0 of the first probe, 0.1 of this session before its watchdog
+total = spent + sec * 2.73 / 3600
+go = all(t in a["eligible_pairs"] for t in ("Mistral-7B", "Llama-2-7B")) and total <= 80
+print(f"DA22GO eligible={a['eligible_pairs']}; spent {spent:.1f} units, main {sec / 3600:.1f} h = {sec * 2.73 / 3600:.1f} units, "
+      f"total {total:.1f} of 80 -> {'GO' if go else 'NO'}")
+sys.exit(0 if go else 1)
+PY
+  da22main bielik-7b leolm-7b && da22main qra-7b leolm-llama2-7b || return $?
+  touch /content/plan.stop; }

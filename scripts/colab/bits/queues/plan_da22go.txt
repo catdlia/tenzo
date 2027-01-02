@@ -1,0 +1,6 @@
+da22b1
+da22gate
+da22check
+da22go
+h=$(md5sum /content/queues/plan.txt); while [ "$(md5sum /content/queues/plan.txt)" = "$h" ] && [ $SECONDS -lt 900 ]; do sleep 5; done; true
+touch /content/plan.stop
