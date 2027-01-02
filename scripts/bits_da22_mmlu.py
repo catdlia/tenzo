@@ -283,7 +283,7 @@ class MMLURunner:
             out.append(pre)
         return out
 
-    def score_grouped(self, ids_list, index_list, scheme, batch_size, on_batch=None):
+    def score_grouped(self, ids_list, index_list, scheme, batch_size):
         """Group questions by exact token length (no padding, no masks), process in chunks, return results by index."""
         groups = {}
         for idx, ids in zip(index_list, ids_list):
@@ -296,8 +296,6 @@ class MMLURunner:
                 logp = self.score_batch([ids for _, ids in chunk], scheme)
                 for (idx, _), row in zip(chunk, logp):
                     out[idx] = [float(x) for x in row]
-                if on_batch:
-                    on_batch(len(chunk))
         return out
 
 
@@ -309,6 +307,33 @@ def read_jsonl(path):
                 continue
             r = json.loads(ln)
             rows[r["id"]] = r
+    return rows
+
+
+def load_jsonl_resume(path: pathlib.Path):
+    """Load a partial JSONL result file for resume: discard an unfinished last line (no trailing
+    newline), drop duplicates by id, and rewrite the cleaned file atomically only if needed."""
+    if not path.exists():
+        return {}
+    raw = path.read_bytes()
+    changed = False
+    if raw and not raw.endswith(b"\n"):
+        cut = raw.rfind(b"\n")
+        raw = raw[:cut + 1] if cut >= 0 else b""
+        changed = True
+    rows = {}
+    lines = raw.decode("utf-8").splitlines() if raw else []
+    for ln in lines:
+        if not ln.strip():
+            changed = True
+            continue
+        r = json.loads(ln)
+        qid = r["id"]
+        if qid in rows:
+            changed = True
+        rows[qid] = r
+    if changed:
+        atomic_write_jsonl(path, rows, list(rows.keys()))
     return rows
 
 
@@ -455,7 +480,8 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                                                                                  seed=seed, question_count=question_count,
                                                                                  ids_sha256=hashlib.sha256("\n".join(ids_sel).encode()).hexdigest()),
                      langs=langs, schemes=schemes, batch_size=batch_size, card=card, regime=regime, device=device,
-                     info=info, runs={}))
+                     info=info))
+    meta.setdefault("runs", {})
     if tokenizer is not None and tok_src == "tiny-selftest":
         meta["answer_tokens"] = {lang: {k: v for k, v in tchecks[lang].items() if k in ("in_context_ids", "isolated_ids", "isolated_single", "in_context_single")} for lang in langs}
     mmlu = MMLURunner(runner, tokenizer, expected_ids)
@@ -519,7 +545,7 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
     for scheme in schemes:
         for lang in langs:
             fpath = out / lang / f"{scheme}.jsonl"
-            done = read_jsonl(fpath)
+            done = load_jsonl_resume(fpath)
             reused = 0
             if scheme == "fp":
                 for fp_file in find_fp_files(reuse_roots, lang):
@@ -542,30 +568,37 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
             tok_count = 0
             if todo_pos:
                 t1 = time.time()
-                def on_batch(n):
-                    nonlocal n_new, tok_count
-                    n_new += n
-                    tok_count += n  # updated below with true token count
                 # group and process
                 groups = {}
                 for j in todo_pos:
                     groups.setdefault(len(seqs[lang][j]), []).append(j)
-                for length in sorted(groups):
-                    items = groups[length]
-                    for b0 in range(0, len(items), batch_size):
-                        chunk = items[b0:b0 + batch_size]
-                        lp = mmlu.score_batch([seqs[lang][j] for j in chunk], scheme)
-                        for j, row in zip(chunk, lp):
-                            qid = ids_sel[j]
-                            done[qid] = dict(id=qid, answer=answers_sel[qid],
-                                             logp_A=float(row[0]), logp_B=float(row[1]),
-                                             logp_C=float(row[2]), logp_D=float(row[3]))
-                        tok_count += length * len(chunk)
-                        n_new += len(chunk)
-                        atomic_write_jsonl(fpath, done, ids_sel)
+                fpath.parent.mkdir(parents=True, exist_ok=True)
+                since_fsync = 0
+                with open(fpath, "a", encoding="utf-8") as fout:
+                    for length in sorted(groups):
+                        items = groups[length]
+                        for b0 in range(0, len(items), batch_size):
+                            chunk = items[b0:b0 + batch_size]
+                            lp = mmlu.score_batch([seqs[lang][j] for j in chunk], scheme)
+                            for j, row in zip(chunk, lp):
+                                qid = ids_sel[j]
+                                rec = dict(id=qid, answer=answers_sel[qid],
+                                           logp_A=float(row[0]), logp_B=float(row[1]),
+                                           logp_C=float(row[2]), logp_D=float(row[3]))
+                                done[qid] = rec
+                                fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                                fout.flush()
+                                since_fsync += 1
+                                if since_fsync >= 100:
+                                    os.fsync(fout.fileno())
+                                    since_fsync = 0
+                            tok_count += length * len(chunk)
+                            n_new += len(chunk)
+                    if since_fsync:
+                        os.fsync(fout.fileno())
                 elapsed = time.time() - t1
-            else:
-                atomic_write_jsonl(fpath, done, ids_sel)
+            # full atomic write in stable order at the end of the cell
+            atomic_write_jsonl(fpath, done, ids_sel)
             total_tokens = sum(len(seqs[lang][j]) for j in todo_pos)
             meta["runs"][f"{lang}_{scheme}"] = dict(
                 file=str(fpath.relative_to(out)), questions=len(ids_sel), computed=n_new,
@@ -1078,6 +1111,24 @@ def selftest():
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_check_rows", len(read_jsonl(check_out / "pol" / "fp.jsonl")) == 200 and
             all(v["computed"] == 200 for v in mcheck["runs"].values()))
+        # partial last line is discarded and resumed output equals an uninterrupted run byte for byte
+        ref_out = td / "check_ref"
+        run_mmlu("check", ref_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
+                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=0,
+                 device="cpu", dataset_dir=ds, log=lambda *x: None)
+        ref_bytes = (ref_out / "pol" / "fp.jsonl").read_bytes()
+        partial_out = td / "check_partial"
+        (partial_out / "pol").mkdir(parents=True)
+        (partial_out / "meta.json").write_text((ref_out / "meta.json").read_text())
+        lines_b = ref_bytes.splitlines(keepends=True)
+        (partial_out / "pol" / "fp.jsonl").write_bytes(b"".join(lines_b[:50]) + lines_b[50][:10])
+        run_mmlu("check", partial_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
+                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=0,
+                 device="cpu", dataset_dir=ds, log=lambda *x: None)
+        same_after_partial = (partial_out / "pol" / "fp.jsonl").read_bytes() == ref_bytes
+        rec("runner_partial_line_resume_exact", same_after_partial
+            and len(read_jsonl(partial_out / "pol" / "fp.jsonl")) == 200,
+            (len(lines_b),))
         # main mode: reuse fp from check (200) and finish all 205, then resume test
         main_out = td / "main"
         mmain = run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
