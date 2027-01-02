@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:37<00:37, 37.44s/it]Fetching 2 files: 100%|██████████| 2/2 [00:41<00:00, 17.79s/it]Fetching 2 files: 100%|██████████| 2/2 [00:41<00:00, 20.74s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 6665.52it/s]
+[gate] mistral-7b package vs singles on 400 question-responses: fp max|dlp|=8.72e-06 same=True; u16 median pkg-single=0.0563 median compressed-fp=0.11 diff answers pkg=30 compressed=35; u8 median pkg-single=0.118 median compressed-fp=0.222 diff answers pkg=39 compressed=83
+Traceback (most recent call last):
+  File "/content/tenzo_da22/scripts/bits_da22_mmlu.py", line 1299, in <module>
+    main()
+    ~~~~^^
+  File "/content/tenzo_da22/scripts/bits_da22_mmlu.py", line 1271, in main
+    run_mmlu(a.mode, a.out, model=a.model, model_dir=a.model_dir, tokenizer_path=a.tokenizer,
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             langs=langs, schemes=schemes, question_count=a.question_count, seed=a.seed,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             batch_size=a.batch_size, gate_questions=a.gate_questions, device=a.device,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             regime=a.regime, threads=a.threads, dataset_dir=a.dataset_dir, reuse_fp=reuse)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/tenzo_da22/scripts/bits_da22_mmlu.py", line 516, in run_mmlu
+    raise RuntimeError("package gate failed: fp or compressed-vs-single median criterion not met")
+RuntimeError: package gate failed: fp or compressed-vs-single median criterion not met
+DA22 END rc=1

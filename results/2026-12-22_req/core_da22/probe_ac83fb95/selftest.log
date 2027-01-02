@@ -1,0 +1,37 @@
+selftest analysis_branch_repeated: ok повторено mean={'point': 9.583333333333334, 'lo': 8.388888888888888, 'hi': 10.63888888888889}
+selftest analysis_branch_opposite: ok протилежне mean={'point': -8.75, 'lo': -9.903472222222222, 'hi': -7.75}
+selftest analysis_branch_not_repeated: ok не повторено mean={'point': 0.5833333333333336, 'lo': -0.8756944444444444, 'hi': 2.070138888888888}
+selftest analysis_branch_only_strongest: ok повторено mean={'point': 4.583333333333334, 'lo': 3.372916666666667, 'hi': 5.764583333333333}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 810.96it/s]
+selftest tiny_token_check: ok 
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 4966.12it/s]
+selftest runner_probe_files: ok 
+selftest runner_probe_gate_passed: ok {'fp': {'max_abs_dlogp': 1.1673231092856895e-07, 'same_answers': True, 'passed': True}, 'u16': {'median_pkg_vs_single': 3.005096660402273e-08, 'median_compressed_vs_fp': 0.005191731692610446, 'different_answers_pkg_vs_single': 0, 'different_answers_compressed_vs_fp': 3, 'passed': True}, 'u8': {'median_pkg_vs_single': 2.9782954324986122e-08, 'median_compressed_vs_fp': 0.013337938180254305, 'different_answers_pkg_vs_single': 0, 'different_answers_compressed_vs_fp': 8, 'passed': True}}
+selftest runner_meta_batch_card: ok (32, ['cpu'])
+selftest runner_probe_report_R: ok {'n_questions': 205, 'n_languages': 2, 'n_responses': 410, 'scheme': 'u8', 'accuracy_fp': 0.21951219512195122, 'accuracy_u8': 0.2146341463414634, 'changed_answers_fraction': 0.01951219512195122, 'changed_correctness_count': 2, 'changed_answers_count': 8, 'D': 0.25, 'disc_effective': 0.55, 'net_loss_fraction': 0.004878048780487805, 'net_loss_pp': 0.4878048780487805, 'k': 12.8125, 'draws': 200, 'seed': 0, 'net_loss_pp_ci': [0.0, 1.951219512195122], 'k_ci': [0.0, 205.0], 'loss_positive': True, 'k_upper_ge_0_4': True, 'second_condition': True}
+selftest runner_no_question_text: ok 
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6557.02it/s]
+selftest runner_check_rows: ok 
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6388.08it/s]
+selftest runner_main_reuses_fp: ok (5, 200)
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 7096.96it/s]
+selftest runner_main_resume: ok {'file': 'pol/u8.jsonl', 'questions': 205, 'computed': 155, 'batch_size': 32, 'card': ['cpu'], 'already_done': 50, 'reused_fp': 0, 'elapsed_s': 0.052, 'tokens': 7345, 'tokens_per_s': 140263.4, 'questions_per_s': 2959.948, 'rows': 205}
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6332.62it/s]
+selftest runner_refuse_existing_batch_mismatch: ok existing results in /tmp/tmp87cb_swq/main used batch_size 16, current run has 32
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 6233.79it/s]
+selftest runner_refuse_existing_card_mismatch: ok existing results in /tmp/tmp87cb_swq/main used card ['other'], current run has ['cpu']
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 13124.29it/s]
+selftest runner_refuse_reused_fp_card_mismatch: ok reused fp /tmp/tmp87cb_swq/check/meta.json: card ['other'], current run has ['cpu']
+Loading weights:   0%|          | 0/12 [00:00<?, ?it/s]Loading weights: 100%|██████████| 12/12 [00:00<00:00, 5871.63it/s]
+selftest runner_refuse_reused_fp_batch_mismatch: ok reused fp /tmp/tmp87cb_swq/check/meta.json: batch_size 16, current run has 32
+selftest analysis_check_shape: ok 
+selftest analysis_verdict_shape: ok не повторено
+selftest analysis_stop_eligible_0: ok eligible pair list must contain at least two pairs (from accuracy check)
+selftest analysis_stop_eligible_1: ok eligible pair list must contain at least two pairs (from accuracy check)
+selftest analysis_assert_11180: ok bielik-7b/pol: 240 questions, expected 11180
+selftest analysis_refuse_batch_size_mismatch: ok pair Mistral-7B: batch_size missing or different in the pair (32 vs 16)
+selftest analysis_refuse_card_mismatch: ok pair Mistral-7B: card differs in the pair (['cpu'] vs ['other'])
+selftest analysis_cot_missing_meta_only_row: ok (False, 'pair CoT-SFT: batch_size missing or different (None vs 32)')
+selftest analysis_cot_mismatch_only_row: ok (False, 'pair CoT-SFT: batch_size missing or different (16 vs 32)')
+selftest analysis_missing_pair_cell_stops: ok pair Mistral-7B: missing cell leolm-7b|pol (leolm-7b/pol/u8: ids differ)
+selftest RESULT: PASS
