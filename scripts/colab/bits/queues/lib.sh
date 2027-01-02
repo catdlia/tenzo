@@ -778,3 +778,19 @@ da22check() { # core 84: fp accuracy check (2000 questions) of the four Colab mo
     [ $r -eq 0 ] || break
   done
   echo "DA22C END rc=$r after ${SECONDS} s"; echo "rc=$r da22check" > /content/bits_markers/da22check.done; return $r; }
+da22main() { # da22main MODEL...: core 84: fp and u8 on all 11180 questions, fp of the check reused; only after A_CHECK.json and the forecast
+  at $A22F tenzo_da22f || { echo "DA22M FAIL checkout"; return 9; }
+  local lg=$(da22lg); [ -n "$lg" ] || { echo "DA22M STOP: no card gate result"; return 3; }
+  local d=/content/da22/main m r=0; mkdir -p $d
+  for m in "$@"; do
+    [ -s /content/da22/check/$m/meta.json ] || { echo "DA22M STOP: no check results of $m"; r=3; break; }
+    local t0=$SECONDS
+    nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 1000 > /content/da22mem_main_$m.txt & local mp=$!
+    python -u scripts/bits_da22_mmlu.py run --mode main --model $m --langs pol,deu --batch-size 1 --layer-group $lg \
+      --device cuda --out $d/$m --reuse-fp /content/da22/check/$m 2>&1 | tee -a $d/run_$m.log
+    r=${PIPESTATUS[0]}
+    kill $mp
+    echo "DA22M $m rc=$r, $((SECONDS-t0)) s, peak memory MiB: $(sort -n /content/da22mem_main_$m.txt | tail -n 1)" | tee -a $d/run_$m.log
+    [ $r -eq 0 ] || break
+  done
+  echo "DA22M END rc=$r $* after ${SECONDS} s"; echo "rc=$r da22main $*" >> /content/bits_markers/da22main.done; return $r; }
