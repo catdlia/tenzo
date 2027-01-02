@@ -188,6 +188,8 @@ order, weights/cache & six models $\leq$4B & yes & $r=0.79$ $[0.55, 0.93]$ (\qkm
 \item with it: in percentage points the effect is not above the placebo in part for Mistral-7B, fully for the second German model and for Llama-2-7B at 3 bits on the same text; against the base the share for the taught language falls clearly only at 4B (from 16--17\% to about 10\%, NTREX, 3 bits), by about one to two points at 9B and Mistral-7B, and not for German on Llama-2-7B; no correction for confidence; not stored for PLLuM--Krikri, the reasoning pair and our own training; top-1 accuracy not measured, too little power at 4B and 9B
 % Flip, confidence and KL in nats: core_71, core_72 (ds e8940a00, agy 5446966a, core PLAN 98cfba30)
 \item (c): translation with the cache at 4 and 3 bits, chrF++ on FLORES-200: the probe on the unadapted base had no power in any of the four pairs, so no adapted model was run and the effect on translation is not established either way (Appendix~\ref{app:translation})
+\item (c), a task: Global-MMLU \citep{singh-etal-2025-global}, zero-shot, 11\,180 questions; condition written before the run: each model of a pair above 30\% uncompressed (lower 95\% limit); neither 7B pair checked passed it (26--38\% on 2\,000 questions), so the task was not measured; the PLLuM--Krikri pair not checked, one pair alone too few by the rule; whether the effect carries over to a task is unknown
+% core_76: D-A22 part A stopped by its gate, bits 10e81c74 PLAN.md, flips/check_result.txt; not to be claimed: no effect, an effect, adaptation harms knowledge, anything from the base probe
 \end{itemize}
 
 \section{The Surcharge Against English}
