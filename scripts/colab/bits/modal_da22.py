@@ -86,6 +86,21 @@ def dump(path, obj):
     tmp.replace(path)
 
 
+def git_setup():
+    pathlib.Path("/root/tenzo/.git/refs").mkdir(exist_ok=True)      # empty directories are not uploaded; git needs this one
+
+
+def clear_orphan(argv, dest):
+    """The script refuses jsonl files without a meta.json, and --mode check writes meta.json only after its first cell: a step
+    killed before that is begun again, the files moved out of the run."""
+    if "--out" in argv:
+        out = pathlib.Path(argv[argv.index("--out") + 1])
+        if out.is_dir() and not (out / "meta.json").exists() and any(out.rglob("*.jsonl")):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            out.rename(dest)
+            print(f"orphan {out} -> {dest}", flush=True)
+
+
 def bill():
     """(dollars of free credit left this month, billed dollars, end of the month as a timestamp, dollars of credit used)."""
     s = modal.Workspace.from_context().billing.summary()
@@ -97,6 +112,7 @@ def bill():
 def prepare_remote(code):
     import types
     os.environ["HF_HOME"] = "/vol/hf"
+    git_setup()
     sys.path[:0] = ["/root/tenzo/scripts", "/root/tenzo/python"]
     import bits_da22_mmlu as S
     from huggingface_hub import snapshot_download
@@ -199,6 +215,7 @@ def run_segment(job, root, base_argv, cwd, env, bill_fn, stop_fn, commit_fn, spa
             continue
         argv = base_argv + [a.replace("{OUT}", str(run)) for a in step]
         print(f"STEP {i + 1}/{len(job['plan'])}: {' '.join(argv[len(base_argv):])}", flush=True)
+        clear_orphan(argv, pathlib.Path(root) / "orphans" / f"{job['tag']}_{i + 1}_{time.time_ns()}")
         p = subprocess.Popen(argv, cwd=cwd, env=env, start_new_session=True)
         why = None
         try:
@@ -239,7 +256,9 @@ def run_segment(job, root, base_argv, cwd, env, bill_fn, stop_fn, commit_fn, spa
 @app.function(gpu="L4", cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
 def segment(job):
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
-    run_segment(job, "/vol", [sys.executable, "-u", SCRIPT], "/root/tenzo", dict(os.environ, HF_HOME="/vol/hf"), bill,
+    git_setup()
+    env = dict(os.environ, HF_HOME="/vol/hf", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+    run_segment(job, "/vol", [sys.executable, "-u", SCRIPT], "/root/tenzo", env, bill,
                 lambda: flags.get("stop"), vol.commit, segment.spawn)
 
 
@@ -310,6 +329,12 @@ def selftest():
     case("a rounding remainder is no bill", "t6", [s("a")], "plan completed", 0, 1, billed=0.001)
     case("the order's last moment", "t7", [s("a", sleep=30)], "end of the credit month", 0, 0, stop_at=time.time() + 1.5)
     case("money by the limit", "t8", [s("a", sleep=30)], "money", 0, 0, limit=RATE * 1.5 / 3600)
+    orphan = root / "runs/t11/check/m"
+    (orphan / "pol").mkdir(parents=True)
+    (orphan / "pol/fp.jsonl").write_text("{}\n")
+    case("a check step left without meta.json starts again", "t11", [s("a") + ["--out", "{OUT}/check/m"]], "plan completed", 0, 1)
+    results.append(not orphan.exists() and len(list((root / "orphans").glob("t11_1_*/pol/fp.jsonl"))) == 1)
+    print(("ok  " if results[-1] else "BAD ") + "its files are moved out of the run, not deleted")
     seq = iter([(20.0, 0.0, 0, 1.0)])
     case("money by the real balance", "t9", [s("a", sleep=30)], "money", 0, 0, bill_fn=lambda: next(seq, (0.4, 0.0, 0, 1.0)))
     case("commit and bill errors are survived", "t10", [s("a", sleep=0.5)], "plan completed", 0, 1, commit=fail, bill_fn=fail)
