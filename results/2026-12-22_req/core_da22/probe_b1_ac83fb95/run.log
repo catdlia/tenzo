@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:41<00:41, 41.48s/it]Fetching 2 files: 100%|██████████| 2/2 [00:41<00:00, 20.74s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 5553.07it/s]
+[gate] mistral-7b package vs singles on 400 question-responses: fp max|dlp|=0.00e+00 same=True; u16 median pkg-single=0 median compressed-fp=0.11 diff answers pkg=0 compressed=35; u8 median pkg-single=0 median compressed-fp=0.222 diff answers pkg=0 compressed=83
+[mistral-7b] pol fp: computed 3000/3000 (reused fp 0), 1417.7s
+[mistral-7b] deu fp: computed 3000/3000 (reused fp 0), 1337.5s
+[mistral-7b] pol u16: computed 3000/3000 (reused fp 0), 1423.7s
+[mistral-7b] deu u16: computed 3000/3000 (reused fp 0), 1345.6s
+[mistral-7b] pol u8: computed 3000/3000 (reused fp 0), 1427.8s
+[mistral-7b] deu u8: computed 3000/3000 (reused fp 0), 1344.6s
+[probe] mistral-7b: R=2.824 acc={'pol': {'fp': 42.3, 'u16': 42.766666666666666, 'u8': 41.4}, 'deu': {'fp': 47.199999999999996, 'u16': 47.63333333333333, 'u8': 44.96666666666667}} speed={'pol': {'tokens_per_s': 268.0, 'questions_per_s': 2.101}, 'deu': {'tokens_per_s': 251.5, 'questions_per_s': 2.231}} D=0.5885462555066079 net_loss_pp=1.5666666666666667 k=0.437811717673543 k_ci=[0.20864491141876487, 0.671771752068441] second_condition=True
+DA22 END rc=0
+DA22 write cost: 3000 rows, 22.7 ms per rewrite
+DA22 write cost: 11180 rows, 77.7 ms per rewrite

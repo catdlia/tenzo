@@ -1,0 +1,385 @@
+{
+ "mode": "probe",
+ "model": "mistral-7b",
+ "model_dir": null,
+ "tokenizer_source": "/content/hf/hub/models--mistralai--Mistral-7B-v0.1/snapshots/27d67f1b5f57dc0953326b2601d68371d40ea8da/tokenizer.json",
+ "tokenizer_sha256": "11c08db21487c885d8c792180f0be237f6a261b89a46f128a6a80a3aa4bd1720",
+ "answer_tokens": {
+  "pol": {
+   "in_context_ids": {
+    "A": 330,
+    "B": 365,
+    "C": 334,
+    "D": 384
+   },
+   "isolated_ids": {
+    "A": [
+     330
+    ],
+    "B": [
+     365
+    ],
+    "C": [
+     334
+    ],
+    "D": [
+     384
+    ]
+   },
+   "isolated_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "in_context_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "expected_ids": {
+    "A": 330,
+    "B": 365,
+    "C": 334,
+    "D": 384
+   },
+   "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere"
+  },
+  "deu": {
+   "in_context_ids": {
+    "A": 330,
+    "B": 365,
+    "C": 334,
+    "D": 384
+   },
+   "isolated_ids": {
+    "A": [
+     330
+    ],
+    "B": [
+     365
+    ],
+    "C": [
+     334
+    ],
+    "D": [
+     384
+    ]
+   },
+   "isolated_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "in_context_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "expected_ids": {
+    "A": 330,
+    "B": 365,
+    "C": 334,
+    "D": 384
+   },
+   "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere"
+  }
+ },
+ "dataset": {
+  "dataset": "CohereLabs/Global-MMLU",
+  "revision": "0e619dbeb34206cd48705a1a0ea7fb21cae09993",
+  "split": "test",
+  "license": "Apache-2.0",
+  "filter": "English prompt (question/options stripped, lines A. .. D. .., Answer:) <= 600 chars, drop German answer mismatches",
+  "n_raw": 14042,
+  "n_len_ok": 11185,
+  "n_answer_drop": 5,
+  "n_kept": 11180
+ },
+ "selection": {
+  "n_total": 11180,
+  "n_questions": 3000,
+  "seed": 0,
+  "question_count": 3000,
+  "ids_sha256": "feeabbefec6a3b349a05500c66b5420953666b2d96a13a6f49e05aab07bf220a"
+ },
+ "langs": [
+  "pol",
+  "deu"
+ ],
+ "schemes": [
+  "fp",
+  "u16",
+  "u8"
+ ],
+ "batch_size": 1,
+ "card": [
+  "NVIDIA L4"
+ ],
+ "regime": "legacy32",
+ "device": "cuda",
+ "info": {
+  "model": "mistralai/Mistral-7B-v0.1",
+  "revision": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+  "model_type": "mistral",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": false,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "runs": {
+  "pol_fp": {
+   "file": "pol/fp.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1417.692,
+   "tokens": 382705,
+   "tokens_per_s": 269.9,
+   "questions_per_s": 2.116,
+   "rows": 3000
+  },
+  "deu_fp": {
+   "file": "deu/fp.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1337.486,
+   "tokens": 338137,
+   "tokens_per_s": 252.8,
+   "questions_per_s": 2.243,
+   "rows": 3000
+  },
+  "pol_u16": {
+   "file": "pol/u16.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1423.745,
+   "tokens": 382705,
+   "tokens_per_s": 268.8,
+   "questions_per_s": 2.107,
+   "rows": 3000
+  },
+  "deu_u16": {
+   "file": "deu/u16.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1345.575,
+   "tokens": 338137,
+   "tokens_per_s": 251.3,
+   "questions_per_s": 2.23,
+   "rows": 3000
+  },
+  "pol_u8": {
+   "file": "pol/u8.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1427.846,
+   "tokens": 382705,
+   "tokens_per_s": 268.0,
+   "questions_per_s": 2.101,
+   "rows": 3000
+  },
+  "deu_u8": {
+   "file": "deu/u8.jsonl",
+   "questions": 3000,
+   "computed": 3000,
+   "batch_size": 1,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 1344.626,
+   "tokens": 338137,
+   "tokens_per_s": 251.5,
+   "questions_per_s": 2.231,
+   "rows": 3000
+  }
+ },
+ "package_gate": {
+  "fp": {
+   "questions": 400,
+   "max_abs_dlogp": 0.0,
+   "same_answers": true,
+   "passed": true
+  },
+  "u16": {
+   "questions": 400,
+   "median_pkg_vs_single": 0.0,
+   "median_compressed_vs_fp": 0.11015551903835163,
+   "different_answers_pkg_vs_single": 0,
+   "different_answers_compressed_vs_fp": 35,
+   "passed": true
+  },
+  "u8": {
+   "questions": 400,
+   "median_pkg_vs_single": 0.0,
+   "median_compressed_vs_fp": 0.2219132586610133,
+   "different_answers_pkg_vs_single": 0,
+   "different_answers_compressed_vs_fp": 83,
+   "passed": true
+  }
+ },
+ "elapsed_s": 9397.75,
+ "probe_report": {
+  "langs": [
+   "pol",
+   "deu"
+  ],
+  "schemes": [
+   "fp",
+   "u16",
+   "u8"
+  ],
+  "accuracy": {
+   "pol": {
+    "fp": 0.423,
+    "u16": 0.42766666666666664,
+    "u8": 0.414
+   },
+   "deu": {
+    "fp": 0.472,
+    "u16": 0.47633333333333333,
+    "u8": 0.44966666666666666
+   }
+  },
+  "changed_answers": {
+   "pol": {
+    "u16": 0.08533333333333333,
+    "u8": 0.198
+   },
+   "deu": {
+    "u16": 0.083,
+    "u8": 0.18033333333333335
+   }
+  },
+  "token_flip_reference": {
+   "pol": 0.06631092138029171,
+   "deu": 0.06776659209545116
+  },
+  "ratios": {
+   "pol": 2.98593347639485,
+   "deu": 2.661094910591472
+  },
+  "R": 2.823514193493161,
+  "accuracy_pp": {
+   "pol": {
+    "fp": 42.3,
+    "u16": 42.766666666666666,
+    "u8": 41.4
+   },
+   "deu": {
+    "fp": 47.199999999999996,
+    "u16": 47.63333333333333,
+    "u8": 44.96666666666667
+   }
+  },
+  "combined_three_bits": {
+   "n_questions": 3000,
+   "n_languages": 2,
+   "n_responses": 6000,
+   "scheme": "u8",
+   "accuracy_fp": 0.4475,
+   "accuracy_u8": 0.43183333333333335,
+   "changed_answers_fraction": 0.18916666666666668,
+   "changed_correctness_count": 668,
+   "changed_answers_count": 1135,
+   "D": 0.5885462555066079,
+   "disc_effective": 0.5885462555066079,
+   "net_loss_fraction": 0.015666666666666666,
+   "net_loss_pp": 1.5666666666666667,
+   "k": 0.437811717673543,
+   "draws": 10000,
+   "seed": 0,
+   "net_loss_pp_ci": [
+    0.75,
+    2.4
+   ],
+   "k_ci": [
+    0.20864491141876487,
+    0.671771752068441
+   ],
+   "loss_positive": true,
+   "k_upper_ge_0_4": true,
+   "second_condition": true
+  },
+  "speed": {
+   "pol": {
+    "tokens_per_s": 268.0,
+    "questions_per_s": 2.101
+   },
+   "deu": {
+    "tokens_per_s": 251.5,
+    "questions_per_s": 2.231
+   }
+  },
+  "package_gate": {
+   "fp": {
+    "questions": 400,
+    "max_abs_dlogp": 0.0,
+    "same_answers": true,
+    "passed": true
+   },
+   "u16": {
+    "questions": 400,
+    "median_pkg_vs_single": 0.0,
+    "median_compressed_vs_fp": 0.11015551903835163,
+    "different_answers_pkg_vs_single": 0,
+    "different_answers_compressed_vs_fp": 35,
+    "passed": true
+   },
+   "u8": {
+    "questions": 400,
+    "median_pkg_vs_single": 0.0,
+    "median_compressed_vs_fp": 0.2219132586610133,
+    "different_answers_pkg_vs_single": 0,
+    "different_answers_compressed_vs_fp": 83,
+    "passed": true
+   }
+  }
+ }
+}
