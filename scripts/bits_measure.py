@@ -184,8 +184,8 @@ class KiviHook(MainHook):
 
 # ---------------------------------------------------------------- measurement
 ISO = [0.0004 * 4 ** i for i in range(5)]      # ||noise||^2 / ||h||^2: one bit apart
-ROW_KEYS = ("kl", "lp", "top1", "dh_rel", "var", "ek", "ev")
-FP_KEYS = ("lp_fp", "ent", "gap", "p2")
+ROW_KEYS = ("kl", "lp", "top1", "dh_rel", "var", "ek", "ev", "correct", "correct_to_incorrect", "incorrect_to_correct")
+FP_KEYS = ("lp_fp", "ent", "gap", "p2", "correct_fp")
 
 
 class Meter:
@@ -263,12 +263,19 @@ class Meter:
             f["p2"][s] = (p0 * p0).sum(-1)
             top = lp0.topk(2, -1)
             f["gap"][s] = top.values[:, 0] - top.values[:, 1]
+            fp_correct = (top.indices[:, 0] == tgt[s][:, 0])
+            f["correct_fp"][s] = fp_correct.double()
             for j in range(1, len(rows)):
                 z = self.logits(h[j, s])
                 lp = torch.log_softmax(z, -1)
                 q["kl"][j - 1, s] = (p0 * (lp0 - lp)).sum(-1)
                 q["lp"][j - 1, s] = lp.gather(1, tgt[s])[:, 0]
-                q["top1"][j - 1, s] = (lp.argmax(-1) != top.indices[:, 0]).double()
+                topq = lp.argmax(-1)
+                q["top1"][j - 1, s] = (topq != top.indices[:, 0]).double()
+                q_correct = (topq == tgt[s][:, 0])
+                q["correct"][j - 1, s] = q_correct.double()
+                q["correct_to_incorrect"][j - 1, s] = (fp_correct & ~q_correct).double()
+                q["incorrect_to_correct"][j - 1, s] = (~fp_correct & q_correct).double()
                 d = z - z0
                 m = (p0 * d).sum(-1, keepdim=True)
                 q["var"][j - 1, s] = 0.5 * (p0 * (d - m).pow(2)).sum(-1)
@@ -297,12 +304,18 @@ class Meter:
         return ref, kl
 
 
-def read_ids(corpus, group, lang, limit):
-    p = IDS / f"{corpus}_{group}_{lang}.ids"
-    if not p.exists():
-        p = IDS.parents[1] / "2026-12-22_support" / ("wmt24pp/ids" if corpus == "wmt24pp" else "wmtrev/ids" if corpus in dict(DIRECTION) else "ids") / p.name
+def read_ids(corpus, group, lang, limit, ids_dir=None):
+    if ids_dir is not None:
+        p = pathlib.Path(ids_dir) / f"{corpus}_{group}_{lang}.ids"
+    else:
+        p = IDS / f"{corpus}_{group}_{lang}.ids"
+        if not p.exists():
+            p = IDS.parents[1] / "2026-12-22_support" / ("wmt24pp/ids" if corpus == "wmt24pp" else "wmtrev/ids" if corpus in dict(DIRECTION) else "ids") / p.name
     raw = p.read_bytes()
-    meta = json.loads((p.parents[1] / "ids_meta.json").read_text())["groups"][group]
+    meta_p = p.parents[1] / "ids_meta.json"
+    if not meta_p.exists():
+        meta_p = p.parent / "ids_meta.json"
+    meta = json.loads(meta_p.read_text())["groups"][group]
     assert hashlib.sha256(raw).hexdigest() == meta["files"][p.name]["sha256"], p.name
     seqs = [list(map(int, x.split())) for x in raw.decode().splitlines()]
     off = 0 if meta["bos"] is None else 1
@@ -319,9 +332,9 @@ def atomic(path, write):
     os.replace(tmp, path)
 
 
-def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log):
+def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log, ids_dir=None):
     """batches: [(rows, hook)]. Writes <corpus>_<lang>.npz / .csv."""
-    seqs, off = read_ids(corpus.removesuffix("iso").removesuffix("wq"), group, lang, limit)
+    seqs, off = read_ids(corpus.removesuffix("iso").removesuffix("wq"), group, lang, limit, ids_dir)
     names = [r for rows, _ in batches for r in rows[1:]]
     acc, t0, eag = [], time.time(), []
     for wi, seq in enumerate(seqs):
@@ -337,15 +350,20 @@ def run_pair(meter, corpus, lang, group, batches, out, limit, eager, log):
         if wi % 8 == 7:
             log(f"{corpus} {lang} {wi + 1}/{len(seqs)} {time.time() - t0:.0f}s")
     cat = {k: np.concatenate([w[k] for w in acc], axis=-1) for k in acc[0]}
-    dt = {"kl": np.float64, "lp": np.float64, "lp_fp": np.float64, "top1": np.int8, "window": np.int16, "pos": np.int16, "target": np.int32}
+    dt = {"kl": np.float64, "lp": np.float64, "lp_fp": np.float64, "top1": np.int8, "window": np.int16, "pos": np.int16, "target": np.int32,
+          "correct": np.int8, "correct_fp": np.int8, "correct_to_incorrect": np.int8, "incorrect_to_correct": np.int8}
     cat = {k: v.astype(dt.get(k, np.float32)) for k, v in cat.items()}
     atomic(out / f"{corpus}_{lang}.npz", lambda f: np.savez_compressed(f, schemes=np.array(names), **cat))
-    lines = [["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "lp_q_sum", "ent_sum", "top1_changes", "dh_rel_sum", "var_half_sum", "ek_sum", "ev_sum", "p2_sum"]]
+    lines = [["corpus", "lang", "scheme", "window", "n", "kl_sum", "lp_fp_sum", "lp_q_sum", "ent_sum", "top1_changes",
+              "correct_fp", "correct_q", "correct_to_incorrect", "incorrect_to_correct",
+              "dh_rel_sum", "var_half_sum", "ek_sum", "ev_sum", "p2_sum"]]
     for wi in range(len(seqs)):
         m = (cat["window"] == wi) & (cat["pos"] >= 0)   # scored: the context holds at least one text token
         for j, s in enumerate(names):
             lines.append([corpus, lang, s, wi, int(m.sum())] + [f"{x:.10g}" for x in (
                 cat["kl"][j, m].sum(), cat["lp_fp"][m].sum(), cat["lp"][j, m].sum(), cat["ent"][m].sum(dtype=np.float64), cat["top1"][j, m].sum(dtype=int),
+                cat["correct_fp"][m].sum(dtype=int), cat["correct"][j, m].sum(dtype=int),
+                cat["correct_to_incorrect"][j, m].sum(dtype=int), cat["incorrect_to_correct"][j, m].sum(dtype=int),
                 cat["dh_rel"][j, m].sum(dtype=np.float64), cat["var"][j, m].sum(dtype=np.float64), cat["ek"][j, m].sum(dtype=np.float64), cat["ev"][j, m].sum(dtype=np.float64), cat["p2"][m].sum(dtype=np.float64))])
     import io
     buf = io.StringIO()
@@ -389,6 +407,7 @@ def main():
     ap.add_argument("--rot-pre", type=int, default=0, help="replicate with signs before the Hadamard matrix, which really mixes other channels (after the note of the critic)")
     ap.add_argument("--perturb", type=int, default=0, help="replicate: seed of a relative 1e-7 noise on the input embeddings (amendment B-A1)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ids-dir", default=None, help="directory with <corpus>_<group>_<lang>.ids and adjacent ids_meta.json (D-A22 full windows)")
     a = ap.parse_args()
 
     repo, rev, group, family, pool = MODELS[a.model]
@@ -413,7 +432,7 @@ def main():
     langs = a.langs.split(",")
     levels = [int(x) for x in a.levels.split(",")]
     stages = a.stage.split(",")
-    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso", "wq", "wmtrev"}, stages
+    assert set(stages) <= {"flores", "ntrex", "flores48", "wmt24pp", "iso", "wq", "wmtrev", "ntrex_full", "wmt24pp_full"}, stages
     extra = [x for x in a.extra.split(",") if x]
 
     def batches(names):
@@ -434,7 +453,7 @@ def main():
             log("skip", key)
             return
         with torch.no_grad():
-            meta["runs"][key] = run_pair(meter, corpus, lang, group, batches(names), out, a.max_windows, a.eager_windows, log)
+            meta["runs"][key] = run_pair(meter, corpus, lang, group, batches(names), out, a.max_windows, a.eager_windows, log, a.ids_dir)
         if a.device == "cuda":
             meta["runs"][key]["peak_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
         atomic(meta_p, lambda f: f.write((json.dumps(meta, indent=1) + "\n").encode()))
@@ -479,6 +498,10 @@ def main():
     if "flores48" in stages:
         for lang in ("eng", "ukr"):
             do("flores48", lang, ["fp"] + [f"u{L}" for L in (levels if a.rot_seed else NTREX_LEVELS)] + (extra if a.rot_seed else ["noq", "q4_0"]))
+    for full_corpus in ("ntrex_full", "wmt24pp_full"):      # D-A22 part B: full NTREX / WMT24++ windows, fp + u16 + u8
+        if full_corpus in stages:
+            for lang in langs:
+                do(full_corpus, lang, ["fp", "u16", "u8"])
     log("ALL DONE")
 
 

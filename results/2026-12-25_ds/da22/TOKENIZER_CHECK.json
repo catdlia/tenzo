@@ -1,0 +1,526 @@
+{
+ "mistral-7b": {
+  "in_context_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "isolated_ids": {
+   "A": [
+    330
+   ],
+   "B": [
+    365
+   ],
+   "C": [
+    334
+   ],
+   "D": [
+    384
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "11c08db21487c885d8c792180f0be237f6a261b89a46f128a6a80a3aa4bd1720"
+ },
+ "bielik-7b": {
+  "in_context_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "isolated_ids": {
+   "A": [
+    28705,
+    330
+   ],
+   "B": [
+    28705,
+    365
+   ],
+   "C": [
+    28705,
+    334
+   ],
+   "D": [
+    28705,
+    384
+   ]
+  },
+  "isolated_single": {
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "fc4f0bd70b3709312d9d1d9e5ba674794b6bc5abc17429897a540f93882f25fc"
+ },
+ "leolm-7b": {
+  "in_context_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "isolated_ids": {
+   "A": [
+    28705,
+    330
+   ],
+   "B": [
+    28705,
+    365
+   ],
+   "C": [
+    28705,
+    334
+   ],
+   "D": [
+    28705,
+    384
+   ]
+  },
+  "isolated_single": {
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 330,
+   "B": 365,
+   "C": 334,
+   "D": 384
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "fc4f0bd70b3709312d9d1d9e5ba674794b6bc5abc17429897a540f93882f25fc"
+ },
+ "llama-2-7b": {
+  "in_context_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "isolated_ids": {
+   "A": [
+    29871,
+    319
+   ],
+   "B": [
+    29871,
+    350
+   ],
+   "C": [
+    29871,
+    315
+   ],
+   "D": [
+    29871,
+    360
+   ]
+  },
+  "isolated_single": {
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "f7b50bcf6d6672eade5e43514d48e9c1e4e63a56aef7b14acdaca94ce93436f7"
+ },
+ "qra-7b": {
+  "in_context_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "isolated_ids": {
+   "A": [
+    29871,
+    319
+   ],
+   "B": [
+    29871,
+    350
+   ],
+   "C": [
+    29871,
+    315
+   ],
+   "D": [
+    29871,
+    360
+   ]
+  },
+  "isolated_single": {
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e"
+ },
+ "leolm-llama2-7b": {
+  "in_context_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "isolated_ids": {
+   "A": [
+    29871,
+    319
+   ],
+   "B": [
+    29871,
+    350
+   ],
+   "C": [
+    29871,
+    315
+   ],
+   "D": [
+    29871,
+    360
+   ]
+  },
+  "isolated_single": {
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 319,
+   "B": 350,
+   "C": 315,
+   "D": 360
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e"
+ },
+ "llama-3.1-8b": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    426
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    423
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+ },
+ "pllum-8b": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    426
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    423
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+ },
+ "krikri-8b": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    426
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    423
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 426,
+   "C": 356,
+   "D": 423
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "1b12728a215cde26d96f3add66a7a10f0e47147afbf2e677cc0a70ba49228ada"
+ },
+ "qwen3-8b": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    425
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    422
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+ },
+ "qwen3-8b-de": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    425
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    422
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+ },
+ "qwen3-8b-fr": {
+  "in_context_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "isolated_ids": {
+   "A": [
+    362
+   ],
+   "B": [
+    425
+   ],
+   "C": [
+    356
+   ],
+   "D": [
+    422
+   ]
+  },
+  "isolated_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "in_context_single": {
+   "A": true,
+   "B": true,
+   "C": true,
+   "D": true
+  },
+  "expected_ids": {
+   "A": 362,
+   "B": 425,
+   "C": 356,
+   "D": 422
+  },
+  "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere",
+  "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+ }
+}

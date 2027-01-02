@@ -1,0 +1,117 @@
+# D-A22 code (part B and part A)
+
+Rule: `results/2026-12-22_support/PLAN.md` on `claude/2026-12-22-bits @ 7fe68dc5`, last three
+D-A22 records (02.01 02:25, 02:29, 02:33; amendments 1–9 take precedence).
+Status: **code only, no GPU and no measurement launched**. No accuracy or gate numbers of real
+models exist here.
+
+## Files
+
+- `scripts/bits_da22_ids.py` — builds the full NTREX / WMT24++ windows and token ids.
+- `scripts/bits_measure.py` — extended states/columns for part B (still compatible with the old
+  corpora): schemes `fp,u16,u8`, regime `legacy32`, new per-window columns
+  `correct_fp`, `correct_q`, `correct_to_incorrect`, `incorrect_to_correct`; all old KL columns
+  remain. New stages `ntrex_full` and `wmt24pp_full`, `--ids-dir`.
+- `scripts/bits_da22.py` — part B gates, document bootstrap and verdict.
+- `scripts/bits_da22_mmlu.py` — part A runner (probe/check/main modes), package gate, analysis
+  (accuracy gate, verdict, probe R).
+- `results/2026-12-25_ds/da22/ids/`, `ids_meta.json` — full ids and metadata (ids, hashes,
+  document numbers, segment indices only; no texts).
+- `results/2026-12-25_ds/da22/TOKENIZER_CHECK.json` — answer-token check for the 12 tokenizers.
+
+## Part B windows
+
+`python scripts/bits_da22_ids.py --ntrex-refs ~/tenzo-refs/datasets/ntrex128 \
+  --wmt-data DIR --tok gemma3=... gemma2=... mistral=... llama2=... --out results/2026-12-25_ds/da22/ids`
+
+Rule: documents in file order, inside a document consecutive segments until the English text has
+≥ 850 characters, a new window starts at the next segment, the remainder of a document shorter
+than 850 characters is discarded. The 32 already measured windows keep their original order and
+are the first 32 lines; the new windows follow in document order.
+
+- NTREX: 214 windows = 32 old + 182 new.
+- WMT24++ (`google/wmt24pp @ fd7405c06494bc66a57b25f55d217a72f96e60dc`): 118 windows = 32 old +
+  86 new.
+- Every new file's first 32 lines are byte-identical to the committed 32-window ids (asserted
+  by the builder for all four tokenizer groups and all selected languages).
+- Tokenizer groups and languages (five per group: two taught + the three placebo languages from
+  amendment 4): `gemma3` ukr/bul/ell/tur/pol; `gemma2` ukr/bul/deu/ell/pol;
+  `mistral` pol/deu/tur/ukr/ces; `llama2` pol/deu/ces/ell/ukr.
+- Four sibling pairs (8 adapted models): 4B mamaylm-4b/bggpt-4b, 9B mamaylm-9b/bggpt-9b,
+  Mistral-7B bielik-7b/leolm-7b, Llama-2-7B qra-7b/leolm-llama2-7b.
+
+## Part B measurement and verdict
+
+Per model, for example:
+
+`python scripts/bits_measure.py --model mamaylm-4b --device cuda --regime legacy32 \
+  --stage ntrex_full,wmt24pp_full --langs ukr,bul,ell,tur,pol \
+  --ids-dir results/2026-12-25_ds/da22/ids --out results/2026-12-25_ds/da22/measure`
+
+The runner writes `<out>/<model>.legacy32/ntrex_full_<lang>.csv` and
+`wmt24pp_full_<lang>.csv` with `n`, `kl_sum`, `top1_changes`, `correct_fp`, `correct_q`,
+`correct_to_incorrect`, `incorrect_to_correct` (plus old columns), and `meta.json`.
+
+`python scripts/bits_da22.py verdict --root results/2026-12-25_ds/da22/measure --out results/2026-12-25_ds/da22/B`
+
+- Gate: first 32 windows of every model/language/scheme `u16`/`u8` against the historical
+  `windows.csv`: token count equal, top-1 change count equal, KL relative difference ≤ 1e-3.
+  A discrepancy stops the verdict and is written to `b_gate_old32.csv` with `B_VERDICT.json`;
+  the threshold is not tuned. Cells absent from a historical CSV (Llama-2 on WMT24++ has only
+  eng/deu/pol there, not ces/ell/ukr) are counted as `n_missing_old`, not as failures.
+- Bootstrap: documents, not windows (amendment 5), 10 000 draws, seed 0; new windows only
+  (`old=false`). Effect at u8 (3 bits) and u16 (4 bits, printed without verdict):
+  mean over two taught languages of `loss(sibling) - loss(own)`, loss in percentage points =
+  `accuracy(fp) - accuracy(compressed)`. Verdict branches (amendment 1/2): `повторено` if the
+  lower bound > 0 for four pairs and for three without Mistral-7B (otherwise `лише за рахунок
+  найсильнішої пари`); `протилежне` if upper < 0; `не повторено` if brother loss lower > 0 and
+  upper(effect − 0.25 · brother loss) < 0, all inside the bootstrap; otherwise `не встановлено`.
+  Placebo = largest contrast between two of the three named untaught languages; flip is printed
+  beside. The 32 old windows are reported separately.
+
+## Part A Global-MMLU
+
+Dataset `CohereLabs/Global-MMLU @ 0e619dbeb34206cd48705a1a0ea7fb21cae09993`, test split.
+Filter: English formatted prompt length ≤ 600 characters (question and options with outer
+whitespace stripped, lines `A. …` … `D. …`, `Answer:`): 11 185 questions; drop the 5 with a
+different German answer: 11 180 questions. The loader asserts these counts on the real dataset.
+
+Answer token check (core_ds_72): `encode(prompt + " A")` minus `encode(prompt)` after
+`Answer:` must be one token with the expected id in every tokenizer. Expected ids are hard-coded
+in `scripts/bits_da22_mmlu.py` (`EXPECTED_ANSWER_IDS`) for all 12 tokenizers; the runner checks
+prefix + single token + expected id on **every** question and all four letters, stopping with
+the question id on any mismatch. Isolated `encode(" A")` is recorded in `TOKENIZER_CHECK.json`
+(it is two tokens in the SentencePiece-normalized bielik/leolm and Llama-2 tokenizers because of
+the leading dummy prefix; in context after `Answer:` it is one token, as agreed in core_ds_72).
+
+Modes (`--out` is this model's directory; files are `<out>/<lang>/<scheme>.jsonl`, each line
+has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
+
+- probe: `--mode probe --model mistral-7b --device cuda --out .../probe/mistral-7b`
+  defaults: pol+deu, 3000 questions, seed 0, `fp,u16,u8`; runs the package gate (batched
+  equal-token-length groups vs singles on 200 questions for each probe language and scheme,
+  same answers and |Δ log p| ≤ 1e-3) and prints R, accuracy and speed.
+  `python scripts/bits_da22_mmlu.py probe-report --dir .../probe/mistral-7b` computes
+  `R = mean_{pol,deu} changed_answers_fraction / token_flip_fraction`, where the token
+  flip references are 6.631092 % (pol) and 6.776659 % (deu) from Mistral-7B on NTREX u8.
+- check: `--mode check --model <adapted> --langs <two taught> --device cuda --out .../check/<model>`
+  defaults: fp only, 2000 questions, seed 0. `analyze-check --root .../check` computes the
+  10 000-question bootstrap lower bound of fp accuracy in the four cells of each pair
+  (> 30 %); an ineligible pair drops out, fewer than two eligible pairs → main is not launched.
+- main: `--mode main --model <model> --langs <langs> --device cuda --out .../main/<model>`
+  defaults: fp and u8, all 11 180 questions; resumes from the JSONL files after interruption;
+  fp rows already written (same directory or `--reuse-fp DIR`) are reused and not recomputed.
+  `analyze-verdict --root .../main [--eligible ...]` computes the equal-weight mean over
+  eligible pairs with question bootstrap (10 000, seed 0), the same branch rule, placebo
+  ukr/fra where present, accuracy cells and `loss / (accuracy − 25 %)`.
+
+## Self-tests
+
+- `python scripts/bits_da22.py selftest` — synthetic verdict branches, document bootstrap,
+  old-32 gate pass/mismatch, and an actual `bits_measure.py` run on a tiny Llama CPU model with
+  the new full-window layout and new columns.
+- `python scripts/bits_da22_mmlu.py selftest` — synthetic analysis branches, and the actual A
+  runner on a tiny Llama CPU model with a synthetic 205-question dataset: probe (200-question
+  package gate for both languages and three schemes), check, main fp reuse and resume after
+  interruption; checks that no question text is written.
+- `python scripts/bits_da22_ids.py selftest` — committed full-window ordering/count checks.
