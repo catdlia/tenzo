@@ -675,13 +675,15 @@ dg7() { mkdir -p /content/da17g7; at $A17G tenzo_gates7 || { echo "PF FAIL check
   DA17P_SET=7b DA17P_OUT=/content/da17g7 PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/preflight_da17.py run; }
 A22=ac83fb95d785e77e93064d34b2c1e4d5a1927023      # core 78: D-A22 probe A (Global-MMLU, Mistral-7B base); agy PASS on this commit
 # D-A22 forecast stop: after the first cell and after the first u16 cell the whole run's price is forecast from the time since the
-# watchdog was armed; over 6 units the probe is ended. /content/queues/lim = the seconds that 5.8 units buy on this card.
+# watchdog was armed; over DA22_LIMIT units (6) the probe is ended. /content/queues/lim = the seconds that DA22_SET units (5.8)
+# buy on this card. DA22_SLOW: assumed cost of a compressed cell against the fp cell, until the first u16 cell is measured.
 da22watch() { # da22watch PID meta.json
   python -u - "$1" "$2" <<'PY'
 import json, os, signal, sys, time
 pid, meta = int(sys.argv[1]), sys.argv[2]
 T = float(open(os.environ.get("DA22_LIM", "/content/queues/lim")).read())
 arm = os.path.getmtime(os.environ.get("DA22_ARM", "/content/vm_watchdog.log"))
+limit, sset, slow = (float(os.environ.get(k, d)) for k, d in (("DA22_LIMIT", 6), ("DA22_SET", 5.8), ("DA22_SLOW", 1.2)))
 def alive():
     try:
         return open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0] != "Z"
@@ -693,26 +695,48 @@ while alive():
         runs = json.load(open(meta)).get("runs", {})
     except (OSError, ValueError):
         runs = {}
-    for key, left, factor in (("pol_fp", 5, 1.2), ("pol_u16", 3, 1.1)):
+    for key, r in runs.items():
+        if "cell " + key not in seen and r.get("computed"):
+            seen.add("cell " + key)
+            print(f"DA22 cell {key}: {r['elapsed_s'] / r['computed']:.3f} s per pass ({r['computed']} passes)", flush=True)
+    for key, cells in (("pol_fp", 1 + 4 * slow), ("pol_u16", 3 * 1.05)):      # cells still to come, in units of this one
         if key in runs and key not in seen:
             seen.add(key)
-            s = time.time() - arm + left * runs[key]["elapsed_s"] * factor + 300
-            u = s * 5.8 / T
-            print(f"DA22 forecast after {key}: whole session {s / 3600:.2f} h = {u:.2f} units (limit 6)", flush=True)
-            if u > 6:
+            s = time.time() - arm + cells * runs[key]["elapsed_s"] + 300
+            u = s * sset / T
+            print(f"DA22 forecast after {key}: whole session {s / 3600:.2f} h = {u:.2f} units (limit {limit:g})", flush=True)
+            if u > limit:
                 print("DA22 STOP: forecast over the limit", flush=True)
                 os.kill(pid, signal.SIGTERM)
     time.sleep(float(os.environ.get("DA22_POLL", "20")))
 PY
 }
-da22() { at $A22 tenzo_da22 || { echo "DA22 FAIL checkout"; return 9; }
-  local d=/content/da22/probe; mkdir -p $d/mistral-7b
+da22run() { # da22run SUBDIR [extra arguments of `run`]
+  at $A22 tenzo_da22 || { echo "DA22 FAIL checkout"; return 9; }
+  local d=/content/da22/$1; shift; mkdir -p $d/mistral-7b
   nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee $d/card.txt
   python -u scripts/bits_da22_mmlu.py selftest > $d/selftest.log 2>&1 || { echo "DA22 SELFTEST FAILED"; tail -n 20 $d/selftest.log; return 1; }
   echo "DA22 selftest PASS"
-  python -u scripts/bits_da22_mmlu.py run --mode probe --model mistral-7b --device cuda --out $d/mistral-7b > >(tee -a $d/run.log) 2>&1 &
+  python -u scripts/bits_da22_mmlu.py run --mode probe --model mistral-7b --device cuda "$@" --out $d/mistral-7b > >(tee -a $d/run.log) 2>&1 &
   local p=$!
   da22watch $p $d/mistral-7b/meta.json
   wait $p; local r=$?
   if [ $r -eq 0 ]; then python scripts/bits_da22_mmlu.py probe-report --dir $d/mistral-7b --out $d/PROBE.json > $d/probe_report.log 2>&1; r=$?; fi
   echo "DA22 END rc=$r" | tee -a $d/run.log; echo "rc=$r da22" > /content/bits_markers/da22.done; return $r; }
+da22() { da22run probe; }
+da22wcost() { # the script rewrites and fsyncs the whole cell file after every batch: its cost at the probe's and at main's row counts
+  mkdir -p /content/wtest; python -u - <<'PY'
+import pathlib, sys, time
+sys.path[:0] = ["scripts", "python"]
+import bits_da22_mmlu as S
+for n in (3000, 11180):
+    ids = [f"subject_name/test/{i}" for i in range(n)]
+    rows = {q: dict(id=q, answer="A", logp_A=-1.234567890123, logp_B=-2.345678901234, logp_C=-3.456789012345, logp_D=-4.567890123456) for q in ids}
+    t = time.time()
+    for _ in range(20):
+        S.atomic_write_jsonl(pathlib.Path("/content/wtest/x.jsonl"), rows, ids)
+    print(f"DA22 write cost: {n} rows, {(time.time() - t) / 20 * 1000:.1f} ms per rewrite", flush=True)
+PY
+}
+da22b1() { export DA22_LIMIT=9 DA22_SET=8.8 DA22_SLOW=1.15; da22run probe_b1 --batch-size 1; local r=$?      # core 80: batch 1, 9 units
+  [ $r -eq 0 ] && da22wcost 2>&1 | tee -a /content/da22/probe_b1/run.log; return $r; }
