@@ -88,6 +88,8 @@ def dump(path, obj):
 
 def git_setup():
     pathlib.Path("/root/tenzo/.git/refs").mkdir(exist_ok=True)      # empty directories are not uploaded; git needs this one
+    for k, v in (("safe.directory", "/root/tenzo"), ("core.fileMode", "false")):      # git ignores safe.directory given with -c
+        subprocess.run(["git", "config", "--global", "--add", k, v], check=True)
 
 
 def clear_orphan(argv, dest):
@@ -116,7 +118,7 @@ def prepare_remote(code):
     sys.path[:0] = ["/root/tenzo/scripts", "/root/tenzo/python"]
     import bits_da22_mmlu as S
     from huggingface_hub import snapshot_download
-    head = subprocess.run(["git", "-c", "safe.directory=*", "rev-parse", "HEAD"], cwd="/root/tenzo", capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd="/root/tenzo", capture_output=True, text=True).stdout.strip()
     out = {"head_ok": head == code}
     try:
         out["bill_in_container"] = bill()
@@ -132,7 +134,7 @@ def prepare_remote(code):
         S._table(lang)
     vol.commit()
     r = subprocess.run([sys.executable, SCRIPT, "selftest"], cwd="/root/tenzo", capture_output=True, text=True)
-    out["selftest"] = dict(rc=r.returncode, tail=(r.stdout + r.stderr)[-900:])
+    out["selftest"] = dict(rc=r.returncode, tail=(r.stderr[-300:] + r.stdout[-700:]))
     for m, langs in PAIR_LANGS.items():      # the run checks this again; here it costs no GPU time
         tok, src = S.load_tokenizer(model=m)
         expected = S.EXPECTED_ANSWER_IDS[hashlib.sha256(pathlib.Path(src).read_bytes()).hexdigest()]

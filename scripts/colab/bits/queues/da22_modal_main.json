@@ -1,0 +1,6 @@
+[
+ ["run", "--mode", "main", "--model", "pllum-8b", "--langs", "pol,ell", "--device", "cuda", "--out", "{OUT}/main/pllum-8b", "--reuse-fp", "{OUT}/check/pllum-8b"],
+ ["run", "--mode", "main", "--model", "krikri-8b", "--langs", "pol,ell", "--device", "cuda", "--out", "{OUT}/main/krikri-8b", "--reuse-fp", "{OUT}/check/krikri-8b"],
+ ["run", "--mode", "main", "--model", "qwen3-8b-de", "--langs", "deu,fra", "--device", "cuda", "--out", "{OUT}/main/qwen3-8b-de", "--reuse-fp", "{OUT}/check/qwen3-8b-de"],
+ ["run", "--mode", "main", "--model", "qwen3-8b-fr", "--langs", "deu,fra", "--device", "cuda", "--out", "{OUT}/main/qwen3-8b-fr", "--reuse-fp", "{OUT}/check/qwen3-8b-fr"]
+]
