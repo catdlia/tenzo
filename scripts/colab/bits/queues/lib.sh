@@ -740,3 +740,17 @@ PY
 }
 da22b1() { export DA22_LIMIT=9 DA22_SET=8.8 DA22_SLOW=1.15; da22run probe_b1 --batch-size 1; local r=$?      # core 80: batch 1, 9 units
   [ $r -eq 0 ] && da22wcost 2>&1 | tee -a /content/da22/probe_b1/run.log; return $r; }
+A22F=f3765268a18588e75ce6f9fc435c0d23067fca79      # ds: layer-by-layer scoring, appended results (agy core_agy_81 PASS)
+da22gate() { # core 83: the layer-group gate of A22F on the card, 1.5 units at most (the whole step is cut at 1900 s)
+  at $A22F tenzo_da22f || { echo "DA22G FAIL checkout"; return 9; }
+  local d=/content/da22/layer_gate; mkdir -p $d/mistral-7b
+  nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee $d/card.txt
+  timeout -k 30 $((1900-SECONDS)) python -u scripts/bits_da22_mmlu.py selftest > $d/selftest.log 2>&1 || { echo "DA22G SELFTEST FAILED"; tail -n 30 $d/selftest.log; return 1; }
+  echo "DA22G selftest PASS"
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 500 > $d/mem.txt & local m=$!
+  timeout -k 30 $((1900-SECONDS)) python -u scripts/bits_da22_mmlu.py run --mode main --model mistral-7b --langs pol,deu --schemes fp,u8 \
+    --question-count 200 --gate-questions 200 --batch-size 1 --layer-group 64 --device cuda --out $d/mistral-7b 2>&1 | tee -a $d/run.log
+  local r=${PIPESTATUS[0]}
+  kill $m
+  echo "DA22G peak memory MiB: $(sort -n $d/mem.txt | tail -n 1)" | tee -a $d/run.log
+  echo "DA22G END rc=$r after ${SECONDS} s" | tee -a $d/run.log; echo "rc=$r da22gate" > /content/bits_markers/da22gate.done; return $r; }
