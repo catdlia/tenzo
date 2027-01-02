@@ -48,3 +48,15 @@ All five cases are tested on files through `run_verdict` / `analyze_a_verdict` /
   cell name (`leolm-7b|pol`) and no verdict.
 - runner: an existing output directory with another batch_size or card refuses continuation;
   fp reused via `--reuse-fp` with another batch_size or card refuses.
+
+## Fourth round: speed (02.01 06:15)
+
+- Commit 1 (incremental append): `bits_da22_mmlu.py selftest` checks that truncating a cell mid-line
+  and resuming produces the same JSONL file byte for byte as an uninterrupted run (no duplicates,
+  unfinished last line discarded).
+- Commit 2 (layer group): tiny llama, mistral (sliding window) and qwen3 CPU models (2 layers,
+  12 questions of varying lengths, pol+deu, fp/u16/u8): layer gate on 6 questions/language has
+  max |Δ log p| = 0.0, exact zero, same answers; outputs are byte-identical to the old
+  `--layer-group 0 --batch-size 1` path; resuming after truncating a cell mid-line reproduces the
+  same files; meta has `layer_group=4`, `layer_group_gate`, `commit`, `seconds_per_pass`.
+  Mandatory layer gate rejects `--gate-questions 0` when `--layer-group > 0`.

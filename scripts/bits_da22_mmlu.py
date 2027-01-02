@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import tempfile
 import time
@@ -227,8 +229,10 @@ class BatchHook:
         self.scheme = scheme
         self.L = int(scheme[1:])
         self.device = device
+        self.layers_seen = set()
 
     def __call__(self, k, v, layer):
+        self.layers_seen.add(int(layer))
         n = (self.L - 1)
         B = k.shape[0]
         nn = torch.full((B, 1, 1, 1, 1), n, dtype=torch.float32, device=k.device)
@@ -270,6 +274,73 @@ class MMLURunner:
             out = lp[:, [self.ans[c] for c in "ABCD"]]
         self.r.state.hook = None
         return out.double().cpu().numpy()
+
+    def score_batch_layer_group(self, seqs, scheme):
+        """Layer-by-layer scoring for a group of questions of any lengths: one fp32 copy of each
+        layer's weights per group, every question passed through the layer separately with B = 1;
+        lm_head weights are also cast to fp32 once per group.  No padding and no padding masks."""
+        from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
+        inner = self.r.inner
+        hook = self.hook(scheme)
+        self.r.state.hook = hook
+        self.r.state.masks = None
+        if hook is not None:
+            hook.layers_seen = set()
+        with torch.no_grad():
+            params = inspect.signature(create_causal_mask).parameters
+            embeds_arg = "inputs_embeds" if "inputs_embeds" in params else "input_embeds"
+            inps = [torch.tensor([s], dtype=torch.long, device=self.r.device) for s in seqs]
+            hs = [inner.embed_tokens(inp) for inp in inps]
+            pos = [torch.arange(len(s), dtype=torch.long, device=self.r.device).unsqueeze(0) for s in seqs]
+            pos_embs = [inner.rotary_emb(h, p) for h, p in zip(hs, pos)]
+            mistral_sliding = (inner.config.model_type == "mistral" and getattr(inner.config, "sliding_window", None) is not None)
+            has_sliding = bool(getattr(inner, "has_sliding_layers", False))
+            masks = []
+            for h, p in zip(hs, pos):
+                mk = dict(config=inner.config, attention_mask=None, past_key_values=None, position_ids=p)
+                mk[embeds_arg] = h
+                if "cache_position" in params:
+                    mk["cache_position"] = p[0]
+                if mistral_sliding:
+                    masks.append({"full_attention": create_sliding_window_causal_mask(**mk)})
+                else:
+                    mm = {"full_attention": create_causal_mask(**mk)}
+                    if has_sliding:
+                        mm["sliding_attention"] = create_sliding_window_causal_mask(**mk)
+                    masks.append(mm)
+            for layer in inner.layers:
+                self.r._layer_f32.clear()
+                for sub in layer.modules():
+                    if isinstance(sub, torch.nn.Linear):
+                        self.r._layer_f32[sub] = (sub.weight.float(), None if sub.bias is None else sub.bias.float())
+                for i in range(len(hs)):
+                    self.r.state.idx = i
+                    att_type = getattr(layer, "attention_type", "full_attention") or "full_attention"
+                    out = layer(hs[i], attention_mask=masks[i][att_type], position_ids=pos[i],
+                                past_key_values=None, use_cache=False, cache_position=pos[i][0],
+                                position_embeddings=pos_embs[i])
+                    hs[i] = out[0] if isinstance(out, tuple) else out
+                self.r._layer_f32.clear()
+            if hook is not None:
+                expected = set(range(len(inner.layers)))
+                if not expected <= hook.layers_seen:
+                    raise RuntimeError(f"compression hook saw layers {sorted(hook.layers_seen)}, expected {sorted(expected)}")
+            last = [inner.norm(h)[0, -1] for h in hs]
+            orig_w, orig_b = self.r.lm_w, getattr(self.r, "lm_b", None)
+            try:
+                self.r.lm_w = orig_w.to(self.r.device).float()
+                if orig_b is not None:
+                    self.r.lm_b = orig_b.to(self.r.device).float()
+                outs = []
+                for h in last:
+                    z = self.meter.logits(h.unsqueeze(0))
+                    lp = torch.log_softmax(z, -1)
+                    outs.append(lp[:, [self.ans[c] for c in "ABCD"]])
+                res = torch.cat(outs, 0).double().cpu().numpy()
+            finally:
+                self.r.lm_w, self.r.lm_b = orig_w, orig_b
+        self.r.state.hook = None
+        return res
 
     def tokenize_prompts(self, prompts, qids, expected):
         out = []
@@ -404,6 +475,14 @@ def _fp_source_meta(fp_file: pathlib.Path):
     return None, None
 
 
+def get_git_commit():
+    try:
+        return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                       text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return None
+
+
 def init_model(model_dir=None, model=None, device="cpu", regime="legacy32", threads=0):
     if model_dir:
         runner = HFRunner(model_dir, device, regime, threads or None, local_files_only=True, log=lambda *x: None)
@@ -415,7 +494,7 @@ def init_model(model_dir=None, model=None, device="cpu", regime="legacy32", thre
 
 # ---------------------------------------------------------------- runner
 def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=None, schemes=None,
-             question_count=None, seed=0, batch_size=32, gate_questions=200, device="cpu",
+             question_count=None, seed=0, batch_size=32, layer_group=64, gate_questions=200, device="cpu",
              regime="legacy32", threads=0, dataset_dir=None, reuse_fp=None, tokenizer=None, log=print,
              dataset_data=None, model_label=None):
     """Actual runner used by both the CLI and the CPU tiny-model selftest."""
@@ -429,6 +508,10 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
         raise ValueError("probe mode is defined for Mistral-7B base only (got %s)" % model)
     if model in ("qwen3-8b-de", "qwen3-8b-fr") and mode in ("probe", "main") and not gate_questions:
         raise ValueError("package gate is mandatory before a CoT-SFT run")
+    if layer_group < 0:
+        raise ValueError("--layer-group must be >= 0")
+    if layer_group > 0 and gate_questions <= 0:
+        raise ValueError("--gate-questions must be > 0 when --layer-group > 0 (layer gate is mandatory)")
     if schemes is None:
         schemes = {"probe": ["fp", "u16", "u8"], "check": ["fp"], "main": ["fp", "u8"]}[mode]
     if question_count is None:
@@ -479,8 +562,8 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                      answer_tokens=tchecks, dataset=data["meta"], selection=dict(n_total=n_total, n_questions=int(len(sel)),
                                                                                  seed=seed, question_count=question_count,
                                                                                  ids_sha256=hashlib.sha256("\n".join(ids_sel).encode()).hexdigest()),
-                     langs=langs, schemes=schemes, batch_size=batch_size, card=card, regime=regime, device=device,
-                     info=info))
+                     langs=langs, schemes=schemes, batch_size=batch_size, layer_group=layer_group,
+                     card=card, commit=get_git_commit(), regime=regime, device=device, info=info))
     meta.setdefault("runs", {})
     if tokenizer is not None and tok_src == "tiny-selftest":
         meta["answer_tokens"] = {lang: {k: v for k, v in tchecks[lang].items() if k in ("in_context_ids", "isolated_ids", "isolated_single", "in_context_single")} for lang in langs}
@@ -488,6 +571,7 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
     # tokenize all selected prompts once per language, verifying the four context answer tokens on every question
     seqs = {lang: mmlu.tokenize_prompts(prompts[lang], ids_sel, expected_ids) for lang in langs}
     # ---------------- package gate (probe mode): batched equal-length groups vs singles
+    package_single = None
     if mode in ("probe", "main") and gate_questions:
         n_gate = min(int(gate_questions), len(sel))
         gate_idx = list(range(n_gate))
@@ -532,6 +616,7 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                                 different_answers_compressed_vs_fp=int(same_cmp),
                                 passed=passed)
             ok = ok and passed
+        package_single = single
         meta["package_gate"] = gate
         atomic_write_json(meta_p, meta)
         log(f"[gate] {labels} package vs singles on {len(all_keys)} question-responses: fp max|dlp|={fp_max:.2e} same={fp_same}; "
@@ -540,6 +625,46 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                         for sc, v in gate.items() if sc != "fp"))
         if not ok:
             raise RuntimeError("package gate failed: fp or compressed-vs-single median criterion not met")
+    # ---------------- layer-by-layer gate (when --layer-group > 0)
+    layer_gate = None
+    if layer_group > 0 and gate_questions:
+        n_gate = min(int(gate_questions), len(sel))
+        gate_idx = list(range(n_gate))
+        lg_schemes, ok = {}, True
+        for scheme in schemes:
+            if package_single is not None and scheme in package_single:
+                ref = {(lang, i): package_single[scheme][lang, i] for lang in langs for i in gate_idx}
+            else:
+                ref = {(lang, i): mmlu.score_batch([seqs[lang][i]], scheme)[0] for lang in langs for i in gate_idx}
+            max_diff, exact, same_ans, n_checked = 0.0, True, True, 0
+            for lang in langs:
+                for c0 in range(0, len(gate_idx), layer_group):
+                    chunk = gate_idx[c0:c0 + layer_group]
+                    got = mmlu.score_batch_layer_group([seqs[lang][i] for i in chunk], scheme)
+                    for row_i, i in enumerate(chunk):
+                        a = np.asarray(got[row_i])
+                        b = np.asarray(ref[lang, i])
+                        if not np.array_equal(a, b):
+                            exact = False
+                        max_diff = max(max_diff, float(np.abs(a - b).max()))
+                        if int(np.argmax(a)) != int(np.argmax(b)):
+                            same_ans = False
+                        n_checked += 1
+            lg_schemes[scheme] = dict(questions=n_checked, max_abs_dlogp=max_diff,
+                                      exact_zero=bool(exact), same_answers=bool(same_ans),
+                                      passed=bool(exact and same_ans))
+            ok = ok and lg_schemes[scheme]["passed"]
+        layer_gate = dict(layer_group=layer_group, questions_per_language=n_gate, langs=langs,
+                          schemes=lg_schemes, passed=bool(ok))
+        meta["layer_group_gate"] = layer_gate
+        atomic_write_json(meta_p, meta)
+        log(f"[layer-gate] {labels} group={layer_group} on {n_gate} questions/language: "
+            + "; ".join(f"{sc} max|dlp|={v['max_abs_dlogp']:.3g} exact={v['exact_zero']} same={v['same_answers']}"
+                        for sc, v in lg_schemes.items()))
+        if not ok:
+            raise RuntimeError("layer-group gate failed: layer-by-layer log p is not exactly equal to single score_batch")
+    elif layer_group == 0:
+        meta.pop("layer_group_gate", None)
     # ---------------- measure
     reuse_roots = reuse_fp or []
     for scheme in schemes:
@@ -568,18 +693,13 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
             tok_count = 0
             if todo_pos:
                 t1 = time.time()
-                # group and process
-                groups = {}
-                for j in todo_pos:
-                    groups.setdefault(len(seqs[lang][j]), []).append(j)
                 fpath.parent.mkdir(parents=True, exist_ok=True)
                 since_fsync = 0
                 with open(fpath, "a", encoding="utf-8") as fout:
-                    for length in sorted(groups):
-                        items = groups[length]
-                        for b0 in range(0, len(items), batch_size):
-                            chunk = items[b0:b0 + batch_size]
-                            lp = mmlu.score_batch([seqs[lang][j] for j in chunk], scheme)
+                    if layer_group > 0:
+                        for c0 in range(0, len(todo_pos), layer_group):
+                            chunk = todo_pos[c0:c0 + layer_group]
+                            lp = mmlu.score_batch_layer_group([seqs[lang][j] for j in chunk], scheme)
                             for j, row in zip(chunk, lp):
                                 qid = ids_sel[j]
                                 rec = dict(id=qid, answer=answers_sel[qid],
@@ -592,8 +712,31 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                                 if since_fsync >= 100:
                                     os.fsync(fout.fileno())
                                     since_fsync = 0
-                            tok_count += length * len(chunk)
+                            tok_count += sum(len(seqs[lang][j]) for j in chunk)
                             n_new += len(chunk)
+                    else:
+                        groups = {}
+                        for j in todo_pos:
+                            groups.setdefault(len(seqs[lang][j]), []).append(j)
+                        for length in sorted(groups):
+                            items = groups[length]
+                            for b0 in range(0, len(items), batch_size):
+                                chunk = items[b0:b0 + batch_size]
+                                lp = mmlu.score_batch([seqs[lang][j] for j in chunk], scheme)
+                                for j, row in zip(chunk, lp):
+                                    qid = ids_sel[j]
+                                    rec = dict(id=qid, answer=answers_sel[qid],
+                                               logp_A=float(row[0]), logp_B=float(row[1]),
+                                               logp_C=float(row[2]), logp_D=float(row[3]))
+                                    done[qid] = rec
+                                    fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                                    fout.flush()
+                                    since_fsync += 1
+                                    if since_fsync >= 100:
+                                        os.fsync(fout.fileno())
+                                        since_fsync = 0
+                                tok_count += length * len(chunk)
+                                n_new += len(chunk)
                     if since_fsync:
                         os.fsync(fout.fileno())
                 elapsed = time.time() - t1
@@ -602,14 +745,17 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
             total_tokens = sum(len(seqs[lang][j]) for j in todo_pos)
             meta["runs"][f"{lang}_{scheme}"] = dict(
                 file=str(fpath.relative_to(out)), questions=len(ids_sel), computed=n_new,
-                batch_size=batch_size, card=card,
+                batch_size=batch_size, layer_group=layer_group, card=card,
                 already_done=len(ids_sel) - len(todo_pos), reused_fp=reused if scheme == "fp" else 0,
                 elapsed_s=round(elapsed, 3), tokens=int(total_tokens),
+                seconds_per_pass=round(elapsed / n_new, 4) if n_new > 0 and elapsed > 0 else None,
                 tokens_per_s=round(total_tokens / elapsed, 1) if elapsed > 0 else None,
                 questions_per_s=round(n_new / elapsed, 3) if elapsed > 0 else None)
             meta["runs"][f"{lang}_{scheme}"]["rows"] = len(done)
             atomic_write_json(meta_p, meta)
-            log(f"[{labels}] {lang} {scheme}: computed {n_new}/{len(ids_sel)} (reused fp {reused if scheme == 'fp' else 0}), {elapsed:.1f}s")
+            spp = meta["runs"][f"{lang}_{scheme}"]["seconds_per_pass"]
+            log(f"[{labels}] {lang} {scheme}: computed {n_new}/{len(ids_sel)} (reused fp {reused if scheme == 'fp' else 0}), "
+                f"{elapsed:.1f}s, {spp} s/pass, layer_group={layer_group}")
     meta["elapsed_s"] = round(time.time() - t0, 2)
     atomic_write_json(meta_p, meta)
     # probe report
@@ -1107,14 +1253,14 @@ def selftest():
         # check mode -> 200 fp rows
         check_out = td / "check"
         mcheck = run_mmlu("check", check_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                          schemes=["fp"], question_count=200, seed=0, batch_size=32, gate_questions=0,
+                          schemes=["fp"], question_count=200, seed=0, batch_size=32, gate_questions=2,
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_check_rows", len(read_jsonl(check_out / "pol" / "fp.jsonl")) == 200 and
             all(v["computed"] == 200 for v in mcheck["runs"].values()))
         # partial last line is discarded and resumed output equals an uninterrupted run byte for byte
         ref_out = td / "check_ref"
         run_mmlu("check", ref_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=0,
+                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=2,
                  device="cpu", dataset_dir=ds, log=lambda *x: None)
         ref_bytes = (ref_out / "pol" / "fp.jsonl").read_bytes()
         partial_out = td / "check_partial"
@@ -1123,7 +1269,7 @@ def selftest():
         lines_b = ref_bytes.splitlines(keepends=True)
         (partial_out / "pol" / "fp.jsonl").write_bytes(b"".join(lines_b[:50]) + lines_b[50][:10])
         run_mmlu("check", partial_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=0,
+                 schemes=["fp"], question_count=200, seed=0, batch_size=1, gate_questions=2,
                  device="cpu", dataset_dir=ds, log=lambda *x: None)
         same_after_partial = (partial_out / "pol" / "fp.jsonl").read_bytes() == ref_bytes
         rec("runner_partial_line_resume_exact", same_after_partial
@@ -1132,7 +1278,7 @@ def selftest():
         # main mode: reuse fp from check (200) and finish all 205, then resume test
         main_out = td / "main"
         mmain = run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                         schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                         schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=2,
                          device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
         rec("runner_main_reuses_fp", len(read_jsonl(main_out / "pol" / "fp.jsonl")) == 205 and
             mmain["runs"]["pol_fp"]["computed"] == 5 and mmain["runs"]["pol_fp"]["reused_fp"] == 200,
@@ -1142,7 +1288,7 @@ def selftest():
         rows_u8 = [json.loads(x) for x in u8p.read_text().splitlines() if x.strip()]
         u8p.write_text("\n".join(json.dumps(r) for r in rows_u8[:50]) + "\n")
         mmain2 = run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                          schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                          schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=2,
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_main_resume", len(read_jsonl(u8p)) == 205 and mmain2["runs"]["pol_u8"]["computed"] == 155 and
             mmain2["runs"]["pol_fp"]["computed"] == 0, mmain2["runs"]["pol_u8"])
@@ -1151,7 +1297,7 @@ def selftest():
         mm = json.loads(orig_main_meta); mm["batch_size"] = 16; mp.write_text(json.dumps(mm))
         try:
             run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"], schemes=["fp", "u8"],
-                     question_count=0, seed=0, batch_size=32, gate_questions=0, device="cpu",
+                     question_count=0, seed=0, batch_size=32, gate_questions=2, device="cpu",
                      dataset_dir=ds, log=lambda *x: None)
             rec("runner_refuse_existing_batch_mismatch", False, "no error")
         except RuntimeError as e:
@@ -1159,7 +1305,7 @@ def selftest():
         mm = json.loads(orig_main_meta); mm["card"] = ["other"]; mp.write_text(json.dumps(mm))
         try:
             run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"], schemes=["fp", "u8"],
-                     question_count=0, seed=0, batch_size=32, gate_questions=0, device="cpu",
+                     question_count=0, seed=0, batch_size=32, gate_questions=2, device="cpu",
                      dataset_dir=ds, log=lambda *x: None)
             rec("runner_refuse_existing_card_mismatch", False, "no error")
         except RuntimeError as e:
@@ -1170,7 +1316,7 @@ def selftest():
         cm = json.loads(orig_check_meta); cm["card"] = ["other"]; cp.write_text(json.dumps(cm))
         try:
             run_mmlu("main", td / "bad_reuse_card", model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=2,
                      device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
             rec("runner_refuse_reused_fp_card_mismatch", False, "no error")
         except RuntimeError as e:
@@ -1178,7 +1324,7 @@ def selftest():
         cm = json.loads(orig_check_meta); cm["batch_size"] = 16; cp.write_text(json.dumps(cm))
         try:
             run_mmlu("main", td / "bad_reuse_batch", model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=2,
                      device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
             rec("runner_refuse_reused_fp_batch_mismatch", False, "no error")
         except RuntimeError as e:
@@ -1262,6 +1408,58 @@ def selftest():
         rec("analysis_missing_pair_cell_stops", vm.get("stopped") is True and vm.get("verdict") is None
             and "leolm-7b|pol" in (vm.get("reason") or ""), vm.get("reason"))
         bak.rename(missing_cell)
+        # layer-by-layer mode on tiny llama, mistral and qwen3 (CPU): exact 0 vs single score_batch,
+        # fp/u16/u8, varying lengths, resume equality, meta fields and equality with layer_group=0 path
+        ds_var = td / "dataset_var"; ds_var.mkdir()
+        vrows = []
+        for i in range(12):
+            pad = "x" * (2 * i)
+            opts = [f"{c}{pad}" for c in "abcd"]
+            vrows.append(dict(sample_id=f"subj/test/{i}", subject="subj", subject_category="STEM",
+                              question=f"Q{i}?", option_a=opts[0], option_b=opts[1], option_c=opts[2], option_d=opts[3],
+                              answer="ABCD"[i % 4], required_knowledge="[]", time_sensitive="[]", reference="[]",
+                              culture="[]", region="[]", country="[]", cultural_sensitivity_label="-", is_annotated=False))
+        vdf = pd.DataFrame(vrows)
+        vdf.to_parquet(ds_var / "en.parquet")
+        for lc, qpre in (("de", "F"), ("pl", "P")):
+            dd = vdf.copy(); dd["question"] = [f"{qpre}{i}?" for i in range(12)]; dd.to_parquet(ds_var / f"{lc}.parquet")
+        for aname, C, Md, kw in (("llama", tf.LlamaConfig, tf.LlamaForCausalLM, {}),
+                                 ("mistral", tf.MistralConfig, tf.MistralForCausalLM, {"sliding_window": 16}),
+                                 ("qwen3", tf.Qwen3Config, tf.Qwen3ForCausalLM, {})):
+            torch.manual_seed(7)
+            cfg_a = C(vocab_size=256, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+                      num_attention_heads=2, num_key_value_heads=1, head_dim=32, max_position_embeddings=512, **kw)
+            mdir = td / f"tiny_{aname}"
+            Md(cfg_a).float().save_pretrained(str(mdir))
+            refd = td / f"lg_ref_{aname}"
+            run_mmlu("check", refd, model_dir=mdir, tokenizer=tok, langs=["pol", "deu"],
+                     schemes=["fp", "u16", "u8"], question_count=12, seed=0, batch_size=1,
+                     layer_group=0, gate_questions=0, device="cpu", dataset_dir=ds_var, log=lambda *x: None)
+            lgd = td / f"lg_{aname}"
+            mlg = run_mmlu("check", lgd, model_dir=mdir, tokenizer=tok, langs=["pol", "deu"],
+                           schemes=["fp", "u16", "u8"], question_count=12, seed=0, batch_size=1,
+                           layer_group=4, gate_questions=6, device="cpu", dataset_dir=ds_var, log=lambda *x: None)
+            same_files = all((lgd / l / f"{s2}.jsonl").read_bytes() == (refd / l / f"{s2}.jsonl").read_bytes()
+                             for l in ("pol", "deu") for s2 in ("fp", "u16", "u8"))
+            lg_gate = mlg.get("layer_group_gate") or {}
+            gate_ok = (lg_gate.get("passed") is True and lg_gate.get("questions_per_language") == 6
+                       and all(v.get("exact_zero") is True and v.get("same_answers") is True
+                               and v.get("max_abs_dlogp") == 0.0 for v in lg_gate.get("schemes", {}).values()))
+            meta_ok = (mlg.get("layer_group") == 4 and bool(mlg.get("commit"))
+                       and all("seconds_per_pass" in v for v in mlg.get("runs", {}).values()))
+            rec(f"layer_group_{aname}", same_files and gate_ok and meta_ok,
+                (same_files, lg_gate.get("passed"), lg_gate.get("schemes"), mlg.get("commit")))
+            saved = {(l, s2): (lgd / l / f"{s2}.jsonl").read_bytes()
+                     for l in ("pol", "deu") for s2 in ("fp", "u16", "u8")}
+            tp = lgd / "pol" / "u8.jsonl"
+            lines_p = tp.read_bytes().splitlines(keepends=True)
+            tp.write_bytes(b"".join(lines_p[:3]) + lines_p[3][:8])
+            mlg2 = run_mmlu("check", lgd, model_dir=mdir, tokenizer=tok, langs=["pol", "deu"],
+                            schemes=["fp", "u16", "u8"], question_count=12, seed=0, batch_size=1,
+                            layer_group=4, gate_questions=6, device="cpu", dataset_dir=ds_var, log=lambda *x: None)
+            same_res = all((lgd / l / f"{s2}.jsonl").read_bytes() == saved[(l, s2)]
+                           for l in ("pol", "deu") for s2 in ("fp", "u16", "u8"))
+            rec(f"layer_group_{aname}_resume", same_res and (mlg2.get("layer_group_gate") or {}).get("passed") is True)
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
@@ -1280,6 +1478,7 @@ def main():
     r.add_argument("--question-count", type=int, default=None)
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--batch-size", type=int, default=32)
+    r.add_argument("--layer-group", type=int, default=64, help="questions per fp32 weight-cast group (0 = old per-batch path)")
     r.add_argument("--gate-questions", type=int, default=200)
     r.add_argument("--device", default="cpu")
     r.add_argument("--regime", default="legacy32", choices=("legacy32", "fp32"))
@@ -1321,8 +1520,8 @@ def main():
         reuse = [x for x in a.reuse_fp.split(",") if x] if a.reuse_fp else None
         run_mmlu(a.mode, a.out, model=a.model, model_dir=a.model_dir, tokenizer_path=a.tokenizer,
                  langs=langs, schemes=schemes, question_count=a.question_count, seed=a.seed,
-                 batch_size=a.batch_size, gate_questions=a.gate_questions, device=a.device,
-                 regime=a.regime, threads=a.threads, dataset_dir=a.dataset_dir, reuse_fp=reuse)
+                 batch_size=a.batch_size, layer_group=a.layer_group, gate_questions=a.gate_questions,
+                 device=a.device, regime=a.regime, threads=a.threads, dataset_dir=a.dataset_dir, reuse_fp=reuse)
         return
     if a.cmd == "probe-report":
         rep = probe_report(a.dir, [x for x in a.langs.split(",") if x])

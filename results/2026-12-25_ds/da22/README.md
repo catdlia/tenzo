@@ -94,7 +94,7 @@ Modes (`--out` is this model's directory; files are `<out>/<lang>/<scheme>.jsonl
 has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
 
 - probe: `--mode probe --model mistral-7b --device cuda --out .../probe/mistral-7b`
-  defaults: pol+deu, 3000 questions, seed 0, `fp,u16,u8`, batch size 32; runs the package gate
+  defaults: pol+deu, 3000 questions, seed 0, `fp,u16,u8`, batch size 32, layer group 64; runs the package gate
   (200 questions of each language pooled, 400 question-responses) and prints R, accuracy,
   speed, D, net loss and k. Gate (PLAN 03:10): fp same answers and max |Δ log p| ≤ 1e-3;
   for u16 and u8 the median max |Δ log p| batched-vs-single ≤ 0.25 × median max |Δ log p|
@@ -110,7 +110,7 @@ has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
   pair (> 30 %, exactly 2000 questions per cell); an ineligible pair drops out, fewer than two
   eligible pairs → main is not launched.
 - main: `--mode main --model <model> --langs <langs> --device cuda --out .../main/<model>`
-  defaults: fp and u8, all 11 180 questions, batch size 32; runs the package gate by default
+  defaults: fp and u8, all 11 180 questions, batch size 32, layer group 64; runs the package gate by default
   (also for qwen3-8b-de / qwen3-8b-fr before their runs); resumes from the JSONL files after
   interruption; fp rows already written (same directory or `--reuse-fp DIR`) are reused and
   not recomputed. `meta.json` stores `batch_size` and `card`; a directory with existing results
@@ -124,6 +124,19 @@ has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
   with `без Mistral-7B` only printed beside; also mean without each pair in turn, separate
   pair languages, accuracy cells and `loss / (accuracy − 25 %)`, placebo ukr/fra and the same
   placebo warning; CoT-SFT is printed separately and never enters the mean or placebo.
+
+## Speed: incremental append and layer-by-group scoring
+
+- Results are appended one JSON line at a time after each question (flush per line, fsync every 100
+  questions); the final file is rewritten atomically in stable question order at the end of the cell.
+  On resume an unfinished last line is discarded and duplicate ids are dropped.
+- `--layer-group N` (default 64; `0` = old per-batch path): for a group of questions the fp32 copy
+  of each layer's weights is made once, every question goes through the layer separately with B = 1,
+  and the fp32 LM head is cast once per group.  Supports llama, mistral (including its sliding-window
+  mask) and qwen3.  When `--layer-group > 0`, the mandatory layer gate compares the first
+  `--gate-questions` questions of every language in every scheme against ordinary single
+  `score_batch`; log p must be exactly 0 and answers equal, otherwise the run stops.  `meta.json`
+  records `layer_group`, `layer_group_gate`, `seconds_per_pass` for every cell and `commit`.
 
 ## Self-tests
 
