@@ -754,3 +754,27 @@ da22gate() { # core 83: the layer-group gate of A22F on the card, 1.5 units at m
   kill $m
   echo "DA22G peak memory MiB: $(sort -n $d/mem.txt | tail -n 1)" | tee -a $d/run.log
   echo "DA22G END rc=$r after ${SECONDS} s" | tee -a $d/run.log; echo "rc=$r da22gate" > /content/bits_markers/da22gate.done; return $r; }
+da22lg() { # --layer-group by core 84: 64 if the card gate gave exactly 0 for fp and u8, 0 if it gave anything else, nothing without a gate
+  python - <<'PY'
+import json
+g = json.load(open("/content/da22/layer_gate/mistral-7b/meta.json")).get("layer_group_gate")
+if g:
+    s = g["schemes"]
+    print(64 if g["passed"] and all(s[k]["max_abs_dlogp"] == 0 and s[k]["questions"] == 400 for k in ("fp", "u8")) else 0)
+PY
+}
+da22check() { # core 84: fp accuracy check (2000 questions) of the four Colab models, both models of a pair on this card
+  at $A22F tenzo_da22f || { echo "DA22C FAIL checkout"; return 9; }
+  local lg=$(da22lg); [ -n "$lg" ] || { echo "DA22C STOP: no card gate result"; return 3; }
+  local d=/content/da22/check m r; mkdir -p $d; echo "DA22C layer-group $lg"; df -h /content | tail -n 1
+  for m in bielik-7b leolm-7b qra-7b leolm-llama2-7b; do
+    local t0=$SECONDS
+    nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 500 > /content/da22mem_$m.txt & local mp=$!
+    timeout -k 30 2400 python -u scripts/bits_da22_mmlu.py run --mode check --model $m --langs pol,deu --batch-size 1 --layer-group $lg \
+      --device cuda --out $d/$m 2>&1 | tee -a $d/run_$m.log
+    r=${PIPESTATUS[0]}
+    kill $mp
+    echo "DA22C $m rc=$r, $((SECONDS-t0)) s with download and gate, peak memory MiB: $(sort -n /content/da22mem_$m.txt | tail -n 1)" | tee -a $d/run_$m.log
+    [ $r -eq 0 ] || break
+  done
+  echo "DA22C END rc=$r after ${SECONDS} s"; echo "rc=$r da22check" > /content/bits_markers/da22check.done; return $r; }
