@@ -6,7 +6,7 @@ Step 1 (`--raw DIR`, per-token files outside git): on BASE models only, how many
 Step 2: net loss = k * flip^2 (flip = share of changed tokens). k is fitted in step 1 and, for multiple choice, on Belebele (Qwen2.5-1.5B, kvlib H6, differences shrunk until
   6-13 % of answers change). Variance: discordant share = c * flip, questions or tokens independent (cluster factor printed in step 1: 0.85-1.10).
   ASSUMED for the task: an answer changes as often as a token of plain text. Flips of D-A20 and D-A21 are not stored: predicted from KL (fit on flips.csv).
-Usage: python3 power_task.py [--raw DIR] [--questions N] [--ratio R]"""
+Usage: python3 power_task.py [--raw DIR] [--questions N] [--ratio R] [--disc D]"""
 import csv, math, pathlib, statistics as st, sys
 H = pathlib.Path(__file__).resolve().parent; S = H.parent
 Phi = lambda z: .5 * (1 + math.erf(z / 2 ** .5))
@@ -84,10 +84,11 @@ def table(title, names, ks, size, disc):
 
 NQ = int(sys.argv[sys.argv.index("--questions") + 1]) if "--questions" in sys.argv else 14042
 FR = float(sys.argv[sys.argv.index("--ratio") + 1]) if "--ratio" in sys.argv else 1.   # answers changed / tokens changed
+DA = max(.55, float(sys.argv[sys.argv.index("--disc") + 1])) if "--disc" in sys.argv else .55   # answers whose correctness changes / answers changed; the probe may only raise it
 A = ["Mistral-7B", "Llama-2-7B", "D-A20 PL/EL"]
 tc = dict(cells); cells = {k: tuple(min(FR * v, .6) for v in c) for k, c in tc.items()}
-table(f"A. Global-MMLU, {NQ} questions, answers change {FR} x as often as tokens; k 0.4..1.2", A, lambda t: (.4, 1.2), lambda t: (NQ, NQ), lambda t: .55)
-table("A. CoT-SFT separately", ["CoT-SFT DE/FR"], lambda t: (.2, .4), lambda t: (NQ, NQ), lambda t: .55)
+table(f"A. Global-MMLU, {NQ} questions, answers change {FR} x as often as tokens; k 0.4..1.2", A, lambda t: (.4, 1.2), lambda t: (NQ, NQ), lambda t: DA)
+table("A. CoT-SFT separately", ["CoT-SFT DE/FR"], lambda t: (.2, .4), lambda t: (NQ, NQ), lambda t: DA)
 cells = tc
 B = ["4B", "9B", "Mistral-7B", "Llama-2-7B"]
 xy = {t: (x, y) for t, _, x, _, y in PAIRS}
