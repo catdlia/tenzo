@@ -54,9 +54,12 @@ The runner writes `<out>/<model>.legacy32/ntrex_full_<lang>.csv` and
 
 `python scripts/bits_da22.py verdict --root results/2026-12-25_ds/da22/measure --out results/2026-12-25_ds/da22/B`
 
-- Gate: first 32 windows of every model/language/scheme `u16`/`u8` against the historical
-  `windows.csv`: token count equal, top-1 change count equal, KL relative difference ≤ 1e-3.
-  A discrepancy stops the verdict and is written to `b_gate_old32.csv` with `B_VERDICT.json`;
+- Gate (PLAN 02.01 03:10): first 32 windows of every model/language/scheme `u16`/`u8`
+  against the historical `windows.csv`: token count equal; sum log p without compression
+  (`lp_fp_sum` vs `−nfp`) relative difference ≤ 1e-3 on every window; KL per cell
+  (model, language, corpus, level; sum of 32 windows) `|½·log2(new/old)| ≤ 0.137` bits.
+  Per-window KL and flip are written to the CSV without a threshold. A discrepancy stops the
+  verdict and is written to `b_gate_old32.csv` / `b_gate_old32_cells.csv` with `B_VERDICT.json`;
   the threshold is not tuned. Cells absent from a historical CSV (Llama-2 on WMT24++ has only
   eng/deu/pol there, not ces/ell/ukr) are counted as `n_missing_old`, not as failures.
 - Bootstrap: documents, not windows (amendment 5), 10 000 draws, seed 0; new windows only
@@ -66,8 +69,11 @@ The runner writes `<out>/<model>.legacy32/ntrex_full_<lang>.csv` and
   lower bound > 0 for four pairs and for three without Mistral-7B (otherwise `лише за рахунок
   найсильнішої пари`); `протилежне` if upper < 0; `не повторено` if brother loss lower > 0 and
   upper(effect − 0.25 · brother loss) < 0, all inside the bootstrap; otherwise `не встановлено`.
-  Placebo = largest contrast between two of the three named untaught languages; flip is printed
-  beside. The 32 old windows are reported separately.
+  Placebo = largest contrast between two of the three named untaught languages; flip and the
+  note `ефект менший за чверть втрати брата` (when the upper bound of effect − quarter brother
+  loss is < 0) are printed beside. The 32 old windows are reported separately. A pooled
+  combination of new NTREX + WMT24++ windows is printed without a verdict (documents resampled
+  separately in each corpus, token counts summed).
 
 ## Part A Global-MMLU
 
@@ -88,30 +94,43 @@ Modes (`--out` is this model's directory; files are `<out>/<lang>/<scheme>.jsonl
 has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
 
 - probe: `--mode probe --model mistral-7b --device cuda --out .../probe/mistral-7b`
-  defaults: pol+deu, 3000 questions, seed 0, `fp,u16,u8`; runs the package gate (batched
-  equal-token-length groups vs singles on 200 questions for each probe language and scheme,
-  same answers and |Δ log p| ≤ 1e-3) and prints R, accuracy and speed.
-  `python scripts/bits_da22_mmlu.py probe-report --dir .../probe/mistral-7b` computes
-  `R = mean_{pol,deu} changed_answers_fraction / token_flip_fraction`, where the token
-  flip references are 6.631092 % (pol) and 6.776659 % (deu) from Mistral-7B on NTREX u8.
+  defaults: pol+deu, 3000 questions, seed 0, `fp,u16,u8`, batch size 32; runs the package gate
+  (200 questions of each language pooled, 400 question-responses) and prints R, accuracy,
+  speed, D, net loss and k. Gate (PLAN 03:10): fp same answers and max |Δ log p| ≤ 1e-3;
+  for u16 and u8 the median max |Δ log p| batched-vs-single ≤ 0.25 × median max |Δ log p|
+  compressed-vs-fp (singles), both medians and numbers of different answers printed and stored
+  in meta. `probe-report --dir .../probe/mistral-7b` also computes over the two languages
+  together at 3 bits: D = changed correctness / changed answers (6000 responses), net loss,
+  and k = loss / flip² with 95 % question-bootstrap bounds (10 000, seed 0), plus the separate
+  condition `loss > 0 and upper k bound ≥ 0.4`. R = mean_{pol,deu} changed_answers_fraction /
+  token_flip_fraction with NTREX u8 references 6.631092 % (pol) and 6.776659 % (deu).
 - check: `--mode check --model <adapted> --langs <two taught> --device cuda --out .../check/<model>`
-  defaults: fp only, 2000 questions, seed 0. `analyze-check --root .../check` computes the
-  10 000-question bootstrap lower bound of fp accuracy in the four cells of each pair
-  (> 30 %); an ineligible pair drops out, fewer than two eligible pairs → main is not launched.
+  defaults: fp only, 2000 questions, seed 0, batch size 32. `analyze-check --root .../check --out .../A_CHECK.json`
+  computes the 10 000-question bootstrap lower bound of fp accuracy in the four cells of each
+  pair (> 30 %, exactly 2000 questions per cell); an ineligible pair drops out, fewer than two
+  eligible pairs → main is not launched.
 - main: `--mode main --model <model> --langs <langs> --device cuda --out .../main/<model>`
-  defaults: fp and u8, all 11 180 questions; resumes from the JSONL files after interruption;
-  fp rows already written (same directory or `--reuse-fp DIR`) are reused and not recomputed.
-  `analyze-verdict --root .../main [--eligible ...]` computes the equal-weight mean over
-  eligible pairs with question bootstrap (10 000, seed 0), the same branch rule, placebo
-  ukr/fra where present, accuracy cells and `loss / (accuracy − 25 %)`.
+  defaults: fp and u8, all 11 180 questions, batch size 32; runs the package gate by default
+  (also for qwen3-8b-de / qwen3-8b-fr before their runs); resumes from the JSONL files after
+  interruption; fp rows already written (same directory or `--reuse-fp DIR`) are reused and
+  not recomputed. `meta.json` stores `batch_size` and `card`.
+  `analyze-verdict --root .../main --check-json .../A_CHECK.json` requires the eligibility list
+  from the check JSON; fewer than two eligible pairs stops. It asserts exactly 11 180 questions
+  in every loaded cell and refuses the verdict if `batch_size` or `card` differ between the
+  two models of a pair. Verdict: mean over eligible pairs (3 bits), same branch order as B,
+  with `без Mistral-7B` only printed beside; also mean without each pair in turn, separate
+  pair languages, accuracy cells and `loss / (accuracy − 25 %)`, placebo ukr/fra and the same
+  placebo warning; CoT-SFT is printed separately and never enters the mean or placebo.
 
 ## Self-tests
 
-- `python scripts/bits_da22.py selftest` — synthetic verdict branches, document bootstrap,
-  old-32 gate pass/mismatch, and an actual `bits_measure.py` run on a tiny Llama CPU model with
-  the new full-window layout and new columns.
-- `python scripts/bits_da22_mmlu.py selftest` — synthetic analysis branches, and the actual A
-  runner on a tiny Llama CPU model with a synthetic 205-question dataset: probe (200-question
-  package gate for both languages and three schemes), check, main fp reuse and resume after
-  interruption; checks that no question text is written.
+- `python scripts/bits_da22.py selftest` — synthetic verdict branches and note, document
+  bootstrap, old-32 gate (5 % single-window KL rounding passes, level shift u16→u8 and
+  log-p mismatch fail, flip no threshold), combined NTREX+WMT24++ pooling, and an actual
+  `bits_measure.py` run on a tiny Llama CPU model with the new full-window layout and columns.
+- `python scripts/bits_da22_mmlu.py selftest` — synthetic A branches (without Mistral is not a
+  condition), actual A runner on a tiny Llama CPU model with a synthetic 205-question dataset:
+  probe (new package gate, both languages, three schemes, medians and counts), probe report
+  with D/net loss/k, check, main fp reuse and resume; no-eligible/one-eligible stop, exact
+  11180 assertion, batch_size/card mismatch refusal; checks that no question text is written.
 - `python scripts/bits_da22_ids.py selftest` — committed full-window ordering/count checks.

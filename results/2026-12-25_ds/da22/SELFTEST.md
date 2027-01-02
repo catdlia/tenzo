@@ -20,3 +20,18 @@ All commands were run on the laptop CPU; no GPU/Kaggle/Colab/Modal job was start
   single and equal to the expected ids; results in `TOKENIZER_CHECK.json`.
 - `python scripts/bits_selftest.py llama` — existing `bits_measure.py` checks still pass after
   the new columns were added.
+
+## Second round after ds_core_73 / ds_core_74 (02.01 03:15)
+
+- B gate now checks n, sum log p per window (≤ 1e-3) and cell KL (`|½·log2| ≤ 0.137` bits);
+  selftest: 5 % KL rounding in one window passes, level shift u8-as-u16 fails, log-p mismatch
+  fails, flip mismatch is printed without threshold.
+- Combined new NTREX + WMT24++ pooled bootstrap tested (documents resampled separately, tokens
+  summed, no verdict).
+- A package gate on the tiny CPU model: fp same answers / max |Δ log p| ≈ 1.2e-7; u16/u8
+  medians package-vs-single ≈ 3.2e-8 vs compressed-vs-fp 0.0052 / 0.0133; different answers
+  printed; meta records batch_size=32 and card.
+- A analysis tests: verdict branch ignores Mistral condition (number printed beside only),
+  eligible list mandatory and <2 stops without a CoT-SFT verdict, 11180 assertion, batch_size
+  and card mismatch inside a pair refuse the verdict, leave-one-pair-out and placebo warning
+  keys present, probe report has D / net loss / k CI / second condition.

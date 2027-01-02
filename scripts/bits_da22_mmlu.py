@@ -35,7 +35,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "python"))
 import bits_measure as BM  # noqa: E402
-from bits_da22 import ci, PAIRS as B_PAIRS, verdict_rule  # noqa: E402
+from bits_da22 import ci, PAIRS as B_PAIRS, verdict_rule, verdict_note  # noqa: E402
 from tenzo.kv.runners import HFRunner  # noqa: E402
 
 DATASET = "CohereLabs/Global-MMLU"
@@ -367,7 +367,7 @@ def init_model(model_dir=None, model=None, device="cpu", regime="legacy32", thre
 
 # ---------------------------------------------------------------- runner
 def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=None, schemes=None,
-             question_count=None, seed=0, batch_size=8, gate_questions=200, device="cpu",
+             question_count=None, seed=0, batch_size=32, gate_questions=200, device="cpu",
              regime="legacy32", threads=0, dataset_dir=None, reuse_fp=None, tokenizer=None, log=print,
              dataset_data=None, model_label=None):
     """Actual runner used by both the CLI and the CPU tiny-model selftest."""
@@ -379,6 +379,8 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
         raise ValueError("--langs is required for check/main")
     if mode == "probe" and model and model != "mistral-7b":
         raise ValueError("probe mode is defined for Mistral-7B base only (got %s)" % model)
+    if model in ("qwen3-8b-de", "qwen3-8b-fr") and mode in ("probe", "main") and not gate_questions:
+        raise ValueError("package gate is mandatory before a CoT-SFT run")
     if schemes is None:
         schemes = {"probe": ["fp", "u16", "u8"], "check": ["fp"], "main": ["fp", "u8"]}[mode]
     if question_count is None:
@@ -407,6 +409,8 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
     expected_ids = ans_ids[langs[0]]
     runner = init_model(model_dir, model, device, regime, threads)
     labels = model_label or (model if model else (str(model_dir) if model_dir else "local"))
+    info = runner.info()
+    card = info.get("gpus") or [str(info.get("device", device))]
     meta_p = out / "meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
     meta.update(dict(mode=mode, model=labels, model_dir=str(model_dir) if model_dir else None,
@@ -414,43 +418,66 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
                      answer_tokens=tchecks, dataset=data["meta"], selection=dict(n_total=n_total, n_questions=int(len(sel)),
                                                                                  seed=seed, question_count=question_count,
                                                                                  ids_sha256=hashlib.sha256("\n".join(ids_sel).encode()).hexdigest()),
-                     langs=langs, schemes=schemes, batch_size=batch_size, regime=regime, device=device,
-                     info=runner.info(), runs={}))
+                     langs=langs, schemes=schemes, batch_size=batch_size, card=card, regime=regime, device=device,
+                     info=info, runs={}))
     if tokenizer is not None and tok_src == "tiny-selftest":
         meta["answer_tokens"] = {lang: {k: v for k, v in tchecks[lang].items() if k in ("in_context_ids", "isolated_ids", "isolated_single", "in_context_single")} for lang in langs}
     mmlu = MMLURunner(runner, tokenizer, expected_ids)
     # tokenize all selected prompts once per language, verifying the four context answer tokens on every question
     seqs = {lang: mmlu.tokenize_prompts(prompts[lang], ids_sel, expected_ids) for lang in langs}
     # ---------------- package gate (probe mode): batched equal-length groups vs singles
-    if mode == "probe" and gate_questions:
+    if mode in ("probe", "main") and gate_questions:
         n_gate = min(int(gate_questions), len(sel))
         gate_idx = list(range(n_gate))
+        # singles for fp and every compressed state, on both/all probe languages pooled
+        single, batched = {}, {}
+        for scheme in schemes:
+            single[scheme] = {}
+            batched[scheme] = {}
+            for lang in langs:
+                for i in gate_idx:
+                    single[scheme][lang, i] = mmlu.score_batch([seqs[lang][i]], scheme)[0]
+                g = mmlu.score_grouped([seqs[lang][i] for i in gate_idx], gate_idx, scheme, batch_size)
+                for i in gate_idx:
+                    batched[scheme][lang, i] = g[i]
+        all_keys = [(lang, i) for lang in langs for i in gate_idx]
         gate = {}
-        ok = True
-        for lang in langs:
-            gate[lang] = {}
-            for scheme in schemes:
-                single = {}
-                for i in gate_idx:
-                    single[i] = mmlu.score_batch([seqs[lang][i]], scheme)[0]
-                batched = mmlu.score_grouped([seqs[lang][i] for i in gate_idx], gate_idx, scheme, batch_size)
-                max_diff = 0.0
-                same_ans = True
-                for i in gate_idx:
-                    a = np.array(single[i]); b = np.array(batched[i])
-                    max_diff = max(max_diff, float(np.abs(a - b).max()))
-                    if int(np.argmax(a)) != int(np.argmax(b)):
-                        same_ans = False
-                gate[lang][scheme] = dict(questions=n_gate, max_abs_dlogp=max_diff, same_answers=bool(same_ans),
-                                          passed=bool(same_ans and max_diff <= 1e-3))
-                ok = ok and gate[lang][scheme]["passed"]
+        fp_single, fp_batch = single["fp"], batched["fp"]
+        fp_max = max(float(np.abs(np.array(fp_batch[k]) - np.array(fp_single[k])).max()) for k in all_keys)
+        fp_same = all(int(np.argmax(fp_batch[k])) == int(np.argmax(fp_single[k])) for k in all_keys)
+        gate["fp"] = dict(questions=len(all_keys), max_abs_dlogp=fp_max, same_answers=bool(fp_same),
+                          passed=bool(fp_same and fp_max <= 1e-3))
+        ok = gate["fp"]["passed"]
+        for scheme in schemes:
+            if scheme == "fp":
+                continue
+            d_pkg, d_cmp = [], []
+            same_pkg = 0
+            same_cmp = 0
+            for k in all_keys:
+                a = np.array(single[scheme][k]); b = np.array(batched[scheme][k]); z = np.array(fp_single[k])
+                d_pkg.append(float(np.abs(b - a).max()))
+                d_cmp.append(float(np.abs(a - z).max()))
+                same_pkg += int(int(np.argmax(a)) != int(np.argmax(b)))
+                same_cmp += int(int(np.argmax(a)) != int(np.argmax(z)))
+            med_pkg = float(np.median(d_pkg))
+            med_cmp = float(np.median(d_cmp))
+            passed = bool(med_pkg <= 0.25 * med_cmp) if med_cmp > 0 else bool(med_pkg <= 0.0)
+            gate[scheme] = dict(questions=len(all_keys),
+                                median_pkg_vs_single=med_pkg,
+                                median_compressed_vs_fp=med_cmp,
+                                different_answers_pkg_vs_single=int(same_pkg),
+                                different_answers_compressed_vs_fp=int(same_cmp),
+                                passed=passed)
+            ok = ok and passed
         meta["package_gate"] = gate
         atomic_write_json(meta_p, meta)
-        log(f"[gate] {labels} package vs singles on {n_gate}: " + ", ".join(
-            f"{l}/{s} max|dlp|={v['max_abs_dlogp']:.2e} same={v['same_answers']}"
-            for l, g in gate.items() for s, v in g.items()))
+        log(f"[gate] {labels} package vs singles on {len(all_keys)} question-responses: fp max|dlp|={fp_max:.2e} same={fp_same}; "
+            + "; ".join(f"{sc} median pkg-single={v['median_pkg_vs_single']:.3g} median compressed-fp={v['median_compressed_vs_fp']:.3g} "
+                        f"diff answers pkg={v['different_answers_pkg_vs_single']} compressed={v['different_answers_compressed_vs_fp']}"
+                        for sc, v in gate.items() if sc != "fp"))
         if not ok:
-            raise RuntimeError("package gate failed: batched and single answers/log p differ beyond 1e-3")
+            raise RuntimeError("package gate failed: fp or compressed-vs-single median criterion not met")
     # ---------------- measure
     reuse_roots = reuse_fp or []
     for scheme in schemes:
@@ -497,6 +524,7 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
             total_tokens = sum(len(seqs[lang][j]) for j in todo_pos)
             meta["runs"][f"{lang}_{scheme}"] = dict(
                 file=str(fpath.relative_to(out)), questions=len(ids_sel), computed=n_new,
+                batch_size=batch_size, card=card,
                 already_done=len(ids_sel) - len(todo_pos), reused_fp=reused if scheme == "fp" else 0,
                 elapsed_s=round(elapsed, 3), tokens=int(total_tokens),
                 tokens_per_s=round(total_tokens / elapsed, 1) if elapsed > 0 else None,
@@ -511,7 +539,10 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
         rep = probe_report(out, langs=langs)
         meta["probe_report"] = rep
         atomic_write_json(meta_p, meta)
-        log(f"[probe] {labels}: R={rep['R']:.3f} acc={rep['accuracy_pp']} speed={rep['speed']}")
+        c3 = rep.get("combined_three_bits") or {}
+        log(f"[probe] {labels}: R={rep['R']:.3f} acc={rep['accuracy_pp']} speed={rep['speed']} "
+            f"D={c3.get('D')} net_loss_pp={c3.get('net_loss_pp')} k={c3.get('k')} k_ci={c3.get('k_ci')} "
+            f"second_condition={c3.get('second_condition')}")
     return meta
 
 
@@ -531,29 +562,29 @@ def row_accuracy(rows, ids):
     return out
 
 
-def probe_report(out, langs=("pol", "deu")):
+def probe_report(out, langs=("pol", "deu"), draws=B, seed=SEED):
     out = pathlib.Path(out)
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     schemes = meta.get("schemes", ["fp", "u16", "u8"])
-    acc, changed, files = {}, {}, {}
+    acc, changed = {}, {}
     common_ids = None
+    rows_by = {}
     for lang in langs:
         rows_s = {}
         for sch in schemes:
-            p = out / lang / f"{sch}.jsonl"
-            rows = load_rows(p)
+            rows = load_rows(out / lang / f"{sch}.jsonl")
             rows_s[sch] = rows
             ids = sorted(rows)
             if common_ids is None:
                 common_ids = ids
             elif ids != common_ids:
                 raise ValueError(f"{lang} {sch}: question ids differ")
+        rows_by[lang] = rows_s
         acc[lang] = {}
         changed[lang] = {}
         for sch in schemes:
             arr = row_accuracy(rows_s[sch], common_ids)
             acc[lang][sch] = float(arr.mean())
-        # changed answers vs fp
         fp = rows_s["fp"]
         for sch in schemes[1:]:
             a = []
@@ -571,8 +602,61 @@ def probe_report(out, langs=("pol", "deu")):
     for lang in langs:
         r = meta.get("runs", {}).get(f"{lang}_u8", {})
         speed[lang] = dict(tokens_per_s=r.get("tokens_per_s"), questions_per_s=r.get("questions_per_s"))
-    if not vals:
-        speed["overall"] = {}
+    # combined over languages, 3 bits (u8), pooled question-language responses
+    combined = None
+    if "u8" in schemes and common_ids:
+        nq = len(common_ids)
+        n_langs = len(langs)
+        Nresp = nq * n_langs
+        ans_changed = np.zeros(nq, float)
+        corr_changed = np.zeros(nq, float)
+        loss_diff = np.zeros(nq, float)
+        fp_corr_total = 0.0
+        q_corr_total = 0.0
+        for lang in langs:
+            fp_rows, q_rows = rows_by[lang]["fp"], rows_by[lang]["u8"]
+            for i, qid in enumerate(common_ids):
+                gold = fp_rows[qid]["answer"]
+                v0 = [float(fp_rows[qid][f"logp_{c}"]) for c in "ABCD"]
+                v1 = [float(q_rows[qid][f"logp_{c}"]) for c in "ABCD"]
+                a0, a1 = int(np.argmax(v0)), int(np.argmax(v1))
+                c0 = ("ABCD"[a0] == gold)
+                c1 = ("ABCD"[a1] == gold)
+                ans_changed[i] += int(a0 != a1)
+                corr_changed[i] += int(c0 != c1)
+                loss_diff[i] += int(c0) - int(c1)
+                fp_corr_total += int(c0)
+                q_corr_total += int(c1)
+        C = bootstrap_questions(nq, draws, seed)
+        changed_draw = C @ ans_changed / Nresp
+        loss_draw = C @ loss_diff / Nresp
+        flip_point = float(changed_draw[0])
+        loss_point = float(loss_draw[0])
+        k_draw = np.where(changed_draw > 0, loss_draw / np.where(changed_draw > 0, changed_draw ** 2, 1.0), np.nan)
+        k_point = float(loss_point / flip_point ** 2) if flip_point > 0 else float("nan")
+        def cidraw(arr):
+            good = np.asarray(arr)[1:]
+            good = good[np.isfinite(good)]
+            if not len(good):
+                return None
+            return [float(np.percentile(good, 2.5)), float(np.percentile(good, 97.5))]
+        loss_ci = cidraw(loss_draw)
+        k_ci = cidraw(k_draw)
+        n_ans = float(ans_changed.sum())
+        n_corr = float(corr_changed.sum())
+        D = n_corr / n_ans if n_ans > 0 else float("nan")
+        combined = dict(n_questions=nq, n_languages=n_langs, n_responses=Nresp, scheme="u8",
+                        accuracy_fp=fp_corr_total / Nresp, accuracy_u8=q_corr_total / Nresp,
+                        changed_answers_fraction=flip_point,
+                        changed_correctness_count=int(n_corr), changed_answers_count=int(n_ans),
+                        D=D, disc_effective=max(0.55, D) if np.isfinite(D) else 0.55,
+                        net_loss_fraction=loss_point, net_loss_pp=100 * loss_point,
+                        k=k_point, draws=draws, seed=seed,
+                        net_loss_pp_ci=[100 * x for x in loss_ci] if loss_ci else None,
+                        k_ci=k_ci,
+                        loss_positive=bool(loss_point > 0),
+                        k_upper_ge_0_4=bool(k_ci is not None and k_ci[1] >= 0.4),
+                        second_condition=bool(loss_point > 0 and k_ci is not None and k_ci[1] >= 0.4))
     rep = dict(
         langs=list(langs), schemes=schemes,
         accuracy={l: {s: acc[l][s] for s in schemes} for l in langs},
@@ -580,6 +664,7 @@ def probe_report(out, langs=("pol", "deu")):
         token_flip_reference={l: BASE_TOKEN_FLIP[l] for l in langs if l in BASE_TOKEN_FLIP},
         ratios={l: ratios[l] for l in langs}, R=R,
         accuracy_pp={l: {s: 100 * acc[l][s] for s in schemes} for l in langs},
+        combined_three_bits=combined,
         speed=speed, package_gate=meta.get("package_gate"))
     return rep
 
@@ -615,7 +700,7 @@ def load_cell_arrays(root, model, lang, schemes=("fp", "u8")):
     return ids, acc
 
 
-def analyze_a_check(root, pairs=A_PAIRS, b=B, seed=SEED, log=print):
+def analyze_a_check(root, pairs=A_PAIRS, b=B, seed=SEED, log=print, expected_n=2000):
     """Accuracy gate: fp accuracy lower bound > 30 % in all four cells of a pair."""
     results, reasons = {}, []
     for p in pairs:
@@ -629,11 +714,12 @@ def analyze_a_check(root, pairs=A_PAIRS, b=B, seed=SEED, log=print):
                 ok = False
                 continue
             n = len(ids)
+            if expected_n is not None and n != expected_n:
+                raise AssertionError(f"{model}/{lang}: {n} questions, expected {expected_n}")
             C = bootstrap_questions(n, b, seed)
             arr = C @ acc["fp"]
             accd = arr / n
             q = ci(accd)
-            # bootstrap fp accuracy is just the sample mean; ci on draws
             q["point"] = float(acc["fp"].mean())
             q["questions"] = n
             cells[f"{model}|{lang}"] = q
@@ -668,14 +754,48 @@ def _pair_draws_from_acc(p, cells, C, schemes=("fp", "u8"), scheme="u8"):
                         own_loss=ci(own), effect_minus_quarter_brother=ci(eminus)))
 
 
-def analyze_a_verdict(root, pairs=A_PAIRS, cot=A_COT, eligible=None, b=B, seed=SEED, log=print,
-                       schemes=("fp", "u8"), scheme="u8"):
-    """Main A analysis: equal-weight mean over eligible pairs, question bootstrap, same branch rule as B."""
-    # load all cells needed for pairs and optionally cot
+def _meta_batch_card(root, model):
+    p = pathlib.Path(root) / model / "meta.json"
+    if not p.exists():
+        return None, None
+    m = json.loads(p.read_text(encoding="utf-8"))
+    card = m.get("card")
+    if card is None:
+        card = (m.get("info", {}) or {}).get("gpus") or [(m.get("info", {}) or {}).get("device")]
+    return m.get("batch_size"), card
+
+
+def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, log=print,
+                       schemes=("fp", "u8"), scheme="u8", expected_n=11180, require_meta=True):
+    """Main A analysis: equal-weight mean over eligible pairs, question bootstrap (10 000, seed 0).
+    The eligible list is mandatory and comes from the accuracy check JSON; fewer than two pairs stops.
+    Every loaded cell must contain exactly expected_n (11 180) questions.
+    Verdict refuses if batch_size or card differs between the two models of a pair."""
+    eligible = list(eligible or [])
+    if len(eligible) < 2:
+        return dict(mode="main", stopped=True, reason="eligible pair list must contain at least two pairs (from accuracy check)",
+                    eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
+                    mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
     all_pairs = list(pairs) + ([cot] if cot else [])
-    cells = {}
-    ids_common = None
-    for p in all_pairs:
+    pairs_to_load = [p for p in pairs if p["tag"] in eligible] + ([cot] if cot else [])
+    if require_meta:
+        for p in all_pairs:
+            if p["tag"] not in eligible and p is not cot:
+                continue
+            ba, ca = _meta_batch_card(root, p["a"])
+            bb, cb = _meta_batch_card(root, p["b"])
+            if ba is None or bb is None or ba != bb:
+                return dict(mode="main", stopped=True,
+                            reason=f"pair {p['tag']}: batch_size missing or different in the pair ({ba} vs {bb})",
+                            eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
+                            mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
+            if ca is None or cb is None or ca != cb:
+                return dict(mode="main", stopped=True,
+                            reason=f"pair {p['tag']}: card differs in the pair ({ca} vs {cb})",
+                            eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
+                            mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
+    cells, ids_common = {}, None
+    for p in pairs_to_load:
         for model, lang in pair_cells(p):
             try:
                 ids, acc = load_cell_arrays(root, model, lang, schemes)
@@ -684,17 +804,20 @@ def analyze_a_verdict(root, pairs=A_PAIRS, cot=A_COT, eligible=None, b=B, seed=S
                 continue
             if ids_common is None:
                 ids_common = ids
-            elif ids != ids_common:
+            if ids != ids_common:
                 raise ValueError(f"{model}/{lang}: question ids differ from other cells")
+            if expected_n is not None and len(ids) != expected_n:
+                raise AssertionError(f"{model}/{lang}: {len(ids)} questions, expected {expected_n}")
             cells[(model, lang)] = acc
     if ids_common is None:
-        return dict(error="no data")
+        return dict(mode="main", stopped=True, reason="no data for eligible pairs", eligible_pairs=eligible,
+                    verdict=None, verdict_label=None, pairs={}, cot=None, mean_effect=None,
+                    means_without_each_pair={}, placebo={}, placebo_warning={})
     n = len(ids_common)
     C = bootstrap_questions(n, b, seed)
-    pair_results = {}
-    eff_draws = {}
+    pair_results, draw_cache, eff_draws = {}, {}, {}
     for p in pairs:
-        if eligible is not None and p["tag"] not in eligible:
+        if p["tag"] not in eligible:
             pair_results[p["tag"]] = dict(eligible=False, skipped=True)
             continue
         try:
@@ -703,80 +826,90 @@ def analyze_a_verdict(root, pairs=A_PAIRS, cot=A_COT, eligible=None, b=B, seed=S
             log(f"skip pair {p['tag']}: missing {e}")
             continue
         pair_results[p["tag"]] = dict(eligible=True, **d["ci"])
+        draw_cache[p["tag"]] = d
         eff_draws[p["tag"]] = d["effect"]
     cot_res = None
     if cot:
         try:
             d = _pair_draws_from_acc(cot, cells, C, schemes, scheme)
-            cot_res = dict(eligible=True, **d["ci"])
-            eff_draws[cot["tag"]] = d["effect"]
+            cot_res = dict(eligible=False, **d["ci"])  # descriptive only, never in the verdict mean
             pair_results[cot["tag"]] = cot_res
+            draw_cache[cot["tag"]] = d
         except KeyError as e:
             log(f"skip CoT-SFT: missing {e}")
-    # eligible list: all pairs present (main already after check)
-    main_pair_tags = [p["tag"] for p in pairs if pair_results.get(p["tag"], {}).get("eligible")]
-    if eff_draws:
-        representative = [t for t in main_pair_tags if t in eff_draws] or list(eff_draws)
-        stack = np.stack([eff_draws[t] for t in representative], 0)
-        mean_eff = ci(stack.mean(0))
-        # brother/eminus mean over the same pairs (need draws; recompute from stored ci? store in pair_res hidden)
-        bvals, emivals, ovals = [], [], []
+    representative = [p["tag"] for p in pairs if p["tag"] in eff_draws]
+    if len(representative) < 2:
+        return dict(mode="main", stopped=True, reason="fewer than two eligible pairs with data", eligible_pairs=eligible,
+                    verdict=None, verdict_label=None, pairs=pair_results, cot=cot_res, mean_effect=None,
+                    means_without_each_pair={}, placebo={}, placebo_warning={})
+    eff_stack = np.stack([eff_draws[t] for t in representative], 0)
+    mean_eff = ci(eff_stack.mean(0))
+    brother_m = ci(np.mean([draw_cache[t]["brother"] for t in representative], 0))
+    own_m = ci(np.mean([draw_cache[t]["own"] for t in representative], 0))
+    eminus_m = ci(np.mean([draw_cache[t]["eminus"] for t in representative], 0))
+    no_m_tags = [t for t in representative if t != "Mistral-7B"]
+    no_m = ci(np.stack([eff_draws[t] for t in no_m_tags], 0).mean(0)) if no_m_tags else None
+    verdict = verdict_rule(mean_eff, no_m, brother_m, eminus_m, require_without=False)
+    vnote = verdict_note(verdict, eminus_m)
+    label = "за" if verdict == "повторено" else "проти" if verdict == "протилежне" else verdict
+    means_without = {}
+    if len(representative) > 1:
         for t in representative:
-            p = next(q for q in all_pairs if q["tag"] == t)
-            d = _pair_draws_from_acc(p, cells, C, schemes, scheme)
-            bvals.append(d["brother"]); emivals.append(d["eminus"]); ovals.append(d["own"])
-        brother_m = ci(np.mean(bvals, 0))
-        eminus_m = ci(np.mean(emivals, 0))
-        own_m = ci(np.mean(ovals, 0))
-        # without Mistral-7B
-        no_m_tags = [t for t in representative if t != "Mistral-7B"]
-        no_m = ci(np.stack([eff_draws[t] for t in no_m_tags], 0).mean(0)) if no_m_tags else None
-        verdict = verdict_rule(mean_eff, no_m or dict(lo=float("nan"), hi=float("nan")), brother_m, eminus_m)
-        # the "за/проти" wording of the original rule; keep both
-        label = "за" if verdict == "повторено" else "проти" if verdict in ("протилежне",) else verdict
-    else:
-        mean_eff, no_m, brother_m, own_m, eminus_m, verdict, label = None, None, None, None, None, "не встановлено", "не встановлено"
-    # placebo on ukr/fra: for each pair where both models/langs exist
-    placebo = {}
+            rest = [u for u in representative if u != t]
+            means_without[t] = ci(np.stack([eff_draws[u] for u in rest], 0).mean(0))
+    # placebo on ukr/fra, pairs only (never CoT-SFT: French is taught there)
+    placebo, placebo_warning = {}, {}
     for p in pairs:
+        if p["tag"] not in eligible:
+            continue
         pl = {}
+        okpl = True
         for model in (p["a"], p["b"]):
             for lang in A_PLACEBO:
                 try:
                     ids, acc = load_cell_arrays(root, model, lang, schemes)
-                    Cpl = bootstrap_questions(len(ids), b, seed)
-                    pl[(model, lang)] = (acc, Cpl, len(ids))
                 except Exception:
-                    pass
-        if all((m, l) in pl for m in (p["a"], p["b"]) for l in A_PLACEBO):
-            # same contrast formula for (u=ukr, v=fra); if sample ids align across cells, use common C
-            a, bmod = p["a"], p["b"]
-            # align lengths/ids: use each cell's own C only if ids match; require same n here
-            lens = {(m, l): pl[(m, l)][2] for m in (a, bmod) for l in A_PLACEBO}
-            if len(set(lens.values())) == 1:
-                npl = next(iter(lens.values()))
-                Cpl = bootstrap_questions(npl, b, seed)
-                def lp(model, lang):
-                    acc = pl[(model, lang)][0]
-                    return 100.0 * (Cpl @ (acc["fp"].astype(float) - acc[scheme].astype(float))) / npl
-                u, v = A_PLACEBO
-                arr = 0.5 * ((lp(bmod, u) - lp(a, u)) + (lp(a, v) - lp(bmod, v)))
-                placebo[p["tag"]] = ci(arr)
-    # cell table ratios loss/(accuracy-25%)
+                    okpl = False
+                    break
+                if ids_common is not None and ids != ids_common:
+                    okpl = False
+                    break
+                if expected_n is not None and len(ids) != expected_n:
+                    raise AssertionError(f"{model}/{lang}: {len(ids)} questions, expected {expected_n}")
+                pl[(model, lang)] = acc
+            if not okpl:
+                break
+        if not okpl:
+            continue
+        a, bmod = p["a"], p["b"]
+        def lp(model, lang):
+            acc = pl[(model, lang)]
+            return 100.0 * (C @ (acc["fp"].astype(float) - acc[scheme].astype(float))) / n
+        u, v = A_PLACEBO
+        arr = 0.5 * ((lp(bmod, u) - lp(a, u)) + (lp(a, v) - lp(bmod, v)))
+        q = ci(arr)
+        placebo[p["tag"]] = q
+        effp = pair_results[p["tag"]]["effect"]
+        warn = abs(q["point"]) >= abs(effp["point"])
+        placebo_warning[p["tag"]] = warn
+        if warn:
+            log(f"A placebo warning {p['tag']}: |placebo| {abs(q['point']):.3f} >= |effect| {abs(effp['point']):.3f}; "
+                "у цій парі різниця не більша, ніж між невченими мовами, тому навчанню її приписати не можна")
     tab = {}
     for (model, lang), acc in cells.items():
         ap = float(acc["fp"].mean()); aq = float(acc[scheme].mean())
         loss = 100 * (ap - aq)
         tab[f"{model}|{lang}"] = dict(acc_fp=ap, acc_q=aq, loss_pp=loss,
                                       ratio=loss / (100 * ap - 25) if 100 * ap > 25 else None)
-    out = dict(mode="main", n_questions=n, seed=seed, draws=b, scheme=scheme,
+    out = dict(mode="main", stopped=False, n_questions=n, seed=seed, draws=b, scheme=scheme,
                pairs=pair_results, cot=cot_res, mean_effect=mean_eff,
-               mean_without_mistral=no_m, brother_loss=brother_m, own_loss=own_m,
-               effect_minus_quarter_brother=eminus_m, verdict=verdict, verdict_label=label,
-               placebo=placebo, cells=tab, eligible_pairs=main_pair_tags)
-    log(f"A main: {verdict} ({label}); mean {mean_eff}")
+               mean_without_mistral=no_m, means_without_each_pair=means_without,
+               brother_loss=brother_m, own_loss=own_m,
+               effect_minus_quarter_brother=eminus_m, verdict=verdict, verdict_note=vnote,
+               verdict_label=label, placebo=placebo, placebo_warning=placebo_warning,
+               cells=tab, eligible_pairs=representative)
+    log(f"A main: {verdict} ({label})" + (f"; {vnote}" if vnote else "") + f"; mean {mean_eff}")
     return out
-
 
 # ---------------------------------------------------------------- selftest
 def selftest():
@@ -792,7 +925,7 @@ def selftest():
     # synthetic controlled analysis branches (no model needed)
     n = 600
     for tag, want in (("repeated", "повторено"), ("opposite", "протилежне"),
-                      ("not_repeated", "не повторено"), ("only_strongest", "лише за рахунок найсильнішої пари")):
+                      ("not_repeated", "не повторено"), ("only_strongest", "повторено")):
         rng = np.random.default_rng(0)
         fp = rng.random(n) < 0.70
         cells = {}
@@ -821,7 +954,7 @@ def selftest():
         mean_eff = ci(np.stack(effs).mean(0))
         no_m = ci(np.stack([pair_res[p["tag"]]["effect"] for p in A_PAIRS if p["tag"] != "Mistral-7B"]).mean(0))
         brother = ci(np.stack(bros).mean(0)); eminus = ci(np.stack(emis).mean(0))
-        got = verdict_rule(mean_eff, no_m, brother, eminus)
+        got = verdict_rule(mean_eff, no_m, brother, eminus, require_without=False)
         rec(f"analysis_branch_{tag}", got == want, f"{got} mean={mean_eff}")
 
     # synthetic tiny model + parquet dataset; runs the actual runner on CPU
@@ -854,28 +987,37 @@ def selftest():
         rec("tiny_token_check", all(chk["in_context_single"].values()) and len(set(chk["in_context_ids"].values())) == 4)
         probe_out = td / "probe"
         meta = run_mmlu("probe", probe_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                        schemes=["fp", "u16", "u8"], question_count=205, seed=0, batch_size=8,
+                        schemes=["fp", "u16", "u8"], question_count=205, seed=0, batch_size=32,
                         gate_questions=200, device="cpu", regime="legacy32", threads=2,
                         dataset_dir=ds, log=lambda *x: None)
         rec("runner_probe_files", all((probe_out / l / f"{s}.jsonl").exists() for l in ("pol", "deu") for s in ("fp", "u16", "u8")))
-        rec("runner_probe_gate_passed", all(v["passed"] for g in meta["package_gate"].values() for v in g.values()),
-            meta["package_gate"])
-        rep = probe_report(probe_out, ("pol", "deu"))
-        rec("runner_probe_report_R", rep["R"] is not None and np.isfinite(rep["R"]) and set(rep["accuracy"]["pol"]) == {"fp", "u16", "u8"})
+        pg = meta["package_gate"]
+        rec("runner_probe_gate_passed", all(pg[s]["passed"] for s in pg)
+            and pg["fp"]["same_answers"] and pg["fp"]["max_abs_dlogp"] <= 1e-3
+            and all(pg[s]["median_pkg_vs_single"] <= 0.25 * pg[s]["median_compressed_vs_fp"] for s in ("u16", "u8"))
+            and all(k in pg["u8"] for k in ("median_pkg_vs_single", "median_compressed_vs_fp",
+                                             "different_answers_pkg_vs_single", "different_answers_compressed_vs_fp")),
+            {s: {k: v for k, v in pg[s].items() if k != "questions"} for s in pg})
+        rec("runner_meta_batch_card", meta["batch_size"] == 32 and meta["card"] == ["cpu"], (meta["batch_size"], meta["card"]))
+        rep = probe_report(probe_out, ("pol", "deu"), draws=200, seed=0)
+        comb = rep["combined_three_bits"]
+        rec("runner_probe_report_R", rep["R"] is not None and np.isfinite(rep["R"]) and set(rep["accuracy"]["pol"]) == {"fp", "u16", "u8"}
+            and comb is not None and "D" in comb and "k_ci" in comb and "net_loss_pp" in comb
+            and "second_condition" in comb and comb["n_responses"] == 410, comb)
         # no question text in output or meta
         txt = (probe_out / "pol" / "fp.jsonl").read_text(encoding="utf-8") + (probe_out / "meta.json").read_text(encoding="utf-8")
         rec("runner_no_question_text", "Q0?" not in txt and "o0a" not in txt and "logp_A" in (probe_out / "pol" / "fp.jsonl").read_text())
         # check mode -> 200 fp rows
         check_out = td / "check"
         mcheck = run_mmlu("check", check_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                          schemes=["fp"], question_count=200, seed=0, batch_size=8, gate_questions=0,
+                          schemes=["fp"], question_count=200, seed=0, batch_size=32, gate_questions=0,
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_check_rows", len(read_jsonl(check_out / "pol" / "fp.jsonl")) == 200 and
             all(v["computed"] == 200 for v in mcheck["runs"].values()))
         # main mode: reuse fp from check (200) and finish all 205, then resume test
         main_out = td / "main"
         mmain = run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                         schemes=["fp", "u8"], question_count=0, seed=0, batch_size=8, gate_questions=0,
+                         schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
                          device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
         rec("runner_main_reuses_fp", len(read_jsonl(main_out / "pol" / "fp.jsonl")) == 205 and
             mmain["runs"]["pol_fp"]["computed"] == 5 and mmain["runs"]["pol_fp"]["reused_fp"] == 200,
@@ -885,7 +1027,7 @@ def selftest():
         rows_u8 = [json.loads(x) for x in u8p.read_text().splitlines() if x.strip()]
         u8p.write_text("\n".join(json.dumps(r) for r in rows_u8[:50]) + "\n")
         mmain2 = run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
-                          schemes=["fp", "u8"], question_count=0, seed=0, batch_size=8, gate_questions=0,
+                          schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_main_resume", len(read_jsonl(u8p)) == 205 and mmain2["runs"]["pol_u8"]["computed"] == 155 and
             mmain2["runs"]["pol_fp"]["computed"] == 0, mmain2["runs"]["pol_u8"])
@@ -894,8 +1036,11 @@ def selftest():
         root = td / "analysis"
         for out_model in ("bielik-7b", "leolm-7b", "qra-7b", "leolm-llama2-7b", "pllum-8b", "krikri-8b",
                           "qwen3-8b-de", "qwen3-8b-fr"):
+            mroot = root / out_model
+            mroot.mkdir(parents=True, exist_ok=True)
+            (mroot / "meta.json").write_text(json.dumps(dict(batch_size=32, card=["cpu"], info=dict(gpus=["cpu"], device="cpu"))))
             for lang in ("pol", "deu", "ell", "fra", "ukr"):
-                d = root / out_model / lang
+                d = mroot / lang
                 d.mkdir(parents=True, exist_ok=True)
                 for sch in ("fp", "u8"):
                     with open(d / f"{sch}.jsonl", "w", encoding="utf-8") as f:
@@ -912,10 +1057,37 @@ def selftest():
                                 logp = [2.0 if "ABCD"[j] == ans and u8_corr else 1.0 for j in range(4)]
                             f.write(json.dumps(dict(id=qid, answer=ans, logp_A=logp[0], logp_B=logp[1],
                                                     logp_C=logp[2], logp_D=logp[3])) + "\n")
-        chk_res = analyze_a_check(root, b=20, log=lambda *x: None)
+        chk_res = analyze_a_check(root, b=20, expected_n=240, log=lambda *x: None)
         rec("analysis_check_shape", set(chk_res) >= {"pairs", "eligible_pairs", "can_launch_main"})
-        ver = analyze_a_verdict(root, b=20, log=lambda *x: None)
-        rec("analysis_verdict_shape", "verdict" in ver and "mean_effect" in ver and set(ver["pairs"]) >= {"Mistral-7B", "Llama-2-7B", "D-A20", "CoT-SFT"})
+        elig = chk_res["eligible_pairs"]
+        ver = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_verdict_shape", not ver.get("stopped") and "verdict" in ver and "mean_effect" in ver
+            and set(ver["pairs"]) >= {"Mistral-7B", "Llama-2-7B", "D-A20", "CoT-SFT"}
+            and set(ver["means_without_each_pair"]) == {"Mistral-7B", "Llama-2-7B", "D-A20"}
+            and set(ver["placebo_warning"]) <= {"Mistral-7B", "Llama-2-7B", "D-A20"}
+            and ver["pairs"]["CoT-SFT"]["eligible"] is False, ver.get("verdict"))
+        # no eligible pairs / one pair -> stop, not a CoT-SFT verdict
+        for elig_bad in ([], ["Mistral-7B"]):
+            vb = analyze_a_verdict(root, elig_bad, b=20, expected_n=240, log=lambda *x: None)
+            rec(f"analysis_stop_eligible_{len(elig_bad)}", vb.get("stopped") is True and vb.get("verdict") is None,
+                vb.get("reason"))
+        # exact question count assert on production default (240 != 11180)
+        try:
+            analyze_a_verdict(root, elig, b=5, log=lambda *x: None)
+            rec("analysis_assert_11180", False, "no assertion")
+        except AssertionError as e:
+            rec("analysis_assert_11180", "11180" in str(e), str(e))
+        # batch_size / card mismatch inside a pair -> refuse verdict
+        mp = root / "leolm-7b" / "meta.json"; saved_meta = mp.read_text()
+        mm = json.loads(saved_meta); mm["batch_size"] = 16; mp.write_text(json.dumps(mm))
+        vb = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_refuse_batch_size_mismatch", vb.get("stopped") is True and vb.get("verdict") is None
+            and "batch_size" in vb.get("reason", ""), vb.get("reason"))
+        mm = json.loads(saved_meta); mm["card"] = ["other"]; mp.write_text(json.dumps(mm))
+        vb = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_refuse_card_mismatch", vb.get("stopped") is True and vb.get("verdict") is None
+            and "card" in vb.get("reason", ""), vb.get("reason"))
+        mp.write_text(saved_meta)
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
@@ -933,7 +1105,7 @@ def main():
     r.add_argument("--schemes", default=None, help="comma list of fp,u16,u8")
     r.add_argument("--question-count", type=int, default=None)
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--batch-size", type=int, default=8)
+    r.add_argument("--batch-size", type=int, default=32)
     r.add_argument("--gate-questions", type=int, default=200)
     r.add_argument("--device", default="cpu")
     r.add_argument("--regime", default="legacy32", choices=("legacy32", "fp32"))
@@ -951,8 +1123,8 @@ def main():
     ac.add_argument("--out", default=None)
     av = sub.add_parser("analyze-verdict")
     av.add_argument("--root", required=True)
+    av.add_argument("--check-json", required=True, help="JSON written by analyze-check with eligible_pairs")
     av.add_argument("--out", default=None)
-    av.add_argument("--eligible", default=None, help="comma list of eligible pairs from analyze-check")
     av.add_argument("--no-cot", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args()
@@ -991,9 +1163,9 @@ def main():
             pathlib.Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
         return
     if a.cmd == "analyze-verdict":
-        elig = [x for x in a.eligible.split(",") if x] if a.eligible else None
-        res = analyze_a_verdict(a.root, eligible=elig, cot=None if a.no_cot else A_COT)
-        # strip arrays / numpy
+        chk = json.loads(pathlib.Path(a.check_json).read_text(encoding="utf-8"))
+        elig = chk.get("eligible_pairs")
+        res = analyze_a_verdict(a.root, elig, cot=None if a.no_cot else A_COT)
         print(json.dumps(res, ensure_ascii=False, indent=1))
         if a.out:
             pathlib.Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
