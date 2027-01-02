@@ -1,0 +1,8 @@
+bielik-7b/deu 2000 2000 acc 29.8 [27.8 31.8] pred [ 9 81  6  4] gold [22 25 24 28] mass 0.13 shared with base 2000: 29.8 vs base 47.8
+bielik-7b/pol 2000 2000 acc 36.4 [34.4 38.5] pred [14 44 35  6] gold [22 25 24 28] mass 0.39 shared with base 2000: 36.4 vs base 41.8
+leolm-7b/deu 2000 2000 acc 37.9 [35.7 40.0] pred [11 59 15 15] gold [22 25 24 28] mass 0.77 shared with base 2000: 37.9 vs base 47.8
+leolm-7b/pol 2000 2000 acc 28.9 [26.9 30.9] pred [14 74  8  4] gold [22 25 24 28] mass 0.63 shared with base 2000: 28.9 vs base 41.8
+leolm-llama2-7b/deu 2000 2000 acc 28.8 [26.8 30.8] pred [23  4 72  1] gold [22 25 24 28] mass 0.71 shared with base 2000: 28.8 vs base 47.8
+leolm-llama2-7b/pol 2000 2000 acc 26.2 [24.3 28.1] pred [16  0 82  2] gold [22 25 24 28] mass 0.57 shared with base 2000: 26.2 vs base 41.8
+qra-7b/deu 2000 2000 acc 30.8 [28.8 32.9] pred [17  7 32 45] gold [22 25 24 28] mass 0.66 shared with base 2000: 30.8 vs base 47.8
+qra-7b/pol 2000 2000 acc 29.0 [27.0 31.0] pred [43  4 12 41] gold [22 25 24 28] mass 0.71 shared with base 2000: 29.0 vs base 41.8
