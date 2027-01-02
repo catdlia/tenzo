@@ -75,7 +75,9 @@ def table(title, names, ks, size, disc):
         for t in names:
             r = [power(cells[t, s], k, h, *size(t), disc(t)) for k in ks(t) for h in (.5, 1)]; pool.append(r)
             print(f"{t} | {dict(u16=4, u8=3)[s]} | {100*r[1][0]:.2f}..{100*r[3][0]:.2f} |", " | ".join(f"{x[2]:.2f}" for x in r), "||", f"{r[1][3]:.2f} | {r[3][3]:.2f}")
-        for lab, sel in (("equal-weight mean of all", range(len(names))),):
+        for lab, sel in (("equal-weight mean of all", range(len(names))), ("the same without Mistral-7B", [i for i, t in enumerate(names) if t != "Mistral-7B"]), ("4B and 9B (UK / BG)", [i for i, t in enumerate(names) if t in ("4B", "9B")])):
+            if not sel or lab[0] != "e" and len(sel) in (1, len(names)):
+                continue
             p = [Phi(sum(pool[i][j][0] for i in sel) / sum(pool[i][j][1] for i in sel) ** .5 - 1.96) for j in range(4)]
             print(f"{lab} | {dict(u16=4, u8=3)[s]} | |", " | ".join(f"{x:.2f}" for x in p))
 
