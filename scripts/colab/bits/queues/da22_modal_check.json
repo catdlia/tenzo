@@ -1,6 +1,6 @@
 [
- ["run", "--mode", "check", "--model", "pllum-8b", "--langs", "pol,ell", "--device", "cuda", "--out", "{OUT}/check/pllum-8b"],
- ["run", "--mode", "check", "--model", "krikri-8b", "--langs", "pol,ell", "--device", "cuda", "--out", "{OUT}/check/krikri-8b"],
- ["run", "--mode", "check", "--model", "qwen3-8b-de", "--langs", "deu,fra", "--device", "cuda", "--out", "{OUT}/check/qwen3-8b-de"],
- ["run", "--mode", "check", "--model", "qwen3-8b-fr", "--langs", "deu,fra", "--device", "cuda", "--out", "{OUT}/check/qwen3-8b-fr"]
+ ["run", "--mode", "check", "--model", "pllum-8b", "--langs", "pol,ell", "--batch-size", "1", "--device", "cuda", "--out", "{OUT}/check/pllum-8b"],
+ ["run", "--mode", "check", "--model", "krikri-8b", "--langs", "pol,ell", "--batch-size", "1", "--device", "cuda", "--out", "{OUT}/check/krikri-8b"],
+ ["run", "--mode", "check", "--model", "qwen3-8b-de", "--langs", "deu,fra", "--batch-size", "1", "--device", "cuda", "--out", "{OUT}/check/qwen3-8b-de"],
+ ["run", "--mode", "check", "--model", "qwen3-8b-fr", "--langs", "deu,fra", "--batch-size", "1", "--device", "cuda", "--out", "{OUT}/check/qwen3-8b-fr"]
 ]
