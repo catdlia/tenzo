@@ -1,0 +1,88 @@
+✓ Initialized. View run at https://modal.com/apps/catdlia/main/ap-Fz1Hkp0HE7ADWynknyr2G0
+✓ Created objects.
+├── ✓ Uploaded /home/illia/CLionProjects/tenzo-colab/scripts/colab/bits/modal_da
+├── ✓ Uploaded /tmp/tenzo-colab-scratch/modal_clone22_f3765268
+├── ✓ Created Function prepare_remote.
+└── ✓ Created Function segment.
+
+[1AFetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+[1AFetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 593.75it/s]
+
+[1AFetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+[1AFetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 971.15it/s]
+
+[1AFetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+[1AFetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1023.53it/s]
+
+[1AFetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1075.93it/s]
+{
+ "head_ok": true,
+ "bill_in_container": [
+  24.2,
+  0.0,
+  1801440000.0,
+  5.8
+ ],
+ "weights pllum-8b": {
+  "seconds": 0,
+  "gib": 15.0
+ },
+ "weights krikri-8b": {
+  "seconds": 0,
+  "gib": 15.3
+ },
+ "weights qwen3-8b-de": {
+  "seconds": 0,
+  "gib": 15.3
+ },
+ "weights qwen3-8b-fr": {
+  "seconds": 0,
+  "gib": 15.3
+ },
+ "selftest": {
+  "rc": 0,
+  "tail": ": 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 25/25 [00:00<00:00, 7383.30it/s]\n\nLoading weights:   0%|          | 0/25 [00:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 25/25 [00:00<00:00, 8848.74it/s]\n\nLoading weights:   0%|          | 0/25 [00:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 25/25 [00:00<00:00, 9062.10it/s]\ne, 'same_answers': True, 'passed': True}, 'u8': {'questions': 12, 'max_abs_dlogp': 0.0, 'exact_zero': True, 'same_answers': True, 'passed': True}}, 'f3765268a18588e75ce6f9fc435c0d23067fca79')\nselftest layer_group_mistral_resume: ok \nselftest layer_group_qwen3: ok (True, True, {'fp': {'questions': 12, 'max_abs_dlogp': 0.0, 'exact_zero': True, 'same_answers': True, 'passed': True}, 'u16': {'questions': 12, 'max_abs_dlogp': 0.0, 'exact_zero': True, 'same_answers': True, 'passed': True}, 'u8': {'questions': 12, 'max_abs_dlogp': 0.0, 'exact_zero': True, 'same_answers': True, 'passed': True}}, 'f3765268a18588e75ce6f9fc435c0d23067fca79')\nselftest layer_group_qwen3_resume: ok \nselftest RESULT: PASS\n"
+ },
+ "tokens pllum-8b pol": {
+  "questions": 11180,
+  "max_len": 289,
+  "total": 1260377
+ },
+ "tokens pllum-8b ell": {
+  "questions": 11180,
+  "max_len": 299,
+  "total": 1374695
+ },
+ "tokens krikri-8b pol": {
+  "questions": 11180,
+  "max_len": 289,
+  "total": 1260395
+ },
+ "tokens krikri-8b ell": {
+  "questions": 11180,
+  "max_len": 244,
+  "total": 874258
+ },
+ "tokens qwen3-8b-de deu": {
+  "questions": 11180,
+  "max_len": 294,
+  "total": 1117359
+ },
+ "tokens qwen3-8b-de fra": {
+  "questions": 11180,
+  "max_len": 282,
+  "total": 1122057
+ },
+ "tokens qwen3-8b-fr deu": {
+  "questions": 11180,
+  "max_len": 294,
+  "total": 1117359
+ },
+ "tokens qwen3-8b-fr fra": {
+  "questions": 11180,
+  "max_len": 282,
+  "total": 1122057
+ }
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at https://modal.com/apps/catdlia/main/ap-Fz1Hkp0HE7ADWynknyr2G0

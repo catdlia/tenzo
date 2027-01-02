@@ -1,0 +1,9 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 5964.78it/s]
+[gate] mistral-7b package vs singles on 400 question-responses: fp max|dlp|=0.00e+00 same=True; u8 median pkg-single=0 median compressed-fp=0.23 diff answers pkg=0 compressed=80
+[layer-gate] mistral-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True; u8 max|dlp|=0 exact=True same=True
+[mistral-7b] pol fp: computed 200/200 (reused fp 0), 68.7s, 0.3433 s/pass, layer_group=64
+[mistral-7b] deu fp: computed 200/200 (reused fp 0), 63.6s, 0.318 s/pass, layer_group=64
+[mistral-7b] pol u8: computed 200/200 (reused fp 0), 68.8s, 0.3439 s/pass, layer_group=64
+[mistral-7b] deu u8: computed 200/200 (reused fp 0), 63.6s, 0.3181 s/pass, layer_group=64
+DA22G peak memory MiB: 15446
+DA22G END rc=0 after 1325 s
