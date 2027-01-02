@@ -212,7 +212,7 @@ def gate_measurements(root: pathlib.Path, meta, old_root=None, old_ref="origin/c
         if len(set(map(str, pair_hw.values()))) > 1:
             reasons.append(f"pair {p['tag']}: different hardware {pair_hw}")
     if reasons:
-        return dict(passed=False, reasons=sorted(set(reasons))), loaded, metas, [], []
+        return dict(passed=False, reasons=sorted(set(reasons))), loaded, metas, [], [], []
     # window counts and identical token counts in the two siblings (same tokenizer group and ids)
     for corpus in CORPORA:
         nw = meta["ntrex" if corpus == "ntrex" else "wmt24pp"]["n_windows"]
@@ -232,7 +232,7 @@ def gate_measurements(root: pathlib.Path, meta, old_root=None, old_ref="origin/c
                         if not (d["correct_fp"] <= d["n"]).all() or not (d["correct_q"] <= d["n"]).all():
                             reasons.append(f"{model} {corpus}/{lang} {sch}: correctness > n")
     if reasons:
-        return dict(passed=False, reasons=sorted(set(reasons))), loaded, metas, [], []
+        return dict(passed=False, reasons=sorted(set(reasons))), loaded, metas, [], [], []
     rows, bad, missing, cell_rows = gate_old32(loaded, meta, old_root, old_ref)
     gate = dict(passed=len(bad) == 0, reasons=[f"old32 mismatch: {b}" for b in bad[:20]], n_discrepancies=len(bad),
                 n_compared=len(rows), n_cells_compared=len(cell_rows), n_missing_old=len(missing))
@@ -296,7 +296,9 @@ def bootstrap_counts(loaded, meta, corpus, subset, b=B, seed=SEED):
                     n_total=float(d["n"][windows].sum()),
                     correct_fp_total=float(d["correct_fp"][windows].sum()),
                     correct_q_total=float(d["correct_q"][windows].sum()),
-                    top1_total=float(d["top1_changes"][windows].sum()))
+                    top1_total=float(d["top1_changes"][windows].sum()),
+                    c2w_total=float(d["correct_to_incorrect"][windows].sum()),
+                    w2c_total=float(d["incorrect_to_correct"][windows].sum()))
                 N = counts[model, lang, sch]["n"]
                 acc_fp = counts[model, lang, sch]["correct_fp"] / N
                 acc_q = counts[model, lang, sch]["correct_q"] / N
@@ -438,12 +440,23 @@ def analyze_combined(loaded, meta, b=B, seed=SEED):
         acc_fp, acc_q = cf / N, cq / N
         boot[key] = dict(acc_fp=acc_fp, acc_q=acc_q, loss=100 * (acc_fp - acc_q),
                          flip=100 * (a["top1"] + c["top1"]) / N,
-                         kl=(a["kl"] + c["kl"]) / 2,
+                         kl=(a["kl"] + c["kl"]) / N,
                          n=a["n_total"] + c["n_total"],
                          correct_fp=a["correct_fp_total"] + c["correct_fp_total"],
                          correct_q=a["correct_q_total"] + c["correct_q_total"],
                          top1=a["top1_total"] + c["top1_total"])
-    out = {"subset": "combined_new", "windows": len(winN) + len(winW), "documents": DN + DW, "bits": {}}
+    cells = {}
+    for key in cN:
+        a, c = cN[key], cW[key]
+        x = boot[key]
+        m, l, sch = key
+        cells[f"{m}|{l}|{sch}"] = dict(n=x["n"], acc_fp=float(x["acc_fp"][0]), acc_q=float(x["acc_q"][0]),
+                                       loss_pp=float(x["loss"][0]), flip_pct=float(x["flip"][0]),
+                                       kl=float(x["kl"][0]),
+                                       c2w=float(a["c2w_total"] + c["c2w_total"]),
+                                       w2c=float(a["w2c_total"] + c["w2c_total"]))
+    out = {"subset": "combined_new", "windows": len(winN) + len(winW), "documents": DN + DW,
+           "bits": {}, "cells": cells}
     for sch, bits in (("u8", 3), ("u16", 4)):
         pairs = {p["tag"]: pair_effect(boot, p, sch) for p in PAIRS}
         effs = np.stack([pairs[p["tag"]]["draws"]["effect"] for p in PAIRS], 0)
@@ -487,6 +500,10 @@ def build_tables(meta, loaded, all_res, combined=None):
             for bits, br in res["bits"].items():
                 add_bits(corpus, subset, bits, br, br["verdict"] or "")
     if combined is not None:
+        for key, c in combined.get("cells", {}).items():
+            m, l, s = key.split("|")
+            cells_rows.append(["ntrex+wmt24pp", "new", m, GROUP[m], l, s, int(c["n"]), f"{c['acc_fp']:.6f}", f"{c['acc_q']:.6f}",
+                               f"{c['loss_pp']:.4f}", f"{c['flip_pct']:.5f}", f"{c['kl']:.8g}", int(c["c2w"]), int(c["w2c"])])
         for bits, br in combined["bits"].items():
             add_bits("ntrex+wmt24pp", "new", bits, br, "без вердикту")
     return cells_rows, eff_rows, place_rows
@@ -743,6 +760,83 @@ def selftest():
         rec("combined_new_pools_both_corpora", comb["windows"] == 3 and comb["documents"] == 3
             and 3 in comb["bits"] and comb["bits"][3]["verdict"] is None
             and np.isfinite(comb["bits"][3]["mean4"]["point"]), comb["bits"][3]["mean4"])
+    # run_verdict on synthetic files: missing meta / different card return reasons in B_VERDICT.json;
+    # combined KL is pooled as sum(KL)/sum(n), not half the sum of sums
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        root = td / "measure"; oldroot = td / "old"
+        meta_v = {"ntrex": {"n_windows": 34, "n_new": 2,
+                            "windows": [{"old": True, "document": f"d{i}"} for i in range(32)]
+                                       + [{"old": False, "document": "d0"}, {"old": False, "document": "d3"}]},
+                  "wmt24pp": {"n_windows": 34, "n_new": 2,
+                              "windows": [{"old": True, "document": f"w{i}"} for i in range(32)]
+                                         + [{"old": False, "document": "w0"}, {"old": False, "document": "w3"}]}}
+        metas_written = {}
+        for p in PAIRS:
+            for model in (p["a"], p["b"]):
+                d = root / f"{model}.legacy32"; d.mkdir(parents=True)
+                mtxt = json.dumps(dict(model=model, regime="legacy32", ids_group=GROUP[model],
+                                       info={"gpus": ["T4"]}, runs={}))
+                (d / "meta.json").write_text(mtxt); metas_written[model] = mtxt
+                od = oldroot / f"{model}.legacy32"; od.mkdir(parents=True)
+                oldrows, newrows = [], {}
+                for corpus, oc in (("ntrex", "ntrex"), ("wmt24pp", "wmt24pp")):
+                    nn = 100.0 if corpus == "ntrex" else 300.0
+                    for lang in (p["x"], p["y"], *p["placebo"]):
+                        for wi in range(34):
+                            for sch in ("fp", "u16", "u8"):
+                                cf = 70.0
+                                own = (model == p["a"] and lang == p["x"]) or (model == p["b"] and lang == p["y"])
+                                if sch == "fp":
+                                    cq, kl, top = cf, 0.0, 0.0
+                                elif sch == "u16":
+                                    cq, kl, top = cf - (3.0 if own else 6.0), (1.0 if corpus == "ntrex" else 3.0), 3.0 if own else 6.0
+                                else:
+                                    cq, kl, top = cf - (5.0 if own else 12.0), (2.0 if corpus == "ntrex" else 6.0), 5.0 if own else 12.0
+                                row = dict(corpus=corpus + "_full", lang=lang, scheme=sch, window=wi, n=nn,
+                                           lp_fp_sum=-100.0, kl_sum=kl, top1_changes=top,
+                                           correct_fp=cf, correct_q=cq,
+                                           correct_to_incorrect=max(0.0, cf - cq),
+                                           incorrect_to_correct=max(0.0, cq - cf))
+                                newrows.setdefault((corpus + "_full", lang), []).append(row)
+                                if wi < 32:
+                                    oldrows.append(dict(corpus=oc, variant="a", lang=lang, partner="",
+                                                        scheme=sch, window=wi, n=nn, kl=kl, top1=top, nfp=100.0))
+                hdr_old = ["corpus", "variant", "lang", "partner", "scheme", "window", "n", "kl", "top1", "nfp"]
+                write_csv(od / "windows.csv", hdr_old, [[r[k] for k in hdr_old] for r in oldrows])
+                fn = ["corpus", "lang", "scheme", "window", "n", "lp_fp_sum", "kl_sum", "correct_fp", "correct_q",
+                      "correct_to_incorrect", "incorrect_to_correct", "top1_changes"]
+                for (corpus, lang), rows in newrows.items():
+                    write_csv(d / f"{corpus}_{lang}.csv", fn, [[r[k] for k in fn] for r in rows])
+        meta_p = td / "meta.json"; meta_p.write_text(json.dumps(meta_v))
+        out_ok = td / "out_ok"
+        res_ok = run_verdict(root, meta_p, out_ok, old_root=oldroot, b=20, log=lambda *x: None)
+        ck = res_ok.get("combined_new", {}).get("cells", {}).get("bielik-7b|pol|u16", {})
+        rec("run_verdict_combined_kl_weighted", res_ok["gates"]["passed"]
+            and abs(ck.get("kl", -1) - 0.01) < 1e-12, ck.get("kl"))
+        # missing meta -> reason in B_VERDICT.json, no exception
+        mp = root / "bielik-7b.legacy32" / "meta.json"; mp.unlink()
+        try:
+            res_missing = run_verdict(root, meta_p, td / "out_missing", old_root=oldroot, b=20, log=lambda *x: None)
+            good_miss = (res_missing["gates"]["passed"] is False
+                         and any("missing meta" in r for r in res_missing["gates"]["reasons"])
+                         and (td / "out_missing" / "B_VERDICT.json").exists())
+            rec("run_verdict_missing_meta_returns_reason", good_miss, res_missing["gates"]["reasons"][:1])
+        except Exception as e:
+            rec("run_verdict_missing_meta_returns_reason", False, repr(e))
+        mp.write_text(metas_written["bielik-7b"])
+        # different card in a pair -> reason in B_VERDICT.json, no exception
+        mm = json.loads(metas_written["bielik-7b"]); mm["info"]["gpus"] = ["A100"]
+        mp.write_text(json.dumps(mm))
+        try:
+            res_hw = run_verdict(root, meta_p, td / "out_hw", old_root=oldroot, b=20, log=lambda *x: None)
+            good_hw = (res_hw["gates"]["passed"] is False
+                       and any("different hardware" in r for r in res_hw["gates"]["reasons"])
+                       and (td / "out_hw" / "B_VERDICT.json").exists())
+            rec("run_verdict_different_hardware_returns_reason", good_hw, res_hw["gates"]["reasons"][:1])
+        except Exception as e:
+            rec("run_verdict_different_hardware_returns_reason", False, repr(e))
+        mp.write_text(metas_written["bielik-7b"])
     # actual bits_measure.py run on a tiny model CPU with the new full ids layout and new columns
     import torch
     import transformers as tf

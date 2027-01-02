@@ -356,6 +356,29 @@ def find_fp_files(reuse_roots, lang):
     return list(dict.fromkeys(out))
 
 
+def _norm_card(card):
+    if card is None:
+        return None
+    if isinstance(card, (list, tuple)):
+        return [str(x) for x in card]
+    return [str(card)]
+
+
+def _meta_card(m):
+    c = m.get("card")
+    if c is None:
+        info = m.get("info", {}) or {}
+        c = info.get("gpus") or ([info.get("device")] if info.get("device") is not None else None)
+    return _norm_card(c)
+
+
+def _fp_source_meta(fp_file: pathlib.Path):
+    for p in (fp_file.parent.parent / "meta.json", fp_file.parent / "meta.json"):
+        if p.exists():
+            return p, json.loads(p.read_text(encoding="utf-8"))
+    return None, None
+
+
 def init_model(model_dir=None, model=None, device="cpu", regime="legacy32", threads=0):
     if model_dir:
         runner = HFRunner(model_dir, device, regime, threads or None, local_files_only=True, log=lambda *x: None)
@@ -410,9 +433,22 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
     runner = init_model(model_dir, model, device, regime, threads)
     labels = model_label or (model if model else (str(model_dir) if model_dir else "local"))
     info = runner.info()
-    card = info.get("gpus") or [str(info.get("device", device))]
+    card = _norm_card(info.get("gpus") or [str(info.get("device", device))])
     meta_p = out / "meta.json"
-    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
+    existing = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else None
+    have_jsonl = any(out.rglob("*.jsonl"))
+    if existing is not None:
+        old_batch = existing.get("batch_size")
+        old_card = _meta_card(existing)
+        if old_batch is not None and old_batch != batch_size:
+            raise RuntimeError(f"existing results in {out} used batch_size {old_batch}, current run has {batch_size}")
+        if old_card is not None and old_card != card:
+            raise RuntimeError(f"existing results in {out} used card {old_card}, current run has {card}")
+        if (old_batch is None or old_card is None) and (existing.get("runs") or have_jsonl):
+            raise RuntimeError(f"existing results in {out} have no batch_size/card in meta; refusing to mix sessions")
+    elif have_jsonl:
+        raise RuntimeError(f"existing results in {out} have no meta.json with batch_size/card; refusing to mix sessions")
+    meta = existing or {}
     meta.update(dict(mode=mode, model=labels, model_dir=str(model_dir) if model_dir else None,
                      tokenizer_source=tok_src, tokenizer_sha256=tok_sha,
                      answer_tokens=tchecks, dataset=data["meta"], selection=dict(n_total=n_total, n_questions=int(len(sel)),
@@ -487,6 +523,15 @@ def run_mmlu(mode, out, model=None, model_dir=None, tokenizer_path=None, langs=N
             reused = 0
             if scheme == "fp":
                 for fp_file in find_fp_files(reuse_roots, lang):
+                    src_p, src_m = _fp_source_meta(fp_file)
+                    if src_m is None:
+                        raise RuntimeError(f"reused fp {fp_file}: meta.json with batch_size/card not found")
+                    sb = src_m.get("batch_size")
+                    sc = _meta_card(src_m)
+                    if sb != batch_size:
+                        raise RuntimeError(f"reused fp {src_p}: batch_size {sb}, current run has {batch_size}")
+                    if sc != card:
+                        raise RuntimeError(f"reused fp {src_p}: card {sc}, current run has {card}")
                     for qid, row in read_jsonl(fp_file).items():
                         if qid in answers_sel and qid not in done:
                             done[qid] = row
@@ -776,12 +821,10 @@ def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, 
         return dict(mode="main", stopped=True, reason="eligible pair list must contain at least two pairs (from accuracy check)",
                     eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
                     mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
-    all_pairs = list(pairs) + ([cot] if cot else [])
-    pairs_to_load = [p for p in pairs if p["tag"] in eligible] + ([cot] if cot else [])
+    pairs_to_load = [p for p in pairs if p["tag"] in eligible]
+    cot_ok, cot_disabled = bool(cot), None
     if require_meta:
-        for p in all_pairs:
-            if p["tag"] not in eligible and p is not cot:
-                continue
+        for p in pairs_to_load:
             ba, ca = _meta_batch_card(root, p["a"])
             bb, cb = _meta_batch_card(root, p["b"])
             if ba is None or bb is None or ba != bb:
@@ -794,20 +837,41 @@ def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, 
                             reason=f"pair {p['tag']}: card differs in the pair ({ca} vs {cb})",
                             eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
                             mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
+        if cot:
+            ba, ca = _meta_batch_card(root, cot["a"])
+            bb, cb = _meta_batch_card(root, cot["b"])
+            if ba is None or bb is None or ba != bb:
+                cot_ok, cot_disabled = False, f"pair CoT-SFT: batch_size missing or different ({ba} vs {bb})"
+            elif ca is None or cb is None or ca != cb:
+                cot_ok, cot_disabled = False, f"pair CoT-SFT: card differs ({ca} vs {cb})"
     cells, ids_common = {}, None
     for p in pairs_to_load:
         for model, lang in pair_cells(p):
             try:
                 ids, acc = load_cell_arrays(root, model, lang, schemes)
             except Exception as e:
-                log(f"missing {model}/{lang}: {e}")
-                continue
+                return dict(mode="main", stopped=True,
+                            reason=f"pair {p['tag']}: missing cell {model}|{lang} ({e})",
+                            eligible_pairs=eligible, verdict=None, verdict_label=None, pairs={}, cot=None,
+                            mean_effect=None, means_without_each_pair={}, placebo={}, placebo_warning={})
             if ids_common is None:
                 ids_common = ids
             if ids != ids_common:
                 raise ValueError(f"{model}/{lang}: question ids differ from other cells")
             if expected_n is not None and len(ids) != expected_n:
                 raise AssertionError(f"{model}/{lang}: {len(ids)} questions, expected {expected_n}")
+            cells[(model, lang)] = acc
+    if cot and cot_ok:
+        for model, lang in pair_cells(cot):
+            try:
+                ids, acc = load_cell_arrays(root, model, lang, schemes)
+                if ids != ids_common:
+                    raise ValueError("question ids differ from pair cells")
+                if expected_n is not None and len(ids) != expected_n:
+                    raise ValueError(f"{len(ids)} questions, expected {expected_n}")
+            except Exception as e:
+                cot_ok, cot_disabled = False, f"CoT-SFT missing/incomplete cell {model}|{lang}: {e}"
+                break
             cells[(model, lang)] = acc
     if ids_common is None:
         return dict(mode="main", stopped=True, reason="no data for eligible pairs", eligible_pairs=eligible,
@@ -820,16 +884,12 @@ def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, 
         if p["tag"] not in eligible:
             pair_results[p["tag"]] = dict(eligible=False, skipped=True)
             continue
-        try:
-            d = _pair_draws_from_acc(p, cells, C, schemes, scheme)
-        except KeyError as e:
-            log(f"skip pair {p['tag']}: missing {e}")
-            continue
+        d = _pair_draws_from_acc(p, cells, C, schemes, scheme)
         pair_results[p["tag"]] = dict(eligible=True, **d["ci"])
         draw_cache[p["tag"]] = d
         eff_draws[p["tag"]] = d["effect"]
     cot_res = None
-    if cot:
+    if cot and cot_ok:
         try:
             d = _pair_draws_from_acc(cot, cells, C, schemes, scheme)
             cot_res = dict(eligible=False, **d["ci"])  # descriptive only, never in the verdict mean
@@ -837,6 +897,9 @@ def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, 
             draw_cache[cot["tag"]] = d
         except KeyError as e:
             log(f"skip CoT-SFT: missing {e}")
+            cot_disabled = f"CoT-SFT missing cell ({e})"
+    if cot_disabled:
+        log(f"CoT-SFT row disabled: {cot_disabled}")
     representative = [p["tag"] for p in pairs if p["tag"] in eff_draws]
     if len(representative) < 2:
         return dict(mode="main", stopped=True, reason="fewer than two eligible pairs with data", eligible_pairs=eligible,
@@ -907,6 +970,7 @@ def analyze_a_verdict(root, eligible, pairs=A_PAIRS, cot=A_COT, b=B, seed=SEED, 
                brother_loss=brother_m, own_loss=own_m,
                effect_minus_quarter_brother=eminus_m, verdict=verdict, verdict_note=vnote,
                verdict_label=label, placebo=placebo, placebo_warning=placebo_warning,
+               cot_disabled=cot_disabled if cot else None,
                cells=tab, eligible_pairs=representative)
     log(f"A main: {verdict} ({label})" + (f"; {vnote}" if vnote else "") + f"; mean {mean_eff}")
     return out
@@ -1031,6 +1095,44 @@ def selftest():
                           device="cpu", dataset_dir=ds, log=lambda *x: None)
         rec("runner_main_resume", len(read_jsonl(u8p)) == 205 and mmain2["runs"]["pol_u8"]["computed"] == 155 and
             mmain2["runs"]["pol_fp"]["computed"] == 0, mmain2["runs"]["pol_u8"])
+        # continuation in a directory with a different batch_size or card must refuse
+        mp = main_out / "meta.json"; orig_main_meta = mp.read_text()
+        mm = json.loads(orig_main_meta); mm["batch_size"] = 16; mp.write_text(json.dumps(mm))
+        try:
+            run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"], schemes=["fp", "u8"],
+                     question_count=0, seed=0, batch_size=32, gate_questions=0, device="cpu",
+                     dataset_dir=ds, log=lambda *x: None)
+            rec("runner_refuse_existing_batch_mismatch", False, "no error")
+        except RuntimeError as e:
+            rec("runner_refuse_existing_batch_mismatch", "batch_size" in str(e), str(e))
+        mm = json.loads(orig_main_meta); mm["card"] = ["other"]; mp.write_text(json.dumps(mm))
+        try:
+            run_mmlu("main", main_out, model_dir=tiny, tokenizer=tok, langs=["pol", "deu"], schemes=["fp", "u8"],
+                     question_count=0, seed=0, batch_size=32, gate_questions=0, device="cpu",
+                     dataset_dir=ds, log=lambda *x: None)
+            rec("runner_refuse_existing_card_mismatch", False, "no error")
+        except RuntimeError as e:
+            rec("runner_refuse_existing_card_mismatch", "card" in str(e), str(e))
+        mp.write_text(orig_main_meta)
+        # reused fp from a directory with another card/batch_size must refuse
+        cp = check_out / "meta.json"; orig_check_meta = cp.read_text()
+        cm = json.loads(orig_check_meta); cm["card"] = ["other"]; cp.write_text(json.dumps(cm))
+        try:
+            run_mmlu("main", td / "bad_reuse_card", model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
+                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                     device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
+            rec("runner_refuse_reused_fp_card_mismatch", False, "no error")
+        except RuntimeError as e:
+            rec("runner_refuse_reused_fp_card_mismatch", "card" in str(e), str(e))
+        cm = json.loads(orig_check_meta); cm["batch_size"] = 16; cp.write_text(json.dumps(cm))
+        try:
+            run_mmlu("main", td / "bad_reuse_batch", model_dir=tiny, tokenizer=tok, langs=["pol", "deu"],
+                     schemes=["fp", "u8"], question_count=0, seed=0, batch_size=32, gate_questions=0,
+                     device="cpu", dataset_dir=ds, reuse_fp=[check_out], log=lambda *x: None)
+            rec("runner_refuse_reused_fp_batch_mismatch", False, "no error")
+        except RuntimeError as e:
+            rec("runner_refuse_reused_fp_batch_mismatch", "batch_size" in str(e), str(e))
+        cp.write_text(orig_check_meta)
         # synthetic analysis: check gate and verdict use the real files
         # Build a complete 3-pair synthetic output tree with controlled correctness differences
         root = td / "analysis"
@@ -1088,6 +1190,27 @@ def selftest():
         rec("analysis_refuse_card_mismatch", vb.get("stopped") is True and vb.get("verdict") is None
             and "card" in vb.get("reason", ""), vb.get("reason"))
         mp.write_text(saved_meta)
+        # CoT-SFT meta missing / mismatched disables only its row, not the main verdict
+        cot_meta = root / "qwen3-8b-de" / "meta.json"; cot_orig = cot_meta.read_text(); cot_tmp = root / "qwen3-8b-de" / "meta.bak"
+        cot_meta.rename(cot_tmp)
+        vc = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_cot_missing_meta_only_row", not vc.get("stopped") and vc.get("verdict") is not None
+            and "CoT-SFT" not in vc.get("pairs", {}) and "CoT-SFT" in (vc.get("cot_disabled") or ""),
+            (vc.get("stopped"), vc.get("cot_disabled")))
+        cot_tmp.rename(cot_meta)
+        cm = json.loads(cot_orig); cm["batch_size"] = 16; cot_meta.write_text(json.dumps(cm))
+        vc2 = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_cot_mismatch_only_row", not vc2.get("stopped") and vc2.get("verdict") is not None
+            and "CoT-SFT" not in vc2.get("pairs", {}) and "CoT-SFT" in (vc2.get("cot_disabled") or ""),
+            (vc2.get("stopped"), vc2.get("cot_disabled")))
+        cot_meta.write_text(cot_orig)
+        # one missing cell of an eligible pair stops with the cell name, no verdict
+        missing_cell = root / "leolm-7b" / "pol" / "u8.jsonl"; bak = missing_cell.with_suffix(".bak")
+        missing_cell.rename(bak)
+        vm = analyze_a_verdict(root, elig, b=20, expected_n=240, log=lambda *x: None)
+        rec("analysis_missing_pair_cell_stops", vm.get("stopped") is True and vm.get("verdict") is None
+            and "leolm-7b|pol" in (vm.get("reason") or ""), vm.get("reason"))
+        bak.rename(missing_cell)
     print(f"selftest RESULT: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 

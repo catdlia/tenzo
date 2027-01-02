@@ -113,11 +113,14 @@ has `id`, `answer`, `logp_A..logp_D`, no text; `meta.json` has no text):
   defaults: fp and u8, all 11 180 questions, batch size 32; runs the package gate by default
   (also for qwen3-8b-de / qwen3-8b-fr before their runs); resumes from the JSONL files after
   interruption; fp rows already written (same directory or `--reuse-fp DIR`) are reused and
-  not recomputed. `meta.json` stores `batch_size` and `card`.
+  not recomputed. `meta.json` stores `batch_size` and `card`; a directory with existing results
+  from another batch_size or card refuses continuation, and `--reuse-fp` refuses fp taken with
+  another batch_size or card.
   `analyze-verdict --root .../main --check-json .../A_CHECK.json` requires the eligibility list
   from the check JSON; fewer than two eligible pairs stops. It asserts exactly 11 180 questions
   in every loaded cell and refuses the verdict if `batch_size` or `card` differ between the
-  two models of a pair. Verdict: mean over eligible pairs (3 bits), same branch order as B,
+  two models of a pair; a missing cell of an eligible pair stops with its name, while a missing
+  or mismatched CoT-SFT row is only disabled (never changes the verdict). Verdict: mean over eligible pairs (3 bits), same branch order as B,
   with `без Mistral-7B` only printed beside; also mean without each pair in turn, separate
   pair languages, accuracy cells and `loss / (accuracy − 25 %)`, placebo ukr/fra and the same
   placebo warning; CoT-SFT is printed separately and never enters the mean or placebo.

@@ -35,3 +35,16 @@ All commands were run on the laptop CPU; no GPU/Kaggle/Colab/Modal job was start
   eligible list mandatory and <2 stops without a CoT-SFT verdict, 11180 assertion, batch_size
   and card mismatch inside a pair refuse the verdict, leave-one-pair-out and placebo warning
   keys present, probe report has D / net loss / k CI / second condition.
+
+## Third round after ds_core_75 (02.01 03:30)
+
+All five cases are tested on files through `run_verdict` / `analyze_a_verdict` / the actual runner:
+
+- `run_verdict`: missing meta and different card inside a pair return six values and write
+  `B_VERDICT.json` with the reason (no `ValueError`); combined new-window cell KL equals
+  `sum(KL)/sum(n)` = 0.01 in the fixture (not half the sum of corpus sums).
+- `analyze_a_verdict`: CoT-SFT missing meta or a different batch_size disables only the
+  CoT-SFT row (main verdict remains); one missing cell of an eligible pair stops with the
+  cell name (`leolm-7b|pol`) and no verdict.
+- runner: an existing output directory with another batch_size or card refuses continuation;
+  fp reused via `--reuse-fp` with another batch_size or card refuses.
