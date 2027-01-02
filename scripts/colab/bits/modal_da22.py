@@ -260,8 +260,17 @@ def segment(job):
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
     git_setup()
     env = dict(os.environ, HF_HOME="/vol/hf", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
-    run_segment(job, "/vol", [sys.executable, "-u", SCRIPT], "/root/tenzo", env, bill,
-                lambda: flags.get("stop"), vol.commit, segment.spawn)
+    mem = pathlib.Path("/vol/runs") / job["tag"] / f"mem_{job['k']}.csv"      # core 84 asks for the peak card memory per model
+    mem.parent.mkdir(parents=True, exist_ok=True)
+    with open(mem, "a") as f:
+        smi = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,memory.used", "--format=csv,noheader,nounits", "-lms", "1000"], stdout=f)
+        try:
+            run_segment(job, "/vol", [sys.executable, "-u", SCRIPT], "/root/tenzo", env, bill,
+                        lambda: flags.get("stop"), vol.commit, segment.spawn)
+        finally:
+            smi.kill()
+            smi.wait()
+    vol.commit()
 
 
 @app.local_entrypoint()
