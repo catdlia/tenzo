@@ -1,0 +1,3 @@
+fp n 16 | batch vs single 4.28e-06 (0 answers) | noise vs single 4.09e-06 (0 answers) | from uncompressed: single 0.00e+00 (0 answers) batch 4.28e-06 (0 answers) noise 4.09e-06 (0 answers) 22s
+u16 n 16 | batch vs single 2.50e-01 (5 answers) | noise vs single 2.31e-01 (1 answers) | from uncompressed: single 2.05e+00 (11 answers) batch 1.77e+00 (12 answers) noise 1.86e+00 (12 answers) 45s
+u8 n 16 | batch vs single 5.47e-01 (4 answers) | noise vs single 4.80e-01 (5 answers) | from uncompressed: single 3.89e+00 (12 answers) batch 3.59e+00 (13 answers) noise 3.64e+00 (13 answers) 67s
