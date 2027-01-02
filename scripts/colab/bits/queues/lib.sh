@@ -673,3 +673,46 @@ A17G=2259e6a42b4df6f576c0e6bd0cb93988dff19ca3      # core 56: the 7B start gates
 dg7() { mkdir -p /content/da17g7; at $A17G tenzo_gates7 || { echo "PF FAIL checkout"; return 9; }
   pip install -q sacrebleu==2.6.0 || { echo "PF FAIL pip sacrebleu"; return 9; }
   DA17P_SET=7b DA17P_OUT=/content/da17g7 PYTHONPATH=$PWD/scripts:$PWD/python python -u /content/queues/preflight_da17.py run; }
+A22=ac83fb95d785e77e93064d34b2c1e4d5a1927023      # core 78: D-A22 probe A (Global-MMLU, Mistral-7B base); agy PASS on this commit
+# D-A22 forecast stop: after the first cell and after the first u16 cell the whole run's price is forecast from the time since the
+# watchdog was armed; over 6 units the probe is ended. /content/queues/lim = the seconds that 5.8 units buy on this card.
+da22watch() { # da22watch PID meta.json
+  python -u - "$1" "$2" <<'PY'
+import json, os, signal, sys, time
+pid, meta = int(sys.argv[1]), sys.argv[2]
+T = float(open(os.environ.get("DA22_LIM", "/content/queues/lim")).read())
+arm = os.path.getmtime(os.environ.get("DA22_ARM", "/content/vm_watchdog.log"))
+def alive():
+    try:
+        return open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0] != "Z"
+    except FileNotFoundError:
+        return False
+seen = set()
+while alive():
+    try:
+        runs = json.load(open(meta)).get("runs", {})
+    except (OSError, ValueError):
+        runs = {}
+    for key, left, factor in (("pol_fp", 5, 1.2), ("pol_u16", 3, 1.1)):
+        if key in runs and key not in seen:
+            seen.add(key)
+            s = time.time() - arm + left * runs[key]["elapsed_s"] * factor + 300
+            u = s * 5.8 / T
+            print(f"DA22 forecast after {key}: whole session {s / 3600:.2f} h = {u:.2f} units (limit 6)", flush=True)
+            if u > 6:
+                print("DA22 STOP: forecast over the limit", flush=True)
+                os.kill(pid, signal.SIGTERM)
+    time.sleep(float(os.environ.get("DA22_POLL", "20")))
+PY
+}
+da22() { at $A22 tenzo_da22 || { echo "DA22 FAIL checkout"; return 9; }
+  local d=/content/da22/probe; mkdir -p $d/mistral-7b
+  nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee $d/card.txt
+  python -u scripts/bits_da22_mmlu.py selftest > $d/selftest.log 2>&1 || { echo "DA22 SELFTEST FAILED"; tail -n 20 $d/selftest.log; return 1; }
+  echo "DA22 selftest PASS"
+  python -u scripts/bits_da22_mmlu.py run --mode probe --model mistral-7b --device cuda --out $d/mistral-7b > >(tee -a $d/run.log) 2>&1 &
+  local p=$!
+  da22watch $p $d/mistral-7b/meta.json
+  wait $p; local r=$?
+  if [ $r -eq 0 ]; then python scripts/bits_da22_mmlu.py probe-report --dir $d/mistral-7b --out $d/PROBE.json > $d/probe_report.log 2>&1; r=$?; fi
+  echo "DA22 END rc=$r" | tee -a $d/run.log; echo "rc=$r da22" > /content/bits_markers/da22.done; return $r; }
