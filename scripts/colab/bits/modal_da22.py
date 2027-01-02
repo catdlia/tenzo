@@ -32,7 +32,10 @@ APP = "tenzo-cloud-da22"
 CREDIT = 30.0           # $ of free credits a month (Starter)
 FLOOR = 0.5             # $ of the credit that stay unused
 LIMIT = 20.0            # $ for all Modal work of this order (core 79)
-RATE = 0.99             # $/h: L4 0.74 + the 2 cores and 16 GiB asked for
+GPU = os.environ.get("DA22_GPU", "L4")      # core 85: "A10" for the whole pair (check and main) if no L4 starts by 12:00 on 02.01
+# $/h: card (modal.com/pricing 02.01: L4 0.000206 and A10 0.000275 $/s) + the 2 cores (0.0000131 each) and 16 GiB (0.00000222 each) asked for
+RATES = {"L4": 0.99, "A10": 1.24}
+RATE = RATES[GPU]
 TIMEOUT_S = int(os.environ.get("DA22_TIMEOUT_S", "7200"))      # of one segment; read on the laptop at the launch
 DEADLINE = dt.datetime(2027, 1, 5, 4, 0, tzinfo=dt.timezone.utc).timestamp()      # 05.01 06:00 EET (core 78)
 MARGIN_S = 300          # the loop ends a segment this long before the function's timeout
@@ -255,7 +258,7 @@ def run_segment(job, root, base_argv, cwd, env, bill_fn, stop_fn, commit_fn, spa
     return end("plan completed", "completed")
 
 
-@app.function(gpu="L4", cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
+@app.function(gpu=GPU, cpu=(2.0, 3.0), memory=(16384, 49152), timeout=TIMEOUT_S, **KW)
 def segment(job):
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout, flush=True)
     git_setup()
@@ -285,10 +288,10 @@ def launch(plan: str, tag: str = "a1"):
     left, billed, month_end, used = bill()
     stop_at = min(month_end - 600, DEADLINE)
     print(f"free credit left {left:.2f} $, billed {billed}, hard stop {time.strftime('%d.%m %H:%M', time.gmtime(stop_at))} UTC, "
-          f"segment timeout {TIMEOUT_S} s, limit {LIMIT} $, {len(steps)} steps")
+          f"segment timeout {TIMEOUT_S} s, limit {LIMIT} $, card {GPU} at {RATE} $/h, {len(steps)} steps")
     assert billed < 0.01 and used > 0 and left > FLOOR + 1 and stop_at - time.time() > 900, "not started"
     flags["stop"] = None
-    call = segment.spawn(dict(plan=steps, tag=tag, k=0, limit=LIMIT, stop_at=stop_at, timeout_s=TIMEOUT_S))
+    call = segment.spawn(dict(plan=steps, tag=tag, k=0, limit=LIMIT, stop_at=stop_at, timeout_s=TIMEOUT_S, rate=RATE))      # later segments keep it
     print("launched", tag, call.object_id)
 
 

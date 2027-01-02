@@ -1,0 +1,5 @@
+[
+ ["run", "--mode", "main", "--model", "pllum-8b", "--langs", "pol,ell", "--schemes", "fp,u8", "--question-count", "200", "--gate-questions", "200", "--batch-size", "1", "--layer-group", "64", "--device", "cuda", "--out", "{OUT}/gate_a10/pllum-8b"],
+ ["run", "--mode", "check", "--model", "pllum-8b", "--langs", "pol,ell", "--batch-size", "1", "--layer-group", "64", "--device", "cuda", "--out", "{OUT}/check/pllum-8b"],
+ ["run", "--mode", "check", "--model", "krikri-8b", "--langs", "pol,ell", "--batch-size", "1", "--layer-group", "64", "--device", "cuda", "--out", "{OUT}/check/krikri-8b"]
+]
