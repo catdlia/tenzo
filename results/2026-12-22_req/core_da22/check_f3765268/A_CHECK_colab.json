@@ -1,0 +1,68 @@
+{
+ "mode": "check",
+ "seed": 0,
+ "draws": 10000,
+ "pairs": {
+  "Mistral-7B": {
+   "cells": {
+    "bielik-7b|pol": {
+     "point": 0.364,
+     "lo": 0.343,
+     "hi": 0.385,
+     "questions": 2000
+    },
+    "leolm-7b|pol": {
+     "point": 0.289,
+     "lo": 0.269,
+     "hi": 0.3085,
+     "questions": 2000
+    },
+    "bielik-7b|deu": {
+     "point": 0.298,
+     "lo": 0.278,
+     "hi": 0.318,
+     "questions": 2000
+    },
+    "leolm-7b|deu": {
+     "point": 0.3785,
+     "lo": 0.357,
+     "hi": 0.3995,
+     "questions": 2000
+    }
+   },
+   "eligible": false
+  },
+  "Llama-2-7B": {
+   "cells": {
+    "qra-7b|pol": {
+     "point": 0.29,
+     "lo": 0.27,
+     "hi": 0.31,
+     "questions": 2000
+    },
+    "leolm-llama2-7b|pol": {
+     "point": 0.2625,
+     "lo": 0.2435,
+     "hi": 0.2815,
+     "questions": 2000
+    },
+    "qra-7b|deu": {
+     "point": 0.308,
+     "lo": 0.2875,
+     "hi": 0.328,
+     "questions": 2000
+    },
+    "leolm-llama2-7b|deu": {
+     "point": 0.288,
+     "lo": 0.2685,
+     "hi": 0.3075,
+     "questions": 2000
+    }
+   },
+   "eligible": false
+  }
+ },
+ "eligible_pairs": [],
+ "can_launch_main": false,
+ "reasons": []
+}

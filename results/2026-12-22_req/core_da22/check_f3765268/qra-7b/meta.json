@@ -1,0 +1,210 @@
+{
+ "mode": "check",
+ "model": "qra-7b",
+ "model_dir": null,
+ "tokenizer_source": "/content/hf/hub/models--OPI-PG--Qra-7b/snapshots/638ecc88465b01129541b97df38a6467c256d963/tokenizer.json",
+ "tokenizer_sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e",
+ "answer_tokens": {
+  "pol": {
+   "in_context_ids": {
+    "A": 319,
+    "B": 350,
+    "C": 315,
+    "D": 360
+   },
+   "isolated_ids": {
+    "A": [
+     29871,
+     319
+    ],
+    "B": [
+     29871,
+     350
+    ],
+    "C": [
+     29871,
+     315
+    ],
+    "D": [
+     29871,
+     360
+    ]
+   },
+   "isolated_single": {
+    "A": false,
+    "B": false,
+    "C": false,
+    "D": false
+   },
+   "in_context_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "expected_ids": {
+    "A": 319,
+    "B": 350,
+    "C": 315,
+    "D": 360
+   },
+   "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere"
+  },
+  "deu": {
+   "in_context_ids": {
+    "A": 319,
+    "B": 350,
+    "C": 315,
+    "D": 360
+   },
+   "isolated_ids": {
+    "A": [
+     29871,
+     319
+    ],
+    "B": [
+     29871,
+     350
+    ],
+    "C": [
+     29871,
+     315
+    ],
+    "D": [
+     29871,
+     360
+    ]
+   },
+   "isolated_single": {
+    "A": false,
+    "B": false,
+    "C": false,
+    "D": false
+   },
+   "in_context_single": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": true
+   },
+   "expected_ids": {
+    "A": 319,
+    "B": 350,
+    "C": 315,
+    "D": 360
+   },
+   "note": "isolated encode(' A') adds SentencePiece leading space in some tokenizers; the context form after Answer: is one token everywhere"
+  }
+ },
+ "dataset": {
+  "dataset": "CohereLabs/Global-MMLU",
+  "revision": "0e619dbeb34206cd48705a1a0ea7fb21cae09993",
+  "split": "test",
+  "license": "Apache-2.0",
+  "filter": "English prompt (question/options stripped, lines A. .. D. .., Answer:) <= 600 chars, drop German answer mismatches",
+  "n_raw": 14042,
+  "n_len_ok": 11185,
+  "n_answer_drop": 5,
+  "n_kept": 11180
+ },
+ "selection": {
+  "n_total": 11180,
+  "n_questions": 2000,
+  "seed": 0,
+  "question_count": 2000,
+  "ids_sha256": "4f8e5974f7476e832378214ffb21a5dcfb29839c038833256809ab64dd65753c"
+ },
+ "langs": [
+  "pol",
+  "deu"
+ ],
+ "schemes": [
+  "fp"
+ ],
+ "batch_size": 1,
+ "layer_group": 64,
+ "card": [
+  "NVIDIA L4"
+ ],
+ "commit": "f3765268a18588e75ce6f9fc435c0d23067fca79",
+ "regime": "legacy32",
+ "device": "cuda",
+ "info": {
+  "model": "OPI-PG/Qra-7b",
+  "revision": "638ecc88465b01129541b97df38a6467c256d963",
+  "model_type": "llama",
+  "layers": 32,
+  "heads": 32,
+  "kv_heads": 32,
+  "head_dim": 128,
+  "regime": "legacy32",
+  "layer_major": true,
+  "device": "cuda",
+  "threads": 6,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.14.1",
+  "numpy": "2.4.6",
+  "tf32": false,
+  "gpus": [
+   "NVIDIA L4"
+  ],
+  "cuda": "13.0"
+ },
+ "runs": {
+  "pol_fp": {
+   "file": "pol/fp.jsonl",
+   "questions": 2000,
+   "computed": 2000,
+   "batch_size": 1,
+   "layer_group": 64,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 604.361,
+   "tokens": 240745,
+   "seconds_per_pass": 0.3022,
+   "tokens_per_s": 398.3,
+   "questions_per_s": 3.309,
+   "rows": 2000
+  },
+  "deu_fp": {
+   "file": "deu/fp.jsonl",
+   "questions": 2000,
+   "computed": 2000,
+   "batch_size": 1,
+   "layer_group": 64,
+   "card": [
+    "NVIDIA L4"
+   ],
+   "already_done": 0,
+   "reused_fp": 0,
+   "elapsed_s": 561.278,
+   "tokens": 212802,
+   "seconds_per_pass": 0.2806,
+   "tokens_per_s": 379.1,
+   "questions_per_s": 3.563,
+   "rows": 2000
+  }
+ },
+ "layer_group_gate": {
+  "layer_group": 64,
+  "questions_per_language": 200,
+  "langs": [
+   "pol",
+   "deu"
+  ],
+  "schemes": {
+   "fp": {
+    "questions": 400,
+    "max_abs_dlogp": 0.0,
+    "exact_zero": true,
+    "same_answers": true,
+    "passed": true
+   }
+  },
+  "passed": true
+ },
+ "elapsed_s": 1504.11
+}

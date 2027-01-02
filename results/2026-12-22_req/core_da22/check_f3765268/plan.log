@@ -1,0 +1,100 @@
+
+=== queue plan_runner start 2027-01-02 03:02:01 UTC
+# Runs the lines of /content/queues/plan.txt one by one, each once, in a fresh shell after lib.sh. The file is read again
+# before every line, so uploading a new plan.txt changes what comes next without touching what runs now.
+exec 8>/content/plan.lock; flock -n 8 || { echo "PLAN runner is already up"; exit 0; }      # one runner per machine
+P=/content/queues/plan.txt; D=/content/plan.done; touch $D; idle=0
+while [ ! -e /content/plan.stop ]; do
+  l=$(grep -v '^#' $P | grep . | grep -vxF -f $D | head -1)
+  if [ -z "$l" ]; then idle=$((idle+1)); [ $idle -gt 20 ] && break; sleep 30; continue; fi
+  idle=0; echo "PLAN START $(date +%T) $l"
+  bash -c ". /content/queues/lib.sh; $l"; r=$?
+  echo "$l" >> $D; echo "PLAN END $(date +%T) rc=$r $l"
+done
+echo "rc=0 end" > /content/bits_markers/plan_runner.done
+PLAN START 03:02:01 da22b1
+NVIDIA L4, 23034 MiB
+DA22 selftest PASS
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:41<00:41, 41.48s/it]Fetching 2 files: 100%|██████████| 2/2 [00:41<00:00, 20.74s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 5553.07it/s]
+[gate] mistral-7b package vs singles on 400 question-responses: fp max|dlp|=0.00e+00 same=True; u16 median pkg-single=0 median compressed-fp=0.11 diff answers pkg=0 compressed=35; u8 median pkg-single=0 median compressed-fp=0.222 diff answers pkg=0 compressed=83
+[mistral-7b] pol fp: computed 3000/3000 (reused fp 0), 1417.7s
+DA22 cell pol_fp: 0.473 s per pass (3000 passes)
+DA22 forecast after pol_fp: whole session 3.03 h = 8.28 units (limit 9)
+[mistral-7b] deu fp: computed 3000/3000 (reused fp 0), 1337.5s
+DA22 cell deu_fp: 0.446 s per pass (3000 passes)
+[mistral-7b] pol u16: computed 3000/3000 (reused fp 0), 1423.7s
+DA22 cell pol_u16: 0.475 s per pass (3000 passes)
+DA22 forecast after pol_u16: whole session 2.84 h = 7.75 units (limit 9)
+[mistral-7b] deu u16: computed 3000/3000 (reused fp 0), 1345.6s
+DA22 cell deu_u16: 0.449 s per pass (3000 passes)
+[mistral-7b] pol u8: computed 3000/3000 (reused fp 0), 1427.8s
+DA22 cell pol_u8: 0.476 s per pass (3000 passes)
+[mistral-7b] deu u8: computed 3000/3000 (reused fp 0), 1344.6s
+DA22 cell deu_u8: 0.448 s per pass (3000 passes)
+[probe] mistral-7b: R=2.824 acc={'pol': {'fp': 42.3, 'u16': 42.766666666666666, 'u8': 41.4}, 'deu': {'fp': 47.199999999999996, 'u16': 47.63333333333333, 'u8': 44.96666666666667}} speed={'pol': {'tokens_per_s': 268.0, 'questions_per_s': 2.101}, 'deu': {'tokens_per_s': 251.5, 'questions_per_s': 2.231}} D=0.5885462555066079 net_loss_pp=1.5666666666666667 k=0.437811717673543 k_ci=[0.20864491141876487, 0.671771752068441] second_condition=True
+DA22 END rc=0
+DA22 write cost: 3000 rows, 22.7 ms per rewrite
+DA22 write cost: 11180 rows, 77.7 ms per rewrite
+PLAN END 05:39:49 rc=0 da22b1
+PLAN START 05:39:49 da22gate
+NVIDIA L4, 23034 MiB
+DA22G selftest PASS
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 5964.78it/s]
+[gate] mistral-7b package vs singles on 400 question-responses: fp max|dlp|=0.00e+00 same=True; u8 median pkg-single=0 median compressed-fp=0.23 diff answers pkg=0 compressed=80
+[layer-gate] mistral-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True; u8 max|dlp|=0 exact=True same=True
+[mistral-7b] pol fp: computed 200/200 (reused fp 0), 68.7s, 0.3433 s/pass, layer_group=64
+[mistral-7b] deu fp: computed 200/200 (reused fp 0), 63.6s, 0.318 s/pass, layer_group=64
+[mistral-7b] pol u8: computed 200/200 (reused fp 0), 68.8s, 0.3439 s/pass, layer_group=64
+[mistral-7b] deu u8: computed 200/200 (reused fp 0), 63.6s, 0.3181 s/pass, layer_group=64
+DA22G peak memory MiB: 15446
+DA22G END rc=0 after 1325 s
+PLAN END 06:01:54 rc=0 da22gate
+PLAN START 06:01:54 da22check
+DA22C layer-group 64
+overlay         236G   16G  221G   7% /
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:43<01:26, 43.18s/it]Fetching 3 files: 100%|██████████| 3/3 [00:43<00:00, 11.37s/it]Fetching 3 files: 100%|██████████| 3/3 [00:43<00:00, 14.55s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 6656.75it/s]
+[layer-gate] bielik-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True
+[bielik-7b] pol fp: computed 2000/2000 (reused fp 0), 689.4s, 0.3447 s/pass, layer_group=64
+[bielik-7b] deu fp: computed 2000/2000 (reused fp 0), 635.7s, 0.3178 s/pass, layer_group=64
+DA22C bielik-7b rc=0, 1701 s with download and gate, peak memory MiB: 15978
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:45<00:45, 45.74s/it]Fetching 2 files: 100%|██████████| 2/2 [00:46<00:00, 19.26s/it]Fetching 2 files: 100%|██████████| 2/2 [00:46<00:00, 23.23s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:44,  6.45it/s]Loading weights:   5%|▌         | 15/291 [00:00<00:04, 66.05it/s]Loading weights:  11%|█         | 31/291 [00:00<00:02, 89.24it/s]Loading weights:  14%|█▍        | 41/291 [00:00<00:02, 90.95it/s]Loading weights:  18%|█▊        | 51/291 [00:00<00:02, 90.67it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 96.99it/s]Loading weights:  26%|██▋       | 77/291 [00:00<00:02, 93.45it/s]Loading weights:  30%|██▉       | 87/291 [00:01<00:02, 88.02it/s]Loading weights:  35%|███▌      | 103/291 [00:01<00:02, 93.74it/s]Loading weights:  39%|███▉      | 113/291 [00:01<00:04, 42.09it/s]Loading weights:  41%|████      | 120/291 [00:01<00:03, 43.68it/s]Loading weights:  46%|████▋     | 135/291 [00:02<00:02, 60.22it/s]Loading weights:  50%|████▉     | 145/291 [00:02<00:02, 66.48it/s]Loading weights:  54%|█████▍    | 157/291 [00:02<00:02, 64.76it/s]Loading weights:  57%|█████▋    | 167/291 [00:02<00:01, 70.69it/s]Loading weights:  61%|██████    | 177/291 [00:02<00:01, 74.61it/s]Loading weights:  64%|██████▍   | 186/291 [00:02<00:01, 76.92it/s]Loading weights:  67%|██████▋   | 195/291 [00:02<00:01, 78.48it/s]Loading weights:  70%|███████   | 204/291 [00:04<00:04, 18.02it/s]Loading weights:  73%|███████▎  | 213/291 [00:05<00:06, 11.98it/s]Loading weights:  77%|███████▋  | 224/291 [00:05<00:04, 16.75it/s]Loading weights:  79%|███████▉  | 230/291 [00:07<00:06, 10.07it/s]Loading weights:  81%|████████  | 235/291 [00:07<00:05, 11.10it/s]Loading weights:  82%|████████▏ | 239/291 [00:08<00:06,  8.08it/s]Loading weights:  85%|████████▍ | 247/291 [00:10<00:06,  7.11it/s]Loading weights:  88%|████████▊ | 256/291 [00:11<00:04,  7.10it/s]Loading weights:  89%|████████▊ | 258/291 [00:11<00:04,  7.54it/s]Loading weights:  91%|█████████ | 265/291 [00:12<00:03,  6.76it/s]Loading weights:  92%|█████████▏| 267/291 [00:12<00:03,  7.27it/s]Loading weights:  94%|█████████▍| 274/291 [00:13<00:02,  6.67it/s]Loading weights:  97%|█████████▋| 283/291 [00:15<00:01,  6.72it/s]Loading weights: 100%|██████████| 291/291 [00:15<00:00, 19.01it/s]
+[layer-gate] leolm-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True
+[leolm-7b] pol fp: computed 2000/2000 (reused fp 0), 688.2s, 0.3441 s/pass, layer_group=64
+[leolm-7b] deu fp: computed 2000/2000 (reused fp 0), 635.2s, 0.3176 s/pass, layer_group=64
+DA22C leolm-7b rc=0, 1720 s with download and gate, peak memory MiB: 15978
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:34<01:09, 34.75s/it]Fetching 3 files:  67%|██████▋   | 2/3 [00:39<00:17, 17.36s/it]Fetching 3 files: 100%|██████████| 3/3 [00:39<00:00, 13.31s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 6164.20it/s]
+[layer-gate] qra-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True
+[qra-7b] pol fp: computed 2000/2000 (reused fp 0), 604.4s, 0.3022 s/pass, layer_group=64
+[qra-7b] deu fp: computed 2000/2000 (reused fp 0), 561.3s, 0.2806 s/pass, layer_group=64
+DA22C qra-7b rc=0, 1508 s with download and gate, peak memory MiB: 14520
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:35<00:35, 35.80s/it]Fetching 2 files: 100%|██████████| 2/2 [00:43<00:00, 19.22s/it]Fetching 2 files: 100%|██████████| 2/2 [00:43<00:00, 21.70s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:43,  6.74it/s]Loading weights:   1%|          | 2/291 [00:00<00:42,  6.86it/s]Loading weights:  11%|█         | 31/291 [00:00<00:02, 101.91it/s]Loading weights:  15%|█▍        | 43/291 [00:00<00:02, 105.85it/s]Loading weights:  19%|█▉        | 55/291 [00:00<00:02, 108.73it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 91.92it/s] Loading weights:  28%|██▊       | 82/291 [00:00<00:02, 103.97it/s]Loading weights:  32%|███▏      | 94/291 [00:01<00:02, 94.01it/s] Loading weights:  36%|███▌      | 104/291 [00:02<00:07, 25.46it/s]Loading weights:  38%|███▊      | 112/291 [00:03<00:11, 16.18it/s]Loading weights:  41%|████      | 118/291 [00:03<00:10, 15.74it/s]Loading weights:  42%|████▏     | 122/291 [00:04<00:14, 11.57it/s]Loading weights:  43%|████▎     | 125/291 [00:04<00:14, 11.67it/s]Loading weights:  44%|████▍     | 128/291 [00:05<00:13, 12.48it/s]Loading weights:  45%|████▌     | 131/291 [00:05<00:18,  8.88it/s]Loading weights:  46%|████▌     | 133/291 [00:05<00:16,  9.70it/s]Loading weights:  49%|████▉     | 143/291 [00:06<00:10, 14.77it/s]Loading weights:  51%|█████     | 149/291 [00:06<00:07, 19.24it/s]Loading weights:  55%|█████▍    | 159/291 [00:06<00:04, 29.29it/s]Loading weights:  59%|█████▉    | 173/291 [00:06<00:02, 42.84it/s]Loading weights:  63%|██████▎   | 184/291 [00:06<00:02, 51.51it/s]Loading weights:  67%|██████▋   | 194/291 [00:06<00:01, 57.57it/s]Loading weights:  70%|██████▉   | 203/291 [00:06<00:01, 62.47it/s]Loading weights:  73%|███████▎  | 211/291 [00:07<00:01, 66.02it/s]Loading weights:  76%|███████▌  | 220/291 [00:08<00:03, 22.14it/s]Loading weights:  78%|███████▊  | 226/291 [00:08<00:02, 23.25it/s]Loading weights:  79%|███████▉  | 231/291 [00:09<00:04, 13.19it/s]Loading weights:  81%|████████  | 235/291 [00:09<00:04, 13.86it/s]Loading weights:  82%|████████▏ | 238/291 [00:10<00:05,  9.41it/s]Loading weights:  83%|████████▎ | 241/291 [00:10<00:04, 10.14it/s]Loading weights:  84%|████████▍ | 244/291 [00:10<00:04, 11.12it/s]Loading weights:  85%|████████▍ | 247/291 [00:11<00:05,  8.24it/s]Loading weights:  86%|████████▌ | 249/291 [00:11<00:05,  7.67it/s]Loading weights:  87%|████████▋ | 254/291 [00:11<00:03, 10.52it/s]Loading weights:  88%|████████▊ | 256/291 [00:12<00:05,  7.00it/s]Loading weights:  89%|████████▊ | 258/291 [00:12<00:04,  7.72it/s]Loading weights:  90%|█████████ | 262/291 [00:13<00:03,  9.64it/s]Loading weights:  91%|█████████ | 264/291 [00:13<00:02, 10.53it/s]Loading weights:  91%|█████████▏| 266/291 [00:13<00:03,  6.58it/s]Loading weights:  92%|█████████▏| 268/291 [00:14<00:03,  7.07it/s]Loading weights:  93%|█████████▎| 271/291 [00:14<00:02,  8.99it/s]Loading weights:  94%|█████████▍| 274/291 [00:15<00:02,  6.00it/s]Loading weights:  95%|█████████▍| 276/291 [00:15<00:02,  6.59it/s]Loading weights:  96%|█████████▌| 280/291 [00:15<00:01,  9.17it/s]Loading weights:  97%|█████████▋| 283/291 [00:16<00:01,  6.91it/s]Loading weights:  98%|█████████▊| 285/291 [00:16<00:00,  6.77it/s]Loading weights: 100%|██████████| 291/291 [00:16<00:00, 17.60it/s]
+[layer-gate] leolm-llama2-7b group=64 on 200 questions/language: fp max|dlp|=0 exact=True same=True
+[leolm-llama2-7b] pol fp: computed 2000/2000 (reused fp 0), 604.6s, 0.3023 s/pass, layer_group=64
+[leolm-llama2-7b] deu fp: computed 2000/2000 (reused fp 0), 561.2s, 0.2806 s/pass, layer_group=64
+DA22C leolm-llama2-7b rc=0, 1527 s with download and gate, peak memory MiB: 14520
+DA22C END rc=0 after 6457 s
+PLAN END 07:49:31 rc=0 da22check
+PLAN START 07:49:31 da22go
+A check advice Mistral-7B: eligible=False bielik-7b|pol: 36.4% [34.3,38.5], leolm-7b|pol: 28.9% [26.9,30.9], bielik-7b|deu: 29.8% [27.8,31.8], leolm-7b|deu: 37.9% [35.7,40.0]
+A check advice Llama-2-7B: eligible=False qra-7b|pol: 29.0% [27.0,31.0], leolm-llama2-7b|pol: 26.2% [24.3,28.1], qra-7b|deu: 30.8% [28.7,32.8], leolm-llama2-7b|deu: 28.8% [26.9,30.8]
+DA22GO bielik-7b: check 0.331 s per pass, main forecast 4.10 h
+DA22GO leolm-7b: check 0.331 s per pass, main forecast 4.09 h
+DA22GO qra-7b: check 0.291 s per pass, main forecast 3.64 h
+DA22GO leolm-llama2-7b: check 0.291 s per pass, main forecast 3.64 h
+DA22GO eligible=[]; spent 14.3 units, main 15.5 h = 42.2 units, total 56.5 of 80 -> NO
+DA22GO: main not started
+PLAN END 07:49:41 rc=1 da22go
+PLAN START 07:49:41 h=$(md5sum /content/queues/plan.txt); while [ "$(md5sum /content/queues/plan.txt)" = "$h" ] && [ $SECONDS -lt 900 ]; do sleep 5; done; true
+PLAN END 08:04:41 rc=0 h=$(md5sum /content/queues/plan.txt); while [ "$(md5sum /content/queues/plan.txt)" = "$h" ] && [ $SECONDS -lt 900 ]; do sleep 5; done; true
+PLAN START 08:04:41 touch /content/plan.stop
+PLAN END 08:04:41 rc=0 touch /content/plan.stop
